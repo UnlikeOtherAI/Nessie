@@ -43,7 +43,7 @@ const placeOf = (managed: ManagedVersion) => ({
 const reread = async (prisma: PrismaClient, deps: AgentStoreDeps, actor: AuthorizedActionContext, versionId: string) =>
   presentVersionDetail(prisma, actor, await loadManagedVersion(prisma, deps, actor, versionId))
 
-/** `PATCH /api/agent-store/versions/:versionId` — the listing's own words, its audience and byline. */
+/** `PATCH /api/v1/agents/agent-store/versions/:versionId` — the listing's own words, its audience and byline. */
 export const patchVersion = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,
@@ -113,7 +113,7 @@ const recountVersion = async (tx: Prisma.TransactionClient, versionId: string): 
 }
 
 /**
- * `PATCH /api/agent-store/versions/:versionId/items/:itemId` — exactly one of
+ * `PATCH /api/v1/agents/agent-store/versions/:versionId/items/:itemId` — exactly one of
  * a new prepared text (checked again), a change of `included`, or `restart`
  * (rewritten again from the original, edits discarded).
  */
@@ -170,7 +170,7 @@ export const patchItem = async (
 }
 
 /**
- * `PUT /api/agent-store/versions/:versionId/findings/:findingId/decision` —
+ * `PUT /api/v1/agents/agent-store/versions/:versionId/findings/:findingId/decision` —
  * keep a finding that asks for a decision, bound to the text it is about, or
  * undo it. A finding that must be fixed cannot be kept.
  */
@@ -220,7 +220,7 @@ export const decideFinding = async (
 /** The statuses a publisher may throw away: anything open but a version in review, which is taken back first. */
 const DISCARDABLE = new Set(['preparing', 'failed', 'draft', 'changes_requested'])
 
-/** `DELETE /api/agent-store/versions/:versionId` — the version is kept as `discarded`; its items are deleted. */
+/** `DELETE /api/v1/agents/agent-store/versions/:versionId` — the version is kept as `discarded`; its items are deleted. */
 export const discardVersion = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,
@@ -246,7 +246,7 @@ export const discardVersion = async (
   return { listingId: managed.listing.id, number: managed.version.number }
 }
 
-/** `POST /api/agent-store/versions/:versionId/take-back` — a submission returns to its publisher as a draft. */
+/** `POST /api/v1/agents/agent-store/versions/:versionId/take-back` — a submission returns to its publisher as a draft. */
 export const takeBackVersion = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,
@@ -270,7 +270,7 @@ export const takeBackVersion = async (
 }
 
 /**
- * `POST /api/agent-store/versions/:versionId/prepare` — a version that could
+ * `POST /api/v1/agents/agent-store/versions/:versionId/prepare` — a version that could
  * not be prepared goes back to `preparing`: every item the model could not
  * finish starts again from its original, and the worker is asked again.
  */

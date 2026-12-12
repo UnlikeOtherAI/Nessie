@@ -163,7 +163,7 @@ const startOAuthWith = (
 ) =>
   app.inject({
     method: 'POST',
-    url: '/api/mcp/instances/instance-1/oauth/start',
+    url: '/api/v1/integrations/mcp/instances/instance-1/oauth/start',
     headers: {
       host: 'api.example.internal:5454',
       ...headers,

@@ -46,7 +46,7 @@ test('Gmail preview is exact, pinned, and private', async () => {
   const app = makeApp()
   await app.ready()
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/gmail/drafts/approvals/${APPROVAL_ID}/draft` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/comms/gmail/drafts/approvals/${APPROVAL_ID}/draft` })
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(response.headers['cache-control'], 'private, no-store')
     assert.deepEqual(response.json().data, {
@@ -62,7 +62,7 @@ test('Gmail preview is indistinguishable to an unpinned or inactive approval', a
   for (const app of [makeApp('66666666-6666-4666-8666-666666666666'), makeApp(USER_ID, false)]) {
     await app.ready()
     try {
-      const response = await app.inject({ method: 'GET', url: `/api/gmail/drafts/approvals/${APPROVAL_ID}/draft` })
+      const response = await app.inject({ method: 'GET', url: `/api/v1/comms/gmail/drafts/approvals/${APPROVAL_ID}/draft` })
       assert.equal(response.statusCode, 404, response.body)
       assert.equal(response.headers['cache-control'], 'private, no-store')
     } finally { await app.close() }

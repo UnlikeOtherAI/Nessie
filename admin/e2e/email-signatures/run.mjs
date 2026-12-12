@@ -76,40 +76,40 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
     const path = new URL(route.request().url()).pathname
     const method = route.request().method()
     const respond = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/email-signature' && method === 'GET') return respond({
+    if (path === '/api/v1/comms/email-signature' && method === 'GET') return respond({
       template: { bodyMarkdown: state.template, design: state.design, applyToAll: state.applyToAll,
         updatedAt: state.template ? stamp : null }, images: state.images,
       fields: state.fields, canManage,
       coverage: canManage && mode !== 'coverage-unavailable'
         ? { addresses: 5, signing: state.template ? (state.applyToAll ? 5 : 3) : 0 } : null,
     })
-    if (path === '/api/email-signature/catalog' && method === 'GET') return respond({
+    if (path === '/api/v1/comms/email-signature/catalog' && method === 'GET') return respond({
       canManageOrganization: canManage, canManageTeam: canManage || mode === 'team-admin',
       canChoose: true, templates: named, signatureId: state.signatureId,
       images: hasNamed ? [{ attachmentId: pictures[0].id, imageId: pictures[0].id,
         width: pictures[0].width, height: pictures[0].height }] : [],
     })
-    if (path === '/api/email-signature/choice' && method === 'PUT') {
+    if (path === '/api/v1/comms/email-signature/choice' && method === 'PUT') {
       const body = route.request().postDataJSON()
       state.writes.push({ method, path, body })
       state.signatureId = body.signatureId
       return respond(body)
     }
-    if (path === '/api/email-signature/templates' && method === 'POST') {
+    if (path === '/api/v1/comms/email-signature/templates' && method === 'POST') {
       const body = route.request().postDataJSON()
       state.writes.push({ method, path, body })
       const saved = { ...body.template, scope: body.scope, id: '22222222-2222-4222-8222-222222222222', updatedAt: stamp }
       named.push(saved)
       return respond(saved)
     }
-    if (path.startsWith('/api/email-signature/templates/') && method === 'DELETE') {
+    if (path.startsWith('/api/v1/comms/email-signature/templates/') && method === 'DELETE') {
       const id = path.split('/').at(-1)
       state.writes.push({ method, path })
       if (id === state.signatureId) state.signatureId = null
       named.splice(named.findIndex((entry) => entry.id === id), 1)
       return route.fulfill({ status: 204 })
     }
-    if (path === '/api/email-signature/template' && method === 'PUT') {
+    if (path === '/api/v1/comms/email-signature/template' && method === 'PUT') {
       const body = route.request().postDataJSON()
       state.writes.push({ method, path, body })
       state.template = body.bodyMarkdown
@@ -121,7 +121,7 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
       // The live route answers with the template alone.
       return respond({ ...body, updatedAt: stamp })
     }
-    if (path === '/api/uploads' && method === 'POST') {
+    if (path === '/api/v1/knowledge/uploads' && method === 'POST') {
       if (state.failUpload) {
         state.failUpload = false
         return errorResponse(route)
@@ -136,7 +136,7 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
     const pictureIndex = pictures.findIndex(({ id }) => ['/api/attachments/', '/api/email-signature/images/']
       .some((prefix) => path === `${prefix}${id}`))
     if (pictureIndex >= 0 && method === 'GET') return route.fulfill({ contentType: 'image/png', body: pictureBytes[pictureIndex] })
-    if (path === '/api/email-signature/fields' && method === 'POST') {
+    if (path === '/api/v1/comms/email-signature/fields' && method === 'POST') {
       const body = route.request().postDataJSON()
       state.writes.push({ method, path, body })
       const key = body.label.toUpperCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
@@ -146,7 +146,7 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
       state.fields.push(field)
       return respond(field)
     }
-    const fieldWrite = path.match(/^\/api\/email-signature\/fields\/([^/]+)$/)
+    const fieldWrite = path.match(/^\/api\/v1\/comms\/email-signature\/fields\/([^/]+)$/)
     if (fieldWrite && method === 'PATCH') {
       const body = route.request().postDataJSON()
       state.writes.push({ method, path, body })
@@ -159,7 +159,7 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
       state.fields = state.fields.filter((row) => row.id !== fieldWrite[1])
       return respond({ ok: true })
     }
-    const values = path.match(/^\/api\/email-signature\/values\/([^/]+)$/)
+    const values = path.match(/^\/api\/v1\/comms\/email-signature\/values\/([^/]+)$/)
     if (values && method === 'GET') return respond({ userId: values[1], values: state.values[values[1]] ?? {} })
     if (values && method === 'PUT') {
       const body = route.request().postDataJSON()
@@ -167,7 +167,7 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
       state.values[values[1]] = body.values
       return respond({ userId: values[1], values: body.values })
     }
-    const mailbox = path.match(/^\/api\/accounts\/([^/]+)\/signature$/)
+    const mailbox = path.match(/^\/api\/v1\/identity\/accounts\/([^/]+)\/signature$/)
     if (mailbox && method === 'GET') return respond(state.mailbox)
     if (mailbox && method === 'PUT') {
       const body = route.request().postDataJSON()
@@ -180,13 +180,13 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
       }
       return respond(state.mailbox)
     }
-    if (path === '/api/users') return respond(users)
-    if (path === '/api/team/members') return respond({ items: users.map((user, index) => ({
+    if (path === '/api/v1/identity/users') return respond(users)
+    if (path === '/api/v1/identity/team/members') return respond({ items: users.map((user, index) => ({
       userId: user.id, uoaSub: `subject-${index}`, displayName: index === 0 ? null : user.displayName,
       email: null, status: 'ACTIVE', orgRole: 'member', teams: [],
     })), permissions: {} })
     // Avatars fall back to initials; the picture bytes are not this suite's subject.
-    if (/^\/api\/users\/[^/]+\/avatar/.test(path)) return errorResponse(route, 404)
+    if (/^\/api\/v1\/identity\/users\/[^/]+\/avatar/.test(path)) return errorResponse(route, 404)
     if (path.startsWith('/api/auth/')) return errorResponse(route, 401)
     unexpected.push(`${method} ${path}`)
     return errorResponse(route)
@@ -285,7 +285,7 @@ try {
     // Save sends the edited Markdown.
     await page.getByRole('button', { name: 'Save signature' }).click()
     await page.getByRole('button', { name: 'Save signature' }).and(page.locator(':disabled')).waitFor()
-    assert.equal(state.writes.at(-1).path, '/api/email-signature/template')
+    assert.equal(state.writes.at(-1).path, '/api/v1/comms/email-signature/template')
     const authored = state.template
     await page.getByRole('button', { name: 'Change design' }).click()
     await screenshot(page, `template-change-design-${width}`)
@@ -493,7 +493,7 @@ try {
     for (const mode of ['compose-admin', 'compose-member', 'compose-manager-off', 'compose-reader-off']) {
       const doorway = await open(browser, width, mode)
       const read = doorway.page.waitForResponse((response) => response.url().endsWith(
-        mode === 'compose-reader-off' ? '/signature' : '/api/email-signature'))
+        mode === 'compose-reader-off' ? '/signature' : '/api/v1/comms/email-signature'))
       await doorway.page.goto(`${ADMIN_URL}/compose`)
       await read
       if (mode === 'compose-admin') {

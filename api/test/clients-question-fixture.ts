@@ -84,7 +84,7 @@ const setup = async (mail: MailFixture) => {
     return JSON.parse(result.outputPreview) as { cardId: string }
   }
   const share = (cardId: string, answer = 'Jo, jeden podepsaný výtisk máme. rezervujem ho, np 🙂') => app.inject({
-    method: 'POST', url: `/api/agent-cards/${cardId}/respond`, headers: { origin },
+    method: 'POST', url: `/api/v1/agents/agent-cards/${cardId}/respond`, headers: { origin },
     payload: { actionKey: 'share_answer', values: { answer } },
   })
   return { ...mail, project, channel, staff, actor, app, initialRun, context,

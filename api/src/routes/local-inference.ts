@@ -6,7 +6,7 @@ import { LocalCliWithdrawReasonSchema, ObservedLocalModelSchema, isExecutorLocal
   sameExecutorInferenceSource } from '@nessie/schemas'
 
 import { LocalInferenceGoodbyeRequestSchema, LocalInferenceHostListViewSchema } from '../contracts/local-inference.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiPage, createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js'
 import { registerLocalInferenceDaemonClaimRoutes } from './local-inference-daemon-claim.js'
 import { registerLocalInferenceBindingRoutes } from './local-inference-binding-routes.js'
 import { registerLocalInferenceExecutorHostRoute } from './local-inference-executor-host.js'
@@ -42,7 +42,7 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
   registerLocalInferenceAttemptRoutes(app, deps)
   registerLocalInferenceResourceRoutes(app, deps)
   registerPersonalConnectionModelRoutes(app, deps)
-  app.get('/api/local-inference/hosts', async (request, reply) => {
+  app.get('/api/v1/inference/local/hosts', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const selectedTeamId = selectedTeamIdOf(actor.tenant)
@@ -107,7 +107,7 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
       [host.id, await readPersonalConnectionModel(prisma, { hostId: host.id,
         organizationId: actor.tenant.organizationId, ownerUserId: actor.actor.actorId })] as const)))
     const now = Date.now()
-    return createApiResponse(LocalInferenceHostListViewSchema.parse({
+    return createApiPage(parseOutput(LocalInferenceHostListViewSchema, {
       chatgptAvailable: personalChatgptDeploymentAvailable(deps.config),
       hosts: rows.map((host) => ({
         availability: host.revokedAt || host.pausedAt || !host.lastSeenAt || now - host.lastSeenAt.getTime() > 60_000

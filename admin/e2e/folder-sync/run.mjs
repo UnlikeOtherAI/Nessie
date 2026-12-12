@@ -253,7 +253,7 @@ try {
       // 5. The new alert row opens Sync without naming the computer or file.
       // Local mode lacks UOA alert-reader authority; only that response is
       // projected from this run's persisted row for the browser rendering check.
-      const bell = await fetch(`${API_URL}/api/alerts/summary`, { headers: { authorization: `Bearer ${seed.token}` } })
+      const bell = await fetch(`${API_URL}/api/v1/messaging/alerts/summary`, { headers: { authorization: `Bearer ${seed.token}` } })
       if (!bell.ok) {
         assert.equal(bell.status, 503)
         await installLocalAlertFixture(page, prisma, pc.id)

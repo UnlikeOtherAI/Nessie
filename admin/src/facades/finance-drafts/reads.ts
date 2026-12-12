@@ -16,11 +16,11 @@ export const draftFailure = (error: unknown): string => {
 }
 
 export const useFinanceDraftCapabilities = (enabled = true) => useScopedFinanceRead(
-  ['draft-capabilities'], '/api/finance/drafts/capabilities', FinanceDraftCapabilitiesSchema, { enabled },
+  ['draft-capabilities'], '/api/v1/finance/drafts/capabilities', FinanceDraftCapabilitiesSchema, { enabled },
 )
 
 export const useFinanceDraftInventory = (query: FinanceDraftInventoryQuery, enabled: boolean) => useFinanceGetRead(
-  ['draft-inventory', query], '/api/finance/drafts', FinanceDraftInventorySchema, {
+  ['draft-inventory', query], '/api/v1/finance/drafts', FinanceDraftInventorySchema, {
     enabled,
     params: query,
     verify: (data, admission) => data.drafts.every(row =>
@@ -30,7 +30,7 @@ export const useFinanceDraftInventory = (query: FinanceDraftInventoryQuery, enab
 
 export const useFinanceDraftRecord = (id: string, enabled: boolean) => useScopedFinanceRead(
   ['draft-record', id],
-  `/api/finance/drafts/${encodeURIComponent(id)}`,
+  `/api/v1/finance/drafts/${encodeURIComponent(id)}`,
   FinanceDraftRecordSchema,
   { enabled, verify: data => data.id === id },
 )

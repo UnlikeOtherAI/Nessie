@@ -39,7 +39,7 @@ export const retainedImportToolFixture = (executorId = ids.executor) => {
   let beforeRead: (() => void) | undefined
   const calls: { method: string; path: string; body?: unknown }[] = []
   const mutationSignals: AbortSignal[] = []
-  const base = '/api/retained-t3-import'
+  const base = '/api/v1/executors/retained-t3-import'
   const currentIssuer = () => ({ ...review, status: issuerStatus })
   const currentGrant = () => ({ ...grant, status: grantStatus })
   type ResponseSchema = { parse(value: unknown): unknown }

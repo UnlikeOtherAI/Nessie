@@ -48,7 +48,7 @@ const dateLabel = (iso: string, language: string): string =>
   new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
 
 const supervisionPath = (userId: string, threadId: string): string =>
-  `/api/people/${encodeURIComponent(userId)}/supervision/conversations/${encodeURIComponent(threadId)}`
+  `/api/v1/identity/people/${encodeURIComponent(userId)}/supervision/conversations/${encodeURIComponent(threadId)}`
 
 /** The conversation's files, through the supervisors' own routes: the ordinary check is never widened. */
 const attachmentSourceOf = (userId: string, threadId: string): MessageAttachmentSource => ({

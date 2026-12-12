@@ -22,7 +22,7 @@ const ChannelFileParamsSchema = z.object({ channelId: z.string().uuid() })
 export const registerChannelFileRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
-  app.get('/api/channels/:channelId/files', async (request, reply) => {
+  app.get('/api/v1/messaging/channels/:channelId/files', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply

@@ -144,7 +144,7 @@ See [configuration and tests](../../testing/mail-arrival-events.md).
 
 A provider GET, automatic refresh, agent read or chat preview remains a PEEK.
 Opening a conversation in Mail explicitly posts its displayed message IDs to
-`POST /api/mail/accounts/:source/:accountId/threads/:threadId/read`. Gmail removes
+`POST /api/v1/comms/mail/accounts/:source/:accountId/threads/:threadId/read`. Gmail removes
 only their `UNREAD` labels (requiring the already granted `gmail.modify`
 capability); IMAP adds `\Seen` only after live thread membership, UIDVALIDITY and
 current mailbox entitlement checks. Messages arriving after the displayed

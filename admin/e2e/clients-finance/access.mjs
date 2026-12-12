@@ -12,7 +12,7 @@ export async function accessJourney(browser, adminUrl) {
     let role = null
     const changes = []
     try {
-      await page.route('**/api/finance/access', async route => {
+      await page.route('**/api/v1/finance/access', async route => {
         const request = route.request()
         if (request.method() === 'PUT') {
           assert.ok(canDelegate)

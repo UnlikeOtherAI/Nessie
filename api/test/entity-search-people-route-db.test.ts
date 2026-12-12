@@ -10,7 +10,7 @@ import { registerSearchRoutes } from '../src/routes/search.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
- * People, agents, projects and apps in `GET /api/search` (ontology step 2,
+ * People, agents, projects and apps in `GET /api/v1/messaging/search` (ontology step 2,
  * tranche T5; evals PT-F1, PT-F2, PT-H1, AG-F1–F5, AG-H1).
  *
  * An organisation no identity provider binds, so the roster is the install's
@@ -173,7 +173,7 @@ dbTest('people, agents, projects and apps are admitted inside every candidate qu
 
   const search = async (as: AuthorizedActionContext, params: Record<string, string>) => {
     current = as
-    const response = await app.inject({ method: 'GET', url: `/api/search?${new URLSearchParams(params)}` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/search?${new URLSearchParams(params)}` })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json() as { data: EntitySearchResponse }).data
   }

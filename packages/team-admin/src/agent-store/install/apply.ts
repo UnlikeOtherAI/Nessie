@@ -39,7 +39,7 @@ import { removeUnfinishedAgentInstall } from './cleanup.js'
  *
  * The agent is created through the one chokepoint and its two instruction
  * documents through the provisioner every new agent crosses, exactly as
- * `POST /api/agents` does. Agent creation supports an outer transaction, but
+ * `POST /api/v1/agents` does. Agent creation supports an outer transaction, but
  * the knowledge/file providers commit their own writes, so setup runs in
  * order and a failure after the agent exists removes it again. The
  * install row is written last, with the listing's count. Failed setup hard
@@ -125,7 +125,7 @@ export type AgentInstalled = AgentInstallResult & {
   written: { checklists: number; documents: number; schedules: number }
 }
 
-/** `POST /api/agent-store/listings/:slug/install` — sees it, and may create an agent here. */
+/** `POST /api/v1/agents/agent-store/listings/:slug/install` — sees it, and may create an agent here. */
 export const installAgentListing = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,

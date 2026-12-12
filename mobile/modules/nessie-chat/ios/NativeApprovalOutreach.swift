@@ -31,7 +31,7 @@ struct NativeOutreachApproval: View {
     for _ in 0..<1200 {
       do {
         let body: [String: Any] = restart ? ["restart": true] : [:]
-        let result = try await env.api.get("/api/comms/outreach/batches/" + batch + "/review", "POST", body)
+        let result = try await env.api.get("/api/v1/comms/outreach/batches/" + batch + "/review", "POST", body)
         guard let read = NativeOutreachReview(result, batchID: batch) else {
           phase = .failed(L("The batch could not be reviewed."))
           return

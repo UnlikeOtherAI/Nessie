@@ -21,7 +21,7 @@ dbTest('app curation uses live platform authority, immutable candidates and exac
   registerAppCurationRoutes(app, { prisma, requireSuperAdmin: server.requireSuperAdmin,
     requireActorContext: () => actor })
   const appId = randomUUID(), foreignId = randomUUID()
-  const base = `/api/apps/${appId}/curation`
+  const base = `/api/v1/integrations/apps/${appId}/curation`
   const created = () => prisma.mcpCatalogEntry.findUniqueOrThrow({ where: { id: appId } })
   const request = (payload: unknown, suffix = '') => app.inject({ method: 'POST', url: `${base}${suffix}`, payload })
   const reviewIds: string[] = []
@@ -140,7 +140,7 @@ dbTest('app curation uses live platform authority, immutable candidates and exac
     foreignOrg = org.id
     await prisma.mcpCatalogEntry.create({ data: { id: foreignId, organizationId: org.id, name: `private-${foreignId}`,
       label: 'Private', description: 'Private', protocol: 'http', authMethod: 'none', createdBy: userId } })
-    assert.equal((await app.inject({ url: `/api/apps/${foreignId}/curation` })).statusCode, 404)
+    assert.equal((await app.inject({ url: `/api/v1/integrations/apps/${foreignId}/curation` })).statusCode, 404)
     await prisma.user.update({ where: { id: userId }, data: { superAdmin: false } })
     assert.equal((await app.inject({ url: base })).statusCode, 403, 'revoked authority is read live')
   } finally {

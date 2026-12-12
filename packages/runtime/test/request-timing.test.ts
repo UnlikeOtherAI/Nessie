@@ -19,7 +19,7 @@ const settings = { authBaseUrl: 'https://uoa.test', clientSecret: 'synthetic-cli
   configUrl: 'https://nessie.test/config', sourceDomain: 'nessie.test' }
 const transport = { resolveHost: async () => ['93.184.216.34'] }
 const answer: PinnedFetch = async () => new Response(JSON.stringify({ ok: true }), { status: 200 })
-const timingFor = (route = '/api/channels/:id') =>
+const timingFor = (route = '/api/v1/messaging/channels/:id') =>
   createRequestTiming({ uoaOrigin: 'https://uoa.test', route, method: 'GET' })
 
 test('every UOA organisation call made inside a request is counted in its uoa span', async () => {
@@ -61,7 +61,7 @@ test('a call to any other origin, or made outside a request, is not counted as u
 test('database operations sum into the request and only slow ones are logged, without arguments', async () => {
   const logged: SlowDatabaseOperation[] = []
   const observe = createDatabaseOperationObserver({ slowQueryMs: 250, log: entry => logged.push(entry) })
-  const timing = timingFor('/api/people')
+  const timing = timingFor('/api/v1/identity/people')
   runWithRequestTiming(timing, () => {
     observe({ model: 'User', operation: 'findMany', durationMs: 12 })
     observe({ model: undefined, operation: '$queryRaw', durationMs: 300.4 })
@@ -69,7 +69,7 @@ test('database operations sum into the request and only slow ones are logged, wi
   assert.equal(timing.db.count, 2)
   assert.equal(Math.round(timing.db.durationMs), 312)
   assert.deepEqual(logged, [
-    { model: null, operation: '$queryRaw', durationMs: 300, route: '/api/people', method: 'GET' },
+    { model: null, operation: '$queryRaw', durationMs: 300, route: '/api/v1/identity/people', method: 'GET' },
   ])
 
   // Outside a request the log still fires, with no route; nothing sums anywhere.

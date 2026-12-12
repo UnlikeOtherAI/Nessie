@@ -20,7 +20,7 @@ const read = async (path) => {
   return (await response.json()).data
 }
 
-const root = await read('/api/knowledge-base/root')
+const root = await read('/api/v1/knowledge/root')
 const spaces = [
   { name: 'My Documents', space: root.myDocuments },
   ...root.projects.map(({ projectName, space }) => ({ name: `Project: ${projectName}`, space })),
@@ -127,7 +127,7 @@ try {
     assert.equal(await page.locator('[data-knowledge-tree-pane]').last()
       .locator('.knowledge-sidebar-tree-panel').count(), 1,
     'agent documents stay in the single Tree hierarchy, without a second column-style tree')
-    const agentPages = await read(`/api/knowledge-base/spaces/${home.spaceId}/pages`)
+    const agentPages = await read(`/api/v1/knowledge/spaces/${home.spaceId}/pages`)
     for (const agentPage of agentPages.filter((entry) => !entry.parentPageId)) {
       await treeRow(agentPage.id).waitFor()
     }
@@ -145,7 +145,7 @@ try {
     // Opening an already selected space must not close its hierarchy.
     await rootRow.click()
     await assertTree(`${name} reselected`)
-    const pages = await read(`/api/knowledge-base/spaces/${space.spaceId}/pages`)
+    const pages = await read(`/api/v1/knowledge/spaces/${space.spaceId}/pages`)
     const byId = new Map(pages.map((entry) => [entry.id, entry]))
     const nestedLeaf = pages.find((entry) => entry.parentPageId && entry.kind !== 'folder')
     if (nestedLeaf && !nestedDeepLink) nestedDeepLink = { spaceId: space.spaceId, page: nestedLeaf }

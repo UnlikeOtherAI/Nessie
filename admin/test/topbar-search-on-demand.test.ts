@@ -107,7 +107,7 @@ const SEARCH_RESPONSE = {
 }
 
 const client = {
-  get: async (path: string) => path.startsWith('/api/search') ? SEARCH_RESPONSE : [],
+  get: async (path: string) => path.startsWith('/api/v1/messaging/search') ? SEARCH_RESPONSE : [],
 } as never
 
 const mount = async () => {

@@ -26,7 +26,7 @@ export function DocumentProposals({ ledgerId, subjectId, stage, canApprove, onCo
   const result = useFinanceProposalReview({
     key: ['document-proposals', stage, ledgerId, subjectId],
     proposalId: proposal.data?.toLowerCase(), schema: FinanceNativeDocumentProposalSchema,
-    listPath: withQueryParams('/api/finance/native/document-proposals', { stage, subjectId }),
+    listPath: withQueryParams('/api/v1/finance/native/document-proposals', { stage, subjectId }),
     matches: row => row.operation === operations[stage] && row.review.ledgerId === ledgerId
       && row.review.subjectId === subjectId.toLowerCase(),
     onCompleted: () => onCompleted(),

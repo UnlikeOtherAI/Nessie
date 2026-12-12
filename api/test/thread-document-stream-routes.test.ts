@@ -169,7 +169,7 @@ test('document-stream list and detail hide a run from a viewer who fails its bas
   try {
     const list = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams?active=1`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams?active=1`,
     })
     assert.equal(list.statusCode, 200)
     assert.deepEqual(list.json().data, { sessions: [] })
@@ -178,11 +178,11 @@ test('document-stream list and detail hide a run from a viewer who fails its bas
 
     const detail = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams/${SESSION_ID}`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${SESSION_ID}`,
     })
     const missing = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams/${MISSING_SESSION_ID}`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${MISSING_SESSION_ID}`,
     })
     assert.equal(detail.statusCode, 404)
     assert.deepEqual(detail.json(), missing.json(), 'restricted and absent must be indistinguishable')
@@ -203,7 +203,7 @@ test('document-stream list and detail serve a viewer who satisfies the run basis
   try {
     const list = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams?active=1`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams?active=1`,
     })
     assert.equal(list.statusCode, 200, list.body)
     const summary = list.json().data.sessions[0]
@@ -213,7 +213,7 @@ test('document-stream list and detail serve a viewer who satisfies the run basis
 
     const detail = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams/${SESSION_ID}`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${SESSION_ID}`,
     })
     assert.equal(detail.statusCode, 200)
     assert.equal(detail.json().data.markdown, MARKDOWN)
@@ -230,12 +230,12 @@ test('retarget hides a restricted session and performs no target read or mutatio
     const retarget = await app.inject({
       method: 'POST',
       payload: { spaceId: SPACE_ID },
-      url: `/api/threads/${THREAD_ID}/document-streams/${SESSION_ID}/target`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${SESSION_ID}/target`,
     })
     const missing = await app.inject({
       method: 'POST',
       payload: { spaceId: SPACE_ID },
-      url: `/api/threads/${THREAD_ID}/document-streams/${MISSING_SESSION_ID}/target`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${MISSING_SESSION_ID}/target`,
     })
 
     assert.equal(retarget.statusCode, 404)
@@ -261,7 +261,7 @@ test('retarget remains available to a viewer who satisfies the run basis', async
     const retarget = await app.inject({
       method: 'POST',
       payload: { spaceId: SPACE_ID },
-      url: `/api/threads/${THREAD_ID}/document-streams/${SESSION_ID}/target`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${SESSION_ID}/target`,
     })
 
     assert.equal(retarget.statusCode, 200)

@@ -17,7 +17,7 @@ is never a reusable authorization token or a roster/profile write.
 
 ## The team directory read
 
-`GET /api/teams` (`listTeamsForOrganization`) runs on every shell boot, so a
+`GET /api/v1/identity/teams` (`listTeamsForOrganization`) runs on every shell boot, so a
 bound organisation's list costs one `/org/me` answer, shared with the
 request's admission through its read scope (`requestUoaReadOf`). Which teams
 are listed comes from that answer's live `teams`, as above. Their names come
@@ -34,7 +34,7 @@ and an unbound team's count is its `TeamMember` rows.
 
 ## Finding a person
 
-The person kind of the shared search (`GET /api/search`) and the assistant's
+The person kind of the shared search (`GET /api/v1/messaging/search`) and the assistant's
 `people_search` read one roster, `readTeamRoster` (`@nessie/team-admin`): the
 selected team's people from the authority that holds them, never the
 organisation's. A bound team is UOA's `ACTIVE` `/members` roster of exactly

@@ -60,12 +60,12 @@ const answer = (url: string, init?: RequestInit): unknown => {
   const dev = devAnswer(url, init)
   if (dev !== undefined) return dev
   const { pathname } = new URL(url, window.location.origin)
-  if (pathname.startsWith('/api/executor-sessions/catalog')) return { data: { sections: [] } }
-  if (pathname.startsWith('/api/executor-sessions')) return { data: [] }
+  if (pathname.startsWith('/api/v1/executors/executor-sessions/catalog')) return { data: { sections: [] } }
+  if (pathname.startsWith('/api/v1/executors/executor-sessions')) return { data: [] }
   if (pathname.endsWith('/monitor')) {
     return { data: { online: false, stale: false, subscriptionsVisible: false, snapshot: null } }
   }
-  if (pathname === '/api/executors') return { data: computers() }
+  if (pathname === '/api/v1/executors') return { data: computers() }
   return missing(url)
 }
 

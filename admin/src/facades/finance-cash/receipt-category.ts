@@ -7,7 +7,7 @@ import {
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { useScopedFinanceRead } from '../finance-shared/read'
 
-const receiptPath = (id: string) => '/api/finance/cash/receipts/' + encodeURIComponent(id)
+const receiptPath = (id: string) => '/api/v1/finance/cash/receipts/' + encodeURIComponent(id)
 const uploadSuggestionKey = (id: string, scope: TeamContentContext) =>
   ['cashReceiptUploadSuggestion', scope.generation, id] as const
 

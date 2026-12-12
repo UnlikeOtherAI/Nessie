@@ -140,7 +140,7 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
     headers: { 'x-kb-info-actor': actor },
   })
 
-  const folderResponse = await infoAs('alice', `/api/knowledge-base/pages/${folder.id}/info`)
+  const folderResponse = await infoAs('alice', `/api/v1/knowledge/pages/${folder.id}/info`)
   assert.equal(folderResponse.statusCode, 200, folderResponse.body)
   const folderInfo = (folderResponse.json() as { data: KnowledgeItemInfo }).data
   assert.equal(folderInfo.target, 'page')
@@ -160,14 +160,14 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
   assert.equal(folderInfo.access.mode, 'space')
   assert.equal(folderInfo.mime, null)
 
-  const fileResponse = await infoAs('alice', `/api/knowledge-base/pages/${file.id}/info`)
+  const fileResponse = await infoAs('alice', `/api/v1/knowledge/pages/${file.id}/info`)
   assert.equal(fileResponse.statusCode, 200, fileResponse.body)
   const fileInfo = (fileResponse.json() as { data: KnowledgeItemInfo }).data
   assert.equal(fileInfo.sizeBytes, '1234')
   assert.equal(fileInfo.mime, 'application/pdf')
   assert.deepEqual(fileInfo.counts, { folders: 0, documents: 0, files: 0, spreadsheets: 0 })
 
-  const spaceResponse = await infoAs('alice', `/api/knowledge-base/spaces/${space.id}/info`)
+  const spaceResponse = await infoAs('alice', `/api/v1/knowledge/spaces/${space.id}/info`)
   assert.equal(spaceResponse.statusCode, 200, spaceResponse.body)
   const spaceInfo = (spaceResponse.json() as { data: KnowledgeItemInfo }).data
   assert.equal(spaceInfo.target, 'space')
@@ -178,9 +178,9 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
 
   // Carol is in the organisation but not in the project: the space is not hers
   // to read, and Get Info must not describe it to her.
-  const refused = await infoAs('carol', `/api/knowledge-base/pages/${folder.id}/info`)
+  const refused = await infoAs('carol', `/api/v1/knowledge/pages/${folder.id}/info`)
   assert.equal(refused.statusCode, 403, refused.body)
-  const refusedSpace = await infoAs('carol', `/api/knowledge-base/spaces/${space.id}/info`)
+  const refusedSpace = await infoAs('carol', `/api/v1/knowledge/spaces/${space.id}/info`)
   assert.equal(refusedSpace.statusCode, 403, refusedSpace.body)
 
   // The walk is bounded, and it says so when it stops early rather than

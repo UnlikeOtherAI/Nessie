@@ -42,7 +42,7 @@ const RelationsQuery = z
   })
   .strict()
   .transform(({ relationDirection, ...query }) => ({ ...query, direction: relationDirection }))
-const BASE = '/api/comms/crm-profiles/:provider/:teamId'
+const BASE = '/api/v1/comms/crm-profiles/:provider/:teamId'
 export const registerCrmProfileRoutes = (
   app: FastifyInstance,
   deps: CrmProfileDeps,

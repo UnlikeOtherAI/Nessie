@@ -36,7 +36,7 @@ type LocalPeopleRosterProps = {
 
 /**
  * People on an install with no sign-in provider: the install is the authority
- * for its own people, so the roster is its own rows (`GET /api/people`). The
+ * for its own people, so the roster is its own rows (`GET /api/v1/identity/people`). The
  * page is the working team's — who is in it, and adding somebody already on
  * the install to it. The owner or an admin gets one more tab, Everyone, with
  * each person's role, their teams and the agents they steward, where roles

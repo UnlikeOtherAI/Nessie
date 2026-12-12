@@ -100,7 +100,7 @@ const keptCountOf = async (prisma: PrismaClient, row: SubmissionRow): Promise<nu
   return keptFindingsOf(items, decisions, row.audience).length
 }
 
-/** `GET /api/agent-store/review?status=waiting|decided`. */
+/** `GET /api/v1/agents/agent-store/review?status=waiting|decided`. */
 export const listSubmissions = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
@@ -153,7 +153,7 @@ const findSubmission = async (prisma: PrismaClient, versionId: string): Promise<
   return row
 }
 
-/** `GET /api/agent-store/review/:versionId` — the listing as it will be seen, with who sent it. */
+/** `GET /api/v1/agents/agent-store/review/:versionId` — the listing as it will be seen, with who sent it. */
 export const getSubmission = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,
@@ -209,7 +209,7 @@ export const getSubmission = async (
 }
 
 /**
- * `GET /api/agent-store/review/:versionId/items/:itemId` — the prepared text
+ * `GET /api/v1/agents/agent-store/review/:versionId/items/:itemId` — the prepared text
  * and every finding with its reason; never the original.
  */
 export const readSubmissionItem = async (

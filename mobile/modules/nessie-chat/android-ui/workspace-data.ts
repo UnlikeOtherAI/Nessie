@@ -61,8 +61,8 @@ export async function readDirectory(
   api: Pick<ChatSession, 'get' | 'userId' | 'teamId' | 'organizationId'>, problemLabel: string,
 ): Promise<Directory> {
   const [identity, channels, agents, personal, people] = await Promise.all([
-    api.get('/api/auth/me'), api.get('/api/channels'), api.get('/api/agents'), api.get('/api/personal-assistant'),
-    api.get('/api/users').catch(() => []),
+    api.get('/api/auth/me'), api.get('/api/v1/messaging/channels'), api.get('/api/v1/agents'), api.get('/api/v1/messaging/personal-assistant'),
+    api.get('/api/v1/identity/users').catch(() => []),
   ])
   const me = record(identity)
   const context = record(me.context)

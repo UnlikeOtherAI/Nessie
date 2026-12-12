@@ -33,14 +33,14 @@ try {
     let saveStarted
     const reading = new Promise(resolveRead => { readStarted = resolveRead })
     const saving = new Promise(resolveSave => { saveStarted = resolveSave })
-    await context.route(`**/api/knowledge-base/pages/${plainId}/versions/*/download`, async route => {
+    await context.route(`**/api/v1/knowledge/pages/${plainId}/versions/*/download`, async route => {
       if (mode === 'loading') await new Promise(resolveRead => { releaseRead = resolveRead; readStarted() })
       if (mode === 'load-error') return route.fulfill({ status: 503, body: 'Unavailable' })
       if (mode === 'too-large') return route.fulfill({ status: 200, contentType: 'text/markdown',
         body: 'x'.repeat(5 * 1024 * 1024 + 1) })
       return route.fulfill({ status: 200, contentType: 'text/markdown', body: source })
     })
-    await context.route(`**/api/knowledge-base/pages/${plainId}/file-version`, async (route, request) => {
+    await context.route(`**/api/v1/knowledge/pages/${plainId}/file-version`, async (route, request) => {
       if (mode === 'saving') await new Promise(resolveSave => { releaseSave = resolveSave; saveStarted() })
       if (mode === 'save-error' || mode === 'conflict') {
         return route.fulfill({ status: mode === 'conflict' ? 409 : 503, contentType: 'application/json',

@@ -30,7 +30,7 @@ export const desktopProjectDashboardTile = {
     // The tile renders the live dashboard, so a widget's data is fetched for it.
     const widgetData = page.waitForResponse((response) =>
       response.request().method() === 'GET'
-      && /\/api\/dashboard-widgets\/[^/]+\/data/u.test(response.url()),
+      && /\/api\/v1\/integrations\/dashboard-widgets\/[^/]+\/data/u.test(response.url()),
     )
     await gotoPath(page, `/projects/${seed.project.id}`)
     const tile = page.locator('.project-nav-tile[data-dashboard="true"]')
@@ -130,10 +130,10 @@ export const desktopProjectDashboardTile = {
     checks.ok('the project lists its own dashboards', listed >= 1, `${listed} row(s)`)
 
     // Only this project's. A dashboard in another project is not in this list.
-    const other = await call('/api/projects', { token: seed.token })
+    const other = await call('/api/v1/tasks/projects', { token: seed.token })
     checks.ok(
       'the list is scoped to one project',
-      (await call(`/api/dashboards?projectId=${seed.project.id}`, { token: seed.token }))
+      (await call(`/api/v1/integrations/dashboards?projectId=${seed.project.id}`, { token: seed.token }))
         .every((row) => row.projectId === seed.project.id),
       `${other.length} project(s) in the organisation`,
     )

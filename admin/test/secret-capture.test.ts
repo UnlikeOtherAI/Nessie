@@ -190,7 +190,7 @@ test('the capture form opens on Personal even where a project is offered', async
     // credential and no role the server refuses is asked for.
     assert.deepEqual(form.posted, [{
       body: { name: 'OPENAI_API_KEY', scopeType: 'personal', value: KEY },
-      path: '/api/secrets',
+      path: '/api/v1/workflows/secrets',
     }])
     assert.deepEqual(form.saved, ['OPENAI_API_KEY'])
   } finally {

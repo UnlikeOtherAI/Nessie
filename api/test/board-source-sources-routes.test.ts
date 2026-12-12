@@ -186,7 +186,7 @@ test('the board reads whether a sync is running and how updates arrive', async (
       }),
     ],
   })
-  const response = await app.inject({ method: 'GET', url: `/api/projects/${projectId}/sources` })
+  const response = await app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${projectId}/sources` })
   assert.equal(response.statusCode, 200, response.body)
   const [record] = JSON.parse(response.body).data
 
@@ -205,7 +205,7 @@ test('the board reads whether a sync is running and how updates arrive', async (
 
 test('a source with no registration says so rather than claiming to be live', async () => {
   const app = await buildApp({ removals: [], rows: [sourceRow({ webhookExternalId: null })] })
-  const response = await app.inject({ method: 'GET', url: `/api/projects/${projectId}/sources` })
+  const response = await app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${projectId}/sources` })
   const [record] = JSON.parse(response.body).data
   assert.equal(record.webhookActive, false)
   clearBoardSourceAdapters()
@@ -220,7 +220,7 @@ test('the default board keeps connected sources visible before they have cards',
   })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/projects/${projectId}/sources?boardId=${boardId}`,
+    url: `/api/v1/tasks/projects/${projectId}/sources?boardId=${boardId}`,
   })
   assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(JSON.parse(response.body).data.map((source: { id: string }) => source.id), [sourceId])
@@ -239,7 +239,7 @@ test('a native-only board shows no connected sources', async () => {
   })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/projects/${projectId}/sources?boardId=${boardId}`,
+    url: `/api/v1/tasks/projects/${projectId}/sources?boardId=${boardId}`,
   })
   assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(JSON.parse(response.body).data, [])
@@ -263,7 +263,7 @@ test('a non-default board finds a connected source beyond the card render cap', 
   })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/projects/${projectId}/sources?boardId=${boardId}`,
+    url: `/api/v1/tasks/projects/${projectId}/sources?boardId=${boardId}`,
   })
   assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(JSON.parse(response.body).data.map((source: { id: string }) => source.id), [otherSourceId])
@@ -310,7 +310,7 @@ test('removing a source takes its webhook out of the provider with it', async ()
       requireActorContext: authority.install(app, () => sourceActor),
       requireProjectModifier: async () => true, isProjectAccessibleToActor: async () => true,
     } as unknown as RouteDeps)
-    const response = await app.inject({ method: 'DELETE', url: `/api/projects/${project.id}/sources/${source.id}` })
+    const response = await app.inject({ method: 'DELETE', url: `/api/v1/tasks/projects/${project.id}/sources/${source.id}` })
     assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(removals, ['linear-webhook-1'])
   } finally {
@@ -327,7 +327,7 @@ test('a source that never registered one is removed without dialling the provide
   const app = await buildApp({ removals, rows: [sourceRow({ webhookExternalId: null })] })
   const response = await app.inject({
     method: 'DELETE',
-    url: `/api/projects/${projectId}/sources/${sourceId}`,
+    url: `/api/v1/tasks/projects/${projectId}/sources/${sourceId}`,
   })
   assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(removals, [])
@@ -398,7 +398,7 @@ test('attaching somebody else\'s connection is refused before the connection is 
 
   const response = await app.inject({
     method: 'POST',
-    url: `/api/projects/${projectId}/sources`,
+    url: `/api/v1/tasks/projects/${projectId}/sources`,
     payload: { connectionId, container: { teamId: 'team-1' } },
   })
   assert.equal(response.statusCode, 403, response.body)

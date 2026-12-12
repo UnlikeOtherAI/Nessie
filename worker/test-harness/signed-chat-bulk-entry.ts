@@ -51,7 +51,7 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
     return { signed, data: JSON.parse(signed.body).data }
   }
   const conversation = (channelId: string, message?: string, openerId?: string) =>
-    post('/api/agents/' + scope.agentId + '/conversations', {
+    post('/api/v1/agents/' + scope.agentId + '/conversations', {
       channelId, ...(message ? { message, clientMessageId: openerId ?? randomUUID() } : {}),
     }, [200, 201])
   const direct = async () => {
@@ -94,7 +94,7 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
       scopes: credential.scopes, ingressAttempt: randomUUID() } }
   }
   const postMessage = async (threadId: string, agentId?: string, rootMessageId?: string) => {
-    const result = await post('/api/threads/' + threadId + '/messages', { content,
+    const result = await post('/api/v1/messaging/threads/' + threadId + '/messages', { content,
       ...(agentId ? { agentMentions: [{ type: 'agent', agentId }] } : {}),
       ...(rootMessageId ? { rootMessageId } : {}),
     })

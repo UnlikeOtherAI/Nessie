@@ -37,8 +37,8 @@ export const installSalesRoutes = async (h, state) => {
   await h.page.route('**/api/**', async (route, request) => {
     const { pathname } = new URL(request.url())
     const method = request.method()
-    if (pathname === '/api/recruits' && method === 'GET') return json(route, recruits(state.recruit))
-    const put = pathname.match(new RegExp(`^/api/comms/endpoints/${metaIds.facebook}/agents/([^/]+)$`))
+    if (pathname === '/api/v1/agents/recruits' && method === 'GET') return json(route, recruits(state.recruit))
+    const put = pathname.match(new RegExp(`^/api/v1/comms/endpoints/${metaIds.facebook}/agents/([^/]+)$`))
     if (put && method === 'PUT') {
       const body = JSON.parse(request.postData())
       state.puts.push(body)
@@ -49,13 +49,13 @@ export const installSalesRoutes = async (h, state) => {
         : row))
       return json(route, { agentId: put[1], mode: body.mode })
     }
-    if (pathname === `/api/comms/endpoints/${metaIds.facebook}/agents` && method === 'GET') {
+    if (pathname === `/api/v1/comms/endpoints/${metaIds.facebook}/agents` && method === 'GET') {
       return json(route, { agents: state.agents, roomChannelId: metaIds.room })
     }
-    if (pathname === `/api/comms/conversations/${metaIds.dana}/records` && method === 'GET') {
+    if (pathname === `/api/v1/comms/conversations/${metaIds.dana}/records` && method === 'GET') {
       return json(route, state.records)
     }
-    const resolve = pathname.match(/^\/api\/approvals\/([^/]+)\/resolve$/)
+    const resolve = pathname.match(/^\/api\/v1\/workflows\/approvals\/([^/]+)\/resolve$/)
     if (resolve && method === 'POST') {
       const { resolution } = JSON.parse(request.postData())
       state.resolved.push({ id: resolve[1], resolution })
@@ -66,8 +66,8 @@ export const installSalesRoutes = async (h, state) => {
         : record) }
       return json(route, { id: resolve[1], status: resolution })
     }
-    if (pathname === '/api/alerts' && method === 'GET') return json(route, state.alerts)
-    if (pathname === '/api/alerts/summary' && method === 'GET') {
+    if (pathname === '/api/v1/messaging/alerts' && method === 'GET') return json(route, state.alerts)
+    if (pathname === '/api/v1/messaging/alerts/summary' && method === 'GET') {
       return json(route, { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 },
         unreadCount: state.alerts.length })
     }
@@ -232,8 +232,8 @@ export const walkWebsiteChat = async (h) => {
   const puts = []
   await page.route('**/api/**', async (route, request) => {
     const { pathname } = new URL(request.url())
-    if (pathname === '/api/recruits') return json(route, recruits())
-    const put = pathname.match(new RegExp(`^/api/comms/endpoints/${webIds.endpoint}/agents/([^/]+)$`))
+    if (pathname === '/api/v1/agents/recruits') return json(route, recruits())
+    const put = pathname.match(new RegExp(`^/api/v1/comms/endpoints/${webIds.endpoint}/agents/([^/]+)$`))
     if (put && request.method() === 'PUT') {
       const body = JSON.parse(request.postData())
       puts.push(body)

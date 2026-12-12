@@ -34,7 +34,7 @@ file is the rule**.
   destination whose write is an external HTTP call and so cannot join the
   press transaction: the vault write happens at resolution and is rolled back
   if the press does not commit, through the one `secret-vault-write.ts` seam
-  `POST /api/secrets` also uses, so the two doors cannot authorise a scope
+  `POST /api/v1/workflows/secrets` also uses, so the two doors cannot authorise a scope
   differently. The agent supplies the NAME the form arrives pre-filled with,
   and may name one message in the card's own thread to scrub
   (`redactMessageId`) — the half that takes a credential back out of a context
@@ -87,7 +87,7 @@ this standard, not an exception to it.
   text) — is presentational for the same reason the search card is: nothing is
   pressed and nothing resolves, so pressing it navigates. It differs from the
   search card in the other direction: it holds **no** state at all. It renders
-  whatever `GET /api/threads/:threadId/conversation` says right now, per viewer
+  whatever `GET /api/v1/agents/threads/:threadId/conversation` says right now, per viewer
   — running, queued, done, failed, or "a conversation you can't see" — because a
   status stored in the metadata would be a snapshot that lies within a minute,
   and because two readers of the same pointer are owed two different answers.
@@ -103,7 +103,7 @@ this standard, not an exception to it.
   **only** by the server, never from a client or model text, and points at one
   DeepWater product run. Like the conversation pointer it holds no state: the
   admin's `ResearchRunCard` renders `GET
-  /api/integrations/products/deep-water/research-runs/:runId` for the viewer
+  /api/v1/integrations/products/deep-water/research-runs/:runId` for the viewer
   right now — the requester's brief being agreed, the launched research for
   everyone else in the room, or "a research you can't see" on a 404 — and
   refetches on the content-free `integration.run.updated` event the shell
@@ -130,7 +130,7 @@ this standard, not an exception to it.
   assistant message whose `content` is the same list in words; the feed hides
   that text where it draws the card. It holds no ticket fields: the admin's
   `TaskListPresentation` reads each page of ten back through `GET
-  /api/tasks?ids=` (at most 50 ids, the ordinary task list's own visibility
+  /api/v1/tasks?ids=` (at most 50 ids, the ordinary task list's own visibility
   and run-derived disclosure checks), so every row is the ticket as it is now,
   and a ticket the reader may not see has no row — the card counts the missing
   ones rather than implying the list is whole. A row is the board's own
@@ -153,8 +153,8 @@ this standard, not an exception to it.
   carry the card. Its `content` is the plain sentence the agent remembers; the
   admin's `TicketWorkStartedCard` replaces it with a "Started work" card that
   holds no ticket fields: the ticket is the board's `TaskLineButton` read
-  through `GET /api/tasks?ids=`, opening `TicketDialogOverChat`, and the work's
-  status and work-thread link come from `GET /api/tasks/:taskId/work` for the
+  through `GET /api/v1/tasks?ids=`, opening `TicketDialogOverChat`, and the work's
+  status and work-thread link come from `GET /api/v1/tasks/:taskId/work` for the
   record with that `workId`. A viewer who can no longer see the ticket gets no
   row; a read that no longer lists the work shows no status. Mobile shows the
   text.
@@ -524,11 +524,11 @@ this standard, not an exception to it.
   migrated onto them — never a second copy of the claim-once discipline.
 - **A secret field's value reaches its credential store and nothing else.** A
   `connector_credential` goes through `storeInstanceSecret` and the exact
-  authorization of `POST /api/mcp/instances/:id/secret`; a
+  authorization of `POST /api/v1/integrations/mcp/instances/:id/secret`; a
   `dashboard_source_credential` goes through `setSourceCredential` and the
   exact authorization of its dashboard-source route; a `vault_secret` goes
   through `putSecretInVault` and `canManageSecretScope` — the same seam
-  `POST /api/secrets` uses, so `personal` is the presser's own and every wider
+  `POST /api/v1/workflows/secrets` uses, so `personal` is the presser's own and every wider
   scope stays owner-only and must resolve inside the organisation. A
   `browserbase_connection` uses the same Browserbase probe-and-persist seam as
   Settings: its masked API key is never copied to
@@ -598,7 +598,7 @@ this standard, not an exception to it.
   ciphertext, length or prefix.
 - **The service mark is server-resolved.** The agent names a slug; the
   presenter matches it against the app catalogue under the viewer's own store
-  floor and returns the cached `/api/apps/:id/icon` path, else null and
+  floor and returns the cached `/api/v1/integrations/apps/:id/icon` path, else null and
   initials. The model never supplies an icon URL. Rendered by `AppIcon`
   `size="badge"` — not a second icon component.
 - **Who may press is the agent's call per card**: `requester` (the default when

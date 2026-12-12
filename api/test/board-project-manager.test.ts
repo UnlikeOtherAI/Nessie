@@ -20,7 +20,7 @@ dbTest('Board Settings opens a private Project Manager brief without editing rul
     await h.close()
     await prisma.$disconnect()
   })
-  const url = `/api/projects/${h.ids.projectId}/boards/${h.ids.defaultBoardId}/project-manager`
+  const url = `/api/v1/messaging/projects/${h.ids.projectId}/boards/${h.ids.defaultBoardId}/project-manager`
   const response = await h.app.inject({ method: 'POST', url })
   assert.equal(response.statusCode, 200, response.body)
   const { data: home } = response.json() as { data: { agentId: string; threadId: string; channel: { id: string } } }
@@ -63,6 +63,6 @@ dbTest('Board Settings opens a private Project Manager brief without editing rul
   } })
   h.as(h.ids.memberId)
   assert.equal((await h.app.inject({ method: 'POST',
-    url: `/api/projects/${foreign.id}/boards/${foreignBoard.id}/project-manager`,
+    url: `/api/v1/messaging/projects/${foreign.id}/boards/${foreignBoard.id}/project-manager`,
   })).statusCode, 404)
 })

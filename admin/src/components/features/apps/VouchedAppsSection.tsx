@@ -12,7 +12,7 @@ import { sectionRemainingLabel } from './app-catalogue-view'
  * Apps › Verified by Nessie's group drawn from the store rather than by hand:
  * every app in Nessie's manifest, the API apps, built-ins and the connectors
  * Nessie reviewed alike. The server searches and pages it
- * (`GET /api/apps?vouched=true`); each is the store's own card and opens the
+ * (`GET /api/v1/integrations/apps?vouched=true`); each is the store's own card and opens the
  * app's own page.
  */
 export const VouchedAppsSection = () => {

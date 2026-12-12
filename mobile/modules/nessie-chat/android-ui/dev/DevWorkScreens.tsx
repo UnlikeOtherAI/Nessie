@@ -25,12 +25,12 @@ const openLink = (url: string) => { if (url.startsWith('https://')) void Linking
 export function AndroidDevWork({ api, palette, action, done }: Props & { done: boolean }) {
   const t = (key: string, values?: Record<string, string>) => devText(palette, key, values)
   const [view, setView] = useState(done ? 'done' : 'open')
-  const work = useDevRead(api, '/api/dev/work?view=' + view, () => view === 'open' ? 10_000 : null)
+  const work = useDevRead(api, '/api/v1/executors/dev/work?view=' + view, () => view === 'open' ? 10_000 : null)
   const items = records(record(work.value).items)
   const other = view === 'open' ? records(record(work.value).other) : []
   const first = view === 'open' && work.loaded && work.value !== undefined && items.length === 0
   // Nothing is being developed: either nothing was assigned, or there is no computer to develop on.
-  const machines = useDevRead(api, first ? '/api/dev/machines' : null, () => null)
+  const machines = useDevRead(api, first ? '/api/v1/executors/dev/machines' : null, () => null)
   const navigate = (path: string) => action('navigate', path)
   return <DevScreen palette={palette} action={action} title={t('work.title')} read={work} loadingProblem={t('work.loadError')}>
     <DevSegments palette={palette} label={t('work.views')} value={view} onChange={setView}
@@ -112,7 +112,7 @@ function SessionRow({ palette, session, child, open }: {
 export function AndroidDevTicket({ api, palette, action, taskId }: Props & { taskId: string }) {
   const t = (key: string, values?: Record<string, string>) => devText(palette, key, values)
   const theme = colors(palette)
-  const ticket = useDevRead(api, '/api/dev/work/' + encodeURIComponent(taskId))
+  const ticket = useDevRead(api, '/api/v1/executors/dev/work/' + encodeURIComponent(taskId))
   const data = record(ticket.value)
   const sessions = records(data.sessions)
   const navigate = (path: string) => action('navigate', path)
@@ -190,7 +190,7 @@ export function AndroidDevTicket({ api, palette, action, taskId }: Props & { tas
 function Placement({ api, palette, taskId }: { api: ChatSession; palette: Palette; taskId: string }) {
   const t = (key: string, values?: Record<string, string>) => devText(palette, key, values)
   const theme = colors(palette)
-  const path = '/api/dev/placement/' + encodeURIComponent(taskId)
+  const path = '/api/v1/executors/dev/placement/' + encodeURIComponent(taskId)
   const read = useDevRead(api, path, () => null)
   const [saved, setSaved] = useState<unknown>()
   const [pending, setPending] = useState(false)

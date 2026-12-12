@@ -13,7 +13,7 @@ struct ContactsPerson: View {
   @State private var busy = false
   @State private var confirm = ""
   var id: String { location.parts[0] }
-  var base: String { "/api/comms/contacts/" + contactsID(id) }
+  var base: String { "/api/v1/comms/contacts/" + contactsID(id) }
   var history: Bool { location["section"] == "history" }
   var body: some View {
     List {
@@ -118,7 +118,7 @@ struct ContactsPerson: View {
         return
       }
       person = contact
-      authority = try await api.get("/api/comms/crm-authorities")["authorities"].items.first { $0["teamId"] == contact["teamId"] } ?? .null
+      authority = try await api.get("/api/v1/comms/crm-authorities")["authorities"].items.first { $0["teamId"] == contact["teamId"] } ?? .null
     } catch { if !Task.isCancelled { person = .null; problem = error.localizedDescription } }
   }
 }
@@ -186,7 +186,7 @@ struct ContactsConversations: View {
     loading = true
     defer { loading = false }
     do {
-      let page = try await api.get(contactsURL("/api/comms/outbox/items",["view":"sent","delivery":"bounced","contactId":id,"cursor":bounceCursor]))
+      let page = try await api.get(contactsURL("/api/v1/comms/outbox/items",["view":"sent","delivery":"bounced","contactId":id,"cursor":bounceCursor]))
       try Task.checkCancellation()
       bounced += page["items"].items; bounceCursor = page["nextCursor"].text
     } catch { bounced = []; bounceCursor = "" }
@@ -195,7 +195,7 @@ struct ContactsConversations: View {
     loading = true; error = ""
     defer { loading = false }
     do {
-      let page = try await api.get(contactsURL("/api/comms/conversations", ["contact":id,"sort":"newest","view":"all","cursor":cursor]))
+      let page = try await api.get(contactsURL("/api/v1/comms/conversations", ["contact":id,"sort":"newest","view":"all","cursor":cursor]))
       try Task.checkCancellation()
       rows += page["conversations"].items
       cursor = page["nextCursor"].text
@@ -239,7 +239,7 @@ struct ContactsLanguages: View {
           Task {
             defer { saving = false }
             do {
-              try await api.get("/api/comms/contacts/" + contactsID(contact.id) + "/language-policy", "PUT", [
+              try await api.get("/api/v1/comms/contacts/" + contactsID(contact.id) + "/language-policy", "PUT", [
                 "languages":languages,"preferredLanguage":preferred.isEmpty ? NSNull() as Any : preferred,
                 "handling":shared ? "shared_language_required" : "translation_allowed","revision":contact["languagePolicy"]["revision"].count])
               close()

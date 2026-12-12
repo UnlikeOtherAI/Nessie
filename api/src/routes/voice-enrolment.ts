@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 import type { FastifyInstance } from 'fastify'
 
@@ -52,13 +53,13 @@ export const registerVoiceEnrolmentRoutes = (
 
   // Asked before the call button is offered, so a deployment with no Ledger
   // shows no control instead of one that always fails.
-  app.get('/api/voice/capability', async (request, reply) => {
+  app.get('/api/v1/messaging/voice/capability', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     return createApiResponse(VoiceCapabilitySchema.parse({ available: isVoiceConfigured() }))
   })
 
-  app.post('/api/voice/installations', async (request, reply) => {
+  app.post('/api/v1/messaging/voice/installations', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -88,10 +89,10 @@ export const registerVoiceEnrolmentRoutes = (
     }
   })
 
-  app.delete('/api/voice/installations/:installationId', async (request, reply) => {
+  app.delete('/api/v1/messaging/voice/installations/:installationId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { installationId } = request.params as { installationId: string }
+    const { installationId } = routeParams(request.params, 'installationId')
 
     // Revoked rather than deleted: sessions reference it, and the row is how
     // an owner sees which device held a Ledger reservation today.
@@ -120,7 +121,7 @@ export const registerVoiceEnrolmentRoutes = (
    * path, which is what binds the credential to a real sign-in. The token is
    * returned once and never again — the server keeps only its digest.
    */
-  app.post('/api/voice/device-token', async (request, reply) => {
+  app.post('/api/v1/messaging/voice/device-token', async (request, reply) => {
     // No `duringACall` marker, which is the point: a credential minted *by* a
     // credential would renew itself past the sign-out that should have ended
     // it. The auth hook refuses a device credential here before the handler
@@ -186,7 +187,7 @@ export const registerVoiceEnrolmentRoutes = (
    * the next verification would fail on that session anyway.
    */
   app.post(
-    '/api/voice/device-token/refresh',
+    '/api/v1/messaging/voice/device-token/refresh',
     { config: { voiceCredential: true } },
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)

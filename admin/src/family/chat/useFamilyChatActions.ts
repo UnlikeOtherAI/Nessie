@@ -12,11 +12,11 @@ import { newGroupChatLabel, type NewChatPlan } from './new-chat'
 
 /**
  * What the Chat section does, through the routes the work interface already
- * calls: one-to-one through `POST /api/channels/conversations`, a group chat
- * as a closed room in the family's own project (`POST /api/channels`, its
+ * calls: one-to-one through `POST /api/v1/messaging/channels/conversations`, a group chat
+ * as a closed room in the family's own project (`POST /api/v1/messaging/channels`, its
  * name as the room's topic, then `…/members` and the helpers'
- * `POST /api/agents/:id/bindings`), a rename through `PATCH /api/channels/:id`
- * and leaving through `DELETE /api/channels/:id/members/:me`.
+ * `POST /api/v1/agents/:id/bindings`), a rename through `PATCH /api/v1/messaging/channels/:id`
+ * and leaving through `DELETE /api/v1/messaging/channels/:id/members/:me`.
  */
 export const useFamilyChatActions = () => {
   const startConversation = useStartChannelConversation()

@@ -25,7 +25,7 @@ const prisma = DATABASE ? new PrismaClient() : (null as unknown as PrismaClient)
 const opts = { skip: !DATABASE }
 
 const create = (app: ReturnType<typeof revealApp>, userId: string, payload: Record<string, unknown>) =>
-  app.as(userId).inject({ method: 'POST', url: '/api/secrets', payload })
+  app.as(userId).inject({ method: 'POST', url: '/api/v1/workflows/secrets', payload })
 
 test('login details are stored as fields, bounded, and the address is an http(s) one', opts, async () => {
   const world = await makeRevealWorld(prisma)
@@ -50,7 +50,7 @@ test('login details are stored as fields, bounded, and the address is an http(s)
   const row = await prisma.secret.findUniqueOrThrow({ where: { reference: String(json(saved).data?.reference) } })
   assert.deepEqual([row.userName, row.webAddress, row.note, row.description],
     ['carter.family', 'https://example.com/login', 'Line one\nLine two', null], 'fields, not a parsed description')
-  const listed = await app.as(world.owner).inject({ method: 'GET', url: '/api/secrets' })
+  const listed = await app.as(world.owner).inject({ method: 'GET', url: '/api/v1/workflows/secrets' })
   const listedRow = (json(listed).data as unknown as Record<string, unknown>[]).find((secret) => secret.name === 'GOOD_LOGIN')
   assert.equal(listedRow?.userName, 'carter.family', 'the list returns the fields')
   await app.app.close()
@@ -64,7 +64,7 @@ test('a manager edits the name, description and details without the value, audit
     scopeId: world.parentsProjectId, scopeType: 'project', userName: 'old.name', value })
   const reference = String(json(saved).data?.reference)
   const patch = (payload: unknown, userId = world.grownUp) =>
-    app.as(userId).inject({ method: 'PATCH', url: `/api/secrets/${reference}`, payload: payload as object })
+    app.as(userId).inject({ method: 'PATCH', url: `/api/v1/workflows/secrets/${reference}`, payload: payload as object })
 
   assert.equal((await patch({})).statusCode, 400, 'nothing to change')
   assert.equal((await patch({ value: 'new' })).statusCode, 400, 'the value is never changed here')
@@ -101,7 +101,7 @@ test('a manager edits the name, description and details without the value, audit
   assert.equal(locked.statusCode, 409, locked.body)
   assert.equal(json(locked).error?.code, 'SECRET_LOCKED_ABOVE')
 
-  await app.as(world.grownUp).inject({ method: 'POST', url: `/api/secrets/${reference}/revoke`, payload: {} })
+  await app.as(world.grownUp).inject({ method: 'POST', url: `/api/v1/workflows/secrets/${reference}/revoke`, payload: {} })
   const revoked = await patch({ note: 'after revoke' })
   assert.equal(json(revoked).error?.code, 'SECRET_NOT_ACTIVE')
   await app.app.close()
@@ -199,7 +199,7 @@ test('marking a member supervised takes them out of the team\'s protected projec
   const app = Fastify()
   registerMemberSupervisionRoutes(app, { personDisplays: createLivePersonDisplayResolver(), prisma,
     requireActorContext: () => admin, uoaAssuranceResolver: undefined } as never)
-  const marked = await app.inject({ method: 'PUT', url: `/api/people/${world.grownUp}/supervision`,
+  const marked = await app.inject({ method: 'PUT', url: `/api/v1/identity/people/${world.grownUp}/supervision`,
     payload: { supervised: true } })
   assert.equal(marked.statusCode, 200, marked.body)
   const memberships = await prisma.projectMember.findMany({ where: { userId: world.grownUp }, select: { projectId: true } })

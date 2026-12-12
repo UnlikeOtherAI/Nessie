@@ -16,7 +16,7 @@ import { accountKeys } from '../accounts/keys'
 
 export const useCloudBrowserConnections = () =>
   useApiQuery<{ connections: CloudBrowserConnectionRecord[]; billingAdministrationUrl: string }>({
-    path: '/api/browser-cloud/connections',
+    path: '/api/v1/executors/browser-cloud/connections',
     queryKey: browserCloudKeys.connections,
   })
 
@@ -27,7 +27,7 @@ export const useCloudBrowserAvailability = () =>
       | 'billing_access_required' | 'billing_unavailable'
     tariff: { pricePerMinute: string; roundingSeconds: number; minimumSeconds: number } | null
   }>({
-    path: '/api/browser-cloud/availability',
+    path: '/api/v1/executors/browser-cloud/availability',
     queryKey: browserCloudKeys.availability,
   })
 
@@ -46,13 +46,13 @@ const CONNECTION_INVALIDATIONS = [
 export const useConnectCloudBrowser = () =>
   useApiMutation<{ id: string }, ConnectCloudBrowserInput>({
     invalidate: CONNECTION_INVALIDATIONS,
-    mutationFn: (api, input) => api.post<{ id: string }>('/api/browser-cloud/connections', input),
+    mutationFn: (api, input) => api.post<{ id: string }>('/api/v1/executors/browser-cloud/connections', input),
   })
 
 export const useDisconnectCloudBrowser = () =>
   useApiMutation<void, string>({
     invalidate: CONNECTION_INVALIDATIONS,
-    mutationFn: (api, connectionId) => api.delete<void>(`/api/browser-cloud/connections/${connectionId}`),
+    mutationFn: (api, connectionId) => api.delete<void>(`/api/v1/executors/browser-cloud/connections/${connectionId}`),
   })
 
 /** With the panel open: a browser that has just started must appear quickly. */
@@ -67,7 +67,7 @@ export const useThreadBrowserSessions = (
   useApiQuery<{ sessions: CloudBrowserSessionSummary[] }>({
     enabled: threadId !== null && (options.enabled ?? true),
     keepPrevious: true,
-    path: `/api/threads/${threadId}/browser-sessions?active=1`,
+    path: `/api/v1/executors/threads/${threadId}/browser-sessions?active=1`,
     queryKey: browserCloudKeys.threadSessions(threadId ?? undefined),
     refetchInterval: options.refetchInterval ?? WATCHING_POLL_MS,
   })
@@ -76,7 +76,7 @@ export const useCloudBrowserSession = (sessionId: string | null) =>
   useApiQuery<CloudBrowserSessionDetail>({
     enabled: sessionId !== null,
     keepPrevious: true,
-    path: `/api/browser-sessions/${sessionId}`,
+    path: `/api/v1/executors/browser-sessions/${sessionId}`,
     queryKey: browserCloudKeys.session(sessionId ?? undefined),
     refetchInterval: 15_000,
     staleTime: 0,
@@ -86,7 +86,7 @@ export const useCloudBrowserScreenshot = (sessionId: string | null, enabled: boo
   useApiQuery<{ imageDataUrl: string | null }>({
     enabled: sessionId !== null && enabled,
     keepPrevious: true,
-    path: `/api/browser-sessions/${sessionId}/screenshot`,
+    path: `/api/v1/executors/browser-sessions/${sessionId}/screenshot`,
     queryKey: browserCloudKeys.screenshot(sessionId ?? undefined),
     refetchInterval: 2_000,
     staleTime: 0,
@@ -111,7 +111,7 @@ export const useAgentBrowser = (agentId: string | null) =>
   useApiQuery<{ browser: AgentBrowserRecord | null }>({
     enabled: agentId !== null,
     keepPrevious: true,
-    path: `/api/agents/${agentId}/browser`,
+    path: `/api/v1/executors/agents/${agentId}/browser`,
     queryKey: browserCloudKeys.agentBrowser(agentId ?? undefined),
   })
 
@@ -119,7 +119,7 @@ export const useAgentBrowserTabs = (threadId: string | null, agentId: string | n
   useApiQuery<AgentBrowserTabsResponse>({
     enabled: threadId !== null && agentId !== null,
     keepPrevious: true,
-    path: `/api/threads/${threadId}/agents/${agentId}/browser/tabs`,
+    path: `/api/v1/executors/threads/${threadId}/agents/${agentId}/browser/tabs`,
     queryKey: browserCloudKeys.agentBrowserTabs(threadId ?? undefined, agentId ?? undefined),
     refetchOnMount: 'always',
   })
@@ -127,7 +127,7 @@ export const useAgentBrowserTabs = (threadId: string | null, agentId: string | n
 export const useResumeAgentBrowser = (threadId: string | null, agentId: string | null) =>
   useApiMutation<{ sessionId: string; restoredTabs: number }, void>({
     invalidate: [browserCloudKeys.threadSessions(threadId ?? undefined)],
-    mutationFn: (api) => api.post(`/api/threads/${threadId}/agents/${agentId}/browser/resume`, {}),
+    mutationFn: (api) => api.post(`/api/v1/executors/threads/${threadId}/agents/${agentId}/browser/resume`, {}),
     onError: () => undefined,
   })
 
@@ -135,7 +135,7 @@ export const useDirectBrowser = (threadId: string | null, session: DirectBrowser
   useApiQuery<DirectBrowserResponse>({
     enabled: threadId !== null && session !== null,
     keepPrevious: true,
-    path: `/api/threads/${threadId}/browser/direct?session=${session}`,
+    path: `/api/v1/executors/threads/${threadId}/browser/direct?session=${session}`,
     queryKey: browserCloudKeys.directBrowser(threadId ?? undefined, session ?? undefined),
     refetchOnMount: 'always',
   })
@@ -143,14 +143,14 @@ export const useDirectBrowser = (threadId: string | null, session: DirectBrowser
 export const useResumeDirectBrowser = (threadId: string | null) =>
   useApiMutation<{ sessionId: string; restoredTabs: number }, DirectBrowserSession>({
     invalidate: [browserCloudKeys.threadSessions(threadId ?? undefined)],
-    mutationFn: (api, session) => api.post(`/api/threads/${threadId}/browser/direct/resume`, { session }),
+    mutationFn: (api, session) => api.post(`/api/v1/executors/threads/${threadId}/browser/direct/resume`, { session }),
     onError: () => undefined,
   })
 
 export const useResetDirectBrowser = (threadId: string | null) =>
   useApiMutation<void, 'personal' | 'team'>({
     invalidate: [browserCloudKeys.directBrowserRoot(threadId ?? undefined), browserCloudKeys.myLogins],
-    mutationFn: (api, session) => api.post<void>(`/api/threads/${threadId}/browser/direct/reset`, { session }),
+    mutationFn: (api, session) => api.post<void>(`/api/v1/executors/threads/${threadId}/browser/direct/reset`, { session }),
   })
 
 export const useEndResumedSession = (threadId: string | null, agentId: string | null) =>
@@ -161,12 +161,12 @@ export const useEndResumedSession = (threadId: string | null, agentId: string | 
         ? browserCloudKeys.directBrowserRoot(threadId ?? undefined)
         : browserCloudKeys.agentBrowserTabs(threadId ?? undefined, agentId),
     ],
-    mutationFn: (api, sessionId) => api.delete<void>(`/api/browser-sessions/${sessionId}`),
+    mutationFn: (api, sessionId) => api.delete<void>(`/api/v1/executors/browser-sessions/${sessionId}`),
   })
 
 export const useKeepBrowserAlive = (sessionId: string | null) =>
   useApiMutation<{ expiresAt: string }, void>({
-    mutationFn: (api) => api.post<{ expiresAt: string }>(`/api/browser-sessions/${sessionId}/continue`, {}),
+    mutationFn: (api) => api.post<{ expiresAt: string }>(`/api/v1/executors/browser-sessions/${sessionId}/continue`, {}),
     onSuccess: (answer, _vars, { queryClient }) => {
       queryClient.setQueryData<CloudBrowserSessionDetail>(
         browserCloudKeys.session(sessionId ?? undefined),
@@ -178,29 +178,29 @@ export const useKeepBrowserAlive = (sessionId: string | null) =>
 export const useSetAgentBrowserViewport = (threadId: string | null, agentId: string | null) =>
   useApiMutation<{ viewport: { width: number; height: number } }, { width: number; height: number }>({
     invalidate: [browserCloudKeys.threadSessions(threadId ?? undefined), browserCloudKeys.sessions],
-    mutationFn: (api, viewport) => api.post(`/api/threads/${threadId}/agents/${agentId}/browser/viewport`, viewport),
+    mutationFn: (api, viewport) => api.post(`/api/v1/executors/threads/${threadId}/agents/${agentId}/browser/viewport`, viewport),
   })
 
 export const useSetCloudBrowserSessionViewport = (sessionId: string | null) =>
   useApiMutation<{ viewport: { width: number; height: number } }, { width: number; height: number }>({
     invalidate: [browserCloudKeys.session(sessionId ?? undefined)],
-    mutationFn: (api, viewport) => api.post(`/api/browser-sessions/${sessionId}/viewport`, viewport),
+    mutationFn: (api, viewport) => api.post(`/api/v1/executors/browser-sessions/${sessionId}/viewport`, viewport),
   })
 
 export const useSendBrowserHome = () =>
   useApiMutation<{ url: string }, string>({
-    mutationFn: (api, sessionId) => api.post<{ url: string }>(`/api/browser-sessions/${sessionId}/home`, {}),
+    mutationFn: (api, sessionId) => api.post<{ url: string }>(`/api/v1/executors/browser-sessions/${sessionId}/home`, {}),
   })
 
 export const useResetAgentBrowser = (agentId: string | null) =>
   useApiMutation<void, void>({
     invalidate: [browserCloudKeys.agentBrowser(agentId ?? undefined), browserCloudKeys.myLogins],
-    mutationFn: (api) => api.post<void>(`/api/agents/${agentId}/browser/reset`, {}),
+    mutationFn: (api) => api.post<void>(`/api/v1/executors/agents/${agentId}/browser/reset`, {}),
   })
 
 export const useMyBrowserLogins = () =>
   useApiQuery<{ logins: MyBrowserLoginRecord[] }>({
-    path: '/api/browser-cloud/my-logins',
+    path: '/api/v1/executors/browser-cloud/my-logins',
     queryKey: browserCloudKeys.myLogins,
   })
 
@@ -244,7 +244,7 @@ export const useBrowserControl = (sessionId: string | null): BrowserControl => {
   const take = useApiMutation<{ controlling: boolean }, boolean>({
     mutationFn: (api, sharedWithTeamConfirmed) =>
       api.post(
-        `/api/browser-sessions/${sessionId}/control`,
+        `/api/v1/executors/browser-sessions/${sessionId}/control`,
         sharedWithTeamConfirmed ? { sharedWithTeamConfirmed: true } : {},
       ),
     onSuccess: () => {
@@ -256,7 +256,7 @@ export const useBrowserControl = (sessionId: string | null): BrowserControl => {
   })
 
   const handBack = useApiMutation<void, void>({
-    mutationFn: (api) => api.delete<void>(`/api/browser-sessions/${sessionId}/control`),
+    mutationFn: (api) => api.delete<void>(`/api/v1/executors/browser-sessions/${sessionId}/control`),
     onSuccess: () => {
       claimedSessionId.current = null
       setControlling(false)

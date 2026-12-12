@@ -525,7 +525,7 @@ for (const provider of ['email', 'sms'] as const) {
       await act(async () => button('Prepare in Outbox')!.click())
       assert.equal(editor.value, 'Following up')
       assert.equal(requests.length, 1)
-      assert.equal(requests[0]!.path, `/api/comms/conversations/${id}/outbox-drafts`)
+      assert.equal(requests[0]!.path, `/api/v1/comms/conversations/${id}/outbox-drafts`)
       assert.deepEqual(requests[0]!.body, { streamId, inReplyToMessageId: inbound, expectedRevision: 4,
         expectedSendFenceRevision: 2, message: { body: 'Following up' }, idempotencyKey: requests[0]!.body.idempotencyKey })
       assert.match(String(requests[0]!.body.idempotencyKey), /^[a-f0-9-]{36}$/)

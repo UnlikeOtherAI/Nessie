@@ -14,7 +14,7 @@ const routeQuery = (api: ApiClient, id: string) => ({
   queryKey: knowledgeKeys.packageRoutes(id),
   queryFn: async (): Promise<WireframeRouteIndex | null> => {
     try {
-      return await api.get(`/api/knowledge-base/pages/${encodeURIComponent(id)}/package/routes`, WireframeRouteIndexSchema)
+      return await api.get(`/api/v1/knowledge/pages/${encodeURIComponent(id)}/package/routes`, WireframeRouteIndexSchema)
     } catch (error) {
       if (error instanceof ApiClientError && (error.status === 403 || error.status === 404)) return null
       throw error

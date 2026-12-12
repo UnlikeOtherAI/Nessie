@@ -146,7 +146,7 @@ export type McpToolContext = {
    */
   spreadsheet: SpreadsheetServiceDeps | null
   /**
-   * The process's team-database connections, the ones the `/api/tables`
+   * The process's team-database connections, the ones the `/api/v1/tables`
    * routes use, for the `nessie_table_*` tools. Optional for partial test
    * contexts; absent, those tools say Tables are not available.
    */

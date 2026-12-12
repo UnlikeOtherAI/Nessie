@@ -119,8 +119,8 @@ type FixtureState = { location?: string; reads: string[] }
 /** The knowledge answers, or undefined for a path this half does not serve. */
 export const documentGet = (url: URL, state: FixtureState, agentId: string): unknown => {
   const route = url.pathname
-  if (route === '/api/knowledge-base/spaces') return spaces
-  const match = /^\/api\/knowledge-base\/spaces\/([^/]+)(\/.*)?$/.exec(route)
+  if (route === '/api/v1/knowledge/spaces') return spaces
+  const match = /^\/api\/v1\/knowledge\/spaces\/([^/]+)(\/.*)?$/.exec(route)
   if (match) {
     const [, id, rest] = match
     if (!rest) return spaces.find((candidate) => candidate.id === id)
@@ -135,7 +135,7 @@ export const documentGet = (url: URL, state: FixtureState, agentId: string): unk
       }
     }
   }
-  if (route === `/api/triggers/${DOCUMENT_TRIGGER}/history`) return documentHistory
+  if (route === `/api/v1/workflows/triggers/${DOCUMENT_TRIGGER}/history`) return documentHistory
   return undefined
 }
 

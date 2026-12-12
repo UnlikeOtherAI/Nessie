@@ -16,7 +16,7 @@ export type PolicyRule = z.infer<typeof PolicyDirectoryRuleSchema>
 export const usePolicyRules = () =>
   usePagedList<PolicyRule>({
     enabled: useIsSuperAdmin(),
-    path: '/api/policy/rules',
+    path: '/api/v1/workflows/policy/rules',
     preferenceKey: 'policy-rules',
     queryKey: policyKeys.page,
     schema: PolicyDirectoryRuleSchema.array(),
@@ -29,7 +29,7 @@ export const useCreatePolicyRule = () => {
     invalidate: [policyKeys.all],
     mutationFn: (api, input) => {
       if (!permitted || !me) throw new ApiClientError('Access denied', 'FORBIDDEN', 403)
-      return api.post('/api/policy/rules', policyRuleBody(input, me.context))
+      return api.post('/api/v1/workflows/policy/rules', policyRuleBody(input, me.context))
     },
   })
 }
@@ -40,7 +40,7 @@ export const useDeletePolicyRule = () => {
     invalidate: [policyKeys.all],
     mutationFn: (api, id) => {
       if (!permitted) throw new ApiClientError('Access denied', 'FORBIDDEN', 403)
-      return api.delete(`/api/policy/rules/${id}`)
+      return api.delete(`/api/v1/workflows/policy/rules/${id}`)
     },
   })
 }

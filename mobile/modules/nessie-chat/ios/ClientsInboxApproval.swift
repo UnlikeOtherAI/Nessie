@@ -68,7 +68,7 @@ struct ClientsInboxMailApproval: View {
     Task {
       defer { busy = false }
       do {
-        try await api.get("/api/approvals/" + inboxSegment(draft["approvalId"].text) + "/resolve", "POST",
+        try await api.get("/api/v1/workflows/approvals/" + inboxSegment(draft["approvalId"].text) + "/resolve", "POST",
           ["resolution": resolution])
         open = false
         await refresh()

@@ -108,10 +108,10 @@ dbTest('paired MCP stages and imports five people, replays one write and reads b
   const retried = await run('run', { action: 'retry_row', importId, mappingHash: confirmed.mappingHash, ordinal: row.ordinal })
   assert.equal(retried.counts?.imported, 5, JSON.stringify(retried))
   assert.deepEqual(attempts, [attempts[0], attempts[0]])
-  const receipt = await fetch(`${url}/api/comms/customer-imports/${importId}`)
+  const receipt = await fetch(`${url}/api/v1/comms/customer-imports/${importId}`)
   assert.equal(receipt.status, 200)
   assert.equal((await receipt.json() as { data: CommsCustomerImportBatch }).data.counts.imported, 5)
-  const lists = await fetch(`${url}/api/comms/contact-lists`)
+  const lists = await fetch(`${url}/api/v1/comms/contact-lists`)
   assert.equal(lists.status, 200)
   const listResult = await lists.json() as { data: { lists: CommsContactList[] } }
   assert.equal(listResult.data.lists.find(item => item.id === list.id)?.count, 5)

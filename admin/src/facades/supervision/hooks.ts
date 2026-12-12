@@ -14,7 +14,7 @@ import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { flattenThreadMessagePages, type ThreadMessagePage, type ThreadMessagePages } from '../threads/queries'
 import { supervisionKeys } from './keys'
 
-const memberPath = (userId: string): string => `/api/people/${encodeURIComponent(userId)}/supervision`
+const memberPath = (userId: string): string => `/api/v1/identity/people/${encodeURIComponent(userId)}/supervision`
 const useSessionTeamId = (): string => useAuthSession().me?.context.teamId ?? ''
 
 export const useMemberSupervision = (userId: string | null | undefined, enabled = true) => {
@@ -79,7 +79,7 @@ export const useSupervisedMemories = (userId: string, enabled = true) => {
 const channelSupervisionQuery = (api: ReturnType<typeof useApiClient>, teamId: string, channelId: string) => ({
   enabled: Boolean(teamId && channelId),
   queryKey: supervisionKeys.channel(teamId, channelId),
-  queryFn: () => api.get<ChannelSupervision>(`/api/channels/${encodeURIComponent(channelId)}/supervision`),
+  queryFn: () => api.get<ChannelSupervision>(`/api/v1/identity/channels/${encodeURIComponent(channelId)}/supervision`),
   staleTime: 60_000,
 })
 

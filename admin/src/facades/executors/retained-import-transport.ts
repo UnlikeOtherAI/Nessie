@@ -8,7 +8,7 @@ import {
 export type RetainedIssuerEnrollmentInput = z.infer<typeof RetainedIssuerEnrollmentInputSchema>
 export type RetainedImportGrantReview = z.infer<typeof RetainedImportGrantReviewSchema>
 type MutationOptions = { signal?: AbortSignal }
-const base = '/api/retained-t3-import'
+const base = '/api/v1/executors/retained-t3-import'
 const id = (value: string) => encodeURIComponent(z.string().uuid().parse(value))
 const refusedResponse = (): never => { throw new ApiClientError('Retained source response mismatch.', 'INVALID_RESPONSE', 502) }
 const RevokedGrantSchema = z.object({ grantId: z.string().uuid(), status: z.literal('revoked') }).strict()

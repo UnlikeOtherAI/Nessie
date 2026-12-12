@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Teorainneacha rátaí",
     "window": "Is fuinneog sheasta a bhaineann le teorainneacha agus cuirtear i bhfeidhm iad sula léitear comhlacht an iarratais fiú. Is <code>429</code> le cód <code>RATE_LIMITED</code> agus ceannlíne <code>Retry-After</code> i soicindí a bhíonn in iarratas diúltaithe.",
-    "buckets": "Eochraítear an chuid is mó de na buicéid ar sheoladh IP an chliaint; coinníonn na cinn atá íogair do dhintiúir — logáil isteach, athnuachan, athdhearbhú pasfhocail, scríobh dintiúr MCP — cunntóir in aice le cuntas freisin, agus diúltaíonn siad nuair a bhuaileann <em>ceann ar bith</em> díobh, ionas go mbuailfidh bac seoladh amháin a spreagann go leor cuntas agus cuntas amháin a ionsaítear ó go leor seoltaí araon. Is é 10 iarracht in aghaidh an IP agus 5 in aghaidh an seoladh ríomhphoist in gach deich nóiméad na réamhshocruithe do logáil isteach; is é 60 sa nóiméad an réamhshocrú chun teachtaireacht a phostáil; is é 60 sa nóiméad do scríobh faoi <code>/api/agents</code>. Is féidir gach tairseach a chumrú de réir imlonnaithe, mar sin glac leis na réamhshocruithe seolta seo mar réamhshocruithe, ní mar chonradh. Ní théann seiceálacha sláinte agus sruthanna ama fíor i bhfeidhm orthu."
+    "buckets": "Eochraítear an chuid is mó de na buicéid ar sheoladh IP an chliaint; coinníonn na cinn atá íogair do dhintiúir — logáil isteach, athnuachan, athdhearbhú pasfhocail, scríobh dintiúr MCP — cunntóir in aice le cuntas freisin, agus diúltaíonn siad nuair a bhuaileann <em>ceann ar bith</em> díobh, ionas go mbuailfidh bac seoladh amháin a spreagann go leor cuntas agus cuntas amháin a ionsaítear ó go leor seoltaí araon. Is é 10 iarracht in aghaidh an IP agus 5 in aghaidh an seoladh ríomhphoist in gach deich nóiméad na réamhshocruithe do logáil isteach; is é 60 sa nóiméad an réamhshocrú chun teachtaireacht a phostáil; is é 60 sa nóiméad do scríobh faoi <code>/api/v1/agents</code>. Is féidir gach tairseach a chumrú de réir imlonnaithe, mar sin glac leis na réamhshocruithe seolta seo mar réamhshocruithe, ní mar chonradh. Ní théann seiceálacha sláinte agus sruthanna ama fíor i bhfeidhm orthu."
   },
   "realtime": {
     "heading": "Fíor-ama",
     "intro": "Is é an bealach mícheart comhrá a leanúint ná liosta a vótáil. Ina ionad sin, tá trí chríochphointe sruthaithe ann:",
-    "events": "<code>GET /api/events/stream</code> — imeachtaí curtha ón bhfreastalaí (server-sent events) do gach rud is féidir leis an duine logáilte isteach a fheiceáil.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — imeachtaí curtha ón bhfreastalaí do snáithe amháin. Urramaíonn sé <code>Last-Event-ID</code>, ionas go leanann athnascadh ar aghaidh ag tosú arís.",
-    "activity": "<code>GET /api/activity</code> — WebSocket a iompraíonn fothaigh na gníomhaíochta.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — imeachtaí curtha ón bhfreastalaí (server-sent events) do gach rud is féidir leis an duine logáilte isteach a fheiceáil.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — imeachtaí curtha ón bhfreastalaí do snáithe amháin. Urramaíonn sé <code>Last-Event-ID</code>, ionas go leanann athnascadh ar aghaidh ag tosú arís.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — WebSocket a iompraíonn fothaigh na gníomhaíochta.",
     "token": "Ní féidir le brabhsálaithe ceannlínte a shocrú le linn croitheadh láimhe WebSocket, mar sin glacann an bealach WebSocket leis an gcomhartha rochtana mar pharaiméadar iarratais <code>?token=</code> freisin. Is é sin an t-aon áit ina mbaineann comhartha le URL; glacann gach bealach eile leis sa cheannlíne."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Teastaíonn <code>content</code> éigin nó ceangaltán uaslódáilte amháin ar a laghad le teachtaireacht. Seol <code>Idempotency-Key</code> agus réitíonn iarratas arís a bhí ann don teachtaireacht a chruthaigh an chéad iarracht in ionad cóip dhara a phostáil.",
       "created": "Is <code>201</code> teachtaireacht nua:",
       "replay": "Freagraíonn athchur den eochair chéanna idempotency le <code>200</code> leis an teachtaireacht bhunaidh agus <code>pendingAgentInvites</code> folamh, mar rinne an chéad iarracht an fógairt agus an seoladh a chuireann an t-eagar síos cheana.",
-      "refusals": "Tá dhá dhiúltú ar an mbealach seo a fiú iad a láimhseáil go sonrach. Is <code>413 MESSAGE_TOO_LARGE</code> ábhar atá níos faide ná teorainn fad na comhrá, agus is é an freagra ceart an téacs a uaslódáil mar chomhad. Is <code>422 SECRET_INTERCEPTED</code> ábhar a bhfuil cuma dintiúir struchtúrtha air — diúltaíonn an freastalaí sula stórálfar, seolfar nó logálfar an teachtaireacht, agus baineann an dintiúr le <code>/api/secrets</code>."
+      "refusals": "Tá dhá dhiúltú ar an mbealach seo a fiú iad a láimhseáil go sonrach. Is <code>413 MESSAGE_TOO_LARGE</code> ábhar atá níos faide ná teorainn fad na comhrá, agus is é an freagra ceart an téacs a uaslódáil mar chomhad. Is <code>422 SECRET_INTERCEPTED</code> ábhar a bhfuil cuma dintiúir struchtúrtha air — diúltaíonn an freastalaí sula stórálfar, seolfar nó logálfar an teachtaireacht, agus baineann an dintiúr le <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

@@ -15,8 +15,8 @@ import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs
 const ADMIN_URL = `http://127.0.0.1:${ADMIN_PORT}`
 const SHOTS_DIR = process.env.SEARCH_E2E_SHOTS_DIR?.trim() || ''
 const LEGACY_ROUTES = [
-  '/api/users', '/api/agents', '/api/apps', '/api/channels/search', '/api/projects/search',
-  '/api/messages/search', '/api/tasks/search', '/api/knowledge-base/search', '/api/thoughts/search',
+  '/api/v1/identity/users', '/api/v1/agents', '/api/v1/integrations/apps', '/api/v1/messaging/channels/search', '/api/v1/tasks/projects/search',
+  '/api/v1/messaging/messages/search', '/api/v1/tasks/search', '/api/v1/knowledge/search', '/api/v1/agents/thoughts/search',
 ]
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
@@ -26,19 +26,19 @@ const waitForSearchIdle = async (page, tracker, before) => {
     if (tracker.searchCalls.length > before && tracker.inFlight === 0) break
     await sleep(50)
   }
-  assert.ok(tracker.searchCalls.length > before, 'expected a /api/search request')
-  assert.equal(tracker.inFlight, 0, 'expected /api/search request to settle')
+  assert.ok(tracker.searchCalls.length > before, 'expected a /api/v1/messaging/search request')
+  assert.equal(tracker.inFlight, 0, 'expected /api/v1/messaging/search request to settle')
   // Wait past the debounce window to verify no duplicate search fires.
   await sleep(600)
-  assert.equal(tracker.inFlight, 0, 'expected no follow-up /api/search request')
+  assert.equal(tracker.inFlight, 0, 'expected no follow-up /api/v1/messaging/search request')
 }
 
 const trackSearch = (page) => {
   const tracker = { searchCalls: [], legacyCalls: [], inFlight: 0 }
-  const isSearchUrl = (raw) => new URL(raw).pathname === '/api/search'
+  const isSearchUrl = (raw) => new URL(raw).pathname === '/api/v1/messaging/search'
   page.on('request', (request) => {
     const url = new URL(request.url())
-    if (url.pathname === '/api/search') {
+    if (url.pathname === '/api/v1/messaging/search') {
       tracker.inFlight += 1
       tracker.searchCalls.push(url)
     } else if (LEGACY_ROUTES.some((route) => url.pathname.startsWith(route))) {
@@ -60,14 +60,14 @@ const screenshot = async (page, name) => {
 }
 
 const seedSearchContent = async (seed) => {
-  const project = await call('/api/projects', {
+  const project = await call('/api/v1/tasks/projects', {
     body: { name: 'Checkout redesign', teamId: seed.team.id },
     method: 'POST',
     token: seed.token,
   })
   const tasks = []
   for (let index = 0; index < 22; index += 1) {
-    tasks.push(await call('/api/tasks', {
+    tasks.push(await call('/api/v1/tasks', {
       body: {
         projectId: project.id,
         title: `Checkout ticket ${index}: card form and receipt`,
@@ -78,15 +78,15 @@ const seedSearchContent = async (seed) => {
     }))
   }
   const channel = seed.channels[0]
-  await call(`/api/threads/${channel.defaultThreadId}/messages`, {
+  await call(`/api/v1/messaging/threads/${channel.defaultThreadId}/messages`, {
     body: { content: 'Checkout smoke test passed on staging for the card form.' },
     method: 'POST',
     token: seed.token,
   })
-  const space = await call(`/api/knowledge-base/projects/${project.id}/documents`, {
+  const space = await call(`/api/v1/knowledge/projects/${project.id}/documents`, {
     body: {}, method: 'POST', token: seed.token,
   })
-  await call(`/api/knowledge-base/spaces/${space.id}/pages`, {
+  await call(`/api/v1/knowledge/spaces/${space.id}/pages`, {
     body: {
       title: 'Checkout handbook',
       body: 'How the checkout card form, totals and receipts work.',
@@ -164,7 +164,7 @@ const runViewport = async (browser, token, viewportName, seeded) => {
     await firstTicket.getByText(`Checkout ticket 3:`).waitFor({ timeout: 30_000 })
 
     // 5. Coverage states: partial, timed_out, not_connected and section_disabled.
-    await page.route('**/api/search**', async (route) => {
+    await page.route('**/api/v1/messaging/search**', async (route) => {
       const response = await route.fetch()
       const body = await response.json()
       const data = body.data ?? body
@@ -185,7 +185,7 @@ const runViewport = async (browser, token, viewportName, seeded) => {
       assert.equal(await page.locator(`[data-coverage-state="${state}"]`).count(), 1, state)
     }
     await screenshot(page, `coverage-${viewportName}`)
-    await page.unroute('**/api/search**')
+    await page.unroute('**/api/v1/messaging/search**')
   } finally {
     await context.close()
   }

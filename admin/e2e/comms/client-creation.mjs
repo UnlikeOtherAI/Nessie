@@ -22,15 +22,15 @@ const creationFixture = (createCommsFixtures, {
     ...base, creates, refuse: (value) => { refuses = value },
     async respond(route, request) {
       const url = new URL(request.url())
-      if (url.pathname === '/api/comms/crm-authorities') return json(route, {
+      if (url.pathname === '/api/v1/comms/crm-authorities') return json(route, {
         catalogEntryId: base.ids.endpoint,
         teams: [team(base.ids.team, 'Support'), ...(multiple ? [team(base.ids.otherTeam, 'Sales')] : [])],
         authorities: [...(configured ? [authority(base.ids.team)] : []),
           ...(multiple && (configured || otherConfigured) ? [authority(base.ids.otherTeam)] : [])],
       })
-      if (url.pathname.startsWith('/api/comms/crm-records/contacts/') && url.pathname.endsWith('/records') && request.method() === 'POST') {
+      if (url.pathname.startsWith('/api/v1/comms/crm-records/contacts/') && url.pathname.endsWith('/records') && request.method() === 'POST') {
         const body = request.postDataJSON()
-        creates.push({ ...body, teamId: url.pathname.split('/')[6] })
+        creates.push({ ...body, teamId: url.pathname.split('/')[7] })
         if (refuses) return route.fulfill({ status: 403, contentType: 'application/json',
           body: JSON.stringify({ error: { code: 'CRM_UNAUTHORIZED', message: 'HubSpot access needs reconnection or permission.' } }) })
         // Give the pending controls enough time to be observed without creating real provider records.
@@ -42,25 +42,25 @@ const creationFixture = (createCommsFixtures, {
         return json(route, { state: 'done', recordId: 'created-17' })
       }
       // A team with no CRM lists its contacts, and this one has nobody yet.
-      if (url.pathname === '/api/comms/contacts' && request.method() === 'GET' && !configured) return json(route, {
+      if (url.pathname === '/api/v1/comms/contacts' && request.method() === 'GET' && !configured) return json(route, {
         rows: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 },
       })
       // People lists the person just created, as the CRM now holds them.
-      if (url.pathname === '/api/comms/contacts' && request.method() === 'GET' && created.length
+      if (url.pathname === '/api/v1/comms/contacts' && request.method() === 'GET' && created.length
         && url.searchParams.get('view') !== 'unlinked') return json(route, {
         rows: created.map((record) => ({ kind: 'record', record, seed: record.key.recordId })),
         meta: { hasMore: false, nextCursor: null, prevCursor: null, total: created.length },
       })
-      if (url.pathname === '/api/comms/customers' && request.method() === 'GET') return json(route, {
+      if (url.pathname === '/api/v1/comms/customers' && request.method() === 'GET') return json(route, {
         records: created, scopes: configured ? [{ teamId: base.ids.team, provider: 'hubspot', status: 'ready', nextCursor: null }] : [],
         nextCursor: null,
       })
-      if (url.pathname.startsWith('/api/comms/crm-profiles/') && url.pathname.endsWith('/catalog'))
+      if (url.pathname.startsWith('/api/v1/comms/crm-profiles/') && url.pathname.endsWith('/catalog'))
         return json(route, contactCrmCatalog(base.ids.team, canConfigure))
       if (url.pathname.endsWith('/relations/pending')) return json(route, null)
-      if (url.pathname.startsWith('/api/comms/crm-records/') && url.pathname.endsWith('/schema'))
+      if (url.pathname.startsWith('/api/v1/comms/crm-records/') && url.pathname.endsWith('/schema'))
         return json(route, contactCrmSchema(base.ids.team, 'contacts', canConfigure))
-      if (url.pathname.startsWith('/api/comms/crm-records/') && url.pathname.endsWith('/created-17')) {
+      if (url.pathname.startsWith('/api/v1/comms/crm-records/') && url.pathname.endsWith('/created-17')) {
         const record = created[0]
         return json(route, { schema: contactCrmSchema(base.ids.team, 'objects', canConfigure),
           record: { id: 'created-17', displayName: record.displayName, version: '1',
@@ -68,7 +68,7 @@ const creationFixture = (createCommsFixtures, {
       }
       if (url.pathname.endsWith('/created-17')) return json(route, created[0])
       // The person page asks what newsletters know about the new person: nothing yet.
-      if (url.pathname.startsWith('/api/comms/newsletter/records/')) return json(route, { recent: [], skipped: [] })
+      if (url.pathname.startsWith('/api/v1/comms/newsletter/records/')) return json(route, { recent: [], skipped: [] })
       return base.respond(route, request)
     },
   }

@@ -25,7 +25,7 @@ const monitorOptions = (api: ReturnType<typeof useApiClient>, executorId: string
     queryKey: executorKeys.monitor(executorId),
     enabled: enabled && Boolean(executorId),
     placeholderData: undefined,
-    queryFn: () => api.get(`/api/executors/${executorId}/monitor`, ExecutorMonitorViewSchema),
+    queryFn: () => api.get(`/api/v1/executors/${executorId}/monitor`, ExecutorMonitorViewSchema),
     refetchInterval: EXECUTOR_MONITOR_UPLOAD_INTERVAL_MS,
     refetchIntervalInBackground: false,
     staleTime: 0,

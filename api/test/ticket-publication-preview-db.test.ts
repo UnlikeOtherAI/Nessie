@@ -46,7 +46,7 @@ dbTest('owner preview freezes body, destination and copied image without exposin
   t.after(s.cleanup)
   const app = s.appFor()
   t.after(() => app.close())
-  const url = `/api/approvals/${s.approval.id}/ticket-comment`
+  const url = `/api/v1/workflows/approvals/${s.approval.id}/ticket-comment`
   const response = await app.inject({ method: 'GET', url })
   assert.equal(response.statusCode, 200, response.body)
   assert.equal(response.headers['cache-control'], 'private, no-store')
@@ -74,7 +74,7 @@ dbTest('another person including an organization admin cannot preview the privat
     const app = s.appFor(randomUUID(), role)
     t.after(() => app.close())
     for (const suffix of ['', `/files/${s.draft.files[0]!.attachmentId}`]) {
-      const response = await app.inject({ method: 'GET', url: `/api/approvals/${s.approval.id}/ticket-comment${suffix}` })
+      const response = await app.inject({ method: 'GET', url: `/api/v1/workflows/approvals/${s.approval.id}/ticket-comment${suffix}` })
       assert.equal(response.statusCode, 404, response.body)
       assert.equal(response.body.includes('login error'), false)
       assert.equal(response.body.includes(s.original.attachment.id), false)
@@ -88,7 +88,7 @@ dbTest('preview closes when work or destination changes and cannot expose an una
   t.after(s.cleanup)
   const app = s.appFor()
   t.after(() => app.close())
-  const url = `/api/approvals/${s.approval.id}/ticket-comment`
+  const url = `/api/v1/workflows/approvals/${s.approval.id}/ticket-comment`
   assert.equal((await app.inject({ method: 'GET', url: `${url}/files/${s.original.attachment.id}` })).statusCode, 404)
   await s.prisma.taskExternalLink.update({ where: { taskId: s.task.id }, data: { externalId: randomUUID() } })
   assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404)
@@ -123,7 +123,7 @@ for (const state of ['unknown', 'completed'] as const) {
       assert.equal(JSON.stringify(status?.context).includes(privateId), false)
     }
     for (const suffix of ['', `/files/${s.draft.files[0]!.attachmentId}`]) {
-      const response = await app.inject({ method: 'GET', url: `/api/approvals/${s.approval.id}/ticket-comment${suffix}` })
+      const response = await app.inject({ method: 'GET', url: `/api/v1/workflows/approvals/${s.approval.id}/ticket-comment${suffix}` })
       assert.equal(response.statusCode, 404)
       assert.equal(response.body.includes('login error'), false)
     }
@@ -140,7 +140,7 @@ dbTest('publication expiration closes its draft and copied bytes even while appr
   await s.prisma.ticketCommentPublication.update({ where: { id: s.draft.publicationId },
     data: { expiresAt: new Date(Date.now() - 1_000) } })
   for (const suffix of ['', `/files/${s.draft.files[0]!.attachmentId}`]) {
-    const response = await app.inject({ method: 'GET', url: `/api/approvals/${s.approval.id}/ticket-comment${suffix}` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/workflows/approvals/${s.approval.id}/ticket-comment${suffix}` })
     assert.equal(response.statusCode, 404)
     assert.equal(response.headers['cache-control'], 'private, no-store')
     assert.equal(response.body.includes('login error'), false)

@@ -1,3 +1,4 @@
+import { requestRecord } from '../../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { MetaGraphError } from '@nessie/comms-meta'
 import {
@@ -41,7 +42,7 @@ export const registerCommsMetaConnectRoutes = (
   const { config, encryptionKeyRing, prisma, requireActorContext, requireUserActor } = deps
   const connectScreen = `${commsAdminBaseUrl(config)}/comms/accounts/connect`
 
-  app.get('/api/comms/meta/status', async (request, reply) => {
+  app.get('/api/v1/comms/meta/status', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     return createApiResponse(CommsMetaStatusSchema.parse({
@@ -50,7 +51,7 @@ export const registerCommsMetaConnectRoutes = (
     }))
   })
 
-  app.post('/api/comms/meta/connect', async (request, reply) => {
+  app.post('/api/v1/comms/meta/connect', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
@@ -64,7 +65,7 @@ export const registerCommsMetaConnectRoutes = (
   })
 
   app.get('/api/comms/meta/callback', { config: { public: true } }, async (request, reply) => {
-    const query = request.query as Record<string, unknown>
+    const query = requestRecord.parse(request.query)
     const state = typeof query.state === 'string' ? query.state : null
     const invalid = (): FastifyReply => reply.redirect(`${connectScreen}?error=state_invalid`)
     if (!meta || !state || state.startsWith(WHATSAPP_NATIVE_STATE_PREFIX)) return invalid()
@@ -109,7 +110,7 @@ export const registerCommsMetaConnectRoutes = (
     return landing()
   })
 
-  app.get('/api/comms/meta/connect/:id', async (request, reply) => {
+  app.get('/api/v1/comms/meta/connect/:id', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -121,7 +122,7 @@ export const registerCommsMetaConnectRoutes = (
     }
   })
 
-  app.post('/api/comms/meta/connect/:id/complete', async (request, reply) => {
+  app.post('/api/v1/comms/meta/connect/:id/complete', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply

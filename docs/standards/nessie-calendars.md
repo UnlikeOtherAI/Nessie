@@ -99,10 +99,10 @@ event would be offered as free.
 `api/src/services/nessie-calendars.ts` holds the functions as one person in
 their selected team. They are called by:
 
-- **The page's routes**: `GET` and `POST /api/calendars`, `PATCH` and `DELETE
-  /api/calendars/:id`, `POST /api/calendars/:id/events`, `PUT` and `DELETE
-  /api/calendars/events/:id`.
-  `GET /api/calendars` answers with the calendars the person may read and,
+- **The page's routes**: `GET` and `POST /api/v1/comms/calendars`, `PATCH` and `DELETE
+  /api/v1/comms/calendars/:id`, `POST /api/v1/comms/calendars/:id/events`, `PUT` and `DELETE
+  /api/v1/comms/calendars/events/:id`.
+  `GET /api/v1/comms/calendars` answers with the calendars the person may read and,
   beside them, `accounts`: their own provider accounts in this team (which
   account, and whether its calendar is `connected`, `needs_permission` or
   `needs_reauthorization`). It is the menu's Calendars list, and no provider

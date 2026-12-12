@@ -20,7 +20,7 @@ try {
   for (const [width, height] of [[320, 844], [390, 844], [820, 1180], [1280, 800]]) {
     const { context, page } = await createCommsPage(browser, createCommsFixtures(), width, height, false, width <= 390)
     const listId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbee'
-    await context.route('**/api/comms/contact-lists', (route) => route.fulfill({
+    await context.route('**/api/v1/comms/contact-lists', (route) => route.fulfill({
       contentType: 'application/json', body: JSON.stringify({ data: { lists: [{
         id: listId, name: 'Spring newsletter', count: 1, createdAt: '2026-10-13T10:00:00Z',
       }] } }),
@@ -168,7 +168,7 @@ try {
       const emptyMail = (route) => route.fulfill({
         contentType: 'application/json', body: JSON.stringify({ data: [] }),
       })
-      await context.route('**/api/mail/accounts', emptyMail)
+      await context.route('**/api/v1/comms/mail/accounts', emptyMail)
       await page.reload({ waitUntil: 'domcontentloaded' })
       const firstMailbox = menu.getByRole('button', { name: 'Connect your first mailbox', exact: true })
       await firstMailbox.click()
@@ -176,7 +176,7 @@ try {
       await page.keyboard.press('Escape')
       await connect.waitFor({ state: 'detached' })
       assert(await firstMailbox.isVisible(), 'Dismissing setup hid the first mailbox action')
-      await context.unroute('**/api/mail/accounts', emptyMail)
+      await context.unroute('**/api/v1/comms/mail/accounts', emptyMail)
       await page.reload({ waitUntil: 'domcontentloaded' })
       assert(await mailboxSection.getAttribute('aria-expanded') === 'false', 'Setup changed the saved section state')
       await mailboxSection.click()
@@ -252,7 +252,7 @@ try {
       }
       // A populated feed remains a Clients destination and opens its own review list; so
       // does anyone not in the CRM yet, counted, between People and the lists.
-      await context.route('**/api/comms/contacts/counts*', (route) => route.fulfill({
+      await context.route('**/api/v1/comms/contacts/counts*', (route) => route.fulfill({
         contentType: 'application/json', body: JSON.stringify({ data: { all: 1, unlinked: 3, suggestions: 2 } }),
       }))
       await page.reload({ waitUntil: 'domcontentloaded' })
@@ -272,12 +272,12 @@ try {
       await menu.waitFor()
       if (width === 390 || width === 1280) {
         let toReview = 0
-        await context.route('**/api/comms/outbox/summary*', (route) => route.fulfill({
+        await context.route('**/api/v1/comms/outbox/summary*', (route) => route.fulfill({
           contentType: 'application/json', body: JSON.stringify({ data: { lifecycleReady: false, requests: [],
             counts: { scheduled: 0, sent: 0, skipped: 0, to_review: toReview, with_agent: 0 } } }),
         }))
         await Promise.all([
-          page.waitForResponse(response => new URL(response.url()).pathname === '/api/comms/outbox/summary'),
+          page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/comms/outbox/summary'),
           page.reload({ waitUntil: 'domcontentloaded' }),
         ])
         await inboxMine.waitFor()

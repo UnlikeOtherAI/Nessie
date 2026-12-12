@@ -120,7 +120,7 @@ import SwiftUI
     payload = draft.pending ?? payload
     do {
       if checking, !draft.pendingMessage.isEmpty, !draft.pendingConversation.isEmpty {
-        let live = try await api.get("/api/comms/conversations/" + inboxSegment(draft.pendingConversation))
+        let live = try await api.get("/api/v1/comms/conversations/" + inboxSegment(draft.pendingConversation))
         if let message = live["messages"].items.first(where: { $0.id == draft.pendingMessage }),
           ["sent", "failed"].contains(message["deliveryState"].text) {
           try finish(message["deliveryState"].text, id: draft.pendingConversation, receipt: receipt)
@@ -130,7 +130,7 @@ import SwiftUI
       if !checking, email { try await media.validate(api: api, body: draft.text) }
       try receipt.save(payload, lane: "first", messageID: draft.pendingMessage, conversationID: draft.pendingConversation, files: draft.files)
       draft.pending = payload
-      let data = try await api.get("/api/comms/" + (email ? "email" : "sms") + "/conversations", "POST", payload)
+      let data = try await api.get("/api/v1/comms/" + (email ? "email" : "sms") + "/conversations", "POST", payload)
       let id = data["conversationId"].text
       let state = data["deliveryState"].text
       draft.pendingMessage = data["messageId"].text
@@ -272,7 +272,7 @@ struct ClientsInboxTicket: View {
       .task {
         await restoreTicket()
         do {
-          projects = try await api.get("/api/projects").items
+          projects = try await api.get("/api/v1/tasks/projects").items
           let previous = UserDefaults.standard.string(forKey: projectPreference)
           project = projects.first { $0.id == previous }?.id ?? projects.first?.id ?? ""
         }

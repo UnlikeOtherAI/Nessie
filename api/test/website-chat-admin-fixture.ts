@@ -106,7 +106,7 @@ export const send = (method: 'POST' | 'PATCH' | 'DELETE', url: string, body: unk
 })
 
 export const createChat = async (app: FastifyInstance, body: Record<string, unknown> = { label: 'Website' }) => {
-  const created = await app.inject(send('POST', '/api/comms/website-chat', body))
+  const created = await app.inject(send('POST', '/api/v1/comms/website-chat', body))
   if (created.statusCode !== 200) throw new Error(`create failed: ${created.body}`)
   return created.json().data.endpointId as string
 }

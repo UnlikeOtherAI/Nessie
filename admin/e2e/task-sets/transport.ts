@@ -74,7 +74,7 @@ const responsePage = <T,>(all: T[], path: string) => {
 }
 const post = async (path: string, body: unknown) => {
   calls.push({ method: 'POST', path, body: clone(body) })
-  if (path === '/api/task-sets') {
+  if (path === '/api/v1/tasks/task-sets') {
     const input = TaskSetCreateSchema.parse(body)
     set = { ...set, ...input, source: input.source ?? null, receiver: input.receiver ?? null }
     return clone(set)
@@ -110,20 +110,20 @@ const post = async (path: string, body: unknown) => {
 
 export const client = {
   get: async (path: string) => {
-    if (path === '/api/executors') return [{ id: 'mini', name: 'Mac mini' }]
-    if (path === '/api/task-sets/processors') return clone(processors)
-    if (path === '/api/local-inference/hosts') return { hosts: [host()], meta: { total: 1 } }
-    if (path.startsWith('/api/agents')) return [{ id: ids.agent, name: 'Report writer' }]
-    if (path === '/api/channels') return [{ id: ids.channel, label: 'Research team' }]
-    if (path.startsWith('/api/knowledge-base/spaces/') && path.includes('/pages')) return [file]
-    if (path.startsWith('/api/knowledge-base/pages/')) return file
+    if (path === '/api/v1/executors') return [{ id: 'mini', name: 'Mac mini' }]
+    if (path === '/api/v1/tasks/task-sets/processors') return clone(processors)
+    if (path === '/api/v1/inference/local/hosts') return { hosts: [host()] }
+    if (path.startsWith('/api/v1/agents')) return [{ id: ids.agent, name: 'Report writer' }]
+    if (path === '/api/v1/messaging/channels') return [{ id: ids.channel, label: 'Research team' }]
+    if (path.startsWith('/api/v1/knowledge/spaces/') && path.includes('/pages')) return [file]
+    if (path.startsWith('/api/v1/knowledge/pages/')) return file
     if (path.includes('/items/')) return clone(items.find((item) => path.endsWith(item.id)))
-    if (path === `/api/task-sets/${ids.set}`) return clone(set)
+    if (path === `/api/v1/tasks/task-sets/${ids.set}`) return clone(set)
     throw new Error(`Unexpected GET ${path}`)
   },
   getPage: async (path: string) => {
     calls.push({ method: 'GET', path })
-    if (path.startsWith('/api/knowledge-base/spaces')) return responsePage([{ id: ids.space, name: 'Research' }], path)
+    if (path.startsWith('/api/v1/knowledge/spaces')) return responsePage([{ id: ids.space, name: 'Research' }], path)
     return path.includes('/items') ? responsePage(items, path) : responsePage([set], path)
   },
   post,

@@ -77,7 +77,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   roster as one more tab, Everyone (`?tab=organisation`), never a choice of
   another team. Pending invitations (`?tab=pending`) and Automatic team access
   are tabs with or without a team roster: the organisation's for whoever
-  administers it, the team's otherwise. It reads one route for both (`GET /api/people`, the people
+  administers it, the team's otherwise. It reads one route for both (`GET /api/v1/identity/people`, the people
   read model in [team-model.md](team-model.md)) and each roster action sends
   the working team as
   `?team=`. A team's page never re-implements a setting: its Overrides tab,
@@ -111,7 +111,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   `locked` semantics and the same greyed-out-and-say-who treatment below a
   lock. The rule is written once as a pure function in `@nessie/schemas`
   `secret-precedence.ts` and consumed by both the screen and
-  `POST /api/secrets`, because the failure this standard exists to prevent is
+  `POST /api/v1/workflows/secrets`, because the failure this standard exists to prevent is
   two orderings, not two tables. See
   [docs/secret-management-spec.md](../secret-management-spec.md) → "Scope".
 - **Authorship mirrors the routes a person's buttons already call.** The
@@ -119,7 +119,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   person's own. Teams carry no `organization_id` of their own — tenancy runs
   through their project — so the FK cannot prove tenancy and the service must.
 - **A selected person is an exception with a named key, not a generic reader
-  capability.** `GET /api/settings/scoped` ordinarily resolves personal
+  capability.** `GET /api/v1/workflows/settings/scoped` ordinarily resolves personal
   settings only for its caller. A registered administrator-authored key may
   name one active local member for a personal-scope read when the same live
   organisation-administration authority required by its write is present. The
@@ -136,7 +136,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   original assurance; when that assurance cannot be recovered, the route returns
   503 without making an upstream request or granting access from a stale local role. A live
   UOA member receives 403 even when the local role still says owner.
-  `/api/organizations/current`
+  `/api/v1/identity/organizations/current`
   answers with that same resolver, so the admin reads the one status through
   `useOrganizationAdministration` (`admin/src/facades/organization/hooks.ts`)
   and never re-derives it from roles — a second derivation is how a local
@@ -148,7 +148,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   interface (`team.interface`, `work` or `family`) is a team-scope row written
   once, when the team is created, by `writeTeamInterface`
   (`@nessie/team-admin` `team-interface.ts`) and read by `readTeamInterface`.
-  `writeScopedSetting` and `PUT /api/settings/scoped/:key` both refuse the key
+  `writeScopedSetting` and `PUT /api/v1/workflows/settings/scoped/:key` both refuse the key
   at every scope, so no organisation or personal row exists and the team's row
   is the whole cascade's answer; no row means `work`.
 
@@ -173,7 +173,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   where somebody keeps time, and refuses `followsDevice` above the person
   ([person settings](person-settings.md#time-zone)).
 
-- **A write is audited, never the value.** `PUT /api/settings/scoped/:key`
+- **A write is audited, never the value.** `PUT /api/v1/workflows/settings/scoped/:key`
   (`api/src/routes/scoped-settings.ts`) emits `setting.scoped.written` with
   which scope and level the write landed at and whether it was locked; the
   value itself is not put in the metadata at all, and audit metadata is

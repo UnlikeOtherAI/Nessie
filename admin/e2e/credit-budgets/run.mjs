@@ -55,12 +55,12 @@ try {
       await context.route('**/api/**', async (route) => {
         const path = new URL(route.request().url()).pathname
         asked.push(path)
-        if (path === '/api/billing/capability') return route.fulfill({ json: { data: capability } })
-        if (path === '/api/billing/credit-budgets') {
+        if (path === '/api/v1/billing-platform/billing/capability') return route.fulfill({ json: { data: capability } })
+        if (path === '/api/v1/billing-platform/billing/credit-budgets') {
           if (route.request().method() === 'PUT') writes.push(route.request().postDataJSON())
           return route.fulfill({ json: { data: list } })
         }
-        if (path === '/api/storage/quotas') return route.fulfill({ json: { data: { quotas: [
+        if (path === '/api/v1/billing-platform/storage/quotas') return route.fulfill({ json: { data: { quotas: [
           { scopeType: 'team', scopeId: ids.team, name: 'Selected team',
             limitBytes: '10737418240', usedBytes: '2147483648' },
         ] } } })

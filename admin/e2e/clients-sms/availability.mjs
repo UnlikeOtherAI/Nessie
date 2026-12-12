@@ -8,8 +8,8 @@ const widths = [1280, 390]
 const resize = (page, width) => page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
 const noOverflow = async (page) => assert.ok(await page.evaluate(() =>
   document.documentElement.scrollWidth <= innerWidth), 'No horizontal overflow')
-const smsReads = (calls) => calls.filter((call) => call.path.startsWith('/api/sms/')
-  && call.path !== '/api/sms/status')
+const smsReads = (calls) => calls.filter((call) => call.path.startsWith('/api/v1/comms/sms-administration/')
+  && call.path !== '/api/v1/comms/sms-administration/status')
 const shown = (locator) => locator.filter({ visible: true })
 /** The Clients doorway: a team with no channel yet offers Add channel, whose SMS card is checked here. */
 const openSmsCard = async (page, origin) => {

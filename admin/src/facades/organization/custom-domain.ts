@@ -9,7 +9,7 @@ type Settings = {
   target: string
   canonical: string
 }
-const endpoint = '/api/team/custom-domain'
+const endpoint = '/api/v1/identity/team/custom-domain'
 
 export function useTeamCustomDomain() {
   const api = useApiClient()

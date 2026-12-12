@@ -19,7 +19,7 @@ try {
     const categoryWrites = []
     page.on('pageerror', (error) => errors.push(String(error)))
     page.on('request', (request) => {
-      if (request.method() === 'POST' && request.url().includes('/api/platform-skills/categories')) categoryWrites.push(request.url())
+      if (request.method() === 'POST' && request.url().includes('/api/v1/agents/platform-skills/categories')) categoryWrites.push(request.url())
     })
     await page.goto(`${ADMIN_URL}/e2e/platform-skills/validation.html`)
     await page.getByTestId('skills-validation').waitFor()

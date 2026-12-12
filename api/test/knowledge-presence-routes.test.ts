@@ -49,10 +49,10 @@ const frame = (pageId: string, clientId: string, mode: 'viewing' | 'editing' | '
 })
 
 const post = (fixture: SpreadsheetRouteFixture, actor: RouteActor, pageId: string, body: unknown) =>
-  fixture.request(actor, { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/presence`, payload: { frame: body } })
+  fixture.request(actor, { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/presence`, payload: { frame: body } })
 
 const snapshotOf = async (fixture: SpreadsheetRouteFixture, actor: RouteActor, pageId: string) => {
-  const response = await fixture.request(actor, { method: 'GET', url: `/api/knowledge-base/pages/${pageId}/presence` })
+  const response = await fixture.request(actor, { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/presence` })
   assert.equal(response.statusCode, 200, response.body)
   return (response.json() as { data: CollabPresenceSnapshot }).data
 }
@@ -78,7 +78,7 @@ dbTest('a document page opens a live lane, and joining asks the peers to re-anno
   try {
     const pageId = await createPage(fixture)
     const clientId = randomUUID()
-    const response = await fetch(`${address}/api/knowledge-base/pages/${pageId}/live?clientId=${clientId}`, {
+    const response = await fetch(`${address}/api/v1/knowledge/pages/${pageId}/live?clientId=${clientId}`, {
       headers: { 'x-spreadsheet-actor': 'reader' },
       signal: abort.signal,
     })
@@ -99,7 +99,7 @@ dbTest('a file node has no presence surface — except a markdown document store
   const fixture = await seedSpreadsheetRoutes('collab-file-node')
   try {
     const pdf = await createPage(fixture, { kind: 'file', title: 'scan.pdf' })
-    const lane = await fixture.request('owner', { method: 'GET', url: `/api/knowledge-base/pages/${pdf}/live?clientId=c1` })
+    const lane = await fixture.request('owner', { method: 'GET', url: `/api/v1/knowledge/pages/${pdf}/live?clientId=c1` })
     assert.equal(lane.statusCode, 404)
     assert.equal((lane.json() as { error: { code: string } }).error.code, 'KNOWLEDGE_PAGE_NOT_FOUND')
     assert.equal((await post(fixture, 'owner', pdf, frame(pdf, 'c1'))).statusCode, 404)
@@ -141,8 +141,8 @@ dbTest('somebody outside the space is refused, and a view share lets them in as 
   try {
     const pageId = await createPage(fixture, { spaceId: fixture.personalSpaceId })
     assert.equal((await post(fixture, 'outsider', pageId, frame(pageId, 'o1'))).statusCode, 403)
-    assert.equal((await fixture.request('outsider', { method: 'GET', url: `/api/knowledge-base/pages/${pageId}/presence` })).statusCode, 403)
-    assert.equal((await fixture.request('outsider', { method: 'GET', url: `/api/knowledge-base/pages/${pageId}/live?clientId=o1` })).statusCode, 403)
+    assert.equal((await fixture.request('outsider', { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/presence` })).statusCode, 403)
+    assert.equal((await fixture.request('outsider', { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/live?clientId=o1` })).statusCode, 403)
 
     await fixture.prisma.knowledgePageShare.create({
       data: {
@@ -212,7 +212,7 @@ dbTest('the snapshot is whoever re-announces, and empty after they leave', async
     // The member closes the tab: the leave lands inside the window and wins.
     const leaving = answerRequests(fixture, pageId, async () => {
       await post(fixture, 'member', pageId, { ...frame(pageId, 'member-pane'), reason: 'reannounce' })
-      await fixture.request('member', { method: 'DELETE', url: `/api/knowledge-base/pages/${pageId}/presence?clientId=member-pane` })
+      await fixture.request('member', { method: 'DELETE', url: `/api/v1/knowledge/pages/${pageId}/presence?clientId=member-pane` })
     })
     const after = await snapshotOf(fixture, 'owner', pageId)
     leaving()
@@ -230,7 +230,7 @@ dbTest('nobody can take another person off the page with their client id', async
     // sends a leave and a frame under it inside the same window.
     const stop = answerRequests(fixture, pageId, async () => {
       await post(fixture, 'member', pageId, { ...frame(pageId, 'member-pane'), reason: 'reannounce' })
-      await fixture.request('owner', { method: 'DELETE', url: `/api/knowledge-base/pages/${pageId}/presence?clientId=member-pane` })
+      await fixture.request('owner', { method: 'DELETE', url: `/api/v1/knowledge/pages/${pageId}/presence?clientId=member-pane` })
       await post(fixture, 'owner', pageId, { ...frame(pageId, 'member-pane'), reason: 'reannounce' })
     })
     const snapshot = await snapshotOf(fixture, 'member', pageId)

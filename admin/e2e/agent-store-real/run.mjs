@@ -59,8 +59,8 @@ try {
   const publisher = await openPerson(browser, ownerToken, SHOTS, 'owner')
   people.push(publisher)
   const teamPublished = await publish(publisher, source.id, ownerToken, 'team')
-  const listing = await call(`/api/agent-store/listings/${teamPublished.slug}`, { token: colleague.token })
-  const items = await call(`/api/agent-store/listings/${teamPublished.slug}/items`, { token: colleague.token })
+  const listing = await call(`/api/v1/agents/agent-store/listings/${teamPublished.slug}`, { token: colleague.token })
+  const items = await call(`/api/v1/agents/agent-store/listings/${teamPublished.slug}/items`, { token: colleague.token })
   await invisible(teamPublished.slug, siblingToken, items.items[0].id)
   await invisible(teamPublished.slug, outsider.token, items.items[0].id)
   const installer = await openPerson(browser, colleague.token, SHOTS, 'member', 390)
@@ -68,13 +68,13 @@ try {
   const installedId = await install(installer, teamPublished.slug, 'Installed Handover')
   const memoryId = await verifyInstall(prisma, installedId, scope, colleague.id, teamPublished.versionId,
     colleague.token)
-  for (const path of [`/api/agents/${installedId}`, `/api/agents/${installedId}/store`,
-    `/api/agent-store/versions/${teamPublished.versionId}`]) {
+  for (const path of [`/api/v1/agents/${installedId}`, `/api/v1/agents/${installedId}/store`,
+    `/api/v1/agents/agent-store/versions/${teamPublished.versionId}`]) {
     assert.equal((await request(path, { token: siblingToken })).status, 404,
       `an owner standing in the sibling team cannot read ${path}`)
   }
   const runId = await runRecalls(prisma, model, scope, ownerToken, installer, installedId)
-  await call(`/api/agents/${installedId}/store/load-learned`, { body: {}, method: 'POST', token: colleague.token })
+  await call(`/api/v1/agents/${installedId}/store/load-learned`, { body: {}, method: 'POST', token: colleague.token })
   const secondRunId = await runRecalls(prisma, model, scope, ownerToken, installer, installedId)
   const memoriesAfter = await prisma.thought.count({ where: { ownerId: installedId,
     metadata: { path: ['memory_origin'], equals: 'agent_store_install' } } })
@@ -83,10 +83,10 @@ try {
   await invisible(publicSubmission.slug, outsider.token, items.items[0].id)
   const reviewPerson = await openPerson(browser, reviewer.token, SHOTS, 'reviewer')
   people.push(reviewPerson)
-  const review = await call(`/api/agent-store/review/${publicSubmission.versionId}`, { token: reviewer.token })
+  const review = await call(`/api/v1/agents/agent-store/review/${publicSubmission.versionId}`, { token: reviewer.token })
   await approve(reviewPerson, publicSubmission.versionId, review.items)
   await eventually(async () => {
-    const published = await call(`/api/agent-store/listings/${publicSubmission.slug}`, { token: outsider.token })
+    const published = await call(`/api/v1/agents/agent-store/listings/${publicSubmission.slug}`, { token: outsider.token })
     assert.equal(published.audience, 'global')
   })
   const otherPerson = await openPerson(browser, outsider.token, SHOTS, 'other-org')

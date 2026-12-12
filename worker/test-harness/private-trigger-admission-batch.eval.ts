@@ -62,7 +62,7 @@ test('owner fires and pauses independent private tasks before dispatch', { timeo
     let nextRunAt = tick.toISOString()
     if (entry === '03.01') nextRunAt = '2032-01-01T09:00:00.000Z'
     if (entry === '05.07') nextRunAt = '2030-12-31T09:00:00.000Z'
-    const created = await api.observeSignedResource('POST', '/api/agents/' + agentId + '/triggers', {
+    const created = await api.observeSignedResource('POST', '/api/v1/workflows/agents/' + agentId + '/triggers', {
       type, config, visibility: 'private', targetChannelId: channelId, targetThreadId: thread.id,
       nextRunAt,
     })
@@ -70,7 +70,7 @@ test('owner fires and pauses independent private tasks before dispatch', { timeo
     const triggerId: string = JSON.parse(created.body).data.id
     let pauseRequest: string | null = null
     if (!active) {
-      const paused = await api.observeSignedResource('POST', '/api/triggers/' + triggerId + '/pause', {})
+      const paused = await api.observeSignedResource('POST', '/api/v1/workflows/triggers/' + triggerId + '/pause', {})
       assert.equal(paused.status, 200, paused.body)
       pauseRequest = paused.requestId
     }
@@ -87,7 +87,7 @@ test('owner fires and pauses independent private tasks before dispatch', { timeo
   save('plan', { product: '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4', tick, organizationId,
     teamId, channelId, userId, agentId, calibration, rows })
   const fire = async (row: typeof calibration) => {
-    const reply = await api.observeSignedResource('POST', '/api/triggers/' + row.triggerId + '/fire',
+    const reply = await api.observeSignedResource('POST', '/api/v1/workflows/triggers/' + row.triggerId + '/fire',
       { dedupeKey: row.dedupeKey, prompt: 'Please confirm my task.' })
     const body = JSON.parse(reply.body)
     return { triggerId: row.triggerId, requestId: reply.requestId, status: reply.status,

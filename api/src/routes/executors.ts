@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { registerDevPlacementRoutes } from './dev-placement.js'
 import { registerDevMachineRoutes } from './dev-machines.js'
 import { registerExecutorMonitorRoute } from './executor-monitor.js'
@@ -102,7 +103,7 @@ export const registerExecutorRoutes = (
     requireUserActor,
   } = deps
 
-  app.post('/api/executors', async (request, reply) => {
+  app.post('/api/v1/executors', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(CreateExecutorBodySchema, request.body, reply)
@@ -130,7 +131,7 @@ export const registerExecutorRoutes = (
     }
   })
 
-  app.post('/api/executor-availability', async (request, reply) => {
+  app.post('/api/v1/executors/executor-availability', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(ExecutorAvailabilityRequestBodySchema, request.body, reply)
@@ -144,7 +145,7 @@ export const registerExecutorRoutes = (
     }
   })
 
-  app.post('/api/runs/:runId/executor-bind', async (request, reply) => {
+  app.post('/api/v1/executors/runs/:runId/executor-bind', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (actorContext.actor.actorType !== 'user') {
@@ -162,7 +163,7 @@ export const registerExecutorRoutes = (
       )
       return reply
     }
-    const { runId } = request.params as { runId: string }
+    const { runId } = routeParams(request.params, 'runId')
     try {
       const binding = await bindExecutorCandidate(prisma, {
         actorUserId: actorContext.actor.actorId,
@@ -189,13 +190,13 @@ export const registerExecutorRoutes = (
    * exists, then create and bind the exact run in one transaction. This is
    * deliberately distinct from asynchronous ordinary-message orchestration.
    */
-  app.post('/api/threads/:threadId/executor-runs', async (request, reply) => {
+  app.post('/api/v1/executors/threads/:threadId/executor-runs', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
     const body = parseInput(ExecutorRunLaunchBodySchema, request.body, reply)
     if (!body) return reply
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     try {
       const launched = await launchExecutorRun(prisma, actorContext, { ...body, threadId })
       if (launched.kind === 'thread_not_found') {
@@ -223,12 +224,12 @@ export const registerExecutorRoutes = (
     }
   })
 
-  app.post('/api/executor-access-changes/:accessChangeId/reject', async (request, reply) => {
+  app.post('/api/v1/executors/executor-access-changes/:accessChangeId/reject', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(ConfirmExecutorAccessChangeBodySchema, request.body, reply)
     if (!body) return reply
-    const { accessChangeId } = request.params as { accessChangeId: string }
+    const { accessChangeId } = routeParams(request.params, 'accessChangeId')
     try {
       const result = await rejectExecutorAccessChange(prisma, actorContext, {
         accessChangeId,
@@ -251,10 +252,10 @@ export const registerExecutorRoutes = (
     }
   })
 
-  app.get('/api/executors/:executorId', async (request, reply) => {
+  app.get('/api/v1/executors/:executorId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { executorId } = request.params as { executorId: string }
+    const { executorId } = routeParams(request.params, 'executorId')
     const found = await getExecutorForUser(prisma, actorContext, executorId)
     if (!found) {
       sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Executor not found')
@@ -266,10 +267,10 @@ export const registerExecutorRoutes = (
     }))
   })
 
-  app.get('/api/executors/:executorId/access', async (request, reply) => {
+  app.get('/api/v1/executors/:executorId/access', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { executorId } = request.params as { executorId: string }
+    const { executorId } = routeParams(request.params, 'executorId')
     const people = await prepareExecutorAssignmentPeople(deps, actorContext)
     const access = await getExecutorAccessView(prisma, actorContext, executorId, people)
     if (!access) {
@@ -279,10 +280,10 @@ export const registerExecutorRoutes = (
     return createApiResponse(ExecutorAccessViewSchema.parse(access))
   })
 
-  app.get('/api/executors/:executorId/workspace-reviews', async (request, reply) => {
+  app.get('/api/v1/executors/:executorId/workspace-reviews', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { executorId } = request.params as { executorId: string }
+    const { executorId } = routeParams(request.params, 'executorId')
     try {
       const reviews = await listExecutorWorkspaceReviews(
         prisma,
@@ -297,10 +298,10 @@ export const registerExecutorRoutes = (
     }
   })
 
-  app.get('/api/executors/:executorId/pairing-pending', async (request, reply) => {
+  app.get('/api/v1/executors/:executorId/pairing-pending', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { executorId } = request.params as { executorId: string }
+    const { executorId } = routeParams(request.params, 'executorId')
     const pending = await getPendingExecutorEnrollment(prisma, actorContext, executorId)
     if (!pending) {
       sendApiError(reply, 404, 'EXECUTOR_ENROLLMENT_NOT_FOUND', 'No pending enrollment found')
@@ -309,10 +310,10 @@ export const registerExecutorRoutes = (
     return createApiResponse(PendingExecutorEnrollmentSchema.parse(pending))
   })
 
-  app.post('/api/executors/:executorId/pairing-confirm', async (request, reply) => {
+  app.post('/api/v1/executors/:executorId/pairing-confirm', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { executorId } = request.params as { executorId: string }
+    const { executorId } = routeParams(request.params, 'executorId')
     const body = parseInput(ConfirmExecutorEnrollmentBodySchema, request.body, reply)
     if (!body) return reply
     try {
@@ -326,7 +327,7 @@ export const registerExecutorRoutes = (
     }
   })
 
-  app.post('/api/executor-access-changes', async (request, reply) => {
+  app.post('/api/v1/executors/executor-access-changes', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(PrepareExecutorAccessChangeBodySchema, request.body, reply)
@@ -355,10 +356,10 @@ export const registerExecutorRoutes = (
     }
   })
 
-  app.get('/api/executor-access-changes/:accessChangeId', async (request, reply) => {
+  app.get('/api/v1/executors/executor-access-changes/:accessChangeId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { accessChangeId } = request.params as { accessChangeId: string }
+    const { accessChangeId } = routeParams(request.params, 'accessChangeId')
     const found = await getExecutorAccessChangeForUser(prisma, actorContext, accessChangeId)
     if (!found) {
       sendApiError(reply, 404, 'EXECUTOR_ACCESS_CHANGE_NOT_FOUND', 'Access change not found')
@@ -374,12 +375,12 @@ export const registerExecutorRoutes = (
     }))
   })
 
-  app.post('/api/executor-access-changes/:accessChangeId/confirm', async (request, reply) => {
+  app.post('/api/v1/executors/executor-access-changes/:accessChangeId/confirm', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(ConfirmExecutorAccessChangeBodySchema, request.body, reply)
     if (!body) return reply
-    const { accessChangeId } = request.params as { accessChangeId: string }
+    const { accessChangeId } = routeParams(request.params, 'accessChangeId')
     const accessChange = await getExecutorAccessChangeForUser(prisma, actorContext, accessChangeId)
     if (!accessChange) {
       sendApiError(reply, 404, 'EXECUTOR_ACCESS_CHANGE_NOT_FOUND', 'Access change not found')

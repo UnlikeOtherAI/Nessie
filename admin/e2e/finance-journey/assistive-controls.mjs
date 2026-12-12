@@ -16,7 +16,7 @@ try {
     const writes = []
     // Fail closed if a new UI handler turns a read or Cancel into a write.
     const network = await context.newCDPSession(page)
-    await network.send('Fetch.enable', { patterns: [{ urlPattern: origin + '/api/finance/*' }] })
+    await network.send('Fetch.enable', { patterns: [{ urlPattern: origin + '/api/v1/finance/*' }] })
     network.on('Fetch.requestPaused', async ({ requestId, request }) => {
       if (['GET', 'HEAD'].includes(request.method)) {
         await network.send('Fetch.continueRequest', { requestId })
@@ -55,7 +55,7 @@ try {
       await from.fill(since)
       const requested = page.waitForResponse(response => {
         const url = new URL(response.url())
-        return url.pathname === '/api/finance/cash/reports' && url.searchParams.get('since') === since
+        return url.pathname === '/api/v1/finance/cash/reports' && url.searchParams.get('since') === since
       })
       await apply.press('Enter')
       assert.equal((await requested).status(), 200)

@@ -11,7 +11,7 @@ export const usePortraitRedrawSummary = (
 ) =>
   useApiQuery<AgentPortraitRedrawSummary>({
     enabled: enabled && teamId !== null,
-    path: '/api/agent-portraits/redraw',
+    path: '/api/v1/agents/agent-portraits/redraw',
     queryKey: agentPortraitKeys.redraw(teamId),
     refetchInterval: polling ? REDRAW_POLL_MS : false,
   })
@@ -19,7 +19,7 @@ export const usePortraitRedrawSummary = (
 export const useStartPortraitRedraw = () =>
   useApiMutation<AgentPortraitRedrawStarted>({
     invalidate: [agentPortraitKeys.all],
-    mutationFn: (apiClient) => apiClient.post<AgentPortraitRedrawStarted>('/api/agent-portraits/redraw', {}),
+    mutationFn: (apiClient) => apiClient.post<AgentPortraitRedrawStarted>('/api/v1/agents/agent-portraits/redraw', {}),
   })
 
 export const useRefreshPortraitRedraw = () => {

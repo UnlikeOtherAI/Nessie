@@ -7,7 +7,7 @@ import { emitAuditEvent } from './audit.js'
 
 /*
  * Several explicit-grant rows for one agent, all or nothing, as the person
- * asking: the function behind `PATCH /api/mcp/tools/policy-targets/:agentId`
+ * asking: the function behind `PATCH /api/v1/integrations/mcp/tools/policy-targets/:agentId`
  * (the Access tab's group switch) and the MCP `nessie_agent_access_set` tool
  * (docs/standards/paired-agents.md → "Agents"). Each entry is decided by the
  * single-row writer, so a DeepWater row keeps its guards; a refused entry is

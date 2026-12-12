@@ -85,7 +85,7 @@ export const setupChatResources = async (t: TestContext) => {
   const personal: Recipient = { agentId: assistantId, principalUserId: presence.id }
   const ownPersonal: Recipient = { agentId: assistantId, principalUserId: userId }
   const send = async (threadId: string, recipients: Recipient[], rootMessageId?: string): Promise<string> => {
-    const data = await post(`/api/threads/${threadId}/messages`, { content: 'PodÃƒÂ­vej se prosÃƒÂ­m na obÃ„â€º strÃƒÂ¡nky.',
+    const data = await post(`/api/v1/messaging/threads/${threadId}/messages`, { content: 'PodÃƒÂ­vej se prosÃƒÂ­m na obÃ„â€º strÃƒÂ¡nky.',
       agentMentions: recipients.map(recipient => ({ type: 'agent', ...recipient })), rootMessageId })
     return data.message.id
   }

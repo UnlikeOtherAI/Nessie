@@ -18,7 +18,7 @@ export function registerOwnPayrollRoutes(app: FastifyInstance, deps: RouteDeps) 
   registerPayrollDetailsRoutes(app, deps)
   const run = employeeBoundary(deps)
   const confirm = employeeBoundary(deps, { emptyBody: true })
-  const base = '/api/finance/me/payslips'
+  const base = '/api/v1/finance/me/payslips'
   const verification = z.object({ verification: ExecutorSsoVerificationSchema.optional() }).strict()
   app.post(base + '/verification', (req, res) => confirm(req, res, async access => {
     if (!parse(noFields, req.query, res)) return

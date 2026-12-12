@@ -12,8 +12,8 @@ import { sendApiError } from '../lib/api.js'
  * working team is meant, as before. Naming a team grants nothing: each route
  * still asks whether the caller may act on that exact team.
  *
- * Read by the team roster (`/api/team/members*`, `/api/team/invitations*`) and
- * the team's automatic access rules (`/api/team/automatic-membership*`).
+ * Read by the team roster (`/api/v1/identity/team/members*`, `/api/v1/identity/team/invitations*`) and
+ * the team's automatic access rules (`/api/v1/identity/team/automatic-membership*`).
  */
 export const TeamTargetSchema = z.object({
   team: z.string().uuid().optional(),

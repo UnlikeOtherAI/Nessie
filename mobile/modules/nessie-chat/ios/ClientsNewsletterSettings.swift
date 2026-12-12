@@ -57,7 +57,7 @@ struct NewsletterSettings: View {
             var rows: [ChatValue] = []
             var seen = Set<String>()
             var query = URLComponents()
-            query.path = "/api/knowledge-base/spaces"
+            query.path = "/api/v1/knowledge/spaces"
             query.queryItems = [.init(name:"limit",value:"100")]
             while let path = query.string {
               let page = try await store.api.page(path)
@@ -74,7 +74,7 @@ struct NewsletterSettings: View {
           folders = []
           guard UUID(uuidString: space) != nil else { return }
           do {
-            let rows = try await store.api.get("/api/knowledge-base/spaces/" + space + "/page-summaries").items
+            let rows = try await store.api.get("/api/v1/knowledge/spaces/" + space + "/page-summaries").items
             try Task.checkCancellation()
             folders = rows.filter { $0["kind"].text == "folder" }
           } catch { if !Task.isCancelled { store.error = error.localizedDescription } }

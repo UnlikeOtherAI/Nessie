@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "速率限制",
     "window": "限制按固定时间窗口计算，并且在读取请求体之前就已强制执行。被拒绝的请求返回 <code>429</code> 及错误代码 <code>RATE_LIMITED</code>，并附带以秒为单位的 <code>Retry-After</code> 响应头。",
-    "buckets": "大多数限额桶以客户端 IP 为键；对凭据敏感的桶——登录、刷新、密码重新验证、MCP 凭据写入——还会额外维护一个按账户计算的计数器，并且只要<em>任一</em>触发即拒绝，因此一个地址对大量账户的暴力尝试，以及一个账户从大量地址受到的攻击，都会撞上屏障。登录默认每个 IP 每十分钟 10 次尝试，每个电子邮件地址 5 次；发送消息默认每分钟 60 次；<code>/api/agents</code> 下的写入默认每分钟 60 次。每个阈值都可以按部署进行配置，因此请将这些数值视为出厂默认值，而非合约约定。健康检查和实时流不受限制。"
+    "buckets": "大多数限额桶以客户端 IP 为键；对凭据敏感的桶——登录、刷新、密码重新验证、MCP 凭据写入——还会额外维护一个按账户计算的计数器，并且只要<em>任一</em>触发即拒绝，因此一个地址对大量账户的暴力尝试，以及一个账户从大量地址受到的攻击，都会撞上屏障。登录默认每个 IP 每十分钟 10 次尝试，每个电子邮件地址 5 次；发送消息默认每分钟 60 次；<code>/api/v1/agents</code> 下的写入默认每分钟 60 次。每个阈值都可以按部署进行配置，因此请将这些数值视为出厂默认值，而非合约约定。健康检查和实时流不受限制。"
   },
   "realtime": {
     "heading": "实时",
     "intro": "轮询列表并不是跟进对话的正确方式。为此提供三个流式端点：",
-    "events": "<code>GET /api/events/stream</code>——以服务器发送事件（SSE）的形式推送已登录用户可见的所有内容。",
-    "thread": "<code>GET /api/threads/:threadId/stream</code>——以 SSE 推送单个线程的内容。它支持 <code>Last-Event-ID</code>，因此重新连接是续传，而不是从头开始。",
-    "activity": "<code>GET /api/activity</code>——一个承载活动动态的 WebSocket。",
+    "events": "<code>GET /api/v1/messaging/events/stream</code>——以服务器发送事件（SSE）的形式推送已登录用户可见的所有内容。",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code>——以 SSE 推送单个线程的内容。它支持 <code>Last-Event-ID</code>，因此重新连接是续传，而不是从头开始。",
+    "activity": "<code>GET /api/v1/messaging/activity</code>——一个承载活动动态的 WebSocket。",
     "token": "浏览器无法在 WebSocket 握手时设置请求头，因此 WebSocket 路由也接受以 <code>?token=</code> 查询参数传递的访问令牌。这是令牌唯一可以出现在 URL 中的地方；其他所有路由都使用请求头。"
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "一条消息需要包含一些 <code>content</code>，或至少一个已上传的附件。发送 <code>Idempotency-Key</code> 后，重试的请求会指向第一次尝试所创建的消息，而不会再发布一份副本。",
       "created": "新消息返回 <code>201</code>：",
       "replay": "使用相同幂等键的重放会返回 <code>200</code>，附带原始消息以及一个空的 <code>pendingAgentInvites</code>，因为第一次尝试已经完成了该数组所描述的提醒和分发。",
-      "refusals": "该路由上有两种拒绝情况值得专门处理。内容超过聊天长度上限时返回 <code>413 MESSAGE_TOO_LARGE</code>，正确的做法是改为将文本作为文件上传。内容在结构上看起来像凭据时返回 <code>422 SECRET_INTERCEPTED</code>——服务器会在消息被存储、分发或记录之前拒绝它，而凭据应当存放在 <code>/api/secrets</code> 中。"
+      "refusals": "该路由上有两种拒绝情况值得专门处理。内容超过聊天长度上限时返回 <code>413 MESSAGE_TOO_LARGE</code>，正确的做法是改为将文本作为文件上传。内容在结构上看起来像凭据时返回 <code>422 SECRET_INTERCEPTED</code>——服务器会在消息被存储、分发或记录之前拒绝它，而凭据应当存放在 <code>/api/v1/workflows/secrets</code> 中。"
     }
   }
 }

@@ -129,7 +129,7 @@ test('an opted-in receipt saves before its own suggestion request and stays save
   const ui = await receiptUpload({ save: true })
   try {
     assert.equal(ui.savedId, kept)
-    assert.deepEqual(ui.requests.map(({ path }) => path), ['/api/finance/cash', '/api/finance/cash/receipts/' + kept + '/category-suggestion'])
+    assert.deepEqual(ui.requests.map(({ path }) => path), ['/api/v1/finance/cash', '/api/v1/finance/cash/receipts/' + kept + '/category-suggestion'])
     assert.deepEqual(ui.requests[1]?.body, { retry: false, allowImageProcessing: true })
     assert.equal(ui.document.querySelector('[role=alert]'), null)
   } finally { await ui.close() }

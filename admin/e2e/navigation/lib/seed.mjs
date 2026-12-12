@@ -57,7 +57,7 @@ const signIn = async (apiServer) => {
 }
 
 const ensureChannels = async (token) => {
-  const existing = await call('/api/channels', { token })
+  const existing = await call('/api/v1/messaging/channels', { token })
   const bySlug = new Map(existing.map((channel) => [channel.slug ?? channel.label, channel]))
   const wanted = []
   for (const label of CHANNEL_LABELS) {
@@ -67,7 +67,7 @@ const ensureChannels = async (token) => {
       wanted.push(found)
       continue
     }
-    wanted.push(await call('/api/channels', {
+    wanted.push(await call('/api/v1/messaging/channels', {
       body: { label, scope: 'standalone', visibility: 'public' },
       method: 'POST',
       token,
@@ -77,8 +77,8 @@ const ensureChannels = async (token) => {
 }
 
 const ensureProject = async (token) => {
-  const projects = await call('/api/projects', { token })
-  const teams = await call('/api/teams', { token })
+  const projects = await call('/api/v1/tasks/projects', { token })
+  const teams = await call('/api/v1/identity/teams', { token })
   if (projects.length > 0) {
     const project = projects.find((candidate) =>
       teams.some((team) => team.projectIds?.includes(candidate.id)))
@@ -89,7 +89,7 @@ const ensureProject = async (token) => {
   }
   const team = teams[0]
   if (!team) throw new Error('the fixture needs an existing team before creating a project')
-  const project = await call('/api/projects', {
+  const project = await call('/api/v1/tasks/projects', {
     body: { name: 'Navigation E2E Project', teamId: team.id },
     method: 'POST',
     token,
@@ -103,10 +103,10 @@ const ensureProject = async (token) => {
  * Idempotent: the suite reuses a database that may already carry it.
  */
 export const ensureSecondBoard = async (token, projectId, name) => {
-  const boards = await call(`/api/projects/${projectId}/boards`, { token })
+  const boards = await call(`/api/v1/tasks/projects/${projectId}/boards`, { token })
   const existing = boards.find((board) => board.name === name)
   if (existing) return existing
-  return call(`/api/projects/${projectId}/boards`, {
+  return call(`/api/v1/tasks/projects/${projectId}/boards`, {
     body: { name },
     method: 'POST',
     token,
@@ -144,7 +144,7 @@ export const seedWorkflowFailureAlert = async (seed) => {
   const graph = { steps: [{ id: 'first', title: 'Read a value', type: 'tool', input: { toolName: 'state_get', key: 'sample' } }] }
   const readerEmail = `workflow-reader-${suffix}@example.com`
   const readerPassword = `workflow-reader-${suffix}-password`
-  const reader = await call('/api/users', {
+  const reader = await call('/api/v1/identity/users', {
     body: {
       displayName: `Workflow reader ${suffix}`,
       email: readerEmail,
@@ -218,7 +218,7 @@ export const seedWorkflowFailureAlert = async (seed) => {
       createdByActorId: me.user.id, createdByActorType: 'user', graphJson: graph,
       name: `Catalog entry ${suffix} ${i}`, organizationId: me.context.organizationId,
     })) })
-    const catalog = await request('/api/workflows?limit=10', { token: seed.token })
+    const catalog = await request('/api/v1/workflows?limit=10', { token: seed.token })
     return {
       installationId: installation.id, hiddenInstallationId: hidden.id, readerToken: readerSession.token, runId: run.id,
       firstTemplate: catalog.data[0], nextCursor: catalog.meta.nextCursor,
@@ -285,7 +285,7 @@ export const seedTriggerHealthAlert = async (seed) => {
   const suffix = Date.now().toString(36)
   const title = `Reauthorize schedule ${suffix}`
   const owner = await seedTriggerOwner(seed, suffix)
-  const agent = await call('/api/agents', {
+  const agent = await call('/api/v1/agents', {
     body: { name: `Trigger health ${suffix}`, systemPrompt: 'Navigation alert proof.' },
     method: 'POST',
     token: owner.token,
@@ -331,9 +331,9 @@ export const seedTriggerHealthAlert = async (seed) => {
  * so even a second session for the suite owner would revoke every later case.
  */
 export const seedBrowserPushSession = async (ownerToken) => {
-  const users = await call('/api/users', { token: ownerToken })
+  const users = await call('/api/v1/identity/users', { token: ownerToken })
   if (!users.some((user) => user.email === ISOLATED_BROWSER_PUSH_USER.email)) {
-    await call('/api/users', {
+    await call('/api/v1/identity/users', {
       body: { ...ISOLATED_BROWSER_PUSH_USER, role: 'member' },
       method: 'POST',
       token: ownerToken,
@@ -366,7 +366,7 @@ export const seedDashboardWorkspace = async (input) => {
   // root, which nobody is a member of.
   const { projectId } = input
   if (!projectId) throw new Error('seedDashboardWorkspace needs the project to create in')
-  const source = await call('/api/dashboard-sources/import', {
+  const source = await call('/api/v1/integrations/dashboard-sources/import', {
     body: {
       content: 'quarter,revenue\nQ1,12\nQ2,28\nQ3,19\n',
       format: 'csv',
@@ -376,12 +376,12 @@ export const seedDashboardWorkspace = async (input) => {
     method: 'POST',
     token: input.token,
   })
-  const dashboard = await call('/api/dashboards', {
+  const dashboard = await call('/api/v1/integrations/dashboards', {
     body: { projectId, title },
     method: 'POST',
     token: input.token,
   })
-  await call(`/api/dashboards/${dashboard.id}/widgets`, {
+  await call(`/api/v1/integrations/dashboards/${dashboard.id}/widgets`, {
     body: {
       binding: { category: 'quarter', series: [{ key: 'revenue', label: 'Revenue' }] },
       kind: 'bar',
@@ -392,7 +392,7 @@ export const seedDashboardWorkspace = async (input) => {
     method: 'POST',
     token: input.token,
   })
-  const current = await call(`/api/dashboards/${dashboard.id}`, { token: input.token })
+  const current = await call(`/api/v1/integrations/dashboards/${dashboard.id}`, { token: input.token })
   const prisma = new PrismaClient()
   try {
     await prisma.message.create({
@@ -411,12 +411,12 @@ export const seedDashboardWorkspace = async (input) => {
 
 /** Ensure one real chat crosses the API's first 50-row history boundary. */
 export const seedMessageHistory = async (token, threadId) => {
-  const current = await request(`/api/threads/${threadId}/messages?limit=50`, { token })
+  const current = await request(`/api/v1/messaging/threads/${threadId}/messages?limit=50`, { token })
   if (current?.meta?.hasMore) return
 
   const missing = 55 - (current?.data?.length ?? 0)
   for (let index = 0; index < missing; index += 1) {
-    await call(`/api/threads/${threadId}/messages`, {
+    await call(`/api/v1/messaging/threads/${threadId}/messages`, {
       body: { content: `History pagination proof ${String(index + 1).padStart(2, '0')}` },
       method: 'POST',
       token,
@@ -427,7 +427,7 @@ export const seedMessageHistory = async (token, threadId) => {
 /** Seed an agent-owned history that crosses the message details' first-page boundary. */
 export const seedAgentMessageHistory = async (seed) => {
   const suffix = Date.now().toString(36)
-  const createAgent = (name) => call('/api/agents', {
+  const createAgent = (name) => call('/api/v1/agents', {
     body: { name, systemPrompt: 'Navigation pagination proof.' },
     method: 'POST',
     token: seed.token,
@@ -453,10 +453,10 @@ export const seedAgentMessageHistory = async (seed) => {
 }
 
 const ensureKnowledgePage = async (token, spaceId, title) => {
-  const pages = await call(`/api/knowledge-base/spaces/${spaceId}/pages`, { token })
+  const pages = await call(`/api/v1/knowledge/spaces/${spaceId}/pages`, { token })
   const existing = pages.find((page) => page.title === title)
   if (existing) return existing
-  return call(`/api/knowledge-base/spaces/${spaceId}/pages`, {
+  return call(`/api/v1/knowledge/spaces/${spaceId}/pages`, {
     body: { body: `<p>${title}</p>`, title },
     method: 'POST',
     token,
@@ -464,10 +464,10 @@ const ensureKnowledgePage = async (token, spaceId, title) => {
 }
 
 const ensureKnowledgeSpace = async (token, projectId, name) => {
-  const spaces = await call('/api/knowledge-base/spaces?limit=100', { token })
+  const spaces = await call('/api/v1/knowledge/spaces?limit=100', { token })
   const existing = spaces.find((space) => space.name === name)
   if (existing) return existing
-  return call('/api/knowledge-base/spaces', {
+  return call('/api/v1/knowledge/spaces', {
     body: { name, projectId },
     method: 'POST',
     token,
@@ -476,12 +476,12 @@ const ensureKnowledgeSpace = async (token, projectId, name) => {
 
 /** Seed every Knowledge destination needed by the cross-navigation matrix. */
 export const seedKnowledgeNavigation = async (token, projectId) => {
-  const myDocsRef = await call('/api/knowledge-base/my-docs', {
+  const myDocsRef = await call('/api/v1/knowledge/my-docs', {
     body: {},
     method: 'POST',
     token,
   })
-  const myDocs = await call(`/api/knowledge-base/spaces/${myDocsRef.spaceId}`, { token })
+  const myDocs = await call(`/api/v1/knowledge/spaces/${myDocsRef.spaceId}`, { token })
   const alpha = await ensureKnowledgeSpace(token, projectId, 'Navigation Alpha')
   const beta = await ensureKnowledgeSpace(token, projectId, 'Navigation Beta')
   return [

@@ -107,35 +107,35 @@ dbTest('the Personal Assistant\'s Settings can read the model list, for an owner
       caller = next
       const detail = await app.inject({
         method: 'GET',
-        url: `/api/agents/${assistant.agentId}`,
+        url: `/api/v1/agents/${assistant.agentId}`,
       })
       assert.equal(detail.statusCode, 200, `${next.role} detail: ${detail.body}`)
       assert.equal(detail.json().data.id, assistant.agentId)
       const voiceChoice = await app.inject({
         method: 'GET',
-        url: `/api/agents/${assistant.agentId}/telephone-voice`,
+        url: `/api/v1/agents/${assistant.agentId}/telephone-voice`,
       })
       assert.equal(voiceChoice.statusCode, 200, `${next.role} telephone voice: ${voiceChoice.body}`)
 
       const response = await app.inject({
         method: 'GET',
-        url: `/api/agents/models?agentId=${assistant.agentId}`,
+        url: `/api/v1/agents/models?agentId=${assistant.agentId}`,
       })
       assert.equal(response.statusCode, 200, `${next.role}: ${response.body}`)
-      // A person's own models only; the organisation's are tiers (GET /api/inference/tiers).
+      // A person's own models only; the organisation's are tiers (GET /api/v1/inference/tiers).
       assert.deepEqual(response.json().data, [], next.role)
 
       // Another person's private agent is still not disclosed to a member, and
       // is still the owner's own to read.
       const privateRead = await app.inject({
         method: 'GET',
-        url: `/api/agents/models?agentId=${privateAgent.id}`,
+        url: `/api/v1/agents/models?agentId=${privateAgent.id}`,
       })
       assert.equal(privateRead.statusCode, next.role === 'owner' ? 200 : 404, `${next.role} private`)
       if (next.role === 'member') {
         assert.equal(privateRead.json().error.code, 'AGENT_NOT_FOUND')
       }
-      const privateDetail = await app.inject({ method: 'GET', url: `/api/agents/${privateAgent.id}` })
+      const privateDetail = await app.inject({ method: 'GET', url: `/api/v1/agents/${privateAgent.id}` })
       assert.equal(privateDetail.statusCode, next.role === 'owner' ? 200 : 404)
     }
   } finally {

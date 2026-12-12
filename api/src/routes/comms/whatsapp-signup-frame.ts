@@ -1,3 +1,4 @@
+import { requestRecord } from '../../lib/request-input.js'
 import { createHash } from 'node:crypto'
 import type { MetaAppConfig } from '@nessie/comms-meta'
 import { nativeConsentCallbackUrl } from '@nessie/schemas/team-interface'
@@ -10,7 +11,7 @@ import {
 } from '../../services/comms/whatsapp-native-session.js'
 import type { RouteDeps } from '../types.js'
 
-export const WHATSAPP_SIGNUP_PATH = '/api/comms/whatsapp/signup'
+export const WHATSAPP_SIGNUP_PATH = '/api/v1/comms/whatsapp/signup'
 const nativeState = z.object({ state: z.string().uuid() }).strict()
 const nativeResult = WhatsAppSignupResult.extend(nativeState.shape)
 const nativeCallbacks = new Set([nativeConsentCallbackUrl('nessie'), nativeConsentCallbackUrl('family')])
@@ -111,7 +112,7 @@ export const registerWhatsAppSignupFrame = (app: FastifyInstance, deps: RouteDep
         .send(signupPage(config, `data-state="${state}" data-callback="${session.redirectUri}"`,
           '<title>WhatsApp</title><button type="button" disabled>WhatsApp</button><a hidden>Nessie</a>'))
     }
-    const origin = (request.query as Record<string, unknown>).origin
+    const origin = requestRecord.parse(request.query).origin
     if (typeof origin !== 'string' || !/^https?:\/\/[a-z\d.-]+(?::\d+)?$/i.test(origin) ||
       !isOriginAllowed({ origin, allowedOrigins: deps.allowedCorsOrigins, mode: deps.config.mode,
         teamHostBaseDomain: deps.teamHostBaseDomain })) return reply.code(404).send()

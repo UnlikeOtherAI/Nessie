@@ -100,7 +100,7 @@ databaseTest('a directory outage refuses resolve before a PostgreSQL decision ca
     registerApprovalRoutes(app, { prisma: db, requireActorContext: () => viewer,
       personDisplays: resolver(async () => { throw new UoaRosterUnavailableError('Directory unavailable') }),
       realtimeHub: { publishWs: async () => undefined } } as unknown as RouteDeps)
-    const response = await app.inject({ method: 'POST', url: `/api/approvals/${approval.id}/resolve`,
+    const response = await app.inject({ method: 'POST', url: `/api/v1/workflows/approvals/${approval.id}/resolve`,
       payload: { resolution: 'approved' } })
     assert.equal(response.statusCode, 503, response.body)
     assert.equal((await db.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })).status, 'pending')

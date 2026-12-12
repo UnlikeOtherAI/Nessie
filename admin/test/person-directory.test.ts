@@ -65,7 +65,7 @@ test('a second person change during an exact read fetches the current row again'
     const second = refreshPersonDirectory(cache, api, event)
     held.resolve(response('Jana'))
     await Promise.all([first, second])
-    assert.deepEqual(paths, Array(2).fill('http://localhost/api/users/by-subject/opaque-user'))
+    assert.deepEqual(paths, Array(2).fill('http://localhost/api/v1/identity/users/by-subject/opaque-user'))
     assert.equal(cache.getQueryData<UserRecord[]>(userKeys.all)?.[0].displayName, 'Jana Nová')
     assert.equal(cache.getQueryState(userKeys.all)?.isInvalidated, false)
   } finally { mock.restoreAll(); cache.clear(); retireTeamContent() }

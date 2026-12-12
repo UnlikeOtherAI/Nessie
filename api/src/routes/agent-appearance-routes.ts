@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import {
   AgentRecordSchema,
@@ -23,7 +24,7 @@ export const registerAgentAppearanceRoutes = (
 ): void => {
   const { prisma, requireActorContext, isAgentAccessibleToActor } = deps
 
-  app.patch('/api/agents/:agentId/avatar', async (request, reply) => {
+  app.patch('/api/v1/agents/:agentId/avatar', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -34,7 +35,7 @@ export const registerAgentAppearanceRoutes = (
       return reply
     }
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     const existingAgent = await prisma.agent.findUnique({
       where: { id: agentId },
       select: { systemManaged: true },
@@ -89,14 +90,14 @@ export const registerAgentAppearanceRoutes = (
     return createApiResponse(AgentRecordSchema.parse(agent))
   })
 
-  app.post('/api/agents/:agentId/avatar/generate', async (request, reply) => {
+  app.post('/api/v1/agents/:agentId/avatar/generate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
     const body = parseInput(GenerateAgentAvatarBodySchema, request.body ?? {}, reply)
     if (!body) return reply
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     const existingAgent = await prisma.agent.findFirst({
       where: { id: agentId, organizationId: actorContext.tenant.organizationId },
       select: {

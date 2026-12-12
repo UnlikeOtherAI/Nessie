@@ -22,7 +22,7 @@ test('buildVisibleAgentWhere centralizes channel reach, live stewardship, and pr
     siteAgentInstallation: { isNot: { conversationEnabled: false } },
     // A soft-deleted agent is excluded for everybody, owner included. The row
     // survives for audit history; every capability it had was revoked by
-    // `DELETE /api/agents/:agentId`, and this is what keeps it out of the list
+    // `DELETE /api/v1/agents/:agentId`, and this is what keeps it out of the list
     // — and, through `knowledge-space-visibility.ts`, out of knowledge reads.
     deletedAt: null,
     AND: [

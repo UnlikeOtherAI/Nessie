@@ -36,7 +36,7 @@ export const AddSendAuthorization = ({
   const { t } = useTranslation('settingsConnections')
   const agents = useAgents()
   // The Personal Assistant is system-managed and therefore absent from
-  // `GET /api/agents` — and it is the agent most people want here, since it
+  // `GET /api/v1/agents` — and it is the agent most people want here, since it
   // already acts as them. Read it from its own endpoint and put it first.
   const assistant = usePersonalAssistant()
   const grant = useGrantSendAuthorization()

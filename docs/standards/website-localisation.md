@@ -158,7 +158,7 @@ Every other rule in this file applies to both sites.
   The panel stays inside the phone viewport. Windows has no flag emoji, so
   the site ships a flag-only font for the regional-indicator range.
 - **Automatic selection.** On an unprefixed address, a saved manual language
-  choice takes priority. Otherwise `GET /api/homepage-region` returns the
+  choice takes priority. Otherwise `GET /api/v1/identity/homepage-region` returns the
   visitor's country from the API's bundled GeoIP database, and `suggest.ts`
   selects a supported local language. Browser preferences choose between a
   country's languages. After hydration the browser replaces the address with
@@ -184,7 +184,7 @@ The homepage tells a visitor where their data would live, when Nessie has a
 region for them: a quarter disc in the far corner under the header, the
 region's flag at its centre, that opens into a disc of words on hover, tap or
 Enter (`web/src/home/region-badge.tsx`). It reads the same
-`/api/homepage-region` answer as the EU headline, after hydration, and draws
+`/api/v1/identity/homepage-region` answer as the EU headline, after hydration, and draws
 nothing for a visitor no region serves or when the lookup fails.
 
 - **Regions** are rows in `web/src/home/hosting-regions.ts`: the EU (the API's

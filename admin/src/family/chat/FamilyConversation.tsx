@@ -19,7 +19,7 @@ import { useFamilyChatWords } from './useFamilyChatWords'
  * research, goal, computer or browser, and `@` offers the family's helpers and
  * the person's own Nessie, never the app's work agents (the Agent Designer,
  * the CFO). A child is offered only the helpers a parent allowed: the server
- * lists them nothing else (`GET /api/agents`).
+ * lists them nothing else (`GET /api/v1/agents`).
  */
 const FAMILY_COMPOSER: ComposerPolicy = {
   plain: true,

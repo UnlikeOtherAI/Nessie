@@ -31,21 +31,21 @@ export const createUnreadFixtures = (navigationStyle) => {
     const page = (data) => route.fulfill({
       json: { data, meta: { hasMore: false, nextCursor: null, prevCursor: null } },
     })
-    if (path === '/api/channels') return json([
+    if (path === '/api/v1/messaging/channels') return json([
       { ...channels[0], unreadCount: (chatRead ? 0 : 2) + repliesLeft() }, channels[1],
       { ...channels[0], id: sidebar.dmId, defaultThreadId: sidebar.dmThreadId, label: 'CTO',
         type: 'dm', visibility: 'private', scope: undefined, lastMessageAt: at,
         unreadCount: conversationRead ? 1 : 2 },
     ])
-    if (path === `/api/agents/${sidebar.agentId}/conversations`) return page(conversations())
+    if (path === `/api/v1/agents/${sidebar.agentId}/conversations`) return page(conversations())
     for (const [index, id] of conversationIds.entries()) {
-      if (path === `/api/threads/${id}/conversation`) return json(conversations()[index])
-      if (path === `/api/threads/${id}/messages`) return page([{
+      if (path === `/api/v1/agents/threads/${id}/conversation`) return json(conversations()[index])
+      if (path === `/api/v1/messaging/threads/${id}/messages`) return page([{
         id: uuid(30 + index), threadId: id, role: 'assistant', agentId: sidebar.agentId,
         content: index === 0 ? 'Latest answer in opened conversation' : 'Unopened answer', createdAt: at,
       }])
     }
-    const chatPath = `/api/threads/${channels[0].defaultThreadId}`
+    const chatPath = `/api/v1/messaging/threads/${channels[0].defaultThreadId}`
     if (path === `${chatPath}/messages`) {
       const root = url.searchParams.get('rootMessageId')
       return page(root ? [{
@@ -64,7 +64,7 @@ export const createUnreadFixtures = (navigationStyle) => {
         if (body?.rootMessageId) replyRead.add(body.rootMessageId)
         else chatRead = true
       }
-      if (path === `/api/threads/${conversationIds[0]}/read`) conversationRead = true
+      if (path === `/api/v1/messaging/threads/${conversationIds[0]}/read`) conversationRead = true
       return json({ ok: true })
     }
     return base.respond(route)

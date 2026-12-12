@@ -11,7 +11,7 @@ export const CONVERSATION_REFERENCE_TOOL_ID = 'conversation_reference'
  * no `personalAssistantOnly`, no explicit grant. Pointing at a conversation is
  * a better-shaped message, not a wider permission — what a viewer then sees is
  * decided per viewer by the card's own read
- * (`GET /api/threads/:threadId/conversation`), and the handler bounds which
+ * (`GET /api/v1/agents/threads/:threadId/conversation`), and the handler bounds which
  * conversations may be pointed at: the acting person's own visibility, or, for
  * a run with nobody asking, its own channel.
  *

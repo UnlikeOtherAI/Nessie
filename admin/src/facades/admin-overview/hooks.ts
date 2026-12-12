@@ -5,7 +5,7 @@ import { adminOverviewKeys } from './keys'
 export const useAdminOverview = (enabled: boolean) =>
   useApiQuery<AdminOverviewResponse>({
     enabled,
-    path: '/api/admin/overview',
+    path: '/api/v1/billing-platform/admin/overview',
     queryKey: adminOverviewKeys.all,
     refetchOnMount: 'always',
     refetchOnWindowFocus: true,

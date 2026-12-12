@@ -179,7 +179,7 @@ export const listTemplatePortraits = async (
       origin: row.origin === 'drawn' ? 'drawn' as const : 'package' as const,
       style: style.data,
       // The row's id is in the address, so a replaced picture is a new one and never a cached old one.
-      url: `/api/agent-templates/${key}/portraits/${row.memberId}/${style.data}?v=${row.id}`,
+      url: `/api/v1/agents/agent-templates/${key}/portraits/${row.memberId}/${style.data}?v=${row.id}`,
     }] : []
   })
 

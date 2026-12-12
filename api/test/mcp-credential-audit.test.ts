@@ -129,7 +129,7 @@ test('storing a credential override writes an audit row without the secret', asy
 
   const response = await app.inject({
     method: 'PUT',
-    url: `/api/mcp/instances/${INSTANCE_ID}/credentials`,
+    url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/credentials`,
     payload: { principalType: 'user', principalId: USER_ID, secret: SECRET },
   })
   await app.close()
@@ -156,7 +156,7 @@ test('deleting a credential override is audited', async () => {
 
   const response = await app.inject({
     method: 'DELETE',
-    url: `/api/mcp/instances/${INSTANCE_ID}/credentials/user/${USER_ID}`,
+    url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/credentials/user/${USER_ID}`,
   })
   await app.close()
 

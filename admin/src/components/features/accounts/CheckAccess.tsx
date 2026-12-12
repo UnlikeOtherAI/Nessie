@@ -14,7 +14,7 @@ import { QueryState } from '../../shared/QueryState'
  * Check access (plan §6.7, §10.13): pick an agent and a place it is asked
  * from, and the server answers each step the runtime would take, in order, in
  * words — with the one thing the viewer may do about the first that fails. It
- * is a read of `GET /api/accounts/:id/access-check`; nothing here decides.
+ * is a read of `GET /api/v1/identity/accounts/:id/access-check`; nothing here decides.
  *
  * Opened from an account, it asks which agent; opened from an agent (its
  * Access tab), it asks which account. Either way it asks where from.

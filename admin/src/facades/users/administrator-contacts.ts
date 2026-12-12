@@ -17,7 +17,7 @@ type DirectoryPerson = {
 /**
  * Who to ask for something only the organisation's owners and admins can
  * change: the ones among the people the viewer already sees — the working
- * team's directory (`GET /api/users`), which carries each person's
+ * team's directory (`GET /api/v1/identity/users`), which carries each person's
  * organisation role. Nobody outside the team is named: the team is the data
  * boundary, and the roster of the whole organisation is its administrators'
  * to read. Empty when none is in the team, or while the directory loads, and

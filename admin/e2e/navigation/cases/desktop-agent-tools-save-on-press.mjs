@@ -12,17 +12,17 @@ const CASE = 'desktop-agent-tools-save-on-press'
 /** The save a press sends: a protected grant's registry write, or the agent's own PUT. */
 const nextWrite = (page, agentId) => page.waitForResponse((response) =>
   ['PATCH', 'PUT'].includes(response.request().method())
-  && (response.url().includes('/policy-targets/') || response.url().endsWith(`/api/agents/${agentId}`)))
+  && (response.url().includes('/policy-targets/') || response.url().endsWith(`/api/v1/agents/${agentId}`)))
 
 const storedAgent = async (seed, agentId) =>
-  (await call('/api/agents', { token: seed.token })).find((agent) => agent.id === agentId)
+  (await call('/api/v1/agents', { token: seed.token })).find((agent) => agent.id === agentId)
 
 export const desktopAgentToolsSaveOnPress = {
   name: CASE,
   run: async ({ page, seed }) => {
     const checks = createChecks(CASE)
     const frames = []
-    const agent = await call('/api/agents', {
+    const agent = await call('/api/v1/agents', {
       body: {
         name: `Tool switches ${Date.now().toString(36)}`,
         systemPrompt: 'Start new projects for the person asking, by the name they give.',
@@ -88,7 +88,7 @@ export const desktopAgentToolsSaveOnPress = {
     await todos.waitFor()
     const todosBefore = await todos.getAttribute('aria-checked')
     saved = page.waitForResponse((response) => response.request().method() === 'PUT'
-      && response.url().endsWith(`/api/agents/${agent.id}`))
+      && response.url().endsWith(`/api/v1/agents/${agent.id}`))
     await todos.click()
     const todosResponse = await saved
     checks.equal('pressing to-dos saves it at once', todosResponse.ok(), true)

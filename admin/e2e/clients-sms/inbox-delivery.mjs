@@ -42,21 +42,21 @@ try {
     page.setDefaultTimeout(45000)
     page.setDefaultNavigationTimeout(180000)
     page.on('pageerror', error => errors.push(error.message))
-    await page.routeWebSocket('**/api/activity*', socket => socket.onMessage(raw => {
+    await page.routeWebSocket('**/api/v1/messaging/activity*', socket => socket.onMessage(raw => {
       const frame = JSON.parse(String(raw))
       if (frame.type === 'subscribe' || frame.type === 'set_subscriptions') socket.send(JSON.stringify({
         type: 'subscribed', scopes: frame.scopes, snapshot: { agents: [] },
       }))
     }))
-    await page.route('**/api/comms/conversations**', async route => {
+    await page.route('**/api/v1/comms/conversations**', async route => {
       const url = new URL(route.request().url())
-      if (url.pathname === '/api/comms/conversations/counts') {
+      if (url.pathname === '/api/v1/comms/conversations/counts') {
         const response = await route.fetch()
         const body = await response.json()
         if (phase === 'after') { body.data.all += 2; body.data.unassigned += 2 }
         return route.fulfill({ response, json: body })
       }
-      if (url.pathname === '/api/comms/conversations') {
+      if (url.pathname === '/api/v1/comms/conversations') {
         const response = await route.fetch()
         const body = await response.json()
         const ordinary = body.data.conversations.find(row => row.provider === 'sms')
@@ -65,7 +65,7 @@ try {
           summary(ordinary, id, from)) : [])]
         return route.fulfill({ response, json: body })
       }
-      const id = url.pathname.split('/')[4]
+      const id = url.pathname.split('/')[5]
       if (!senders.has(id)) return route.continue()
       if (phase === 'before') return route.fulfill({ status: 404, json: {
         error: { code: 'NOT_FOUND', message: 'Conversation not found' },

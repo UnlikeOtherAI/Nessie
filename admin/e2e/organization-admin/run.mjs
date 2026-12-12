@@ -19,7 +19,7 @@ try {
       const context = await openViewportContext(browser, { name, route: fixture.respond, token: `parity-${role}` })
       const { page, errors } = await context.newPage()
       page.setDefaultTimeout(60_000)
-      await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+      await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
       try {
         if (role !== 'member') {
           await page.goto(`${ADMIN_URL}/admin/teams/${ids.team}?tab=overrides`, { waitUntil: 'domcontentloaded' })
@@ -152,7 +152,7 @@ try {
         const context = await openViewportContext(browser, { name, route: fixture.respond, token: `ownership-${source}-${role}` })
         const { page, errors } = await context.newPage()
         page.setDefaultTimeout(60_000)
-        await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+        await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
         try {
           // People opens on the working team's roster, with nothing to choose whose people to show.
           // Whoever administers the organisation gets its whole roster as one more tab.
@@ -166,7 +166,7 @@ try {
             await page.goto(`${ADMIN_URL}/admin/people?tab=pending`, { waitUntil: 'domcontentloaded' })
             await page.getByRole('button', { name: 'Open invitation for invited@example.test' }).waitFor()
             await page.getByRole('heading', { name: 'Pending invitations', exact: true }).waitFor()
-            assert.ok(fixture.reads.includes('/api/organization/member-invitations'))
+            assert.ok(fixture.reads.includes('/api/v1/identity/organization/member-invitations'))
             assert.equal(await page.getByRole('switch', { name: 'Show inactive', exact: true }).count(), 0)
             await page.goto(`${ADMIN_URL}/admin/people`, { waitUntil: 'domcontentloaded' })
             await page.getByText('Olivia Owner', { exact: true }).first().waitFor()
@@ -210,7 +210,7 @@ try {
             await page.screenshot({ path: resolve(output, `${name}-${source}-ownership-handover.png`) })
             await confirm.getByRole('button', { name: 'Hand over ownership', exact: true }).click()
             await confirm.waitFor({ state: 'hidden' })
-            assert.deepEqual(fixture.writes[0], { method: 'POST', path: '/api/organization/ownership-transfer', body: {
+            assert.deepEqual(fixture.writes[0], { method: 'POST', path: '/api/v1/identity/organization/ownership-transfer', body: {
               memberId: source === 'provider' ? `subject-${ids.member}` : ids.member,
             } })
             await page.getByText('Mia Member', { exact: true }).waitFor()
@@ -243,7 +243,7 @@ try {
     const fixture = administrationFixture('owner', { source, rejectTransfer: true })
     const context = await openViewportContext(browser, { name: 'phone', route: fixture.respond, token: `stale-${source}` })
     const { page, errors } = await context.newPage()
-    await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+    await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
     try {
       // The organisation's roster is the Everyone tab of People.
       await page.goto(`${ADMIN_URL}/admin/people?tab=organisation`, { waitUntil: 'domcontentloaded' })

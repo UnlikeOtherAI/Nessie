@@ -20,7 +20,7 @@ export const useFinanceClientCreateAdmission = (source: Ready | null, role: Fina
     if (!source || !object) throw new Error('Finance source unavailable')
     const query = new URLSearchParams({ authorityBindingId: source.binding.authorityBindingId,
       nativeObjectId: object.nativeObjectId, role })
-    const result = FinanceClientCreateAdmissionSchema.parse(await api.get('/api/finance/clients/create-admission?' + query))
+    const result = FinanceClientCreateAdmissionSchema.parse(await api.get('/api/v1/finance/clients/create-admission?' + query))
     if (!sameFinanceBinding(result.binding, source.binding) || result.principalId !== actor.principalId
       || result.role !== role || result.nativeObjectId !== object.nativeObjectId
       || result.objectType !== object.objectType || result.schemaVersion !== object.schemaVersion

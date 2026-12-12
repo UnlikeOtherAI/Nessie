@@ -45,23 +45,23 @@ const unexpected = (path: string): never => { throw new Error(`Unexpected fixtur
 const get = async (path: string) => {
   reads.push(path)
   const route = path.split('?')[0]
-  const receiptPrefix = `/api/knowledge-base/spaces/${spaceId}/page-creations/`
+  const receiptPrefix = `/api/v1/knowledge/spaces/${spaceId}/page-creations/`
   if (route?.startsWith(receiptPrefix)) {
     const receipt = receipts.get(route.slice(receiptPrefix.length))
     if (!receipt) throw new ApiClientError('No creation receipt', 'KNOWLEDGE_CREATION_NOT_FOUND', 404)
     return receipt
   }
-  if (route === `/api/knowledge-base/spaces/${spaceId}/pages`) return [...pages]
-  if (route === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return pages.map(page =>
+  if (route === `/api/v1/knowledge/spaces/${spaceId}/pages`) return [...pages]
+  if (route === `/api/v1/knowledge/spaces/${spaceId}/page-summaries`) return pages.map(page =>
     KnowledgePageSummarySchema.parse({ ...page, latestVersion: page.latestVersion ? {
       ...page.latestVersion, body: null, bodyRef: null, changeComment: null,
     } : null }))
-  if (route === `/api/knowledge-base/spaces/${spaceId}`) return space
-  if (route === '/api/knowledge-base/spaces') return []
-  if (route === '/api/projects') return [{ id: projectId, name: 'Email decisions' }]
-  if (route === '/api/agents') return []
-  if (route?.startsWith('/api/knowledge-base/pages/')) {
-    const page = pages.find((item) => route === `/api/knowledge-base/pages/${item.id}`)
+  if (route === `/api/v1/knowledge/spaces/${spaceId}`) return space
+  if (route === '/api/v1/knowledge/spaces') return []
+  if (route === '/api/v1/tasks/projects') return [{ id: projectId, name: 'Email decisions' }]
+  if (route === '/api/v1/agents') return []
+  if (route?.startsWith('/api/v1/knowledge/pages/')) {
+    const page = pages.find((item) => route === `/api/v1/knowledge/pages/${item.id}`)
     if (page) return page
     return []
   }
@@ -73,12 +73,12 @@ const client = {
   getPage: async (path: string) => ({ data: await get(path), meta: { total: 0, hasMore: false } }),
   post: async (path: string, body: SavePageInput, headers?: Record<string, string>) => {
     writes.push({ path, body })
-    if (path === `/api/knowledge-base/projects/${projectId}/documents`) {
+    if (path === `/api/v1/knowledge/projects/${projectId}/documents`) {
       await ensureReady
       if (refused) { refused = false; throw new ApiClientError('Documents unavailable', 'FAILED', 503) }
       return space
     }
-    if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) {
+    if (path === `/api/v1/knowledge/spaces/${spaceId}/pages`) {
       const key = headers?.['Idempotency-Key']
       if (!key) throw new Error('Document creation requires its idempotency key')
       const existing = receipts.get(key)
@@ -107,12 +107,12 @@ const client = {
       } })
       return page
     }
-    if (path === '/api/alerts/clear') return { count: 0 }
+    if (path === '/api/v1/messaging/alerts/clear') return { count: 0 }
     return unexpected(path)
   },
   patch: async (path: string, body: FixturePagePatch) => {
     writes.push({ path, body })
-    const page = pages.find(item => path === `/api/knowledge-base/pages/${item.id}`)
+    const page = pages.find(item => path === `/api/v1/knowledge/pages/${item.id}`)
     if (!page) return unexpected(path)
     const latestVersion = page.latestVersion
     const updated = {

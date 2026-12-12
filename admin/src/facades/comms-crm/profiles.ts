@@ -11,7 +11,7 @@ import { commsCrmKeys } from './keys'
 import { useCrmIdentity, type CrmScope } from './records'
 
 export const crmProfilesBase = (scope: Pick<CrmScope, 'provider' | 'teamId'>) =>
-  `/api/comms/crm-profiles/${scope.provider}/${encodeURIComponent(scope.teamId)}`
+  `/api/v1/comms/crm-profiles/${scope.provider}/${encodeURIComponent(scope.teamId)}`
 export const crmProfilePath = (scope: Pick<CrmScope, 'provider' | 'teamId'>) =>
   `/comms/profile-model/${scope.provider}/${encodeURIComponent(scope.teamId)}`
 export const crmObjectsPath = (scope: Pick<CrmScope, 'provider' | 'teamId'>, objectId = '') =>

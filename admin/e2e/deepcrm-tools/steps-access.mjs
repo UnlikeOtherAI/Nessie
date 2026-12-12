@@ -111,8 +111,8 @@ export const accessOwner = async (browser, viewport) => {
   assert.equal(await group(page, 'Records').header.getAttribute('aria-label'), 'Records, 12/12 enabled')
   let sent = (await waitForWrites(page, before + 2)).slice(before)
   assert.deepEqual(sent.map((call) => `${call.method} ${call.path}`), [
-    `PATCH /api/mcp/tools/${deleteId}/policy-targets/${AGENT}`,
-    `PUT /api/agents/${AGENT}`,
+    `PATCH /api/v1/integrations/mcp/tools/${deleteId}/policy-targets/${AGENT}`,
+    `PUT /api/v1/agents/${AGENT}`,
   ], 'the grant, then the generic PUT, with no Save to press')
   assert.deepEqual(sent[0].body, { enabled: true })
   for (const name of ['crm_records_bulk_assert', 'crm_record_restore']) {
@@ -129,8 +129,8 @@ export const accessOwner = async (browser, viewport) => {
   assert.equal(await group(page, 'Search, quality and merge').switch.getAttribute('aria-checked'), 'true')
   sent = (await waitForWrites(page, before + 2)).slice(before)
   assert.deepEqual(sent.map((call) => `${call.method} ${call.path}`), [
-    `PATCH /api/mcp/tools/policy-targets/${AGENT}`,
-    `PUT /api/agents/${AGENT}`,
+    `PATCH /api/v1/integrations/mcp/tools/policy-targets/${AGENT}`,
+    `PUT /api/v1/agents/${AGENT}`,
   ], 'the batch grant, then the generic PUT')
   assert.deepEqual(sent[0].body, {
     entries: mergeIds.map((id) => ({ enabled: true, toolRegistryEntryId: id })),
@@ -190,7 +190,7 @@ export const accessMember = async (browser, viewport) => {
   await page.waitForTimeout(300)
   assert.deepEqual((await writes(page)).slice(before).map((call) => call.method), ['PUT'],
     'a member saves through the agent PUT alone')
-  assert.equal(sent[0].path, `/api/agents/${AGENT}`)
+  assert.equal(sent[0].path, `/api/v1/agents/${AGENT}`)
   await shoot(page, 'access-member-saved', viewport, { fullPage: false })
   await close('access-member')
 }

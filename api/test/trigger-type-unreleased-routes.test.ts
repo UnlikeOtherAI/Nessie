@@ -58,7 +58,7 @@ test('the workflow trigger route refuses both agent-only types with its sentence
       const response = await app.inject({
         method: 'POST',
         payload: { type },
-        url: `/api/workflow-installations/${INSTALLATION_ID}/triggers`,
+        url: `/api/v1/workflows/workflow-installations/${INSTALLATION_ID}/triggers`,
       })
       assert.equal(response.statusCode, 400, type)
       const body = response.json() as { error: { code: string; message: string } }

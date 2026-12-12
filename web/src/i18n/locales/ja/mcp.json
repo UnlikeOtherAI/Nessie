@@ -7,7 +7,7 @@
     "heading": "Nessieは両方の側に立つ",
     "intro": "2つの方向は混同しやすく、意図的に異なるパスに置かれているため、正確に理解しておく価値があります。",
     "items": [
-      "<strong>アウトバウンド。</strong>Nessieは、MCPの<em>クライアント</em>です。ほかの人が運用するサーバーに接続すると、それらの公開するツールが、エージェントの使えるツールになります。管理用のインターフェースは<code>/api/mcp/*</code>です。",
+      "<strong>アウトバウンド。</strong>Nessieは、MCPの<em>クライアント</em>です。ほかの人が運用するサーバーに接続すると、それらの公開するツールが、エージェントの使えるツールになります。管理用のインターフェースは<code>/api/v1/integrations/mcp/*</code>です。",
       "<strong>インバウンド。</strong>Nessieは、MCPの<em>サーバー</em>でもあります。ほかの場所で動くエージェント（開発者のマシン上のClaude CodeやCodex）が、ボードやドキュメントを操作できます。そのエンドポイントは<code>POST /mcp</code>です。意図的に<code>/api</code>の外に置かれているため、正反対の2つの意味が、1つのパスの区切りだけで隣り合うことはありません。"
     ]
   },
@@ -37,8 +37,8 @@
         "<strong>カタログのエントリー</strong>は、サーバーの定義です。名前、トランスポート、認証方法を含みます。一度だけ作成され、共有できます。",
         "<strong>インスタンス</strong>は、そのエントリーを1つのスコープにインストールしたもので、接続に使う認証情報を持ちます。どのアプリでも、必要なだけいくつでもインスタンスを接続できます（別のチーム間でも同じ対象範囲内でも可能です）。"
       ],
-      "appStore": "<strong>アプリ</strong>を開いてリストを見つけ、接続を管理します。オペレーターは<code>/api/mcp/catalog</code>と<code>/api/mcp/instances</code>で基になるエントリとインスタンスを読み取れます。",
-      "discovery": "サーバーがまだカタログにない場合は、<code>POST /api/mcp/discover</code>にURLを渡すと、サーバーが自身について返す内容が読み取れます。<code>POST /api/mcp/library/import</code>は、公開のサーバーライブラリからエントリーを取り込みます。初回の接続は、<code>POST /api/apps/custom</code>を使い、URLから直接作成することもできます。"
+      "appStore": "<strong>アプリ</strong>を開いてリストを見つけ、接続を管理します。オペレーターは<code>/api/v1/integrations/mcp/catalog</code>と<code>/api/v1/integrations/mcp/instances</code>で基になるエントリとインスタンスを読み取れます。",
+      "discovery": "サーバーがまだカタログにない場合は、<code>POST /api/v1/integrations/mcp/discover</code>にURLを渡すと、サーバーが自身について返す内容が読み取れます。<code>POST /api/v1/integrations/mcp/library/import</code>は、公開のサーバーライブラリからエントリーを取り込みます。初回の接続は、<code>POST /api/v1/integrations/apps/custom</code>を使い、URLから直接作成することもできます。"
     },
     "transports": {
       "heading": "トランスポート",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Nessieがサーバーに認証する方法",
       "methods": "カタログのエントリーは、5つの方法のいずれかを宣言します。<code>none</code>、<code>api_key</code>、<code>bearer</code>、<code>basic</code>、<code>oauth2</code>です。",
-      "apiKey": "<code>api_key</code>はヘッダーへの注入で、エントリーにはどのヘッダーと、どの接頭辞を使うかが記載されます。そのため、<code>Authorization: Bearer …</code>、<code>X-API-Key: …</code>、<code>X-Auth-Token: Token …</code>は、設定が異なるだけで、すべて同じ方法です。キー自体は<code>POST /api/mcp/instances/:instanceId/secret</code>で一度だけ貼り付けます。その後は二度と読み取れません。インスタンスのルートのどのレスポンスにも、認証情報の参照は含まれません。",
-      "oauth": "<code>oauth2</code>には2つの形式があります。固定のエンドポイントを持つサーバーでは、それらをカタログのエントリーに記載します。標準のメタデータを公開しているサーバーでは、何も設定する必要はありません。Nessieが保護されたリソースと認可サーバーのドキュメントを読み取り、動的クライアント登録、またはNessieが自身のwell-knownパスで公開するクライアントIDのメタデータドキュメントを通じて、クライアントを自ら発行します。いずれの場合も、ハンドシェイクは<code>POST /api/mcp/instances/:instanceId/oauth/start</code>から始まり、プロバイダーが<code>GET /api/mcp/oauth/callback</code>へリダイレクトして戻します。stateトークンは1回限りで、データベースに保持され、10分間有効です。PKCEは常に使用されます。",
+      "apiKey": "<code>api_key</code>はヘッダーへの注入で、エントリーにはどのヘッダーと、どの接頭辞を使うかが記載されます。そのため、<code>Authorization: Bearer …</code>、<code>X-API-Key: …</code>、<code>X-Auth-Token: Token …</code>は、設定が異なるだけで、すべて同じ方法です。キー自体は<code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code>で一度だけ貼り付けます。その後は二度と読み取れません。インスタンスのルートのどのレスポンスにも、認証情報の参照は含まれません。",
+      "oauth": "<code>oauth2</code>には2つの形式があります。固定のエンドポイントを持つサーバーでは、それらをカタログのエントリーに記載します。標準のメタデータを公開しているサーバーでは、何も設定する必要はありません。Nessieが保護されたリソースと認可サーバーのドキュメントを読み取り、動的クライアント登録、またはNessieが自身のwell-knownパスで公開するクライアントIDのメタデータドキュメントを通じて、クライアントを自ら発行します。いずれの場合も、ハンドシェイクは<code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>から始まり、プロバイダーが<code>GET /api/mcp/oauth/callback</code>へリダイレクトして戻します。stateトークンは1回限りで、データベースに保持され、10分間有効です。PKCEは常に使用されます。",
       "personal": "1つのルールは、多くの人を驚かせます。組織のオーナーであっても、個人のトークンやOAuthトークンを、ほかの人に紐付けることはできません。共有の認証情報は、有効性が検証されたAPIキーのエントリーのみ可能です。それ以外は拒否されます。個人に属する認証情報は、その人に属したままです。"
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "ツール呼び出しの承認ゲート",
-      "body": "一部のツール呼び出しは、停止して人を待ちます。その場合、実行は失敗しません。呼び出しは凍結されます。ツール名、引数のハッシュ、再開に十分な状態が保存されます。そして承認リクエストが<code>/api/approvals</code>に表示され、誰かが回答できるようになります。再開は冪等であるため、重複した承認によって呼び出しが2回実行されることはありません。判断する人には、求められている内容の、上限付きの要約が表示されます。正確な引数と、元の実行は、サーバー側に残ります。",
+      "body": "一部のツール呼び出しは、停止して人を待ちます。その場合、実行は失敗しません。呼び出しは凍結されます。ツール名、引数のハッシュ、再開に十分な状態が保存されます。そして承認リクエストが<code>/api/v1/workflows/approvals</code>に表示され、誰かが回答できるようになります。再開は冪等であるため、重複した承認によって呼び出しが2回実行されることはありません。判断する人には、求められている内容の、上限付きの要約が表示されます。正確な引数と、元の実行は、サーバー側に残ります。",
       "intro": "2種類の異なるゲートがあり、設定方法も異なります。",
       "items": [
         "<strong>構造的なゲート</strong>は、特定の組み込みツールの性質であり、設定することはできません。エージェント自身のメールボックスまたは接続されたメールボックスからのメール送信、Gmailの下書きの送信、メールアカウントの切断、カレンダーの予定の作成・変更・キャンセル、ブラウザがサインインしていないサイトに書き込むブラウザの操作は、すべてこの方法でゲートされます。通常の30分ではなく、回答のための24時間の猶予が与えられます。",

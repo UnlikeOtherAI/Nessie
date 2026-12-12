@@ -39,7 +39,7 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
 
   const origin = (request: FastifyRequest) => () => resolvePublicOrigin(request, deps.config)
 
-  app.post('/api/comms/website-chat', async (request, reply) => {
+  app.post('/api/v1/comms/website-chat', async (request, reply) => {
     const actor = person(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     try {
@@ -52,7 +52,7 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     }
   })
 
-  app.get('/api/comms/website-chat/:endpointId', async (request, reply) => {
+  app.get('/api/v1/comms/website-chat/:endpointId', async (request, reply) => {
     const actor = person(request, reply)
     if (!actor) return reply
     try {
@@ -64,7 +64,7 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     }
   })
 
-  app.patch('/api/comms/website-chat/:endpointId', async (request, reply) => {
+  app.patch('/api/v1/comms/website-chat/:endpointId', async (request, reply) => {
     const actor = person(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     try {
@@ -78,7 +78,7 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     }
   })
 
-  app.post('/api/comms/website-chat/:endpointId/key', async (request, reply) => {
+  app.post('/api/v1/comms/website-chat/:endpointId/key', async (request, reply) => {
     const actor = person(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
     try {
@@ -90,7 +90,7 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     }
   })
 
-  app.delete('/api/comms/website-chat/:endpointId', async (request, reply) => {
+  app.delete('/api/v1/comms/website-chat/:endpointId', async (request, reply) => {
     const actor = person(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     try {
@@ -102,7 +102,7 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     }
   })
 
-  app.get('/api/comms/website-chat/:endpointId/folder-candidates', async (request, reply) => {
+  app.get('/api/v1/comms/website-chat/:endpointId/folder-candidates', async (request, reply) => {
     const actor = person(request, reply)
     if (!actor) return reply
     try {
@@ -114,7 +114,7 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     }
   })
 
-  app.post('/api/comms/website-chat/:endpointId/support', async (request, reply) => {
+  app.post('/api/v1/comms/website-chat/:endpointId/support', async (request, reply) => {
     const actor = person(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
     try {

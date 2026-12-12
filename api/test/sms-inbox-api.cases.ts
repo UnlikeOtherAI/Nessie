@@ -36,7 +36,7 @@ test('signed branded and short-code messages are readable by the allocated team;
         assert.equal(receipt.senderAdmissionStatus, 'denied')
         await processSmsReceipt(f.prisma, { receiptId: receipt.id,
           onEligibleInbound: async () => { assert.fail('Passive delivery cannot wake an agent') } })
-        const list = await f.app.inject({ url: '/api/comms/conversations?view=all',
+        const list = await f.app.inject({ url: '/api/v1/comms/conversations?view=all',
           headers: { authorization: `Bearer ${f.memberToken}` } })
         assert.equal(list.statusCode, 200, list.body)
         const rows = list.json().data.conversations as { customerLabel: string }[]
@@ -53,7 +53,7 @@ test('signed branded and short-code messages are readable by the allocated team;
         allocationId: f.allocation.id, fields, readInboundCreation: async () => new Date() })
       assert.equal((await post(fields)).statusCode, 200)
       assert.equal((await f.prisma.smsReceipt.findUniqueOrThrow({ where: { id } })).senderAdmissionStatus, 'denied')
-      const unauthenticated = await f.app.inject({ url: '/api/comms/conversations?view=all' })
+      const unauthenticated = await f.app.inject({ url: '/api/v1/comms/conversations?view=all' })
       assert.equal(unauthenticated.statusCode, 401)
     } finally { await f.close() }
   })

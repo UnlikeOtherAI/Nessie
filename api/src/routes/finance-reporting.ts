@@ -8,7 +8,7 @@ import { createFinanceNativeRouteBoundary, financeNativeTransportOutput as outpu
   parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import type { RouteDeps } from './types.js'
 
-const base = '/api/finance/cash/preferences'
+const base = '/api/v1/finance/cash/preferences'
 const empty = z.object({}).strict()
 export function registerFinanceReportingRoutes(app: FastifyInstance, deps: RouteDeps) {
   const run = createFinanceNativeRouteBoundary(deps)

@@ -30,7 +30,7 @@ export const replyFixture = (source, { card = false } = {}) => {
     respond: async (route, request) => {
     const url = new URL(request.url())
     const method = request.method()
-    if (card && method === 'GET' && url.pathname === `/api/agent-cards/${base.ids.mailboxComposeCard}`) {
+    if (card && method === 'GET' && url.pathname === `/api/v1/agents/agent-cards/${base.ids.mailboxComposeCard}`) {
       return base.respond({ fulfill: async response => {
         const body = JSON.parse(response.body)
         body.data.mailCompose = { source, accountId, inReplyTo: 'original@example.test',
@@ -60,7 +60,7 @@ export const replyFixture = (source, { card = false } = {}) => {
           body: JSON.stringify({ error: { code: 'FORBIDDEN', message: 'Review refused' } }) })
       }
     }
-    if (method === 'GET' && url.pathname === `/api/gmail/drafts/${base.ids.gmailDraft}` && draftFields) {
+    if (method === 'GET' && url.pathname === `/api/v1/comms/gmail/drafts/${base.ids.gmailDraft}` && draftFields) {
       return base.respond({ fulfill: async response => {
         const body = JSON.parse(response.body)
         body.data = { ...body.data, to: draftFields.to, cc: draftFields.cc, bcc: draftFields.bcc,

@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 
 import { selectedTeamIdOf, teamOrOrganizationScope } from '@nessie/db'
@@ -66,12 +67,12 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
   const effects = { outreach: lazyOutreachServices(deps, { logger: app.log, sms: null }),
     clientRecords: lazyClientRecordEffects(deps) }
 
-  app.get('/api/approvals', async (request, reply) => {
+  app.get('/api/v1/workflows/approvals', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const query = request.query as Record<string, string | undefined>
+    const query = scalarQuery.parse(request.query)
     const result = await listApprovalRequests(prisma, actorContext, {
       status: query['status'],
       agentId: query['agentId'],
@@ -85,7 +86,7 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
       ApprovalRequestRecordSchema.array().parse(result.data), actorContext, deps), meta: result.meta }
   })
 
-  app.get('/api/approvals/pending/count', async (request, reply) => {
+  app.get('/api/v1/workflows/approvals/pending/count', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -94,12 +95,12 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
     return createApiResponse({ count })
   })
 
-  app.get('/api/approvals/:approvalId', async (request, reply) => {
+  app.get('/api/v1/workflows/approvals/:approvalId', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { approvalId } = request.params as { approvalId: string }
+    const { approvalId } = routeParams(request.params, 'approvalId')
     const approval = await getApprovalRequest(prisma, approvalId, actorContext)
     if (!approval) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Approval request not found')
@@ -110,12 +111,12 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
       [ApprovalRequestRecordSchema.parse(approval)], actorContext, deps))[0])
   })
 
-  app.post('/api/approvals/:approvalId/resolve', async (request, reply) => {
+  app.post('/api/v1/workflows/approvals/:approvalId/resolve', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { approvalId } = request.params as { approvalId: string }
+    const { approvalId } = routeParams(request.params, 'approvalId')
     const body = parseInput(ResolveApprovalBodySchema, request.body, reply)
     if (!body) return reply
 

@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify';
 import { type KnowledgeSpaceRecord } from '@nessie/knowledge';
 import { CreateKnowledgeSpaceBodySchema, KnowledgeListQuerySchema, UpdateKnowledgeSpaceBodySchema } from '../contracts/knowledge-base.js';
@@ -14,7 +15,7 @@ export const registerKnowledgeSpaceRoutes = (
   const { prisma, requireActorContext } = deps
   const { provider, buildViewer, accessSpace } = access
 
-  app.get('/api/knowledge-base/spaces', async (request, reply) => {
+  app.get('/api/v1/knowledge/spaces', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(KnowledgeListQuerySchema, request.query, reply, 'query')
@@ -56,7 +57,7 @@ export const registerKnowledgeSpaceRoutes = (
     )
   })
 
-  app.post('/api/knowledge-base/spaces', async (request, reply) => {
+  app.post('/api/v1/knowledge/spaces', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(CreateKnowledgeSpaceBodySchema, request.body, reply)
@@ -82,26 +83,26 @@ export const registerKnowledgeSpaceRoutes = (
     )
   })
 
-  app.get('/api/knowledge-base/spaces/:spaceId', async (request, reply) => {
+  app.get('/api/v1/knowledge/spaces/:spaceId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_space', 'view')
     if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
+    const { spaceId } = routeParams(request.params, 'spaceId')
     const viewer = await buildViewer(actorContext)
     const space = await accessSpace(actorContext, spaceId, viewer, 'read', reply)
     if (!space) return reply
     return createApiResponse(attachSpaceEnvelope(space, decision, viewer, actorContext))
   })
 
-  app.patch('/api/knowledge-base/spaces/:spaceId', async (request, reply) => {
+  app.patch('/api/v1/knowledge/spaces/:spaceId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(UpdateKnowledgeSpaceBodySchema, request.body, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_space', 'edit')
     if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
+    const { spaceId } = routeParams(request.params, 'spaceId')
     const viewer = await buildViewer(actorContext)
     const changesAccess = body.writeRestricted !== undefined
       || body.memberUserIds !== undefined
@@ -150,12 +151,12 @@ export const registerKnowledgeSpaceRoutes = (
     return createApiResponse(attachSpaceEnvelope(space, decision, viewer, actorContext))
   })
 
-  app.delete('/api/knowledge-base/spaces/:spaceId', async (request, reply) => {
+  app.delete('/api/v1/knowledge/spaces/:spaceId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_space', 'edit')
     if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
+    const { spaceId } = routeParams(request.params, 'spaceId')
     const viewer = await buildViewer(actorContext)
     if (!(await accessSpace(actorContext, spaceId, viewer, 'write', reply))) return reply
     const requiredHome = await prisma.knowledgeSpace.findFirst({

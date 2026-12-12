@@ -67,7 +67,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     phoneLayout, redirect, searchParams, threadId, toolId,
   } = route
   // Not `useAgents()`: a global agent is placeable in an ordinary channel, and
-  // `GET /api/agents` omits every system-managed row — so Details' Agents,
+  // `GET /api/v1/agents` omits every system-managed row — so Details' Agents,
   // the roster and the @mention typeahead would each have been blind to one
   // that is standing right there. See `useChannelPlaceableAgents`.
   const {

@@ -23,7 +23,7 @@ export const useCustomerAuthorities = (enabled = true) => {
   return useApiQuery<CustomerAuthorities>({
     enabled,
     placeholderData: undefined,
-    queryFn: async (api) => CommsCustomerAuthoritiesSchema.parse(await api.get('/api/comms/crm-authorities')),
+    queryFn: async (api) => CommsCustomerAuthoritiesSchema.parse(await api.get('/api/v1/comms/crm-authorities')),
     queryKey: commsCrmKeys.authoritiesFor(identity),
   })
 }
@@ -39,7 +39,7 @@ export const useCustomers = (teamId: string, query: string, enabled = true) => {
     getNextPageParam: (lastPage) => (teamId ? lastPage.nextCursor : null),
     queryFn: async ({ pageParam }) =>
       CommsCustomerDirectoryPageSchema.parse(
-        await api.get(withQueryParams('/api/comms/customers', {
+        await api.get(withQueryParams('/api/v1/comms/customers', {
           teamId,
           query: query.trim(),
           cursor: typeof pageParam === 'string' ? pageParam : undefined,
@@ -56,7 +56,7 @@ export const useCustomer = (key: Pick<CustomerKey, 'provider' | 'teamId' | 'reco
     queryFn: async (api) =>
       CommsCustomerSummarySchema.parse(
         await api.get(
-          `/api/comms/customers/${key?.provider}/${encodeURIComponent(key?.teamId ?? '')}/${encodeURIComponent(key?.recordId ?? '')}`,
+          `/api/v1/comms/customers/${key?.provider}/${encodeURIComponent(key?.teamId ?? '')}/${encodeURIComponent(key?.recordId ?? '')}`,
         ),
       ),
     queryKey: commsCrmKeys.customerFor(identity, key),
@@ -67,7 +67,7 @@ export const useCreateCustomer = () =>
   useApiMutation({
     invalidate: [commsCrmKeys.all, customerCommsKeys.overview],
     mutationFn: (api, body: { teamId: string; displayName: string; email?: string }) =>
-      api.post<CustomerSummary>('/api/comms/customers', body).then((value) => CommsCustomerSummarySchema.parse(value)),
+      api.post<CustomerSummary>('/api/v1/comms/customers', body).then((value) => CommsCustomerSummarySchema.parse(value)),
     onError: () => undefined,
   })
 
@@ -83,7 +83,7 @@ export const useCustomerDirectory = (teamId: string, query: string) => {
       prevCursor: null,
     }),
     params: { teamId: teamId || undefined, query: query.trim() || undefined },
-    path: '/api/comms/customers',
+    path: '/api/v1/comms/customers',
     queryKey: commsCrmKeys.customersDirectory(identity),
     schema: CommsCustomerDirectoryPageSchema,
   })
@@ -93,6 +93,6 @@ export const useSelectCustomerAuthority = () =>
   useApiMutation({
     invalidate: [commsCrmKeys.authorities],
     mutationFn: (api, input: { teamId: string; body: Record<string, unknown> }) =>
-      api.put(`/api/comms/crm-authorities/${input.teamId}`, input.body),
+      api.put(`/api/v1/comms/crm-authorities/${input.teamId}`, input.body),
     onError: () => undefined,
   })

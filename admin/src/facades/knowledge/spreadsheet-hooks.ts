@@ -10,7 +10,7 @@ import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import type { KnowledgePageRecord } from './hooks'
 import { knowledgeKeys } from './keys'
 
-const base = '/api/knowledge-base'
+const base = '/api/v1/knowledge'
 
 export type SpreadsheetImportWarning = { detail: string; kind: string }
 export type SpreadsheetImportResult = { page: KnowledgePageRecord; warnings: SpreadsheetImportWarning[] }

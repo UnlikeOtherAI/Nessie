@@ -56,7 +56,7 @@ import type { RouteDeps } from './types.js'
  * These handlers validate input, pick a status code, and write the audit
  * entry; nothing else.
  *
- * Member-level (`requireActorContext`), like the rest of `/api/apps`: whether a
+ * Member-level (`requireActorContext`), like the rest of `/api/v1/integrations/apps`: whether a
  * person may connect *this app at this scope* is a scope question the shared
  * service answers, not a role gate on the door. And as everywhere on this
  * surface, no response carries a credential ref, an auth or transport config,
@@ -163,7 +163,7 @@ export type AppsConnectDeps = RouteDeps & {
 /**
  * The one way an authenticated Apps surface obtains connect orchestration.
  * A chat card uses the same token vault, callback origin, OAuth state store,
- * SSRF policy and manager factory as `/api/apps/:slug/connect`; it is not a
+ * SSRF policy and manager factory as `/api/v1/integrations/apps/:slug/connect`; it is not a
  * second connection path merely because its human doorway is a message.
  */
 export const buildAppConnectContext = (
@@ -232,7 +232,7 @@ export const registerAppsConnectRoutes = (
 
   /**
    * Connect dials third-party servers and mints OAuth state, so it carries the
-   * same brute-force guard as `POST /api/mcp/instances/:id/oauth/start` — the
+   * same brute-force guard as `POST /api/v1/integrations/mcp/instances/:id/oauth/start` — the
    * same bucket, because it is the same scarce thing being sprayed.
    */
   /**
@@ -269,7 +269,7 @@ export const registerAppsConnectRoutes = (
     })
   }
 
-  app.post('/api/apps/:slug/connect', async (request, reply) => {
+  app.post('/api/v1/integrations/apps/:slug/connect', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
@@ -328,7 +328,7 @@ export const registerAppsConnectRoutes = (
    * members can always do, and a wider scope is a deliberate choice the shared
    * service still checks.
    */
-  app.post('/api/apps/custom', async (request, reply) => {
+  app.post('/api/v1/integrations/apps/custom', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
@@ -358,7 +358,7 @@ export const registerAppsConnectRoutes = (
         name: body.name,
       })
       // Read back through the store presenter rather than shaping a catalogue
-      // row by hand: it is the one thing that decides what `/api/apps` may say
+      // row by hand: it is the one thing that decides what `/api/v1/integrations/apps` may say
       // about an app, and the client needs the slug to reach `/admin/apps/:slug`.
       const record = await getStoreApp(prisma, actorContext, entry.id)
       return reply.code(201).send(createApiResponse({ appId: entry.id, app: record }))
@@ -368,7 +368,7 @@ export const registerAppsConnectRoutes = (
     }
   })
 
-  app.post('/api/app-connections/:id/reconnect', async (request, reply) => {
+  app.post('/api/v1/integrations/app-connections/:id/reconnect', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
@@ -404,7 +404,7 @@ export const registerAppsConnectRoutes = (
    * (`storeOwnOAuthClient`), then the sign-in starts with it. The secret is
    * sealed and never returned; the answer is a connect outcome.
    */
-  app.post('/api/app-connections/:id/client', async (request, reply) => {
+  app.post('/api/v1/integrations/app-connections/:id/client', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
@@ -445,7 +445,7 @@ export const registerAppsConnectRoutes = (
     }
   })
 
-  app.put('/api/app-connections/:id/audience', async (request, reply) => {
+  app.put('/api/v1/integrations/app-connections/:id/audience', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(ConnectionParamsSchema, request.params, reply, 'id')
@@ -465,7 +465,7 @@ export const registerAppsConnectRoutes = (
     }
   })
 
-  app.post('/api/app-connections/:id/toolset', async (request, reply) => {
+  app.post('/api/v1/integrations/app-connections/:id/toolset', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(ConnectionParamsSchema, request.params, reply, 'id')
@@ -481,7 +481,7 @@ export const registerAppsConnectRoutes = (
     }
   })
 
-  app.post('/api/app-connections/:id/refresh-capabilities', async (request, reply) => {
+  app.post('/api/v1/integrations/app-connections/:id/refresh-capabilities', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -507,7 +507,7 @@ export const registerAppsConnectRoutes = (
     }
   })
 
-  app.delete('/api/app-connections/:id', async (request, reply) => {
+  app.delete('/api/v1/integrations/app-connections/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 

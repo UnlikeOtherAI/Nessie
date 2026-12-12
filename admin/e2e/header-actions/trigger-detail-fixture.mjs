@@ -15,11 +15,11 @@ export const createTriggerHeaderFixture = ({ state = 'active', runEligible = tru
   })
   const respond = async (route, request = route.request()) => {
     const path = new URL(request.url()).pathname
-    if (path.startsWith(`/api/triggers/${id}`) && request.method() !== 'GET') return route.fulfill({ status: 409,
+    if (path.startsWith(`/api/v1/workflows/triggers/${id}`) && request.method() !== 'GET') return route.fulfill({ status: 409,
       json: { error: { code: 'FIXTURE_READ_ONLY', message: 'This fixture captures header states only.' } } })
-    if (path === '/api/triggers') return route.fulfill({ json: { data: [trigger] } })
-    if (path === `/api/triggers/${id}`) return route.fulfill({ json: { data: trigger } })
-    if (path === `/api/triggers/${id}/history`) return route.fulfill({
+    if (path === '/api/v1/workflows/triggers') return route.fulfill({ json: { data: [trigger] } })
+    if (path === `/api/v1/workflows/triggers/${id}`) return route.fulfill({ json: { data: trigger } })
+    if (path === `/api/v1/workflows/triggers/${id}/history`) return route.fulfill({
       json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } },
     })
     return fallback.respond(route)

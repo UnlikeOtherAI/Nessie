@@ -59,7 +59,7 @@ type UsePagedListOptions<TData, TItem> = {
   items?: (data: TData) => TItem[]
   /**
    * Read the cursors from inside `data`, for a list whose contract carries
-   * `{items, meta}` as its data (the DeepWater research list) rather than
+   * `{items, meta}` as its data (a provider-specific page) rather than
    * `meta` beside it. Absent, `meta` is read from the envelope.
    */
   meta?: (data: TData) => PaginationMeta
@@ -96,7 +96,7 @@ type UsePagedListOptions<TData, TItem> = {
   refetchInterval?: number
   /** Identifies the record a prefixed cursor belongs to, when one screen switches records. */
   scope?: string
-  /** Path without a query string, e.g. `/api/audit`. */
+  /** Path without a query string, e.g. `/api/v1/workflows/audit-log`. */
   path: string
   /**
    * The page's `data` contract. A body that does not match fails as the

@@ -74,7 +74,7 @@ runDatabaseTest('name-search callers rank by coverage for agents and keep all-wo
     assert.deepEqual(matches.map((match) => match.row.id), [harborProject.id, lanternProject.id])
   })
 
-  await t.test('the /api/projects/search picker keeps every word required', async () => {
+  await t.test('the /api/v1/tasks/projects/search picker keeps every word required', async () => {
     const entries = await listProjectDirectory(prisma, { ...actor, isOrganizationAdmin: false }, {
       query: query.text, personDisplays: createLivePersonDisplayResolver(),
     })

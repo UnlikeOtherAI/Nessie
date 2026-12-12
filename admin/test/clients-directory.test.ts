@@ -35,7 +35,7 @@ test('Clients list rename, addition and refusal replace precisely one row withou
   status = 404
   await refreshClientsDirectory(cache, api, { kind: 'contact-list', id: row.id })
   assert.deepEqual(cache.getQueryData(commsContactListKeys.lists()), [value])
-  assert.deepEqual(reads, [row.id, value.id, row.id].map((value) => `http://localhost/api/comms/contact-lists/${value}`))
+  assert.deepEqual(reads, [row.id, value.id, row.id].map((value) => `http://localhost/api/v1/comms/contact-lists/${value}`))
 }))
 
 test('mail and endpoint additions update their shared menu caches and preserve other rows', () => withCache(async (cache) => {
@@ -136,7 +136,7 @@ test('a mailbox row repairs its Add channel choice without reloading endpoints',
   enrolled = true
   await refreshClientsDirectory(cache, api, { kind: 'connected-mail-account', id: mail.id, source: 'mailbox' })
   assert.deepEqual(choices(), [])
-  assert.deepEqual(paths, Array(2).fill(`http://localhost/api/mail/accounts/mailbox/${mail.id}`))
+  assert.deepEqual(paths, Array(2).fill(`http://localhost/api/v1/comms/mail/accounts/mailbox/${mail.id}`))
 }))
 
 for (const status of [200, 403]) {

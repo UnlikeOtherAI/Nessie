@@ -24,6 +24,6 @@ export const registerChannelAccessRequests = (app: FastifyInstance, deps: RouteD
     }
     return reply.code(204).send()
   }
-  app.post('/api/channels/:channelId/access-requests', handle)
-  app.post('/api/channels/:channelId/access-requests/:requestId/grant', handle)
+  app.post('/api/v1/messaging/channels/:channelId/access-requests', handle)
+  app.post('/api/v1/messaging/channels/:channelId/access-requests/:requestId/grant', handle)
 }

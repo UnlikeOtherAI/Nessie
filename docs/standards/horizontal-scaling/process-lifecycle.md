@@ -88,7 +88,7 @@ with the replica count, which is the property being bought. State the guarantee
 the code actually delivers, not an estimate that holds for one waiter.
 
 **And a number an operator reads is labelled with what it covers.** Postgres
-counters fixed enforcement, not reporting: `/api/ops/health` answered with
+counters fixed enforcement, not reporting: `/api/v1/billing-platform/ops/health` answered with
 `RateLimiter`'s in-process tallies (1.13), so on a fleet of N the "limited"
 figure was whatever share of a flood reached the replica the operator was talking
 to. `summarizeRateLimitWindows` reads each bucket's current window off the shared

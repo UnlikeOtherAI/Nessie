@@ -16,7 +16,7 @@ const results = []
 const activityFor = async target => {
   const sockets = new Set()
   let handshakes = 0
-  await target.routeWebSocket('**/api/activity*', socket => {
+  await target.routeWebSocket('**/api/v1/messaging/activity*', socket => {
     sockets.add(socket)
     socket.onClose(() => sockets.delete(socket))
     socket.onMessage(raw => {
@@ -51,17 +51,17 @@ try {
       fixture.hold()
       await page.reload({ waitUntil: 'domcontentloaded' })
       for (const agent of agents) await page.getByText(`${agent.name} conversation 1`, { exact: true }).waitFor()
-      assert(fixture.pending.includes('/api/channels'))
+      assert(fixture.pending.includes('/api/v1/messaging/channels'))
       assert(fixture.pending.some(path => path.endsWith('/conversation-summaries')))
       results.push({ viewport: name, scenario: 'channel-restoration', allFiveBranchesRestoredWhileHeld: true })
       fixture.release()
       await page.waitForTimeout(300)
       if (name === 'desktop') {
         const missing = '00000000-0000-4000-8000-000000001234'
-        await page.route(`**/api/channels/${missing}`, route => route.fulfill({ status: 404,
+        await page.route(`**/api/v1/messaging/channels/${missing}`, route => route.fulfill({ status: 404,
           json: { error: { code: 'NOT_FOUND', message: 'Channel not found' } } }))
         fixture.hold()
-        const refused = page.waitForResponse(response => response.url().endsWith(`/api/channels/${missing}`) && response.status() === 404)
+        const refused = page.waitForResponse(response => response.url().endsWith(`/api/v1/messaging/channels/${missing}`) && response.status() === 404)
         await page.goto(`${ADMIN_URL}/channels/${missing}`, { waitUntil: 'domcontentloaded' })
         await refused
         await page.getByText('Planning', { exact: true }).first().waitFor()
@@ -83,7 +83,7 @@ try {
     let hold = false
     let release
     let barrier
-    await docs.route('**/api/knowledge-base/spaces/*/page-summaries', async route => {
+    await docs.route('**/api/v1/knowledge/spaces/*/page-summaries', async route => {
       if (hold) await barrier
       await route.fallback()
     })
@@ -111,7 +111,7 @@ try {
 
       let fail = true
       let exactReads = 0
-      await docs.route('**/api/knowledge-base/directory/pages/*', route => {
+      await docs.route('**/api/v1/knowledge/directory/pages/*', route => {
         exactReads++
         if (fail) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Temporary outage' } } })
         return route.fulfill({ json: { data: {

@@ -11,7 +11,7 @@ import type { RouteDeps } from '../types.js'
 const paramsSchema = z.object({ id: z.string().uuid() }).strict()
 
 export const registerOutboxFollowupRoute = (app: FastifyInstance, deps: RouteDeps) => {
-  app.post('/api/comms/conversations/:id/outbox-drafts', async (request, reply) => {
+  app.post('/api/v1/comms/conversations/:id/outbox-drafts', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)

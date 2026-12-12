@@ -55,7 +55,7 @@ export const mountDraftEditor = async () => {
     if (path.endsWith('/capabilities')) return { contractVersion: 1,
       organizationId: me.context.organizationId, teamId: me.context.teamId, actions: { ...actions } }
     if (path.includes('/receipts/')) return { receipt: receipts.get(path.split('/').at(-1)!) ?? null }
-    assert.equal(path, '/api/finance/drafts/' + id, 'Unknown hook fixture read')
+    assert.equal(path, '/api/v1/finance/drafts/' + id, 'Unknown hook fixture read')
     const snapshot = structuredClone(row); if (delayed) await delayed
     if (snapshot.deletedAt) throw new ApiClientError('Gone', 'FINANCE_DRAFT_GONE', 410)
     return snapshot

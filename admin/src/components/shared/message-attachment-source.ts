@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react'
 /**
  * Where a message feed reads its files from. Everywhere a feed is drawn for
  * someone in the conversation, nothing is provided and the files come from the
- * ordinary routes (`/api/messages/:id/attachments`, `/api/attachments/:id`),
+ * ordinary routes (`/api/v1/knowledge/messages/:id/attachments`, `/api/attachments/:id`),
  * judged by the ordinary access check. The supervisors' read
  * (`SupervisedConversationsReader`) provides its own routes, which check the
  * supervisors' arm instead (docs/standards/member-supervision.md), so one feed

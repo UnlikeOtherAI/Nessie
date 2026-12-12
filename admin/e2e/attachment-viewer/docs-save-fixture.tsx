@@ -28,7 +28,7 @@ const Fixture = () => {
     <h1>Chat files</h1><MessageAttachments attachments={[file]} onOpenAttachment={openAttachment} />
     <button className="admin-button admin-button-secondary mt-8" onClick={() => openAttachment({
       ...file, messageId: undefined, knowledgePageId: '10000000-0000-4000-8000-000000000077',
-      downloadPath: `/api/knowledge-base/attachments/${file.id}/download`,
+      downloadPath: `/api/v1/knowledge/attachments/${file.id}/download`,
     })} type="button">Open existing Docs file</button>
     {attachmentViewer}
   </main>

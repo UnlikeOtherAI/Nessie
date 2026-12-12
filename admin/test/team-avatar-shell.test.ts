@@ -58,18 +58,18 @@ test('an upload in this tab re-reads the relay and takes whatever it answers', (
   // A removal must show UOA's fallback at once, generated or not.
   assert.deepEqual(
     teamAvatarRead({ directoryImageFirst: true, imageUrl: DIRECTORY_IMAGE, revision: 2 }),
-    { path: '/api/team/avatar?v=2', overrideOnly: false, useDirectoryImage: false },
+    { path: '/api/v1/identity/team/avatar?v=2', overrideOnly: false, useDirectoryImage: false },
   )
 })
 
 test('without a directory image the relay answer counts whatever its source', () => {
   assert.deepEqual(
     teamAvatarRead({ directoryImageFirst: true }),
-    { path: '/api/team/avatar', overrideOnly: false, useDirectoryImage: false },
+    { path: '/api/v1/identity/team/avatar', overrideOnly: false, useDirectoryImage: false },
   )
   assert.deepEqual(
     teamAvatarRead({ imageUrl: DIRECTORY_IMAGE }),
-    { path: '/api/team/avatar', overrideOnly: false, useDirectoryImage: false },
+    { path: '/api/v1/identity/team/avatar', overrideOnly: false, useDirectoryImage: false },
   )
 })
 
@@ -92,7 +92,7 @@ test('the shell marks every selected identity and picker row as directory-first'
 test('the shell can refresh an uploaded active avatar through the current-team relay', () => {
   // A positive revision makes TeamAvatar bypass the directory preference. The
   // active team must therefore omit teamId so that refresh uses
-  // /api/team/avatar, the endpoint the settings panel already proves works.
+  // /api/v1/identity/team/avatar, the endpoint the settings panel already proves works.
   const switcher = readSource('../src/layouts/admin-shell/TeamSwitcher.tsx')
   assert.ok(
     !switcher.includes('teamId={active?'),

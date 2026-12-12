@@ -128,19 +128,19 @@ export const createWebsiteChatFixtures = (scenarioName = 'first') => {
     const { pathname } = url
     const method = request.method()
     const body = request.postData()
-    if (pathname.startsWith('/api/comms/')) calls.push({ method, pathname, body })
+    if (pathname.startsWith('/api/v1/comms/')) calls.push({ method, pathname, body })
 
-    if (pathname === '/api/comms/endpoints' && method === 'GET') {
+    if (pathname === '/api/v1/comms/endpoints' && method === 'GET') {
       const answer = await capture(base, request)
       return json(route, { ...answer.data, endpoints: [endpoint(), ...answer.data.endpoints] })
     }
-    if (pathname === '/api/comms/website-chat' && method === 'POST') {
+    if (pathname === '/api/v1/comms/website-chat' && method === 'POST') {
       const input = JSON.parse(body)
       scenario = { ...SCENARIOS.first(), label: input.label,
         limits: { ...defaults().limits, allowedDomains: input.domain ? [input.domain] : [] } }
       return json(route, { endpointId: webIds.endpoint })
     }
-    const widgetPath = pathname.match(/^\/api\/comms\/website-chat\/([^/]+)(?:\/(.+))?$/)
+    const widgetPath = pathname.match(/^\/api\/v1\/comms\/website-chat\/([^/]+)(?:\/(.+))?$/)
     if (widgetPath) {
       if (widgetPath[1] !== webIds.endpoint) return refuse(route, { code: 'NOT_FOUND', status: 404 })
       const rest = widgetPath[2]
@@ -182,7 +182,7 @@ export const createWebsiteChatFixtures = (scenarioName = 'first') => {
       }
       return refuse(route, { code: 'NOT_FOUND', status: 404 })
     }
-    const agentsPath = pathname.match(new RegExp(`^/api/comms/endpoints/${webIds.endpoint}/(agents|agent-candidates)(?:/([^/]+))?$`))
+    const agentsPath = pathname.match(new RegExp(`^/api/v1/comms/endpoints/${webIds.endpoint}/(agents|agent-candidates)(?:/([^/]+))?$`))
     if (agentsPath) {
       const [, kind, agentId] = agentsPath
       if (kind === 'agent-candidates' && method === 'GET') return json(route, { agents: candidates() })
@@ -203,13 +203,13 @@ export const createWebsiteChatFixtures = (scenarioName = 'first') => {
         return json(route, { removed: true })
       }
     }
-    if (pathname === '/api/comms/newsletter/forms' && method === 'GET') {
+    if (pathname === '/api/v1/comms/newsletter/forms' && method === 'GET') {
       return json(route, { forms: [] })
     }
-    if (pathname === '/api/comms/contact-forms' && method === 'GET') {
+    if (pathname === '/api/v1/comms/contact-forms' && method === 'GET') {
       return json(route, { forms: [] })
     }
-    if (pathname === '/api/comms/translation/settings' && method === 'GET') {
+    if (pathname === '/api/v1/comms/translation/settings' && method === 'GET') {
       return json(route, {
         teamId: '88888888-8888-4888-8888-888888888888',
         enabled: false,

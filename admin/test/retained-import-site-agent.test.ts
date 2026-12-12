@@ -43,7 +43,7 @@ test('registered discovery and review use the shared transport and withhold huma
         assert.equal(text.includes(forbidden), false, forbidden)
       }
     }
-    assert.ok(f.calls.some(call => call.path === `/api/retained-t3-import/issuer-enrollments/${ids.enrollment}`))
+    assert.ok(f.calls.some(call => call.path === `/api/v1/executors/retained-t3-import/issuer-enrollments/${ids.enrollment}`))
     assert.equal(f.calls.every(call => call.method === 'GET'), true)
   } finally { f.dispose() }
 })

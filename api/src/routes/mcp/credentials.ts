@@ -1,3 +1,4 @@
+import { routeParams } from '../../lib/request-input.js'
 import { McpCredentialPrincipalTypeSchema } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -53,12 +54,12 @@ export const registerMcpCredentialRoutes = (
 ): void => {
   const { prisma, requireActorContext, requireOrgAdmin, config, rateLimiter } = ctx
 
-  app.get('/api/mcp/instances/:instanceId/credentials', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/instances/:instanceId/credentials', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const { instanceId } = request.params as { instanceId: string }
+    const { instanceId } = routeParams(request.params, 'instanceId')
     const instance = await getInstance(
       prisma,
       actorContext.tenant.organizationId,
@@ -79,7 +80,7 @@ export const registerMcpCredentialRoutes = (
     }
   })
 
-  app.put('/api/mcp/instances/:instanceId/credentials', async (request, reply) => {
+  app.put('/api/v1/integrations/mcp/instances/:instanceId/credentials', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
@@ -88,7 +89,7 @@ export const registerMcpCredentialRoutes = (
       return reply
     }
 
-    const { instanceId } = request.params as { instanceId: string }
+    const { instanceId } = routeParams(request.params, 'instanceId')
     const body = parseInput(UpsertOverrideBodySchema, request.body, reply)
     if (!body) return reply
 
@@ -186,7 +187,7 @@ export const registerMcpCredentialRoutes = (
   })
 
   app.delete(
-    '/api/mcp/instances/:instanceId/credentials/:principalType/:principalId',
+    '/api/v1/integrations/mcp/instances/:instanceId/credentials/:principalType/:principalId',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -196,11 +197,7 @@ export const registerMcpCredentialRoutes = (
         return reply
       }
 
-      const params = request.params as {
-        instanceId: string
-        principalType: string
-        principalId: string
-      }
+      const params = routeParams(request.params, 'instanceId', 'principalType', 'principalId')
 
       const instance = await getInstance(
         prisma,

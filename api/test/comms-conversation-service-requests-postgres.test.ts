@@ -97,7 +97,7 @@ for (const inputDate of [privateInputDate, '2026-11-06']) {
       const app = requestsApp(fixture, fixture.memberId)
       try {
         const response = await app.inject({
-          method: 'GET', url: `/api/comms/conversations/${seeded.conversation.id}/service-requests`,
+          method: 'GET', url: `/api/v1/comms/conversations/${seeded.conversation.id}/service-requests`,
         })
         assert.equal(response.statusCode, 200, response.body)
         const { requests } = response.json().data as { requests: Array<Record<string, unknown>> }
@@ -143,7 +143,7 @@ databaseTest('a conversation the reader may not read is not found, and one with 
     const member = requestsApp(fixture, fixture.memberId)
     try {
       const refused = await stranger.inject({
-        method: 'GET', url: `/api/comms/conversations/${seeded.conversation.id}/service-requests`,
+        method: 'GET', url: `/api/v1/comms/conversations/${seeded.conversation.id}/service-requests`,
       })
       assert.equal(refused.statusCode, 404, refused.body)
       const quiet = await fixture.prisma.commsConversation.create({ data: {
@@ -153,10 +153,10 @@ databaseTest('a conversation the reader may not read is not found, and one with 
           customerAddress: `psid-${randomUUID()}`,
         } })).id } },
       } })
-      const empty = await member.inject({ method: 'GET', url: `/api/comms/conversations/${quiet.id}/service-requests` })
+      const empty = await member.inject({ method: 'GET', url: `/api/v1/comms/conversations/${quiet.id}/service-requests` })
       assert.equal(empty.statusCode, 200, empty.body)
       assert.deepEqual(empty.json().data, { requests: [] })
-      const malformed = await member.inject({ method: 'GET', url: '/api/comms/conversations/not-a-uuid/service-requests' })
+      const malformed = await member.inject({ method: 'GET', url: '/api/v1/comms/conversations/not-a-uuid/service-requests' })
       assert.equal(malformed.statusCode, 400)
     } finally {
       await stranger.close()

@@ -12,7 +12,7 @@ import {
 } from './audit.js'
 
 /**
- * The audit trail as a file (`GET /api/audit-log/export`): every entry the same
+ * The audit trail as a file (`GET /api/v1/workflows/audit-log/export`): every entry the same
  * filters would list, newest first — the order Admin › Security shows — as
  * CSV, streamed a page at a time so a long trail never sits in memory whole.
  *

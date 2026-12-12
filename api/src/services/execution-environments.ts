@@ -551,7 +551,7 @@ export const listExecutionUsageLedger = async (
  * Runners with `organizationId: null` are the instance's own shared host fleet:
  * hostnames, capacity and heartbeats that belong to no tenant. Reading them is
  * therefore an instance-level decision (`User.superAdmin`), the same boundary
- * `GET /api/ops/health` and the `organizationId: null` catalog arm draw. An
+ * `GET /api/v1/billing-platform/ops/health` and the `organizationId: null` catalog arm draw. An
  * organisation owner administers exactly one tenant, so by default this returns
  * that tenant's own runners and nothing else.
  */

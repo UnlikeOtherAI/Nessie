@@ -12,7 +12,7 @@ import { NativeCreditOriginalReviewSchema, NativeInvoiceSourcePreparationSchema,
   type NativeActionContext, type NativeActionKind } from './contracts'
 import { actionName, preparationAction } from './model'
 
-const base = '/api/finance/native'
+const base = '/api/v1/finance/native'
 export const sha256Hex = async (bytes: Uint8Array<ArrayBuffer>) =>
   Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
     byte => byte.toString(16).padStart(2, '0')).join('')
@@ -46,7 +46,7 @@ export const createConnectedFinanceNativeActionGateway = (api: Pick<ApiClient, '
     if (!issuer) throw new Error('Issuer setup required')
     if (kind === 'invoice') {
       const [draft, revision] = await Promise.all([
-        api.get('/api/finance/drafts/' + encodeURIComponent(targetId), FinanceDraftRecordSchema),
+        api.get('/api/v1/finance/drafts/' + encodeURIComponent(targetId), FinanceDraftRecordSchema),
         api.get(base + '/drafts/' + encodeURIComponent(targetId) + '/revision?' + new URLSearchParams({ ledgerId }), DraftRevision),
       ])
       if (draft.id !== targetId || revision.draftId !== targetId || revision.ledgerId !== ledgerId

@@ -38,7 +38,7 @@ struct NativeWorkflowRunCard: View {
     guard let card, card.failed else { return }
     admin = await companionViewerIsAdmin(api)
     guard admin else { return }
-    live = (try? await api.get("/api/workflow-runs/" + card.runID)) ?? .null
+    live = (try? await api.get("/api/v1/workflows/workflow-runs/" + card.runID)) ?? .null
   }
 
   private func retry(_ card: CompanionPlans.WorkflowCard) {
@@ -48,7 +48,7 @@ struct NativeWorkflowRunCard: View {
     Task {
       defer { busy = false }
       do {
-        try await api.get("/api/workflow-runs/" + card.runID + "/retry", "POST", [:])
+        try await api.get("/api/v1/workflows/workflow-runs/" + card.runID + "/retry", "POST", [:])
         retried = true
       } catch {
         problem = NativeOutcomeCard.failure(error, L("Could not retry the run"))

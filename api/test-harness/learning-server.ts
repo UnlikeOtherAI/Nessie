@@ -39,7 +39,7 @@ export const startLearningRouteHost = async (input: { prisma: PrismaClient; pool
     // The disconnected source callback returns before this dependency; using it is a fixture error.
     humanAuthority: undefined,
   } as unknown as AgentMemoryRouteDeps)
-  app.put('/api/thoughts/recalls/:id/outcome', async (request, reply) => {
+  app.put('/api/v1/agents/thoughts/recalls/:id/outcome', async (request, reply) => {
     if (request.headers.authorization !== `Bearer ${graderToken}`) return reply.code(403).send({ error: 'grader_required' })
     const parsed = RecordThoughtRecallOutcomeBodySchema.safeParse(request.body)
     if (!parsed.success) return reply.code(400).send({ error: 'invalid_outcome' })

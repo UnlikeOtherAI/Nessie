@@ -78,7 +78,7 @@ export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
     // speak for more than itself. Jakub, 2026-10-21: "agents disappear right
     // after loading" was one refused status read retiring every
     // `['agents', …]` query, list and menu included. Ondrej, 2026-11-10:
-    // "skills and tools are not loading" was `/api/agents/:id/skills`
+    // "skills and tools are not loading" was `/api/v1/agents/:id/skills`
     // answering 404 for an agent whose record had just loaded; the refusal
     // retired the record with it, so the whole page said the agent could not
     // be found and every other tab went with the one that had failed. The

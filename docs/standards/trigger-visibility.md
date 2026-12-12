@@ -78,10 +78,10 @@ other one is refused on `visibility` with a sentence, never silently changed.
 
 `createAgentTrigger` captures one live session and stamps it by visibility:
 `createdByUserId` with `launchOrigin` for a private trigger, `authorizerOrigin`
-for a team-wide one. `POST /api/agents/:agentId/triggers` takes
+for a team-wide one. `POST /api/v1/workflows/agents/:agentId/triggers` takes
 `visibility`; the record every surface reads carries it.
 
-`PUT /api/triggers/:triggerId` with `visibility` changes whose the trigger is
+`PUT /api/v1/workflows/triggers/:triggerId` with `visibility` changes whose the trigger is
 (`changeTriggerVisibility`). A visibility-only change preserves its timing
 and health state, including completed one-off schedules.
 
@@ -143,7 +143,7 @@ Every unattended fire builds its identity in one place,
   disqualifies events already queued for that trigger. Each matching trigger
   gets the event's own receipt key, including events published without a caller
   key, and a terminal failure in one match leaves the other matches eligible.
-- **A press of Run now** (`POST /api/triggers/:triggerId/fire`) checks the signed-in person's
+- **A press of Run now** (`POST /api/v1/workflows/triggers/:triggerId/fire`) checks the signed-in person's
   access to the trigger, target and agent. An ordinary team-wide rule runs as
   its agent, including after a busy conversation drains. The delivery records
   the clicker's selected team and stable identity separately from the agent and
@@ -276,7 +276,7 @@ private mark in the list. Its screenshots land in
 
 Open an active private weekly schedule that targets a protected standard channel in your selected team. With a personal Nessie calendar, an explicit time zone and a single weekly time, its detail page offers **Post my weekly calendar count**. The switch replaces the scheduled agent run with a count. Withdrawal stops subsequent occurrences and any count still being prepared when the withdrawal commits. The scheduler locks the exact grant after reading the count and holds it through publication. A replacement grant cannot authorize a count read under the withdrawn grant. If the scheduler resumes after a later weekly occurrence is due, it skips elapsed occurrences that have no delivery. The current week remains eligible. Recovery of an already committed delivery preserves its receipt and post. After editing or pausing the task, grant permission again for the current definition.
 
-The signed-in owner reviews the proposed operation with `GET /api/triggers/:triggerId/weekly-projection`. A POST to the same route carries `{ authorize, expectedScope }` from that review. The opaque token covers the exact rule revision, principal, calendar, channel, thread, operation, cadence and previous grant. Set up a new schedule to resume an ordinary scheduled agent run.
+The signed-in owner reviews the proposed operation with `GET /api/v1/workflows/triggers/:triggerId/weekly-projection`. A POST to the same route carries `{ authorize, expectedScope }` from that review. The opaque token covers the exact rule revision, principal, calendar, channel, thread, operation, cadence and previous grant. Set up a new schedule to resume an ordinary scheduled agent run.
 
 The scheduler counts only starts on the saved personal calendar in the half-open interval from 168 hours before the scheduled occurrence to the occurrence itself. The shared message contains the decimal count. Channel members can find and quote the copy within its audience after withdrawal, including if nobody opened it before withdrawal. Calendar access still follows the calendar's own rules. Changing channel visibility ends the grant, even if the channel later returns to Protected. A committed count uses ordinary channel search, preview and retention. Only the private delivery receipt links it to the grant. The message, publishing outbox and delivery receipt commit together. Delivery history identifies the original message on replay.
 

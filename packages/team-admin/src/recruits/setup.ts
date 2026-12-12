@@ -147,7 +147,7 @@ const skillRowFor = async (
 }
 
 /**
- * `GET /api/recruits/agents/:agentId/setup`. An agent the reader cannot reach,
+ * `GET /api/v1/agents/recruits/agents/:agentId/setup`. An agent the reader cannot reach,
  * or one of another team, is "not found"; an agent that is not a hired recruit
  * has no list.
  */

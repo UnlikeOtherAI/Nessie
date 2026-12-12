@@ -145,7 +145,7 @@ runDatabaseTest('cancelling a waiting run tells the room its card is cancelled',
   } as unknown as RouteDeps)
   t.after(() => app.close())
 
-  const response = await app.inject({ method: 'POST', url: `/api/runs/${seed.run.id}/cancel` })
+  const response = await app.inject({ method: 'POST', url: `/api/v1/agents/runs/${seed.run.id}/cancel` })
   assert.equal(response.statusCode, 200, response.body)
   assert.equal((await prisma.agentCard.findUniqueOrThrow({ where: { id: seed.card.id } })).status, 'cancelled')
   assert.deepEqual(published.filter((entry) => entry.event === 'card.updated').map((entry) => entry.data), [{

@@ -50,19 +50,19 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     } finally { await prisma.$disconnect() }
   })
   it('shows the persisted ticket, detail and timeline after disconnect', async () => {
-    const list = await app.inject({ method: 'GET', url: '/api/dev/work?limit=1' })
+    const list = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/work?limit=1' })
     assert.equal(list.statusCode, 200, list.body)
     const [item] = DevWorkListSchema.parse(list.json().data).items
     assert.equal(item?.taskId, taskId)
     assert.equal(item.sessions[0]?.id, sessionId)
-    const detail = await app.inject({ method: 'GET', url: '/api/dev/work/' + taskId })
+    const detail = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/work/' + taskId })
     assert.equal(detail.statusCode, 200, detail.body)
     const read = DevWorkDetailSchema.parse(detail.json().data)
     assert.equal(read.stage, 'working')
     assert.equal(read.events[0]?.sessionId, sessionId)
-    const log = await app.inject({ method: 'GET', url: '/api/dev/sessions/' + sessionId + '/log' })
+    const log = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/sessions/' + sessionId + '/log' })
     assert.equal(log.statusCode, 410, log.body)
-    assert.equal((await app.inject({ method: 'GET', url: '/api/dev/work?cursor=invalid' })).statusCode, 400)
+    assert.equal((await app.inject({ method: 'GET', url: '/api/v1/executors/dev/work?cursor=invalid' })).statusCode, 400)
   })
   it('opens a ticket for placement before development starts and keeps it off both work lists', async () => {
     const agent = await prisma.agent.create({ data: { organizationId, teamId,
@@ -73,7 +73,7 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     const task = await prisma.task.create({ data: { organizationId, projectId, boardId: board.id, status: 'review',
       title: 'Index the maps', assigneeAgentId: agent.id,
       events: { create: { eventType: 'created', payload: {} } } } })
-    const response = await fetch(origin + '/api/dev/work/' + task.id)
+    const response = await fetch(origin + '/api/v1/executors/dev/work/' + task.id)
     assert.equal(response.status, 200)
     const detail = DevWorkDetailSchema.parse((await response.json()).data)
     assert.deepEqual(detail, { taskId: task.id, key: task.id, title: task.title, project: { id: projectId, name: 'Library' },
@@ -81,12 +81,12 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       stage: 'waiting', stageReason: null, sessions: [], events: [], pullRequest: null, threadPath: null,
       startedAt: null, updatedAt: task.updatedAt.toISOString() })
     for (const view of ['open', 'done']) {
-      const list = await fetch(origin + '/api/dev/work?view=' + view)
+      const list = await fetch(origin + '/api/v1/executors/dev/work?view=' + view)
       assert.equal(list.status, 200)
       assert.ok(!DevWorkListSchema.parse((await list.json()).data).items.some(item => item.taskId === task.id))
     }
     await prisma.task.update({ where: { id: task.id }, data: { assigneeAgentId: null } })
-    const unassigned = await fetch(origin + '/api/dev/work/' + task.id)
+    const unassigned = await fetch(origin + '/api/v1/executors/dev/work/' + task.id)
     assert.equal(unassigned.status, 200)
     assert.equal(DevWorkDetailSchema.parse((await unassigned.json()).data).agent, null)
   })
@@ -100,7 +100,7 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     const unreadable = await prisma.task.create({ data: { organizationId, projectId: protectedProject.id,
       title: 'No project entitlement' } })
     for (const id of [randomUUID(), crossTeam.id, unreadable.id]) {
-      const response = await fetch(origin + '/api/dev/work/' + id)
+      const response = await fetch(origin + '/api/v1/executors/dev/work/' + id)
       assert.equal(response.status, 404)
       assert.deepEqual(await response.json(), { error: { code: 'NOT_FOUND', message: 'Ticket work not found.' } })
     }
@@ -117,11 +117,11 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       await prisma.devEnvironment.update({ where: { id: link.environmentId }, data: { instanceId: instance.id,
         machineId: machine.id } })
       const read = async () => {
-        const response = await fetch(origin + '/api/dev/work/' + taskId)
+        const response = await fetch(origin + '/api/v1/executors/dev/work/' + taskId)
         assert.equal(response.status, 200)
         return DevWorkDetailSchema.parse((await response.json()).data)
       }
-      const inventory = await fetch(origin + '/api/dev/machines')
+      const inventory = await fetch(origin + '/api/v1/executors/dev/machines')
       assert.equal(inventory.status, 200)
       const [host] = (await inventory.json()).data.machines
       assert.equal(host.sessions.running, 1)
@@ -144,9 +144,9 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
   it('hides all three reads when the reader loses the project', async () => {
     accessibleProjectIds = []
     try {
-      const list = await app.inject({ method: 'GET', url: '/api/dev/work' })
+      const list = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/work' })
       assert.deepEqual(DevWorkListSchema.parse(list.json().data).items, [])
-      for (const url of ['/api/dev/work/' + taskId, '/api/dev/sessions/' + sessionId + '/log']) {
+      for (const url of ['/api/v1/executors/dev/work/' + taskId, '/api/v1/executors/dev/sessions/' + sessionId + '/log']) {
         assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404)
       }
     } finally { accessibleProjectIds = [projectId] }

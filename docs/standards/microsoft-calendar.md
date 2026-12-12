@@ -34,7 +34,7 @@ Teams, OneDrive, SharePoint and Excel rows are listed in
   written down: `Calendars.ReadWrite` and `Mail.ReadWrite` satisfy their read
   capability, as Microsoft documents. Mail sync's check
   (`commsMailSyncEnabled`) now asks the same catalog.
-- **Consent.** `POST /api/comms/connections/microsoft/start` takes
+- **Consent.** `POST /api/v1/comms/connections/microsoft/start` takes
   `capabilities` from this catalog (Google's are refused for Microsoft, and the
   other way round). Without them, the authorize URL asks for
   `DEFAULT_MICROSOFT_CAPABILITIES`, mail only, exactly as before. With a

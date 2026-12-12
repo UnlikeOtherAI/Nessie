@@ -28,14 +28,14 @@ export const followTicketWorkAfterMove = (queryClient: QueryClient, taskId: stri
 
 export const useStartTicketWork = (taskId: string) =>
   useApiMutation<unknown, string>({
-    mutationFn: (apiClient, triggerId) => apiClient.post(`/api/tasks/${taskId}/work/start/${triggerId}`, {}),
+    mutationFn: (apiClient, triggerId) => apiClient.post(`/api/v1/tasks/${taskId}/work/start/${triggerId}`, {}),
     onSuccess: (_data, _triggerId, { queryClient }) => followTicketWorkAfterMove(queryClient, taskId),
   })
 
 export const useTaskTicketWork = (taskId?: string) =>
   useApiQuery<TaskTicketWorkRecord>({
     enabled: Boolean(taskId),
-    path: `/api/tasks/${taskId}/work`,
+    path: `/api/v1/tasks/${taskId}/work`,
     queryKey: taskKeys.work(taskId),
     refetchInterval: (query) =>
       query.state.data?.records.some((record) => record.goalEnabled)
@@ -49,7 +49,7 @@ export const useBoardTicketWork = (projectId?: string, boardId?: string) =>
   useApiQuery<BoardTicketWorkRecord>({
     enabled: Boolean(projectId && boardId),
     keepPrevious: true,
-    path: `/api/projects/${projectId}/boards/${boardId}/ticket-work`,
+    path: `/api/v1/tasks/projects/${projectId}/boards/${boardId}/ticket-work`,
     queryKey: taskKeys.boardWork(projectId, boardId),
     refetchInterval: (query) =>
       (query.state.data?.cards ?? []).some((card) => LIVE.has(card.status)) ? BOARD_TICKET_WORK_POLL_MS : false,
@@ -58,7 +58,7 @@ export const useBoardTicketWork = (projectId?: string, boardId?: string) =>
 export const useTicketWorkThreadGate = (threadId: string | null | undefined, enabled: boolean) =>
   useApiQuery<TicketWorkThreadGate | null>({
     enabled: enabled && Boolean(threadId),
-    path: `/api/threads/${threadId}/ticket-work`,
+    path: `/api/v1/tasks/threads/${threadId}/ticket-work`,
     queryKey: threadKeys.ticketWork(threadId ?? undefined),
   })
 
@@ -66,5 +66,5 @@ export const useCancelTicketWorkReminder = (taskId: string) =>
   useApiMutation<unknown, string>({
     waitForInvalidation: true,
     invalidateOnSettled: [taskKeys.work(taskId)],
-    mutationFn: (apiClient, reminderId) => apiClient.delete(`/api/tasks/${taskId}/work/reminders/${reminderId}`),
+    mutationFn: (apiClient, reminderId) => apiClient.delete(`/api/v1/tasks/${taskId}/work/reminders/${reminderId}`),
   })

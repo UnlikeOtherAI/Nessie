@@ -172,7 +172,7 @@ export function PreparationMailProposals({ detail, artifacts, canUse, onRecorded
     delivery_unknown: t('state.unknown'),
   }
   const proposals = useFinanceProposalReview({ key: ['native-mail-proposals', ledgerId, documentId],
-    listPath: `/api/finance/native/preparations/${documentId}/email/proposals?documentKind=${documentKind}`,
+    listPath: `/api/v1/finance/native/preparations/${documentId}/email/proposals?documentKind=${documentKind}`,
     proposalId: id, schema: FinanceMailProposalSchema, matches: ({ review }) => review.selection.ledgerId === ledgerId
       && review.selection.documentId === documentId && review.selection.documentKind === documentKind,
     onCompleted: onRecorded,

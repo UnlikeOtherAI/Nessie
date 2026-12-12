@@ -129,7 +129,7 @@ test('thread output removes HTML attributes and download paths and marks short b
     receivedAt: null, subject: 'Quote', blockedRemoteContent: true, bodyFormat: 'html' as const,
     body: '<p>Quoted text</p><img src="https://tracking.example/">' + '文'.repeat(10_000),
     attachments: [{ filename: 'quote.pdf', contentType: 'application/pdf', sizeBytes: 123,
-      downloadPath: '/api/mail/accounts/private-path' }] }
+      downloadPath: '/api/v1/comms/mail/accounts/private-path' }] }
   const output = projectMailThread({ id: 'thread', earlierMessagesMayExist: false, messages: Array(25).fill(message) })
   const body = JSON.stringify(output, null, 2)
   assert.ok(Buffer.byteLength(body) < 80_000)

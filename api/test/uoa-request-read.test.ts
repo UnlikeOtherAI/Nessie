@@ -180,7 +180,7 @@ databaseTest('reads rely on admission until recheck_by while writes, upgrades an
     requireActorContext: (request: { actorContext?: unknown }) => request.actorContext,
     requireUserActor: () => true,
   } as never, upstream, upstream)
-  app.get('/api/organization/current', { config: { sessionAuthority: 'organization' } }, async (request) => {
+  app.get('/api/v1/identity/organization/current', { config: { sessionAuthority: 'organization' } }, async (request) => {
     assert.ok(request.actorContext)
     assert.deepEqual(request.actorContext.tenant, { organizationId: id })
     assert.equal((await consumeActorHumanAuthority(prisma, request.actorContext)).status, 'expired')
@@ -320,7 +320,7 @@ databaseTest('reads rely on admission until recheck_by while writes, upgrades an
     'an outage after a fresh read leaves nothing held to reuse')
   unavailable = false
   teamMember = false
-  const organizationRead = await app.inject({ url: '/api/organization/current', headers })
+  const organizationRead = await app.inject({ url: '/api/v1/identity/organization/current', headers })
   assert.equal(organizationRead.statusCode, 200, organizationRead.body)
   const resourceBeforeRecovery = resourceReads
   const me = await app.inject({ url: '/api/auth/me', headers })
@@ -330,7 +330,7 @@ databaseTest('reads rely on admission until recheck_by while writes, upgrades an
   assert.equal(resourceReads, resourceBeforeRecovery, 'recovery reads do not execute resource handlers')
   teamMember = true
   const conversations = await counted({ calls: 1, assurance: 1 }, 'the conversation reader shares admission\'s /org/me',
-    { url: `/api/agents/${agent.id}/conversation-summaries`, headers })
+    { url: `/api/v1/agents/${agent.id}/conversation-summaries`, headers })
   assert.deepEqual(conversations.json().data, [])
   for (const url of [
     '/api/hosts/team?host=acme.nessie.test&team=design',

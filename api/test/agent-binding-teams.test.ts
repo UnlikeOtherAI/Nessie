@@ -72,7 +72,7 @@ const fixture = (input: { ownerTeam?: string; rowTeam?: string; private?: boolea
 test('an admin binds an agent to an ordinary channel under its own team’s hidden root container', async () => {
   const f = fixture()
   try {
-    const response = await f.app.inject({ method: 'POST', url: `/api/agents/${agentId}/bindings`,
+    const response = await f.app.inject({ method: 'POST', url: `/api/v1/agents/${agentId}/bindings`,
       payload: { channelId } })
     assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data.channelIds, [channelId])
@@ -84,7 +84,7 @@ test('an admin binds an agent to an ordinary channel under its own team’s hidd
 test('a matching structural channel team never permits placement in another owning team', async () => {
   const f = fixture({ ownerTeam: id(7), rowTeam: team })
   try {
-    const response = await f.app.inject({ method: 'POST', url: `/api/agents/${agentId}/bindings`,
+    const response = await f.app.inject({ method: 'POST', url: `/api/v1/agents/${agentId}/bindings`,
       payload: { channelId } })
     assert.equal(response.statusCode, 403, response.body)
     assert.equal(response.json().error.code, 'AGENT_BINDING_CROSS_TEAM')
@@ -99,7 +99,7 @@ for (const [name, input, code] of [
   test(`${name} binding refusal preserves its typed 403 response`, async () => {
     const f = fixture(input)
     try {
-      const response = await f.app.inject({ method: 'POST', url: `/api/agents/${agentId}/bindings`,
+      const response = await f.app.inject({ method: 'POST', url: `/api/v1/agents/${agentId}/bindings`,
         payload: { channelId } })
       assert.equal(response.statusCode, 403, response.body)
       assert.equal(response.json().error.code, code)

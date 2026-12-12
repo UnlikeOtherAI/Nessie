@@ -11,8 +11,8 @@ import { employeeBoundary, noFields } from './finance-employee.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import type { RouteDeps } from './types.js'
 
-const ownUrl = '/api/finance/me/details'
-const inboxUrl = '/api/finance/payroll/detail-requests'
+const ownUrl = '/api/v1/finance/me/details'
+const inboxUrl = '/api/v1/finance/payroll/detail-requests'
 const uuid = z.string().uuid()
 const list = z.object({
   employeeId: uuid.optional(), page: z.coerce.number().int().min(1).max(1000000).default(1),

@@ -7,7 +7,7 @@ import { withSteeringInput, type RunSteeringInputView } from './steering'
 const useRunAction = <TData = unknown>(action: 'cancel' | 'pause' | 'continue' | 'restart') =>
   useApiMutation<TData, string>({
     invalidate: [runKeys.active],
-    mutationFn: (apiClient, runId) => apiClient.post<TData>(`/api/runs/${runId}/${action}`),
+    mutationFn: (apiClient, runId) => apiClient.post<TData>(`/api/v1/agents/runs/${runId}/${action}`),
   })
 
 export const useCancelRun = () => useRunAction<{ status: 'cancelled' | 'cancel_requested' }>('cancel')
@@ -18,7 +18,7 @@ export const useRestartRun = () =>
 
 export const useSteerRun = (threadId: string | undefined) =>
   useApiMutation<RunSteeringInputView, { content: string; id: string; runId: string }>({
-    mutationFn: (apiClient, { runId, ...body }) => apiClient.post<RunSteeringInputView>(`/api/runs/${runId}/steer`, body),
+    mutationFn: (apiClient, { runId, ...body }) => apiClient.post<RunSteeringInputView>(`/api/v1/agents/runs/${runId}/steer`, body),
     onSuccess: (input, _vars, { queryClient }) => {
       queryClient.setQueryData<RunThinkingLog>(
         threadKeys.runThinking(threadId, input.runId),

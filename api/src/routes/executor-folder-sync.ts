@@ -94,14 +94,14 @@ export const registerExecutorFolderSyncRoutes = (app: FastifyInstance, deps: Rou
     }
   }
 
-  app.get('/api/executors/folder-sync', async (request, reply) => {
+  app.get('/api/v1/executors/folder-sync', async (request, reply) => {
     const actor = personOf(request, reply)
     if (!actor) return reply
     const answer = await attempt(reply, () => listFolderSyncComputers(prisma, actor))
     return answer ? createApiResponse(FolderSyncComputersResponseSchema.parse(answer)) : reply
   })
 
-  app.get('/api/executors/:executorId/folder-sync', async (request, reply) => {
+  app.get('/api/v1/executors/:executorId/folder-sync', async (request, reply) => {
     const actor = personOf(request, reply)
     if (!actor) return reply
     const executorId = executorIdOf(request, reply)
@@ -112,7 +112,7 @@ export const registerExecutorFolderSyncRoutes = (app: FastifyInstance, deps: Rou
     return answer ? createApiResponse(FolderSyncStatusResponseSchema.parse(answer)) : reply
   })
 
-  app.post('/api/executors/:executorId/folder-sync/confirm', async (request, reply) => {
+  app.post('/api/v1/executors/:executorId/folder-sync/confirm', async (request, reply) => {
     const actor = personOf(request, reply)
     if (!actor) return reply
     const executorId = executorIdOf(request, reply)
@@ -126,7 +126,7 @@ export const registerExecutorFolderSyncRoutes = (app: FastifyInstance, deps: Rou
   })
 
   for (const transition of TRANSITIONS) {
-    app.post(`/api/executors/:executorId/folder-sync/${transition.path}`, async (request, reply) => {
+    app.post(`/api/v1/executors/:executorId/folder-sync/${transition.path}`, async (request, reply) => {
       const actor = personOf(request, reply)
       if (!actor) return reply
       const executorId = executorIdOf(request, reply)
@@ -141,7 +141,7 @@ export const registerExecutorFolderSyncRoutes = (app: FastifyInstance, deps: Rou
   }
 
   for (const decision of ['confirm', 'restore'] as const) {
-    app.post(`/api/executors/:executorId/folder-sync/held-deletes/${decision}`, async (request, reply) => {
+    app.post(`/api/v1/executors/:executorId/folder-sync/held-deletes/${decision}`, async (request, reply) => {
       const actor = personOf(request, reply)
       if (!actor) return reply
       const executorId = executorIdOf(request, reply)
@@ -156,7 +156,7 @@ export const registerExecutorFolderSyncRoutes = (app: FastifyInstance, deps: Rou
     })
   }
 
-  app.post('/api/executors/:executorId/folder-sync/conflicts/:conflictId/resolve', async (request, reply) => {
+  app.post('/api/v1/executors/:executorId/folder-sync/conflicts/:conflictId/resolve', async (request, reply) => {
     const actor = personOf(request, reply)
     if (!actor) return reply
     const params = FolderSyncConflictParamsSchema.safeParse(request.params)

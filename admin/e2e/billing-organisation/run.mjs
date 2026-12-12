@@ -121,20 +121,20 @@ try {
       await context.route('**/api/**', async (route) => {
         const path = new URL(route.request().url()).pathname
         const json = (data) => route.fulfill({ json: { data } })
-        if (path === '/api/billing/capability') return capabilityUnavailable
+        if (path === '/api/v1/billing-platform/billing/capability') return capabilityUnavailable
           ? route.fulfill({ status: 503, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } } })
           : json({ canManageBilling: !member, canReadTeamUsage: false, canReadStatement: !member,
             scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
-        if (path === '/api/billing/credits/funding-request') {
+        if (path === '/api/v1/billing-platform/billing/credits/funding-request') {
           writes.push({ path, body: route.request().postDataJSON() })
           return json({ delivered: true })
         }
-        if (path.startsWith('/api/billing/')) financialReads.push(path)
-        if (path === '/api/billing/overview') return json(overview)
-        if (path === '/api/billing/recurring-addons') return scenario === 'addons-unavailable'
+        if (path.startsWith('/api/v1/billing-platform/billing/')) financialReads.push(path)
+        if (path === '/api/v1/billing-platform/billing/overview') return json(overview)
+        if (path === '/api/v1/billing-platform/billing/recurring-addons') return scenario === 'addons-unavailable'
           ? route.fulfill({ status: 503, json: { error: { code: 'BILLING_ADDONS_UNAVAILABLE', message: 'Unavailable' } } })
           : json(addonSubscribed ? subscribedAddon : addon.recurring_addons)
-        if (path.startsWith('/api/billing/recurring-addons/subscriptions/') && path.endsWith('/cancellation/preview')) {
+        if (path.startsWith('/api/v1/billing-platform/billing/recurring-addons/subscriptions/') && path.endsWith('/cancellation/preview')) {
           writes.push({ path, body: route.request().postDataJSON() })
           return json(addon.cancellation_preview)
         }
@@ -142,14 +142,14 @@ try {
           writes.push({ path, body: route.request().postDataJSON() })
           return json(addon.cancellation_confirmation)
         }
-        if (path === '/api/billing/credits' || path === '/api/billing/statement') {
+        if (path === '/api/v1/billing-platform/billing/credits' || path === '/api/v1/billing-platform/billing/statement') {
           throw new Error('The retired team projection must not be requested')
         }
-        if (path === '/api/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
+        if (path === '/api/v1/billing-platform/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
           suggested_region: null, suggested_currency: null, suggested_from: null })
-        if (path.startsWith('/api/billing/credits/top-ups/') || path === '/api/billing/actions/upgrade'
-          || (path.startsWith('/api/billing/credits/auto-top-up/options/') && path.endsWith('/setup'))
-          || (path.startsWith('/api/billing/recurring-addons/offers/') && path.endsWith('/subscribe'))) {
+        if (path.startsWith('/api/v1/billing-platform/billing/credits/top-ups/') || path === '/api/v1/billing-platform/billing/actions/upgrade'
+          || (path.startsWith('/api/v1/billing-platform/billing/credits/auto-top-up/options/') && path.endsWith('/setup'))
+          || (path.startsWith('/api/v1/billing-platform/billing/recurring-addons/offers/') && path.endsWith('/subscribe'))) {
           writes.push({ path, body: route.request().postDataJSON() })
           if (path.includes('/recurring-addons/')) addonSubscribed = true
           return json({ redirect_url: 'https://checkout.stripe.com/c/pay/organisation-fixture' })
@@ -177,7 +177,7 @@ try {
         await page.getByRole('button', { name: 'Ask for credits', exact: true }).click()
         await page.getByText('Your billing manager has been told.', { exact: true }).waitFor()
         assert.equal(financialReads.length, 0, 'Ask requires no financial read')
-        assert.deepEqual(writes, [{ path: '/api/billing/credits/funding-request', body: {} }])
+        assert.deepEqual(writes, [{ path: '/api/v1/billing-platform/billing/credits/funding-request', body: {} }])
       } else {
         await page.getByTestId('remaining-credits').waitFor()
         assert.match(await page.getByTestId('remaining-credits').innerText(), scenario === 'first-time' ? /0 credits/ : /34,125/)

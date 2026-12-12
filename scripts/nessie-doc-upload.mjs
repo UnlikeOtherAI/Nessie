@@ -60,7 +60,7 @@ const isZip = /\.zip$/iu
 const packagePath = /^content\/.+\.ya?ml$/u
 const maxWireframeFileBytes = 4 * 131_072
 const maxMarkdownBytes = 5 * 1024 * 1024
-const apiRoot = '/api/knowledge-base'
+const apiRoot = '/api/v1/knowledge'
 const pagePath = (id) => `${apiRoot}/pages/${id}`
 const emit = (receipt) => console.log(JSON.stringify(receipt))
 

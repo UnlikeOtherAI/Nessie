@@ -17,7 +17,7 @@ connection fences and audit. The older prepared-change machinery remains for
 conversation approvals, lifecycle confirmation and standing ticket policies;
 the admin assignment and sharing screens do not use it.
 
-GET /api/executors/attention returns an empty summary: a signed machine report
+GET /api/v1/executors/attention returns an empty summary: a signed machine report
 is configuration, not an outstanding decision. Legacy clients may still read
 this endpoint.
 
@@ -29,7 +29,7 @@ own follow-ups in that conversation keep the pair
 Three routes read and end one; none of them can tell anyone but the holder, or
 the machine's administrators, that a lease exists.
 
-- `GET /api/executor-leases?threadId=` returns **only the viewer's own** live
+- `GET /api/v1/executors/executor-leases?threadId=` returns **only the viewer's own** live
   leases in that thread — `{id, agentId, executorLabel, threadId,
   rootMessageId, wholeThread, launchedAt, expiresAt}`, where `expiresAt` is the
   earlier of the idle and the absolute window, and `wholeThread` is true inside
@@ -39,12 +39,12 @@ the machine's administrators, that a lease exists.
   administrators, gets `[]` rather than a refusal, so the answer never confirms
   that a lease or a private executor exists in a shared room. A missing or
   malformed `threadId` is a 400.
-- `POST /api/executor-leases/:leaseId/end` is End: the holder, or anyone who
+- `POST /api/v1/executors/executor-leases/:leaseId/end` is End: the holder, or anyone who
   may manage the executor, ends it with reason `person` and themselves as
   `ended_by_user_id`. Anyone else — and any id that is not a lease — gets 404
   `EXECUTOR_NOT_FOUND`. A lease that had already ended answers
   `{ended: false}`; it is not an error.
-- `GET /api/executors/:executorId/leases` lists a machine's live leases for the
+- `GET /api/v1/executors/:executorId/leases` lists a machine's live leases for the
   people who may manage it (404 for everyone else), most recently used first
   and bounded at 50: `{id, agent: {id, name}, holderUserId, conversation:
   {channelId, threadId, label} | null, launchedAt, lastUsedAt, expiresAt}`.
@@ -89,14 +89,14 @@ A private executor that offers the built-in coding bridge reports the sessions
 open on it, and those sessions act as the person who paired it
 ([host-coding-sessions.md](host-coding-sessions.md) → "The executor page").
 
-- `GET /api/executors/:executorId/coding-sessions` answers the people who may
+- `GET /api/v1/executors/:executorId/coding-sessions` answers the people who may
   manage the machine (404 for everyone else) with `{canClose, sessions}`: each
   open session its last local-MCP report lists, plus `closing` (a close
   request that reaches it is open) and `ownerAgentName`, the agent driving it,
   null unless the ordinary agent entitlement — the Agents tab's rule — shows
   that agent to the reader. `canClose` is true for the pairing owner of a
   private machine only.
-- `POST /api/executors/:executorId/coding-sessions/close {ownerKey,
+- `POST /api/v1/executors/:executorId/coding-sessions/close {ownerKey,
   sessionId}` is that pairing owner's Close: 202 `{closing: true, sessionId}`
   once a `person` close request is written, which the next heartbeat carries.
   Another administrator — on a shared machine, everyone — gets 403
@@ -112,7 +112,7 @@ close them.
 ## Live machine presence
 
 The admin shell subscribes to `executor_inventory` on the tab's existing
-`/api/activity` WebSocket. `executor.status.changed` carries the executor ID,
+`/api/v1/messaging/activity` WebSocket. `executor.status.changed` carries the executor ID,
 status, last heartbeat, status detail, update timestamp and removal flag. It
 contains no machine label, policy, program, path or session content. Claim,
 heartbeat, descriptor, pairing (including a computer's sign-off, which moves

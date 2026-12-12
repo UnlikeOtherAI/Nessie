@@ -8,7 +8,7 @@ export const useCommsEmailDraft = (conversationId: string) => {
   const context = useTeamContentContext()
   return useApiMutation({
     mutationFn: async (api, input: CommsEmailDraftInput) => {
-      const result = await api.post(`/api/comms/conversations/${encodeURIComponent(conversationId)}/email-draft`, input)
+      const result = await api.post(`/api/v1/comms/conversations/${encodeURIComponent(conversationId)}/email-draft`, input)
       assertCurrentTeamContent(context)
       return CommsEmailDraftSchema.parse(result)
     },

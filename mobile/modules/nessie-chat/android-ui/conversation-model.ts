@@ -32,7 +32,7 @@ export function transcriptPath(thread: string, root?: string, cursor?: string) {
   const query: string[] = []
   if (root) query.push('rootMessageId=' + encodeURIComponent(root))
   if (cursor) query.push('before=' + encodeURIComponent(cursor))
-  return `/api/threads/${thread}/messages${query.length ? '?' + query.join('&') : ''}`
+  return `/api/v1/messaging/threads/${thread}/messages${query.length ? '?' + query.join('&') : ''}`
 }
 
 export function refreshesNativeTranscript(name: string, envelope: unknown, channelId: string, threadId: string) {

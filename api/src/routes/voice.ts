@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { randomUUID } from 'node:crypto'
 import { requireVoiceOccurrence } from '../services/voice/voice-occurrence.js'
 import { readAgentCoreForPerson } from '../services/agent-core-read.js'
@@ -79,20 +80,20 @@ import type { RouteDeps } from './types.js'
  *
  * | Method | Path                                 | Who                 | Auth            |
  * |--------|--------------------------------------|---------------------|-----------------|
- * | GET    | /api/voice/capability                | any active member   | session         |*
- * | POST   | /api/voice/installations             | any active member   | session         |*
- * | DELETE | /api/voice/installations/:id         | its owner           | session         |*
- * | POST   | /api/voice/device-token              | any active member   | session         |*
- * | POST   | /api/voice/device-token/refresh      | the device itself   | device          |*
- * | POST   | /api/voice/transcriptions            | any active member   | session         |
- * | POST   | /api/voice/sessions                  | any active member   | session, device |
- * | POST   | /api/voice/sessions/:id/rotate       | the call's own user | session, device |
- * | POST   | /api/voice/sessions/:id/usage        | the call's own user | session, device |
- * | POST   | /api/voice/sessions/:id/tool-call    | the call's own user | session, device |
- * | POST   | /api/voice/sessions/:id/pa-send      | the call's own user | session, device |†
- * | GET    | /api/voice/sessions/:id/replies      | the call's own user | session, device |†
- * | POST   | /api/voice/sessions/:id/transcript   | the call's own user | session, device |‡
- * | POST   | /api/voice/sessions/:id/end          | the call's own user | session, device |
+ * | GET    | /api/v1/messaging/voice/capability                | any active member   | session         |*
+ * | POST   | /api/v1/messaging/voice/installations             | any active member   | session         |*
+ * | DELETE | /api/v1/messaging/voice/installations/:id         | its owner           | session         |*
+ * | POST   | /api/v1/messaging/voice/device-token              | any active member   | session         |*
+ * | POST   | /api/v1/messaging/voice/device-token/refresh      | the device itself   | device          |*
+ * | POST   | /api/v1/messaging/voice/transcriptions            | any active member   | session         |
+ * | POST   | /api/v1/messaging/voice/sessions                  | any active member   | session, device |
+ * | POST   | /api/v1/messaging/voice/sessions/:id/rotate       | the call's own user | session, device |
+ * | POST   | /api/v1/messaging/voice/sessions/:id/usage        | the call's own user | session, device |
+ * | POST   | /api/v1/messaging/voice/sessions/:id/tool-call    | the call's own user | session, device |
+ * | POST   | /api/v1/messaging/voice/sessions/:id/pa-send      | the call's own user | session, device |†
+ * | GET    | /api/v1/messaging/voice/sessions/:id/replies      | the call's own user | session, device |†
+ * | POST   | /api/v1/messaging/voice/sessions/:id/transcript   | the call's own user | session, device |‡
+ * | POST   | /api/v1/messaging/voice/sessions/:id/end          | the call's own user | session, device |
  *
  * The rows marked * are enrolment rather than calling — whether this
  * deployment can call, which device is calling, and what that device holds —
@@ -143,7 +144,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
   // Dictation is intentionally outside `duringACall`: an ordinary user session
   // chooses where its transcript goes by inserting it in the current composer;
   // a device credential may never turn into generic message-writing authority.
-  app.post('/api/voice/transcriptions', { bodyLimit: 2_500_000 }, async (request, reply) => {
+  app.post('/api/v1/messaging/voice/transcriptions', { bodyLimit: 2_500_000 }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     if (!(await guardAuthRequest(
@@ -176,7 +177,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
     }
   })
 
-  app.post('/api/voice/sessions', duringACall, async (request, reply) => {
+  app.post('/api/v1/messaging/voice/sessions', duringACall, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
 
@@ -335,10 +336,10 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
     }
   })
 
-  app.post('/api/voice/sessions/:sessionId/rotate', duringACall, async (request, reply) => {
+  app.post('/api/v1/messaging/voice/sessions/:sessionId/rotate', duringACall, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
     const body = parseInput(RotateVoiceSessionRequestSchema, request.body ?? {}, reply)
     if (!body) return reply
 
@@ -382,10 +383,10 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
     }
   })
 
-  app.post('/api/voice/sessions/:sessionId/webrtc', duringACall, async (request, reply) => {
+  app.post('/api/v1/messaging/voice/sessions/:sessionId/webrtc', duringACall, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
 
     const body = parseInput(ConnectVoiceWebrtcRequestSchema, request.body ?? {}, reply)
     if (!body) return reply
@@ -414,10 +415,10 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
     }
   })
 
-  app.post('/api/voice/sessions/:sessionId/usage', duringACall, async (request, reply) => {
+  app.post('/api/v1/messaging/voice/sessions/:sessionId/usage', duringACall, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
 
     const body = parseInput(ReportVoiceUsageRequestSchema, request.body ?? {}, reply)
     if (!body) return reply
@@ -473,10 +474,10 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
    * key, because it retries a call it did not see answered and the work must
    * not run twice.
    */
-  app.post('/api/voice/sessions/:sessionId/tool-call', duringACall, async (request, reply) => {
+  app.post('/api/v1/messaging/voice/sessions/:sessionId/tool-call', duringACall, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
 
     const body = parseInput(VoiceToolCallRequestSchema, request.body ?? {}, reply)
     if (!body) return reply

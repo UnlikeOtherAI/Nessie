@@ -13,13 +13,13 @@ import { commsKeys } from './keys'
 
 export const useCommsConnections = () =>
   useApiQuery<CommsConnectionListResponse>({
-    path: '/api/comms/connections',
+    path: '/api/v1/comms/connections',
     queryKey: commsKeys.connections,
   })
 
 export const useCommsProviders = () =>
   useApiQuery<CommsProvidersResponse>({
-    path: '/api/comms/providers',
+    path: '/api/v1/comms/providers',
     queryKey: commsKeys.providers,
     staleTime: Infinity,
   })
@@ -39,7 +39,7 @@ export const useCommsConnection = (id: string | null) =>
   useApiQuery<CommsConnectionDetail>({
     enabled: id !== null,
     keepPrevious: true,
-    path: `/api/comms/connections/${id}`,
+    path: `/api/v1/comms/connections/${id}`,
     queryKey: commsKeys.connection(id ?? 'none'),
   })
 
@@ -64,7 +64,7 @@ export const useStartCommsConnection = () =>
       if (normalized.loginHint) body.loginHint = normalized.loginHint
       if (normalized.returnTo) body.returnTo = normalized.returnTo
       if (normalized.nativeReturn) body.nativeReturn = normalized.nativeReturn
-      return api.post<CommsConnectionStartResponse>(`/api/comms/connections/${normalized.provider}/start`, body)
+      return api.post<CommsConnectionStartResponse>(`/api/v1/comms/connections/${normalized.provider}/start`, body)
     },
   })
 
@@ -74,7 +74,7 @@ const connectionAndAccountKeys = (id: string) =>
 export const useUpdateCommsCapabilities = () =>
   useApiMutation({
     mutationFn: (api, input: { id: string; disabledCapabilities: CommsCapabilityId[] }) =>
-      api.patch<CommsConnectionDetail>(`/api/comms/connections/${input.id}/capabilities`, {
+      api.patch<CommsConnectionDetail>(`/api/v1/comms/connections/${input.id}/capabilities`, {
         disabledCapabilities: input.disabledCapabilities,
       }),
     invalidate: (_d, input) => connectionAndAccountKeys(input.id),
@@ -83,7 +83,7 @@ export const useUpdateCommsCapabilities = () =>
 export const useUpdateCommsResources = () =>
   useApiMutation({
     mutationFn: (api, input: { id: string; resources: CommsResourceToggle[] }) =>
-      api.patch<CommsConnectionDetail>(`/api/comms/connections/${input.id}/resources`, {
+      api.patch<CommsConnectionDetail>(`/api/v1/comms/connections/${input.id}/resources`, {
         resources: input.resources,
       }),
     invalidate: (_d, input) => connectionAndAccountKeys(input.id),
@@ -91,18 +91,18 @@ export const useUpdateCommsResources = () =>
 
 export const useResyncCommsConnection = () =>
   useApiMutation({
-    mutationFn: (api, id: string) => api.post<{ queued: boolean }>(`/api/comms/connections/${id}/resync`),
+    mutationFn: (api, id: string) => api.post<{ queued: boolean }>(`/api/v1/comms/connections/${id}/resync`),
     invalidate: (_d, id) => [commsKeys.connection(id)],
   })
 
 export const useDisconnectCommsConnection = () =>
   useApiMutation({
     invalidate: [commsKeys.connections, accountKeys.all],
-    mutationFn: (api, id: string) => api.delete<void>(`/api/comms/connections/${id}`),
+    mutationFn: (api, id: string) => api.delete<void>(`/api/v1/comms/connections/${id}`),
   })
 
 export const useDeleteCommsData = () =>
   useApiMutation({
-    mutationFn: (api, id: string) => api.delete<void>(`/api/comms/connections/${id}/data`),
+    mutationFn: (api, id: string) => api.delete<void>(`/api/v1/comms/connections/${id}/data`),
     invalidate: (_d, id) => connectionAndAccountKeys(id),
   })

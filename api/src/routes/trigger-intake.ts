@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { createHash, randomUUID } from 'node:crypto'
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -73,7 +74,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
   // Shared by the bearer-key endpoint and the HMAC-signed endpoint below.
   //
   // It enqueues and acks, like every other receiver in this codebase
-  // (`board-sources/webhooks.ts`, `comms-webhooks.ts`, and `POST /api/events`
+  // (`board-sources/webhooks.ts`, `comms-webhooks.ts`, and `POST /api/v1/workflows/events`
   // just below). The fire itself — the launch-origin preflight, the UOA identity
   // and channel-access rechecks, the delivery row, the kickoff message, the
   // thread claim, the run and its task — used to run inline, holding the sender's
@@ -130,7 +131,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     })
 
     // `dedupeKey` is the handle a caller has on the fire: it is the key
-    // `GET /api/triggers/:id/deliveries` reports, so a sender can find the
+    // `GET /api/v1/workflows/triggers/:id/deliveries` reports, so a sender can find the
     // delivery this ack accepted. The delivery record and `runId` the inline
     // path used to return cannot be: neither row exists yet.
     return reply.code(202).send(
@@ -196,7 +197,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
         return reply
       }
 
-      const { triggerId } = request.params as { triggerId: string }
+      const { triggerId } = routeParams(request.params, 'triggerId')
       const trigger = await prisma.agentTrigger.findFirst({
         where: { id: triggerId, type: 'webhook' },
         select: { id: true, signingSecret: true, config: true, launchRevision: true },
@@ -231,7 +232,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     },
   )
 
-  app.post('/api/events', async (request, reply) => {
+  app.post('/api/v1/workflows/events', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply

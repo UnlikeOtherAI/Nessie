@@ -49,7 +49,7 @@ export const registerCustomerCommsEndpointServiceRoutes = (app: FastifyInstance,
     const actor = requireActorContext(request, reply)
     return actor && requireUserActor(actor, reply) ? actor : null
   }
-  app.get('/api/comms/endpoints/:id/services', async (request, reply) => {
+  app.get('/api/v1/comms/endpoints/:id/services', async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = actor && parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!actor || !params) return reply
@@ -61,7 +61,7 @@ export const registerCustomerCommsEndpointServiceRoutes = (app: FastifyInstance,
     }
   })
 
-  app.put('/api/comms/endpoints/:id/services/:serviceId', async (request, reply) => {
+  app.put('/api/v1/comms/endpoints/:id/services/:serviceId', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(ServiceParamsSchema, request.params, reply, 'params')
@@ -75,7 +75,7 @@ export const registerCustomerCommsEndpointServiceRoutes = (app: FastifyInstance,
     }
   })
 
-  app.put('/api/comms/endpoints/:id/services/:serviceId/pause', async (request, reply) => {
+  app.put('/api/v1/comms/endpoints/:id/services/:serviceId/pause', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(ServiceParamsSchema, request.params, reply, 'params')
@@ -89,7 +89,7 @@ export const registerCustomerCommsEndpointServiceRoutes = (app: FastifyInstance,
     }
   })
 
-  app.delete('/api/comms/endpoints/:id/services/:serviceId', async (request, reply) => {
+  app.delete('/api/v1/comms/endpoints/:id/services/:serviceId', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(ServiceParamsSchema, request.params, reply, 'params')

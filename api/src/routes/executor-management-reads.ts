@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { ExecutorRecordSchema } from '../contracts/executors.js'
 import { z } from 'zod'
 import { hydrateExecutorOwners } from './executor-person-displays.js'
@@ -14,7 +15,7 @@ import type { RouteDeps } from './types.js'
 
 export const registerExecutorManagementReadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
-  app.get('/api/executors', async (request, reply) => {
+  app.get('/api/v1/executors', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(ExecutorListQuerySchema.merge(PaginationParamsSchema).extend({
@@ -32,20 +33,20 @@ export const registerExecutorManagementReadRoutes = (app: FastifyInstance, deps:
       ExecutorRecordSchema.array().parse(executors)))
   })
 
-  app.get('/api/executors/attention', async (request, reply) => {
+  app.get('/api/v1/executors/attention', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const summary = await getExecutorAttentionSummary(deps.prisma, actor)
     return createApiResponse(ExecutorAttentionSummarySchema.parse(summary))
   })
   for (const kind of ['agents', 'agent-candidates'] as const) {
-    app.get(`/api/executors/:executorId/${kind}`, async (request, reply) => {
+    app.get(`/api/v1/executors/:executorId/${kind}`, async (request, reply) => {
       const actor = deps.requireActorContext(request, reply)
       if (!actor || !deps.requireUserActor(actor, reply)) return reply
       const query = parseInput(ExecutorAgentAccessListQuerySchema, request.query, reply, 'query')
       if (!query) return reply
       try {
-        const { executorId } = request.params as { executorId: string }
+        const { executorId } = routeParams(request.params, 'executorId')
         const page = await listExecutorAgentAccess(deps.prisma, actor, executorId, query, kind === 'agent-candidates')
         return createApiResponse(ExecutorAgentAccessRecordSchema.array().parse(page.data), page.meta)
       } catch (error) {

@@ -62,7 +62,7 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
   const recover = (key: string, action: string) => ok(run('operation_get', { ledgerId: f.ledgerId, key, action }))
   const decide = (action: string, proposalId: string, input: Record<string, unknown>, expect = 200) =>
     trace('signed decision ' + action, async () => {
-      const answer = await f.person('POST', `/api/finance/proposals/${proposalId}/decision`, input)
+      const answer = await f.person('POST', `/api/v1/finance/proposals/${proposalId}/decision`, input)
       assert.equal(answer.status, expect, `Signed Finance decision returned HTTP ${answer.status}`)
       return answer.body?.data
     })
@@ -141,7 +141,7 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
 
   const issueDate = country === 'CZ' ? '2026-11-08' : '2026-01-05'
   const draft = f.invoiceInput('77.00', issueDate)
-  const written = await f.person('PUT', `/api/finance/drafts/${draft.draftId}`, draft)
+  const written = await f.person('PUT', `/api/v1/finance/drafts/${draft.draftId}`, draft)
   assert.equal(written.status, 200, JSON.stringify(written.body))
   const saved = FinanceDraftMutationResultSchema.parse(written.body?.data).receipt
   const revision = await ok(run('draft_revision_get', { ledgerId: f.ledgerId, draftId: draft.draftId }))

@@ -98,9 +98,9 @@ try {
     await search.fill('nothing-matches-this')
     await page.getByText('No app Nessie supports matches “nothing-matches-this”.', { exact: true }).waitFor()
     assert.deepEqual(await page.evaluate(() => [...new Set(window.__appConnectScopeFixture.calls
-      .filter((call) => call.path.startsWith('/api/apps?')).map((call) => call.path))]), [
-      '/api/apps?vouched=true', ...pageOffsets.map((offset) => `/api/apps?offset=${offset}&vouched=true`),
-      '/api/apps?query=notion&vouched=true', '/api/apps?query=nothing-matches-this&vouched=true',
+      .filter((call) => call.path.startsWith('/api/v1/integrations/apps?')).map((call) => call.path))]), [
+      '/api/v1/integrations/apps?vouched=true', ...pageOffsets.map((offset) => `/api/v1/integrations/apps?offset=${offset}&vouched=true`),
+      '/api/v1/integrations/apps?query=notion&vouched=true', '/api/v1/integrations/apps?query=nothing-matches-this&vouched=true',
     ])
     await page.goto(`${fixture}?view=shelf`)
     await moreApps.waitFor()
@@ -119,7 +119,7 @@ try {
     assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
       .some((entry) => /\/AppSetupCard(?:\.tsx|-[^/]+\.js)$/.test(new URL(entry.name).pathname))), false)
     assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
-      .some((call) => call.path.startsWith('/api/agent-app-connection-requests/'))), false)
+      .some((call) => call.path.startsWith('/api/v1/integrations/agent-app-connection-requests/'))), false)
     // A card offering several apps leads with one; the rest open from the link beneath it.
     await page.goto(`${fixture}?view=offer&connector=odoo`)
     const otherApps = page.getByTestId('app-setup-other-apps')
@@ -172,7 +172,7 @@ try {
     assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
       .some((entry) => /\/AppSetupCard(?:\.tsx|-[^/]+\.js)$/.test(new URL(entry.name).pathname))), true)
     assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
-      .some((call) => call.path.startsWith('/api/agent-app-connection-requests/'))), true)
+      .some((call) => call.path.startsWith('/api/v1/integrations/agent-app-connection-requests/'))), true)
     await odooCard.getByLabel(labelled('Odoo website address')).waitFor()
     await odooCard.getByLabel(labelled('Database name (optional)')).waitFor()
     assert.equal(await page.getByRole('link', { name: 'Connect Odoo', exact: true }).count(), 0)
@@ -400,7 +400,7 @@ try {
     await ownClient.getByRole('button', { name: 'Save and connect', exact: true }).click()
     await page.getByTestId('app-connect-popup-blocked').waitFor()
     assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/client')),
-      { path: '/api/app-connections/33333333-3333-3333-3333-333333333333/client', body: {
+      { path: '/api/v1/integrations/app-connections/33333333-3333-3333-3333-333333333333/client', body: {
         clientId: 'synthetic-servicenow-client', clientSecret: 'synthetic-servicenow-secret',
         connectionFields: SERVICENOW_FIELDS } })
     assert.match(await page.getByRole('link', { name: 'Open sign-in' }).getAttribute('href'),

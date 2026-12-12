@@ -4,7 +4,7 @@ This is a chapter of [disclosure boundaries](../disclosure-boundaries.md). It
 covers the agent queue history, Agent Store memory seeds, autonomous
 project revalidation and private source-room scopes.
 
-The legacy `/api/mailbox` operator read and its claim/deliver actions use the original thread's live conversation audience, selected team and both agents' current visibility before returning a body. Organisation administration does not grant private-conversation access. Persisted mailbox `basis` and `disclosureSources` are checked by the same disclosure predicate as replies; malformed provenance and records without an original readable thread are withheld. Queue delivery state is never a permission to read its contents.
+The legacy `/api/v1/comms/mailbox` operator read and its claim/deliver actions use the original thread's live conversation audience, selected team and both agents' current visibility before returning a body. Organisation administration does not grant private-conversation access. Persisted mailbox `basis` and `disclosureSources` are checked by the same disclosure predicate as replies; malformed provenance and records without an original readable thread are withheld. Queue delivery state is never a permission to read its contents.
 
 Agent Store memory seeds are published text filed under the installing agent,
 with no private conversation sources. A seeded experience may use its new

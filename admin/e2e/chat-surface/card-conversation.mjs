@@ -33,24 +33,24 @@ async function seed(api) {
   const { token } = await post('/api/auth/bootstrap', null, {
     bootstrapToken, displayName: 'Workshop organiser', email: 'organiser@example.test', password: randomUUID(),
   })
-  await post('/api/personal-assistant/bootstrap', token, {}).catch(error => {
+  await post('/api/v1/messaging/personal-assistant/bootstrap', token, {}).catch(error => {
     if (!error.message.includes('AGENT_AVATAR_GENERATION_UNAVAILABLE')) throw error
   })
-  const assistant = await call('/api/personal-assistant', { token })
+  const assistant = await call('/api/v1/messaging/personal-assistant', { token })
   const member = { email: 'colleague@example.test', password: randomUUID() }
-  await post('/api/users', token, { ...member, displayName: 'Workshop colleague', role: 'member' })
+  await post('/api/v1/identity/users', token, { ...member, displayName: 'Workshop colleague', role: 'member' })
   const colleague = await post('/api/auth/session', null, member)
   assert.equal((await call('/api/auth/me', { token: colleague.token })).user.email, member.email)
   return { token, outsider: colleague.token, threadId: assistant.thread.id, channelId: assistant.channel.id }
 }
 
 async function exercise(prisma, model, { token, outsider, threadId, channelId }) {
-  const messages = '/api/threads/' + threadId + '/messages'
+  const messages = '/api/v1/messaging/threads/' + threadId + '/messages'
   const view = async id => (await call(messages + '/' + id, { token })).message
-  const waiting = async () => (await call('/api/threads/' + threadId + '/waiting-card?channelId=' + channelId, { token })).card
-  const readCard = id => call('/api/agent-cards/' + id, { token })
-  const pressPath = id => '/api/agent-cards/' + id + '/respond'
-  const catalog = await fetch(API_URL + '/api/agent-cards/catalog', { headers: { authorization: 'Bearer ' + token } })
+  const waiting = async () => (await call('/api/v1/agents/threads/' + threadId + '/waiting-card?channelId=' + channelId, { token })).card
+  const readCard = id => call('/api/v1/agents/agent-cards/' + id, { token })
+  const pressPath = id => '/api/v1/agents/agent-cards/' + id + '/respond'
+  const catalog = await fetch(API_URL + '/api/v1/agents/agent-cards/catalog', { headers: { authorization: 'Bearer ' + token } })
   assert.equal(catalog.status, 200)
   const definition = await catalog.json()
   assert.ok(definition.components.AgentCard)
@@ -126,7 +126,7 @@ async function exercise(prisma, model, { token, outsider, threadId, channelId })
   assert.deepEqual(room.blocks.map(b => b.type), ['choice'])
   assert.deepEqual(room.blocks[0].options.map(o => o.label), choice.options)
   const roomAnswer = { actionKey: 'submit', values: { answer: 'Alder' } }
-  await assert.rejects(call('/api/agent-cards/' + room.cardId, { token: outsider }), /404.*CARD_NOT_FOUND/)
+  await assert.rejects(call('/api/v1/agents/agent-cards/' + room.cardId, { token: outsider }), /404.*CARD_NOT_FOUND/)
   await assert.rejects(post(pressPath(room.cardId), outsider, roomAnswer), /404.*CARD_NOT_FOUND/)
   await answer(room, roomAnswer, roomAnswer.values, 'Choose a workshop room: Alder', 'I recorded Alder.')
 

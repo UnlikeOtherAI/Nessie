@@ -1,7 +1,7 @@
 // The two API routes the harness acts through as a caller would, never by
 // writing their rows itself: the verifier's outcome for each memory a held-out
-// run applied (n2: `PUT /api/thoughts/recalls/:id/outcome`, source
-// `verifier`), and the Memories tab's Forget (`POST /api/agents/:agentId/
+// run applied (n2: `PUT /api/v1/agents/thoughts/recalls/:id/outcome`, source
+// `verifier`), and the Memories tab's Forget (`POST /api/v1/agents/:agentId/
 // memories/:id/forget`, as the person). Used only when `--api-url` names a
 // running API; the token comes from the environment and is never printed.
 import type { HarnessContext } from './context.js'
@@ -44,9 +44,9 @@ export const appliedRecallIds = async (context: HarnessContext, runId: string): 
 export const recordVerifierOutcomes = async (api: LearningApi, recallIds: readonly string[],
   passed: boolean): Promise<void> => {
   for (const id of recallIds) {
-    await send(api, 'PUT', `/api/thoughts/recalls/${id}/outcome`, { outcome: passed ? 'pass' : 'fail', source: 'verifier' })
+    await send(api, 'PUT', `/api/v1/agents/thoughts/recalls/${id}/outcome`, { outcome: passed ? 'pass' : 'fail', source: 'verifier' })
   }
 }
 
 export const forgetMemory = (api: LearningApi, agentId: string, memoryId: string): Promise<void> =>
-  send(api, 'POST', `/api/agents/${agentId}/memories/${encodeURIComponent(memoryId)}/forget`, {})
+  send(api, 'POST', `/api/v1/agents/${agentId}/memories/${encodeURIComponent(memoryId)}/forget`, {})

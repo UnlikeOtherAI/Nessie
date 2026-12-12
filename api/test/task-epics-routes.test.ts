@@ -54,10 +54,10 @@ runDatabaseTest('epic writes: refusals on their field, an epic\'s progress, a ti
   const { main } = await withTypes(prisma, h)
   const devColumn = await column(prisma, h, h.ids.devBoardId, 'To do', 0)
   await column(prisma, h, h.ids.defaultBoardId, 'To do', 0)
-  const create = (payload: object) => h.app.inject({ method: 'POST', url: '/api/tasks', payload })
+  const create = (payload: object) => h.app.inject({ method: 'POST', url: '/api/v1/tasks', payload })
   const patch = (taskId: string, payload: object) =>
-    h.app.inject({ method: 'PATCH', url: `/api/tasks/${taskId}`, payload })
-  const detail = async (taskId: string) => body(await h.app.inject({ method: 'GET', url: `/api/tasks/${taskId}` })).data!
+    h.app.inject({ method: 'PATCH', url: `/api/v1/tasks/${taskId}`, payload })
+  const detail = async (taskId: string) => body(await h.app.inject({ method: 'GET', url: `/api/v1/tasks/${taskId}` })).data!
 
   const epicCreated = await create({ title: 'Payments revamp', projectId: h.ids.projectId, typeId: main.epic })
   assert.equal(epicCreated.statusCode, 201, epicCreated.body)
@@ -90,7 +90,7 @@ runDatabaseTest('epic writes: refusals on their field, an epic\'s progress, a ti
     data: { projectId: h.ids.projectId, organizationId: h.ids.organizationId, name: 'Sprint 1', position: 0 },
   })
   const planned = await refusal(h.app.inject({
-    method: 'POST', url: `/api/tasks/${epic}/iteration`, payload: { iterationId: sprint.id },
+    method: 'POST', url: `/api/v1/tasks/${epic}/iteration`, payload: { iterationId: sprint.id },
   }), 400)
   assert.deepEqual([planned.code, planned.field], ['EPIC_NOT_IN_ITERATION', 'iterationId'])
 
@@ -106,7 +106,7 @@ runDatabaseTest('epic writes: refusals on their field, an epic\'s progress, a ti
 
   // An epic holding a ticket stays on its board, and says so for a move.
   const move = (taskId: string) =>
-    h.app.inject({ method: 'POST', url: `/api/tasks/${taskId}/move`, payload: { columnId: devColumn.id } })
+    h.app.inject({ method: 'POST', url: `/api/v1/tasks/${taskId}/move`, payload: { columnId: devColumn.id } })
   const stays = await refusal(move(epic), 409)
   assert.deepEqual([stays.code, stays.field], ['EPIC_HAS_CHILDREN', 'columnId'])
   assert.match(String(stays.message), /cannot move to another board/)
@@ -161,7 +161,7 @@ runDatabaseTest('a link is shown only to a reader who may read its epic: the boa
   })
 
   // The board read.
-  const board = await h.app.inject({ method: 'GET', url: `/api/projects/${h.ids.projectId}/boards/${h.ids.defaultBoardId}/tasks` })
+  const board = await h.app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${h.ids.projectId}/boards/${h.ids.defaultBoardId}/tasks` })
   assert.equal(board.statusCode, 200, board.body)
   assert.ok(!board.body.includes('SECRET-'), 'a private epic or ticket reached the board read')
   const read = body(board).data as unknown as {
@@ -173,18 +173,18 @@ runDatabaseTest('a link is shown only to a reader who may read its epic: the boa
   assert.deepEqual(read.epics.map((epic) => [epic.id, epic.progress]), [[openEpic, { total: 1, done: 0 }]])
 
   // The detail.
-  const detail = body(await h.app.inject({ method: 'GET', url: `/api/tasks/${underSecret}` })).data!
+  const detail = body(await h.app.inject({ method: 'GET', url: `/api/v1/tasks/${underSecret}` })).data!
   assert.deepEqual([detail.parentTaskId, detail.parent], [null, null])
-  assert.deepEqual(body(await h.app.inject({ method: 'GET', url: `/api/tasks/${openEpic}` })).data!.progress,
+  assert.deepEqual(body(await h.app.inject({ method: 'GET', url: `/api/v1/tasks/${openEpic}` })).data!.progress,
     { total: 1, done: 0 })
-  assert.equal((await h.app.inject({ method: 'GET', url: `/api/tasks/${secretEpic}` })).statusCode, 404)
+  assert.equal((await h.app.inject({ method: 'GET', url: `/api/v1/tasks/${secretEpic}` })).statusCode, 404)
   // A write naming the private epic is told it does not exist.
-  const named = await h.app.inject({ method: 'PATCH', url: `/api/tasks/${openChild}`, payload: { parentTaskId: secretEpic } })
+  const named = await h.app.inject({ method: 'PATCH', url: `/api/v1/tasks/${openChild}`, payload: { parentTaskId: secretEpic } })
   assert.deepEqual([named.statusCode, body(named).error!.code], [400, 'PARENT_NOT_FOUND'])
 
   // The search: a result's link, and an epic's tickets.
   const search = async (query: string) => {
-    const response = await h.app.inject({ method: 'GET', url: `/api/tasks/search?${query}` })
+    const response = await h.app.inject({ method: 'GET', url: `/api/v1/tasks/search?${query}` })
     assert.equal(response.statusCode, 200, response.body)
     assert.ok(!response.body.includes('SECRET-'), `a private ticket reached the search (${query})`)
     return (body(response).data as unknown as { id: string; parentTaskId: string | null }[])
@@ -202,5 +202,5 @@ runDatabaseTest('a link is shown only to a reader who may read its epic: the boa
   // mode is gone, and a stale `mode` is ignored rather than answered unfiltered); a search names something.
   assert.deepEqual((await search('query=Open%20epic&limit=5')).map((task) => task.id), [openEpic])
   assert.deepEqual((await search('query=epic&mode=semantic&isEpic=true')).map((task) => task.id), [openEpic])
-  assert.equal((await h.app.inject({ method: 'GET', url: '/api/tasks/search' })).statusCode, 400)
+  assert.equal((await h.app.inject({ method: 'GET', url: '/api/v1/tasks/search' })).statusCode, 400)
 })

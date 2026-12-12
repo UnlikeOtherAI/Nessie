@@ -50,7 +50,7 @@ try {
       const fileReads = []
       await context.route('**/api/**', (route) => {
         const url = new URL(route.request().url())
-        if (url.pathname === `/api/channels/${ids.channel}/files`) {
+        if (url.pathname === `/api/v1/messaging/channels/${ids.channel}/files`) {
           fileReads.push(url.search)
           return route.fulfill({ json: { data: FILES, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
         }
@@ -62,7 +62,7 @@ try {
         }
         return fixture.respond(route)
       })
-      await context.routeWebSocket('**/api/activity*', fixture.connect)
+      await context.routeWebSocket('**/api/v1/messaging/activity*', fixture.connect)
       const page = await context.newPage()
       page.setDefaultTimeout(120_000)
       const errors = []

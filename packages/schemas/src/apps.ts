@@ -15,7 +15,7 @@ import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol
  * The store is a presentation dimension on the existing `McpCatalogEntry`, not
  * a second table, so these records are a *projection* of that row rather than a
  * mirror of it. They deliberately carry no endpoint, transport, auth config, or
- * credential reference: `/api/apps` is readable by every active member, and the
+ * credential reference: `/api/v1/integrations/apps` is readable by every active member, and the
  * store's vocabulary ("app", "connected account", "capability") is the reason
  * the internal connector model must not leak through it.
  */
@@ -311,7 +311,7 @@ export const AppConnectionSummaryRecordSchema = z.object({
   customAudience: AppCustomAudienceSchema.optional(),
   fullToolset: z.boolean().optional(),
   // A server-derived permission, computed from the same live membership check
-  // as DELETE /api/app-connections/:id. A shared account is visible to everyone
+  // as DELETE /api/v1/integrations/app-connections/:id. A shared account is visible to everyone
   // it serves, but only its manager may remove it.
   canDisconnect: z.boolean(),
   // Reconnecting uses the credential-minting right, which is deliberately
@@ -463,7 +463,7 @@ export const LockedAppRecordSchema = AppSummaryRecordSchema.extend(AppLockStateS
 export type LockedAppRecord = z.infer<typeof LockedAppRecordSchema>
 
 /**
- * `GET /api/apps?locked=true`: every app the store lists that is locked for
+ * `GET /api/v1/integrations/apps?locked=true`: every app the store lists that is locked for
  * the caller's organisation, by the instance administrator or by the
  * organisation itself. Whole rather than paged — the locked set is a handful
  * of decisions, not a catalogue.

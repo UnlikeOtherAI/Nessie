@@ -90,7 +90,7 @@ export const respondFiles = ({ method, pathname, request, route, state, meta }) 
     return route.fulfill({ body: bytes.body, contentType: bytes.type, status: 200 })
   }
   if (file && method === 'DELETE') return route.fulfill({ status: 204, body: '' })
-  if (pathname === '/api/uploads' && method === 'POST') {
+  if (pathname === '/api/v1/knowledge/uploads' && method === 'POST') {
     state.uploads.push(request.headers()['content-type'] ?? '')
     return route.fulfill({
       body: JSON.stringify({ data: {
@@ -102,7 +102,7 @@ export const respondFiles = ({ method, pathname, request, route, state, meta }) 
       status: 201,
     })
   }
-  const retry = pathname.match(/^\/api\/comms\/messages\/([^/]+)\/attachments\/retry$/)
+  const retry = pathname.match(/^\/api\/v1\/comms\/messages\/([^/]+)\/attachments\/retry$/)
   if (retry && method === 'POST') {
     state.retried.push(retry[1])
     meta.markFilesPending(retry[1])

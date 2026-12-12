@@ -5,7 +5,7 @@ import type { MockState, Scenario } from './mock-state'
 
 /** Exact request/response contracts for the existing sending-progress repair journey. */
 export const sendAuthorizationRoutes = (state: MockState, scenario: ReadonlySet<Scenario>): MockRoute[] => {
-  const root = '/api/comms/newsletter/campaigns'
+  const root = '/api/v1/comms/newsletter/campaigns'
   const epochId = '70000000-0000-4000-8000-000000000001'
   const reviewId = '70000000-0000-4000-8000-000000000002'
   const resumed = new Set<string>()

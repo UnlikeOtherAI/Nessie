@@ -59,7 +59,7 @@ for (const { key, good, bad } of cases) {
       const app = Fastify({ logger: false })
       registerScopedSettingsRoutes(app, { prisma, requireActorContext: () => owner, requireUserActor: () => true } as unknown as RouteDeps)
       try {
-        const response = await app.inject({ method: 'PUT', url: `/api/settings/scoped/${key}`, payload: refusal.payload })
+        const response = await app.inject({ method: 'PUT', url: `/api/v1/workflows/settings/scoped/${key}`, payload: refusal.payload })
         assert.equal(response.statusCode, 400)
         assert.equal(response.json().error.code, refusal.code)
         assert.equal(state.touched, 0)

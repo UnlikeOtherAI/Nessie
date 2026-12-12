@@ -385,7 +385,7 @@ export const useMessageNotifications = (input: {
       try {
         const freshChannels = await queryClient.fetchQuery<ChannelRecord[]>({
           queryKey: channelKeys.all,
-          queryFn: () => apiClient.get('/api/channels', ChannelRecordSchema.array()),
+          queryFn: () => apiClient.get('/api/v1/messaging/channels', ChannelRecordSchema.array()),
         })
         channel = resolveChannel(payload, buildChannelLookup(freshChannels))
       } catch {
@@ -428,7 +428,7 @@ export const useMessageNotifications = (input: {
     const authoredByCurrentUser = await isCurrentUserMessage(
       payload,
       latest.currentUserId,
-      (threadId) => apiClient.get(`/api/threads/${threadId}/messages?limit=50`),
+      (threadId) => apiClient.get(`/api/v1/messaging/threads/${threadId}/messages?limit=50`),
     )
     if (!isCurrentTeamContent(context) || authoredByCurrentUser) {
       return

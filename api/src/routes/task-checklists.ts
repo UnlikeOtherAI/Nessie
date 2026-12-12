@@ -14,7 +14,7 @@ const ERRORS: Record<string, string> = {
 }
 export const registerTaskChecklistRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const gate = createTaskActivityGate(deps)
-  app.get('/api/tasks/:taskId/checklist', async (request, reply) => {
+  app.get('/api/v1/tasks/:taskId/checklist', async (request, reply) => {
     const params = parseInput(Params, request.params, reply)
     if (!params) return reply
     const access = await gate(request, reply, params.taskId)
@@ -24,7 +24,7 @@ export const registerTaskChecklistRoutes = (app: FastifyInstance, deps: RouteDep
     return createApiResponse(TaskChecklistRecordSchema.nullable().parse(outcome.checklist))
   })
   for (const method of ['POST', 'PATCH'] as const) {
-    app.route({ method, url: '/api/tasks/:taskId/checklist', handler: async (request, reply) => {
+    app.route({ method, url: '/api/v1/tasks/:taskId/checklist', handler: async (request, reply) => {
       const params = parseInput(Params, request.params, reply)
       const body = method === 'POST' ? parseInput(CreateTaskChecklistBodySchema, request.body, reply)
         : parseInput(EditTaskChecklistBodySchema, request.body, reply)

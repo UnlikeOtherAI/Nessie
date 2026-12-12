@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { canAccessAttachment } from '@nessie/dashboard'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -71,14 +72,14 @@ const readPictures = async (input: PictureReader, ids: readonly string[]): Promi
 export const registerAgentEmailSubscriberPreviewRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
 
-  app.get('/api/agent-email/approvals/:approvalId/subscriber-email', async (request, reply) => {
+  app.get('/api/v1/comms/agent-email/approvals/:approvalId/subscriber-email', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const notFound = () => sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
     const teamId = selectedTeamIdOf(actor.tenant)
     if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId || !teamId) return notFound()
-    const { approvalId } = request.params as { approvalId: string }
+    const { approvalId } = routeParams(request.params, 'approvalId')
     const organizationId = actor.tenant.organizationId
     const approval = await prisma.approvalRequest.findFirst({
       select: { agentId: true, argsHash: true, context: true, expiresAt: true, id: true,

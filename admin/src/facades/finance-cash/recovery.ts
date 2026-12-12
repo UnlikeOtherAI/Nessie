@@ -2,7 +2,7 @@ import { FinanceCashRecoveryCapabilitySchema, FinanceCashRecoveryResultSchema } 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
 
-const endpoint = '/api/finance/cash/operations'
+const endpoint = '/api/v1/finance/cash/operations'
 export const cashRecoveryPath = '/finance/live/cash/operations'
 
 export function useCashRecoveryCapability(enabled = true) {

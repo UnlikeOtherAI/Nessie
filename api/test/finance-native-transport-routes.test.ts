@@ -26,7 +26,7 @@ test('cold public claims cannot enter any native family, even copied owner claim
     '/preparations?ledgerId=' + id + '&kind=invoice', '/preparations/' + id + '?ledgerId=' + id + '&kind=credit',
     '/drafts/' + id + '/revision?ledgerId=' + id, '/artifacts/download?ledgerId=' + id,
     '/settlements/' + id + '?ledgerId=' + id, '/operations/' + id + '?ledgerId=' + id + '&action=invoice.issue']) {
-    const response = await app.inject({ method: 'GET', url: '/api/finance/native' + path })
+    const response = await app.inject({ method: 'GET', url: '/api/v1/finance/native' + path })
     assert.equal(response.statusCode, 403, path)
     assert.equal(response.json().error.code, 'FINANCE_NATIVE_AUTHORITY_DENIED')
     assert.equal(response.headers['cache-control'], 'private, no-store')
@@ -41,7 +41,7 @@ test('service, agent and delegated user claims never become ordinary browser aut
     { ...claims, actionContext: { ...claims.actionContext, toolId: 'native_invoice_issue' } }]) {
     const app = Fastify(); t.after(() => app.close())
     registerFinanceNativeRoutes(app, dependencies(candidate as typeof claims))
-    const response = await app.inject({ method: 'GET', url: '/api/finance/native/context' })
+    const response = await app.inject({ method: 'GET', url: '/api/v1/finance/native/context' })
     assert.equal(response.statusCode, 404); assert.equal(response.json().error.code, 'FINANCE_NATIVE_SCOPE_NOT_FOUND')
   }
 })
@@ -51,12 +51,12 @@ test('missing session and cross-origin JSON requests stop before native service 
   registerFinanceNativeRoutes(app, { ...dependencies(), requireActorContext: (_request, reply) => {
     reply.code(401).send({ error: { code: 'UNAUTHORIZED' } }); return null
   } } as RouteDeps)
-  assert.equal((await app.inject({ method: 'GET', url: '/api/finance/native/context' })).statusCode, 401)
+  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/finance/native/context' })).statusCode, 401)
   const signed = Fastify(); t.after(() => signed.close()); registerFinanceNativeRoutes(signed, dependencies())
   for (const path of ['/issuer', '/invoices', '/credits', '/settlements', '/allocations',
     '/allocations/reverse', '/refunds', '/associations', '/events/query']) {
     const response = await signed.inject({ method: path === '/issuer' ? 'PUT' : 'POST',
-      url: '/api/finance/native' + path, headers: { origin: 'https://foreign.invalid' }, payload: { key: id } })
+      url: '/api/v1/finance/native' + path, headers: { origin: 'https://foreign.invalid' }, payload: { key: id } })
     assert.equal(response.statusCode, 403); assert.equal(response.json().error.code, 'ORIGIN_FORBIDDEN')
   }
 })

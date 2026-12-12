@@ -50,7 +50,7 @@ type AddressableAgent = { id: string; name: string; visibility?: string }
  * The agents this person may address by name.
  *
  * Two sources, and the second is not optional. `listAgentsForUser` is the exact
- * entitlement `agent_list` and `GET /api/agents` apply — but it excludes
+ * entitlement `agent_list` and `GET /api/v1/agents` apply — but it excludes
  * system-managed agents, which would make the Personal Assistant and every
  * global agent unaddressable in the one place a person most obviously means
  * them. So the agents the caller already has a home DM with are added, resolved

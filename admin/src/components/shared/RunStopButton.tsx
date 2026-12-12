@@ -44,7 +44,7 @@ const COPY: Record<RunControlKind, {
  * because the status read names the current run in all four; only a working
  * run can be paused, so Pause is the bubble's alone.
  *
- * Both are cooperative. `POST /api/runs/:runId/cancel` and `…/pause` flag a
+ * Both are cooperative. `POST /api/v1/agents/runs/:runId/cancel` and `…/pause` flag a
  * running run and the loop acts between model iterations and tool batches, so
  * the press cannot take effect on the spot. Stop abandons the run; Pause
  * writes a checkpoint and leaves a notice whose Continue, or a reply, carries

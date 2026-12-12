@@ -71,7 +71,7 @@ try {
     assert.equal(new URL(page.url()).searchParams.has('code'), false)
     assert.equal(new URL(page.url()).searchParams.get('tab'), 'programs')
     const calls = await page.evaluate(() => window.formsFixture.calls)
-    assert.ok(calls.includes('/api/mcp/agent-access/pending?code=ABCD1234'))
+    assert.ok(calls.includes('/api/v1/integrations/mcp/agent-access/pending?code=ABCD1234'))
     await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
     await page.getByRole('tab', { name: 'Active sessions', exact: true }).click()
     assert.equal(new URL(page.url()).searchParams.has('tab'), false)
@@ -83,7 +83,7 @@ try {
     })
     await page.getByRole('dialog').getByText('Fixture pairing program', { exact: false }).waitFor()
     assert.ok((await page.evaluate(() => window.formsFixture.calls))
-      .includes('/api/mcp/agent-access/pending?code=EFGH5678'))
+      .includes('/api/v1/integrations/mcp/agent-access/pending?code=EFGH5678'))
     await context.close()
   }
   assert.deepEqual(errors, [])

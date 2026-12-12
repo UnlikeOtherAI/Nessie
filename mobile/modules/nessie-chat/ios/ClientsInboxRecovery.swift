@@ -60,7 +60,7 @@ struct ClientsInboxFunding: View {
               busy = true
               defer { busy = false }
               do {
-                let result = try await api.get("/api/billing/credits/funding-request", "POST", [:])
+                let result = try await api.get("/api/v1/billing-platform/billing/credits/funding-request", "POST", [:])
                 delivered = result["delivered"].yes
                 error = delivered ? "" : inboxText("billing.credits.fundingRequestNotDelivered")
               } catch { self.error = error.localizedDescription }
@@ -73,7 +73,7 @@ struct ClientsInboxFunding: View {
   }
   private func load() async {
     guard !unconfirmed else { return }
-    do { capability = try await api.get("/api/billing/capability"); error = "" }
+    do { capability = try await api.get("/api/v1/billing-platform/billing/capability"); error = "" }
     catch { self.error = error.localizedDescription }
   }
 }

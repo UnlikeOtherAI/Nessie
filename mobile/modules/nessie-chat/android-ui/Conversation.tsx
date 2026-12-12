@@ -53,7 +53,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
     rows, parent, cursor, loaded, runs, error, setError, refresh, loadEarlier, loadingEarlier, replaceMessage,
   } = useTranscript(api, channelId, threadId, rootId, focused, !inline, channel.viewerIsMember !== false, fallback)
   useEffect(() => { if (!focused) setPanel(null) }, [focused])
-  const path = `/api/threads/${threadId}`
+  const path = `/api/v1/messaging/threads/${threadId}`
   const draftKey = composerDraftKey(channelId, threadId, rootId)
   const displayed = rows.filter(row => row.id !== parent?.id)
   if (parent) displayed.unshift(parent)
@@ -240,7 +240,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
               kind: 'thought', id: run.id, seedThoughts: run.thoughts,
             })} />
           <ChatButton palette={palette} label={chatText(palette, 'Stop')} disabled={panelBusy} tone="danger" onPress={() => {
-            void messageMutation(() => api.request(`/api/runs/${encodeURIComponent(run.id)}/cancel`, 'POST', {}))
+            void messageMutation(() => api.request(`/api/v1/agents/runs/${encodeURIComponent(run.id)}/cancel`, 'POST', {}))
           }} />
         </View>
         {run.text ? <InlineChatMarkdown text={run.text} palette={palette} /> : null}

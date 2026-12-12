@@ -60,7 +60,7 @@ export const useSendMessage = (threadId?: string) =>
   } & SendMessageThreadExtras>({
     mutationFn: (api, input) =>
       observeProductOperation('chat_send', () =>
-        api.post<SendMessageResponse>(`/api/threads/${threadId}/messages`, input)),
+        api.post<SendMessageResponse>(`/api/v1/messaging/threads/${threadId}/messages`, input)),
     onSuccess: (response, _vars, { queryClient }) => {
       cacheSentThreadMessage(queryClient, response.message)
       void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
@@ -95,7 +95,7 @@ export const useSendMessageToThread = () =>
     threadId: string
   }>({
     mutationFn: (api, input) =>
-      observeProductOperation('chat_send', () => api.post<SendMessageResponse>(`/api/threads/${input.threadId}/messages`, {
+      observeProductOperation('chat_send', () => api.post<SendMessageResponse>(`/api/v1/messaging/threads/${input.threadId}/messages`, {
         agentMentions: input.agentMentions,
         attachmentIds: input.attachmentIds,
         clientMessageId: input.clientMessageId,
@@ -124,13 +124,13 @@ export const useSendMessageToThread = () =>
 export const useUpdateMessage = (threadId?: string) =>
   useApiMutation<ThreadMessageRecord, { messageId: string; content: string }>({
     invalidate: [threadKeys.messages(threadId)],
-    mutationFn: (api, input) => api.patch(`/api/threads/${threadId}/messages/${input.messageId}`, { content: input.content }),
+    mutationFn: (api, input) => api.patch(`/api/v1/messaging/threads/${threadId}/messages/${input.messageId}`, { content: input.content }),
   })
 
 export const useDeleteMessage = (threadId?: string) =>
   useApiMutation<ThreadMessageRecord, string>({
     invalidate: [threadKeys.messages(threadId)],
-    mutationFn: (api, messageId) => api.delete(`/api/threads/${threadId}/messages/${messageId}`),
+    mutationFn: (api, messageId) => api.delete(`/api/v1/messaging/threads/${threadId}/messages/${messageId}`),
   })
 
 export const useAddMessageReaction = (threadId?: string) =>
@@ -140,7 +140,7 @@ export const useAddMessageReaction = (threadId?: string) =>
       threadKeys.replies(threadId),
       threadKeys.message(threadId, input.messageId),
     ],
-    mutationFn: (api, input) => api.post(`/api/threads/${threadId}/messages/${input.messageId}/reactions`, { emoji: input.emoji }),
+    mutationFn: (api, input) => api.post(`/api/v1/messaging/threads/${threadId}/messages/${input.messageId}/reactions`, { emoji: input.emoji }),
   })
 
 export const useMessageSearch = (channelId: string | undefined, query: string) => {
@@ -148,7 +148,7 @@ export const useMessageSearch = (channelId: string | undefined, query: string) =
   return useApiQuery<MessageSearchResult[]>({
     enabled: Boolean(channelId) && trimmed.length > 0,
     keepPrevious: true,
-    path: `/api/channels/${channelId}/messages/search?query=${encodeURIComponent(trimmed)}`,
+    path: `/api/v1/messaging/channels/${channelId}/messages/search?query=${encodeURIComponent(trimmed)}`,
     queryKey: channelKeys.messageSearch(channelId, trimmed),
   })
 }
@@ -177,7 +177,7 @@ export const useShareRestrictedMessage = (threadId?: string) =>
     invalidate: [threadKeys.messages(threadId)],
     mutationFn: (api, input) =>
       api.post(
-        `/api/messages/${input.messageId}/disclosure-grants`,
+        `/api/v1/workflows/messages/${input.messageId}/disclosure-grants`,
         input.kind === 'message'
           ? { expectedContent: input.expectedContent, kind: input.kind }
           : { duration: input.duration, kind: input.kind },

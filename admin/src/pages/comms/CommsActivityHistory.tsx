@@ -21,7 +21,7 @@ export const CommsActivityHistoryPage = ({ id }: { id: string }) => {
   const navigate = useOpenRoute()
   const rows = usePagedList<CommsActivityThread, CommsActivityHistory>({
     preferenceKey: 'clients-activity-history', scope: id, schema: CommsActivityHistorySchema,
-    path: `/api/comms/endpoints/${encodeURIComponent(id)}/activity/threads`,
+    path: `/api/v1/comms/endpoints/${encodeURIComponent(id)}/activity/threads`,
     queryKey: customerCommsKeys.accountActivityHistory(id), items: (data) => data.threads,
     refetchInterval: 15_000,
   })

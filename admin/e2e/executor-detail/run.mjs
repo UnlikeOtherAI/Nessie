@@ -78,22 +78,22 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     const path = new URL(route.request().url()).pathname
     const method = route.request().method()
     const respond = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/executors') return respond([{
+    if (path === '/api/v1/executors') return respond([{
       ...executor, label: state.label, pairedByViewer: true, viewerAccess: { kind: 'owner' },
       sharedWithTeam: permissions.everyone || permissions.projects.length > 0,
     }])
-    if (path === `/api/executors/${executorId}` && method === 'PATCH') {
+    if (path === `/api/v1/executors/${executorId}` && method === 'PATCH') {
       state.label = route.request().postDataJSON().label
       state.renamed.push(state.label)
       return respond({ label: state.label })
     }
-    if (path === '/api/executor-sessions') return route.fulfill({ json: { data: [{ ...codingSession,
+    if (path === '/api/v1/executors/executor-sessions') return route.fulfill({ json: { data: [{ ...codingSession,
       ownerKey: undefined, closing: undefined, ownerAgentName: undefined, executorId, executorLabel: state.label,
       shared: false }], meta: { total: 1, hasMore: false, prevCursor: null, nextCursor: null } } })
-    if (path === `/api/executors/${executorId}/coding-sessions`) {
+    if (path === `/api/v1/executors/${executorId}/coding-sessions`) {
       return respond({ canClose: true, sessions: [{ ...codingSession, closing: state.closed.length > 0 }] })
     }
-    if (path === `/api/executors/${executorId}/coding-sessions/close` && method === 'POST') {
+    if (path === `/api/v1/executors/${executorId}/coding-sessions/close` && method === 'POST') {
       state.closed.push(route.request().postDataJSON())
       return respond({ closing: true, sessionId })
     }
@@ -112,45 +112,45 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
       return respond(permissions)
     }
     if (path.endsWith('/access')) return respond(access)
-    if (path === `/api/executors/${executorId}/agents`) return route.fulfill({ json: { data: [], meta: { total: 0, hasMore: false, prevCursor: null, nextCursor: null } } })
+    if (path === `/api/v1/executors/${executorId}/agents`) return route.fulfill({ json: { data: [], meta: { total: 0, hasMore: false, prevCursor: null, nextCursor: null } } })
     // The Agents tab is the one grant (AllowAgents over `computer:<id>`).
     const grantPath = decodeURIComponent(path)
     const scout = () => ({ agentId: scoutId, allowed: state.scoutAllowed, name: 'Scout', role: null, tools: null, visibility: 'team' })
-    if (grantPath === `/api/accounts/computer:${executorId}/agents` && method === 'GET') {
+    if (grantPath === `/api/v1/identity/accounts/computer:${executorId}/agents` && method === 'GET') {
       return respond({ agents: [scout()], canManage: true, manageReason: null, rule: 'listed',
         subjectId: `computer:${executorId}`, toolsLabel: null })
     }
-    if (grantPath === `/api/accounts/computer:${executorId}/agents/${scoutId}` && method === 'PUT') {
+    if (grantPath === `/api/v1/identity/accounts/computer:${executorId}/agents/${scoutId}` && method === 'PUT') {
       const { allowed } = route.request().postDataJSON()
       state.grants.push(allowed)
       state.scoutAllowed = allowed
       return respond({ agent: scout(), subjectId: `computer:${executorId}` })
     }
-    if (path === `/api/executors/${executorId}/leases`) return respond([])
-    if (path === `/api/executors/${executorId}/standing-policies` && method === 'GET') {
+    if (path === `/api/v1/executors/${executorId}/leases`) return respond([])
+    if (path === `/api/v1/workflows/executors/${executorId}/standing-policies` && method === 'GET') {
       return respond({ policies: state.policies })
     }
-    const ending = path.match(/^\/api\/standing-policies\/([^/]+)\/end$/)
+    const ending = path.match(/^\/api\/v1\/workflows\/standing-policies\/([^/]+)\/end$/)
     if (ending && method === 'POST') {
       state.ended.push(ending[1])
       state.policies = state.policies.filter((policy) => policy.id !== ending[1])
       return respond({ ended: true })
     }
     // Activity lists this person's own changes to review from the machine; none here.
-    if (path === '/api/executor-workspace-reviews/mine') return respond([])
-    if (path === '/api/users') return respond([{ id: userId, displayName: 'Alex' }, { id: invitedId, displayName: 'Sam',
+    if (path === '/api/v1/executors/executor-workspace-reviews/mine') return respond([])
+    if (path === '/api/v1/identity/users') return respond([{ id: userId, displayName: 'Alex' }, { id: invitedId, displayName: 'Sam',
       email: 'sam@example.com', channelIds: [], role: 'member', createdAt: timestamp, updatedAt: timestamp }])
-    if (path === '/api/agents') return respond([])
-    if (path === '/api/local-inference/hosts') return respond({ hosts: [{
+    if (path === '/api/v1/agents') return respond([])
+    if (path === '/api/v1/inference/local/hosts') return respond({ hosts: [{
       id: userId, executorId, availability: 'offline', status: 'active', paused: false,
       transport: 'executor', models: [{ manifestDigest: `sha256:${'d'.repeat(64)}`, name: 'llama3.2' }],
       lastSeenAt: timestamp,
     }], meta: { total: 1 } })
-    if (path === '/api/executor-access-changes') {
+    if (path === '/api/v1/executors/executor-access-changes') {
       state.prepared = route.request().postDataJSON().change
       return respond({ accessChangeId: changeId, executorId, confirmationToken: 'a'.repeat(43), expiresAt: new Date(Date.now() + 600000).toISOString(), requiresFreshVerification: true })
     }
-    if (path === `/api/executor-access-changes/${changeId}`) return respond({
+    if (path === `/api/v1/executors/executor-access-changes/${changeId}`) return respond({
       accessChangeId: changeId, executorId, change: state.prepared, status: 'pending',
       expiresAt: new Date(Date.now() + 600000).toISOString(), requiresFreshVerification: true, verificationMethod: 'unavailable',
     })

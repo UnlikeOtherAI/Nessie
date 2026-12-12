@@ -7,6 +7,14 @@ export const createApiResponse = <T>(
   meta?: PaginationMeta,
 ): ApiResponse<T> => (meta ? { data, meta } : { data })
 
+export const acknowledge = () => createApiResponse({ ok: true as const })
+
+/** Keep cursors beside data even when the service returns one composite view. */
+export function createApiPage<T extends { meta: PaginationMeta }>(view: T) {
+  const { meta, ...data } = view
+  return createApiResponse(data, meta)
+}
+
 export const sendApiError = (
   reply: FastifyReply,
   statusCode: number,

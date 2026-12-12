@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Limity požiadaviek",
     "window": "Limity platia v pevných oknách a vynucujú sa skôr, než sa vôbec prečíta telo požiadavky. Odmietnutá požiadavka je <code>429</code> s kódom <code>RATE_LIMITED</code> a hlavičkou <code>Retry-After</code> v sekundách.",
-    "buckets": "Väčšina kapacít sa viaže na IP adresu klienta; tie citlivé na poverenia — prihlásenie, obnovenie, opätovné overenie heslom, zápisy poverení MCP — majú navyše počítadlo pre každý účet a odmietnu, keď <em>ktorékoľvek</em> prekročí limit, takže jedna adresa, ktorá rozstrekuje pokusy na mnoho účtov, aj jeden účet napádaný z mnohých adries narazia na stenu. Prihlásenie štandardne dovoľuje 10 pokusov na IP a 5 na e-mailovú adresu za desať minút; odoslanie správy štandardne 60 za minútu; zápisy pod <code>/api/agents</code> 60 za minútu. Každý prah sa dá nastaviť pre nasadenie, preto tieto hodnoty berte ako štandardné hodnoty dodávané s produktom, nie ako záväzok. Kontroly stavu a streamy v reálnom čase sú vynímky."
+    "buckets": "Väčšina kapacít sa viaže na IP adresu klienta; tie citlivé na poverenia — prihlásenie, obnovenie, opätovné overenie heslom, zápisy poverení MCP — majú navyše počítadlo pre každý účet a odmietnu, keď <em>ktorékoľvek</em> prekročí limit, takže jedna adresa, ktorá rozstrekuje pokusy na mnoho účtov, aj jeden účet napádaný z mnohých adries narazia na stenu. Prihlásenie štandardne dovoľuje 10 pokusov na IP a 5 na e-mailovú adresu za desať minút; odoslanie správy štandardne 60 za minútu; zápisy pod <code>/api/v1/agents</code> 60 za minútu. Každý prah sa dá nastaviť pre nasadenie, preto tieto hodnoty berte ako štandardné hodnoty dodávané s produktom, nie ako záväzok. Kontroly stavu a streamy v reálnom čase sú vynímky."
   },
   "realtime": {
     "heading": "Reálny čas",
     "intro": "Sledovať konverzáciu dotazovaním zoznamu je zlý spôsob. Namiesto toho existujú tri streamovacie koncové body:",
-    "events": "<code>GET /api/events/stream</code> — server-sent events pre všetko, čo môže prihlásená osoba vidieť.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events pre jedno vlákno. Rešpektuje <code>Last-Event-ID</code>, takže pri opätovnom pripojení pokračuje a nezačína odznova.",
-    "activity": "<code>GET /api/activity</code> — WebSocket, ktorý prenáša kanál aktivity.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — server-sent events pre všetko, čo môže prihlásená osoba vidieť.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — server-sent events pre jedno vlákno. Rešpektuje <code>Last-Event-ID</code>, takže pri opätovnom pripojení pokračuje a nezačína odznova.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — WebSocket, ktorý prenáša kanál aktivity.",
     "token": "Prehliadače nemôžu nastaviť hlavičky pri handshake WebSocketu, preto trasa WebSocketu prijíma prístupový token aj ako parameter dotazu <code>?token=</code>. Je to jediné miesto, kde token patrí do adresy; každá iná trasa ho berie z hlavičky."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Správa potrebuje buď nejaký <code>content</code>, alebo aspoň jednu nahranú prílohu. Pošlite <code>Idempotency-Key</code> a zopakovaná požiadavka sa vyrieši na správu, ktorú vytvoril prvý pokus, namiesto odoslania druhej kópie.",
       "created": "Nová správa je <code>201</code>:",
       "replay": "Opakovanie s rovnakým kľúčom idempotencie odpovie <code>200</code> pôvodnou správou a prázdnym <code>pendingAgentInvites</code>, lebo prvý pokus už vykonal upozornenia a odoslanie, ktoré pole opisuje.",
-      "refusals": "Stojí za to na tejto trase explicitne ošetriť dve odmietnutia. Obsah nad limit dĺžky chatu je <code>413 MESSAGE_TOO_LARGE</code> a správnou reakciou je nahrať text ako súbor. Obsah, ktorý štruktúrne vyzerá ako poverenie, je <code>422 SECRET_INTERCEPTED</code> — server odmietne skôr, než sa správa uloží, odošle alebo zaloguje, a poverenie patrí do <code>/api/secrets</code>."
+      "refusals": "Stojí za to na tejto trase explicitne ošetriť dve odmietnutia. Obsah nad limit dĺžky chatu je <code>413 MESSAGE_TOO_LARGE</code> a správnou reakciou je nahrať text ako súbor. Obsah, ktorý štruktúrne vyzerá ako poverenie, je <code>422 SECRET_INTERCEPTED</code> — server odmietne skôr, než sa správa uloží, odošle alebo zaloguje, a poverenie patrí do <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

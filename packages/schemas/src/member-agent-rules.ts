@@ -141,7 +141,7 @@ export const UpdateGuidanceLineBodySchema = z.object({
 }).strict().refine((body) => body.text !== undefined || body.agentId !== undefined, 'NOTHING_TO_UPDATE')
 export type UpdateGuidanceLineBody = z.infer<typeof UpdateGuidanceLineBodySchema>
 
-/** `GET /api/people/:userId/guidance`, read by the team's admins only. */
+/** `GET /api/v1/identity/people/:userId/guidance`, read by the team's admins only. */
 export const MemberGuidanceSchema = z.object({
   userId: z.string().uuid(),
   lines: z.array(GuidanceLineSchema),
@@ -150,11 +150,11 @@ export const MemberGuidanceSchema = z.object({
 })
 export type MemberGuidance = z.infer<typeof MemberGuidanceSchema>
 
-/** `GET /api/supervision/guidance`: the lines for every supervised member of the team. */
+/** `GET /api/v1/identity/supervision/guidance`: the lines for every supervised member of the team. */
 export const SupervisedMembersGuidanceSchema = z.object({ lines: z.array(GuidanceLineSchema) })
 export type SupervisedMembersGuidance = z.infer<typeof SupervisedMembersGuidanceSchema>
 
-/** `GET` and `PUT /api/people/:userId/agent-hours`. `hours` null means always. */
+/** `GET` and `PUT /api/v1/identity/people/:userId/agent-hours`. `hours` null means always. */
 export const MemberAgentHoursSchema = z.object({
   userId: z.string().uuid(),
   hours: AgentHoursSchema.nullable(),
@@ -166,7 +166,7 @@ export const UpdateMemberAgentHoursBodySchema = z.object({ hours: AgentHoursSche
 export type UpdateMemberAgentHoursBody = z.infer<typeof UpdateMemberAgentHoursBodySchema>
 
 /**
- * `GET` and `PUT /api/people/:userId/allowed-agents`. Empty means every agent.
+ * `GET` and `PUT /api/v1/identity/people/:userId/allowed-agents`. Empty means every agent.
  * Applies only while the member is supervised; their own Personal Assistant
  * is always allowed and is never listed.
  */

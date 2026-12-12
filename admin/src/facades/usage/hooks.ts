@@ -10,7 +10,7 @@ export const useLocalUsage = (by: LocalUsageBy, period: LocalUsagePeriod, enable
   useApiQuery<LocalUsageResponse>({
     enabled,
     keepPrevious: true,
-    path: withQueryParams('/api/ledger/usage', { by, period }),
+    path: withQueryParams('/api/v1/billing-platform/ledger/usage', { by, period }),
     queryKey: usageKeys.local(by, period),
   })
 
@@ -18,7 +18,7 @@ export const useLocalUsage = (by: LocalUsageBy, period: LocalUsagePeriod, enable
 export const usePricingProfiles = (enabled: boolean) =>
   usePagedList<PricingProfile>({
     enabled,
-    path: '/api/ledger/tokens/pricing',
+    path: '/api/v1/billing-platform/ledger/tokens/pricing',
     preferenceKey: 'pricing-profiles',
     queryKey: usageKeys.pricing,
   })
@@ -28,7 +28,7 @@ export const useSavePricingProfile = () =>
     waitForInvalidation: true,
     invalidate: [usageKeys.all],
     mutationFn: (apiClient, input) =>
-      apiClient.post<PricingProfile>('/api/ledger/tokens/pricing', {
+      apiClient.post<PricingProfile>('/api/v1/billing-platform/ledger/tokens/pricing', {
         ...input,
         currency: 'USD',
         source: 'manual',
@@ -39,7 +39,7 @@ export const useDeletePricingProfile = () =>
   useApiMutation<unknown, string>({
     waitForInvalidation: true,
     invalidate: [usageKeys.all],
-    mutationFn: (apiClient, profileId) => apiClient.delete(`/api/ledger/tokens/pricing/${profileId}`),
+    mutationFn: (apiClient, profileId) => apiClient.delete(`/api/v1/billing-platform/ledger/tokens/pricing/${profileId}`),
   })
 
 /** Read the model service's published prices now, and value past usage. */
@@ -47,7 +47,7 @@ export const useSyncModelServicePricing = () =>
   useApiMutation<PricingSyncResult>({
     waitForInvalidation: true,
     invalidate: [usageKeys.all],
-    mutationFn: (apiClient) => apiClient.post<PricingSyncResult>('/api/ledger/tokens/pricing/sync', {}),
+    mutationFn: (apiClient) => apiClient.post<PricingSyncResult>('/api/v1/billing-platform/ledger/tokens/pricing/sync', {}),
   })
 
 /** Value past usage that was recorded before its model had a price. */
@@ -55,5 +55,5 @@ export const useRepricePastUsage = () =>
   useApiMutation<RepriceResult>({
     waitForInvalidation: true,
     invalidate: [usageKeys.all],
-    mutationFn: (apiClient) => apiClient.post<RepriceResult>('/api/ledger/tokens/recompute-costs', {}),
+    mutationFn: (apiClient) => apiClient.post<RepriceResult>('/api/v1/billing-platform/ledger/tokens/recompute-costs', {}),
   })

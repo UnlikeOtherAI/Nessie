@@ -27,7 +27,7 @@ import { notifyExecutorStatus } from './executor-status-events.js'
 const ParamsSchema = z.object({ executorId: z.string().uuid(), sessionId: z.string().uuid() }).strict()
 
 export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/executor-sessions/catalog', async (request, reply) => {
+  app.get('/api/v1/executors/executor-sessions/catalog', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const query = parseInput(ExecutorSessionCatalogQuerySchema, request.query, reply)
@@ -43,7 +43,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
       throw error
     }
   })
-  app.get('/api/executors/:executorId/coding-sessions/:sessionId/transcript', async (request, reply) => {
+  app.get('/api/v1/executors/:executorId/coding-sessions/:sessionId/transcript', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -62,7 +62,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
       throw error
     }
   })
-  app.get('/api/executor-sessions/catalog/t3', async (request, reply) => {
+  app.get('/api/v1/executors/executor-sessions/catalog/t3', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -80,7 +80,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
       return createApiResponse(T3CatalogResultSchema.parse(result))
     } finally { request.raw.off('aborted', abort); reply.raw.off('close', abort) }
   })
-  app.get('/api/executor-sessions', async (request, reply) => {
+  app.get('/api/v1/executors/executor-sessions', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const query = parseInput(PaginationParamsSchema.extend({
@@ -91,7 +91,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     const page = await listExecutorHostSessions(deps.prisma, actor, query.executorId, query)
     return createApiResponse(ExecutorHostSessionListSchema.parse(page.data), page.meta)
   })
-  const sharePath = '/api/executors/:executorId/coding-sessions/:sessionId/shares'
+  const sharePath = '/api/v1/executors/:executorId/coding-sessions/:sessionId/shares'
   app.get(sharePath, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -138,7 +138,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
       throw error
     }
   })
-  app.get('/api/executors/:executorId/coding-sessions/:sessionId/view', async (request, reply) => {
+  app.get('/api/v1/executors/:executorId/coding-sessions/:sessionId/view', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(ParamsSchema, request.params, reply)
@@ -157,7 +157,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
       throw error
     }
   })
-  const actionPath = '/api/executors/:executorId/coding-sessions/:sessionId/actions'
+  const actionPath = '/api/v1/executors/:executorId/coding-sessions/:sessionId/actions'
   app.post(actionPath, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply

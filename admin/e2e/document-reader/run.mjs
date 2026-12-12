@@ -128,7 +128,7 @@ try {
       const ownerSpaceReads = []
       page.on('request', request => {
         const path = new URL(request.url()).pathname
-        if (path.startsWith(`/api/knowledge-base/spaces/${sharedSpaceId}`)) ownerSpaceReads.push(path)
+        if (path.startsWith(`/api/v1/knowledge/spaces/${sharedSpaceId}`)) ownerSpaceReads.push(path)
       })
       await page.goto(`${ADMIN_URL}/knowledge-base/shared-with-me?view=columns`)
       await current.locator(`[data-finder-row="${sharedDocId}"]`).first().click()

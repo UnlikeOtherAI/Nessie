@@ -16,7 +16,7 @@ import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolu
 import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
-const Base = '/api/finance/drafts'
+const Base = '/api/v1/finance/drafts'
 const Id = z.string().uuid()
 const Params = z.object({ draftId: Id }).strict()
 const Empty = z.object({}).strict()

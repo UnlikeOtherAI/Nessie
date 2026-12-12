@@ -32,10 +32,10 @@ import type { RouteDeps } from './types.js'
  * reviewer belongs to is not found. Every view, read and decision is recorded
  * on the case. Answers are never cached.
  *
- * - `GET /api/safeguarding/cases?status=open|decided`
- * - `GET /api/safeguarding/cases/:caseId`
- * - `GET /api/safeguarding/cases/:caseId/conversation`
- * - `POST /api/safeguarding/cases/:caseId/decision`
+ * - `GET /api/v1/identity/safeguarding/cases?status=open|decided`
+ * - `GET /api/v1/identity/safeguarding/cases/:caseId`
+ * - `GET /api/v1/identity/safeguarding/cases/:caseId/conversation`
+ * - `POST /api/v1/identity/safeguarding/cases/:caseId/decision`
  */
 
 type SafeguardingRouteDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext'>
@@ -89,7 +89,7 @@ export const registerSafeguardingRoutes = (
     }
   }
 
-  app.get('/api/safeguarding/cases', async (request, reply) => {
+  app.get('/api/v1/identity/safeguarding/cases', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const reviewer = await reviewerOf(actor, reply, request)
@@ -100,7 +100,7 @@ export const registerSafeguardingRoutes = (
       SafeguardingCaseListSchema.parse(await listSafeguardingCases(prisma, reviewer, query.status))))
   })
 
-  app.get('/api/safeguarding/cases/:caseId', async (request, reply) => {
+  app.get('/api/v1/identity/safeguarding/cases/:caseId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const reviewer = await reviewerOf(actor, reply, request)
@@ -111,7 +111,7 @@ export const registerSafeguardingRoutes = (
       SafeguardingCaseDetailSchema.parse(await getSafeguardingCase(prisma, reviewer, params.caseId))))
   })
 
-  app.get('/api/safeguarding/cases/:caseId/conversation', async (request, reply) => {
+  app.get('/api/v1/identity/safeguarding/cases/:caseId/conversation', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const reviewer = await reviewerOf(actor, reply, request)
@@ -122,7 +122,7 @@ export const registerSafeguardingRoutes = (
       await readSafeguardingCaseConversation(prisma, reviewer, params.caseId))))
   })
 
-  app.post('/api/safeguarding/cases/:caseId/decision', async (request, reply) => {
+  app.post('/api/v1/identity/safeguarding/cases/:caseId/decision', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const reviewer = await reviewerOf(actor, reply, request)

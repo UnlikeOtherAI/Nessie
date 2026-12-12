@@ -28,7 +28,7 @@ dbTest('the signed-in enrolment route persists its original identity with the se
       actionContext: { sessionId: seeded.sessionId, uoaIdentity: identity },
     }) } as never, async () => allowed)
     try {
-      const response = await app.inject({ method: 'POST', url: '/api/voice/device-token',
+      const response = await app.inject({ method: 'POST', url: '/api/v1/messaging/voice/device-token',
         payload: { installationId: seeded.installationId } })
       assert.equal(response.statusCode, 201)
       const token = response.json().data.token as string
@@ -165,12 +165,12 @@ dbTest('the real voice auth hook returns retryable 503, recovers, and reserves 4
       rateLimiter: { guard: async () => ({ allowed: true }) } as never,
       prisma,
     })
-    app.post('/api/voice/sessions/:id/usage', { config: { voiceCredential: true } }, async () => {
+    app.post('/api/v1/messaging/voice/sessions/:id/usage', { config: { voiceCredential: true } }, async () => {
       reached += 1
       return { reached: true }
     })
     try {
-      const request = () => app.inject({ method: 'POST', url: '/api/voice/sessions/test/usage',
+      const request = () => app.inject({ method: 'POST', url: '/api/v1/messaging/voice/sessions/test/usage',
         headers: { authorization: `Bearer ${minted.token}` } })
       const outage = await request()
       assert.equal(outage.statusCode, 503)

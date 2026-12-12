@@ -127,11 +127,11 @@ const readMarker = (key: string | null, now: number) => {
   }
 }
 
-/** `POST /api/apps/:slug/connect` — body is parsed by the connect flow before trusting. */
+/** `POST /api/v1/integrations/apps/:slug/connect` — body is parsed by the connect flow before trusting. */
 export const useConnectApp = (slug: string) =>
   useApiMutation({
     mutationFn: (api, scope: AppConnectScope) =>
-      api.post<unknown>(`/api/apps/${encodeURIComponent(slug)}/connect`, {
+      api.post<unknown>(`/api/v1/integrations/apps/${encodeURIComponent(slug)}/connect`, {
         scopeType: scope.scopeType,
         ...(scope.connectionId ? { connectionId: scope.connectionId } : {}),
         ...(scope.customAudience ? { customAudience: scope.customAudience } : {}),
@@ -147,7 +147,7 @@ export const useConnectApp = (slug: string) =>
 /** Adds an app by address after discovering its connection requirements. */
 export const useAddCustomApp = () =>
   useApiMutation({
-    mutationFn: (api, input: CustomAppInput) => api.post<CustomAppResult>('/api/apps/custom', input),
+    mutationFn: (api, input: CustomAppInput) => api.post<CustomAppResult>('/api/v1/integrations/apps/custom', input),
     onSuccess: (result, _v, { queryClient }) => {
       queryClient.setQueryData(appKeys.detail(result.app.slug ?? result.app.id), result.app)
       void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
@@ -162,7 +162,7 @@ export const useSetAppConnectionSecret = () =>
       api,
       input: { connectionId: string; secret: string; shared: boolean; connectionFields?: ConnectionFieldInput },
     ) =>
-      api.post<{ placement: string }>(`/api/mcp/instances/${input.connectionId}/secret`, {
+      api.post<{ placement: string }>(`/api/v1/integrations/mcp/instances/${input.connectionId}/secret`, {
         secret: input.secret,
         shared: input.shared,
         ...(input.connectionFields ? { connectionFields: input.connectionFields } : {}),
@@ -239,7 +239,7 @@ export const useAppConnectFlow = (input: {
     async (connectionId: string): Promise<boolean> => {
       try {
         const detail = await apiClient.get<AppDetailRecord>(
-          `/api/apps/${encodeURIComponent(slug)}`,
+          `/api/v1/integrations/apps/${encodeURIComponent(slug)}`,
         )
         queryClient.setQueryData(appKeys.detail(slug), detail)
         const connected = detail.connections.some(

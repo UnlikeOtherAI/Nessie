@@ -8,7 +8,7 @@ import { devPauseNames, hydrateDevMachines } from './dev-machine-display.js'
 import type { RouteDeps } from './types.js'
 
 export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/dev/machines', async (request, reply) => {
+  app.get('/api/v1/executors/dev/machines', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     reply.header('Cache-Control', 'no-store')
@@ -17,7 +17,7 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
       machines: await hydrateDevMachines(deps, actor, machines),
     }))
   })
-  app.route({ method: ['GET', 'PUT'], url: '/api/executors/:id/dev-settings', handler: async (request, reply) => {
+  app.route({ method: ['GET', 'PUT'], url: '/api/v1/executors/:id/dev-settings', handler: async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(z.object({ id: z.string().uuid() }), request.params, reply)
@@ -29,7 +29,7 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
     reply.header('Cache-Control', 'no-store')
     return createApiResponse(DevMachineSettingsSchema.parse(settings))
   } })
-  app.route({ method: ['POST', 'DELETE'], url: '/api/executors/:id/dev-pause', handler: async (request, reply) => {
+  app.route({ method: ['POST', 'DELETE'], url: '/api/v1/executors/:id/dev-pause', handler: async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(z.object({ id: z.string().uuid() }), request.params, reply)

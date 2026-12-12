@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 export async function checkFirstEmail({ read, request, control, state }) {
-  const send = body => request('/api/comms/email/conversations', 'POST', body)
+  const send = body => request('/api/v1/comms/email/conversations', 'POST', body)
   const { marker } = await state()
   assert.equal((await send({})).status, 403)
   await control('arm-first-email-' + marker)
-  const endpoint = (await read('/api/comms/endpoints')).endpoints.find(row => row.id === marker)
+  const endpoint = (await read('/api/v1/comms/endpoints')).endpoints.find(row => row.id === marker)
   assert.equal(endpoint.address, 'proof-' + marker + '@example.invalid')
   const message = { endpointId: endpoint.id, to: 'proof@recipient.invalid', subject: 'Studio proof',
     body: 'Fixture first email ' + marker, attachmentIds: [], idempotencyKey: randomUUID() }
@@ -33,7 +33,7 @@ export async function checkFirstEmail({ read, request, control, state }) {
 }
 
 export async function checkMailbox({ read, request, state }) {
-  const mailbox = `/api/mail/accounts/mailbox/${mailAccountIds.operations}`
+  const mailbox = `/api/v1/comms/mail/accounts/mailbox/${mailAccountIds.operations}`
   const folders = await read(mailbox + '/folders')
   const folder = folders.folders.find(row => row.name === 'Studio reviews').id
   const query = '?folder=' + encodeURIComponent(folder)
@@ -61,7 +61,7 @@ export async function checkMailbox({ read, request, state }) {
 }
 
 export async function checkDirectory({ read, request }, teamId) {
-  const endpoint = '/api/comms/crm-records/objects'
+  const endpoint = '/api/v1/comms/crm-records/objects'
   const directory = endpoint + '?teamId=' + teamId + '&role=location&limit=25&query=Q'
   const first = await read(directory)
   assert.equal(first.records.length, 25)
@@ -75,18 +75,18 @@ export async function checkDirectory({ read, request }, teamId) {
   const record = await read(endpoint + '/' + row.provider + '/' + teamId + '/objects/' + row.objectId + '/records/' + row.id)
   assert.equal(record.record.id, row.id)
   assert.equal(record.schema.objectId, row.objectId)
-  const links = await read('/api/comms/contact-assignments?' + new URLSearchParams({
+  const links = await read('/api/v1/comms/contact-assignments?' + new URLSearchParams({
     teamId, provider: row.provider, kind: 'location', objectId: row.objectId, recordId: row.id,
   }))
-  const person = (await read('/api/comms/contacts/' + links.identities[0].contactId)).contact
+  const person = (await read('/api/v1/comms/contacts/' + links.identities[0].contactId)).contact
   assert.equal(person.label, 'Casey Morgan')
   assert.equal(person.identities[0].assignment.recordId, row.id)
   assert.deepEqual((await read(directory + cursor)).records, second.records)
 }
 
 export async function checkOutbox({ read, request, control, state }) {
-  const list = '/api/comms/outbox/items'
-  assert.equal((await read('/api/comms/outbox/summary')).counts.to_review, 1)
+  const list = '/api/v1/comms/outbox/items'
+  assert.equal((await read('/api/v1/comms/outbox/summary')).counts.to_review, 1)
   assert.deepEqual((await read(list + '?view=sent')).items, [])
   const item = (await read(list + '?view=to_review')).items[0]
   const path = list + '/' + item.id

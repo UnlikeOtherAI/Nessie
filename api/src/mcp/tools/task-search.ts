@@ -20,7 +20,7 @@ import { describeOrigin, describeWriteFailure } from './boards.js'
  * An adapter over `searchTasksForUser`, the function the person's ticket list
  * calls, which calls `searchProjectTasks`, the read behind the assistant's
  * `ticket_search` too; text is the shared ticket matcher's, the one the
- * shared search (`GET /api/search`) ranks. Nothing here decides what a person
+ * shared search (`GET /api/v1/messaging/search`) ranks. Nothing here decides what a person
  * may see: project entitlement, the run-derived disclosure check, readable
  * epics and private assignees all come from that one search. A cursor is
  * bound to the person, the filters and the agent credential that asked, so

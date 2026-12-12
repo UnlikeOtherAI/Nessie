@@ -40,7 +40,7 @@ export const registerPrivateMailboxTransferRoutes = (
   const ownerInput = (actor: AuthorizedActionContext, connectionId: string) => ({
     connectionId, organizationId: actor.tenant.organizationId, ownerUserId: actor.actor.actorId,
   })
-  app.get('/api/mailbox-connections/:id/transfer-recipients', async (request, reply) => {
+  app.get('/api/v1/comms/mailbox-connections/:id/transfer-recipients', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) {
@@ -58,7 +58,7 @@ export const registerPrivateMailboxTransferRoutes = (
       throw error
     }
   })
-  app.post('/api/mailbox-connections/:id/transfer', async (request, reply) => {
+  app.post('/api/v1/comms/mailbox-connections/:id/transfer', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) {

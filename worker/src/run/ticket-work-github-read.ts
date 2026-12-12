@@ -21,7 +21,8 @@ const linksTicket = (body: string, taskId: string, projectId: string, publicUrl?
     const url = URL.parse(link)
     if (!url || url.username || url.password || !(url.origin === configuredOrigin
       || url.hostname === 'nessie.works' || url.hostname.endsWith('.nessie.works'))) return false
-    return url.pathname === `/api/tasks/${taskId}`
+    // Existing pull request bodies may still cite the previous ticket URL.
+    return url.pathname === `/api/v1/tasks/${taskId}` || url.pathname === `/api/tasks/${taskId}`
       || (url.pathname.endsWith(`/projects/${projectId}/board`) && url.searchParams.get('task') === taskId)
   })
 }

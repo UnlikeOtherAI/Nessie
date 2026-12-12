@@ -25,7 +25,7 @@ import type { RouteDeps } from './types.js'
  * (docs/plans/2026-11-23-mailbox-mcp.md).
  */
 
-/** The proofs a decision carries, exactly as `GET /api/mcp/agent-access/mailboxes` issued them. */
+/** The proofs a decision carries, exactly as `GET /api/v1/integrations/mcp/agent-access/mailboxes` issued them. */
 export const MailboxSelectionsSchema = z.array(z.string().min(1).max(2000)).max(MAX_MAILBOX_SELECTIONS).default([])
 
 const noStore = (reply: FastifyReply): void => {
@@ -75,14 +75,14 @@ export const resolveMailboxSelections = async (
 export const registerMcpAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
 
-  app.get('/api/mcp/agent-access/mailboxes', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/agent-access/mailboxes', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !personOnly(actorContext, reply)) return reply
     noStore(reply)
     return createApiResponse(await listSelectableMailboxes(prisma, actorContext, deps.authSecret))
   })
 
-  app.get('/api/mcp/agent-access/credentials/:credentialId/mailboxes', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/agent-access/credentials/:credentialId/mailboxes', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !personOnly(actorContext, reply)) return reply
     const params = parseInput(z.object({ credentialId: z.string().uuid() }), request.params, reply, 'params')

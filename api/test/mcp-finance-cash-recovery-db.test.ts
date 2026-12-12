@@ -36,7 +36,7 @@ dbTest('cash recovery withholds frozen export metadata when source access ends',
     return { isError: result.isError === true, data: JSON.parse(answer.text) as Record<string, unknown> }
   }
   const period = { since: '2026-01-01', until: new Date().toISOString().slice(0, 10) }
-  const reports = '/api/finance/cash/reports'
+  const reports = '/api/v1/finance/cash/reports'
   const freeze = async (key: string) => {
     const response = await person('POST', reports + '/exports', { key, command: period })
     assert.equal(response.status, 200, JSON.stringify(response.body))
@@ -92,7 +92,7 @@ dbTest('cash recovery withholds frozen export metadata when source access ends',
     assert.equal((await change(reader!, cashKey)).data.resultId, cashId)
 
     const billKey = randomUUID()
-    const bill = await person('POST', '/api/finance/cash/payables', { key: billKey, command: {
+    const bill = await person('POST', '/api/v1/finance/cash/payables', { key: billKey, command: {
       action: 'bill', supplierId, reference: 'Recovery test', issuedOn: period.until, dueOn: period.until,
       money: { currency: 'GBP', amount: '40.00' },
     } })

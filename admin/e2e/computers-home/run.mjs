@@ -63,11 +63,11 @@ try {
     page.on('pageerror', (error) => errors.push(String(error)))
     // The owner's single read says the computer needs confirming until the confirmation is posted.
     let confirmed = false
-    await context.route('**/api/executors/studio-mac/owner-confirmation', async (route) => {
+    await context.route('**/api/v1/executors/studio-mac/owner-confirmation', async (route) => {
       confirmed = true
       await route.fulfill({ json: { data: { confirmed: true } } })
     })
-    await context.route('**/api/executors/studio-mac', (route) => route.fulfill({ json: { data: {
+    await context.route('**/api/v1/executors/studio-mac', (route) => route.fulfill({ json: { data: {
       id: '11111111-0000-4000-8000-000000000001', label: 'Studio Mac', pairedByViewer: true, profiles: [],
       scope: { kind: 'private', organizationId: '22222222-0000-4000-8000-000000000001' }, status: 'online',
       authorizationRevision: 1, createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-01T00:00:00.000Z',

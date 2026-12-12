@@ -22,14 +22,14 @@ const refuse = (error: unknown, reply: FastifyReply) => {
 
 /** Approval is an owner HTTP action. The assistant's corresponding tools cannot call it. */
 export const registerEmailTriggerReplyRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/triggers/:triggerId/email-replies', async (request, reply) => {
+  app.get('/api/v1/workflows/triggers/:triggerId/email-replies', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(ParamsSchema, request.params, reply, 'params')
     if (!actor || !params) return reply
     try { return createApiResponse(await emailTriggerReplyConsent(deps.prisma, actor, params.triggerId)) }
     catch (error) { return refuse(error, reply) }
   })
-  app.post('/api/triggers/:triggerId/email-replies/request', async (request, reply) => {
+  app.post('/api/v1/workflows/triggers/:triggerId/email-replies/request', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(ParamsSchema, request.params, reply, 'params')
     const input = parseInput(EmailTriggerReplyRequestSchema, request.body, reply, 'body')
@@ -37,7 +37,7 @@ export const registerEmailTriggerReplyRoutes = (app: FastifyInstance, deps: Rout
     try { return createApiResponse(await emailTriggerReplyConsent(deps.prisma, actor, params.triggerId,
       { kind: 'request', input })) } catch (error) { return refuse(error, reply) }
   })
-  app.post('/api/triggers/:triggerId/email-replies/:consentId/approve', async (request, reply) => {
+  app.post('/api/v1/workflows/triggers/:triggerId/email-replies/:consentId/approve', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(ParamsSchema, request.params, reply, 'params')
     const input = parseInput(ApproveSchema, request.body, reply, 'body')
@@ -51,7 +51,7 @@ export const registerEmailTriggerReplyRoutes = (app: FastifyInstance, deps: Rout
       { kind: 'approve', consentId: params.consentId, duration: input.duration })) }
     catch (error) { return refuse(error, reply) }
   })
-  app.post('/api/triggers/:triggerId/email-replies/:consentId/revoke', async (request, reply) => {
+  app.post('/api/v1/workflows/triggers/:triggerId/email-replies/:consentId/revoke', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(ParamsSchema, request.params, reply, 'params')
     if (!actor || !params?.consentId) return reply

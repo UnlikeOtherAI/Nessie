@@ -8,7 +8,7 @@ import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
  * The agents one person stewards, rendered under their roster row — the
  * "virtual employees" half of the people-and-their-agents tree.
  *
- * The list is whatever `GET /api/agents` already returned for the viewer, so
+ * The list is whatever `GET /api/v1/agents` already returned for the viewer, so
  * entitlement is inherited rather than restated here. There is deliberately no
  * "and N more you cannot see" counter: a hidden count leaks the shape of
  * private channels.

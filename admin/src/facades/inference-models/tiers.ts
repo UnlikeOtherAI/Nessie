@@ -36,13 +36,13 @@ export {
   type WriteModelTierPlanBody,
 } from '@nessie/schemas'
 
-const PLAN_PATH = '/api/inference/tier-plan'
+const PLAN_PATH = '/api/v1/inference/tier-plan'
 
 export const useModelTierOffers = (agentId?: string, enabled = true) =>
   useApiQuery<ModelTierOffers>({
     enabled,
     keepPrevious: true,
-    path: withQueryParams('/api/inference/tiers', { agentId }),
+    path: withQueryParams('/api/v1/inference/tiers', { agentId }),
     queryKey: inferenceModelKeys.tierOffers(agentId),
     schema: ModelTierOffersSchema,
     staleTime: 60_000,
@@ -73,7 +73,7 @@ export const useModelResidency = (scope: ModelResidencyScope, teamId?: string, e
     queryFn: async (apiClient) => {
       try {
         return await apiClient.get(
-          withQueryParams('/api/inference/residency', { scope, teamId: scope === 'team' ? teamId : undefined }),
+          withQueryParams('/api/v1/inference/residency', { scope, teamId: scope === 'team' ? teamId : undefined }),
           ModelResidencySettingsSchema,
         )
       } catch (error) {
@@ -91,7 +91,7 @@ const useResidencyWrite = <Body extends object>(path: string) =>
     mutationFn: (apiClient, body) => apiClient.put<unknown>(path, body),
   })
 
-export const useSaveModelResidency = () => useResidencyWrite<WriteModelResidencyBody>('/api/inference/residency')
+export const useSaveModelResidency = () => useResidencyWrite<WriteModelResidencyBody>('/api/v1/inference/residency')
 export const useSaveModelResidencyRequired = () =>
-  useResidencyWrite<WriteModelResidencyRequiredBody>('/api/inference/residency/required')
-export const useSaveModelLevelAccess = () => useResidencyWrite<WriteModelLevelAccessBody>('/api/inference/level-access')
+  useResidencyWrite<WriteModelResidencyRequiredBody>('/api/v1/inference/residency/required')
+export const useSaveModelLevelAccess = () => useResidencyWrite<WriteModelLevelAccessBody>('/api/v1/inference/level-access')

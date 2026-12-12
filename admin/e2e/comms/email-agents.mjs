@@ -21,7 +21,7 @@ const checkPolicy = async (h) => {
   let provider = 'email'
   const writes = []
   const json = (route, data) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data }) })
-  await context.route('**/api/comms/endpoints', (route, request) => fixture.respond({
+  await context.route('**/api/v1/comms/endpoints', (route, request) => fixture.respond({
     fulfill: (options) => {
       const body = JSON.parse(options.body)
       body.data.endpoints = body.data.endpoints.map((endpoint) => endpoint.id === endpointId
@@ -29,7 +29,7 @@ const checkPolicy = async (h) => {
       return route.fulfill({ ...options, body: JSON.stringify(body) })
     },
   }, request))
-  await context.route(`**/api/comms/endpoints/${endpointId}/**`, (route, request) => {
+  await context.route(`**/api/v1/comms/endpoints/${endpointId}/**`, (route, request) => {
     const rest = new URL(request.url()).pathname.split(`${endpointId}/`)[1]
     if (rest === 'agents') return json(route, { agents: agents.map(agent => ({ ...agent,
       questionChannelId: agent.questionChannelId ?? null, questionToolPolicy: 'disabled',
@@ -185,12 +185,12 @@ const checkPolicy = async (h) => {
   let retainedGrants = [retained]
   await context.route('**/api/**', (route, request) => {
     const path = new URL(request.url()).pathname
-    if (path.startsWith('/api/gmail/send-grants')) {
+    if (path.startsWith('/api/v1/comms/gmail/send-grants')) {
       if (request.method() !== 'GET') grantWrites.push(request.postData())
       return json(route, { grants: retainedGrants })
     }
-    if (path === '/api/comms/connections') return json(route, { connections: [connection] })
-    if (path === `/api/comms/connections/${connection.id}`) {
+    if (path === '/api/v1/comms/connections') return json(route, { connections: [connection] })
+    if (path === `/api/v1/comms/connections/${connection.id}`) {
       return json(route, { ...connection, capabilities: [calendar], resources: [], recentSyncJobs: [] })
     }
     return google.respond(route, request)

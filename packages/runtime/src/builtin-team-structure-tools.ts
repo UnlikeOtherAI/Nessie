@@ -11,10 +11,10 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
  *
  * Any organisation member may create a project, in a team they are a member of
  * (`createProjectForUser`; an organisation owner or admin may place one in any
- * team). Creating a team stays an organisation-owner action (`POST /api/teams`
+ * team). Creating a team stays an organisation-owner action (`POST /api/v1/identity/teams`
  * is `requireOrgAdmin`). Like the connector tools, both stay VISIBLE to everybody
  * and refuse in words naming who can do it, rather than letting an agent claim
- * it has no such capability. `project_list` mirrors `GET /api/projects`, which
+ * it has no such capability. `project_list` mirrors `GET /api/v1/tasks/projects`, which
  * any member may call.
  *
  * They are `personalAssistantOnly` (not `identityDelegatedOnly`): standing up a

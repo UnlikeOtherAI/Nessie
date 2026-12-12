@@ -114,7 +114,7 @@ test('the live catalogue filters provider display names and partial model names 
   await withCatalogueRoute(async (app) => {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/inference/model-catalog?provider=OPENAI&model=MINI&limit=1',
+      url: '/api/v1/inference/model-catalog?provider=OPENAI&model=MINI&limit=1',
     })
 
     assert.equal(response.statusCode, 200)
@@ -139,7 +139,7 @@ test('the bulk availability route updates every matching live pair, not one page
   await withCatalogueRoute(async (app, prisma) => {
     const response = await app.inject({
       method: 'PATCH',
-      url: '/api/inference/model-catalog/bulk',
+      url: '/api/v1/inference/model-catalog/bulk',
       payload: { enabled: false, provider: 'openAI' },
     })
 
@@ -167,7 +167,7 @@ test('the bulk availability route treats omitted filters as the complete live ca
   await withCatalogueRoute(async (app, prisma) => {
     const response = await app.inject({
       method: 'PATCH',
-      url: '/api/inference/model-catalog/bulk',
+      url: '/api/v1/inference/model-catalog/bulk',
       payload: { enabled: true },
     })
 

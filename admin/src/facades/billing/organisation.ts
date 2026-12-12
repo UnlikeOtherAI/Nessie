@@ -24,7 +24,7 @@ export const useUoaOrganisationBilling = (options: { pollForAttention?: boolean 
   const query = useQuery<BillingOrganisationOverviewV1>({
     enabled: canRead && (!polling || session?.me?.auth.providerType === 'uoa'),
     queryKey: billingOrganisationOverviewKey(scope, locale),
-    queryFn: () => api.get(billingApiUrl('/api/billing/overview', locale)),
+    queryFn: () => api.get(billingApiUrl('/api/v1/billing-platform/billing/overview', locale)),
     staleTime: 0,
     retry: false,
     refetchOnWindowFocus: true,

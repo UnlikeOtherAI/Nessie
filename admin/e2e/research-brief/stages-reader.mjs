@@ -41,7 +41,7 @@ const assertReaderFits = (geometry) => {
 
 /** The saved page, not an artifact preview: citations and edits survive a reload. */
 export const walkSavedResearchReader = async ({ page, current, pageId, token, width, shots }) => {
-  const path = `/api/knowledge-base/pages/${pageId}`
+  const path = `/api/v1/knowledge/pages/${pageId}`
   const original = await call(path, { token })
   assert.ok(original.latestVersion.body.startsWith('<'), 'the real importer persisted editable HTML')
   assert.equal(original.researchReader.versionId, original.latestVersion.id)

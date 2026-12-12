@@ -98,7 +98,7 @@ const sendFiles = async (
 }
 
 const readPage = async (app: Harness['app'], channelId: string, query = ''): Promise<FilePage> => {
-  const response = await app.inject({ method: 'GET', url: `/api/channels/${channelId}/files${query}` })
+  const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/channels/${channelId}/files${query}` })
   assert.equal(response.statusCode, 200, response.body)
   return response.json() as FilePage
 }
@@ -159,7 +159,7 @@ runDatabaseTest('a conversation with no files answers an empty page', async () =
 
 runDatabaseTest('a damaged cursor is refused rather than read as the first page', async () => {
   await withFiles(async ({ app, seed }) => {
-    const response = await app.inject({ method: 'GET', url: `/api/channels/${seed.channelId}/files?cursor=zzz` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/channels/${seed.channelId}/files?cursor=zzz` })
     assert.equal(response.statusCode, 400)
     assert.equal((response.json() as { error: { code: string } }).error.code, 'INVALID_CURSOR')
   })
@@ -179,7 +179,7 @@ runDatabaseTest('a person outside a private conversation is refused', async () =
     await prisma.teamMember.create({ data: { teamId: seed.teamId, userId: outsider.id } })
     try {
       actAs(actorContextFor(seed, outsider.id))
-      const response = await app.inject({ method: 'GET', url: `/api/channels/${seed.channelId}/files` })
+      const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/channels/${seed.channelId}/files` })
       assert.equal(response.statusCode, 404)
       assert.equal((response.json() as { error: { code: string } }).error.code, 'CHANNEL_NOT_FOUND')
 
@@ -204,7 +204,7 @@ runDatabaseTest('another team\'s conversation is missing, for one of its own mem
         ...actorContextFor(seed, seed.senderId),
         tenant: { organizationId: seed.organizationId, projectId: project.id, teamId: team.id },
       })
-      const response = await app.inject({ method: 'GET', url: `/api/channels/${seed.channelId}/files` })
+      const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/channels/${seed.channelId}/files` })
       assert.equal(response.statusCode, 404)
     } finally {
       await prisma.team.delete({ where: { id: team.id } })

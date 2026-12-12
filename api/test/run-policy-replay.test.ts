@@ -121,7 +121,7 @@ for (const operation of ['restart', 'continue'] as const) {
     registerRunRoutes(app, {
       prisma, requireActorContext: () => f.clicker,
     } as unknown as Parameters<typeof registerRunRoutes>[1])
-    const response = await app.inject({ method: 'POST', url: `/api/runs/${f.run.id}/${operation}` })
+    const response = await app.inject({ method: 'POST', url: `/api/v1/agents/runs/${f.run.id}/${operation}` })
     assert.equal(response.statusCode, 403)
     assert.match(response.body, /RUN_POLICY_AUTHORITY_UNAVAILABLE/)
     assert.equal(await prisma.run.count({ where: { threadId: f.thread.id } }), 1)

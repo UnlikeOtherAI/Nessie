@@ -7,7 +7,7 @@ import { canManageChannelAgents } from '../src/channel-agent-authority.js'
  * The predicate behind `ChannelRecord.viewerCanManageAgents`.
  *
  * It exists because the client drew the agent Add and Remove controls for
- * everybody while `POST`/`DELETE /api/agents/:agentId/bindings` refused every
+ * everybody while `POST`/`DELETE /api/v1/agents/:agentId/bindings` refused every
  * caller the routes' gate did not admit. These cases pin the two conjuncts
  * those routes apply, in their order, and in particular that this is NOT
  * `canModifyChannel`: an ordinary member of the channel may rename the room and

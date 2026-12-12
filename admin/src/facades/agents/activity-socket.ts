@@ -1,5 +1,5 @@
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
-// One `/api/activity` WebSocket per signed-in tab, fanned out in the client.
+// One `/api/v1/messaging/activity` WebSocket per signed-in tab, fanned out in the client.
 //
 // The socket is scoped: a subscriber says which organisation, channels and
 // dashboards it cares about and the connection sends the union. The shell and

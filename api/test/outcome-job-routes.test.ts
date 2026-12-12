@@ -48,11 +48,11 @@ databaseTest('outcome job HTTP reads and lifecycle actions retain the originatin
     const job = await createOutcomeJob(prisma, context, {
       originThreadId: thread.id, leadAgentId: lead.id, title: 'A short answer', outcome: 'Answer in this chat.',
     })
-    const url = `/api/outcome-jobs/${job.id}`
+    const url = `/api/v1/agents/outcome-jobs/${job.id}`
     const response = await app.inject({ method: 'GET', url })
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(CustomerOutcomeJobRecordSchema.parse(response.json().data).originThreadId, thread.id)
-    const list = await app.inject({ method: 'GET', url: `/api/outcome-jobs?originThreadId=${thread.id}` })
+    const list = await app.inject({ method: 'GET', url: `/api/v1/agents/outcome-jobs?originThreadId=${thread.id}` })
     assert.equal(list.statusCode, 200, list.body)
     assert.deepEqual(CustomerOutcomeJobRecordSchema.array().parse(list.json().data).map((row) => row.id), [job.id])
 
@@ -63,7 +63,7 @@ databaseTest('outcome job HTTP reads and lifecycle actions retain the originatin
     for (const suffix of ['finish', 'stop', 'save-team']) {
       assert.equal((await app.inject({ method: 'POST', url: `${url}/${suffix}` })).statusCode, 404)
     }
-    const hiddenList = await app.inject({ method: 'GET', url: `/api/outcome-jobs?originThreadId=${thread.id}` })
+    const hiddenList = await app.inject({ method: 'GET', url: `/api/v1/agents/outcome-jobs?originThreadId=${thread.id}` })
     assert.deepEqual(hiddenList.json().data, [], 'an organization owner must not see another person’s private job')
 
     context = { ...context, actor: { ...context.actor, actorId: owner.id } }

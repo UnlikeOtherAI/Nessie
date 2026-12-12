@@ -23,7 +23,7 @@ import { peopleKeys, userKeys } from './keys'
 
 /**
  * Admin › People's reads and writes. The roster is the people read model
- * (`GET /api/people`) at both scopes; a team's roster is any team the address
+ * (`GET /api/v1/identity/people`) at both scopes; a team's roster is any team the address
  * names, so every team-scoped read and write here takes that team and sends it
  * as `?team=` — a change made on Sales' roster reaches Sales, not whichever
  * team the session happens to be working in.
@@ -65,7 +65,7 @@ export const useMemberRoster = (
     enabled: enabled && (scope === 'organization' || Boolean(teamId)),
     items: (response) => response.items,
     params: rosterParams(scope, status, teamId),
-    path: '/api/people',
+    path: '/api/v1/identity/people',
     queryKey: peopleKeys.roster(scope, teamId ?? null),
   })
 
@@ -86,7 +86,7 @@ export const useLocalRoster = (
     ...(options.limit ? { limit: options.limit } : {}),
     ...(options.paramPrefix ? { paramPrefix: options.paramPrefix } : {}),
     params: rosterParams(scope, status, teamId),
-    path: '/api/people',
+    path: '/api/v1/identity/people',
     queryKey: peopleKeys.roster(scope, teamId ?? null),
   })
 
@@ -100,7 +100,7 @@ export const useMemberInvitations = (scope: MemberRosterScope, enabled = true, t
     enabled: enabled && (scope === 'organization' || Boolean(teamId)),
     items: (response) => response.items,
     params: scope === 'team' && teamId ? { team: teamId } : {},
-    path: scope === 'organization' ? '/api/organization/member-invitations' : '/api/team/invitations',
+    path: scope === 'organization' ? '/api/v1/identity/organization/member-invitations' : '/api/v1/identity/team/invitations',
     queryKey: scope === 'organization'
       ? organizationKeys.memberRoster('invitations')
       : teamKeys.memberRoster('invitations'),
@@ -119,7 +119,7 @@ export const useTeamMemberCandidates = (query: string, enabled: boolean, teamId?
     // roster is one team per mounted dialog, so this never crosses teams.
     keepPrevious: true,
     queryFn: (api) => api.getPage<CandidateEnvelope>(withTeamTarget(
-      withQueryParams('/api/team/members/candidates', { q: search, limit: 20 }),
+      withQueryParams('/api/v1/identity/team/members/candidates', { q: search, limit: 20 }),
       teamId,
     )),
     queryKey: teamKeys.memberCandidates(teamId ? `${teamId}:${search}` : search),
@@ -135,7 +135,7 @@ export const useMemberTeamAccess = (uoaSub: string | null, enabled: boolean) =>
         throw new Error('useMemberTeamAccess: queryFn ran without a uoaSub')
       }
       return api.getPage<MemberTeamAccessResponse>(
-        `/api/organization/members/${encodeURIComponent(uoaSub)}/teams`,
+        `/api/v1/identity/organization/members/${encodeURIComponent(uoaSub)}/teams`,
       )
     },
     queryKey: organizationKeys.memberTeams(uoaSub ?? undefined),
@@ -179,32 +179,32 @@ export const useInviteMember = (scope: MemberRosterScope, teamId?: string) =>
     MemberInvitationResult>((api, input) =>
     api.post<MemberInvitationResult>(
       scope === 'organization'
-        ? '/api/organization/member-invitations'
-        : withTeamTarget('/api/team/invitations', teamId),
+        ? '/api/v1/identity/organization/member-invitations'
+        : withTeamTarget('/api/v1/identity/team/invitations', teamId),
       input,
     ))
 
 export const useAddTeamMember = (teamId?: string) =>
   useRosterMutation<{ uoaSub: string }>((api, input) =>
-    api.post(withTeamTarget('/api/team/members', teamId), input))
+    api.post(withTeamTarget('/api/v1/identity/team/members', teamId), input))
 
 export const useUpdateTeamMemberRole = (teamId?: string) =>
   useRosterMutation<{ role: string; uoaSub: string }>((api, input) =>
     api.put(
-      withTeamTarget(`/api/team/members/${encodeURIComponent(input.uoaSub)}/role`, teamId),
+      withTeamTarget(`/api/v1/identity/team/members/${encodeURIComponent(input.uoaSub)}/role`, teamId),
       { role: input.role },
     ))
 
 export const useRemoveTeamMember = (teamId?: string) =>
   useRosterMutation<{ uoaSub: string }>((api, input) =>
-    api.delete(withTeamTarget(`/api/team/members/${encodeURIComponent(input.uoaSub)}`, teamId)))
+    api.delete(withTeamTarget(`/api/v1/identity/team/members/${encodeURIComponent(input.uoaSub)}`, teamId)))
 
 /** Deactivation is organisation-wide upstream; the team only resolves which organisation. */
 export const useSetMemberActivation = (teamId?: string) =>
   useRosterMutation<{ deactivated: boolean; uoaSub: string }>((api, input) =>
     api.post(
       withTeamTarget(
-        `/api/team/members/${encodeURIComponent(input.uoaSub)}/${input.deactivated ? 'deactivate' : 'reactivate'}`,
+        `/api/v1/identity/team/members/${encodeURIComponent(input.uoaSub)}/${input.deactivated ? 'deactivate' : 'reactivate'}`,
         teamId,
       ),
       {},
@@ -213,11 +213,11 @@ export const useSetMemberActivation = (teamId?: string) =>
 /** UOA owns the organisation role vocabulary; callers pass only a live option. */
 export const useUpdateOrganizationMemberRole = () =>
   useRosterMutation<{ role: string; uoaSub: string }>((api, input) =>
-    api.put(`/api/organization/members/${encodeURIComponent(input.uoaSub)}/role`, { role: input.role }))
+    api.put(`/api/v1/identity/organization/members/${encodeURIComponent(input.uoaSub)}/role`, { role: input.role }))
 
 export const useUpdateMemberTeamAccess = () =>
   useRosterMutation<{ teamIds: string[]; uoaSub: string }>((api, input) =>
-    api.put(`/api/organization/members/${encodeURIComponent(input.uoaSub)}/teams`, {
+    api.put(`/api/v1/identity/organization/members/${encodeURIComponent(input.uoaSub)}/teams`, {
       teamIds: input.teamIds,
     }))
 
@@ -225,10 +225,10 @@ export const useMemberInvitationAction = (scope: MemberRosterScope, teamId?: str
   useRosterMutation<{ action: 'resend' | 'revoke'; inviteId: string; teamId?: string }>((api, input) =>
     scope === 'team'
       ? api.post(
-        withTeamTarget(`/api/team/invitations/${encodeURIComponent(input.inviteId)}/${input.action}`, teamId),
+        withTeamTarget(`/api/v1/identity/team/invitations/${encodeURIComponent(input.inviteId)}/${input.action}`, teamId),
         {},
       )
-      : api.post(`/api/organization/member-invitations/${encodeURIComponent(input.inviteId)}/${input.action}`, {
+      : api.post(`/api/v1/identity/organization/member-invitations/${encodeURIComponent(input.inviteId)}/${input.action}`, {
           teamId: input.teamId,
         }))
 
@@ -240,10 +240,10 @@ export const useMemberInvitationAction = (scope: MemberRosterScope, teamId?: str
 export const useAddLocalTeamMember = (teamId: string) =>
   useRosterMutation<{ userId: string }>(
     (api, input) =>
-      api.post(`/api/teams/${encodeURIComponent(teamId)}/members`, { role: 'member', userId: input.userId }),
+      api.post(`/api/v1/identity/teams/${encodeURIComponent(teamId)}/members`, { role: 'member', userId: input.userId }),
     (error) => error instanceof ApiClientError && error.code === 'USER_ALREADY_IN_TEAM',
   )
 
 export const useTransferOrganizationOwnership = () =>
   useRosterMutation<{ memberId: string }>((api, input) =>
-    api.post('/api/organization/ownership-transfer', input))
+    api.post('/api/v1/identity/organization/ownership-transfer', input))

@@ -25,7 +25,7 @@ export const deletionCases = async harness => {
     let release
     let requested
     const binaryStarted = new Promise(resolve => { requested = resolve })
-    await ready.route(`**/api/knowledge-base/pages/${fileId}/versions/*/download`, async route => {
+    await ready.route(`**/api/v1/knowledge/pages/${fileId}/versions/*/download`, async route => {
       if (route.request().method() === 'OPTIONS') {
         await route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*',
           'access-control-allow-headers': 'authorization', 'access-control-allow-methods': 'GET, OPTIONS' } })

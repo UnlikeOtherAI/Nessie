@@ -13,7 +13,7 @@ import { registerTaskRoutes } from '../src/routes/tasks.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
- * The people a ticket can be for (`GET /api/tasks/assignees`) carry each
+ * The people a ticket can be for (`GET /api/v1/tasks/assignees`) carry each
  * person's own colour, null for none, so a surface that shows them side by
  * side (the family's Lists) draws them as the Calendar does.
  * docs/standards/person-settings.md → "Who sees the colour".
@@ -55,7 +55,7 @@ dbTest('the assignee list gives each person the colour they chose, and null for 
     const app = Fastify({ logger: false })
     registerTaskRoutes(app, { prisma, requireActorContext: () => actor, requireUserActor: () => true } as unknown as RouteDeps)
     const read = async () => {
-      const response = await app.inject({ method: 'GET', url: '/api/tasks/assignees' })
+      const response = await app.inject({ method: 'GET', url: '/api/v1/tasks/assignees' })
       assert.equal(response.statusCode, 200)
       const rows = (response.json() as { data: { id: string; colour: string | null }[] }).data
       return new Map(rows.map((row) => [row.id, row.colour]))
@@ -115,17 +115,17 @@ dbTest('selected UOA teammates can be assigned after the directory cutover and d
         taskVisibilityFor: async () => ({ accessibleProjectIds: [project.id], teamId: team.id, actorUserId: user.id }),
         listAccessibleProjectIds: async () => [project.id], personDisplays: createLivePersonDisplayResolver(roster),
         realtimeHub: { publishWs: async () => ({}) } } as unknown as RouteDeps, roster)
-      const people = await app.inject({ method: 'GET', url: '/api/tasks/assignees' })
+      const people = await app.inject({ method: 'GET', url: '/api/v1/tasks/assignees' })
       assert.equal(people.statusCode, 200, people.body)
       const recipient = people.json().data.find((person: { displayName: string | null }) => person.displayName === 'Teammate')
       assert.ok(recipient)
       assert.deepEqual(await prisma.user.findUnique({ where: { id: recipient.id },
         select: { uoaSub: true, displayName: true, email: true } }),
       { uoaSub: recipientSubject, displayName: null, email: null })
-      const created = await app.inject({ method: 'POST', url: '/api/tasks', payload: {
+      const created = await app.inject({ method: 'POST', url: '/api/v1/tasks', payload: {
         title: 'Assigned at creation', projectId: project.id, assigneeUserId: recipient.id } })
       assert.equal(created.statusCode, 201, created.body)
-      const url = `/api/tasks/${created.json().data.id}/assign`
+      const url = `/api/v1/tasks/${created.json().data.id}/assign`
       for (const assigneeUserId of [null, recipient.id]) {
         const saved = await app.inject({ method: 'POST', url, payload: { assigneeUserId } })
         assert.equal(saved.statusCode, 200, saved.body)

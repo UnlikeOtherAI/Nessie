@@ -27,7 +27,7 @@ const submit = async (page, threadId, text) => {
   await composer.waitFor({ timeout: 60_000 })
   const sent = page.waitForResponse((response) =>
     response.request().method() === 'POST'
-    && response.url().endsWith(`/api/threads/${threadId}/messages`),
+    && response.url().endsWith(`/api/v1/messaging/threads/${threadId}/messages`),
   )
   await composer.click()
   await composer.pressSequentially(text)

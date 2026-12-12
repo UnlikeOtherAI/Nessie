@@ -91,7 +91,7 @@ const createApproval = async (
   })
 
 /**
- * `POST /api/approvals/:approvalId/resolve` now (a) validates its body with
+ * `POST /api/v1/workflows/approvals/:approvalId/resolve` now (a) validates its body with
  * `parseInput(ResolveApprovalBodySchema, ...)` instead of a raw
  * `request.body as {...}` cast (S1-F1-6 / S3-F1), (b) parses its response
  * through `ApprovalRequestRecordSchema` so `continuationToken` cannot leak
@@ -122,7 +122,7 @@ dbTest('resolve rejects a malformed body instead of reaching the service', async
       const response = await app.inject({
         method: 'POST',
         payload: { resolution: 'maybe' },
-        url: `/api/approvals/${approval.id}/resolve`,
+        url: `/api/v1/workflows/approvals/${approval.id}/resolve`,
       })
       assert.equal(response.statusCode, 400)
       assert.equal((response.json() as { error: { code: string } }).error.code, 'VALIDATION_ERROR')
@@ -145,7 +145,7 @@ dbTest('resolve refuses the requester approving their own request (SELF_APPROVAL
       const response = await app.inject({
         method: 'POST',
         payload: { resolution: 'approved' },
-        url: `/api/approvals/${approval.id}/resolve`,
+        url: `/api/v1/workflows/approvals/${approval.id}/resolve`,
       })
       assert.equal(response.statusCode, 403)
       assert.equal(
@@ -171,7 +171,7 @@ dbTest('resolve by an eligible approver returns the parsed record without the co
       const response = await app.inject({
         method: 'POST',
         payload: { resolution: 'approved', note: 'Looks right' },
-        url: `/api/approvals/${approval.id}/resolve`,
+        url: `/api/v1/workflows/approvals/${approval.id}/resolve`,
       })
       assert.equal(response.statusCode, 200, response.body)
       const body = response.json() as { data: Record<string, unknown> }

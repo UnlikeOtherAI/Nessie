@@ -28,7 +28,7 @@ const releaseProjects = () => {
 const server = createServer(async (request, response) => {
   const path = new URL(request.url, 'http://fixture').pathname
   if (path === '/api/auth/me' && request.method === 'GET') return json(response, makeMe(role))
-  if (path === '/api/projects' && request.method === 'GET') {
+  if (path === '/api/v1/tasks/projects' && request.method === 'GET') {
     projectReads += 1
     if (holdProjects) await new Promise((done) => { held.add(done) })
     projectResponses += 1

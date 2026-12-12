@@ -12,7 +12,7 @@ Add-on query caches also include the displayed mode, epoch and revision.
 The private add-on read carries that exact displayed organisation/mode/epoch/revision.
 After loading it, the API rechecks current UOA manager authority and financial
 scope before publishing; the browser also rejects an opposing collection mode.
-The retired team `GET /api/billing/credits` and `/api/billing/statement` routes
+The retired team `GET /api/v1/billing-platform/billing/credits` and `/api/v1/billing-platform/billing/statement` routes
 are absent. Current credits and bills come only from the manager-authorized
 organisation overview.
 This changes financial scope, member visibility and the old admin/API contract,
@@ -85,7 +85,7 @@ consume the unchanged strict schema 1, whose team-only financial permissions
 are false. Only the organisation-manager branch carries a financial scope.
 
 Team readers use the same `/admin/billing` doorway, which renders Team usage
-instead of financial controls. `GET /api/billing/team-overview` relays UOA's
+instead of financial controls. `GET /api/v1/billing-platform/billing/team-overview` relays UOA's
 canonical `/billing/v1/team/overview` through the non-null selected-team
 lifecycle actor and its original custody. The server verifies every subject,
 team, product and requested month and rechecks authority before publication.

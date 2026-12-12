@@ -15,9 +15,9 @@ export const useDashboardConversation = (dashboardId: string) =>
     queryKey: dashboardKeys.conversation(dashboardId),
     queryFn: async (client) => {
       const conversation = await client.post(
-        `/api/dashboards/${dashboardId}/conversation`, {}, undefined, ConversationSchema,
+        `/api/v1/integrations/dashboards/${dashboardId}/conversation`, {}, undefined, ConversationSchema,
       )
-      const entry = await client.get(`/api/channels/${conversation.channelId}`, ChannelDirectoryEntrySchema)
+      const entry = await client.get(`/api/v1/messaging/channels/${conversation.channelId}`, ChannelDirectoryEntrySchema)
       if (entry.access !== 'full') throw new Error('Dashboard conversation is unavailable')
       return { ...conversation, channel: entry.channel }
     },
@@ -31,6 +31,6 @@ export const useDashboardTriggers = (dashboardId?: string) =>
   useApiQuery({
     enabled: Boolean(dashboardId),
     queryKey: dashboardKeys.triggers(dashboardId),
-    queryFn: (client) => client.get(`/api/dashboards/${dashboardId}/triggers`, AgentTriggerRecordSchema.array()),
+    queryFn: (client) => client.get(`/api/v1/integrations/dashboards/${dashboardId}/triggers`, AgentTriggerRecordSchema.array()),
     placeholderData: (previous, query) => query?.queryKey[1] === dashboardId ? previous : undefined,
   })

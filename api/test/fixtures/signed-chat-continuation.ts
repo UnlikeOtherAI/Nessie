@@ -57,7 +57,7 @@ export async function launchChatContinuation(prisma: PrismaClient, input: Contin
       assert.equal(response.status, 201, response.body)
       const { run } = JSON.parse(response.body).data as { run: { id: string; restartOfRunId: string } }
       assert.equal(run.restartOfRunId, predecessorRunId)
-      return { route: 'POST /api/runs/:runId/restart', requestId: response.requestId,
+      return { route: 'POST /api/v1/agents/runs/:runId/restart', requestId: response.requestId,
         principal: response.principal, teamId: response.team, status: response.status, successorId: run.id }
     }
     assert.ok(approvalId, 'Worker-produced approval required')
@@ -70,7 +70,7 @@ export async function launchChatContinuation(prisma: PrismaClient, input: Contin
       select: { status: true, resolverId: true, effectCompletedAt: true } })
     assert.equal(decision.status, 'approved')
     assert.equal(decision.resolverId, response.principal)
-    return { route: 'POST /api/approvals/:approvalId/resolve', requestId: response.requestId,
+    return { route: 'POST /api/v1/workflows/approvals/:approvalId/resolve', requestId: response.requestId,
       principal: response.principal, teamId: response.team, status: response.status, approvalId,
       effectCompletedAt: decision.effectCompletedAt }
   })()

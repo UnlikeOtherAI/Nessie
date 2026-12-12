@@ -23,7 +23,7 @@ import '../../src/styles.css'
  * (docs/plans/2026-09-22-executor-local-apps/conversation-lease.md §4). No
  * database: who holds a lease is the server's decision, which the API route
  * tests own, so here the holder and another member differ only in what
- * `GET /api/executor-leases` answers them.
+ * `GET /api/v1/executors/executor-leases` answers them.
  *
  * - `?view=composer` — the main composer, with Run on a computer and whatever
  *   lease indicator the launcher hook hands it, exactly as a conversation

@@ -51,7 +51,7 @@ const unexpected = [], serverErrors = [], results = [], attachmentReads = [], pa
 let holdDocument = false, held = null, admin, browser
 const api = createServer((request, response) => { void (async () => {
   const path = new URL(request.url, 'http://fixture').pathname
-  if (request.method === 'PATCH' && path === `/api/knowledge-base/pages/${EXISTING}`) {
+  if (request.method === 'PATCH' && path === `/api/v1/knowledge/pages/${EXISTING}`) {
     const body = await readBody(request)
     const ifMatch = request.headers['if-match']
     patches.push({ body, ifMatch })
@@ -68,21 +68,21 @@ const api = createServer((request, response) => { void (async () => {
     json(response, page); return
   }
   if (await creation.handle(request, response, path)) return
-  if (path === '/api/knowledge-base/spaces') { json(response, [space]); return }
+  if (path === '/api/v1/knowledge/spaces') { json(response, [space]); return }
   // The sharing doorway names the page's project.
-  if (request.method === 'GET' && path === '/api/projects') { json(response, [{ id: ID, name: 'Research',
+  if (request.method === 'GET' && path === '/api/v1/tasks/projects') { json(response, [{ id: ID, name: 'Research',
     avatarEmoji: null, avatarAttachmentId: null, organizationId: ID, memberCount: 1, createdAt: now }]); return }
-  if (request.method === 'GET' && (path === '/api/users' || path === '/api/agents')) {
+  if (request.method === 'GET' && (path === '/api/v1/identity/users' || path === '/api/v1/agents')) {
     json(response, []); return
   }
   if (path === '/api/auth/me') { json(response, { user: { id: ID, roleIds: ['owner'], superAdmin: false,
     preferences: {} }, context: { organizationId: ID, projectId: ID, teamId: ID } }); return }
-  const versions = path.match(/^\/api\/knowledge-base\/pages\/([^/]+)\/versions$/)
+  const versions = path.match(/^\/api\/v1\/knowledge\/pages\/([^/]+)\/versions$/)
   if (versions && creation.pages.has(versions[1])) {
     json(response, [creation.pages.get(versions[1]).latestVersion]); return
   }
   const emptyPageRead = path.match(
-    /^\/api\/knowledge-base\/pages\/([^/]+)\/(comments|notes|annotations|attachments|backlinks)$/,
+    /^\/api\/v1\/knowledge\/pages\/([^/]+)\/(comments|notes|annotations|attachments|backlinks)$/,
   )
   if (request.method === 'GET' && emptyPageRead && creation.pages.has(emptyPageRead[1])) {
     if (emptyPageRead[2] === 'attachments') attachmentReads.push(emptyPageRead[1])
@@ -145,7 +145,7 @@ try {
       publicationProof = { expectedVersionId, originalActor }
       }
       const attachmentsResponse = page.waitForResponse((response) => response.request().method() === 'GET'
-        && new URL(response.url()).pathname === `/api/knowledge-base/pages/${EXISTING}/attachments`)
+        && new URL(response.url()).pathname === `/api/v1/knowledge/pages/${EXISTING}/attachments`)
       await open('document')
       const response = await attachmentsResponse
       assert.equal(response.status(), 200)

@@ -116,7 +116,7 @@ export const useSlugAvailability = (input: {
     queryFn: () => {
       const query = new URLSearchParams({ slug: input.slug, scope: input.scope })
       if (input.orgId) query.set('orgId', input.orgId)
-      return apiClient.get<SlugAvailability>(`/api/teams/slug-available?${query.toString()}`)
+      return apiClient.get<SlugAvailability>(`/api/v1/identity/teams/slug-available?${query.toString()}`)
     },
   })
 }
@@ -183,17 +183,17 @@ const useProvisionAndSwitch = (path: string, flow: ProvisionFlow = {}) => {
 
 /** Found a new UOA organisation, owned by the signed-in person. */
 export const useCreateOrganization = () =>
-  useProvisionAndSwitch('/api/teams/organizations', { sendsLanguage: true })
+  useProvisionAndSwitch('/api/v1/identity/teams/organizations', { sendsLanguage: true })
 
 /**
  * Make a family: an organisation with one team in the family interface. The
  * person names the family and nothing else; the organisation is never shown.
  */
 export const useCreateFamily = () =>
-  useProvisionAndSwitch('/api/teams/organizations', {
+  useProvisionAndSwitch('/api/v1/identity/teams/organizations', {
     extraBody: { interface: 'family' }, landingPath: FAMILY_SETUP_PATH, sendsLanguage: true,
   })
 
 /** Add a team to the organisation the person is currently in. */
 export const useCreateTeamTeam = () =>
-  useProvisionAndSwitch('/api/teams/teams')
+  useProvisionAndSwitch('/api/v1/identity/teams/teams')

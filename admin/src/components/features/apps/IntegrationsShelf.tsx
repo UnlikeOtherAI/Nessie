@@ -33,8 +33,8 @@ const ICONS: Record<IntegrationSlug, { kind: 'brand'; name: BrandMarkName } | { 
 }
 
 const connectorShelfIcons: Partial<Record<IntegrationSlug, string>> = {
-  odoo: `/api/apps/${CONNECTOR_ACCOUNT_IDS['odoo']}/icon`,
-  'google-analytics': `/api/apps/${CONNECTOR_ACCOUNT_IDS['google-analytics']}/icon`,
+  odoo: `/api/v1/integrations/apps/${CONNECTOR_ACCOUNT_IDS['odoo']}/icon`,
+  'google-analytics': `/api/v1/integrations/apps/${CONNECTOR_ACCOUNT_IDS['google-analytics']}/icon`,
 }
 
 const cardClass = [

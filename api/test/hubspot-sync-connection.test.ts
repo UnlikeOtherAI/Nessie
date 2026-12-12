@@ -93,7 +93,7 @@ dbTest('connection refusals preserve the prior credential, configuration and act
       for (const [status, code] of [[401, 'HUBSPOT_RECONNECT_REQUIRED'], [403, 'HUBSPOT_SCOPE_REQUIRED'],
         [429, 'HUBSPOT_RATE_LIMITED']] as const) {
         refusal = new HubSpotHttpError(status, status === 429 ? 17 : undefined)
-        const response = await app.inject({ method: 'POST', url: `/api/hubspot-sync/${f.team.id}/connection`,
+        const response = await app.inject({ method: 'POST', url: `/api/v1/comms/hubspot-sync/${f.team.id}/connection`,
           headers: { origin: 'https://app.example.test' }, payload: body })
         assert.equal(response.statusCode, 502)
         assert.equal(response.json().error.code, code)
@@ -101,7 +101,7 @@ dbTest('connection refusals preserve the prior credential, configuration and act
         assert.ok(!response.body.includes(key))
       }
       refusal = new CustomerProviderError('UNAUTHORIZED', 'A different CRM denied access.')
-      const unrelated = await app.inject({ method: 'POST', url: `/api/hubspot-sync/${f.team.id}/connection`,
+      const unrelated = await app.inject({ method: 'POST', url: `/api/v1/comms/hubspot-sync/${f.team.id}/connection`,
         headers: { origin: 'https://app.example.test' }, payload: body })
       assert.equal(unrelated.json().error.code, 'CRM_UNAUTHORIZED')
       assert.deepEqual(await f.prisma.hubspotSyncConnection.findUniqueOrThrow({ where: { id: f.connection.id } }),

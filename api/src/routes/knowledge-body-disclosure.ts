@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   reviewProjectBodyDisclosure, shareProjectBodyDisclosure,
@@ -39,12 +40,12 @@ const sendError = (reply: FastifyReply, error: unknown): void => {
 /** Existing document Review owns this human action. There is deliberately no agent approval verb. */
 export const registerKnowledgeBodyDisclosureRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
   for (const method of ['GET', 'POST'] as const) {
-    app.route({ method, url: '/api/knowledge-base/pages/:pageId/project-body-disclosure',
+    app.route({ method, url: '/api/v1/knowledge/pages/:pageId/project-body-disclosure',
       handler: async (request, reply) => {
         const actor = deps.requireActorContext(request, reply)
         if (!actor || !humanPublisher(actor, reply)) return reply
         if (!await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'approve')) return reply
-        const { pageId } = request.params as { pageId: string }
+        const { pageId } = routeParams(request.params, 'pageId')
         const input = { pageId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
           userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity, sourceActor: actor }
         try {

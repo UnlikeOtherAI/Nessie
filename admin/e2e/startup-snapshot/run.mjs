@@ -164,7 +164,7 @@ const run = async (browser, scenario, width) => {
       // presence heartbeat and authenticated image bytes use their own fetch
       // (PushSurfacePresenceHeartbeat, useAuthedFile) and still go first with
       // the expired bearer, recovering after its 401; they are left out here.
-      const ownFetch = (path) => path === '/api/push-surfaces/heartbeat' || /\/avatar$/u.test(path)
+      const ownFetch = (path) => path === '/api/v1/identity/push-surfaces/heartbeat' || /\/avatar$/u.test(path)
       const sentExpired = log.filter((entry) => entry.bearer === `Bearer ${expiredToken}` && !ownFetch(entry.path))
       assert.deepEqual(sentExpired.map((entry) => entry.path), [],
         'data reads waited for the renewal and went with the new bearer')

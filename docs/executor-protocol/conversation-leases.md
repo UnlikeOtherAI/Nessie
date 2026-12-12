@@ -106,7 +106,7 @@ How the code holds the conditions that are easy to get wrong:
 - **The person marker (4).** `createThreadMessage` writes
   `metadata.authorship = 'person'` (`PERSON_MESSAGE_AUTHORSHIP` in
   `@nessie/schemas`) only when its caller asks, and exactly two callers ask:
-  the composer route `POST /api/threads/:threadId/messages`, which accepts
+  the composer route `POST /api/v1/messaging/threads/:threadId/messages`, which accepts
   session tokens only, and an agent conversation's opening line. Web, desktop,
   iOS and Android all post through that route. A client cannot supply the
   marker — the request body drops unknown keys — and
@@ -163,7 +163,7 @@ transition that ends it.
 
 | what happens | `ended_reason` | where |
 |---|---|---|
-| The holder, or someone who manages the executor, presses End | `person` | `endExecutorConversationLease`, `POST /api/executor-leases/:leaseId/end` |
+| The holder, or someone who manages the executor, presses End | `person` | `endExecutorConversationLease`, `POST /api/v1/executors/executor-leases/:leaseId/end` |
 | The executor is paused | `executor_paused` | `executor-lifecycle.ts` — resuming ends nothing and brings no lease back |
 | The executor is drained | `executor_drained` | `executor-lifecycle.ts` |
 | The executor is revoked | `executor_revoked` | `executor-lifecycle.ts` |

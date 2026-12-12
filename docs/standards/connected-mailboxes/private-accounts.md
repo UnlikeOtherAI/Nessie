@@ -67,7 +67,7 @@ way to rename a mailbox, or give it the password its provider now wants, was to
 disconnect and connect it again, which dropped its agent grants, its incoming
 mail actions and, for a Clients channel, the channel.
 
-`PATCH /api/mailbox-connections/:id` (`updateMailboxConnection`) saves a rename
+`PATCH /api/v1/comms/mailbox-connections/:id` (`updateMailboxConnection`) saves a rename
 as it stands and renames the mailbox's Clients channel with it. Anything that
 changes the sign-in is proved before it is saved, through
 `resolveMailboxSignIn`, the resolution a connect uses; a refused sign-in changes
@@ -122,7 +122,7 @@ real login at the provider and a failing one never saves. A rename is free.
 
 The route (`loadEditableMailboxConnection`) adds what the rule cannot know: the
 selected team and live membership of it. A disconnected Clients address is not
-edited. `GET /api/mailbox-connections/:id` answers the form for the same people
+edited. `GET /api/v1/comms/mailbox-connections/:id` answers the form for the same people
 and carries `canChangeServers`, `canChangeUsername` and `clientsOnly`, so the
 form shows a fixed field as fixed and says why; it carries no agent list. A
 Clients channel's record carries
@@ -174,7 +174,7 @@ caller, who still manages its channel or it has none) and answers
 mailbox** instead of a password field, from every doorway, and goes on as a
 connect does.
 
-`POST /api/mailbox-connections/:id/adopt` (`adoptClientsMailboxAsPrivate`)
+`POST /api/v1/comms/mailbox-connections/:id/adopt` (`adoptClientsMailboxAsPrivate`)
 writes a private mailbox of the member's own from what is stored: the same
 address, servers and sealed password, so nothing is typed and nothing is
 dialled, and its owner's assistant starts allowed. **The Clients channel and
@@ -189,7 +189,7 @@ program's credential, and no tool calls it.
 
 A channel on an IMAP/SMTP mailbox opens that mailbox's Edit. A Google-backed
 email channel has no stored sign-in, so its **Edit** renames the channel
-(`renameChannel`, `POST /api/comms/endpoints/:id/label`,
+(`renameChannel`, `POST /api/v1/comms/endpoints/:id/label`,
 `nessie_clients_channel_rename`) and says its password and sign-in stay with
 Google; the same route renames a mailbox-backed channel and its mailbox
 together. A Google or Microsoft account's own page says its name, address and

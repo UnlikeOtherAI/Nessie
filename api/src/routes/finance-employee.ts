@@ -45,8 +45,8 @@ const deliver = (reply: FastifyReply, file: Awaited<ReturnType<typeof employeeOr
 export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteDeps) {
   const own = employeeBoundary(deps)
   const staff = createFinanceNativeRouteBoundary(deps)
-  const me = '/api/finance/me/receipts'
-  const queue = '/api/finance/expense-review'
+  const me = '/api/v1/finance/me/receipts'
+  const queue = '/api/v1/finance/expense-review'
   const grants = [{ resourceType: 'finance_cash', action: 'view' }, { resourceType: 'finance_cash', action: 'edit' }] as const
   const upload = { bodyLimit: 14 * 1024 * 1024 + 1024 }
   app.get(me, (req, res) => own(req, res, async access => {

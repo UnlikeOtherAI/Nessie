@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { requireVoiceOccurrence } from '../services/voice/voice-occurrence.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { VoiceSession } from '@prisma/client'
@@ -92,7 +93,7 @@ export const registerVoiceStreamRoute = (
 ): void => {
   const { ledgerIdentity, prisma } = deps
 
-  app.get('/api/voice/sessions/:sessionId/stream', {
+  app.get('/api/v1/messaging/voice/sessions/:sessionId/stream', {
     ...duringACall,
     websocket: true,
   }, async (socket, request) => {
@@ -101,7 +102,7 @@ export const registerVoiceStreamRoute = (
       socket.close(4001, 'Authentication required')
       return
     }
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
 
     const owner = { organizationId: initialActor.tenant.organizationId, sessionId, userId: initialActor.actor.actorId }
     let initialSession: VoiceSession

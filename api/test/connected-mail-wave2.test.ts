@@ -203,13 +203,13 @@ test('Wave 2 API routes: late undo returns 409 ALREADY_SENT, Save-to-Docs enforc
   await app.ready()
   try {
     invalidateConnectedMailSummary({ organizationId: ORG_ID, teamId: TEAM_ID, userId: USER_ID })
-    const summaryRes = await app.inject({ method: 'GET', url: '/api/mail/accounts/summary' })
+    const summaryRes = await app.inject({ method: 'GET', url: '/api/v1/comms/mail/accounts/summary' })
     assert.equal(summaryRes.statusCode, 200)
     assert.equal(summaryRes.json().data.accounts.length, 1)
 
     const lateUndo = await app.inject({
       method: 'POST',
-      url: `/api/mail/send-actions/${actionId}/undo`,
+      url: `/api/v1/comms/mail/send-actions/${actionId}/undo`,
       headers: ORIGIN_HEADERS,
       payload: {},
     })
@@ -218,7 +218,7 @@ test('Wave 2 API routes: late undo returns 409 ALREADY_SENT, Save-to-Docs enforc
 
     const personalSave = await app.inject({
       method: 'POST',
-      url: `/api/mail/accounts/microsoft/${MS_ACCOUNT_ID}/threads/c1/messages/m1/attachments/0/save-to-docs`,
+      url: `/api/v1/comms/mail/accounts/microsoft/${MS_ACCOUNT_ID}/threads/c1/messages/m1/attachments/0/save-to-docs`,
       headers: ORIGIN_HEADERS,
       payload: { spaceId: SHARED_SPACE_ID },
     })

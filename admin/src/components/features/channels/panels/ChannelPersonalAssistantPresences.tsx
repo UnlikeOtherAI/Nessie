@@ -31,7 +31,7 @@ export const ChannelPersonalAssistantPresences = ({
   const { t } = useTranslation('channels')
   const addPersonalAssistant = useAddPersonalAssistantPresence()
   const removePersonalAssistant = useRemovePersonalAssistantPresence()
-  // `POST /api/channels/:id/personal-assistant` resolves the channel through
+  // `POST /api/v1/messaging/channels/:id/personal-assistant` resolves the channel through
   // `getChannelIfMember`, so somebody reading a room they have not joined is
   // answered 404: the offer is made to members only (a direct message's
   // participants always are). This is the membership the room already

@@ -365,10 +365,10 @@ const requireItem = (id: string): Stored => {
 
 /** `GET`s of the publish flow; null when the path is not one of them. */
 export const answerPublishGet = (pathname: string): unknown => {
-  if (pathname === `/api/agents/${AGENT_REFUND_DESK}/store`) return publication()
-  if (pathname === `/api/agents/${AGENT_REFUND_DESK}/store/inventory`) return INVENTORY
-  if (pathname === `/api/agent-store/versions/${VERSION_ID}`) return versionDetail()
-  const itemMatch = /^\/api\/agent-store\/versions\/[^/]+\/items\/([^/]+)$/.exec(pathname)
+  if (pathname === `/api/v1/agents/${AGENT_REFUND_DESK}/store`) return publication()
+  if (pathname === `/api/v1/agents/${AGENT_REFUND_DESK}/store/inventory`) return INVENTORY
+  if (pathname === `/api/v1/agents/agent-store/versions/${VERSION_ID}`) return versionDetail()
+  const itemMatch = /^\/api\/v1\/agents\/agent-store\/versions\/[^/]+\/items\/([^/]+)$/.exec(pathname)
   if (itemMatch?.[1]) {
     const id = decodeURIComponent(itemMatch[1])
     const item = requireItem(id)
@@ -384,7 +384,7 @@ export const answerPublishGet = (pathname: string): unknown => {
 
 /** Writes of the publish flow; undefined when the path is not one of them. */
 export const answerPublishWrite = (method: string, path: string, body: unknown): unknown => {
-  if (method === 'POST' && path === `/api/agents/${AGENT_REFUND_DESK}/store/versions`) {
+  if (method === 'POST' && path === `/api/v1/agents/${AGENT_REFUND_DESK}/store/versions`) {
     const draft = body as AgentStoreDraftBody
     state.drafts.push(draft)
     state.audience = draft.audience
@@ -395,8 +395,8 @@ export const answerPublishWrite = (method: string, path: string, body: unknown):
     state.preparing = 1
     return { versionId: VERSION_ID }
   }
-  if (!path.startsWith(`/api/agent-store/versions/${VERSION_ID}`)) return undefined
-  const rest = path.slice(`/api/agent-store/versions/${VERSION_ID}`.length)
+  if (!path.startsWith(`/api/v1/agents/agent-store/versions/${VERSION_ID}`)) return undefined
+  const rest = path.slice(`/api/v1/agents/agent-store/versions/${VERSION_ID}`.length)
 
   if (method === 'PATCH' && rest === '') {
     const patch = body as AgentStoreVersionPatch

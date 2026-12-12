@@ -18,7 +18,7 @@ export const appKeys = {
     [...appsRoot, 'shelf', category, installed] as const,
   detail: (slug?: string) => [...appsRoot, 'detail', slug ?? null] as const,
   transport: (id: string) => [...appsRoot, 'transport', id] as const,
-  // Every app locked for the viewer's organisation (`GET /api/apps?locked=true`),
+  // Every app locked for the viewer's organisation (`GET /api/v1/integrations/apps?locked=true`),
   // under the root so a lock or unlock anywhere refreshes it with the rest.
   locked: [...appsRoot, 'locked'] as const,
   // Apps › Verified by Nessie's paged group, one walk per search.

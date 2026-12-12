@@ -68,14 +68,14 @@ test('an editing agent id resolves its own team, and a foreign agent is not disc
   try {
     const editing = await app.inject({
       method: 'GET',
-      url: '/api/agents/models?agentId=11111111-1111-4111-8111-111111111111',
+      url: '/api/v1/agents/models?agentId=11111111-1111-4111-8111-111111111111',
     })
     assert.equal(editing.statusCode, 200, editing.body)
     assert.deepEqual(seenTeamIds, ['team-agent'])
 
     const foreign = await app.inject({
       method: 'GET',
-      url: '/api/agents/models?agentId=22222222-2222-4222-8222-222222222222',
+      url: '/api/v1/agents/models?agentId=22222222-2222-4222-8222-222222222222',
     })
     assert.equal(foreign.statusCode, 404)
     assert.equal(foreign.json().error.code, 'AGENT_NOT_FOUND')

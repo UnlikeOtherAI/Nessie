@@ -26,7 +26,7 @@ export const TASK_UPLOAD_MAX_BYTES = MESSAGE_UPLOAD_MAX_BYTES
 export const useTaskAttachments = (taskId?: string) =>
   useApiQuery<TaskAttachmentList, TaskAttachmentRecord[]>({
     enabled: Boolean(taskId),
-    path: `/api/tasks/${taskId}/attachments`,
+    path: `/api/v1/tasks/${taskId}/attachments`,
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey[2] === taskId ? previous : undefined,
     queryKey: taskKeys.attachments(taskId),
@@ -37,7 +37,7 @@ export const useLinkTaskAttachments = (taskId: string) =>
   useApiMutation<TaskAttachmentList, string[]>({
     invalidate: [taskKeys.all],
     mutationFn: (apiClient, attachmentIds) =>
-      apiClient.post<TaskAttachmentList>(`/api/tasks/${taskId}/attachments`, { attachmentIds }),
+      apiClient.post<TaskAttachmentList>(`/api/v1/tasks/${taskId}/attachments`, { attachmentIds }),
   })
 
 export type RemoveTaskAttachmentInput = { attachmentId: string; reason?: string }
@@ -48,7 +48,7 @@ export const useRemoveTaskAttachment = (taskId: string) =>
     mutationFn: (apiClient, { attachmentId, reason }) => {
       const trimmed = reason?.trim()
       const body: RemoveTaskAttachmentBody | undefined = trimmed ? { reason: trimmed } : undefined
-      return apiClient.delete<TaskAttachmentRecord>(`/api/tasks/${taskId}/attachments/${attachmentId}`, body)
+      return apiClient.delete<TaskAttachmentRecord>(`/api/v1/tasks/${taskId}/attachments/${attachmentId}`, body)
     },
   })
 
@@ -78,7 +78,7 @@ export const useStartTaskUpload = () => {
       const started = startFileUpload<AttachmentRecord>({
         file,
         onProgress: options.onProgress,
-        path: '/api/uploads',
+        path: '/api/v1/knowledge/uploads',
         schema: AttachmentRecordSchema,
         token,
       })
@@ -87,7 +87,7 @@ export const useStartTaskUpload = () => {
       return {
         ...started,
         result: started.result.then(async (attachment) => {
-          await apiClient.post<TaskAttachmentList>(`/api/tasks/${taskId}/attachments`, {
+          await apiClient.post<TaskAttachmentList>(`/api/v1/tasks/${taskId}/attachments`, {
             attachmentIds: [attachment.id],
           })
           void queryClient.invalidateQueries({ queryKey: taskKeys.all })

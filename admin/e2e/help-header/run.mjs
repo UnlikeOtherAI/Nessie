@@ -72,7 +72,7 @@ try {
       const config = { installationPublicId: publicId, hostOrigin: ADMIN_URL, frameOrigin: ADMIN_URL,
         framePath: `/site-agent/embed/${publicId}` }
       const reply = (data) => route.fulfill({ json: { data } })
-      if (path.startsWith('/api/platform-skills')) {
+      if (path.startsWith('/api/v1/agents/platform-skills')) {
         const categoryId = '79000000-0000-4000-8000-000000000001'
         const skill = { id: '79000000-0000-4000-8000-000000000002', slug: 'clients', name: 'Working with Clients',
           description: 'Guidance for customer conversations and records.', category: 'Product guidance', categoryId,
@@ -80,7 +80,7 @@ try {
           currentDigest: null, latestReview: null, createdAt: '2026-10-01T00:00:00Z', updatedAt: '2026-10-01T00:00:00Z' }
         if (path.endsWith('/categories')) return reply([{ id: categoryId, slug: 'product', name: 'Product guidance',
           revision: 0, position: 0, archivedAt: null }])
-        if (path === '/api/platform-skills') return reply(screen.empty ? [] : [skill])
+        if (path === '/api/v1/agents/platform-skills') return reply(screen.empty ? [] : [skill])
         if (path.endsWith('/pages')) return reply([])
         if (path.endsWith('/check')) return reply({ digest: 'fixture', review: null })
         return reply(skill)

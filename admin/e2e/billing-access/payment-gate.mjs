@@ -72,8 +72,8 @@ try {
       const deadline = tomorrow.toISOString()
       await context.route('**/api/**', async route => {
         const request = route.request(), path = new URL(request.url()).pathname
-        if (path.startsWith('/api/billing/') && request.method() !== 'GET') writes += 1
-        if (path === '/api/billing/access') {
+        if (path.startsWith('/api/v1/billing-platform/billing/') && request.method() !== 'GET') writes += 1
+        if (path === '/api/v1/billing-platform/billing/access') {
           if (unavailable) return route.fulfill({ status: 502, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } } })
           return route.fulfill({ json: { data: { schema_version: 1, generated_at: new Date().toISOString(), subject,
             can_manage_billing: state.manager,
@@ -83,7 +83,7 @@ try {
             ...(state.manager ? { manager_reason: recovered ? null : state.reason } : {}),
           } } })
         }
-        if (path === '/api/alerts') {
+        if (path === '/api/v1/messaging/alerts') {
           const overlapping = state.reason === 'card_expired' || state.reason === 'payment_action_required'
           const current = {
             id: '33333333-3333-4333-8333-000000000901', kind: 'billing_attention',

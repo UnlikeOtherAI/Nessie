@@ -127,7 +127,7 @@ export const appRefreshAndSync = async (browser, viewport) => {
     assert.equal(await pressed.innerText(), 'Reading DeepCRM\'s tools…')
     assert.equal(await pressed.isDisabled(), true, 'one read at a time')
     assert.deepEqual((await writes(page)).at(-1), {
-      body: { adoptIdentity: false }, method: 'POST', path: '/api/integrations/products/deep-crm/sync',
+      body: { adoptIdentity: false }, method: 'POST', path: '/api/v1/integrations/products/deep-crm/sync',
     }, 'Refresh keeps the sync identity')
     await shoot(page, 'app-refresh-in-flight', viewport)
     await drive(page, 'releaseSync', 'unreachable')
@@ -203,7 +203,7 @@ export const crmSettings = async (browser, viewport) => {
     await phone.fill('phone')
     await phone.press('Tab')
     await page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
-    assert.equal((await writes(page)).at(-1).path, '/api/comms/crm-authorities/70000000-0000-4000-8000-000000000002')
+    assert.equal((await writes(page)).at(-1).path, '/api/v1/comms/crm-authorities/70000000-0000-4000-8000-000000000002')
     await shoot(page, 'crm-settings-saved', viewport)
     await close('crm settings ready')
   }

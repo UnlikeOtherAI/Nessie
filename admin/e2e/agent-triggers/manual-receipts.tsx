@@ -21,22 +21,22 @@ const legacy = {
 export const manualReceiptGet = (url: URL, viewer: string) => {
   const path = url.pathname
   const own = viewer === 'initiator'
-  if (path === '/api/triggers') {
+  if (path === '/api/v1/workflows/triggers') {
     return own && url.searchParams.get('status') !== 'paused' ? [receipt, legacy] : [legacy]
   }
-  if (path === `/api/triggers/${MANUAL_RECEIPT_ID}` || path === `/api/triggers/${MANUAL_RECEIPT_ID}/history`) {
+  if (path === `/api/v1/workflows/triggers/${MANUAL_RECEIPT_ID}` || path === `/api/v1/workflows/triggers/${MANUAL_RECEIPT_ID}/history`) {
     if (!own) throw new ApiClientError('Trigger not found', 'TRIGGER_NOT_FOUND', 404)
     return path.endsWith('/history') ? [{
       id: DELIVERY_ID, triggerId: MANUAL_RECEIPT_ID, source: 'explicit_human_start', status: 'delivered',
       payload: {}, createdAt: TIME, deliveredAt: TIME,
     }] : receipt
   }
-  if (path === `/api/triggers/${LEGACY_ID}`) return legacy
-  if (path === `/api/triggers/${LEGACY_ID}/history`) return []
-  if (path === `/api/runs/${RUN_ID}/started-by`) {
+  if (path === `/api/v1/workflows/triggers/${LEGACY_ID}`) return legacy
+  if (path === `/api/v1/workflows/triggers/${LEGACY_ID}/history`) return []
+  if (path === `/api/v1/agents/runs/${RUN_ID}/started-by`) {
     return own ? [{ triggerId: MANUAL_RECEIPT_ID, deliveryId: DELIVERY_ID, privateManualStart: true, name: null }] : []
   }
-  if (path === `/api/workflow-runs/${RUN_ID}`) {
+  if (path === `/api/v1/workflows/workflow-runs/${RUN_ID}`) {
     return {
       run: {
         id: RUN_ID, status: 'completed', createdAt: TIME,

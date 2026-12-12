@@ -81,8 +81,8 @@ let providerThread: ChatPath.InboxRoute = .mailThread(account: connectedAccount,
 let encodedThread = ChatPath.canonicalPath(for: providerThread)
 precondition(encodedThread == canonicalAccount + "/threads/studio%2Fproof%2520?folder=Studio%20reviews")
 precondition(ChatPath.connectedMailRoute(encodedThread) == providerThread)
-for endpoint in ["/api/mail/accounts/mailbox/\(inboxAccountID)/threads",
-                 "/api/mail/accounts/mailbox/\(inboxAccountID)/threads/provider-thread"] {
+for endpoint in ["/api/v1/comms/mail/accounts/mailbox/\(inboxAccountID)/threads",
+                 "/api/v1/comms/mail/accounts/mailbox/\(inboxAccountID)/threads/provider-thread"] {
   var apiPath = URLComponents()
   apiPath.percentEncodedPath = endpoint
   ChatPath.setFormQuery([URLQueryItem(name: "folder", value: "Review + Tax & Ops")], on: &apiPath)

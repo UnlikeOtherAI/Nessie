@@ -42,7 +42,7 @@ try {
       const response = await page.request.post(API_URL + '/__sms-review/control', { data: body })
       assert.equal(response.status(), 200)
     }
-    const read = async () => (await (await page.request.get(API_URL + '/api/sms/directory')).json()).data
+    const read = async () => (await (await page.request.get(API_URL + '/api/v1/comms/sms-administration/directory')).json()).data
     try {
       await control({ reset: true, scenario: 'empty' })
       await page.goto(ADMIN_URL + '/admin/phone-numbers')
@@ -73,7 +73,7 @@ try {
       assert.equal(await field('Business registration number').evaluate((element) => document.activeElement === element), true)
       await page.keyboard.press('Shift+Tab')
       assert.equal(await field('Legal business name').evaluate((element) => document.activeElement === element), true)
-      await page.route('**/api/sms/applications/*/draft', (route) => route.fulfill({ status: 503,
+      await page.route('**/api/v1/comms/sms-administration/applications/*/draft', (route) => route.fulfill({ status: 503,
         contentType: 'application/json', body: JSON.stringify({ error: {
           code: 'SMS_REVIEW', message: 'Sample draft save unavailable.',
         } }) }), { times: 1 })

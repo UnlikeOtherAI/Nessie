@@ -84,17 +84,17 @@ export const refreshClientsDirectory = (
         await settleDirectoryReads(cache, filters)
         if (!isCurrentTeamContent(content)) return
         if (change.kind === 'contact-list') {
-          const row = await api.get(`/api/comms/contact-lists/${change.id}`, CommsContactListSchema)
+          const row = await api.get(`/api/v1/comms/contact-lists/${change.id}`, CommsContactListSchema)
           if (!isCurrentTeamContent(content)) return
           cache.setQueryData<CommsContactList[]>(commsContactListKeys.lists(),
             (rows) => rows && replace(rows, change.id, row))
         } else if (change.kind === 'comms-endpoint') {
-          const row = await api.get(`/api/comms/endpoints/${change.id}`, CommsEndpointSchema)
+          const row = await api.get(`/api/v1/comms/endpoints/${change.id}`, CommsEndpointSchema)
           if (!isCurrentTeamContent(content)) return
           cache.setQueryData<CommsEndpointListResponse>(customerCommsKeys.endpoints(),
             (value) => value && { ...value, endpoints: replace(value.endpoints, change.id, row) })
         } else if (change.kind === 'connected-mail-account') {
-          const row = await api.get(`/api/mail/accounts/${change.source}/${change.id}`, CommsMailDirectoryEntrySchema)
+          const row = await api.get(`/api/v1/comms/mail/accounts/${change.source}/${change.id}`, CommsMailDirectoryEntrySchema)
           if (!isCurrentTeamContent(content)) return
           cache.setQueryData<ConnectedMailAccountRecord[]>(connectedMailKeys.accounts(), (rows) => rows &&
             [...rows.filter((item) => item.id !== change.id || item.source !== change.source),
@@ -105,7 +105,7 @@ export const refreshClientsDirectory = (
             })
           }
         } else {
-          const row = await api.get(`/api/comms/overview/stages/${change.id}`, CommsStageDirectoryEntrySchema)
+          const row = await api.get(`/api/v1/comms/overview/stages/${change.id}`, CommsStageDirectoryEntrySchema)
           if (!isCurrentTeamContent(content)) return
           if (row.stages.state === 'unavailable') return // Preserve valid labels during provider outages.
           cacheClientsStageLabels(cache, row.stages, change.id)

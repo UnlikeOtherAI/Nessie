@@ -68,7 +68,7 @@ window.fetch = (input, init) => {
       new Response(JSON.stringify({ error: { message: 'Preference unavailable' } }), { status: 503 }),
     )
   }
-  if (params.get('search') === 'visible' && path === '/api/users') {
+  if (params.get('search') === 'visible' && path === '/api/v1/identity/users') {
     return Promise.resolve(new Response(JSON.stringify({
       data: [{
         id: 'preview-researcher',

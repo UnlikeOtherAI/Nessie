@@ -283,7 +283,7 @@ export const CreateTaskDocumentBodySchema = z.object({
   message: 'Spreadsheet documents do not accept note bodies',
 })
 
-// GET /api/knowledge-base/recent-pages — "what was written down lately in this
+// GET /api/v1/knowledge/recent-pages — "what was written down lately in this
 // project". projectId is required: this list is always about one project, never
 // a silently-narrowed org-wide read.
 // `limit` is clamped by the provider (default 5, ceiling 20) rather than

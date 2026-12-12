@@ -92,7 +92,7 @@ dbTest('selected-team org-shared credential list/PUT/DELETE contain every princi
         return `secret_authorized_${vaultWrites.length}`
       } },
     } as unknown as McpSubRegistrarContext)
-    const url = `/api/mcp/instances/${ids.instanceId}/credentials`
+    const url = `/api/v1/integrations/mcp/instances/${ids.instanceId}/credentials`
     const snapshot = () => prisma.mcpServerCredentialOverride.findMany({
       where: { instanceId: ids.instanceId }, orderBy: { id: 'asc' },
     })

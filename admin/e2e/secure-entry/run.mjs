@@ -108,13 +108,13 @@ const columnsHolding = async (prisma, needles) => {
 /** The private agent, its browser granted, and the test Chrome connected as the organisation's Browserbase account. */
 const seedAgent = async ({ prisma, token }) => {
   const me = await call('/api/auth/me', { token })
-  const agent = await call('/api/agents', {
+  const agent = await call('/api/v1/agents', {
     body: { name: 'Secure Entry Agent', role: 'browser tester', visibility: 'private' }, method: 'POST', token,
   })
-  const tools = await call('/api/mcp/tools', { token })
+  const tools = await call('/api/v1/integrations/mcp/tools', { token })
   const browserTool = tools.find((tool) => tool.toolId === 'browser_open')
   if (!browserTool) throw new Error('browser_open was not registered')
-  await call(`/api/mcp/tools/${browserTool.id}/policy-targets/${agent.id}`, { body: { enabled: true }, method: 'PATCH', token })
+  await call(`/api/v1/integrations/mcp/tools/${browserTool.id}/policy-targets/${agent.id}`, { body: { enabled: true }, method: 'PATCH', token })
   const [browserCloud, mcpManage, config] = await Promise.all(['browser-cloud', 'mcp-manage', 'config'].map(packageDist))
   const loaded = config.loadConfig()
   const ring = config.resolveEncryptionKeyRing(loaded, loaded.auth.secret)
@@ -167,7 +167,7 @@ const runPage = async (input) => {
   const canary = newCanary()
   const host = new URL(origins.localhost).host
   const sentAt = new Date()
-  await call(`/api/threads/${homeThreadId}/messages`, {
+  await call(`/api/v1/messaging/threads/${homeThreadId}/messages`, {
     body: { content: `secure-entry ${page} ${origins.localhost}/${page} other=${origins.loopback}` }, method: 'POST', token,
   })
   const card = await waitFor(() => prisma.agentCard.findFirst({
@@ -205,7 +205,7 @@ const runPage = async (input) => {
 /** The real, authenticated CFO Access surface, before any credential entry. */
 const verifyCfoAccess = async ({ prisma, token, viewer }) => {
   const me = await call('/api/auth/me', { token })
-  await call('/api/agents', { token })
+  await call('/api/v1/agents', { token })
   const cfo = await prisma.agent.findFirstOrThrow({
     select: { id: true }, where: { organizationId: me.context.organizationId, systemSlug: 'cfo' },
   })

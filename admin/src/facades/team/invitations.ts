@@ -15,7 +15,7 @@ export const useAcceptTeamInvitation = () => {
     invalidate: [alertKeys.all],
     mutationFn: async (apiClient, invite) => {
       const accepted = await apiClient.post<AcceptTeamInvitationResponse>(
-        `/api/team/invitations/${encodeURIComponent(invite.inviteId)}/accept`,
+        `/api/v1/identity/team/invitations/${encodeURIComponent(invite.inviteId)}/accept`,
         { organizationId: invite.organizationId, teamId: invite.teamId },
       )
       await switchUoaTeam({ organizationId: accepted.organizationId, teamId: accepted.teamId })
@@ -29,7 +29,7 @@ export const useDeclineTeamInvitation = () =>
   useApiMutation<unknown, TeamInvitationTarget>({
     invalidate: [alertKeys.all],
     mutationFn: (apiClient, invite) =>
-      apiClient.post(`/api/team/invitations/${encodeURIComponent(invite.inviteId)}/decline`, {
+      apiClient.post(`/api/v1/identity/team/invitations/${encodeURIComponent(invite.inviteId)}/decline`, {
         organizationId: invite.organizationId,
         teamId: invite.teamId,
       }),

@@ -5,7 +5,7 @@ import { TableQueryRefusedError, TeamDataRefusalError } from '@nessie/team-data'
 
 import { sendApiError } from '../../lib/api.js'
 
-// Every `/api/tables` refusal in the one shape: `error.code` is the refusal's
+// Every `/api/v1/tables` refusal in the one shape: `error.code` is the refusal's
 // code, `error.message` its sentence, `error.field` its JSON pointer,
 // `error.details` the first refusal's other parts and `error.details.refusals`
 // every refusal the call earned. The interface maps

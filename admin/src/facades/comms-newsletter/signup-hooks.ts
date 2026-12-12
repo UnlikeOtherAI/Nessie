@@ -18,7 +18,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { commsNewsletterKeys } from './keys'
 
-const ROOT = '/api/comms/newsletter/forms'
+const ROOT = '/api/v1/comms/newsletter/forms'
 const formPath = (id: string) => `${ROOT}/${encodeURIComponent(id)}`
 const signupPath = (formId: string, signupId: string) => `${formPath(formId)}/signups/${encodeURIComponent(signupId)}`
 const LIST_POLL_MS = 30_000
@@ -116,7 +116,7 @@ export const useDeleteSignup = () =>
 export const useUpdateNewsletterConsent = () =>
   useApiMutation({
     mutationFn: (api, { recordId, update }: { recordId: string; update: NewsletterConsentUpdate }) =>
-      api.put(`/api/comms/newsletter/records/${encodeURIComponent(recordId)}/consent`, update),
+      api.put(`/api/v1/comms/newsletter/records/${encodeURIComponent(recordId)}/consent`, update),
     onError: quiet,
     onSettled: (_result, _error, { recordId }, { queryClient }) =>
       queryClient.invalidateQueries({ queryKey: commsNewsletterKeys.record(recordId) }),

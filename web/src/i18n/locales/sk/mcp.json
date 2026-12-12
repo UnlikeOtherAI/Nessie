@@ -7,7 +7,7 @@
     "heading": "Nessie je na oboch stranách",
     "intro": "Stojí za to byť presný, pretože tieto dve polovice sa ľahko zamieňajú a žijú na úmyselne rozdielnych cestách.",
     "items": [
-      "<strong>Odchádzajúce.</strong> Nessie je klient MCP <em>client</em>. Pripájate servery, ktoré prevádzkuje niekto iný, a nástroje, ktoré vystavujú, sa stanú nástrojmi, ktoré vaši agenti môžu používať. Správcovské rozhranie je <code>/api/mcp/*</code>.",
+      "<strong>Odchádzajúce.</strong> Nessie je klient MCP <em>client</em>. Pripájate servery, ktoré prevádzkuje niekto iný, a nástroje, ktoré vystavujú, sa stanú nástrojmi, ktoré vaši agenti môžu používať. Správcovské rozhranie je <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Prichádzajúce.</strong> Nessie je tiež server MCP <em>server</em>. Agent bežiaci inde — Claude Code alebo Codex na počítači vývojára — môže volať do vašich nástenok a dokumentov. Tento koncový bod je <code>POST /mcp</code>, mimo <code>/api</code> úmyselne, aby dva opačné významy nebolo dielu jedného segmentu cesty od seba."
     ]
   },
@@ -37,8 +37,8 @@
         "<strong>Položka katalógu</strong> je definícia servera — jeho názov, jeho prenos, ako sa autentifikuje. Zapisuje sa raz a dá sa zdieľať.",
         "<strong>Inštancia</strong> je táto položka nainštalovaná v jednom rozsahu, s poverením, ktoré sa k nej dostane. Pre ľubovoľnú aplikáciu môžete pripojiť toľko inštancií, koľko potrebujete — naprieč tímami aj v rámci rovnakého publika."
       ],
-      "appStore": "Otvorte <strong>Aplikácie</strong> a nájdite záznam či spravujte jeho pripojenia. Prevádzkovatelia môžu čítať základné záznamy a inštancie na <code>/api/mcp/catalog</code> a <code>/api/mcp/instances</code>.",
-      "discovery": "Ak server ešte nie je v katalógu, <code>POST /api/mcp/discover</code> prijme URL a vráti, čo o sebe server hovorí, a <code>POST /api/mcp/library/import</code> stiahne položku z verejnej knižnice serverov. Pripojenie pri prvom spustení sa dá tiež vytvoriť priamo z URL cez <code>POST /api/apps/custom</code>."
+      "appStore": "Otvorte <strong>Aplikácie</strong> a nájdite záznam či spravujte jeho pripojenia. Prevádzkovatelia môžu čítať základné záznamy a inštancie na <code>/api/v1/integrations/mcp/catalog</code> a <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Ak server ešte nie je v katalógu, <code>POST /api/v1/integrations/mcp/discover</code> prijme URL a vráti, čo o sebe server hovorí, a <code>POST /api/v1/integrations/mcp/library/import</code> stiahne položku z verejnej knižnice serverov. Pripojenie pri prvom spustení sa dá tiež vytvoriť priamo z URL cez <code>POST /api/v1/integrations/apps/custom</code>."
     },
     "transports": {
       "heading": "Prenosy",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Ako sa Nessie autentifikuje voči serveru",
       "methods": "Položka katalógu deklaruje jednu z piatich metód: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> alebo <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> je vkladanie hlavičky a položka hovorí, ktorá hlavička a aký prefix — takže <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> a <code>X-Auth-Token: Token …</code> sú všetko ta istá metóda nakonfigurovaná inak. Kľúč sa vloží raz cez <code>POST /api/mcp/instances/:instanceId/secret</code> a už sa nikdy nedá prečítať; žiadna odpoveď z trás inštancií nenesie odkaz na poverenie.",
-      "oauth": "<code>oauth2</code> prichádza v dvoch tvaroch. Server s pevnými koncovými bodmi ich má v položke katalógu. Server, ktorý zverejňuje štandardné metadáta, nepotrebuje nič nastavovať: Nessie prečíta dokumenty chráneného zdroja a autorizačného servera a sám si vytvorí klienta cez dynamickú registráciu klienta alebo cez dokument metadát ID klienta, ktorý zverejňuje na vlastnej well-known ceste. Tak či tak je handshake <code>POST /api/mcp/instances/:instanceId/oauth/start</code> a potom presmerovanie poskytovateľa späť na <code>GET /api/mcp/oauth/callback</code>. Stavový token sa použije iba raz, je uložený v databáze a platí desať minút, a PKCE sa vždy používa.",
+      "apiKey": "<code>api_key</code> je vkladanie hlavičky a položka hovorí, ktorá hlavička a aký prefix — takže <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> a <code>X-Auth-Token: Token …</code> sú všetko ta istá metóda nakonfigurovaná inak. Kľúč sa vloží raz cez <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> a už sa nikdy nedá prečítať; žiadna odpoveď z trás inštancií nenesie odkaz na poverenie.",
+      "oauth": "<code>oauth2</code> prichádza v dvoch tvaroch. Server s pevnými koncovými bodmi ich má v položke katalógu. Server, ktorý zverejňuje štandardné metadáta, nepotrebuje nič nastavovať: Nessie prečíta dokumenty chráneného zdroja a autorizačného servera a sám si vytvorí klienta cez dynamickú registráciu klienta alebo cez dokument metadát ID klienta, ktorý zverejňuje na vlastnej well-known ceste. Tak či tak je handshake <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code> a potom presmerovanie poskytovateľa späť na <code>GET /api/mcp/oauth/callback</code>. Stavový token sa použije iba raz, je uložený v databáze a platí desať minút, a PKCE sa vždy používa.",
       "personal": "Jedno pravidlo prekvapí ľudí: ani vlastník organizácie nemôže pripojiť osobný alebo OAuth token k niekomu inému. Zdieľané poverenie je možné iba pre položku s API kľúčom, ktorá bola ako taká overená; všetko ostatné sa odmietne. Poverenie patriace osobe zostáva poverením tejto osoby."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Schvaľovacie brány pri volaniach nástrojov",
-      "body": "Niektoré volania nástrojov sa zastavia a čakajú na osobu. Keď sa tak stane, beh nezlyhá: volanie sa zmrazí — názov nástroja, hash jeho argumentov a dostatok stavu na obnovenie — a žiadosť o schválenie sa objaví v <code>/api/approvals</code>, aby na ňu niekto odpovedal. Obnovenie je idempotentné, takže zdvojené schválenie nemôže zavolať nástroj dvakrát. Osoba rozhodujúca vidí ohraničené zhrnutie toho, čo sa žiada; presné argumenty a pôvodný beh zostávajú na serveri.",
+      "body": "Niektoré volania nástrojov sa zastavia a čakajú na osobu. Keď sa tak stane, beh nezlyhá: volanie sa zmrazí — názov nástroja, hash jeho argumentov a dostatok stavu na obnovenie — a žiadosť o schválenie sa objaví v <code>/api/v1/workflows/approvals</code>, aby na ňu niekto odpovedal. Obnovenie je idempotentné, takže zdvojené schválenie nemôže zavolať nástroj dvakrát. Osoba rozhodujúca vidí ohraničené zhrnutie toho, čo sa žiada; presné argumenty a pôvodný beh zostávajú na serveri.",
       "intro": "Existujú dve rozdielne brány a konfigurujú sa rozdielne.",
       "items": [
         "<strong>Štrukturálne brány</strong> sú vlastnosťou určitých vstavaných nástrojov a nedajú sa konfigurovať. Odoslanie pošty zo schránky agenta alebo z pripojenej schránky, odoslanie konceptu Gmail, odpojenie poštového účtu, vytvorenie, zmena alebo zrušenie udalosti v kalendári a akcia prehliadača, ktorá by zapisovala na stránku, do ktorej prehliadač nie je prihlásený, sú všetko brány tohto druhu. Majú 24-hodinové okno na odpoveď namiesto obvyklých 30 minút.",

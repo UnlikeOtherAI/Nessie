@@ -66,8 +66,8 @@ test('every operational feedback read rejects members, organisation owners and a
       requireSuperAdmin: async (_actor, reply) => { reply.code(403).send({ error: 'Super-admin required' }); return false },
       prisma: { $queryRaw: () => { throw new Error('Database must not be reached') } }, sharedModelClient: null,
     } as unknown as RouteDeps)
-    for (const url of ['/api/ops/tool-feedback', '/api/ops/tool-feedback?query=connection&sort=similarity',
-      `/api/ops/tool-feedback?similarTo=${randomUUID()}`, `/api/ops/tool-feedback/${randomUUID()}`]) {
+    for (const url of ['/api/v1/billing-platform/ops/tool-feedback', '/api/v1/billing-platform/ops/tool-feedback?query=connection&sort=similarity',
+      `/api/v1/billing-platform/ops/tool-feedback?similarTo=${randomUUID()}`, `/api/v1/billing-platform/ops/tool-feedback/${randomUUID()}`]) {
       assert.equal((await app.inject({ method: 'GET', url })).statusCode, 403)
     }
     await app.close()

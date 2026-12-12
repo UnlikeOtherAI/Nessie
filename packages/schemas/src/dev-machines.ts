@@ -172,7 +172,7 @@ export const DevPlacementOptionSchema = z.object({
 }).strict()
 export type DevPlacementOption = z.infer<typeof DevPlacementOptionSchema>
 
-/** `GET /api/dev/placement/:taskId`: the preference and every machine with its reason. */
+/** `GET /api/v1/executors/dev/placement/:taskId`: the preference and every machine with its reason. */
 export const DevPlacementViewSchema = z.object({
   placement: DevPlacementSchema,
   canEdit: z.boolean(),

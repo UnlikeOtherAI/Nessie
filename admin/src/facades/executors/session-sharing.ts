@@ -7,14 +7,14 @@ import { executorKeys } from './keys'
 
 export const useExecutorHostSessions = (executorId?: string) => {
   return usePagedList<z.infer<typeof ExecutorHostSessionListSchema>[number]>({ preferenceKey: 'computer-sessions',
-    path: '/api/executor-sessions', params: { executorId },
+    path: '/api/v1/executors/executor-sessions', params: { executorId },
     queryKey: executorKeys.hostSessions(executorId), schema: ExecutorHostSessionListSchema,
     scope: executorId ?? 'all-host-sessions', refetchInterval: 15_000, gcTime: 0,
   })
 }
 
 export const useExecutorSessionSharing = (executorId: string, sessionId: string, enabled: boolean) => {
-  const path = `/api/executors/${executorId}/coding-sessions/${sessionId}/shares`
+  const path = `/api/v1/executors/${executorId}/coding-sessions/${sessionId}/shares`
   const queryKey = executorKeys.sessionShares(executorId, sessionId)
   const query = useApiQuery({
     queryKey, enabled, gcTime: 0, queryFn: (api) => api.get(path, ExecutorSessionSharesSchema),

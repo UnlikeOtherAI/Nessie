@@ -144,7 +144,7 @@ test('the real completion writer withholds a retained exact-space reply without 
         }) }
       })
       const reply = storage.messages.find(message => message.content === body)
-      const route = '/api/threads/' + thread.id + '/messages'
+      const route = '/api/v1/messaging/threads/' + thread.id + '/messages'
       const read = await api.request('GET', route + (reply?.rootMessageId ? '?rootMessageId=' + reply.rootMessageId : ''))
       save(visibility + '.json', { provenance, deliveryId: delivery.id, runId: payload.runId,
         verified: admission.verified, workerActor: payload.actorContext.actor, effectiveUserId, probe, version, refusal,

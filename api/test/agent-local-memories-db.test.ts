@@ -29,7 +29,7 @@ const fixture = async (body: (f: LocalMemoryFixture, deps: {
     await body(f, { prisma, pool, select: (teamId, userId) => { actor = f.actor(teamId, userId) },
       call: async (method, suffix, payload) => {
         actor = await prepareLocalFixtureActor(prisma, actor)
-        return app.inject({ method, url: `/api/agents/${f.agent.id}/memories${suffix}`,
+        return app.inject({ method, url: `/api/v1/agents/${f.agent.id}/memories${suffix}`,
           ...(payload ? { payload } : {}) } as never)
       } })
   } finally {

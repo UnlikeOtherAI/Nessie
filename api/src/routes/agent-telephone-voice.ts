@@ -22,19 +22,19 @@ export const registerAgentTelephoneVoiceRoutes = (app: FastifyInstance, deps: Ro
     const actor = deps.requireActorContext(request, reply)
     return actor && deps.requireUserActor(actor, reply) ? actor : null
   }
-  app.get('/api/voice/telephone/models', async (request, reply) => {
+  app.get('/api/v1/agents/voice/telephone/models', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     return respond(reply, () => voice.models(actor))
   })
-  app.get('/api/agents/:agentId/telephone-voice', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/telephone-voice', async (request, reply) => {
     const params = parseInput(Params, request.params, reply, 'params')
     if (!params) return reply
     const actor = actorFor(request, reply)
     if (!actor) return reply
     return respond(reply, () => voice.get(actor, params.agentId))
   })
-  app.put('/api/agents/:agentId/telephone-voice', async (request, reply) => {
+  app.put('/api/v1/agents/:agentId/telephone-voice', async (request, reply) => {
     if (!requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(Params, request.params, reply, 'params')
     const body = parseInput(TelephoneVoiceInput, request.body, reply)

@@ -312,12 +312,12 @@ const makeAlertsApp = (
   return app
 }
 
-test('GET /api/alerts returns the alerts envelope with unread count and meta', async () => {
+test('GET /api/v1/messaging/alerts returns the alerts envelope with unread count and meta', async () => {
   const store = new TenantStore()
   seedRouteAlerts(store)
   const app = makeAlertsApp(store)
 
-  const res = await app.inject({ method: 'GET', url: '/api/alerts' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts' })
 
   assert.equal(res.statusCode, 200)
   const body = res.json() as {
@@ -329,13 +329,13 @@ test('GET /api/alerts returns the alerts envelope with unread count and meta', a
   await app.close()
 })
 
-test('GET /api/alerts?unread=true filters to unread alerts', async () => {
+test('GET /api/v1/messaging/alerts?unread=true filters to unread alerts', async () => {
   const store = new TenantStore()
   seedRouteAlerts(store)
   store.rows('userAlert')[0]!['readAt'] = new Date('2026-07-24T12:30:00.000Z')
   const app = makeAlertsApp(store)
 
-  const res = await app.inject({ method: 'GET', url: '/api/alerts?unread=true' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts?unread=true' })
 
   assert.equal(res.statusCode, 200)
   const body = res.json() as { data: { id: string }[] }
@@ -346,21 +346,21 @@ test('GET /api/alerts?unread=true filters to unread alerts', async () => {
   await app.close()
 })
 
-test('GET /api/alerts rejects a non-positive limit', async () => {
+test('GET /api/v1/messaging/alerts rejects a non-positive limit', async () => {
   const store = new TenantStore()
   const app = makeAlertsApp(store)
 
-  const res = await app.inject({ method: 'GET', url: '/api/alerts?limit=0' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts?limit=0' })
 
   assert.equal(res.statusCode, 400)
   await app.close()
 })
 
-test('GET /api/alerts validates its pagination and count query before reading', async () => {
+test('GET /api/v1/messaging/alerts validates its pagination and count query before reading', async () => {
   const app = makeAlertsApp(new TenantStore())
   try {
     for (const query of ['includeTotal=perhaps', 'unread=perhaps', 'limit=1.5', 'limit=2x', 'direction=sideways']) {
-      const response = await app.inject({ method: 'GET', url: `/api/alerts?${query}` })
+      const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/alerts?${query}` })
       assert.equal(response.statusCode, 400, query)
       assert.equal(response.json().error.code, 'VALIDATION_ERROR', query)
     }
@@ -369,18 +369,18 @@ test('GET /api/alerts validates its pagination and count query before reading', 
   }
 })
 
-test('POST /api/alerts/read requires ids or all', async () => {
+test('POST /api/v1/messaging/alerts/read requires ids or all', async () => {
   const store = new TenantStore()
   const app = makeAlertsApp(store)
 
-  const res = await app.inject({ method: 'POST', url: '/api/alerts/read', payload: {} })
+  const res = await app.inject({ method: 'POST', url: '/api/v1/messaging/alerts/read', payload: {} })
 
   assert.equal(res.statusCode, 400)
   assert.equal((res.json() as { error: { code: string } }).error.code, 'VALIDATION_ERROR')
   await app.close()
 })
 
-test('POST /api/alerts/read all:true marks read and fans out one alert.read per channel', async () => {
+test('POST /api/v1/messaging/alerts/read all:true marks read and fans out one alert.read per channel', async () => {
   const store = new TenantStore()
   seedRouteAlerts(store)
   const published: { event: string; data: unknown }[] = []
@@ -388,7 +388,7 @@ test('POST /api/alerts/read all:true marks read and fans out one alert.read per 
 
   const res = await app.inject({
     method: 'POST',
-    url: '/api/alerts/read',
+    url: '/api/v1/messaging/alerts/read',
     payload: { all: true },
   })
 

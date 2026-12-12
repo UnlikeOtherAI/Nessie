@@ -109,7 +109,7 @@ export const WorkflowsListColumn = ({
           />
           <WorkflowImportButton onImported={onImported} />
         </div>
-        {/* Search narrows only the loaded page: `/api/workflows` has no
+        {/* Search narrows only the loaded page: `/api/v1/workflows` has no
             server-side text filter to page a search against, so paging past
             the first screen and searching are two different ways to reach
             more templates rather than one combined query.

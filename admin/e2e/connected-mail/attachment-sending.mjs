@@ -34,7 +34,7 @@ export const attachmentSending = async ({
         const suffix = source === 'gmail' ? '/drafts' : '/send'
         let releaseSend
         const pending = new Promise((resolve) => { releaseSend = resolve })
-        await page.route(`**/api/mail/accounts/${source}/${source}-1${suffix}`, async (route) => {
+        await page.route(`**/api/v1/comms/mail/accounts/${source}/${source}-1${suffix}`, async (route) => {
           await pending
           await route.fallback()
         })

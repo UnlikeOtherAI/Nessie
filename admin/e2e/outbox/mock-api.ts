@@ -40,7 +40,7 @@ const READ_ONLY_SENDER_ID = '00000000-0000-4000-8000-0000000000f5'
 /** The other reviewer's subject in `state=changed`. */
 export const OTHER_SUBJECT = 'A word from another reviewer'
 
-const ROOT = '/api/comms/outbox'
+const ROOT = '/api/v1/comms/outbox'
 
 class Refusal extends Error {
   constructor(readonly status: number,
@@ -74,7 +74,7 @@ const signatureRead = (path: string): unknown => {
     { id: ENDPOINT_ID, address: 'sales@rush.example', label: 'Sales', signatureAccountId: 'mailbox:' + MAILBOX_ID },
     { id: OTHER_SENDER_ID, address: OTHER_SENDER, label: 'Orders', signatureAccountId: 'mailbox:' + MAILBOX_ID },
   ] }
-  if (path === '/api/comms/endpoints') {
+  if (path === '/api/v1/comms/endpoints') {
     const sales = {
       activatedAt: '2026-11-01T09:00:00.000Z', address: 'sales@rush.example', canDisconnect: false, canManage: true,
       canManageAgents: false, canRead: true, canReply: true, canSync: true, commentsAllowed: false, connection: null,
@@ -87,16 +87,16 @@ const signatureRead = (path: string): unknown => {
       { ...sales, address: 'read-only@rush.example', id: READ_ONLY_SENDER_ID, canReply: false },
     ] }
   }
-  if (path === '/api/email-signature') {
+  if (path === '/api/v1/comms/email-signature') {
     return { canManage: false, fields: [{ id: 'position', key: 'POSITION', label: 'Position', position: 0 }],
       coverage: { addresses: 1, signing: 1 },
       template: { design: null, applyToAll: false, bodyMarkdown: '**{FULL_NAME}**\n{POSITION} · Rush Brewery\n{EMAIL}', updatedAt: null } }
   }
-  if (path === `/api/accounts/mailbox:${MAILBOX_ID}/signature`) {
+  if (path === `/api/v1/identity/accounts/mailbox:${MAILBOX_ID}/signature`) {
     return { agentIdentity: 'agent', agentSubtitle: null, contactUserId: null, enabled: true }
   }
-  if (path.startsWith('/api/email-signature/values/')) {
-    return { userId: path.slice('/api/email-signature/values/'.length), values: { POSITION: 'Head of sales' } }
+  if (path.startsWith('/api/v1/comms/email-signature/values/')) {
+    return { userId: path.slice('/api/v1/comms/email-signature/values/'.length), values: { POSITION: 'Head of sales' } }
   }
   return undefined
 }

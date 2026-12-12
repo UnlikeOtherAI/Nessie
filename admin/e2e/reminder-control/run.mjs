@@ -47,7 +47,7 @@ try {
   await page.getByText('Check the report').waitFor({ state: 'detached' })
   await page.getByRole('button', { name: 'Follow-up reminders' }).waitFor({ state: 'detached' })
   const calls = await page.evaluate(() => window.__reminderFixture.calls)
-  assert.ok(calls.includes('DELETE /api/threads/11111111-1111-4111-8111-111111111111/reminders/22222222-2222-4222-8222-222222222222'))
+  assert.ok(calls.includes('DELETE /api/v1/messaging/threads/11111111-1111-4111-8111-111111111111/reminders/22222222-2222-4222-8222-222222222222'))
   assert.deepEqual(errors, [])
   console.log(`Conversation reminder visual proof passed: ${evidence}`)
   await context.close()

@@ -107,7 +107,7 @@ const buildMailRuntime = (
         filename: 'agenda.txt',
         contentType: 'text/plain',
         sizeBytes: 18,
-        downloadPath: '/api/mail/accounts/private/secret',
+        downloadPath: '/api/v1/comms/mail/accounts/private/secret',
       }],
       calendarInvite: {
         uid: 'cal-uid-1',
@@ -185,7 +185,7 @@ const buildMailRuntime = (
         status: 'held',
         actionId: ACTION_ID,
         sendAfter: '2026-12-07T10:00:15.000Z',
-        undoUrl: `https://nessie.example/api/mail/accounts/${account.source}`
+        undoUrl: `https://nessie.example/api/v1/comms/mail/accounts/${account.source}`
           + `/${account.accountId}/send-actions/${ACTION_ID}/undo`,
         reviewUrl: `https://nessie.example/channels/inbox/mail/${account.source}`
           + `/${account.accountId}/compose?draftId=${ACTION_ID}`,

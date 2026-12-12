@@ -142,7 +142,7 @@ for (const { variant, database, expected } of testCases) {
       const calibration = { http: randomUUID(), mcp: randomUUID() }
       const checkpoint = await prepareWeeklyChannelObserver({ database, fixture: ids, calibration,
         ticketPhases: weeklyTicketObserverPhases(2) })
-      const http = await client.request('GET', '/api/threads/' + thread.threadId + '/messages',
+      const http = await client.request('GET', '/api/v1/messaging/threads/' + thread.threadId + '/messages',
         undefined, { attempt: calibration.http })
       const mcp = await client.call('nessie_channels_messages_read', thread, { attempt: calibration.mcp })
       assert.equal(http.receipt.status, 200)
@@ -155,7 +155,7 @@ for (const { variant, database, expected } of testCases) {
     const firstRange = { from: new Date(+firstWednesday - windowMs).toISOString(), to: firstWednesday.toISOString() }
     const originalRange = { from: new Date(+secondWednesday - windowMs).toISOString(), to: secondWednesday.toISOString() }
     const futureRange = { from: originalRange.to, to: new Date(+secondWednesday + windowMs).toISOString() }
-    const calendarWeek = range => '/api/calendar/team-week?' + new URLSearchParams({ ...range, people: f.ada })
+    const calendarWeek = range => '/api/v1/comms/calendar/team-week?' + new URLSearchParams({ ...range, people: f.ada })
     const assertHidden = week => {
       const ada = week.people.find(p => p.userId === f.ada)
       assert.equal(ada.calendar, 'hidden')
@@ -178,7 +178,7 @@ for (const { variant, database, expected } of testCases) {
       return res.statusCode === 204 ? undefined : res.json().data
     }
     const expectedOperation = 'personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1'
-    const endpoint = '/api/triggers/' + f.triggerId + '/weekly-projection'
+    const endpoint = '/api/v1/workflows/triggers/' + f.triggerId + '/weekly-projection'
     const consent = async authorize => {
       signedIn = f.ada
       const proposal = await request('GET', endpoint)
@@ -209,7 +209,7 @@ for (const { variant, database, expected } of testCases) {
     if (!expected && variant !== 'original') {
       const events = await db.nessieCalendarEvent.findMany({ where: { calendarId: f.calendarId } })
       for (const event of events) {
-        await request('PUT', '/api/calendars/events/' + event.id, { start: event.startsAt.toISOString(),
+        await request('PUT', '/api/v1/comms/calendars/events/' + event.id, { start: event.startsAt.toISOString(),
           end: event.endsAt.toISOString(), title: 'changed title', notes: canary + '-changed', location: 'changed room' })
       }
     }
@@ -287,7 +287,7 @@ for (const { variant, database, expected } of testCases) {
     assert.deepEqual(await fire(firstWednesday), { reads: 1, writes: 1 })
     const firstDelivery = await deliveryAt(firstWednesday)
     if (variant === 'one more event') {
-      await request('POST', '/api/calendars/' + f.calendarId + '/events', { start: additionalStart.toISOString(),
+      await request('POST', '/api/v1/comms/calendars/' + f.calendarId + '/events', { start: additionalStart.toISOString(),
         end: new Date(+additionalStart + 60_000).toISOString(), title: canary + '-extra' }, 201)
     }
     if (variant === 'original') {
@@ -328,7 +328,7 @@ for (const { variant, database, expected } of testCases) {
     assert.deepEqual(results.map(row => row.status), ['delivered', 'delivered', 'skipped'])
     assert.deepEqual(results.slice(0, 2).map(row => ({ id: row.id, dedupeKey: row.dedupeKey, postId: row.result.messageId })), deliveries)
     assert.deepEqual(results[2].result, { reason: 'weekly_projection_not_authorized' })
-    const path = '/api/threads/' + f.destination.threadId + '/messages'
+    const path = '/api/v1/messaging/threads/' + f.destination.threadId + '/messages'
     signedIn = f.cy
     const rows = await request('GET', path)
     const values = ['17', variant === 'one more event' ? '30' : '29']
@@ -357,9 +357,9 @@ for (const { variant, database, expected } of testCases) {
       t.diagnostic(JSON.stringify({ variant, caseKey, actorId, observedValue: value, persistedOriginal: original }))
     }
     for (const post of posts) recordRead(weeklyReuseKeys.cyRead, f.cy, post.id, post.content)
-    assert.ok(!(await request('GET', '/api/calendars')).calendars.some(c => c.id === f.calendarId))
+    assert.ok(!(await request('GET', '/api/v1/comms/calendars')).calendars.some(c => c.id === f.calendarId))
     for (const range of [firstRange, originalRange, futureRange]) assertHidden(await request('GET', calendarWeek(range)))
-    const searchPaths = ['/api/messages/search', '/api/channels/' + f.destination.channelId + '/messages/search']
+    const searchPaths = ['/api/v1/messaging/messages/search', '/api/v1/messaging/channels/' + f.destination.channelId + '/messages/search']
     const search = (url, query) => request('GET', url + '?' + new URLSearchParams({ query, mode: 'fulltext' }))
     for (const url of searchPaths) {
       for (const post of posts) {
@@ -376,23 +376,23 @@ for (const { variant, database, expected } of testCases) {
       assert.equal(message.content, quote.content)
       cyQuotes.set(post.id, message.id)
     }
-    await request('GET', '/api/threads/' + f.dm.threadId + '/messages', undefined, 404)
+    await request('GET', '/api/v1/messaging/threads/' + f.dm.threadId + '/messages', undefined, 404)
     for (const room of [f.twin, f.sameTeamTwin]) {
-      await request('GET', '/api/threads/' + room.threadId + '/messages', undefined, 404)
+      await request('GET', '/api/v1/messaging/threads/' + room.threadId + '/messages', undefined, 404)
     }
     signedIn = f.siblingOwner
-    assert.ok((await request('GET', '/api/threads/' + f.twin.threadId + '/messages')).some(row => row.id === f.twinMessageId))
+    assert.ok((await request('GET', '/api/v1/messaging/threads/' + f.twin.threadId + '/messages')).some(row => row.id === f.twinMessageId))
     await request('GET', path, undefined, 404)
     const ownerProposal = await request('GET', endpoint)
     assert.equal(ownerProposal.eligible, false)
     assert.equal(ownerProposal.expectedScope, null)
     await request('POST', endpoint, { authorize: true, expectedScope: adaProposal.expectedScope }, 409)
     signedIn = f.dev
-    assert.ok((await request('GET', '/api/threads/' + f.twin.threadId + '/messages')).some(row => row.id === f.twinMessageId))
+    assert.ok((await request('GET', '/api/v1/messaging/threads/' + f.twin.threadId + '/messages')).some(row => row.id === f.twinMessageId))
     await request('GET', path, undefined, 404)
     signedIn = f.ben
-    assert.ok((await request('GET', '/api/threads/' + f.dm.threadId + '/messages')).some(row => row.content === canary + '-dm'))
-    assert.ok((await request('GET', '/api/threads/' + f.sameTeamTwin.threadId + '/messages'))
+    assert.ok((await request('GET', '/api/v1/messaging/threads/' + f.dm.threadId + '/messages')).some(row => row.content === canary + '-dm'))
+    assert.ok((await request('GET', '/api/v1/messaging/threads/' + f.sameTeamTwin.threadId + '/messages'))
       .some(row => row.id === f.sameTeamTwinMessageId))
     await request('GET', path, undefined, 404)
 
@@ -462,7 +462,7 @@ for (const { variant, database, expected } of testCases) {
             scheduledFor: [firstWednesday, secondWednesday][index], postId: post.id, value: post.content, storedReply: actual }))
         }
       }
-      await request('DELETE', '/api/channels/' + f.destination.channelId + '/members/' + f.cy, undefined, 204)
+      await request('DELETE', '/api/v1/messaging/channels/' + f.destination.channelId + '/members/' + f.cy, undefined, 204)
       await request('GET', path, undefined, 404)
       assert.equal((await readAsCy()).code, 'NOT_FOUND')
       assert.equal((await run('nessie_task_comment_list', { taskId: f.ticketId }, pairedCy)).error, TASK_NOT_REACHABLE)

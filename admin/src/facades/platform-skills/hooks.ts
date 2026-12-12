@@ -50,7 +50,7 @@ export const usePlatformSkillDenial = (error: unknown) => {
   useEffect(() => revoke(queries, error), [queries, error])
 }
 
-export const skillPath = (id: string) => `/api/platform-skills/${encodeURIComponent(id)}`
+export const skillPath = (id: string) => `/api/v1/agents/platform-skills/${encodeURIComponent(id)}`
 
 export const usePlatformSkills = (
   enabled: boolean,
@@ -66,7 +66,7 @@ export const usePlatformSkills = (
     limit: 25,
     maxPageSize: 50,
     params: { category, categoryId, query, status },
-    path: '/api/platform-skills',
+    path: '/api/v1/agents/platform-skills',
     preferenceKey: 'platform-skills',
     queryKey: platformSkillKeys.all,
     schema: PlatformSkillSchema.array(),
@@ -82,7 +82,7 @@ export const usePlatformSkillCategories = (enabled: boolean) => {
       let cursor: string | undefined
       do {
         const page = await api.getPage(
-          withQueryParams('/api/platform-skills/categories', { cursor, limit: 50 }),
+          withQueryParams('/api/v1/agents/platform-skills/categories', { cursor, limit: 50 }),
           PlatformSkillCategorySchema.array(),
         )
         records.push(...page.data)

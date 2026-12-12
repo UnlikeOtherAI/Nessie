@@ -47,7 +47,7 @@ export const ChromeCookieImportDialog = ({ agent, onClose, open, threadId }: Pro
     executor.scope.kind === 'private' && executor.status === 'online',
   )
   const create = useMutation({
-    mutationFn: () => apiClient.post<ImportRecord>('/api/browser-cookie-imports', {
+    mutationFn: () => apiClient.post<ImportRecord>('/api/v1/executors/browser-cookie-imports', {
       agentId: agent.id, executorId, origins, threadId,
     }),
     onSuccess: (result) => setRequestId(result.id),
@@ -55,14 +55,14 @@ export const ChromeCookieImportDialog = ({ agent, onClose, open, threadId }: Pro
   const status = useQuery<ImportRecord>({
     enabled: requestId !== null,
     queryKey: browserCloudKeys.cookieImport(requestId ?? undefined),
-    queryFn: () => apiClient.get('/api/browser-cookie-imports/' + requestId),
+    queryFn: () => apiClient.get('/api/v1/executors/browser-cookie-imports/' + requestId),
     refetchInterval: (query) => {
       const state = query.state.data?.state
       return state === 'pending' || state === 'importing' ? 2_000 : false
     },
   })
   const cancel = useMutation({
-    mutationFn: () => apiClient.delete<void>('/api/browser-cookie-imports/' + requestId),
+    mutationFn: () => apiClient.delete<void>('/api/v1/executors/browser-cookie-imports/' + requestId),
     onSuccess: () => void status.refetch(),
   })
   const canRequest = executorId !== '' && origins.length > 0 && !create.isPending

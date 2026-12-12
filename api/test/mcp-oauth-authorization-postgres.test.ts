@@ -108,7 +108,7 @@ const allow = async (
 
   const pending = await app.inject({
     method: 'GET',
-    url: `/api/mcp/agent-access/authorization?request=${requestId}`,
+    url: `/api/v1/integrations/mcp/agent-access/authorization?request=${requestId}`,
   })
   assert.equal(pending.statusCode, 200)
   const shown = pending.json().data
@@ -123,7 +123,7 @@ const allow = async (
       requestId,
       scopes: options.scopes ?? ['boards_read', 'boards_write'],
     },
-    url: '/api/mcp/agent-access/authorization/decide',
+    url: '/api/v1/integrations/mcp/agent-access/authorization/decide',
   })
   assert.equal(decided.statusCode, 200)
   const back = new URL(decided.json().data.redirectTo)

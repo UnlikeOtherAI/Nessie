@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Limity počtu požadavků",
     "window": "Limity platí v pevných časových oknech a vynucují se dřív, než se vůbec přečte tělo požadavku. Odmítnutý požadavek vrací <code>429</code> s kódem <code>RATE_LIMITED</code> a hlavičkou <code>Retry-After</code> v sekundách.",
-    "buckets": "Většina kvót je vázána na IP adresu klienta; ty citlivé na přihlašovací údaje — přihlášení, obnovení, opětovné ověření heslem a zápisy přihlašovacích údajů MCP — navíc vedou čítač pro každý účet a odmítnou, když spadne <em>kterýkoli</em> z nich. Jedna adresa, která zkouší mnoho účtů, i jeden účet napadaný z mnoha adres tak narazí na zeď. Přihlášení má výchozí limit 10 pokusů na IP adresu a 5 na e-mailovou adresu za deset minut; odeslání zprávy má výchozí limit 60 za minutu; zápisy pod <code>/api/agents</code> mají 60 za minutu. Každá hranice je nastavitelná pro každé nasazení, takže tato čísla berte jako výchozí hodnoty dodané s produktem, nikoli jako smluvní závazek. Kontroly stavu a streamy v reálném čase jsou vyjmuty."
+    "buckets": "Většina kvót je vázána na IP adresu klienta; ty citlivé na přihlašovací údaje — přihlášení, obnovení, opětovné ověření heslem a zápisy přihlašovacích údajů MCP — navíc vedou čítač pro každý účet a odmítnou, když spadne <em>kterýkoli</em> z nich. Jedna adresa, která zkouší mnoho účtů, i jeden účet napadaný z mnoha adres tak narazí na zeď. Přihlášení má výchozí limit 10 pokusů na IP adresu a 5 na e-mailovou adresu za deset minut; odeslání zprávy má výchozí limit 60 za minutu; zápisy pod <code>/api/v1/agents</code> mají 60 za minutu. Každá hranice je nastavitelná pro každé nasazení, takže tato čísla berte jako výchozí hodnoty dodané s produktem, nikoli jako smluvní závazek. Kontroly stavu a streamy v reálném čase jsou vyjmuty."
   },
   "realtime": {
     "heading": "Reálný čas",
     "intro": "Sledovat konverzaci dotazováním seznamu je špatný způsob. Místo toho existují tři streamovací koncové body:",
-    "events": "<code>GET /api/events/stream</code> — události odesílané serverem (server-sent events) pro všechno, co přihlášená osoba vidí.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — události odesílané serverem pro jedno vlákno. Respektuje <code>Last-Event-ID</code>, takže opětovné připojení naváže, místo aby začalo znovu.",
-    "activity": "<code>GET /api/activity</code> — WebSocket nesoucí kanál aktivity.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — události odesílané serverem (server-sent events) pro všechno, co přihlášená osoba vidí.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — události odesílané serverem pro jedno vlákno. Respektuje <code>Last-Event-ID</code>, takže opětovné připojení naváže, místo aby začalo znovu.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — WebSocket nesoucí kanál aktivity.",
     "token": "Prohlížeče nemohou při handshaku WebSocketu nastavovat hlavičky, proto trasa WebSocketu přijímá přístupový token také jako parametr dotazu <code>?token=</code>. Je to jediné místo, kde token v URL patří; všechny ostatní trasy ho berou z hlavičky."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Zpráva potřebuje buď nějaký <code>content</code>, nebo alespoň jednu nahranou přílohu. Pošlete <code>Idempotency-Key</code> a zopakovaný požadavek se vyřeší na zprávu, kterou vytvořil první pokus, místo odeslání druhé kopie.",
       "created": "Nová zpráva je <code>201</code>:",
       "replay": "Přehrání stejného klíče idempotence odpoví <code>200</code> s původní zprávou a prázdným polem <code>pendingAgentInvites</code>, protože první pokus už provedl upozornění a odeslání, která pole popisuje.",
-      "refusals": "Stojí za to explicitně ošetřit dvě odmítnutí na této trase. Obsah delší než limit délky chatu vrací <code>413 MESSAGE_TOO_LARGE</code> a správnou reakcí je nahrát text jako soubor. Obsah, který strukturálně vypadá jako přihlašovací údaj, vrací <code>422 SECRET_INTERCEPTED</code> — server odmítne ještě před uložením, odesláním nebo zalogováním zprávy a přihlašovací údaj patří do <code>/api/secrets</code>."
+      "refusals": "Stojí za to explicitně ošetřit dvě odmítnutí na této trase. Obsah delší než limit délky chatu vrací <code>413 MESSAGE_TOO_LARGE</code> a správnou reakcí je nahrát text jako soubor. Obsah, který strukturálně vypadá jako přihlašovací údaj, vrací <code>422 SECRET_INTERCEPTED</code> — server odmítne ještě před uložením, odesláním nebo zalogováním zprávy a přihlašovací údaj patří do <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

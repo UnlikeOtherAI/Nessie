@@ -119,7 +119,7 @@ export const newIntentJourney = async ({ page, fixture, adminUrl, take }) => {
   await page.getByRole('dialog').getByRole('combobox').first().selectOption('person')
   await Promise.all([
     page.waitForResponse(response => response.request().method() === 'PUT'
-      && new URL(response.url()).pathname === '/api/finance/drafts/' + created
+      && new URL(response.url()).pathname === '/api/v1/finance/drafts/' + created
       && response.request().postDataJSON().content?.payer?.role === 'person'),
     page.getByRole('button').filter({ hasText: 'two@example.invalid' }).click(),
   ])
@@ -135,7 +135,7 @@ export const newIntentJourney = async ({ page, fixture, adminUrl, take }) => {
   assert.equal(await recordType.inputValue(), 'person')
   await Promise.all([
     page.waitForResponse(response => response.request().method() === 'PUT'
-      && new URL(response.url()).pathname === '/api/finance/drafts/' + created
+      && new URL(response.url()).pathname === '/api/v1/finance/drafts/' + created
       && response.request().postDataJSON().content?.deliveryContact?.reference.nativeRecordId === 'record-1'),
     page.getByRole('dialog').getByRole('button').filter({ hasText: 'one@example.invalid' }).click(),
   ])
@@ -156,7 +156,7 @@ export const conflictJourney = async ({ page, context, fixture, adminUrl, take }
     await second.getByRole('textbox', { name: 'Payment terms', exact: true }).waitFor()
     await Promise.all([
       page.waitForResponse(response => response.request().method() === 'PUT'
-        && new URL(response.url()).pathname === '/api/finance/drafts/' + fixtureDraftId
+        && new URL(response.url()).pathname === '/api/v1/finance/drafts/' + fixtureDraftId
         && response.request().postDataJSON().content?.terms?.value === 'First tab accepted'),
       page.getByRole('textbox', { name: 'Payment terms', exact: true }).fill('First tab accepted'),
     ])

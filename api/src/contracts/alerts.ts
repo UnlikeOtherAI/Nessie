@@ -23,7 +23,7 @@ export {
 }
 
 // The page itself. `meta` carries the cursors and the total; the unread count
-// is `GET /api/alerts/summary`'s answer, not a field smuggled into a page.
+// is `GET /api/v1/messaging/alerts/summary`'s answer, not a field smuggled into a page.
 export const ListAlertsResponseSchema = z.array(UserAlertRecordSchema)
 export type ListAlertsResponse = z.infer<typeof ListAlertsResponseSchema>
 

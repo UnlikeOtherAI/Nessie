@@ -3,7 +3,7 @@
 // The Related sweep's copy check (docs/plans/2026-12-09-nessie-ontology/step3-related-sweep.md).
 //
 // A document's tickets, a customer's tickets and a ticket's "Presented in" are
-// one shared component fed by one facade hook over `GET /api/related`. This
+// one shared component fed by one facade hook over `GET /api/v1/messaging/related`. This
 // gate fails when a copy returns: the deleted panel, a placement that styles a
 // card or looks up a parent itself, a second reader of the same link, or a
 // reader that formats a card the owner should have.
@@ -60,7 +60,7 @@ export const relatedSurfaceProblems = (files) => {
       problems.push(`${file} reads a document's tickets through the retired hook; ask RelatedPanel for 'document.tickets'.`)
     }
     if (file.startsWith('api/src/') && /\/pages\/:pageId\/tickets/.test(source)) {
-      problems.push(`${file} serves a document's tickets from a second route; the one read is GET /api/related.`)
+      problems.push(`${file} serves a document's tickets from a second route; the one read is GET /api/v1/messaging/related.`)
     }
   }
 
@@ -103,8 +103,8 @@ export const relatedSurfaceProblems = (files) => {
 
   for (const [file, source] of files) {
     if (!file.startsWith('admin/src/')) continue
-    if (/['"`]\/api\/related\b/.test(source) && !file.startsWith(FACADE_DIRECTORY)) {
-      problems.push(`${file} calls /api/related; only ${FACADE_DIRECTORY} does.`)
+    if (/['"`]\/api\/v1\/messaging\/related\b/.test(source) && !file.startsWith(FACADE_DIRECTORY)) {
+      problems.push(`${file} calls /api/v1/messaging/related; only ${FACADE_DIRECTORY} does.`)
     }
     if (/\bEntityPill\b/.test(source) && ![PANEL, PILL].includes(file) && !file.includes('/test/')) {
       problems.push(`${file} uses EntityPill; a reference is drawn by RelatedPanel.`)

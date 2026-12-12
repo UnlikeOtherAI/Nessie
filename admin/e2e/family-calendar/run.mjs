@@ -174,7 +174,7 @@ try {
     await context.route('**/api/auth/me', intercept((json) => {
       if (json?.data?.user) json.data.user.preferences = { ...json.data.user.preferences, language }
     }))
-    await context.route('**/api/calendar/team-week?*', intercept((json) => {
+    await context.route('**/api/v1/comms/calendar/team-week?*', intercept((json) => {
       if (json?.data) {
         serverWeeks.push(structuredClone(json.data))
         json.data = fillProviderAnswers(json.data)
@@ -197,7 +197,7 @@ try {
     await page.screenshot({ fullPage, path: resolve(evidence, `${name}.png`) })
   }
   const storedChoice = async () => {
-    const result = await request(`/api/settings/scoped?keys=${KEY}&scope=user`)
+    const result = await request(`/api/v1/workflows/settings/scoped?keys=${KEY}&scope=user`)
     return result.json?.data?.settings?.find((setting) => setting.key === KEY)?.value ?? null
   }
 
@@ -210,7 +210,7 @@ try {
     sunday.setDate(sunday.getDate() + 7)
     return { from: monday.toISOString(), to: sunday.toISOString() }
   })()
-  const direct = await request(`/api/calendar/team-week?from=${from}&to=${to}`)
+  const direct = await request(`/api/v1/comms/calendar/team-week?from=${from}&to=${to}`)
   assert.equal(direct.status, 200)
   const byName = new Map(direct.json.data.people.map((person) => [person.displayName, person]))
   assert.equal(byName.get('Ella').calendar, 'hidden', 'nothing shared: hidden, and not read')
@@ -285,7 +285,7 @@ try {
       await dialog.getByLabel(en.add.time).fill('17:00')
       await dialog.getByLabel(en.add.who).selectOption({ label: 'Ella' })
       await shot(page, `${width}-add-dialog`, false)
-      const created = page.waitForResponse((response) => response.url().endsWith('/api/tasks') && response.request().method() === 'POST')
+      const created = page.waitForResponse((response) => response.url().endsWith('/api/v1/tasks') && response.request().method() === 'POST')
       await dialog.getByRole('button', { name: en.add.save }).click()
       assert.equal((await created).status(), 201)
       await dialog.waitFor({ state: 'detached' })
@@ -298,7 +298,7 @@ try {
 
       // Allow calendar asks Microsoft for the calendar on the existing account.
       let startBody = null
-      await page.route('**/api/comms/connections/microsoft/start', async (route) => {
+      await page.route('**/api/v1/comms/connections/microsoft/start', async (route) => {
         startBody = route.request().postDataJSON()
         await route.fulfill({ json: { data: { authorizeUrl: `${ADMIN_URL}/family/calendar?consent=journey` } } })
       })

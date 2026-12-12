@@ -238,7 +238,7 @@ export const startVoiceSession = async (
     return {
       session, provider, transport: 'fish-websocket', accessToken: minted.accessToken,
       websocketUrl: 'wss://api.fish.audio/v1/duplex/converse',
-      streamPath: `/api/voice/sessions/${session.id}/stream`, newSessionExpiresAt: minted.newSessionExpiresAt,
+      streamPath: `/api/v1/messaging/voice/sessions/${session.id}/stream`, newSessionExpiresAt: minted.newSessionExpiresAt,
     }
   }
 
@@ -278,7 +278,7 @@ export const startVoiceSession = async (
       accessToken: '',
       websocketUrl: '',
       sdpAnswer: created.sdpAnswer,
-      streamPath: `/api/voice/sessions/${session.id}/stream`,
+      streamPath: `/api/v1/messaging/voice/sessions/${session.id}/stream`,
       newSessionExpiresAt: created.newSessionExpiresAt,
     }
   }
@@ -311,7 +311,7 @@ export const startVoiceSession = async (
     transport: 'gemini-websocket',
     accessToken: credential.accessToken,
     websocketUrl: credential.websocketUrl,
-    streamPath: `/api/voice/sessions/${session.id}/stream`,
+    streamPath: `/api/v1/messaging/voice/sessions/${session.id}/stream`,
     newSessionExpiresAt: credential.newSessionExpiresAt,
   }
 }
@@ -443,7 +443,7 @@ export const rotateVoiceSession = async (
     accessToken,
     websocketUrl,
     ...(sdpAnswer ? { sdpAnswer } : {}),
-    streamPath: `/api/voice/sessions/${session.id}/stream`,
+    streamPath: `/api/v1/messaging/voice/sessions/${session.id}/stream`,
     newSessionExpiresAt,
   }
 }

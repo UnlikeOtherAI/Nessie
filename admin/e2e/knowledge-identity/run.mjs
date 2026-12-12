@@ -38,21 +38,21 @@ try {
       const path = new URL(route.request().url()).pathname
       reads.push(path)
       const json = data=>route.fulfill({json:{data}})
-      if(path==='/api/users') return json(state.users)
-      if(path==='/api/users/by-subject/uoa-knowledge-human') return state.users.length ? json(state.users[0])
+      if(path==='/api/v1/identity/users') return json(state.users)
+      if(path==='/api/v1/identity/users/by-subject/uoa-knowledge-human') return state.users.length ? json(state.users[0])
         : route.fulfill({status:404,json:{error:{code:'NOT_FOUND',message:'Person not found'}}})
-      if(path==='/api/agents') return json(state.agent?[state.agent]:[])
-      if(path===`/api/agents/${agentId}`) return state.agent ? json(state.agent)
+      if(path==='/api/v1/agents') return json(state.agent?[state.agent]:[])
+      if(path===`/api/v1/agents/${agentId}`) return state.agent ? json(state.agent)
         : route.fulfill({status:404,json:{error:{code:'NOT_FOUND',message:'Agent not found'}}})
-      if(path===`/api/projects/${projectId}/members`) return json(state.members)
-      if(path===`/api/knowledge-base/pages/${plainId}/info`) return json({id:plainId,title:sheet.title,
+      if(path===`/api/v1/tasks/projects/${projectId}/members`) return json(state.members)
+      if(path===`/api/v1/knowledge/pages/${plainId}/info`) return json({id:plainId,title:sheet.title,
         target:'page',kind:'spreadsheet',mime:null,sizeBytes:'64',storageBytes:'64',retainedVersions:1,
         truncated:false,counts:{folders:0,documents:0,files:0,spreadsheets:1},
         indexing:{indexed:0,pending:0,notIndexed:1},createdBy:fixture.ids.user,createdAt:at,updatedAt:at,
         home:{spaceId,spaceName:fixture.documentFixture.visibleSpace.name,rootKind:'project',projectId,
           projectName:'Hotel operations',ownerAgentId:null,parentPath:[]},
         access:{mode:'project',projectId,projectName:'Hotel operations',memberCount:state.members.length},taskId:null})
-      if(path===`/api/knowledge-base/pages/${plainId}/spreadsheet`) return json({pageId:plainId,
+      if(path===`/api/v1/knowledge/pages/${plainId}/spreadsheet`) return json({pageId:plainId,
         engineVersion:'0.8.3',headSeq:0,revision:1,title:'Q3 Forecast',batches:[],
         sheets:[{index:0,name:'Sheet1',color:null,hidden:false}],snapshot:{bytes:snapshot,seq:0},
         viewer:{canWrite:true,actor:{id:fixture.ids.user,type:'user',displayName:'Alex',color:'#2563eb'}}})
@@ -67,7 +67,7 @@ try {
       window.__knowledgeIdentity = { controllers:[],sent:0,connections:0 }
       window.fetch = (input,init)=>{
         const url = String(input instanceof Request ? input.url : input)
-        if(!/\/api\/knowledge-base\/pages\/[^/]+\/live\?/.test(url)) return original(input,init)
+        if(!/\/api\/v1\/knowledge\/pages\/[^/]+\/live\?/.test(url)) return original(input,init)
         window.__knowledgeIdentity.connections++
         return Promise.resolve(new Response(new ReadableStream({start(controller){
           window.__knowledgeIdentity.controllers.push(controller)
@@ -76,7 +76,7 @@ try {
       }
     })
     const sockets = new Set()
-    await context.routeWebSocket('**/api/activity*',socket=>{
+    await context.routeWebSocket('**/api/v1/messaging/activity*',socket=>{
       sockets.add(socket)
       socket.onClose(()=>sockets.delete(socket))
       socket.onMessage(raw=>{

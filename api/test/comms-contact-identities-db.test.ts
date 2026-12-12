@@ -122,16 +122,16 @@ dbTest('contacts never cross a team: one address in two teams is two contacts, e
     const b = await seed.hear(seed.endpoints.sales, { provider: 'email', from: 'shared@example.cz' })
     assert.notEqual(a.contactId, b.contactId)
 
-    const listed = await api.get('/api/comms/contacts')
+    const listed = await api.get('/api/v1/comms/contacts')
     assert.equal(listed.statusCode, 200, listed.body)
     const rows = CommsContactListResponseSchema.parse(listed.json().data).rows
     assert.deepEqual(rows.map((row) => row.kind === 'contact' && row.id), [a.contactId])
-    assert.equal((await api.get(`/api/comms/contacts?teamId=${seed.teamB}`)).statusCode, 404)
-    assert.equal((await api.get(`/api/comms/contacts/${b.contactId}`)).statusCode, 404)
+    assert.equal((await api.get(`/api/v1/comms/contacts?teamId=${seed.teamB}`)).statusCode, 404)
+    assert.equal((await api.get(`/api/v1/comms/contacts/${b.contactId}`)).statusCode, 404)
 
     const contact = await prisma.commsContact.findUniqueOrThrow({ where: { id: a.contactId } })
     const other = await prisma.commsContact.findUniqueOrThrow({ where: { id: b.contactId } })
-    const merge = await api.send('POST', `/api/comms/contacts/${a.contactId}/merge`, {
+    const merge = await api.send('POST', `/api/v1/comms/contacts/${a.contactId}/merge`, {
       mergedContactId: b.contactId, survivorRevision: contact.revision, mergedRevision: other.revision,
     })
     assert.equal(merge.statusCode, 404, 'a contact in a team the caller cannot see is not found, not in conflict')
@@ -217,7 +217,7 @@ dbTest('People is the team’s CRM people in its order, a linked one shown as it
       return CommsContactListResponseSchema.parse(response.json().data)
     }
 
-    const people = await page('/api/comms/contacts')
+    const people = await page('/api/v1/comms/contacts')
     assert.equal(crm.calls.filter((call) => call.method === 'get').length, 0, 'the CRM page already supplied the linked record')
     assert.deepEqual(rowKeys(people.rows), [`contact:${jana.contactId}`, 'record:r2', 'record:r3'])
     const [linked] = people.rows
@@ -226,32 +226,32 @@ dbTest('People is the team’s CRM people in its order, a linked one shown as it
     assert.equal(linked.lifecycle, 'lead')
     assert.deepEqual(people.meta, { hasMore: false, nextCursor: null, prevCursor: null },
       'a provider page carries no total and pages forwards only')
-    assert.deepEqual(rowKeys((await page('/api/comms/contacts?view=all')).rows), rowKeys(people.rows),
+    assert.deepEqual(rowKeys((await page('/api/v1/comms/contacts?view=all')).rows), rowKeys(people.rows),
       'the older name of the view still answers People')
 
     // A search goes to the CRM as the viewer's query; the channels' strings are not searched.
-    const found = await page('/api/comms/contacts?view=people&q=%20marek%20')
+    const found = await page('/api/v1/comms/contacts?view=people&q=%20marek%20')
     assert.deepEqual(rowKeys(found.rows), ['record:r2'])
     assert.deepEqual(crm.calls.filter((call) => call.method === 'list').at(-1)?.args, { query: 'marek', limit: 25 })
-    assert.deepEqual((await page('/api/comms/contacts?q=petr')).rows, [])
+    assert.deepEqual((await page('/api/v1/comms/contacts?q=petr')).rows, [])
 
     // The provider's cursor is passed through as it came.
     const list = crm.provider.list
     crm.provider.list = async (input) => ({ ...await list(input), nextCursor: input.cursor ? null : 'after-r3' })
-    const first = await page('/api/comms/contacts?limit=3')
+    const first = await page('/api/v1/comms/contacts?limit=3')
     assert.equal(first.meta.nextCursor, 'after-r3'); assert.equal(first.meta.hasMore, true)
-    await page('/api/comms/contacts?limit=3&cursor=after-r3')
+    await page('/api/v1/comms/contacts?limit=3&cursor=after-r3')
     assert.deepEqual(crm.calls.filter((call) => call.method === 'list').at(-1)?.args, { cursor: 'after-r3', limit: 3 })
     crm.provider.list = list
 
     // A lifecycle stage narrows the same join.
-    const stage = await page(`/api/comms/contacts?teamId=${seed.teamA}&stage=lead`)
+    const stage = await page(`/api/v1/comms/contacts?teamId=${seed.teamA}&stage=lead`)
     assert.deepEqual(rowKeys(stage.rows), rowKeys(people.rows)); assert.equal(stage.meta.total, 3)
 
     // One account's people are the contacts it reached: the local read, narrowed.
-    const reached = await page(`/api/comms/contacts?endpointId=${seed.endpoints.chat.id}`)
+    const reached = await page(`/api/v1/comms/contacts?endpointId=${seed.endpoints.chat.id}`)
     assert.deepEqual(rowKeys(reached.rows), [`contact:${petr.contactId}`]); assert.equal(reached.meta.total, 1)
-    assert.equal((await api.get('/api/comms/contacts?view=suggestions')).statusCode, 400)
+    assert.equal((await api.get('/api/v1/comms/contacts?view=suggestions')).statusCode, 400)
   } finally {
     await seed.cleanup()
   }
@@ -272,11 +272,11 @@ dbTest('Not in your CRM yet is the contacts with no active person link, searched
     const link = await seed.link(jana.contactId, authority.id, 'r1')
     await seed.hear(seed.endpoints.sales, { provider: 'email', from: 'elsewhere@sales.cz' })
     const unlinked = async (query = '') => {
-      const response = await api.get(`/api/comms/contacts?view=unlinked${query}`)
+      const response = await api.get(`/api/v1/comms/contacts?view=unlinked${query}`)
       assert.equal(response.statusCode, 200, response.body)
       return CommsContactListResponseSchema.parse(response.json().data)
     }
-    const counts = async () => CommsContactCountsSchema.parse((await api.get('/api/comms/contacts/counts')).json().data)
+    const counts = async () => CommsContactCountsSchema.parse((await api.get('/api/v1/comms/contacts/counts')).json().data)
 
     const newest = await unlinked()
     assert.deepEqual(rowKeys(newest.rows), [`contact:${ola.contactId}`, `contact:${petr.contactId}`], 'newest seen first')
@@ -295,8 +295,8 @@ dbTest('Not in your CRM yet is the contacts with no active person link, searched
     assert.equal((await counts()).unlinked, 3)
 
     // A stage and a list belong to CRM records, which these contacts are not.
-    assert.equal((await api.get(`/api/comms/contacts?view=unlinked&teamId=${seed.teamA}&stage=lead`)).statusCode, 400)
-    assert.equal((await api.get(`/api/comms/contacts?view=unlinked&listId=${link.id}`)).statusCode, 400)
+    assert.equal((await api.get(`/api/v1/comms/contacts?view=unlinked&teamId=${seed.teamA}&stage=lead`)).statusCode, 400)
+    assert.equal((await api.get(`/api/v1/comms/contacts?view=unlinked&listId=${link.id}`)).statusCode, 400)
   } finally {
     await seed.cleanup()
   }
@@ -308,14 +308,14 @@ dbTest('without a CRM, People is the team’s contacts and nobody waits for one'
   try {
     const jana = await seed.hear(seed.endpoints.mail, { provider: 'email', from: '"Jana N." <jana@example.cz>' })
     const petr = await seed.hear(seed.endpoints.chat, { provider: 'whatsapp', waId: '420777000009', profileName: 'Petr Svoboda' })
-    const people = CommsContactListResponseSchema.parse((await api.get('/api/comms/contacts?view=people')).json().data)
+    const people = CommsContactListResponseSchema.parse((await api.get('/api/v1/comms/contacts?view=people')).json().data)
     assert.deepEqual(rowKeys(people.rows), [`contact:${petr.contactId}`, `contact:${jana.contactId}`])
     assert.equal(people.meta.total, 2)
-    const searched = CommsContactListResponseSchema.parse((await api.get('/api/comms/contacts?q=jana')).json().data)
+    const searched = CommsContactListResponseSchema.parse((await api.get('/api/v1/comms/contacts?q=jana')).json().data)
     assert.deepEqual(rowKeys(searched.rows), [`contact:${jana.contactId}`], 'a search is local without a CRM')
-    const unlinked = CommsContactListResponseSchema.parse((await api.get('/api/comms/contacts?view=unlinked')).json().data)
+    const unlinked = CommsContactListResponseSchema.parse((await api.get('/api/v1/comms/contacts?view=unlinked')).json().data)
     assert.deepEqual(unlinked, { rows: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } })
-    assert.deepEqual(CommsContactCountsSchema.parse((await api.get('/api/comms/contacts/counts')).json().data),
+    assert.deepEqual(CommsContactCountsSchema.parse((await api.get('/api/v1/comms/contacts/counts')).json().data),
       { all: 2, unlinked: 0, suggestions: 0 })
   } finally {
     await seed.cleanup()

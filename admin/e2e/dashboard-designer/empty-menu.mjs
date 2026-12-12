@@ -32,8 +32,8 @@ try {
         response.json.data.user.roleIds = ['member']
         return route.fulfill(response)
       }
-      if (readOnly && path === `/api/projects/${ids.project}/members`) return route.fulfill({ json: { data: [] } })
-      if (path === '/api/dashboards') {
+      if (readOnly && path === `/api/v1/tasks/projects/${ids.project}/members`) return route.fulfill({ json: { data: [] } })
+      if (path === '/api/v1/integrations/dashboards') {
         if (request.method() !== 'POST' && !created) return route.fulfill({ json: { data: [] } })
         if (request.method() === 'POST') {
           assert.deepEqual(request.postDataJSON(), { projectId: ids.project, title: 'Untitled dashboard' })
@@ -47,7 +47,7 @@ try {
       }
       return fixture.respond(route)
     })
-    await context.routeWebSocket('**/api/activity*', fixture.connect)
+    await context.routeWebSocket('**/api/v1/messaging/activity*', fixture.connect)
     await context.route('https://unlikeotherai.com/_metrics/**', route => route.fulfill({ status: 204,
       headers: { 'access-control-allow-origin': '*' } }))
     const page = await context.newPage()
@@ -72,7 +72,7 @@ try {
         assert.equal(await menu.getByText('No dashboards in this project yet', { exact: true }).count(), 0)
         assert.equal(await create.locator('svg').count(), 1, 'the action has a plus icon')
         await Promise.all([
-          page.waitForRequest(request => request.method() === 'POST' && new URL(request.url()).pathname === '/api/dashboards'),
+          page.waitForRequest(request => request.method() === 'POST' && new URL(request.url()).pathname === '/api/v1/integrations/dashboards'),
           create.click(),
         ])
         await page.waitForFunction(() => [...document.querySelectorAll('button')]
@@ -85,7 +85,7 @@ try {
         assert.equal(await page.getByText('The service is temporarily unavailable. Try again in a moment.',
           { exact: true }).count(), 1, 'the failure is shown once')
         await Promise.all([
-          page.waitForRequest(request => request.method() === 'POST' && new URL(request.url()).pathname === '/api/dashboards'),
+          page.waitForRequest(request => request.method() === 'POST' && new URL(request.url()).pathname === '/api/v1/integrations/dashboards'),
           create.click(),
         ])
         releaseCreation()

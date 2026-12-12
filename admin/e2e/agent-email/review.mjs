@@ -26,10 +26,10 @@ try {
       await context.route('**/api/**', async route => {
         const path = new URL(route.request().url()).pathname
         const respond = data => route.fulfill({ json: { data } })
-        if (path === `/api/approvals/${id}`) return respond({
+        if (path === `/api/v1/workflows/approvals/${id}`) return respond({
           id, action: 'tool.invoke', toolName: 'email_send', status, agentId: null, context: {},
         })
-        if (path === `/api/agent-email/approvals/${id}/draft`) {
+        if (path === `/api/v1/comms/agent-email/approvals/${id}/draft`) {
           if (action === 'unavailable') return route.fulfill({ status: 404,
             json: { error: { code: 'NOT_FOUND', message: 'Draft unavailable.' } } })
           return respond({ approvalId: id, mailboxAddress: 'research@design.acme.nessie.works',
@@ -44,7 +44,7 @@ try {
           assert.equal(route.request().headers().authorization, 'Bearer agent-email-fixture')
           return route.fulfill({ contentType: 'text/plain', body: 'reviewed' })
         }
-        if (path === `/api/approvals/${id}/resolve` && route.request().method() === 'POST') {
+        if (path === `/api/v1/workflows/approvals/${id}/resolve` && route.request().method() === 'POST') {
           const body = route.request().postDataJSON()
           resolutions.push(body)
           status = body.resolution

@@ -80,7 +80,7 @@ test('a field this build has never heard of is refused as INVALID_RESPONSE, not 
   }))
   try {
     await assert.rejects(
-      () => client.get('/api/executors/x/access', ExecutorAccessViewWithLocalMcpSchema),
+      () => client.get('/api/v1/executors/x/access', ExecutorAccessViewWithLocalMcpSchema),
       (error: unknown) => {
         assert.ok(error instanceof ApiClientError, 'the refusal must be an ApiClientError')
         assert.equal(error.code, 'INVALID_RESPONSE')
@@ -95,7 +95,7 @@ test('a field this build has never heard of is refused as INVALID_RESPONSE, not 
 test('the payload that broke the frozen build parses here, so the screen renders', async () => {
   const { client, restore } = clientOver(accessPayload({ descriptorRevisions: [revision()] }))
   try {
-    const view = await client.get('/api/executors/x/access', ExecutorAccessViewWithLocalMcpSchema)
+    const view = await client.get('/api/v1/executors/x/access', ExecutorAccessViewWithLocalMcpSchema)
     assert.equal(view.canManage, true)
     assert.equal(view.effectiveAccess.organizationRole, 'owner')
     assert.deepEqual(view.descriptorRevisions?.[0]?.workspaceFolders, ['nessieworkspace'])

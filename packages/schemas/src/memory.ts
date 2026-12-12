@@ -122,7 +122,7 @@ export type RecordThoughtRecallSignalBody = z.infer<
 >
 
 /**
- * A verifier's verdict on one applied memory (`PUT /api/thoughts/recalls/:id/outcome`),
+ * A verifier's verdict on one applied memory (`PUT /api/v1/agents/thoughts/recalls/:id/outcome`),
  * written with source `verifier`. Supersedes the `user_signal` route, which
  * nothing calls.
  */

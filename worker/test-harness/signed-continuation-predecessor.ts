@@ -22,7 +22,7 @@ type Input = {
   runQueued: (runId: string, scenario: Scenario, observe?: () => Promise<void>) => Promise<unknown>
   /** The coordinator supplies an actual context/output-admission stop script for its model fixture. */
   budgetStopScenario?: Scenario
-  /** Signed POST /api/goals in this predecessor's human session. */
+  /** Signed POST /api/v1/tasks/goals in this predecessor's human session. */
   createGoal?: (runId: string) => Promise<SignedGoalResponse>
 }
 
@@ -141,5 +141,5 @@ export async function prepareContinuationPredecessor(prisma: PrismaClient, input
   })
   // A worker pump may still owe the registered completion follow-up before Goal dispatch.
   return { kind: 'prepared' as const, predecessorRunId,
-    evidence: { ...initialEvidence, signedGoal: { route: 'POST /api/goals', ...ingress.receipt }, goal, dispatch } }
+    evidence: { ...initialEvidence, signedGoal: { route: 'POST /api/v1/tasks/goals', ...ingress.receipt }, goal, dispatch } }
 }

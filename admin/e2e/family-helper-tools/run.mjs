@@ -126,8 +126,8 @@ try {
   }
   console.log(`family-helper-tools: team ${family.teamId} (${family.origin})`)
   const asParent = (path, options = {}) => call(path, { ...options, token: family.token })
-  for (const recruit of (await asParent('/api/recruits')).recruits) {
-    if (recruit.hiredAgentId) await asParent(`/api/agents/${recruit.hiredAgentId}?deleteDocuments=true`, { method: 'DELETE' })
+  for (const recruit of (await asParent('/api/v1/agents/recruits')).recruits) {
+    if (recruit.hiredAgentId) await asParent(`/api/v1/agents/${recruit.hiredAgentId}?deleteDocuments=true`, { method: 'DELETE' })
   }
   await publishHelperSkills()
   await removeJourneyMembers()
@@ -169,10 +169,10 @@ try {
     await (locator ? locator.screenshot({ path }) : page.screenshot({ fullPage: false, path }))
   }
   const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
-  const hiredId = async (key) => (await asParent('/api/recruits')).recruits.find((recruit) => recruit.key === key)
+  const hiredId = async (key) => (await asParent('/api/v1/agents/recruits')).recruits.find((recruit) => recruit.key === key)
     ?.hiredAgentId
   const setupOf = async (agentId, token = family.token) => Object.fromEntries((await call(
-    `/api/recruits/agents/${agentId}/setup`, { token })).items
+    `/api/v1/agents/recruits/agents/${agentId}/setup`, { token })).items
     .filter((item) => item.kind === 'access').map((item) => [item.access, item.done]))
   const confirmDialog = (page) => page.getByTestId('family-helper-confirm')
 
@@ -323,11 +323,11 @@ try {
   }
 } finally {
   // The member's Clip goes the ordinary way, then the member.
-  const clip = await fetch(`${API_URL}/api/recruits`, { headers: { authorization: `Bearer ${familyToken}` } })
+  const clip = await fetch(`${API_URL}/api/v1/agents/recruits`, { headers: { authorization: `Bearer ${familyToken}` } })
     .then((response) => response.json()).then((body) => body.data?.recruits?.find((recruit) => recruit.key === 'clip'))
     .catch(() => null)
   if (clip?.hiredAgentId && familyToken) {
-    await fetch(`${API_URL}/api/agents/${clip.hiredAgentId}?deleteDocuments=true`,
+    await fetch(`${API_URL}/api/v1/agents/${clip.hiredAgentId}?deleteDocuments=true`,
       { headers: { authorization: `Bearer ${familyToken}` }, method: 'DELETE' }).catch(() => undefined)
   }
   await removeJourneyMembers().catch((error) => console.error('family-helper-tools: cleanup failed', error))

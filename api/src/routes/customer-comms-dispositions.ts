@@ -35,8 +35,8 @@ export const registerCustomerCommsDispositionRoutes = (
     }
   }
 
-  app.post('/api/comms/messages/:id/no-reply-needed', (request, reply) =>
+  app.post('/api/v1/comms/messages/:id/no-reply-needed', (request, reply) =>
     change(request, reply, false))
-  app.delete('/api/comms/messages/:id/no-reply-needed', (request, reply) =>
+  app.delete('/api/v1/comms/messages/:id/no-reply-needed', (request, reply) =>
     change(request, reply, true))
 }

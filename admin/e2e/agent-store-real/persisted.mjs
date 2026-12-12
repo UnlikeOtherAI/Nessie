@@ -27,7 +27,7 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
       ['import', 'unverified_import', 'user', ownerId])
     assert.equal(version.basisScopes.length, 0)
     assert.equal(version.disclosureSources.length, 0)
-    const response = await fetch(`${API_URL}/api/knowledge-base/attachments/${version.attachmentId}/download`,
+    const response = await fetch(`${API_URL}/api/v1/knowledge/attachments/${version.attachmentId}/download`,
       { headers: { authorization: `Bearer ${token}` } })
     assert.equal(response.status, 200)
     const text = await response.text()
@@ -41,7 +41,7 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
   assert.equal(document.publishedVersion.basisScopes.length, 0)
   assert.equal(document.publishedVersion.disclosureSources.length, 0)
   assert.ok(document.publishedVersion.attachmentId, 'the added document is a reachable artifact')
-  const documentResponse = await fetch(`${API_URL}/api/knowledge-base/attachments/`
+  const documentResponse = await fetch(`${API_URL}/api/v1/knowledge/attachments/`
     + `${document.publishedVersion.attachmentId}/download`, { headers: { authorization: `Bearer ${token}` } })
   assert.equal(documentResponse.status, 200)
   assert.equal(await documentResponse.text(), `# Handover method\n\n${DOCUMENT}`)
@@ -62,7 +62,7 @@ export const verifyInstall = async (prisma, id, scope, ownerId, versionId, token
 
 export const invisible = async (slug, token, itemId) => {
   for (const suffix of ['', '/items', `/items/${itemId}`, '/avatar', '/install-plan', '/install']) {
-    const result = await request(`/api/agent-store/listings/${slug}${suffix}`, {
+    const result = await request(`/api/v1/agents/agent-store/listings/${slug}${suffix}`, {
       ...(suffix === '/install' ? { body: { apps: [], include: { checklists: true,
         documents: true, learned: true, schedules: true }, model: 'store-installed',
       modelSubscriptionId: null, name: 'Forbidden install', provider: 'openai', tools: [], visibility: 'team' },
@@ -75,9 +75,9 @@ export const invisible = async (slug, token, itemId) => {
 // The answer text alone is no recall evidence: the actual inference request
 // must contain the seeded procedure and the durable run must finish.
 export const runRecalls = async (prisma, model, scope, ownerToken, installer, agentId) => {
-  const channel = await call('/api/channels', { body: { label: `Handover acceptance ${randomUUID().slice(0, 8)}`,
+  const channel = await call('/api/v1/messaging/channels', { body: { label: `Handover acceptance ${randomUUID().slice(0, 8)}`,
     projectId: scope.projectId, teamId: scope.teamId, visibility: 'public' }, method: 'POST', token: ownerToken })
-  await call(`/api/agents/${agentId}/bindings`, { body: { channelId: channel.id },
+  await call(`/api/v1/agents/${agentId}/bindings`, { body: { channelId: channel.id },
     method: 'POST', token: ownerToken })
   const before = model.calls.length
   const startedAt = new Date()

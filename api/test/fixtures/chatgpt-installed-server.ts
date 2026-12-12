@@ -163,7 +163,7 @@ export const openInstalledChatgptServer = async () => {
     const ownerAccess = createInstalledOwnerAccess(running.app, session.token, refresh.rawToken)
     const ownerRequest = ownerAccess.request
     const ownerStream = async (threadId: string, signal: AbortSignal) => {
-      const response = await originalFetch(`${INSTALLED_API_ORIGIN}/api/threads/${threadId}/stream`,
+      const response = await originalFetch(`${INSTALLED_API_ORIGIN}/api/v1/messaging/threads/${threadId}/stream`,
         { headers: { authorization: `Bearer ${await ownerAccess.accessToken()}`, origin: INSTALLED_API_ORIGIN }, signal })
       if (!response.ok || !response.body) throw new Error('Owner SSE admission refused')
       await waitForInstalledFixture(async () => registeredThreads.has(threadId) ? true : null)

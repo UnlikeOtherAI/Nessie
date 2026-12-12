@@ -199,7 +199,7 @@ export type DeepCrmSyncOutcome = {
 }
 
 /**
- * `POST /api/integrations/products/deep-crm/sync`: Refresh probes as the
+ * `POST /api/v1/integrations/products/deep-crm/sync`: Refresh probes as the
  * caller and keeps the sync identity; Sync as me (`adoptIdentity`) makes the
  * caller the sync identity. A team with no projection yet — it chose DeepCRM
  * before agent tools existed — is provisioned here, and its first sync always

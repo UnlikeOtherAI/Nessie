@@ -10,7 +10,7 @@ import { resolveLiveActingMember } from './access.js'
 
 const inputSchema = z.object({ projectId: z.string().uuid() })
 
-/** Same project modifier predicate, deletion transaction and blocks as DELETE /api/projects/:id. */
+/** Same project modifier predicate, deletion transaction and blocks as DELETE /api/v1/tasks/projects/:id. */
 export const runProjectDeleteTool = async (
   context: BuiltinToolRuntimeContext, input: Record<string, unknown>, deps?: ResolveLiveEntitlementsDeps,
 ): Promise<ToolExecutionResult> => {

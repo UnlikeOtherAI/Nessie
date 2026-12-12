@@ -12,7 +12,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 // A chat ticket list reads one page of its pointer through this filter
 // (docs/standards/agent-cards.md → "A ticket list is the fourth presentational
 // pointer"): exactly the tickets named, as the viewer may read them.
-runDatabaseTest('GET /api/tasks?ids= answers exactly the named tickets the viewer may read', async (t) => {
+runDatabaseTest('GET /api/v1/tasks?ids= answers exactly the named tickets the viewer may read', async (t) => {
   const prisma = new PrismaClient()
   const h = await createRouteHarness(prisma, [registerTaskRoutes])
   t.after(async () => {
@@ -23,7 +23,7 @@ runDatabaseTest('GET /api/tasks?ids= answers exactly the named tickets the viewe
     prisma.task.create({
       data: { organizationId: h.ids.organizationId, projectId: h.ids.projectId, title, status: 'inbox' },
     })))
-  const read = async (ids: string) => h.app.inject({ method: 'GET', url: `/api/tasks?ids=${ids}` })
+  const read = async (ids: string) => h.app.inject({ method: 'GET', url: `/api/v1/tasks?ids=${ids}` })
 
   const named = await read(`${h.ids.taskId},${second!.id}`)
   assert.equal(named.statusCode, 200, named.body)

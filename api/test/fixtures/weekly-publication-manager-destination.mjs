@@ -8,7 +8,7 @@ export async function checkManagerDestination(context) {
   assert.equal(globalThis[Symbol.for('nessie.test.loopbackOnly')], true)
   const { task, request, review, authorize, sweep } = managerWorkflow(context)
   const { destination } = f
-  const contents = async room => (await request('GET', '/api/threads/' + room.threadId + '/messages'))
+  const contents = async room => (await request('GET', '/api/v1/messaging/threads/' + room.threadId + '/messages'))
     .map(({ id, content }) => ({ id, content }))
 
   const eventQueries = []

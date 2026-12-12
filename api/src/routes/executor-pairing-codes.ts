@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { notifyExecutorStatus } from './executor-status-events.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { countRateLimitHit, rateLimitKeyHash } from '@nessie/db'
@@ -144,7 +145,7 @@ export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: Ro
   app.get('/api/executor-pairing/:pairingId/outcome', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
-    const pairingId = parseInput(ExecutorIdSchema, (request.params as { pairingId: string }).pairingId, reply)
+    const pairingId = parseInput(ExecutorIdSchema, routeParams(request.params, 'pairingId').pairingId, reply)
     if (!pairingId) return reply
     try {
       const outcome = await readExecutorPairingOutcome(prisma, actor, pairingId)

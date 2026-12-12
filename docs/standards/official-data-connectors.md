@@ -30,7 +30,7 @@ Odoo's server address and database are connection fields
 `database` field), the one mechanism API apps use
 ([API apps](api-apps.md#connection-fields)). The masked Apps form and the
 conversation card render them with the shared `ConnectionFieldInputs`, and
-submit to `POST /api/mcp/instances/:instanceId/secret` or the card's
+submit to `POST /api/v1/integrations/mcp/instances/:instanceId/secret` or the card's
 `/secret` action:
 
 ```json

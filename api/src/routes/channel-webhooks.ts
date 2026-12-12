@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   ChannelWebhookRecordSchema,
@@ -83,19 +84,19 @@ export const registerChannelWebhookRoutes = (app: FastifyInstance, deps: RouteDe
       webhook,
     }))
 
-  app.get('/api/channels/:channelId/webhooks', async (request, reply) => {
+  app.get('/api/v1/messaging/channels/:channelId/webhooks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     const result = await listChannelWebhooks(prisma, actorContext, channelId)
     if ('refusal' in result) return sendRefusal(reply, result.refusal)
     return createApiResponse(result.webhooks.map((webhook) => ChannelWebhookRecordSchema.parse(webhook)))
   })
 
-  app.post('/api/channels/:channelId/webhooks', async (request, reply) => {
+  app.post('/api/v1/messaging/channels/:channelId/webhooks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     const body = parseInput(CreateChannelWebhookBodySchema, request.body, reply)
     if (!body) return reply
     const result = await createChannelWebhook(prisma, actorContext, { channelId, name: body.name })
@@ -104,10 +105,10 @@ export const registerChannelWebhookRoutes = (app: FastifyInstance, deps: RouteDe
     return reply.code(201).send(withUrl(request, result.token, result.webhook))
   })
 
-  app.patch('/api/channels/:channelId/webhooks/:webhookId', async (request, reply) => {
+  app.patch('/api/v1/messaging/channels/:channelId/webhooks/:webhookId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { channelId, webhookId } = request.params as { channelId: string; webhookId: string }
+    const { channelId, webhookId } = routeParams(request.params, 'channelId', 'webhookId')
     const body = parseInput(UpdateChannelWebhookBodySchema, request.body, reply)
     if (!body) return reply
     const result = await renameChannelWebhook(prisma, actorContext, { channelId, name: body.name, webhookId })
@@ -116,20 +117,20 @@ export const registerChannelWebhookRoutes = (app: FastifyInstance, deps: RouteDe
     return createApiResponse(ChannelWebhookRecordSchema.parse(result.webhook))
   })
 
-  app.post('/api/channels/:channelId/webhooks/:webhookId/new-url', async (request, reply) => {
+  app.post('/api/v1/messaging/channels/:channelId/webhooks/:webhookId/new-url', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { channelId, webhookId } = request.params as { channelId: string; webhookId: string }
+    const { channelId, webhookId } = routeParams(request.params, 'channelId', 'webhookId')
     const result = await replaceChannelWebhookUrl(prisma, actorContext, { channelId, webhookId })
     if ('refusal' in result) return sendRefusal(reply, result.refusal)
     await audit(actorContext, 'channel.webhook_url_replaced', channelId, webhookId)
     return withUrl(request, result.token, result.webhook)
   })
 
-  app.delete('/api/channels/:channelId/webhooks/:webhookId', async (request, reply) => {
+  app.delete('/api/v1/messaging/channels/:channelId/webhooks/:webhookId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { channelId, webhookId } = request.params as { channelId: string; webhookId: string }
+    const { channelId, webhookId } = routeParams(request.params, 'channelId', 'webhookId')
     const result = await deleteChannelWebhook(prisma, actorContext, { channelId, webhookId })
     if ('refusal' in result) return sendRefusal(reply, result.refusal)
     await audit(actorContext, 'channel.webhook_deleted', channelId, webhookId)
@@ -144,7 +145,7 @@ export const registerChannelWebhookRoutes = (app: FastifyInstance, deps: RouteDe
     bodyLimit: INTAKE_BODY_BYTES,
     config: { public: true },
   }, async (request, reply) => {
-    const { token } = request.params as { token: string }
+    const { token } = routeParams(request.params, 'token')
     const webhook = TOKEN_SHAPE.test(token) ? await findChannelWebhookByToken(prisma, token) : null
     if (!webhook) return sendApiError(reply, 404, 'CHANNEL_WEBHOOK_NOT_FOUND', 'Webhook not found')
     if (webhook.channel.archivedAt || webhook.channel.deletedAt) {

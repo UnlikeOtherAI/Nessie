@@ -8,7 +8,7 @@ import { call } from './seed.mjs'
  */
 export const seedKnowledgeAgent = async (seed) => {
   const suffix = Date.now().toString(36)
-  const agent = await call('/api/agents', {
+  const agent = await call('/api/v1/agents', {
     body: {
       name: `Knowledge files ${suffix}`,
       speakingStyle: 'Concise, curious, and direct.',
@@ -17,7 +17,7 @@ export const seedKnowledgeAgent = async (seed) => {
     method: 'POST',
     token: seed.token,
   })
-  const documents = await call(`/api/agents/${agent.id}/docs`, { token: seed.token })
+  const documents = await call(`/api/v1/agents/${agent.id}/docs`, { token: seed.token })
   if (!documents.space?.canRead || documents.coreDocuments?.length !== 2) {
     throw new Error('the seeded agent did not receive its readable two-file core')
   }

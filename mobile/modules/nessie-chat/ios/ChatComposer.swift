@@ -53,7 +53,7 @@ enum ChatComposerSheet: String, Identifiable {
       if !mayBeWorkThread { gate = nil }
       return
     }
-    guard let value = try? await api.get("/api/threads/" + thread + "/ticket-work"), !Task.isCancelled else { return }
+    guard let value = try? await api.get("/api/v1/tasks/threads/" + thread + "/ticket-work"), !Task.isCancelled else { return }
     gate = ChatTicketWorkGate(value)
   }
 }

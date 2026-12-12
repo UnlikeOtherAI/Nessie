@@ -79,7 +79,7 @@ databaseTest('a Trello popup redeems only after its own signed-in team confirms 
     requireActorContext: () => actor, requireUserActor: () => true,
     allowedCorsOrigins: new Set([origin]), config: { mode: 'selfHosted', api: { publicUrl: 'https://api.nessie.test' } },
   } as unknown as import('../src/routes/types.js').RouteDeps)
-  const root = '/api/board-sources/connections/trello'
+  const root = '/api/v1/tasks/board-sources/connections/trello'
   const denied = await app.inject({ method: 'POST', url: root + '/start',
     headers: { origin: 'https://unrelated.test' }, payload: {} })
   assert.equal(denied.statusCode, 403)
@@ -147,7 +147,7 @@ databaseTest('a Jira code exchange returns to the original board with the initia
   const origin = 'https://team.nessie.test'
   const path = '/work/projects/fixture/boards/board/settings?tab=sources&connect=jira'
   const callbackOrigin = 'https://api.nessie.test'
-  const root = '/api/board-sources/connections/jira'
+  const root = '/api/v1/tasks/board-sources/connections/jira'
   const wire: string[] = []
   registerBoardSourceAdapter('jira', () => createJiraAdapter({ clientId: 'fixture-app', clientSecret: 'fixture',
     transport: { json: async <T>(request: { url: string; body?: string; headers?: Record<string, string> }) => {

@@ -39,7 +39,7 @@ struct ClientsComposePage: View {
       case "clients-list":
         ClientsComposeList(api: api, deleteID: route.query["delete"], action: action)
       case "clients-channel":
-        AccountsLoad(load: { try await api.get("/api/comms/endpoints") }, cancelLoading: { action("back", "") }) { data in
+        AccountsLoad(load: { try await api.get("/api/v1/comms/endpoints") }, cancelLoading: { action("back", "") }) { data in
           AccountsAdd(
             api: api, mailboxes: data["availableMailboxes"].items.filter { $0["teamId"].text == api.teamID },
             navigate: { action("navigate", $0) }, cancel: { action("back", "") }
@@ -66,10 +66,10 @@ struct ClientsComposePage: View {
   }
 
   private func loadImport() async throws -> ChatValue {
-    let authorities = try await api.get("/api/comms/crm-authorities")
+    let authorities = try await api.get("/api/v1/comms/crm-authorities")
     let selected = authorities["authorities"].items.first { $0["teamId"].text == api.teamID }
     let team = authorities["teams"].items.first { $0.id == api.teamID }
-    let lists = selected == nil ? .null : try await api.get("/api/comms/contact-lists")["lists"]
+    let lists = selected == nil ? .null : try await api.get("/api/v1/comms/contact-lists")["lists"]
     return .object([
       "authority": selected ?? .null, "canConfigure": team?["canConfigure"] ?? .null, "lists": lists,
     ])

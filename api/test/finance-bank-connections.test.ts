@@ -10,7 +10,7 @@ import { ring } from './at-rest-secret-fixture.js'
 import { createReceiptCategoryFixture } from './finance-cash-receipt-category.fixture.js'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
 
-const path = '/api/finance/bank-connections'
+const path = '/api/v1/finance/bank-connections'
 
 test('human Finance settings scope consent, keep tokens private and never post bank activity', { skip: !financeNamespaceDbAvailable }, async () => {
   const fixture = await createReceiptCategoryFixture()

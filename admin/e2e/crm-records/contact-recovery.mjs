@@ -27,7 +27,7 @@ const walk = async (browser, width) => {
     if (path.endsWith('/watch')) return json(route, { watch: null })
     if (path.endsWith('/watch/targets')) return json(route, { agentIds: [] })
     if (path.includes('/journal/')) return json(route, { items: [], nextCursor: null })
-    if (path === '/api/comms/tasks') return json(route, { items: [],
+    if (path === '/api/v1/comms/tasks') return json(route, { items: [],
       meta: { page: 1, pageCount: 1, total: 0, pageSize: 3 } })
     return fixture.respond(route, request)
   } }, width, 900)

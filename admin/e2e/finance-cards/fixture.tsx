@@ -16,7 +16,7 @@ import { cards, completedTodo, HANDOFF, handoffCards, permissionReviewCard, port
  * The finance agent's chat surfaces, drawn by the product's own components
  * over a stubbed client (docs/plans/2026-10-05-finance-agent/ui.md).
  *
- * The stub answers `GET /api/agent-cards/:id` from a map and records every
+ * The stub answers `GET /api/v1/agents/agent-cards/:id` from a map and records every
  * press on `window.__financePosts`, so the runner can assert the body a card
  * posts as well as what it draws.
  */
@@ -56,12 +56,12 @@ if (delivery) served.set(cards.customerQuestion.cardId, AgentCardPresenterSchema
 const client = {
   delete: async () => ({ ok: true }),
   get: async (path: string) => {
-    const match = /^\/api\/agent-cards\/([^/]+)$/.exec(path)
+    const match = /^\/api\/v1\/agents\/agent-cards\/([^/]+)$/.exec(path)
     return (match ? served.get(match[1] ?? '') : undefined) ?? null
   },
   patch: async () => ({ ok: true }),
   post: async (path: string, body: PressBody) => {
-    const match = /^\/api\/agent-cards\/([^/]+)\/respond$/.exec(path)
+    const match = /^\/api\/v1\/agents\/agent-cards\/([^/]+)\/respond$/.exec(path)
     if (!match) {
       window.__financeCalls.push(path)
       return { restoredTabs: 3, sessionId: '99999999-9999-4999-8999-000000000001' }

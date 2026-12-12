@@ -254,7 +254,7 @@ Facts not restated there:
   `{org}:{team}:{user}:agent:{agent}` on a person's DM with a shared agent),
   and its live membership is that person alone. Only a room nobody can join qualifies.
   Nothing adds a member to a system channel: `canModifyChannel` refuses every
-  one, and `createUserForOrganization` (`POST /api/users`) places a new member
+  one, and `createUserForOrganization` (`POST /api/v1/identity/users`) places a new member
   in standard rooms only — it used to take any requested channel, and without
   a request the organisation's oldest channel of any kind, which could be
   somebody's assistant DM. A private agent's home and a person's DM with a
@@ -839,7 +839,7 @@ Facts not restated there:
   That holds on every read that returns the row, list or single: the task list,
   the task detail, the board task list (`listBoardTasksForUser`,
   `api/src/services/tasks.ts`, used by `GET
-  /api/projects/:projectId/boards/:boardId/tasks`) and the MCP ticket search
+  /api/v1/tasks/projects/:projectId/boards/:boardId/tasks`) and the MCP ticket search
   (`nessie_task_search`; `nessie_board_get` lists no tickets) all leave an
   unreadable row out. `listBoardTasks` (`@nessie/team-admin`) is unscoped
   placement and must not be returned to a viewer directly.
@@ -984,7 +984,7 @@ retrieval, native page locking and the focused source-provenance gate.
 
 ## A teammate's calendar, shown by its owner's choice
 
-The team's week (`GET /api/calendar/team-week`) is the one place a person's
+The team's week (`GET /api/v1/comms/calendar/team-week`) is the one place a person's
 connected calendar reaches another person, by the owner's own choice
 (`calendar.teamVisibility`) and nothing else. On the page it is not a run and
 feeds no `ConsumedSourceSink`; an agent reads it only as the person it works

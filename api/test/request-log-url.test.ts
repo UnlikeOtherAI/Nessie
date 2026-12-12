@@ -10,7 +10,7 @@ test('request diagnostics redact path capabilities and query tokens without chan
     '/api/newsletter/unsubscribe/synthetic-secret/resubscribe',
     '/api/shared-documents/synthetic-secret/content',
     '/shared/synthetic-secret',
-    '/api/devices/synthetic-secret',
+    '/api/v1/messaging/devices/synthetic-secret',
     '/api/comms/webhooks/meta?hub.mode=subscribe&hub.verify_token=synthetic-secret&hub.challenge=17',
   ]) {
     const redacted = redactRequestLogUrl(url)
@@ -24,8 +24,8 @@ test('request diagnostics redact path capabilities and query tokens without chan
   assert.equal(redactRequestLogUrl('/api/health'), '/api/health')
   assert.equal(redactRequestLogUrl('/t3/environments/exact/ws?wsTicket=private&dpop=signed&other=1'),
     '/t3/environments/exact/ws?wsTicket=[REDACTED]&dpop=[REDACTED]&other=1')
-  assert.equal(redactRequestLogUrl('/api/board-sources/callback?code=synthetic-code&state=synthetic-state&event=1'),
-    '/api/board-sources/callback?code=[REDACTED]&state=[REDACTED]&event=1')
+  assert.equal(redactRequestLogUrl('/api/v1/tasks/board-sources/callback?code=synthetic-code&state=synthetic-state&event=1'),
+    '/api/v1/tasks/board-sources/callback?code=[REDACTED]&state=[REDACTED]&event=1')
 })
 
 test('not-found diagnostics keep method and route shape while redacting callback capabilities', async (t) => {

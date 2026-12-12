@@ -16,7 +16,7 @@ export const TicketGoalControls = ({ id, enabled, canEdit }: { id: string; enabl
   const { t } = useTranslation('specialistTeams')
   const [failure, setFailure] = useState<string | null>(null)
   const goal = useGoalView({ kind: 'ticket_work', id }, enabled)
-  const activate = useMutation({ mutationFn: () => api.post<GoalView>(`/api/goals/ticket_work/${id}/activate`),
+  const activate = useMutation({ mutationFn: () => api.post<GoalView>(`/api/v1/tasks/goals/ticket_work/${id}/activate`),
     onSuccess: () => { void cache.invalidateQueries({ queryKey: taskKeys.all })
       void cache.invalidateQueries({ queryKey: outcomeJobKeys.all }) },
     onError: (error) => setFailure(formErrorMessage(error, t('goal.failed'))) })

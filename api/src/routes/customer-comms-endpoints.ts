@@ -32,7 +32,7 @@ export const registerCustomerCommsEndpointRoutes = (
     }
   }
 
-  app.get('/api/comms/endpoints', async (request, reply) => {
+  app.get('/api/v1/comms/endpoints', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     return createApiResponse(await listChannelDirectory(prisma, actor))
@@ -40,7 +40,7 @@ export const registerCustomerCommsEndpointRoutes = (
 
   registerCommsEndpointDirectoryRoutes(app, deps)
 
-  app.post('/api/comms/endpoints', async (request, reply) => {
+  app.post('/api/v1/comms/endpoints', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -49,7 +49,7 @@ export const registerCustomerCommsEndpointRoutes = (
     return respond(reply, () => enrollClientsChannel(prisma, actor, input))
   })
 
-  app.post('/api/comms/endpoints/:id/sync', async (request, reply) => {
+  app.post('/api/v1/comms/endpoints/:id/sync', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -59,7 +59,7 @@ export const registerCustomerCommsEndpointRoutes = (
     return respond(reply, () => sync(actor, params.id, body))
   })
 
-  app.get('/api/comms/endpoints/:id/grants', async (request, reply) => {
+  app.get('/api/v1/comms/endpoints/:id/grants', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -67,7 +67,7 @@ export const registerCustomerCommsEndpointRoutes = (
     return respond(reply, () => listChannelGrants(prisma, actor, params.id))
   })
 
-  app.get('/api/comms/endpoints/:id/grant-candidates', async (request, reply) => {
+  app.get('/api/v1/comms/endpoints/:id/grant-candidates', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -75,7 +75,7 @@ export const registerCustomerCommsEndpointRoutes = (
     return respond(reply, () => listChannelGrantCandidates(deps, actor, params.id))
   })
 
-  app.put('/api/comms/endpoints/:id/grants/:userId', async (request, reply) => {
+  app.put('/api/v1/comms/endpoints/:id/grants/:userId', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -85,7 +85,7 @@ export const registerCustomerCommsEndpointRoutes = (
     return respond(reply, () => setChannelGrant(deps, actor, params.id, params.userId, input))
   })
 
-  app.delete('/api/comms/endpoints/:id/grants/:userId', async (request, reply) => {
+  app.delete('/api/v1/comms/endpoints/:id/grants/:userId', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -95,7 +95,7 @@ export const registerCustomerCommsEndpointRoutes = (
     return respond(reply, () => removeChannelGrant(prisma, actor, params.id, params.userId))
   })
 
-  app.patch('/api/comms/endpoints/:id/monitor', async (request, reply) => {
+  app.patch('/api/v1/comms/endpoints/:id/monitor', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -105,7 +105,7 @@ export const registerCustomerCommsEndpointRoutes = (
     return respond(reply, () => setChannelMonitor(deps, actor, params.id, input))
   })
 
-  app.post('/api/comms/endpoints/:id/activate', async (request, reply) => {
+  app.post('/api/v1/comms/endpoints/:id/activate', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply

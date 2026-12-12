@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import {
   attachOwnedPage,
@@ -87,9 +88,9 @@ export const registerBrowserCloudCanvasRoutes = (
   const touchSession = deps.browserCanvasOperations?.touchResumedSession ?? touchResumedSession
   const withControlLock = deps.browserCanvasOperations?.withCloudBrowserSessionControlLock
     ?? withCloudBrowserSessionControlLock
-  app.get('/api/browser-sessions/:sessionId/canvas', { websocket: true }, async (socket, request) => {
+  app.get('/api/v1/executors/browser-sessions/:sessionId/canvas', { websocket: true }, async (socket, request) => {
     let actorContext = request.actorContext
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
     const watchOnly = isWatchOnly(request.query)
     let closed = false
     let cdp: CdpClient | null = null

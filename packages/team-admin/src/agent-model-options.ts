@@ -11,7 +11,7 @@ import {
 /**
  * A person's own linked subscriptions as model options. The organisation's
  * models are not listed here: an agent chooses them by tier
- * (`GET /api/inference/tiers`), and no organisation setting filters a
+ * (`GET /api/v1/inference/tiers`), and no organisation setting filters a
  * person's own plan (docs/standards/personal-model-subscriptions.md).
  */
 export const listSubscriptionModelOptions = async (

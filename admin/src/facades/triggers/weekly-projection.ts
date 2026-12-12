@@ -13,7 +13,7 @@ export type Projection = {
 
 export function useOwnedWeeklyTasks(agentId: string) {
   return useAdmittedQuery<(Projection & { id: string })[]>({
-    path: `/api/agents/${agentId}/weekly-projections`,
+    path: `/api/v1/workflows/agents/${agentId}/weekly-projections`,
     placeholderData: () => undefined,
     queryKey: (generation) => triggerKeys.weeklyTasks(agentId, generation),
   })
@@ -21,7 +21,7 @@ export function useOwnedWeeklyTasks(agentId: string) {
 
 export function useWeeklyProjection(triggerId: string) {
   return useAdmittedQuery<Projection>({
-    path: `/api/triggers/${triggerId}/weekly-projection`,
+    path: `/api/v1/workflows/triggers/${triggerId}/weekly-projection`,
     placeholderData: () => undefined,
     queryKey: (generation) => triggerKeys.weeklyProjection(triggerId, generation),
   })
@@ -34,7 +34,7 @@ export function useChangeWeeklyProjection(
   const queries = useQueryClient()
   const context = useTeamContentContext()
   const key = triggerKeys.weeklyProjection(triggerId, context.generation)
-  const url = `/api/triggers/${triggerId}/weekly-projection`
+  const url = `/api/v1/workflows/triggers/${triggerId}/weekly-projection`
   return useMutation({
     mutationKey: key,
     mutationFn: (input: { authorize: boolean; expectedScope: string }) => api.post(url, input),

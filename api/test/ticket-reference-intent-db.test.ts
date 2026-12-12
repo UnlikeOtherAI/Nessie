@@ -24,7 +24,7 @@ databaseTest('ticket intents stay under their source, address its author, and le
     threadId: seed.thread.id, role: 'assistant', agentId: seed.agent.id, content: 'Tickets',
     metadata: { taskListPresentation: { schemaVersion: 1, taskIds: [ticket.id, privateTicketId] } },
   } })
-  const url = `/api/threads/${seed.thread.id}/messages`
+  const url = `/api/v1/messaging/threads/${seed.thread.id}/messages`
   const intent = { action: 'explain', messageId: source.id, taskIds: [ticket.id] }
   const body = { clientMessageId: randomUUID(), ticketReference: intent, rootMessageId: source.id, content: 'Explain priority' }
   const post = (payload: Record<string, unknown>) => app.inject({ method: 'POST', url, payload })

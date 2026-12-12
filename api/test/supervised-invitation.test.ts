@@ -50,7 +50,7 @@ test('a supervised invitation is a team admin\'s, and never for an admin role', 
   await withUoaEnv(async () => {
     const asMember = await makeApp(actorContextFor(['member']), forbidUpstream('a member may not invite a supervised member'))
     try {
-      const response = await asMember.inject({ method: 'POST', url: '/api/team/invitations',
+      const response = await asMember.inject({ method: 'POST', url: '/api/v1/identity/team/invitations',
         payload: { email: 'child@acme.test', supervision: { ageBand: '8-9' } } })
       assert.equal(response.statusCode, 403)
       assert.equal(response.json().error.code, 'ORGANIZATION_ADMIN_REQUIRED')
@@ -59,11 +59,11 @@ test('a supervised invitation is a team admin\'s, and never for an admin role', 
     }
     const asAdmin = await makeApp(actorContextFor(['admin']), forbidUpstream('an admin invitation is never supervised'))
     try {
-      const response = await asAdmin.inject({ method: 'POST', url: '/api/team/invitations',
+      const response = await asAdmin.inject({ method: 'POST', url: '/api/v1/identity/team/invitations',
         payload: { email: 'parent@acme.test', teamRole: 'admin', supervision: { ageBand: null } } })
       assert.equal(response.statusCode, 400)
       assert.equal(response.json().error.code, 'SUPERVISED_ADMIN_INVITATION')
-      const owner = await asAdmin.inject({ method: 'POST', url: '/api/team/invitations',
+      const owner = await asAdmin.inject({ method: 'POST', url: '/api/v1/identity/team/invitations',
         payload: { email: 'parent@acme.test', teamRole: 'owner', supervision: {} } })
       assert.equal(owner.statusCode, 400)
     } finally {
@@ -77,7 +77,7 @@ test('an ordinary invitation sends no supervision to UnlikeOtherAI and reads no 
     const calls: StubCall[] = []
     const app = await makeApp(actorContextFor(['admin']), rosterDeps(calls, () => json({ status: 'ok' })))
     try {
-      const response = await app.inject({ method: 'POST', url: '/api/team/invitations',
+      const response = await app.inject({ method: 'POST', url: '/api/v1/identity/team/invitations',
         payload: { email: 'gran@acme.test' } })
       assert.equal(response.statusCode, 200)
       assert.equal(calls.length, 1)

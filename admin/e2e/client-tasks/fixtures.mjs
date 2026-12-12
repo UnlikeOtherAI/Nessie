@@ -21,23 +21,23 @@ export const createClientTaskFixture = (options = {}) => {
   let delay = 0
   const respond = async (route, request) => {
     const url = new URL(request.url()); const path = url.pathname
-    if (bell && path === '/api/alerts/summary') return json(route, { assignedWork: { projects: {}, total: 0 },
+    if (bell && path === '/api/v1/messaging/alerts/summary') return json(route, { assignedWork: { projects: {}, total: 0 },
       knowledge: { projects: {}, total: 0 }, unreadCount: bellRead ? 0 : 1 })
-    if (bell && path === '/api/alerts') return route.fulfill({ status: 200, contentType: 'application/json',
+    if (bell && path === '/api/v1/messaging/alerts') return route.fulfill({ status: 200, contentType: 'application/json',
       body: JSON.stringify({ data: [{ id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', kind: 'task_due',
         taskId: '44444444-aaaa-4444-8444-444444444444', actorDisplayName: null, actorUserId: null, actorAgentId: null,
         readAt: bellRead ? new Date().toISOString() : null, createdAt: new Date().toISOString(),
         isAnnouncement: false, metadata: null }],
       meta: { hasMore: false, nextCursor: null, prevCursor: null } }) })
-    if (bell && path === '/api/alerts/read') { bellRead = true; return json(route, { read: 1, unreadCount: 0 }) }
-    if (!path.startsWith('/api/comms/tasks')) return base.respond(route, request)
+    if (bell && path === '/api/v1/messaging/alerts/read') { bellRead = true; return json(route, { read: 1, unreadCount: 0 }) }
+    if (!path.startsWith('/api/v1/comms/tasks')) return base.respond(route, request)
     if (delay) await new Promise(resolve => setTimeout(resolve, delay))
     if (refuse) return route.fulfill({ status: 503, contentType: 'application/json',
       body: JSON.stringify({ error: { code: 'CRM_UNAVAILABLE', message: 'CRM_UNAVAILABLE' } }) })
     if (failSave && request.method() === 'POST') return route.fulfill({ status: 503, contentType: 'application/json',
       body: JSON.stringify({ error: { code: 'UNAVAILABLE', message: 'UNAVAILABLE' } }) })
-    if (path === '/api/comms/tasks/people') return json(route, people)
-    if (path === '/api/comms/tasks' && request.method() === 'GET') {
+    if (path === '/api/v1/comms/tasks/people') return json(route, people)
+    if (path === '/api/v1/comms/tasks' && request.method() === 'GET') {
       if (paged) return json(route, url.searchParams.get('cursor') ? { items: [items[1]],
         meta: { hasMore: false, nextCursor: null, prevCursor: null } } : { items: [],
         meta: { hasMore: true, nextCursor: 'synthetic-next-page', prevCursor: null } })
@@ -47,7 +47,7 @@ export const createClientTaskFixture = (options = {}) => {
         && (state === 'history' ? ['done', 'cancelled', 'failed'].includes(item.task.status) : !['done', 'cancelled', 'failed'].includes(item.task.status))
         && (state !== 'overdue' || new Date(item.task.dueDate) < new Date())), meta: { hasMore: false, nextCursor: null, prevCursor: null } })
     }
-    if (path === '/api/comms/tasks' && request.method() === 'POST') {
+    if (path === '/api/v1/comms/tasks' && request.method() === 'POST') {
       const body = request.postDataJSON()
       const item = make(`${String(items.length + 1).repeat(8)}-aaaa-4333-8333-333333333333`, body.title, body.assigneeUserId, body.dueDate)
       item.task.clientReference = body.clientReference

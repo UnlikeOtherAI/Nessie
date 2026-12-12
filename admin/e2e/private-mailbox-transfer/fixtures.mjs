@@ -26,16 +26,16 @@ export const createTransferFixture = ({ unknownIdentity = false } = {}) => {
     const path = decodeURIComponent(new URL(request.url()).pathname)
     const json = (data, status = 200) => route.fulfill({ body: JSON.stringify({ data }), status,
       contentType: 'application/json' })
-    if (path === `/api/accounts/mailbox:${id}/mail-sync`) return json({
+    if (path === `/api/v1/identity/accounts/mailbox:${id}/mail-sync`) return json({
       pollIntervalMinutes: null, defaultPollIntervalMinutes: 10, canManage: true })
-    if (path === '/api/accounts/access-check-capability') return json({ allowed: false })
-    if (path === `/api/accounts/mailbox:${id}`) return json({ account, usedIn: { agents: [], projects: [], automations: [], browsers: [], hiddenCount: 0 } })
-    if (path === `/api/accounts/mailbox:${id}/agents`) return json({ subjectId: account.id,
+    if (path === '/api/v1/identity/accounts/access-check-capability') return json({ allowed: false })
+    if (path === `/api/v1/identity/accounts/mailbox:${id}`) return json({ account, usedIn: { agents: [], projects: [], automations: [], browsers: [], hiddenCount: 0 } })
+    if (path === `/api/v1/identity/accounts/mailbox:${id}/agents`) return json({ subjectId: account.id,
       rule: 'listed', canManage: true, agents: [], manageReason: null, toolsLabel: 'Mailbox tools' })
-    if (path === '/api/mailbox-connections') return json({ connections: transferred ? [] : [connection] })
-    if (path === '/api/accounts') return json({ accounts: transferred ? [] : [account] })
-    if (path === `/api/mailbox-connections/${id}/transfer-recipients`) return json({ users: [user] })
-    if (path === `/api/mailbox-connections/${id}/transfer`) {
+    if (path === '/api/v1/comms/mailbox-connections') return json({ connections: transferred ? [] : [connection] })
+    if (path === '/api/v1/identity/accounts') return json({ accounts: transferred ? [] : [account] })
+    if (path === `/api/v1/comms/mailbox-connections/${id}/transfer-recipients`) return json({ users: [user] })
+    if (path === `/api/v1/comms/mailbox-connections/${id}/transfer`) {
       requests.push(request.postDataJSON())
       if (reject) return route.fulfill({ status: 403, contentType: 'application/json',
         body: JSON.stringify({ error: { code: 'NOT_PERMITTED', message: 'Recipient is no longer a member.' } }) })

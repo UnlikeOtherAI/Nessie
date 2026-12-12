@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, UpdateAgentBodySchema } from '../contracts/agents.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -17,7 +18,7 @@ export const registerAgentConfigurationRoutes = (
 ): void => {
   const { requireActorContext } = deps
 
-  app.put('/api/agents/:agentId', async (request, reply) => {
+  app.put('/api/v1/agents/:agentId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -28,7 +29,7 @@ export const registerAgentConfigurationRoutes = (
       return reply
     }
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     let agent
     try {
       // The one function the MCP `nessie_agent_update` tool calls too.

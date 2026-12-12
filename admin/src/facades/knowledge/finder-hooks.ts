@@ -24,7 +24,7 @@ import {
 import { retryFailedKnowledgeRead, useSavedKnowledgeRead } from './useSavedKnowledgeRead'
 import { refreshWrittenKnowledgePage, refreshWrittenKnowledgePages } from './written-directory'
 
-const BASE = '/api/knowledge-base'
+const BASE = '/api/v1/knowledge'
 
 export const useKnowledgeRoot = (enabled = true) => {
   const query = useApiQuery<KnowledgeRoot>({

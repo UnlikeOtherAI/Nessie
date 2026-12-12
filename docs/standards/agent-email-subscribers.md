@@ -17,7 +17,7 @@ while everything the run read is something each of them may read in the team.
   admin grants it like any explicit-grant tool; a recruit that declares the
   `email_subscribers` access ([Nessie recruits](nessie-recruits.md#access))
   gets it with that access. Granting the access through
-  `PUT /api/recruits/agents/:agentId/access/email_subscribers` (or the hire)
+  `PUT /api/v1/agents/recruits/agents/:agentId/access/email_subscribers` (or the hire)
   first turns the agent's own mailbox on to receive and send, as the person
   granting it (`turnAgentMailboxSendingOn`, `api/src/services/agent-mailbox-consent.ts`),
   with the same consent origin the Access tab's switches write. Without email
@@ -27,7 +27,7 @@ while everything the run read is something each of them may read in the team.
   write emails for a person's Send (`email_send`).
 - **Each person switches it for themselves.** `agent_email_subscriptions` holds
   one row per agent and person: who, in which team, since when. Nothing else,
-  and never an address. `GET|PUT /api/agents/:agentId/email-subscription`
+  and never an address. `GET|PUT /api/v1/comms/agents/:agentId/email-subscription`
   (`api/src/routes/agent-email-subscription.ts`) reads and sets the reader's own
   row, for an agent of the selected team they can open
   (`isAgentAccessibleToActor`). Turning it on needs an agent that may send
@@ -62,7 +62,7 @@ too; a picture saved from a public address (`web_picture_save`) is not
 - **A restriction**: the gate escalates, with the scopes on the card, to the
   agent's steward (`resolveEmailApprover`), as `email_send` does. The card
   in the run's conversation shows the email whole, as the reviewer would get
-  it, with Send and Cancel: `GET /api/agent-email/approvals/:approvalId/subscriber-email`
+  it, with Send and Cancel: `GET /api/v1/comms/agent-email/approvals/:approvalId/subscriber-email`
   (`api/src/routes/agent-email-subscriber-preview.ts`) draws it from the frozen
   call, checked against the approval's argument hash, with the send's own
   builder, only for the pinned reviewer in the approval's team; a picture the

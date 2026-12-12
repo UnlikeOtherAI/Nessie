@@ -26,7 +26,7 @@ const today = '2026-11-03'
 const client = { get: async (path: string) => {
   const { pathname, searchParams: params } = new URL(path, location.origin)
   const area = params.get('area')
-  if (pathname === '/api/finance/cash') {
+  if (pathname === '/api/v1/finance/cash') {
     const status = params.get('receiptStatus')
     const selectedReceiptStatus = status === 'auto' ? 'unposted' : status
     return { ...scope, area, read: true, write: true, reconcile: true, preferredCurrency: 'GBP', page: 1,
@@ -36,7 +36,7 @@ const client = { get: async (path: string) => {
   }
   if (pathname.endsWith('/labels')) return { ...scope, write: true, labels: [] }
   if (pathname.endsWith('/overview')) return { ...scope, balances: [], through: today }
-  if (pathname === '/api/finance/cash/reports') return { ...scope, page: Number(params.get('page')), total: 30,
+  if (pathname === '/api/v1/finance/cash/reports') return { ...scope, page: Number(params.get('page')), total: 30,
     sources: [], exports: [], balances: [], totals: [], reporting: null, canExport: false,
     excludedMissingRate: 0, excludedOutOfRange: 0, period: { since: params.get('since'), until: params.get('until') } }
   if (pathname.endsWith('/general-ledger/reports')) return { statement: null }

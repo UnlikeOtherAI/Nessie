@@ -23,7 +23,7 @@ import { withMetaFixture, type MetaFixture } from './comms-meta-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-/** Copies are plain rows owned by the person, as `POST /api/uploads` would leave them. */
+/** Copies are plain rows owned by the person, as `POST /api/v1/knowledge/uploads` would leave them. */
 const fakeFiles = (fixture: MetaFixture) => {
   const copied: string[] = []
   const deleted: string[] = []

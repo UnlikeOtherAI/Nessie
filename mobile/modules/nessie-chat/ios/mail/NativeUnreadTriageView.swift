@@ -308,7 +308,7 @@ struct NativeUnreadTriageView: View {
     if summary == .null { loading = true }
     defer { loading = false }
     do {
-      summary = try await api.get("/api/channels/inbox/unread")
+      summary = try await api.get("/api/v1/messaging/channels/inbox/unread")
       error = nil
     } catch is CancellationError {
     } catch {
@@ -323,7 +323,7 @@ struct NativeUnreadTriageView: View {
     let snapshot = summary
     applyLocalChannelRemoval(channelID)
     do {
-      _ = try await api.page("/api/channels/inbox/mark-read", "POST", [
+      _ = try await api.page("/api/v1/messaging/channels/inbox/mark-read", "POST", [
         "scope": "channel",
         "channelId": channelID,
       ])
@@ -359,7 +359,7 @@ struct NativeUnreadTriageView: View {
     for entry in visibleEntries { applyLocalChannelRemoval(entry.channelID) }
     do {
       for body in scopes {
-        _ = try await api.page("/api/channels/inbox/mark-read", "POST", body)
+        _ = try await api.page("/api/v1/messaging/channels/inbox/mark-read", "POST", body)
       }
       NotificationCenter.default.post(name: .nessieMailDidMutate, object: nil, userInfo: ["origin": "triage"])
       await load()

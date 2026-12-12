@@ -69,7 +69,7 @@ export const socialCommentForm = async (browser, { name, options }) => {
   await dialog.waitFor({ state: 'detached' })
   const creates = await posted(page)
   assert.equal(creates.length, 2, 'one refused create, one accepted')
-  assert.equal(creates[1].path, `/api/agents/${AGENT_ID}/triggers`)
+  assert.equal(creates[1].path, `/api/v1/workflows/agents/${AGENT_ID}/triggers`)
   assert.equal(creates[1].body.type, 'event')
   assert.equal(creates[1].body.targetChannelId, undefined, 'no channel is posted for an event with a room of its own')
   assert.deepEqual(creates[1].body.config, {

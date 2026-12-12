@@ -60,7 +60,7 @@ export const installQueryApi = (switches: QueryFixtureSwitches) => {
   let seq = 40
   let views = 0
 
-  /** The answer for a request under `/api/tables/:tableId`, or null when it is another half's. */
+  /** The answer for a request under `/api/v1/tables/:tableId`, or null when it is another half's. */
   const answer = (
     current: TableDetailResponse, rest: string, method: string, body: unknown,
     saveDetail: (detail: TableDetailResponse) => void,

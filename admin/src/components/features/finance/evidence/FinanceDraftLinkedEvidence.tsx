@@ -16,7 +16,7 @@ export const FinanceDraftLinkedEvidence = ({ draftId, attachmentId }: { draftId:
   const { t } = useTranslation('finance'); const { t: common } = useTranslation('common')
   const api = useApiClient(); const session = useOptionalAuthSession(); const actor = useFinancePageAdmission()
   const navigate = useOpenRoute()
-  const path = '/api/finance/drafts/' + draftId + '/files/' + attachmentId
+  const path = '/api/v1/finance/drafts/' + draftId + '/files/' + attachmentId
   const metadata = useFinancePageRead(['draft-file', draftId, attachmentId], () =>
     readLinkedFinanceEvidence(api, draftId, attachmentId), true)
   const holder = metadata.data?.source

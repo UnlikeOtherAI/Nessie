@@ -8,7 +8,7 @@ export const useTaskPages = (taskId?: string) =>
   useApiQuery<KnowledgePageRecord[]>({
     enabled: Boolean(taskId),
     keepPrevious: true,
-    path: `/api/knowledge-base/tasks/${taskId}/pages`,
+    path: `/api/v1/knowledge/tasks/${taskId}/pages`,
     queryKey: taskKeys.documents(taskId),
   })
 
@@ -16,7 +16,7 @@ export const useCreateTaskPage = (taskId?: string) =>
   useApiMutation({
     invalidate: [taskKeys.documents(taskId)],
     mutationFn: (api, input: { title: string; body?: string; kind?: 'document' | 'spreadsheet' }) =>
-      api.post<KnowledgePageRecord>(`/api/knowledge-base/tasks/${taskId}/pages`, input),
+      api.post<KnowledgePageRecord>(`/api/v1/knowledge/tasks/${taskId}/pages`, input),
   })
 
 type UploadVars = { file: File; onProgress?: (progress: UploadProgress) => void }
@@ -26,6 +26,6 @@ export const useUploadTaskFile = (taskId?: string) => {
   return useApiMutation({
     invalidate: [taskKeys.documents(taskId)],
     mutationFn: (_api, { file, onProgress }: UploadVars) =>
-      uploadFileWithProgress<KnowledgePageRecord>(`/api/knowledge-base/tasks/${taskId}/files`, file, token, onProgress),
+      uploadFileWithProgress<KnowledgePageRecord>(`/api/v1/knowledge/tasks/${taskId}/files`, file, token, onProgress),
   })
 }

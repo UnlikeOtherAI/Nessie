@@ -154,7 +154,7 @@ export const UserPreferencesSchema = z.object({
 export type UserPreferences = z.infer<typeof UserPreferencesSchema>
 
 // Avatar precedence (resolved by the client): the UnlikeOtherAI-hosted picture
-// (relayed at GET /api/users/:id/avatar, 404 for an unlinked user) comes first
+// (relayed at GET /api/v1/identity/users/:id/avatar, 404 for an unlinked user) comes first
 // — UOA owns the profile — then `avatarAttachmentId` (a locally uploaded
 // avatar, only reachable in deployments with no UOA), then `avatarUrl` (the
 // provider/Google picture), then initials.

@@ -52,7 +52,7 @@ export const NativeKelpieBridge = () => {
     const grant = async (): Promise<KelpieHostSession> => {
       const captured = current.current.scope
       if (!current.current.person) throw new Error('Nessie sign-in required')
-      const value = await current.current.api.post('/api/kelpie/session', {}, undefined, KelpieHostSessionSchema)
+      const value = await current.current.api.post('/api/v1/integrations/kelpie/session', {}, undefined, KelpieHostSessionSchema)
       if (captured !== current.current.scope) throw new Error('Nessie session changed')
       return value
     }

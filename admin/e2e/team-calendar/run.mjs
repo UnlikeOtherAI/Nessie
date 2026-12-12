@@ -195,7 +195,7 @@ try {
     return { status: response.status, json: await response.json().catch(() => null) }
   }
   const stored = async (key) => {
-    const result = await request(`/api/settings/scoped?keys=${key}&scope=user`)
+    const result = await request(`/api/v1/workflows/settings/scoped?keys=${key}&scope=user`)
     return result.json?.data?.settings?.find((setting) => setting.key === key)?.value ?? null
   }
 
@@ -221,7 +221,7 @@ try {
     await context.route('**/api/auth/me', intercept((json) => {
       if (json?.data?.user) json.data.user.preferences = { ...json.data.user.preferences, language }
     }))
-    await context.route('**/api/calendar/team-week?*', intercept((json) => {
+    await context.route('**/api/v1/comms/calendar/team-week?*', intercept((json) => {
       if (json?.data) {
         serverWeeks.push(structuredClone(json.data))
         json.data = fillProviderAnswers(json.data)
@@ -252,7 +252,7 @@ try {
   // ── What the server itself says, before any provider answer is filled in ──
   const from = at(0)
   const to = new Date(Date.parse(from) + 86_400_000).toISOString()
-  const direct = await request(`/api/calendar/team-week?from=${from}&to=${to}`)
+  const direct = await request(`/api/v1/comms/calendar/team-week?from=${from}&to=${to}`)
   assert.equal(direct.status, 200)
   const byName = new Map(direct.json.data.people.map((person) => [person.displayName, person]))
   assert.equal(direct.json.data.roster.length, 7, 'the roster names the whole team')
@@ -266,10 +266,10 @@ try {
   assert.deepEqual(byName.get('Tomas').timeOff, [{ start: at(0), end: at(23) }],
     'time off shows whatever the person shows of their calendar, without its id')
   assert.equal(byName.get('Tomas').workingHours, null)
-  const narrowed = await request(`/api/calendar/team-week?from=${from}&to=${to}&people=${people.Jana.id}`)
+  const narrowed = await request(`/api/v1/comms/calendar/team-week?from=${from}&to=${to}&people=${people.Jana.id}`)
   assert.deepEqual(narrowed.json.data.people.map((person) => person.displayName), ['Jana'])
   assert.equal(narrowed.json.data.roster.length, 7, 'narrowing the read never narrows the roster')
-  assert.equal((await request(`/api/calendar/team-week?from=${from}&to=${to}&people=jana`)).status, 400)
+  assert.equal((await request(`/api/v1/comms/calendar/team-week?from=${from}&to=${to}&people=jana`)).status, 400)
   check('the real API: roster, each choice, hours and time off always shown, and a read narrowed to one person')
 
   // ── 1280 px ─────────────────────────────────────────────────────────────
@@ -510,7 +510,7 @@ try {
 
     // Schedule a meeting from the free stretch: the request the page sends.
     let meeting = null
-    await page.route('**/api/calendar/meetings', async (route) => {
+    await page.route('**/api/v1/comms/calendar/meetings', async (route) => {
       meeting = route.request().postDataJSON()
       await route.fulfill({ status: 201, json: { data: { id: 'journey-event', provider: 'google', invited: meeting.guests.length } } })
     })
@@ -692,7 +692,7 @@ try {
       ownerUserId: people.Eva.id, name: '', createdByUserId: people.Eva.id } })
     await prisma.nessieCalendarEvent.create({ data: { calendarId: evaOwn.id, organizationId, teamId, title: 'Dentist',
       startsAt: new Date(at(14)), endsAt: new Date(at(15)), createdByUserId: people.Eva.id } })
-    const withEva = await request(`/api/calendar/team-week?from=${from}&to=${to}`)
+    const withEva = await request(`/api/v1/comms/calendar/team-week?from=${from}&to=${to}`)
     const eva = withEva.json.data.people.find((person) => person.displayName === 'Eva')
     assert.equal(eva.calendar, 'connected', 'a person who keeps a calendar in Nessie is a person whose time is known')
     assert.deepEqual(eva.events.map((event) => [event.start, event.title]), [[at(14), undefined]],

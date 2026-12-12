@@ -196,7 +196,7 @@ test('owners and admins can enable to-dos while creating an agent; members canno
     const refused = await member.app.inject({
       method: 'POST',
       payload: { name: 'Member-enabled to-do agent', todosEnabled: true },
-      url: '/api/agents',
+      url: '/api/v1/agents',
     })
 
     assert.equal(refused.statusCode, 403)
@@ -217,7 +217,7 @@ test('owners and admins can enable to-dos while creating an agent; members canno
         name: 'Owner-enabled to-do agent',
         todosEnabled: true,
       },
-      url: '/api/agents',
+      url: '/api/v1/agents',
     })
 
     assert.equal(created.statusCode, 201, created.body)
@@ -233,7 +233,7 @@ test('owners and admins can enable to-dos while creating an agent; members canno
     const created = await ordinaryMember.app.inject({
       method: 'POST',
       payload: { avatarAttachmentId, name: 'Member-default to-do agent' },
-      url: '/api/agents',
+      url: '/api/v1/agents',
     })
 
     assert.equal(created.statusCode, 201, created.body)

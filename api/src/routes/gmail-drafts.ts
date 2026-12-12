@@ -141,11 +141,11 @@ export const registerGmailDraftRoutes = (
     throw error
   }
 
-  // ── GET /api/gmail/drafts/:id/status ──────────────────────────────────────
+  // ── GET /api/v1/comms/gmail/drafts/:id/status ──────────────────────────────────────
   // This is intentionally separate from the content-bearing draft read. It
   // lets a reloaded composer settle an already-created action even after Gmail
   // has deleted its source draft, without asking for recipients or body.
-  app.get('/api/gmail/drafts/:id/status', async (request, reply) => {
+  app.get('/api/v1/comms/gmail/drafts/:id/status', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // A non-uuid id would reach Prisma and raise P2023, answering 500 where an
@@ -174,8 +174,8 @@ export const registerGmailDraftRoutes = (
     })
   })
 
-  // ── GET /api/gmail/drafts/:id ─────────────────────────────────────────────
-  app.get('/api/gmail/drafts/:id', async (request, reply) => {
+  // ── GET /api/v1/comms/gmail/drafts/:id ─────────────────────────────────────────────
+  app.get('/api/v1/comms/gmail/drafts/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(DraftIdParamsSchema, request.params, reply, 'params')
@@ -214,8 +214,8 @@ export const registerGmailDraftRoutes = (
     }
   })
 
-  // ── PATCH /api/gmail/drafts/:id ───────────────────────────────────────────
-  app.patch('/api/gmail/drafts/:id', async (request, reply) => {
+  // ── PATCH /api/v1/comms/gmail/drafts/:id ───────────────────────────────────────────
+  app.patch('/api/v1/comms/gmail/drafts/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(DraftIdParamsSchema, request.params, reply, 'params')
@@ -243,11 +243,11 @@ export const registerGmailDraftRoutes = (
     }
   })
 
-  // ── POST /api/gmail/drafts/:id/send ───────────────────────────────────────
+  // ── POST /api/v1/comms/gmail/drafts/:id/send ───────────────────────────────────────
   // A person clicking Send on their own draft. Not an agent action, so no
   // approval machinery — but the same fingerprint check, because the draft can
   // change between the card rendering and the click.
-  app.post('/api/gmail/drafts/:id/send', async (request, reply) => {
+  app.post('/api/v1/comms/gmail/drafts/:id/send', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
     if (actorContext.actionContext.agentCredentialId) {
@@ -291,8 +291,8 @@ export const registerGmailDraftRoutes = (
     }
   })
 
-  // ── POST /api/gmail/drafts/:id/undo ───────────────────────────────────────
-  app.post('/api/gmail/drafts/:id/undo', async (request, reply) => {
+  // ── POST /api/v1/comms/gmail/drafts/:id/undo ───────────────────────────────────────
+  app.post('/api/v1/comms/gmail/drafts/:id/undo', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireDraftUndoRequest(request, reply, deps)) return reply
     const params = parseInput(DraftIdParamsSchema, request.params, reply, 'params')
@@ -318,8 +318,8 @@ export const registerGmailDraftRoutes = (
     }
   })
 
-  // ── DELETE /api/gmail/drafts/:id ──────────────────────────────────────────
-  app.delete('/api/gmail/drafts/:id', async (request, reply) => {
+  // ── DELETE /api/v1/comms/gmail/drafts/:id ──────────────────────────────────────────
+  app.delete('/api/v1/comms/gmail/drafts/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(DraftIdParamsSchema, request.params, reply, 'params')
@@ -342,7 +342,7 @@ export const registerGmailDraftRoutes = (
   })
 
   // ── Standing send consent ─────────────────────────────────────────────────
-  app.get('/api/gmail/send-grants', async (request, reply) => {
+  app.get('/api/v1/comms/gmail/send-grants', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     return createApiResponse({
@@ -353,7 +353,7 @@ export const registerGmailDraftRoutes = (
     })
   })
 
-  app.post('/api/gmail/send-grants', async (request, reply) => {
+  app.post('/api/v1/comms/gmail/send-grants', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(GrantSchema, request.body, reply)
@@ -404,14 +404,14 @@ export const registerGmailDraftRoutes = (
     })
   })
 
-  // ── POST /api/gmail/send-grants/from-approval ─────────────────────────────
+  // ── POST /api/v1/comms/gmail/send-grants/from-approval ─────────────────────────────
   // "Don't ask me again", from the approval card.
   //
   // The client knows the approval, not the mailbox — resolving the connection
   // here keeps the caller from having to name one, and keeps a caller from
   // naming somebody else's. The grant is only ever created for the person the
   // approval is pinned to.
-  app.post('/api/gmail/send-grants/from-approval', async (request, reply) => {
+  app.post('/api/v1/comms/gmail/send-grants/from-approval', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(FromApprovalSchema, request.body, reply)
@@ -491,7 +491,7 @@ export const registerGmailDraftRoutes = (
     })
   })
 
-  app.delete('/api/gmail/send-grants/:id', async (request, reply) => {
+  app.delete('/api/v1/comms/gmail/send-grants/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(DraftIdParamsSchema, request.params, reply, 'params')

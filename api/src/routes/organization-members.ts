@@ -38,7 +38,7 @@ import type { RouteDeps } from './types.js'
  * The organisation-wide roster: every member of the caller's UOA organisation,
  * with their ORG role — never scoped to a single team.
  *
- * This is deliberately a separate route from `/api/team/members`
+ * This is deliberately a separate route from `/api/v1/identity/team/members`
  * (routes/team-members.ts), which is correctly TEAM-scoped and stays
  * that way. Before this file existed, the "Organization → Members" admin
  * page rendered the team-scoped roster, so it silently showed only whoever
@@ -203,7 +203,7 @@ export const registerOrganizationMembersRoutes = (
    * team roster uses, so this page can show a person beside the agents they
    * steward without Nessie storing a second copy of UOA's roster.
    */
-  app.get('/api/organization/members', { config: { sessionAuthority: 'organization' } }, async (request, reply) =>
+  app.get('/api/v1/identity/organization/members', { config: { sessionAuthority: 'organization' } }, async (request, reply) =>
     relayPage(request, reply, async (orgId, actorContext, subjectDeps) => {
       const page = await listOrganisationMembers(
         orgId,
@@ -224,19 +224,19 @@ export const registerOrganizationMembersRoutes = (
       }
     }))
 
-  app.get('/api/organization/member-invitation-targets', { config: { sessionAuthority: 'organization' } },
+  app.get('/api/v1/identity/organization/member-invitation-targets', { config: { sessionAuthority: 'organization' } },
     async (request, reply) =>
     relayPage(request, reply, async (orgId, _actorContext, subjectDeps) =>
       listMemberInvitationTargets(orgId, RosterQuerySchema.parse(request.query), subjectDeps)))
 
-  app.get('/api/organization/member-invitations', { config: { sessionAuthority: 'organization' } },
+  app.get('/api/v1/identity/organization/member-invitations', { config: { sessionAuthority: 'organization' } },
     async (request, reply) =>
     relayPage(request, reply, async (orgId, _actorContext, subjectDeps) =>
       listOrganisationMemberInvitations(orgId, RosterQuerySchema.parse(request.query), subjectDeps)))
 
   for (const action of ['resend', 'revoke'] as const) {
     app.post<{ Params: { inviteId: string } }>(
-      `/api/organization/member-invitations/:inviteId/${action}`, { config: { sessionAuthority: 'organization' } },
+      `/api/v1/identity/organization/member-invitations/:inviteId/${action}`, { config: { sessionAuthority: 'organization' } },
       async (request, reply) =>
         relay(
           request,
@@ -262,7 +262,7 @@ export const registerOrganizationMembersRoutes = (
     )
   }
 
-  app.post('/api/organization/member-invitations', { config: { sessionAuthority: 'organization' } },
+  app.post('/api/v1/identity/organization/member-invitations', { config: { sessionAuthority: 'organization' } },
     async (request, reply) =>
     relay(
       request,
@@ -300,7 +300,7 @@ export const registerOrganizationMembersRoutes = (
     ))
 
   app.put<{ Params: { uoaSub: string } }>(
-    '/api/organization/members/:uoaSub/role', { config: { sessionAuthority: 'organization' } },
+    '/api/v1/identity/organization/members/:uoaSub/role', { config: { sessionAuthority: 'organization' } },
     async (request, reply) =>
       relay(
         request,
@@ -321,14 +321,14 @@ export const registerOrganizationMembersRoutes = (
   )
 
   app.get<{ Params: { uoaSub: string } }>(
-    '/api/organization/members/:uoaSub/teams', { config: { sessionAuthority: 'organization' } },
+    '/api/v1/identity/organization/members/:uoaSub/teams', { config: { sessionAuthority: 'organization' } },
     async (request, reply) =>
       relay(request, reply, {}, async (orgId, _body, subjectDeps) =>
         listOrganisationMemberTeamAccess(orgId, request.params.uoaSub, subjectDeps)),
   )
 
   app.put<{ Params: { uoaSub: string } }>(
-    '/api/organization/members/:uoaSub/teams', { config: { sessionAuthority: 'organization' } },
+    '/api/v1/identity/organization/members/:uoaSub/teams', { config: { sessionAuthority: 'organization' } },
     async (request, reply) =>
       relay(
         request,
@@ -392,7 +392,7 @@ export const registerOrganizationMembersRoutes = (
 
   for (const action of ['deactivate', 'reactivate'] as const) {
     app.post<{ Params: { uoaSub: string } }>(
-      `/api/organization/members/:uoaSub/${action}`, { config: { sessionAuthority: 'organization' } },
+      `/api/v1/identity/organization/members/:uoaSub/${action}`, { config: { sessionAuthority: 'organization' } },
       async (request, reply) =>
         relay(request, reply, {
           audit: {

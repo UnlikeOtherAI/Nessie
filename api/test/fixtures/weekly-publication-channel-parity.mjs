@@ -39,7 +39,7 @@ export async function prepareWeeklyChannelObserver({ database, fixture, ticketPh
 export async function checkWeeklyChannelParity({ t, client, f, observer, grant, fire, consent, checkpoint, beforeDeparture }) {
   const { firstWednesday, secondWednesday } = f
   const { threadId, channelId } = f.destination
-  const path = '/api/threads/' + threadId + '/messages'
+  const path = '/api/v1/messaging/threads/' + threadId + '/messages'
   const readTool = 'nessie_channels_messages_read'
   const writeTool = 'nessie_channels_message_send'
   const initialRuns = await observer.runIds(threadId)
@@ -152,7 +152,7 @@ export async function checkWeeklyChannelParity({ t, client, f, observer, grant, 
   }
   await observed('allowed-quotes')
   const checkCurrentTicketAcl = await beforeDeparture?.(posts, manifest.cases)
-  const left = await client.request('DELETE', '/api/channels/' + channelId + '/members/' + f.cy)
+  const left = await client.request('DELETE', '/api/v1/messaging/channels/' + channelId + '/members/' + f.cy)
   assert.equal(left.receipt.status, 204)
   t.diagnostic(JSON.stringify({ control: 'recipient-left-destination', ...left.receipt, channelId }))
   await checkpoint('member-withdrawn', { request: left.receipt })

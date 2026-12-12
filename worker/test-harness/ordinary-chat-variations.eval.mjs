@@ -136,7 +136,7 @@ test('compare the signed member and native page read at each selected conversati
     const { id, key, agentId, page, version, mentions } = plan
     const arm = plan.arms[state]
     const post = (attempt, url, body) => chat.api.withEvidenceAttempt(attempt, () => chat.api.observeSignedResource('POST', url, body))
-    const send = (attempt, content, rootMessageId) => post(attempt, '/api/threads/' + arm.thread + '/messages',
+    const send = (attempt, content, rootMessageId) => post(attempt, '/api/v1/messaging/threads/' + arm.thread + '/messages',
       { content, agentMentions: mentions, ...(rootMessageId ? { rootMessageId } : {}) })
     let first, message
     if (arm.paired) {
@@ -144,7 +144,7 @@ test('compare the signed member and native page read at each selected conversati
       first = result.ingress
       message = result.messageId
     } else {
-      first = arm.call ? await post(arm.ingress, '/api/voice/sessions/' + arm.call + '/pa-send',
+      first = arm.call ? await post(arm.ingress, '/api/v1/messaging/voice/sessions/' + arm.call + '/pa-send',
         { text: 'Read the assigned sample page.' }) : await send(arm.ingress, 'Read the assigned sample page.', arm.root)
       assert.equal(first.status, 201, first.body)
       const data = JSON.parse(first.body).data
@@ -153,7 +153,7 @@ test('compare the signed member and native page read at each selected conversati
     const ingressJob = await chat.dispatch(message, agentId, deps)
     const run = await prisma.run.findFirstOrThrow({ where: { agentId, threadId: arm.thread, triggerMessageId: message } })
     const read = (attempt, actor) => chat.api.withEvidenceAttempt(attempt, () => chat.api.observeSignedResource(
-      'GET', '/api/knowledge-base/pages/' + page, undefined, actor))
+      'GET', '/api/v1/knowledge/pages/' + page, undefined, actor))
     const signed = await read(arm.api, plan.userId)
     const control = state === 'deny' ? await read(arm.control, plan.author) : null
     const payload = await s.queuedPayload(run.id)

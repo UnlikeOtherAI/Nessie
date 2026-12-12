@@ -13,19 +13,19 @@ try {
   await warmAdmin(browser,'/comms/dashboard')
   for(const width of [390,1280]) {
     const base=createCommsFixtures()
-    const fixture={respond:(route,request)=>['/api/comms/newsletter/forms','/api/comms/contact-forms']
+    const fixture={respond:(route,request)=>['/api/v1/comms/newsletter/forms','/api/v1/comms/contact-forms']
       .includes(new URL(request.url()).pathname)
       ?route.fulfill({contentType:'application/json',body:JSON.stringify({data:{forms:[]}})})
       :base.respond({fulfill:answer=>{
       if(!answer.contentType?.includes('application/json'))return route.fulfill(answer)
       const response=JSON.parse(answer.body)
       const path=new URL(request.url()).pathname
-      if(path==='/api/comms/overview/queue')response.data.rows[0].assignee={userId:base.ids.colleague,label:null}
-      if(path==='/api/comms/overview/team')response.data.members[1].label=null
-      if(path==='/api/comms/assignees')response.data.assignees[1].displayName=null
+      if(path==='/api/v1/comms/overview/queue')response.data.rows[0].assignee={userId:base.ids.colleague,label:null}
+      if(path==='/api/v1/comms/overview/team')response.data.members[1].label=null
+      if(path==='/api/v1/comms/assignees')response.data.assignees[1].displayName=null
       if(path.endsWith('/grant-candidates'))response.data.users[0].displayName=null
       if(path.endsWith('/grants'))for(const grant of response.data.grants)grant.displayName=null
-      if(path===`/api/comms/conversations/${base.ids.conversation}`){
+      if(path===`/api/v1/comms/conversations/${base.ids.conversation}`){
         response.data.conversation.assignedUserId=base.ids.offlineColleague
         response.data.conversation.assignedUserLabel=null
       }

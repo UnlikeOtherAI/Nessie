@@ -37,13 +37,13 @@ test('platform route reads and actions reject organisation roles, agents, missin
     return { allowed: true }
   })
   const urls = [
-    { method: 'GET', url: '/api/policy/rules' },
-    { method: 'GET', url: '/api/policy/rules?scope=organization' },
-    { method: 'POST', url: '/api/policy/rules', payload: {} },
-    { method: 'PUT', url: '/api/policy/rules/rule', payload: {} },
-    { method: 'DELETE', url: '/api/policy/rules/rule' },
-    { method: 'POST', url: '/api/policy/rules/rule/bindings', payload: {} },
-    { method: 'DELETE', url: '/api/policy/rules/rule/bindings/binding' },
+    { method: 'GET', url: '/api/v1/workflows/policy/rules' },
+    { method: 'GET', url: '/api/v1/workflows/policy/rules?scope=organization' },
+    { method: 'POST', url: '/api/v1/workflows/policy/rules', payload: {} },
+    { method: 'PUT', url: '/api/v1/workflows/policy/rules/rule', payload: {} },
+    { method: 'DELETE', url: '/api/v1/workflows/policy/rules/rule' },
+    { method: 'POST', url: '/api/v1/workflows/policy/rules/rule/bindings', payload: {} },
+    { method: 'DELETE', url: '/api/v1/workflows/policy/rules/rule/bindings/binding' },
     { method: 'POST', url: '/api/auth/debug-login/admin-issue', payload: {} },
   ] as const
   try {

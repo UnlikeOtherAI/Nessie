@@ -43,11 +43,11 @@ try {
         return route.fulfill({ ...options, body: JSON.stringify(body) })
       },
     }, route.request()))
-    await context.route(`**/api/comms/endpoints/${fixture.ids.endpoint}/agents`,
+    await context.route(`**/api/v1/comms/endpoints/${fixture.ids.endpoint}/agents`,
       (route) => { agentReads += 1; return json(route, { agents: [], roomChannelId: roomId }) })
-    await context.route(`**/api/comms/endpoints/${fixture.ids.endpoint}/agent-candidates`,
+    await context.route(`**/api/v1/comms/endpoints/${fixture.ids.endpoint}/agent-candidates`,
       (route) => json(route, { agents: [] }))
-    await context.route('**/api/comms/endpoints', async (route) => fixture.respond({
+    await context.route('**/api/v1/comms/endpoints', async (route) => fixture.respond({
       fulfill: async (options) => {
         const body = JSON.parse(options.body)
         body.data.endpoints = body.data.endpoints.map((endpoint) => endpoint.id === fixture.ids.endpoint
@@ -56,7 +56,7 @@ try {
         return route.fulfill({ ...options, body: JSON.stringify(body) })
       },
     }, route.request()))
-    await context.route(`**/api/comms/endpoints/${fixture.ids.endpoint}/activity**`, (route) => {
+    await context.route(`**/api/v1/comms/endpoints/${fixture.ids.endpoint}/activity**`, (route) => {
       const url = new URL(route.request().url())
       if (url.pathname.endsWith('/threads')) {
         const limit = Number(url.searchParams.get('limit') || 25)
@@ -83,14 +83,14 @@ try {
           viewerCanManage: false, viewerCanManageAgents: false },
       })
     })
-    await context.route(`**/api/channels/${roomId}/call`, (route) => json(route, null))
-    await context.route('**/api/threads/*/**', (route) => {
-      const requestedThread = new URL(route.request().url()).pathname.split('/')[3]
+    await context.route(`**/api/v1/messaging/channels/${roomId}/call`, (route) => json(route, null))
+    await context.route('**/api/v1/messaging/threads/*/**', (route) => {
+      const requestedThread = new URL(route.request().url()).pathname.split('/')[5]
       if (requestedThread !== threadId && requestedThread !== emptyThreadId) {
         return fixture.respond(route, route.request())
       }
       const url = new URL(route.request().url())
-      const part = url.pathname.slice(`/api/threads/${requestedThread}/`.length)
+      const part = url.pathname.slice(`/api/v1/messaging/threads/${requestedThread}/`.length)
       if (part === 'messages') return route.fulfill({ contentType: 'application/json', body: JSON.stringify({
         data: requestedThread === threadId && !url.searchParams.has('rootMessageId') ? [message] : [],
         meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 },

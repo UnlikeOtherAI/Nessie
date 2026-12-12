@@ -85,7 +85,7 @@ export const resolveConversationAgent = (input: {
 // Each tab is offered only where it can answer something. To-dos follows the
 // agent's own `todosEnabled` switch — the panel's "To-dos are off" card is the
 // right answer on the agent's configuration page and pure noise as a whole tab
-// in a chat. Triggers follows `GET /api/agents/:id/triggers`, which is
+// in a chat. Triggers follows `GET /api/v1/workflows/agents/:id/triggers`, which is
 // organisation-management and answers for the agents that hold triggers (`holdsTriggers`):
 // an ordinary agent, and the Personal Assistant, whose list is the reader's own
 // triggers on it. For anyone else, or a built-in agent that holds none, the tab
@@ -105,7 +105,7 @@ export const isConversationTriggersTabAvailable = (input: {
 // `?tab=` instead of rewriting a deep link — or a reload — to Messages. Each
 // read is the only source of some conversation's agent: the ordinary list for
 // an agent a person made, the system tier (`scope=all`) for a global agent's
-// home DM, which `GET /api/agents` omits, and the Personal Assistant's own read
+// home DM, which `GET /api/v1/agents` omits, and the Personal Assistant's own read
 // for its DM. Leaving the system tier out reset a Designer DM's `?tab=` to
 // Messages on every reload.
 export const areConversationParticipantsSettled = (input: {

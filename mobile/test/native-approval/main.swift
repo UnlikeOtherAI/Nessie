@@ -208,14 +208,14 @@ check(NativeMailDraft(mail(recipients: "[]"), approvalID: approval) == nil, "no 
 check(NativeMailSource.of(tool: "mailbox_send")?.rendersHTML == true, "mailbox sends are drawn whole")
 check(NativeMailSource.of(tool: "email_send")?.rendersHTML == false, "agent email is the text form")
 check(NativeMailSource.of(tool: "ticket_comment_add") == nil, "not mail")
-check(NativeMailSource(tool: "clients_reply").path(approval: approval) == "/api/comms/approvals/\(approval)/draft",
+check(NativeMailSource(tool: "clients_reply").path(approval: approval) == "/api/v1/comms/approvals/\(approval)/draft",
   "reply draft path")
 
 // MARK: Ticket comment
 
 func ticketDraft(path: String? = nil, mime: String = "image/png", body: String? = nil, state: String = "pending")
   -> ChatValue {
-  let route = path ?? "/api/approvals/\(approval)/ticket-comment/files/\(file)"
+  let route = path ?? "/api/v1/workflows/approvals/\(approval)/ticket-comment/files/\(file)"
   let text = body ?? "Fixed ![shot](\(route)) and ![x](https://evil.test/p.png)"
   return json("""
     {"approvalId":"\(approval)","body":"\(text)","awaitsAnswer":true,"state":"\(state)",
@@ -227,7 +227,7 @@ let comment = NativeTicketDraft(ticketDraft(), approvalID: approval)
 check(comment?.files.count == 1 && comment?.awaitsAnswer == true, "ticket draft")
 let shown = comment?.shownBody(screenshot: "[Screenshot: %@]", image: "[Picture: %@]") ?? ""
 check(shown == "Fixed [Screenshot: shot.png] and [Picture: x https://evil.test/p.png]", "images named, got \(shown)")
-check(NativeTicketDraft(ticketDraft(path: "/api/approvals/\(other)/ticket-comment/files/\(file)"), approvalID: approval)
+check(NativeTicketDraft(ticketDraft(path: "/api/v1/workflows/approvals/\(other)/ticket-comment/files/\(file)"), approvalID: approval)
   == nil, "a file route of another approval")
 check(NativeTicketDraft(ticketDraft(path: "/api/attachments/\(file)"), approvalID: approval) == nil, "other route")
 check(NativeTicketDraft(ticketDraft(mime: "text/html"), approvalID: approval) == nil, "not a picture")

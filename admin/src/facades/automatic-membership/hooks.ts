@@ -6,8 +6,8 @@ import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 
 export type AutomaticMembershipScope = 'organization' | 'team'
 
-const ORG_PATH = '/api/organization/automatic-membership'
-const TEAM_PATH = '/api/team/automatic-membership'
+const ORG_PATH = '/api/v1/identity/organization/automatic-membership'
+const TEAM_PATH = '/api/v1/identity/team/automatic-membership'
 const POLL_INTERVAL_MS = 4_000
 
 const basePath = (scope: AutomaticMembershipScope, teamId: string | undefined): string =>

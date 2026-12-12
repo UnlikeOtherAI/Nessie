@@ -30,7 +30,7 @@ held by the memory service and never set by the person
   `personalOnlySettingRefusal`). `writeScopedSetting` throws
   `PERSONAL_SETTING` for an organisation or team row or a lock and
   `INVALID_SETTING_VALUE` for a value the key's schema refuses;
-  `PUT /api/settings/scoped/:key` answers 400 `SETTING_PERSONAL_ONLY` or
+  `PUT /api/v1/workflows/settings/scoped/:key` answers 400 `SETTING_PERSONAL_ONLY` or
   `VALIDATION_ERROR` first, and also `SETTING_PERSONAL_ONLY` for a `userId`
   naming anybody else, an owner's included. The route always writes the
   caller's own row. `null` clears a value.
@@ -47,10 +47,10 @@ held by the memory service and never set by the person
 
 The colour is shown to the people who already see the person side by side,
 in the read that shows them, and nowhere else. Today that is the team's week:
-`GET /api/calendar/team-week` gives each person on the selected team's roster
+`GET /api/v1/comms/calendar/team-week` gives each person on the selected team's roster
 `colour` (`TeamCalendarPersonSchema`, null for none), whatever they show of
 their calendar ([team calendar](team-calendar.md)), and the people a ticket
-can be for: `GET /api/tasks/assignees` gives each `colour` too
+can be for: `GET /api/v1/tasks/assignees` gives each `colour` too
 (`AssignableUserSchema`), which the family's Lists draws. Nobody from another
 team is in either read, so nobody's colour crosses the selected team. A later
 surface that shows people side by side adds it to its own team-scoped read
@@ -101,7 +101,7 @@ row wins, else their team's default, else the organisation's, else UTC
 zone the runtime knows (`TimeZoneNameSchema`); `followsDevice` marks a
 person's zone the admin took from their device, and only a person's own row
 may carry it. No level locks the key (`timeZoneSettingRefusal`, consulted by
-`writeScopedSetting` and `PUT /api/settings/scoped/:key`): a zone says where
+`writeScopedSetting` and `PUT /api/v1/workflows/settings/scoped/:key`): a zone says where
 somebody keeps time, which nobody above them decides.
 
 - **Not UnlikeOtherAI's.** UOA's profile (`self_identity` on `/org/me`) has
@@ -186,7 +186,7 @@ organisation's and team's defaults, at 1280 and 390 px.
 `person-notices.ts`) is the third personal-only setting here: the names of
 one-time lines a person has dismissed, `{ notices: [...] }`, each a short
 lower-case word, at most 32 (the oldest goes when a new one would pass that).
-It is written through the ordinary `PUT /api/settings/scoped/:key` at
+It is written through the ordinary `PUT /api/v1/workflows/settings/scoped/:key` at
 `scope: 'user'` and refused at any other scope or locked, like the two above,
 so a dismissal follows the person to every device and nobody else writes it.
 The server keeps the names and never reads them.
@@ -194,7 +194,7 @@ The server keeps the names and never reads them.
 The one name today is `member-guidance` (`MEMBER_GUIDANCE_NOTICE`): family
 Home's "Your parents have set some rules for helpers", shown to a member for
 whom an agent follows guidance the team's admins wrote (`guidanceForYou` on
-`GET /api/channels/:channelId/supervision`, asked for their chats with
+`GET /api/v1/identity/channels/:channelId/supervision`, asked for their chats with
 helpers) until they press Got it. It never says what the rules are. It is a
 dismissal record, not a capability of its own: it has no settings screen in
 either interface, and the conversation notice that says the same thing under a

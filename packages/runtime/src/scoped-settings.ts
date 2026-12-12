@@ -245,7 +245,7 @@ export const writeScopedSetting = async (
     throw new ScopedSettingError('INVALID_SETTING_VALUE', 'Set document links to allowed or off for the organisation or team.')
   }
   if (input.key === THEME_CATALOG_KEY) {
-    throw new ScopedSettingError('RESERVED_SETTING', 'Theme catalogs are written through /api/themes only.')
+    throw new ScopedSettingError('RESERVED_SETTING', 'Theme catalogs are written through /api/v1/identity/themes only.')
   }
   if (input.key === TEAM_INTERFACE_SETTING_KEY) {
     // A team's interface is fixed when the team is created (`writeTeamInterface`).

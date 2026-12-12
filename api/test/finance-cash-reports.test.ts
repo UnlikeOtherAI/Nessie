@@ -117,7 +117,7 @@ async function cashReportWorld(t: test.TestContext) {
     parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
     isJsonContentType: () => true } as unknown as RouteDeps
   registerFinanceCashReportRoutes(app, deps)
-  const basePath = '/api/finance/cash/reports'
+  const basePath = '/api/v1/finance/cash/reports'
   t.after(async () => {
     await db.financeCashReportExport.deleteMany({ where: { bookId: book.id } })
     await db.financeCashStatement.deleteMany({ where: { bookId: book.id } })
@@ -241,7 +241,7 @@ test('cash reports freeze exact currency exclusions, transfers and original down
   const document = cashExportDocument(frozen)
   assert.equal(document.statements[0]?.closingAmount, '6.00')
   assert.equal(document.statements[0]?.closed, false)
-  assert.equal(document.statements[0]?.originalSource, '/api/finance/cash/statements/' + importFile.id + '/original')
+  assert.equal(document.statements[0]?.originalSource, '/api/v1/finance/cash/statements/' + importFile.id + '/original')
   assert.equal(document.sources.find(item => item.id === compensation.id)?.originalSource, '/finance/live/cash/transactions/' + prior.id)
   const before = cashExportCsv(frozen)
   assert.ok(before.startsWith('\ufeffrecord,'))

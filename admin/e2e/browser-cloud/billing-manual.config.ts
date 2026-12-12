@@ -29,8 +29,8 @@ const fixture: Plugin = {
     let opens = 0
     server.middlewares.use((request, response, next) => {
       const url = new URL(request.url ?? '/', 'http://localhost')
-      const availability = url.pathname === '/api/browser-cloud/availability'
-      const resume = request.method === 'POST' && /^\/api\/threads\/[^/]+\/browser\/direct\/resume$/.test(url.pathname)
+      const availability = url.pathname === '/api/v1/executors/browser-cloud/availability'
+      const resume = request.method === 'POST' && /^\/api\/v1\/executors\/threads\/[^/]+\/browser\/direct\/resume$/.test(url.pathname)
       const proof = url.pathname === '/_manual/browser-billing-proof'
       if (!availability && !resume && !proof) return next()
       response.setHeader('Content-Type', 'application/json')

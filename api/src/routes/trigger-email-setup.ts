@@ -25,7 +25,7 @@ export const registerEmailTriggerSetupRoutes = (app: FastifyInstance, deps: Rout
     sendApiError(reply, 404, 'EMAIL_TRIGGER_UNAVAILABLE', 'This email setup is not available in your selected team.')
     return reply
   }
-  app.get('/api/agents/:agentId/email-trigger-options', async (request, reply) => {
+  app.get('/api/v1/workflows/agents/:agentId/email-trigger-options', async (request, reply) => {
     const actor = person(request, reply)
     if (!actor) return reply
     const params = parseInput(Params, request.params, reply, 'params')
@@ -40,7 +40,7 @@ export const registerEmailTriggerSetupRoutes = (app: FastifyInstance, deps: Rout
       throw error
     }
   })
-  app.get('/api/agents/:agentId/trigger-sources', async (request, reply) => {
+  app.get('/api/v1/workflows/agents/:agentId/trigger-sources', async (request, reply) => {
     const actor = person(request, reply)
     if (!actor) return reply
     const params = parseInput(Params, request.params, reply, 'params')
@@ -55,7 +55,7 @@ export const registerEmailTriggerSetupRoutes = (app: FastifyInstance, deps: Rout
       throw error
     }
   })
-  app.post('/api/agents/:agentId/email-trigger', async (request, reply) => {
+  app.post('/api/v1/workflows/agents/:agentId/email-trigger', async (request, reply) => {
     const actor = person(request, reply)
     if (!actor) return reply
     const params = parseInput(Params, request.params, reply, 'params')

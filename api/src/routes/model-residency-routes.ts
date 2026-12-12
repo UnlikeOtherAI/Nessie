@@ -28,17 +28,17 @@ import type { RouteDeps } from './types.js'
 /**
  * Admin › AI models: where models run and who may choose each level.
  *
- * - `GET /api/inference/residency?scope=&teamId=` — the page's settings.
- * - `PUT /api/inference/residency` — the organisation's place, or a team's own.
- * - `PUT /api/inference/residency/required` — the organisation's "Require
+ * - `GET /api/v1/inference/residency?scope=&teamId=` — the page's settings.
+ * - `PUT /api/v1/inference/residency` — the organisation's place, or a team's own.
+ * - `PUT /api/v1/inference/residency/required` — the organisation's "Require
  *   these settings for every team" switch.
- * - `PUT /api/inference/level-access` — one level's access, at the
+ * - `PUT /api/v1/inference/level-access` — one level's access, at the
  *   organisation or a team.
  *
  * Who may: the organisation's owners and admins everything, for any team of
  * the organisation; the owners and admins of the working team (the session's
  * team) that team's place and stricter levels, while the switch is off. The
- * generic `PUT /api/settings/scoped/:key` refuses both keys.
+ * generic `PUT /api/v1/workflows/settings/scoped/:key` refuses both keys.
  *
  * Rule: docs/standards/inference-model-availability.md.
  */
@@ -109,7 +109,7 @@ export const registerModelResidencyRoutes = (app: FastifyInstance, deps: RouteDe
     viewer: level.viewer,
   }).then((settings) => ModelResidencySettingsSchema.parse(settings))
 
-  app.get('/api/inference/residency', async (request, reply) => {
+  app.get('/api/v1/inference/residency', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(ModelResidencyQuerySchema, request.query, reply)
@@ -119,7 +119,7 @@ export const registerModelResidencyRoutes = (app: FastifyInstance, deps: RouteDe
     return createApiResponse(await settingsFor(actorContext, query.scope, level))
   })
 
-  app.put('/api/inference/residency', async (request, reply) => {
+  app.put('/api/v1/inference/residency', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -152,7 +152,7 @@ export const registerModelResidencyRoutes = (app: FastifyInstance, deps: RouteDe
     return createApiResponse(await settingsFor(actorContext, body.scope, level))
   })
 
-  app.put('/api/inference/residency/required', async (request, reply) => {
+  app.put('/api/v1/inference/residency/required', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -179,7 +179,7 @@ export const registerModelResidencyRoutes = (app: FastifyInstance, deps: RouteDe
     return createApiResponse(await settingsFor(actorContext, 'organization', level))
   })
 
-  app.put('/api/inference/level-access', async (request, reply) => {
+  app.put('/api/v1/inference/level-access', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply

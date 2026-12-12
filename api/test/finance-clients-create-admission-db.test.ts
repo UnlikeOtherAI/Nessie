@@ -14,7 +14,7 @@ const ready = async (f: Awaited<ReturnType<typeof createFinanceClientFixture>>) 
   return { role: 'business' as const, authorityBindingId: capability.binding.authorityBindingId,
     nativeObjectId: f.state.companyObjectId }
 }
-const url = (query: FinanceClientCreateAdmissionQuery) => '/api/finance/clients/create-admission?'
+const url = (query: FinanceClientCreateAdmissionQuery) => '/api/v1/finance/clients/create-admission?'
   + new URLSearchParams(query).toString()
 
 for (const create of ['allowed', 'denied', 'approval_required'] as const) {

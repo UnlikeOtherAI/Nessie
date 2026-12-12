@@ -44,8 +44,8 @@ const run = async () => {
       // Route the room's contract through Fastify instead of replacing its permission answers.
       await h.context.route('**/api/**', async (route, request) => {
         const url = new URL(request.url())
-        const inRoom = url.pathname.startsWith(`/api/channels/${room.id}`)
-          || [thread.id, conversation.id].some((id) => url.pathname.startsWith(`/api/threads/${id}/`))
+        const inRoom = url.pathname.startsWith(`/api/v1/messaging/channels/${room.id}`)
+          || [thread.id, conversation.id].some((id) => url.pathname.startsWith(`/api/v1/messaging/threads/${id}/`))
         if (!inRoom) return route.fallback()
         if (url.pathname.endsWith('/call')) return route.fallback()
         if (url.pathname.endsWith('/stream')) return route.fulfill({

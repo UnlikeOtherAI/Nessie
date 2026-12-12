@@ -20,7 +20,7 @@ type ProjectDeleteSectionProps = {
  * sidebar's row menu, where a destructive action sat one slip away from
  * opening the project.
  *
- * Projects have no archive: `DELETE /api/projects/:id` is a soft delete that
+ * Projects have no archive: `DELETE /api/v1/tasks/projects/:id` is a soft delete that
  * keeps every row for a restore that does not exist yet, so the section offers
  * Delete alone and says exactly that rather than promising an Archive. Any
  * member of the project may delete it (docs/standards/team-model.md, rule 2);

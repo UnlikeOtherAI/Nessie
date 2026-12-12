@@ -41,7 +41,7 @@ export const useFolderSyncStatus = (executorId: string, enabled: boolean) =>
     placeholderData: undefined,
     queryKey: executorKeys.folderSync(executorId),
     queryFn: (apiClient) => apiClient.get(
-      `/api/executors/${executorId}/folder-sync`, FolderSyncStatusResponseSchema,
+      `/api/v1/executors/${executorId}/folder-sync`, FolderSyncStatusResponseSchema,
     ),
     retry: false,
   })
@@ -51,7 +51,7 @@ export const useFolderSyncComputers = (enabled = true) =>
   useApiQuery({
     enabled,
     queryKey: executorKeys.folderSyncComputers,
-    queryFn: (apiClient) => apiClient.get('/api/executors/folder-sync', FolderSyncComputersResponseSchema),
+    queryFn: (apiClient) => apiClient.get('/api/v1/executors/folder-sync', FolderSyncComputersResponseSchema),
     staleTime: 30_000,
   })
 
@@ -61,7 +61,7 @@ export const useFolderSyncComputers = (enabled = true) =>
  * reads it again, so the next press acts on what the person now sees.
  */
 export const useFolderSyncActions = (executorId: string) => {
-  const base = `/api/executors/${executorId}/folder-sync`
+  const base = `/api/v1/executors/${executorId}/folder-sync`
   const refresh = (queryClient: QueryClient) => Promise.all([
     queryClient.invalidateQueries({ queryKey: executorKeys.folderSync(executorId) }),
     queryClient.invalidateQueries({ queryKey: executorKeys.folderSyncComputers }),
@@ -124,6 +124,6 @@ const SyncedPageSchema = z.object({ id: z.string(), spaceId: z.string(), title: 
 export const useLocateSyncedDocument = () => {
   const apiClient = useApiClient()
   return useCallback((pageId: string) => apiClient
-    .get(`/api/knowledge-base/pages/${encodeURIComponent(pageId)}`, SyncedPageSchema)
+    .get(`/api/v1/knowledge/pages/${encodeURIComponent(pageId)}`, SyncedPageSchema)
     .catch(() => null), [apiClient])
 }

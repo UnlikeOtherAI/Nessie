@@ -35,11 +35,11 @@ export const tenancy = async (prisma, organizationId, label) => {
 }
 
 export const sourceAgent = async (prisma, scope, ownerToken) => {
-  const agent = await call('/api/agents', { body: { model: 'store-source', name: 'Work Handover',
+  const agent = await call('/api/v1/agents', { body: { model: 'store-source', name: 'Work Handover',
     provider: 'openai', speakingStyle: RULES, systemPrompt: INSTRUCTIONS, visibility: 'team' },
   method: 'POST', token: ownerToken })
   // Inventory provisions the canonical instructions through the real API.
-  await call(`/api/agents/${agent.id}/store/inventory`, { token: ownerToken })
+  await call(`/api/v1/agents/${agent.id}/store/inventory`, { token: ownerToken })
   const space = await prisma.knowledgeSpace.findFirstOrThrow({ where: { ownerAgentId: agent.id } })
   const page = await prisma.knowledgePage.create({ data: { createdBy: (await call('/api/auth/me',
     { token: ownerToken })).user.id, documentRole: 'procedure', kind: 'document',
@@ -58,7 +58,7 @@ export const sourceAgent = async (prisma, scope, ownerToken) => {
   const schedule = await prisma.agentTrigger.create({ data: { agentId: agent.id,
     config: { interval_minutes: 1440, prompt: 'Review the handover checklist and explain remaining actions.' },
     enabled: false, name: 'Daily handover', status: 'paused', type: 'interval' } })
-  const inventory = await call(`/api/agents/${agent.id}/store/inventory`, { token: ownerToken })
+  const inventory = await call(`/api/v1/agents/${agent.id}/store/inventory`, { token: ownerToken })
   assert.ok(inventory.documents.some((row) => row.id === page.id && row.selectable))
   assert.ok(inventory.memories.some((row) => row.id === thought.id))
   assert.ok(inventory.schedules.some((row) => row.id === schedule.id && row.selectable))

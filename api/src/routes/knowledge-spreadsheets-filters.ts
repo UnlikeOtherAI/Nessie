@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   clearSpreadsheetFilter,
@@ -48,11 +49,11 @@ export const registerKnowledgeSpreadsheetFilterRoutes = (
 
   // ─── Filters ──────────────────────────────────────────────────────────────
   const filterParams = (request: { params: unknown }) => {
-    const { pageId, sheet } = request.params as { pageId: string; sheet: string }
+    const { pageId, sheet } = routeParams(request.params, 'pageId', 'sheet')
     return { pageId, sheet: Number(sheet) }
   }
 
-  app.get('/api/knowledge-base/pages/:pageId/spreadsheet/filters/:sheet', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/spreadsheet/filters/:sheet', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
@@ -111,26 +112,26 @@ export const registerKnowledgeSpreadsheetFilterRoutes = (
     }
 
   app.put(
-    '/api/knowledge-base/pages/:pageId/spreadsheet/filters/:sheet',
+    '/api/v1/knowledge/pages/:pageId/spreadsheet/filters/:sheet',
     filterWriter((input, body) => setSpreadsheetFilter(service, { ...input, model: body })),
   )
   app.delete(
-    '/api/knowledge-base/pages/:pageId/spreadsheet/filters/:sheet',
+    '/api/v1/knowledge/pages/:pageId/spreadsheet/filters/:sheet',
     filterWriter((input) => clearSpreadsheetFilter(service, input)),
   )
   app.post(
-    '/api/knowledge-base/pages/:pageId/spreadsheet/filters/:sheet/reapply',
+    '/api/v1/knowledge/pages/:pageId/spreadsheet/filters/:sheet/reapply',
     filterWriter((input) => reapplySpreadsheetFilter(service, input)),
   )
 
   // ─── Named versions ───────────────────────────────────────────────────────
-  app.post('/api/knowledge-base/pages/:pageId/spreadsheet/versions', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/spreadsheet/versions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit'))) return reply
     const body = parseInput(NamedVersionBodySchema, request.body, reply)
     if (!body) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     if (!(await openPage(actorContext, pageId, 'write', reply))) return reply
     try {
       const snapshot = await createSpreadsheetSnapshot(service, {

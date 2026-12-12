@@ -34,7 +34,7 @@ import { EVENTS_SECRET, pushResearchProgress } from './real-stack-events.mjs'
 import { openDeepWaterSeed } from './real-stack-ledger.mjs'
 
 const SHOTS = resolve(REPO_ROOT, 'e2e', 'screenshots', 'research-brief-real')
-const RUNS = '/api/integrations/products/deep-water/research-runs'
+const RUNS = '/api/v1/integrations/products/deep-water/research-runs'
 const OFF_TITLE = 'Research with DeepWater — it’s off for this team'
 const UNAVAILABLE_TITLE = 'Research with DeepWater — it isn’t available right now'
 const UNAVAILABLE_MESSAGE = 'DeepWater can’t be reached for this team right now. Try again in a little while.'
@@ -257,7 +257,7 @@ const signInColleague = async (ownerToken) => {
     greeting: `Morning — I’ve shared the three solar quotes (${suffix}).`,
     password: `research-colleague-${suffix}-password`,
   }
-  await call('/api/users', {
+  await call('/api/v1/identity/users', {
     body: { displayName: colleague.displayName, email: colleague.email, password: colleague.password, role: 'member' },
     method: 'POST',
     token: ownerToken,
@@ -315,7 +315,7 @@ const main = async () => {
       { content: colleague.greeting },
       { content: 'Can this cover battery storage too?', rootMessageId: cardMessageId },
     ]) {
-      await call(`/api/threads/${channel.defaultThreadId}/messages`, { body, method: 'POST', token: colleague.token })
+      await call(`/api/v1/messaging/threads/${channel.defaultThreadId}/messages`, { body, method: 'POST', token: colleague.token })
     }
 
     await walkResearchCard(page, channel, launched)

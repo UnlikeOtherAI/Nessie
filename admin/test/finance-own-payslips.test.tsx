@@ -62,7 +62,7 @@ test('a payroll export resumes the selected ZIP after confirmation and leaves hi
   const downloads: string[] = []
   let refusal: string | null = 'FINANCE_PAYROLL_CONFIRMATION_REQUIRED'
   const api = { post: async (url: string, body: { verification?: { challengeId: string; code: string } }) => {
-    assert.equal(url, '/api/finance/me/payslips/verification')
+    assert.equal(url, '/api/v1/finance/me/payslips/verification')
     if (body.verification) {
       assert.deepEqual(body.verification, { challengeId: 'test-code', code: '123456' })
       refusal = null
@@ -95,7 +95,7 @@ test('a payroll export resumes the selected ZIP after confirmation and leaves hi
       input.dispatchEvent(new dom.window.KeyboardEvent('keyup', { bubbles: true }))
     })
     await click('Confirm')
-    const path = '/api/finance/payroll/periods/chosen/working-papers'
+    const path = '/api/v1/finance/payroll/periods/chosen/working-papers'
     assert.deepEqual(requests, [path, path])
     assert.deepEqual(downloads, ['payroll-chosen.zip'])
     refusal = 'FINANCE_PAYROLL_RECIPIENT_CHANGED'

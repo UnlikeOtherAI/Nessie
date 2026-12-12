@@ -194,7 +194,7 @@ test('private Trigger permissions across ' + plannedCapacity + ' frozen keys', {
               assert.equal(data.latestVersion.body, '<p>' + marker + '</p>')
             } else {
               assert.ok(!result.body.includes(marker))
-              const control = await api.observeSignedResource('GET', '/api/knowledge-base/pages/' + page.id,
+              const control = await api.observeSignedResource('GET', '/api/v1/knowledge/pages/' + page.id,
                 undefined, authorId)
               assert.equal(control.status, 200)
               assert.equal(JSON.parse(control.body).data.latestVersion.id, version)

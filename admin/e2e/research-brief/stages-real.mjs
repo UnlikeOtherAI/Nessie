@@ -183,7 +183,7 @@ try {
     await browser?.close()
     const cleanupErrors = []
     for (const pageId of ledger?.pageIds ?? []) {
-      try { await call(`/api/knowledge-base/pages/${pageId}`, { method: 'DELETE', token: seed.token }) }
+      try { await call(`/api/v1/knowledge/pages/${pageId}`, { method: 'DELETE', token: seed.token }) }
       catch (error) { cleanupErrors.push(error) }
     }
     if (ledger && written.organizationId) await ledger.cleanup(written)

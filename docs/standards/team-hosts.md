@@ -87,7 +87,7 @@ the selected team as its basename. Only the router waits for it:
 session's startup `/api/auth/me`, snapshot paint or renewal runs in parallel
 with `/api/hosts/resolve`; an incoming handoff consumed before the router
 exists cleans the address with `history.replaceState`. `/api/hosts/resolve`
-and `/api/organizations/current` live in the session's QueryClient
+and `/api/v1/identity/organizations/current` live in the session's QueryClient
 (`providers/session-query-client.ts`), never in a team generation's own, so
 each is fetched once per document. `TenantHostGate` holds content until the
 session and address agree. Missing membership, failed switches and unavailable
@@ -417,7 +417,7 @@ certificates allow, so no family ever has `<family>.<base>` or a team path.
 **What a family is here.** An organisation with exactly one team, because UOA
 needs both, whose team's interface is `family`
 ([team model](team-model/family.md)).
-`POST /api/teams/organizations` with `interface: "family"` creates it; the
+`POST /api/v1/identity/teams/organizations` with `interface: "family"` creates it; the
 organisation's label is generated there (`family-` and 20 random base32
 characters, `generated-organisation-address.ts`), sent to UOA once and never
 chosen, stored, shown or served. A `slug` with a family is refused

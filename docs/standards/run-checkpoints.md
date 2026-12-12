@@ -17,7 +17,7 @@ they occupy different columns.
   and **suspension** (`run-suspend.ts`, reason `approval_required` /
   `card_response`, with `wound_down` retained for historical records) all write the
   model-authored `note` + `sources`: an affordance a *person* acts on, resumed
-  by a NEW run through `POST /api/runs/:id/continue` or the worker's
+  by a NEW run through `POST /api/v1/agents/runs/:id/continue` or the worker's
   auto-continuation. Untrusted narrative, re-injected under an explicit
   untrusted framing. New effort reminders never write a stopped-work handover
   or Continue affordance, and they keep accepting in-run steering messages.

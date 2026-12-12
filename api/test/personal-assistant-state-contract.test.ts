@@ -17,7 +17,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
  *
  * That drift reached production on 2026-08-31: the agent-todos work added a
  * required `todosEnabled` to `AgentRecordSchema` and updated `toAgentRecord`,
- * but not this producer, so every `GET /api/personal-assistant` answered
+ * but not this producer, so every `GET /api/v1/messaging/personal-assistant` answered
  * `500 ZodError: agent.todosEnabled — expected boolean, received undefined`
  * and the assistant would not open at all.
  *

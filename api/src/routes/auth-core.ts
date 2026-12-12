@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { uoaFamilyLogout } from '../services/uoa-family-logout.js'
 import { readThemeSettings } from '../services/custom-themes.js'
@@ -125,7 +126,7 @@ export const registerAuthCoreRoutes = (
   app.get('/icon.png', { config: { public: true } }, async (_request, reply) => sendBrandIcon(reply, 'work'))
   // An interface's own mark for the hosted sign-in page: `/brand/family/icon.png`.
   app.get('/brand/:interface/icon.png', { config: { public: true } }, async (request, reply) => {
-    const parsed = TeamInterfaceSchema.safeParse((request.params as { interface?: string }).interface)
+    const parsed = TeamInterfaceSchema.safeParse(routeParams(request.params).interface)
     if (!parsed.success) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Brand icon not found')
       return reply
@@ -151,7 +152,7 @@ export const registerAuthCoreRoutes = (
       ) {
         return reply
       }
-      const providerId = (request.params as { providerId?: string } | undefined)?.providerId
+      const providerId = routeParams(request.params).providerId
       if (!providerId) {
         sendApiError(reply, 400, 'PROVIDER_REQUIRED', 'Provider id is required', 'providerId')
         return reply

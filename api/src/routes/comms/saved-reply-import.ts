@@ -13,7 +13,7 @@ const Params = z.object({ spaceId: z.string().uuid() }).strict()
 export const registerSavedReplyImportRoute = (
   app: FastifyInstance, deps: KnowledgeRouteDeps, knowledge: ReturnType<typeof createKnowledgeAccess>,
 ) => {
-  app.post('/api/knowledge-base/spaces/:spaceId/saved-reply-import', {
+  app.post('/api/v1/knowledge/spaces/:spaceId/saved-reply-import', {
     bodyLimit: 2 * SAVED_REPLY_EXPORT_MAX_BYTES + 1024,
   }, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)

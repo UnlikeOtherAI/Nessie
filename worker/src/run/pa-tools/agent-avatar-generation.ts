@@ -18,8 +18,8 @@ const AgentAvatarGenerateInputSchema = z.object({
  * Draw an agent a new portrait, the same billed generation the avatar dialog
  * runs, and set it.
  *
- * `POST /api/agents/:agentId/avatar/generate` followed by
- * `PATCH /api/agents/:agentId/avatar` is exactly what a person does in that
+ * `POST /api/v1/agents/:agentId/avatar/generate` followed by
+ * `PATCH /api/v1/agents/:agentId/avatar` is exactly what a person does in that
  * dialog: generate a preview, then keep it. Both routes gate on
  * `assertAgentEditAuthority` / `canEditAgent` over the same row, so mirroring
  * them is one authority check and the two shared functions they call. The

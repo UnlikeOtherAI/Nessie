@@ -10,7 +10,7 @@ describes the production-route journeys and their controlled HTTP fixtures.
 ## Authority and storage
 
 Only platform superusers may manage or browse drafts and history. Organisation
-owner/admin status grants no access. Every `/api/platform-skills` management
+owner/admin status grants no access. Every `/api/v1/agents/platform-skills` management
 route checks the live platform entitlement, and mutations check it again in
 their transaction. Mutations write an audit record with the existing actor
 reference; this library stores no duplicate identity or profile.

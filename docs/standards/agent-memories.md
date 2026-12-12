@@ -156,7 +156,7 @@ memory. The deploy runs it after rollout (`redeploy.sh` →
 can cause it; a memory service that does not answer is reported and the deploy
 stands, because nothing in the deploy caused it and it heals without one.
 
-**Check connection** (`POST /api/memory/connection/check`) makes one read
+**Check connection** (`POST /api/v1/agents/memory/connection/check`) makes one read
 (`health`, `memory.read`) and one write (`writeHealth`, `memory.write`) round
 trip as the person pressing it, each through its own delegation and the
 source callback, creating no memory. Each leg is reported separately — a read
@@ -196,7 +196,7 @@ Removing a person from a source removes its memories from their view.
 
 ## What a person can do
 
-- **List** (`GET /api/agents/:agentId/memories?scope=personal|shared`). The
+- **List** (`GET /api/v1/agents/:agentId/memories?scope=personal|shared`). The
   personal scope's first page leads with the person's card — the four
   how-to-treat-me slots (`form_of_address`, `language`, `tone`,
   `answer_format`), which follow the person into every room of the team, then
@@ -250,7 +250,7 @@ this agent's. Nobody is asked to approve anything.
 
 ## The per-agent switch
 
-`Agent.memoryEnabled` (off by default; `GET`/`PUT /api/agents/:agentId/memory`)
+`Agent.memoryEnabled` (off by default; `GET`/`PUT /api/v1/agents/:agentId/memory`)
 is the plan's Permanent/Previous/Off mode collapsed to one switch, changed by
 the agent page's Save authority and shown, disabled with the reason, to
 everyone else. On, the agent's runs recall from and admit to the memory
@@ -386,7 +386,7 @@ does not start.
   - **Outcome.** Only an applied memory gets one, `pass`, `fail` or
     `unknown`, from evidence that is not the agent's own claim, through the
     one writer `recordRecallOutcome`. Stored thought reasoning outcomes are separate observations with their own audit record. Four sources write a recall outcome: a **verifier**
-    (`PUT /api/thoughts/recalls/:id/outcome`, platform super-admin, which the
+    (`PUT /api/v1/agents/thoughts/recalls/:id/outcome`, platform super-admin, which the
     learning evaluation harness signs in as); the person's **next turn**, as
     the room's existing Jev decision judged it — both the one-on-one judgement
     and the channel policy ask, in the evaluation they already make, whether
@@ -401,7 +401,7 @@ does not start.
     move with the ledger in the same statement, so concurrent or redelivered
     evidence counts once. Taking a thumb back
     withdraws nothing. The older `user_signal` route
-    (`PUT /api/thoughts/recalls/:id/signal`) is superseded by outcomes and has
+    (`PUT /api/v1/agents/thoughts/recalls/:id/signal`) is superseded by outcomes and has
     no caller.
   - **Ranking.** Recall (`match_thoughts_in_scopes`, mirrored by
     `packages/retrieval/src/fusion.ts`) multiplies the fused score by

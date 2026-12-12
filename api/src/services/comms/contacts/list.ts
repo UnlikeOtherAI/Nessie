@@ -39,7 +39,7 @@ export type ContactListInput = Omit<CommsContactListQuery, 'view'> & { view: 'pe
 export const validateContactListFilters = (query: Pick<CommsContactListQuery,
   'view' | 'stage' | 'teamId' | 'listId' | 'endpointId' | 'q'>): ContactActionError | undefined => {
   const invalid = (message: string) => new ContactActionError(400, 'VALIDATION_ERROR', message)
-  if (query.view === 'suggestions') return invalid('Merge suggestions are listed by /api/comms/contact-suggestions')
+  if (query.view === 'suggestions') return invalid('Merge suggestions are listed by /api/v1/comms/contact-suggestions')
   if (query.stage && !query.teamId) return invalid('A lifecycle stage needs a team')
   if (query.listId && (query.stage || query.endpointId || query.q?.trim())) {
     return invalid('A contact list is read without another filter')
@@ -213,7 +213,7 @@ const recordPage = async (
   }
 }
 
-/** The team's CRM people, as `GET /api/comms/customers` reads them for one team. */
+/** The team's CRM people, as `GET /api/v1/comms/customers` reads them for one team. */
 const listPeople = async (
   deps: ContactServiceDeps,
   actor: AuthorizedActionContext,

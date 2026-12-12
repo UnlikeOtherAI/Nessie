@@ -18,7 +18,7 @@ try {
     const page = await context.newPage()
     const relayRequests = []
     page.on('request', (request) => {
-      if (request.url().includes('/api/team') && request.url().includes('/avatar')) relayRequests.push(request.url())
+      if (request.url().includes('/api/v1/identity/team') && request.url().includes('/avatar')) relayRequests.push(request.url())
     })
     await page.goto(`${ADMIN_URL}/e2e/team-avatar-visual/index.html`)
     const board = page.locator(`[data-board="${viewport.name}"]`)

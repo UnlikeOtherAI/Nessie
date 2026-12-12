@@ -81,7 +81,7 @@ export const registerCommsCustomerAuthorityRoutes = (
   const resolveDeepCrmProvider = deepCrmCalls.resolveProvider ?? resolveCustomerProvider
   const readDeepCrmTools = deepCrmCalls.readTools ?? probeDeepCrmTeam
   const secretResolver = createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)
-  app.get('/api/comms/crm-authorities', async (request, reply) => {
+  app.get('/api/v1/comms/crm-authorities', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const query = parseInput(AuthorityQuery, request.query, reply, 'query')
@@ -140,7 +140,7 @@ export const registerCommsCustomerAuthorityRoutes = (
     }))
   })
 
-  app.put('/api/comms/crm-authorities/:teamId', async (request, reply) => {
+  app.put('/api/v1/comms/crm-authorities/:teamId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     if (!deps.requireUserActor(actor, reply) || !requireMailMutationRequest(request, reply, deps)) return reply

@@ -17,14 +17,14 @@ try {
   page.setDefaultNavigationTimeout(45_000)
   await page.route('**/api/**', async route => {
     const path = new URL(route.request().url()).pathname
-    if (path === '/api/channels/' + ids.watercooler + '/notifications' && route.request().method() === 'PATCH') {
+    if (path === '/api/v1/messaging/channels/' + ids.watercooler + '/notifications' && route.request().method() === 'PATCH') {
       updates.push(route.request().postDataJSON().muted)
       await fixtures.respond(route)
-    } else if (path.startsWith('/api/channels/' + ids.watercooler + '/webhooks')) {
+    } else if (path.startsWith('/api/v1/messaging/channels/' + ids.watercooler + '/webhooks')) {
       if (route.request().method() === 'DELETE') deletions++
       await route.fulfill({ json: { data: [{ id: ids.exec, channelId: ids.watercooler, name: 'Demo feed',
         tokenHint: 'demo', createdAt: '2026-11-25T00:00:00Z', lastUsedAt: null, createdBy: null }] } })
-    } else if (path === '/api/channels' && !canManage) await route.fulfill({ json: { data: restricted } })
+    } else if (path === '/api/v1/messaging/channels' && !canManage) await route.fulfill({ json: { data: restricted } })
     else await fixtures.respond(route)
   })
   await page.addInitScript(() => {

@@ -175,7 +175,7 @@ runDatabaseTest('a person\'s own session stamps session on create, move and prio
   const headers = { authorization: 'Bearer session' }
 
   const created = await app.inject({
-    method: 'POST', url: '/api/tasks', headers, payload: { projectId: s.projectId, title: 'Fix login redirect' },
+    method: 'POST', url: '/api/v1/tasks', headers, payload: { projectId: s.projectId, title: 'Fix login redirect' },
   })
   assert.equal(created.statusCode, 201, created.body)
   const taskId = (created.json() as { data: { id: string } }).data.id
@@ -183,7 +183,7 @@ runDatabaseTest('a person\'s own session stamps session on create, move and prio
   assert.deepEqual(CreatedTaskEventPayloadSchema.parse(createdEvent?.payload).origin, { kind: 'session' })
 
   const moved = await app.inject({
-    method: 'POST', url: `/api/tasks/${taskId}/move`, headers, payload: { columnId: s.columns.inProgress },
+    method: 'POST', url: `/api/v1/tasks/${taskId}/move`, headers, payload: { columnId: s.columns.inProgress },
   })
   assert.equal(moved.statusCode, 200, moved.body)
   const [entered] = await eventsOf(prisma, taskId, 'column_entered')
@@ -192,7 +192,7 @@ runDatabaseTest('a person\'s own session stamps session on create, move and prio
   })
 
   const edited = await app.inject({
-    method: 'PATCH', url: `/api/tasks/${taskId}`, headers, payload: { priority: 'urgent' },
+    method: 'PATCH', url: `/api/v1/tasks/${taskId}`, headers, payload: { priority: 'urgent' },
   })
   assert.equal(edited.statusCode, 200, edited.body)
   const [priority] = await eventsOf(prisma, taskId, 'priority_changed')

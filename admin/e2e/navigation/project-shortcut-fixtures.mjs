@@ -17,8 +17,8 @@ export const createProjectShortcutFixtures = (initial = {}) => {
   return { state, respond: async (route) => {
       const request = route.request()
       const path = new URL(request.url()).pathname
-      if (path === '/api/announcements/banner') return route.fulfill({ json: { data: null } })
-      if (path === '/api/themes') return route.fulfill({ json: { data: { themes: [], effectiveDefault: 'nessie',
+      if (path === '/api/v1/billing-platform/announcements/banner') return route.fulfill({ json: { data: null } })
+      if (path === '/api/v1/identity/themes') return route.fulfill({ json: { data: { themes: [], effectiveDefault: 'nessie',
         organizationDefault: null, teamDefault: null, canManageOrganization: false, canManageTeam: false } } })
       if (path === `/api/attachments/${attachment}`) return route.fulfill({ contentType: 'image/svg+xml', body:
         '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="#16a34a"/>'
@@ -38,7 +38,7 @@ export const createProjectShortcutFixtures = (initial = {}) => {
           body.data.user.superAdmin = state.superAdmin === true
           body.data.user.preferences.navigationSections = { [ids.team]: navigationOrder(), [otherTeam]: [`project:${otherProject}`] }
         }
-        if (body && path === '/api/projects') {
+        if (body && path === '/api/v1/tasks/projects') {
           if (!state.accessible) body.data = []
           else for (const project of body.data) {
             project.avatarEmoji = state.identity === 'folder' ? null : '🚀'

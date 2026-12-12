@@ -59,8 +59,8 @@ export const classifyButtonCensusRequest = (method, pathname, installationPublic
   if (!pathname.startsWith('/api/')) return 'blocked_write'
   if (method !== 'POST') return 'blocked_write'
   if (pathname === '/api/auth/refresh' || pathname === '/api/auth/debug-login/redeem') return 'auth_session'
-  if (pathname === '/api/presence/heartbeat') return 'presence_heartbeat'
-  if (pathname === '/api/push-surfaces/heartbeat') return 'push_surface_heartbeat'
+  if (pathname === '/api/v1/identity/presence/heartbeat') return 'presence_heartbeat'
+  if (pathname === '/api/v1/identity/push-surfaces/heartbeat') return 'push_surface_heartbeat'
   if (UUID.test(installationPublicId ?? '')
     && pathname === `/api/site-agent/embed/${installationPublicId}/page`) return 'page_sync'
   return 'blocked_write'
@@ -70,18 +70,20 @@ export const classifyButtonCensusRequest = (method, pathname, installationPublic
 export const buttonCensusRequestDiagnostic = (method, pathname, requestOrigin, adminOrigin, apiOrigin) => {
   const originClass = requestOrigin === apiOrigin ? 'api' : requestOrigin === adminOrigin ? 'admin'
     : requestOrigin ? 'third_party' : 'unknown'
-  const knownApiFamilies = new Set(['admin', 'agents', 'apps', 'auth', 'billing', 'channels', 'comms', 'computers',
+  const knownApiFamilies = new Set(['identity', 'messaging', 'knowledge', 'tasks', 'workflows', 'inference',
+    'billing-platform', 'finance', 'tables', 'executors', 'admin', 'agents', 'apps', 'auth', 'billing', 'channels', 'comms', 'computers',
     'documents', 'email-addresses', 'integrations', 'knowledge-base', 'mail', 'models', 'notifications', 'organisation',
     'people', 'phone-numbers', 'presence', 'projects', 'push-surfaces', 'search', 'sessions', 'site-agent',
     'site-agents', 'teams', 'telemetry', 'tools', 'usage', 'users'])
-  const root = pathname.startsWith('/api/') ? pathname.split('/')[2] : ''
+  const root = pathname.startsWith('/api/v1/') ? pathname.split('/')[3]
+    : pathname.startsWith('/api/') ? pathname.split('/')[2] : ''
   const family = pathname === '/api/auth/refresh' ? 'auth_refresh'
     : pathname === '/api/auth/debug-login/redeem' ? 'auth_redeem'
-      : pathname === '/api/presence/heartbeat' ? 'presence'
-        : pathname === '/api/push-surfaces/heartbeat' ? 'push_heartbeat'
+      : pathname === '/api/v1/identity/presence/heartbeat' ? 'presence'
+        : pathname === '/api/v1/identity/push-surfaces/heartbeat' ? 'push_heartbeat'
           : pathname.startsWith('/api/site-agent/') ? 'site_agent'
           : pathname.startsWith('/api/auth/') ? 'auth_other'
-              : ['/api/presence/', '/api/push-surfaces/', '/api/site-agent/'].some((prefix) => pathname.startsWith(prefix))
+              : ['/api/v1/identity/presence/', '/api/v1/identity/push-surfaces/', '/api/site-agent/'].some((prefix) => pathname.startsWith(prefix))
                 ? `api_${root}` : pathname.startsWith('/api/') && knownApiFamilies.has(root) ? `api_${root}`
                   : pathname.startsWith('/api/') ? 'api_other' : 'non_api'
   return `${originClass}:${method}:${family}`

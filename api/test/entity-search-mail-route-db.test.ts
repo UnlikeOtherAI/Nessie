@@ -10,7 +10,7 @@ import type { RouteDeps } from '../src/routes/types.js'
 import { DEEPCRM_SEARCH_ADMISSION_CONFIRMED } from '../src/services/comms/crm-records/deepcrm-search-generator.js'
 
 /**
- * `GET /api/search` with agent mail, connected mail and DeepCRM wired
+ * `GET /api/v1/messaging/search` with agent mail, connected mail and DeepCRM wired
  * (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md, evals ML-U1, CL-U3).
  * Reed is a team agent in a public room of team A with one Inbox message and
  * one Spam twin; nobody has a connected mailbox.
@@ -78,7 +78,7 @@ dbTest('the search offers mail by the Clients section and keeps DeepCRM out unti
       actionContext: { requestId: randomUUID() },
     } as AuthorizedActionContext
     const response = await app.inject({ method: 'GET',
-      url: `/api/search?${new URLSearchParams({ query: 'delivery', kinds })}` })
+      url: `/api/v1/messaging/search?${new URLSearchParams({ query: 'delivery', kinds })}` })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json() as { data: EntitySearchResponse }).data
   }

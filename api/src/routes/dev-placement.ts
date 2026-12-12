@@ -10,7 +10,7 @@ import type { RouteDeps } from './types.js'
 
 export const registerDevPlacementRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const gate = createTaskActivityGate(deps)
-  app.route({ method: ['GET', 'PUT'], url: '/api/dev/placement/:taskId', handler: async (request, reply) => {
+  app.route({ method: ['GET', 'PUT'], url: '/api/v1/executors/dev/placement/:taskId', handler: async (request, reply) => {
     const params = parseInput(z.object({ taskId: z.string().uuid() }), request.params, reply)
     if (!params) return reply
     const { taskId } = params

@@ -7,8 +7,8 @@ import { orderFamilyLists, type FamilyList } from './list-model'
 
 /**
  * The family's lists, from the reads the work interface already makes: the
- * family chat (`GET /api/channels`, `findTeamMainChat`) names the family's own
- * project, and that project's boards (`GET /api/projects/:id/boards`) are the
+ * family chat (`GET /api/v1/messaging/channels`, `findTeamMainChat`) names the family's own
+ * project, and that project's boards (`GET /api/v1/tasks/projects/:id/boards`) are the
  * lists. The Calendar uses the same hook to find To do.
  */
 export const useFamilyLists = () => {

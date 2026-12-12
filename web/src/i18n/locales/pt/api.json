@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Limites de pedidos",
     "window": "Os limites são por janela fixa e aplicam-se antes de o corpo do pedido ser sequer lido. Um pedido recusado é <code>429</code> com o código <code>RATE_LIMITED</code> e um cabeçalho <code>Retry-After</code> em segundos.",
-    "buckets": "A maioria dos limites é indexada ao IP do cliente; os sensíveis a credenciais — início de sessão, renovação, nova prova da palavra-passe, escritas de credenciais MCP — mantêm também um contador por conta e recusam quando <em>qualquer um</em> dos dois é atingido, pelo que tanto um endereço que pulveriza muitas contas como uma conta atacada a partir de muitos endereços encontram uma barreira. O início de sessão tem por predefinição 10 tentativas por IP e 5 por endereço de email em dez minutos; publicar uma mensagem tem por predefinição 60 por minuto; as escritas em <code>/api/agents</code> têm 60 por minuto. Cada limite é configurável por implementação, por isso trate estes valores como predefinições de origem, e não como um contrato. Os verificadores de estado e os fluxos em tempo real estão isentos."
+    "buckets": "A maioria dos limites é indexada ao IP do cliente; os sensíveis a credenciais — início de sessão, renovação, nova prova da palavra-passe, escritas de credenciais MCP — mantêm também um contador por conta e recusam quando <em>qualquer um</em> dos dois é atingido, pelo que tanto um endereço que pulveriza muitas contas como uma conta atacada a partir de muitos endereços encontram uma barreira. O início de sessão tem por predefinição 10 tentativas por IP e 5 por endereço de email em dez minutos; publicar uma mensagem tem por predefinição 60 por minuto; as escritas em <code>/api/v1/agents</code> têm 60 por minuto. Cada limite é configurável por implementação, por isso trate estes valores como predefinições de origem, e não como um contrato. Os verificadores de estado e os fluxos em tempo real estão isentos."
   },
   "realtime": {
     "heading": "Tempo real",
     "intro": "Consultar uma lista repetidamente é a forma errada de acompanhar uma conversa. Existem três endpoints de transmissão em vez disso:",
-    "events": "<code>GET /api/events/stream</code> — eventos enviados pelo servidor para tudo o que a pessoa com sessão iniciada pode ver.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — eventos enviados pelo servidor para um fio. Respeita <code>Last-Event-ID</code>, pelo que uma reconexão retoma em vez de recomeçar.",
-    "activity": "<code>GET /api/activity</code> — um WebSocket que transporta o feed de atividade.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — eventos enviados pelo servidor para tudo o que a pessoa com sessão iniciada pode ver.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — eventos enviados pelo servidor para um fio. Respeita <code>Last-Event-ID</code>, pelo que uma reconexão retoma em vez de recomeçar.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — um WebSocket que transporta o feed de atividade.",
     "token": "Os navegadores não podem definir cabeçalhos no handshake de um WebSocket, por isso a rota WebSocket aceita também o token de acesso como parâmetro de consulta <code>?token=</code>. É o único lugar em que um token pertence a um URL; todas as outras rotas o recebem no cabeçalho."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Uma mensagem precisa de algum <code>content</code> ou de pelo menos um anexo carregado. Envie um <code>Idempotency-Key</code> e um pedido repetido resolve-se na mensagem que a primeira tentativa criou, em vez de publicar uma segunda cópia.",
       "created": "Uma nova mensagem é <code>201</code>:",
       "replay": "Uma repetição com a mesma chave de idempotência responde <code>200</code> com a mensagem original e um <code>pendingAgentInvites</code> vazio, porque a primeira tentativa já fez os alertas e o envio que o array descreve.",
-      "refusals": "Vale a pena tratar explicitamente duas recusas nesta rota. Um conteúdo além do limite de tamanho do chat é <code>413 MESSAGE_TOO_LARGE</code>, e a resposta certa é carregar o texto como ficheiro. Um conteúdo que, na sua estrutura, parece uma credencial é <code>422 SECRET_INTERCEPTED</code> — o servidor recusa antes de a mensagem ser guardada, enviada ou registada, e a credencial pertence a <code>/api/secrets</code>."
+      "refusals": "Vale a pena tratar explicitamente duas recusas nesta rota. Um conteúdo além do limite de tamanho do chat é <code>413 MESSAGE_TOO_LARGE</code>, e a resposta certa é carregar o texto como ficheiro. Um conteúdo que, na sua estrutura, parece uma credencial é <code>422 SECRET_INTERCEPTED</code> — o servidor recusa antes de a mensagem ser guardada, enviada ou registada, e a credencial pertence a <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

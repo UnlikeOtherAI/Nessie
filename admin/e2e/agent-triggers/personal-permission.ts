@@ -26,11 +26,11 @@ const availability = { availability: 'online', reason: 'online', revision: 1, se
 
 export const personalPermissionGet = (path: string): unknown => {
   if (params.get('scenario') !== 'personal-permission') return undefined
-  if (path === `/api/agents/${trigger.agentId}/availability`) return availability
-  if (path === '/api/triggers') return [trigger]
-  if (path === `/api/triggers/${PERSONAL_TRIGGER}`) return trigger
-  if (path === `/api/triggers/${PERSONAL_TRIGGER}/history`) return []
-  if (path !== `/api/triggers/${PERSONAL_TRIGGER}/personal-inference-authorization`) return undefined
+  if (path === `/api/v1/agents/${trigger.agentId}/availability`) return availability
+  if (path === '/api/v1/workflows/triggers') return [trigger]
+  if (path === `/api/v1/workflows/triggers/${PERSONAL_TRIGGER}`) return trigger
+  if (path === `/api/v1/workflows/triggers/${PERSONAL_TRIGGER}/history`) return []
+  if (path !== `/api/v1/workflows/triggers/${PERSONAL_TRIGGER}/personal-inference-authorization`) return undefined
   return PersonalAutomationAuthorizationStatusSchema.parse({ eligible: status !== 'not_private', usesChatgpt: true,
     revision, status, canAuthorize: ['needs_authorization', 'authorized'].includes(status), canRevoke: grant })
 }
@@ -38,7 +38,7 @@ export const personalPermissionGet = (path: string): unknown => {
 export const personalPermissionPost = (path: string, body: Record<string, unknown>,
   posted: Array<{ path: string; body: unknown }>): unknown => {
   if (params.get('scenario') !== 'personal-permission'
-    || path !== `/api/triggers/${PERSONAL_TRIGGER}/personal-inference-authorization`) return undefined
+    || path !== `/api/v1/workflows/triggers/${PERSONAL_TRIGGER}/personal-inference-authorization`) return undefined
   posted.push({ path, body })
   if (params.get('fail') === '1' || body.expectedRevision !== revision) {
     throw new ApiClientError('Permission changed', 'PERSONAL_AUTOMATION_AUTHORITY_UNAVAILABLE', 409)

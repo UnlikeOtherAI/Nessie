@@ -48,7 +48,7 @@ const OPERATOR_AND_NEWS = [announcementKeys.operator, announcementKeys.news] as 
 
 export const useBanner = () =>
   useApiQuery<Banner | null>({
-    path: '/api/announcements/banner',
+    path: '/api/v1/billing-platform/announcements/banner',
     queryKey: announcementKeys.banner,
     refetchInterval: 60_000,
   })
@@ -57,7 +57,7 @@ export const useNews = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const { me } = useAuthSession()
   return useApiQuery<NewsFeed>({
     enabled: enabled && Boolean(me?.user.id),
-    path: '/api/news',
+    path: '/api/v1/billing-platform/news',
     queryKey: announcementKeys.newsForUser(me?.user.id),
     refetchInterval: 30_000,
   })
@@ -90,20 +90,20 @@ const useOptimisticNewsMutation = <TVariables>(
 
 export const useMarkNewsRead = () =>
   useOptimisticNewsMutation<number>(
-    (api, throughVersion) => api.post('/api/news/read', { throughVersion }),
+    (api, throughVersion) => api.post('/api/v1/billing-platform/news/read', { throughVersion }),
     (current) => ({ ...current, unreadCount: 0 }),
   )
 
 export const useSetNewsMuted = () =>
   useOptimisticNewsMutation<boolean>(
-    (api, notificationsMuted) => api.patch('/api/news/preferences', { notificationsMuted }),
+    (api, notificationsMuted) => api.patch('/api/v1/billing-platform/news/preferences', { notificationsMuted }),
     (current, notificationsMuted) => ({ ...current, notificationsMuted }),
   )
 
 export const useOperatorAnnouncements = (enabled: boolean) =>
   useApiQuery<OperatorAnnouncements>({
     enabled,
-    path: '/api/platform/announcements',
+    path: '/api/v1/billing-platform/platform/announcements',
     queryKey: announcementKeys.operator,
   })
 
@@ -111,7 +111,7 @@ export const useSaveBanner = () =>
   useApiMutation({
     invalidate: [announcementKeys.operator, announcementKeys.banner],
     mutationFn: (api, input: Pick<Banner, 'text' | 'linkUrl' | 'active'>) =>
-      api.put<Banner>('/api/platform/announcements/banner', input),
+      api.put<Banner>('/api/v1/billing-platform/platform/announcements/banner', input),
   })
 
 export const useSaveArticle = () =>
@@ -119,8 +119,8 @@ export const useSaveArticle = () =>
     invalidate: OPERATOR_AND_NEWS,
     mutationFn: (api, { id, input }: { id: string | null; input: ArticleInput }) =>
       id
-        ? api.put<NewsArticle>(`/api/platform/announcements/news/${id}`, input)
-        : api.post<NewsArticle>('/api/platform/announcements/news', input),
+        ? api.put<NewsArticle>(`/api/v1/billing-platform/platform/announcements/news/${id}`, input)
+        : api.post<NewsArticle>('/api/v1/billing-platform/platform/announcements/news', input),
   })
 
 export const useUploadNewsImage = () => {
@@ -128,12 +128,12 @@ export const useUploadNewsImage = () => {
   return useApiMutation({
     invalidate: OPERATOR_AND_NEWS,
     mutationFn: (_api, { id, file }: { id: string; file: File }) =>
-      uploadFileWithProgress<{ imageUrl: string }>(`/api/platform/announcements/news/${id}/image`, file, token),
+      uploadFileWithProgress<{ imageUrl: string }>(`/api/v1/billing-platform/platform/announcements/news/${id}/image`, file, token),
   })
 }
 
 export const useDeleteArticle = () =>
   useApiMutation({
     invalidate: OPERATOR_AND_NEWS,
-    mutationFn: (api, id: string) => api.delete(`/api/platform/announcements/news/${id}`),
+    mutationFn: (api, id: string) => api.delete(`/api/v1/billing-platform/platform/announcements/news/${id}`),
   })

@@ -30,7 +30,7 @@ export const useEmailPictureUpload = () => {
 export const useEmailLinkPreview = () =>
   useApiMutation({
     mutationFn: async (api, request: EmailLinkPreviewRequest) =>
-      EmailLinkPreviewSchema.parse(await api.post('/api/email-media/link-preview', EmailLinkPreviewRequestSchema.parse(request))),
+      EmailLinkPreviewSchema.parse(await api.post('/api/v1/comms/email-media/link-preview', EmailLinkPreviewRequestSchema.parse(request))),
   })
 
 export const useCheckEmailMedia = () => {
@@ -39,7 +39,7 @@ export const useCheckEmailMedia = () => {
     const team = readTeamContentContext()
     return runInTeamContent(team, () =>
       api.post(
-        '/api/email-media/check',
+        '/api/v1/comms/email-media/check',
         EmailMediaCheckRequestSchema.parse({ body }),
         undefined,
         EmailMediaCheckSchema,

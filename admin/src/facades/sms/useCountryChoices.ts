@@ -31,7 +31,7 @@ export const useCountryChoices = (countries: string[]) => {
     // an in-flight read; only an unobserved read still waiting for a slot should be cancelled.
     return { queryKey, queryFn: () => readSummary(
       cache.find({ queryKey, exact: true }),
-      () => api.get('/api/sms/countries/' + encodeURIComponent(country) + '/choices', SmsCountryChoicesSchema),
+      () => api.get('/api/v1/comms/sms-administration/countries/' + encodeURIComponent(country) + '/choices', SmsCountryChoicesSchema),
     ), enabled: configured && manage, staleTime: 60_000, retry: false, refetchOnWindowFocus: false }
   }) })
 }

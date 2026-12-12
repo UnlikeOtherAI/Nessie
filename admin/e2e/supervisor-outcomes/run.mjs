@@ -82,7 +82,7 @@ const seed = async (prisma, ownerToken) => {
   await prisma.safeguardingCase.deleteMany({ where: { organizationId, ...earlierThreads } })
   await prisma.supervisorConcern.deleteMany({ where: { organizationId, ...earlierThreads } })
   await prisma.user.updateMany({ where: { id: me.user.id }, data: { superAdmin: false, safeguardingReviewer: false } })
-  const person = async (name, label) => request('/api/users', { method: 'POST', token: ownerToken, body: {
+  const person = async (name, label) => request('/api/v1/identity/users', { method: 'POST', token: ownerToken, body: {
     displayName: name, email: `outcomes-${label}-${suffix}@example.test`, password: `outcomes-${label}-${suffix}-pw`,
     role: 'member',
   } })
@@ -90,7 +90,7 @@ const seed = async (prisma, ownerToken) => {
   const child = await person('Tom Novak', 'tom')
   await prisma.teamMember.upsert({ where: { teamId_userId: { teamId, userId: child.id } },
     create: { teamId, userId: child.id, role: 'member' }, update: {} })
-  await request(`/api/people/${child.id}/supervision`, { method: 'PUT', token: ownerToken,
+  await request(`/api/v1/identity/people/${child.id}/supervision`, { method: 'PUT', token: ownerToken,
     body: { supervised: true, ageBand: '10-12' } })
 
   // The reviewer: a super user with the safeguarding flag, in an organisation of their own.
@@ -105,7 +105,7 @@ const seed = async (prisma, ownerToken) => {
   await prisma.user.update({ where: { id: reviewerSeed.id }, data: { superAdmin: true, safeguardingReviewer: true } })
 
   const agent = await prisma.agent.findFirst({ where: { organizationId, teamId, name: 'Digit', deletedAt: null },
-    select: { id: true } }) ?? await request('/api/agents', { method: 'POST', token: ownerToken, body: {
+    select: { id: true } }) ?? await request('/api/v1/agents', { method: 'POST', token: ownerToken, body: {
     name: 'Digit', speakingStyle: 'Patient and encouraging.', systemPrompt: 'You help with maths by asking for the next step.',
   } })
   const team = await prisma.team.findUniqueOrThrow({ where: { id: teamId }, select: { projectId: true } })
@@ -303,7 +303,7 @@ try {
   check('a release brings the conversation back to the admin’s reader')
 } finally {
   if (seeded && ownerToken) {
-    await request(`/api/people/${seeded.childId}/supervision`, {
+    await request(`/api/v1/identity/people/${seeded.childId}/supervision`, {
       body: { supervised: false }, method: 'PUT', token: ownerToken,
     }).catch((error) => console.error(`unmark failed: ${error.message}`))
     // The member leaves the team so another journey's roster is its own.

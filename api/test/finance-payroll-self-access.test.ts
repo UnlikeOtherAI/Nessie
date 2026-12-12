@@ -14,7 +14,7 @@ import { admitLocalFinanceHuman, createFinanceHumanAuthority } from './finance-a
 import { openJourneyRoster } from './fixtures/finance-journey-roster.js'
 import { base, dates, requireDb } from './finance-payroll.fixture.js'
 
-const url = '/api/finance/access/payroll'
+const url = '/api/v1/finance/access/payroll'
 const headers = { origin: 'https://test.nessie.test' }
 const assignment = (...roles: PayrollRole[]) => ({ roles, departmentIds: null as string[] | null })
 const none = assignment(), setup = assignment('setup'), duties = assignment('manager', 'approver', 'setup')

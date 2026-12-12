@@ -13,12 +13,12 @@ export type CommsGrants = {
   canManage: boolean
 }
 
-const grantPath = (id: string) => `/api/comms/endpoints/${encodeURIComponent(id)}/grants`
+const grantPath = (id: string) => `/api/v1/comms/endpoints/${encodeURIComponent(id)}/grants`
 
 export const useCommsGrantCandidates = (id: string, enabled: boolean) =>
   useApiQuery<{ users: { id: string; displayName: string | null }[] }>({
     enabled,
-    path: `/api/comms/endpoints/${encodeURIComponent(id)}/grant-candidates`,
+    path: `/api/v1/comms/endpoints/${encodeURIComponent(id)}/grant-candidates`,
     queryKey: customerCommsKeys.grantCandidates(id),
   })
 
@@ -31,7 +31,7 @@ export const useCommsGrants = (id: string | undefined, enabled = true) =>
 
 export const useCommsManagement = (id: string | undefined) => {
   const invalidate = [customerCommsKeys.endpoints(), customerCommsKeys.grants(id ?? '')] as const
-  const endpointPath = `/api/comms/endpoints/${encodeURIComponent(id ?? '')}`
+  const endpointPath = `/api/v1/comms/endpoints/${encodeURIComponent(id ?? '')}`
   return {
     grant: useApiMutation({
       waitForInvalidation: true,
@@ -64,5 +64,5 @@ export const useEnrollCommsEndpoint = () =>
     waitForInvalidation: true,
     invalidate: [customerCommsKeys.endpoints()],
     mutationFn: (api, mailboxConnectionId: string) =>
-      api.post<{ id: string }>('/api/comms/endpoints', { mailboxConnectionId }),
+      api.post<{ id: string }>('/api/v1/comms/endpoints', { mailboxConnectionId }),
   })

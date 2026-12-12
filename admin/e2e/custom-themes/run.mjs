@@ -23,9 +23,9 @@ try {
   const token = bootstrapToken ? (await call('/api/auth/bootstrap', { method: 'POST', body: {
     bootstrapToken, displayName: 'Theme evaluation', email: 'theme-eval@example.test', password: 'themes-evaluation-password',
   } })).token : (await call('/api/auth/dev-login')).token
-  const previous = await call('/api/themes', { token })
-  for (const theme of previous.themes) if (theme.manifest.name === name) await call(`/api/themes/${theme.id}?scope=${theme.scope}`, { method: 'DELETE', token })
-  await call('/api/themes/default', { method:'PUT', token, body:{scope:'team',value:null} })
+  const previous = await call('/api/v1/identity/themes', { token })
+  for (const theme of previous.themes) if (theme.manifest.name === name) await call(`/api/v1/identity/themes/${theme.id}?scope=${theme.scope}`, { method: 'DELETE', token })
+  await call('/api/v1/identity/themes/default', { method:'PUT', token, body:{scope:'team',value:null} })
   await call('/api/auth/me/preferences', { method:'PATCH', token, body:{theme:'team-default',focusModeEnabled:false} })
   context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
   await context.addInitScript((token) => localStorage.setItem('nessie.admin.token', token), token)
@@ -64,7 +64,7 @@ try {
   await page.getByRole('group', { name: 'Admin theme', exact: true }).getByText('Forest', { exact: true }).click()
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'forest')
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--radius-md').trim()), '10px')
-  const defaultSaved = page.waitForResponse((response) => response.url().endsWith('/api/themes/default') && response.request().method() === 'PUT')
+  const defaultSaved = page.waitForResponse((response) => response.url().endsWith('/api/v1/identity/themes/default') && response.request().method() === 'PUT')
   await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption('daylight')
   assert.equal((await defaultSaved).status(), 200)
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'forest')

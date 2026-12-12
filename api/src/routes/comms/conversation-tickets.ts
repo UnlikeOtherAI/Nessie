@@ -42,7 +42,7 @@ export const registerCommsConversationTicketRoutes = (app: FastifyInstance, deps
   }
 
   // Writes nothing: the person reviews the draft and creates through the route below.
-  app.post('/api/comms/conversations/:id/ticket-draft', async (request, reply) => {
+  app.post('/api/v1/comms/conversations/:id/ticket-draft', async (request, reply) => {
     const actor = mutatorFor(request, reply)
     if (!actor) return reply
     const params = parseInput(IdParamsSchema, request.params, reply)
@@ -56,7 +56,7 @@ export const registerCommsConversationTicketRoutes = (app: FastifyInstance, deps
     }
   })
 
-  app.post('/api/comms/conversations/:id/tickets', async (request, reply) => {
+  app.post('/api/v1/comms/conversations/:id/tickets', async (request, reply) => {
     const actor = mutatorFor(request, reply)
     if (!actor) return reply
     const params = parseInput(IdParamsSchema, request.params, reply)
@@ -75,7 +75,7 @@ export const registerCommsConversationTicketRoutes = (app: FastifyInstance, deps
     }
   })
 
-  app.get('/api/comms/conversations/:id/tickets', async (request, reply) => {
+  app.get('/api/v1/comms/conversations/:id/tickets', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     const params = parseInput(IdParamsSchema, request.params, reply)

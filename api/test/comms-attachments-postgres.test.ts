@@ -73,7 +73,7 @@ databaseTest('the reader is sent each file in order, and never a file of another
     const app = Fastify()
     registerCustomerCommsMessageRoutes(app, commsRouteDeps(fixture, fixture.memberId))
     try {
-      const response = await app.inject({ method: 'GET', url: `/api/comms/conversations/${fixture.conversationId}/messages` })
+      const response = await app.inject({ method: 'GET', url: `/api/v1/comms/conversations/${fixture.conversationId}/messages` })
       assert.equal(response.statusCode, 200, response.body)
       const messages = (response.json() as { data: { messages: Array<{ id: string; attachments: unknown[] }> } })
         .data.messages
@@ -129,7 +129,7 @@ databaseTest('only a person who manages the channel retries a given-up file', as
       } as unknown as RouteDeps)
       try {
         return await app.inject({
-          method: 'POST', url: `/api/comms/messages/${message.id}/attachments/retry`,
+          method: 'POST', url: `/api/v1/comms/messages/${message.id}/attachments/retry`,
           headers: { origin: ORIGIN, 'content-type': 'application/json' }, payload: {},
         })
       } finally {

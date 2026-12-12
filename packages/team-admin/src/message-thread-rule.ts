@@ -7,7 +7,7 @@ import { buildAccessibleChannelWhere, buildReadableMailboxWhere } from './agent-
 
 /**
  * Which conversation threads a message read may return: the one rule that
- * `message_history`, `GET /api/search`, the in-channel search and the agent
+ * `message_history`, `GET /api/v1/messaging/search`, the in-channel search and the agent
  * searches (`message_search`, `team_search`, `authored_message_search`) all
  * ask (docs/standards/agent-communications.md, "What agents can do").
  *

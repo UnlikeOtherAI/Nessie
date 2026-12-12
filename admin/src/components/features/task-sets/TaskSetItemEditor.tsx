@@ -52,7 +52,7 @@ export const TaskSetItemEditor = ({ setId, item, onSaved }: {
   const [failure, setFailure] = useState<string | null>(null)
   const [attempted, setAttempted] = useState(false)
   const preceding = usePagedList<TaskSetItemRecord>({ preferenceKey: 'task-set-prerequisites',
-    path: `/api/task-sets/${setId}/items`, queryKey: taskSetKeys.items(setId), paramPrefix: 'prerequisites-',
+    path: `/api/v1/tasks/task-sets/${setId}/items`, queryKey: taskSetKeys.items(setId), paramPrefix: 'prerequisites-',
   })
   const submit = useFormSubmit(async (values: ItemDraft) => add.mutateAsync({
     clientKey: values.clientKey, dependencies: values.dependencies, input: inputOf(values), prompt: values.prompt,

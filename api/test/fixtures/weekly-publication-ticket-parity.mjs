@@ -38,8 +38,8 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
   const controlKey = frozenKey('withhold-ticket-quote-while-channel-read-persists')
   const task = { taskId: f.ticketId }
   const thread = { threadId: f.destination.threadId }
-  const ticketPath = '/api/tasks/' + task.taskId + '/comments'
-  const channelPath = '/api/threads/' + thread.threadId + '/messages'
+  const ticketPath = '/api/v1/tasks/' + task.taskId + '/comments'
+  const channelPath = '/api/v1/messaging/threads/' + thread.threadId + '/messages'
   const { writer, reader, fullScope } = credentials ?? await prepareWeeklyTicketCredentials(client)
   const attemptPlan = {}
   const plan = (phase, post, caseKey) => {
@@ -141,7 +141,7 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
   }
 
   await checkpoint('pre-writer-revoke', { credentialId: writer.credential.id })
-  const withdrawn = await request('POST', '/api/mcp/agent-access/credentials/' + writer.credential.id + '/revoke',
+  const withdrawn = await request('POST', '/api/v1/integrations/mcp/agent-access/credentials/' + writer.credential.id + '/revoke',
     undefined, 'ticket-writer-revoke')
   assert.equal(withdrawn.receipt.status, 200)
   assert.equal(withdrawn.data.data.revoked, true)

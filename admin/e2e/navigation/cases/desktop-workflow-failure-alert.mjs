@@ -61,7 +61,7 @@ export const desktopWorkflowFailureAlert = {
     await page.waitForURL((url) => [...selection].every(([key, value]) => url.searchParams.get(key) === value))
     await templateHeading.waitFor()
     const installed = page.waitForResponse((response) => response.request().method() === 'POST'
-      && response.url().endsWith(`/api/workflows/${template.id}/install`) && response.ok())
+      && response.url().endsWith(`/api/v1/workflows/${template.id}/install`) && response.ok())
     await page.getByRole('button', { name: 'Install', exact: true }).click()
     await installed
     checks.ok('an off-page selection opens its own designer and installs the same template after Back', true)

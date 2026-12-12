@@ -9,13 +9,13 @@ import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { agentStoreKeys } from './keys'
 
 const submissionPath = (versionId: string | undefined): string =>
-  `/api/agent-store/review/${encodeURIComponent(versionId ?? '')}`
+  `/api/v1/agents/agent-store/review/${encodeURIComponent(versionId ?? '')}`
 
 export const useAgentStoreReviewQueue = (status: AgentStoreReviewStatus, enabled: boolean) =>
   useApiQuery<AgentStoreReviewListResponse>({
     enabled,
     keepPrevious: true,
-    path: `/api/agent-store/review?status=${status}`,
+    path: `/api/v1/agents/agent-store/review?status=${status}`,
     queryKey: agentStoreKeys.review(status),
   })
 

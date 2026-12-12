@@ -7,7 +7,7 @@ import type { CashValues } from '../../../../facades/finance-cash/form'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
 import { readTeamContentContext } from '../../../../lib/team-content-context'
 
-export function CashReceiptScan({ file, scope, path = '/api/finance/cash/receipts/scan', canUse, onRead, onBusy }: {
+export function CashReceiptScan({ file, scope, path = '/api/v1/finance/cash/receipts/scan', canUse, onRead, onBusy }: {
   scope: { organizationId?: string | null; teamId?: string | null }; path?: string; onBusy?: (busy: boolean) => void
   file: File; canUse: () => boolean; onRead: (values: CashValues) => void
 }) {

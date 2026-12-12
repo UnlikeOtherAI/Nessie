@@ -60,7 +60,7 @@ dbTest('persisted endpoint A to B to A transitions retire links without reads; m
   const priorNamespace = initial.binding.namespaceId
   const body = (endpoint: string, expectedNamespaceId: string) => ({ endpoint, expectedNamespaceId, confirmed: true })
   const post = (payload: ReturnType<typeof body>, origin = 'https://app.example.test') => f.app.inject({
-    method: 'POST', url: '/api/finance/clients/namespace-transition', headers: { origin }, payload })
+    method: 'POST', url: '/api/v1/finance/clients/namespace-transition', headers: { origin }, payload })
   const b = await post(body('https://replacement.deepcrm.example.test/mcp', priorNamespace))
   assert.equal(b.statusCode, 200)
   const bId = b.json().data.namespaceId as string

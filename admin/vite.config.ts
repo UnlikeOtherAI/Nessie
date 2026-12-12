@@ -134,7 +134,7 @@ const attachmentWorkbookDownloadFixturePlugin = () => ({
   name: 'attachment-workbook-download-fixture',
   configureServer(server: import('vite').ViteDevServer) {
     server.middlewares.use((request, response, next) => {
-      const path = '/api/knowledge-base/pages/10000000-0000-4000-8000-000000000020'
+      const path = '/api/v1/knowledge/pages/10000000-0000-4000-8000-000000000020'
         + '/versions/10000000-0000-4000-8000-000000000022/workbook-progress/download'
       if (request.method !== 'GET' || request.url?.split('?')[0] !== path
         || request.headers.authorization !== 'Bearer attachment-viewer-fixture') return next()

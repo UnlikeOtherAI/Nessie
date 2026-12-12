@@ -24,7 +24,7 @@ export function CardTextFallback({ message, children }: { message: ThreadMessage
     queryKey: threadKeys.cardText(threadId, id, scope.generation, revision, locale),
     enabled: scope.key !== null && uuid.safeParse(threadId).success && uuid.safeParse(id).success,
     queryFn: ({ signal }) => runInAdmittedTeamContent(scope, () => api.post(
-      `/api/threads/${threadId}/messages/${id}/card-text`, { locale },
+      `/api/v1/messaging/threads/${threadId}/messages/${id}/card-text`, { locale },
       undefined, responseSchema, { signal: AbortSignal.any([signal, scope.signal]) },
     )),
     placeholderData: undefined,

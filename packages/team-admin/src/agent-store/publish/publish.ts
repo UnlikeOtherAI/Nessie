@@ -140,7 +140,7 @@ export const listVersionInTransaction = async (
 }
 
 /**
- * `POST /api/agent-store/versions/:versionId/publish` — listed at once for a
+ * `POST /api/v1/agents/agent-store/versions/:versionId/publish` — listed at once for a
  * team or an organisation; sent to a super-admin for Public, and for every
  * audience once a super-admin has removed the listing.
  */

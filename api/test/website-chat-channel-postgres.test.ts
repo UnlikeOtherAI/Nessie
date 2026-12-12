@@ -25,7 +25,7 @@ databaseTest('the endpoint record: replies while active, agents until removed, a
     try {
       const endpointId = await createChat(app, { label: 'Website', domain: 'nessie.works' })
       const record = async () => {
-        const listed = await app.inject({ method: 'GET', url: '/api/comms/endpoints' })
+        const listed = await app.inject({ method: 'GET', url: '/api/v1/comms/endpoints' })
         assert.equal(listed.statusCode, 200, listed.body)
         return listed.json().data.endpoints.find((endpoint: { id: string }) => endpoint.id === endpointId)
       }
@@ -48,10 +48,10 @@ databaseTest('the endpoint record: replies while active, agents until removed, a
       assert.equal(installed.activatedAt, firstSeenAt.toISOString(), 'installed is what makes it a channel')
       assert.equal(installed.canReply, true)
 
-      const sync = await app.inject(send('POST', `/api/comms/endpoints/${endpointId}/sync`, { history: false }))
+      const sync = await app.inject(send('POST', `/api/v1/comms/endpoints/${endpointId}/sync`, { history: false }))
       assert.deepEqual([sync.statusCode, sync.json().error.code], [409, 'PROVIDER_UNSUPPORTED'])
 
-      await app.inject(send('DELETE', `/api/comms/website-chat/${endpointId}`, { remove: true }))
+      await app.inject(send('DELETE', `/api/v1/comms/website-chat/${endpointId}`, { remove: true }))
       const removed = await record()
       assert.deepEqual([removed.canReply, removed.repliesEnabled, removed.canManageAgents], [false, false, false])
     } finally {
@@ -66,7 +66,7 @@ databaseTest('a person replies to a visitor: sent, with one event for the widget
     try {
       const endpointId = await createChat(app)
       const target = await visitorConversation(fixture, endpointId, fixture.adminId)
-      const url = `/api/comms/conversations/${target.conversation.id}/replies`
+      const url = `/api/v1/comms/conversations/${target.conversation.id}/replies`
       const body = (overrides: Record<string, unknown> = {}) => ({
         expectedRevision: target.conversation.revision,
         expectedSendFenceRevision: target.conversation.sendFenceRevision,
@@ -120,7 +120,7 @@ databaseTest('nobody replies on a removed chat, or on a conversation they do not
       const endpointId = await createChat(app)
       const unheld = await visitorConversation(fixture, endpointId, null)
       const reply = (target: Awaited<ReturnType<typeof visitorConversation>>) =>
-        app.inject(send('POST', `/api/comms/conversations/${target.conversation.id}/replies`, {
+        app.inject(send('POST', `/api/v1/comms/conversations/${target.conversation.id}/replies`, {
           expectedRevision: target.conversation.revision,
           expectedSendFenceRevision: target.conversation.sendFenceRevision,
           streamId: target.stream.id, inReplyToMessageId: target.inboundId,
@@ -129,7 +129,7 @@ databaseTest('nobody replies on a removed chat, or on a conversation they do not
       const notHeld = await reply(unheld)
       assert.deepEqual([notHeld.statusCode, notHeld.json().error.code], [409, 'REPLY_UNAVAILABLE'])
       const held = await visitorConversation(fixture, endpointId, fixture.adminId)
-      await app.inject(send('DELETE', `/api/comms/website-chat/${endpointId}`, { remove: true }))
+      await app.inject(send('DELETE', `/api/v1/comms/website-chat/${endpointId}`, { remove: true }))
       const afterRemoval = await reply(held)
       assert.deepEqual([afterRemoval.statusCode, afterRemoval.json().error.code], [409, 'REPLY_UNAVAILABLE'])
       assert.equal(await fixture.prisma.commsWebsiteChatEvent.count({

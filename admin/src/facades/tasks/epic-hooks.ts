@@ -21,7 +21,7 @@ export const useEpicTickets = (epicId: string | null | undefined) => {
     queryKey: taskKeys.epicTickets(epicId ?? undefined),
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) =>
-      apiClient.getPage<TaskRecord[]>(withQueryParams('/api/tasks/search', {
+      apiClient.getPage<TaskRecord[]>(withQueryParams('/api/v1/tasks/search', {
         parentTaskId: epicId ?? '',
         includeArchived: 'true',
         limit: EPIC_TICKETS_PAGE_SIZE,
@@ -41,7 +41,7 @@ export const ticketSearchNeedsText = (search: TicketSearch, text: string): boole
 export const useTicketSearch = (search: TicketSearch | null, text: string, enabled: boolean) => {
   const query = text.trim().length >= MIN_QUERY ? text.trim() : undefined
   const path = search
-    ? withQueryParams('/api/tasks/search', {
+    ? withQueryParams('/api/v1/tasks/search', {
         boardId: search.boardId,
         includeArchived: search.includeArchived === undefined ? undefined : String(search.includeArchived),
         isEpic: search.isEpic === undefined ? undefined : String(search.isEpic),
@@ -62,7 +62,7 @@ export const useTicketSearch = (search: TicketSearch | null, text: string, enabl
 export const useSetTicketEpic = () =>
   useApiMutation({
     mutationFn: (api, input: { taskId: string; parentTaskId: string | null; epicId: string }) =>
-      api.patch<TaskRecord>(`/api/tasks/${input.taskId}`, { parentTaskId: input.parentTaskId }),
+      api.patch<TaskRecord>(`/api/v1/tasks/${input.taskId}`, { parentTaskId: input.parentTaskId }),
     invalidate: (_task, input) => [taskKeys.presented(input.taskId), taskKeys.all, iterationKeys.all],
     onSettled: (_task, _error, input, { queryClient }) => {
       void queryClient.invalidateQueries({ queryKey: taskKeys.presented(input.epicId) })

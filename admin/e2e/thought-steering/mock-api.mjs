@@ -168,30 +168,30 @@ export const createMockApi = () => {
       state.unexpected.push(`${method} ${path} without the session`)
       return refuse(route, 401, 'UNAUTHORIZED')
     }
-    if (method === 'GET' && path === '/api/users') {
+    if (method === 'GET' && path === '/api/v1/identity/users') {
       return json(route, [user(people[ids.me], id(5)), user(people[ids.anna], id(5))])
     }
-    if (method === 'GET' && path === '/api/agents') {
+    if (method === 'GET' && path === '/api/v1/agents') {
       return json(route, [
         agent(ids.agent, 'Maxis', 'Bookkeeper'),
         agent(ids.fin, 'Fin', 'Researcher', { avatarAttachmentId: ids.finAvatar }),
       ])
     }
-    if (method === 'GET' && path === '/api/personal-assistant') return json(route, null)
-    if (method === 'GET' && Object.keys(main).some(thread => path === `/api/threads/${thread}/waiting-card`)
+    if (method === 'GET' && path === '/api/v1/messaging/personal-assistant') return json(route, null)
+    if (method === 'GET' && Object.keys(main).some(thread => path === `/api/v1/agents/threads/${thread}/waiting-card`)
       && url.searchParams.has('channelId')) return json(route, { card: null })
     if (method === 'GET' && path === `/api/attachments/${ids.finAvatar}`) {
       return route.fulfill({ contentType: 'image/svg+xml', body:
         '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="#2563eb"/><text x="6" y="18" fill="white">F</text></svg>' })
     }
     // Pictures nobody uploaded: the tiles draw initials.
-    if (method === 'GET' && /^\/api\/(users|agents)\/[^/]+\/avatar$/.test(path)) return refuse(route, 404, 'NOT_FOUND')
-    let match = path.match(/^\/api\/threads\/([^/]+)\/messages\/([^/]+)$/)
+    if (method === 'GET' && /^\/api\/v1\/(identity\/users|agents)\/[^/]+\/avatar$/.test(path)) return refuse(route, 404, 'NOT_FOUND')
+    let match = path.match(/^\/api\/v1\/messaging\/threads\/([^/]+)\/messages\/([^/]+)$/)
     if (method === 'GET' && match) {
       const found = findMessage(match[2])
       return found ? json(route, { message: found }) : refuse(route, 404, 'MESSAGE_NOT_FOUND')
     }
-    match = path.match(/^\/api\/threads\/([^/]+)\/messages$/)
+    match = path.match(/^\/api\/v1\/messaging\/threads\/([^/]+)\/messages$/)
     if (match && method === 'GET') {
       const root = url.searchParams.get('rootMessageId')
       const data = root ? replies[root] ?? [] : main[match[1]] ?? []
@@ -218,13 +218,13 @@ export const createMockApi = () => {
       }
       return json(route, { message: created, pendingAgentInvites: [] }, 201)
     }
-    match = path.match(/^\/api\/threads\/[^/]+\/runs\/([^/]+)\/thinking$/)
+    match = path.match(/^\/api\/v1\/messaging\/threads\/[^/]+\/runs\/([^/]+)\/thinking$/)
     if (match && method === 'GET' && withheld.has(match[1])) return refuse(route, 404, 'RUN_NOT_FOUND')
     if (match && method === 'GET' && runs[match[1]]) {
       const { entries, inputs, run: record } = runs[match[1]]
       return json(route, { entries, run: record, steeringInputs: inputs.map(view), truncated: false })
     }
-    match = path.match(/^\/api\/runs\/([^/]+)\/steer$/)
+    match = path.match(/^\/api\/v1\/agents\/runs\/([^/]+)\/steer$/)
     if (match && method === 'POST' && runs[match[1]]) {
       const body = request.postDataJSON()
       state.steers.push(body)
@@ -238,15 +238,15 @@ export const createMockApi = () => {
     }
     // Reads the composers' extras make — research readiness, a computer lease,
     // the project directory — which this fixture has nothing behind.
-    if (method === 'GET' && path === '/api/integrations/products') {
+    if (method === 'GET' && path === '/api/v1/integrations/products') {
       state.tolerated.push(`${method} ${path}`)
       return json(route, [])
     }
-    if (method === 'GET' && /^\/api\/(deep-water|executor-leases)/.test(path)) {
+    if (method === 'GET' && /^\/api\/v1\/(integrations\/products\/deep-water|executors\/executor-leases)/.test(path)) {
       state.tolerated.push(`${method} ${path}`)
       return refuse(route, 404, 'NOT_FOUND')
     }
-    if (method === 'GET' && path === '/api/projects') {
+    if (method === 'GET' && path === '/api/v1/tasks/projects') {
       state.tolerated.push(`${method} ${path}`)
       return json(route, [])
     }

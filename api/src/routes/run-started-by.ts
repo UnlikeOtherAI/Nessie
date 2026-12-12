@@ -115,7 +115,7 @@ export const loadRunStartedBy = async (
 const RunParams = z.object({ runId: z.string().uuid() })
 
 export const registerRunStartedByRoute = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/runs/:runId/started-by', async (request, reply) => {
+  app.get('/api/v1/agents/runs/:runId/started-by', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(RunParams, request.params, reply, 'params')

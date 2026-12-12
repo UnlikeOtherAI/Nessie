@@ -209,7 +209,7 @@ const run = async () => {
       'Customer records still asks for a HubSpot token')
     await shot(page, 'crm-settings-desktop')
     const crmSaves = () => fixture.calls.filter((call) => call.method === 'PUT'
-      && call.pathname === `/api/comms/crm-authorities/${fixture.ids.team}`)
+      && call.pathname === `/api/v1/comms/crm-authorities/${fixture.ids.team}`)
     // The field names wait under a fold nobody on the standard template opens,
     // and each saves when the person leaves it.
     await page.getByText('Record field names', { exact: true }).click()
@@ -232,7 +232,7 @@ const run = async () => {
     await page.getByText('This team\'s DeepCRM has no such object or attribute').waitFor()
     assert(await objectType.getAttribute('aria-invalid') === 'true', 'The unknown object type is not marked invalid')
     await shot(page, 'crm-settings-deepcrm-unknown-object')
-    errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/comms/crm-authorities/')))
+    errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/v1/comms/crm-authorities/')))
     fixture.setCrmSaveRefusal(null)
     await objectType.fill('person')
     await objectType.press('Tab')

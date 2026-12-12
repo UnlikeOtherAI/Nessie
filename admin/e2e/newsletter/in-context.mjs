@@ -56,23 +56,23 @@ export const walkInContext = async (browser, width, shoot) => {
   await context.route('**/api/**', (route, request) => {
     const path = new URL(request.url()).pathname
     const method = request.method()
-    if (path === '/api/comms/contact-lists' && method === 'GET') return json(route, { lists: [LIST] })
-    if (path === '/api/comms/newsletter/records/record-1') return json(route, known)
-    if (path.startsWith('/api/comms/newsletter/suppressions/') && method === 'DELETE') {
+    if (path === '/api/v1/comms/contact-lists' && method === 'GET') return json(route, { lists: [LIST] })
+    if (path === '/api/v1/comms/newsletter/records/record-1') return json(route, known)
+    if (path.startsWith('/api/v1/comms/newsletter/suppressions/') && method === 'DELETE') {
       assert.deepEqual(request.postDataJSON(), { delete: true })
       known = { ...known, skipped: known.skipped.filter((row) => !path.endsWith(`/${row.id}`)) }
       // A delete answers nothing, as the server's does.
       return route.fulfill({ status: 204 })
     }
-    if (path === '/api/comms/newsletter/campaigns') return json(route, { campaigns: [] })
-    if (path === '/api/comms/newsletter/templates') return json(route, { templates: [] })
-    if (path === '/api/comms/newsletter/settings') return json(route, SETTINGS)
+    if (path === '/api/v1/comms/newsletter/campaigns') return json(route, { campaigns: [] })
+    if (path === '/api/v1/comms/newsletter/templates') return json(route, { templates: [] })
+    if (path === '/api/v1/comms/newsletter/settings') return json(route, SETTINGS)
     // The record page also asks whether anyone is watching the record: nobody is.
     if (path.endsWith('/watch/targets')) return json(route, { agentIds: [] })
     if (path.endsWith('/watch')) return json(route, { watch: null })
     // And for the record's history and next steps: there are none.
     if (path.includes('/journal/')) return json(route, { items: [], nextCursor: null })
-    if (path === '/api/comms/tasks' && method === 'GET') {
+    if (path === '/api/v1/comms/tasks' && method === 'GET') {
       return json(route, { items: [], meta: { page: 1, pageCount: 1, total: 0, pageSize: 3 } })
     }
     return fixture.respond(route, request)

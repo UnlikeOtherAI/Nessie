@@ -43,7 +43,7 @@ export const useExecutorCodingSessions = (executorId: string, enabled = true) =>
     placeholderData: undefined,
     queryKey: executorKeys.codingSessions(executorId),
     queryFn: (apiClient) => apiClient.get(
-      `/api/executors/${executorId}/coding-sessions`,
+      `/api/v1/executors/${executorId}/coding-sessions`,
       ExecutorCodingSessionListResponseSchema,
     ),
     refetchInterval: EXECUTOR_CODING_SESSIONS_RECHECK_MS,
@@ -58,7 +58,7 @@ export const useExecutorCodingSessions = (executorId: string, enabled = true) =>
 export const useCloseExecutorCodingSession = (executorId: string) =>
   useApiMutation({
     mutationFn: (apiClient, session: ExecutorCodingSessionCloseBody) => apiClient.post(
-      `/api/executors/${executorId}/coding-sessions/close`,
+      `/api/v1/executors/${executorId}/coding-sessions/close`,
       session,
       undefined,
       ExecutorCodingSessionCloseAcceptedSchema,

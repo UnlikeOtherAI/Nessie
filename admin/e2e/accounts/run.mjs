@@ -164,7 +164,7 @@ const walk = async (browser, seed, accounts, viewport) => {
     console.log(`\n${viewport}`)
     await page.goto(`${ADMIN_URL}/settings/accounts`, { waitUntil: 'domcontentloaded' })
     await seen(page, accounts.labels.personal).first().waitFor({ timeout: 120_000 })
-    const capability = await call('/api/accounts/access-check-capability', { token: seed.token })
+    const capability = await call('/api/v1/identity/accounts/access-check-capability', { token: seed.token })
     check(capability.allowed === false, `${viewport}: the server denies system administrator diagnostics to the local fixture user`)
     await walkSettings(page, viewport, accounts)
     await walkCompany(page, viewport, accounts)

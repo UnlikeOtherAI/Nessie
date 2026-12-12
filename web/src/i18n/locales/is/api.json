@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Takmarkanir á fjölda beiðna",
     "window": "Takmörkin gilda í föstum glugga og eru framfylgd áður en beiðnin er jafnvel lesin. Hafnaðri beiðni fylgir <code>429</code> með kóðanum <code>RATE_LIMITED</code> og <code>Retry-After</code>-haus í sekúndum.",
-    "buckets": "Flest hólf eru miðuð við IP-tölu biðlarans; þau sem næm eru fyrir skilríkjum — innskráning, endurnýjun, endurstaðfesting lykilorðs, skrifanir á MCP-skilríki — halda líka teljara á hvern reikning og hafna þegar <em>annað hvort</em> fer yfir mörkin, þannig að bæði ein vistfang sem úðar á marga reikninga og einn reikningur sem er ráðist á frá mörgum vistföngum rekast á vegg. Innskráning leyfir sjálfgefið 10 tilraunir á hverja IP-tölu og 5 á hvert netfang á tíu mínútum; sending skilaboðs sjálfgefið 60 á mínútu; skrifanir undir <code>/api/agents</code> 60 á mínútu. Sérhver mörk eru stillanleg í hverri uppsetningu, svo lítið á þessi gildi sem sjálfgefin gildi sem fylgja með en ekki samning. Heilsuathuganir og rauntímastraumar eru undanþegnir."
+    "buckets": "Flest hólf eru miðuð við IP-tölu biðlarans; þau sem næm eru fyrir skilríkjum — innskráning, endurnýjun, endurstaðfesting lykilorðs, skrifanir á MCP-skilríki — halda líka teljara á hvern reikning og hafna þegar <em>annað hvort</em> fer yfir mörkin, þannig að bæði ein vistfang sem úðar á marga reikninga og einn reikningur sem er ráðist á frá mörgum vistföngum rekast á vegg. Innskráning leyfir sjálfgefið 10 tilraunir á hverja IP-tölu og 5 á hvert netfang á tíu mínútum; sending skilaboðs sjálfgefið 60 á mínútu; skrifanir undir <code>/api/v1/agents</code> 60 á mínútu. Sérhver mörk eru stillanleg í hverri uppsetningu, svo lítið á þessi gildi sem sjálfgefin gildi sem fylgja með en ekki samning. Heilsuathuganir og rauntímastraumar eru undanþegnir."
   },
   "realtime": {
     "heading": "Rauntími",
     "intro": "Að kanna lista aftur og aftur er rangt leið til að fylgjast með samtali. Þrír straumendapunktar eru til í staðinn:",
-    "events": "<code>GET /api/events/stream</code> — server-sent events fyrir allt sem innskráð manneskja getur séð.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events fyrir einn þráð. Það virðir <code>Last-Event-ID</code>, þannig að endurtenging heldur áfram í stað þess að byrja upp á nýtt.",
-    "activity": "<code>GET /api/activity</code> — WebSocket sem ber virknistrauminn.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — server-sent events fyrir allt sem innskráð manneskja getur séð.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — server-sent events fyrir einn þráð. Það virðir <code>Last-Event-ID</code>, þannig að endurtenging heldur áfram í stað þess að byrja upp á nýtt.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — WebSocket sem ber virknistrauminn.",
     "token": "Vafrar geta ekki stillt hausa í WebSocket-handabandi, þannig að WebSocket-leiðin tekur líka við aðgangsmerkinu sem fyrirspurnarbreytunni <code>?token=</code>. Það er eini staðurinn þar sem merki á heima í slóð; allar aðrar leiðir taka það í haus."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Skilaboð þurfa annaðhvort einhvert <code>content</code> eða að minnsta kosti eitt innsent viðhengi. Sendu <code>Idempotency-Key</code> og endurreynd beiðni leysist í skilaboðin sem fyrsta tilraunin bjó til í stað þess að senda annað eintak.",
       "created": "Ný skilaboð eru <code>201</code>:",
       "replay": "Endurspilun með sama idempotency-lykli svarar <code>200</code> með upprunalegu skilaboðunum og tómri <code>pendingAgentInvites</code>, því fyrsta tilraunin sinnti þegar tilkynningum og sendingu sem fylkið lýsir.",
-      "refusals": "Tvær hafnanir á þessari leið er vert að meðhöndla sérstaklega. Efni umfram lengdarmörk spjallsins er <code>413 MESSAGE_TOO_LARGE</code>, og rétt viðbrögð eru að senda textann sem skrá. Efni sem lítur út eins og skilríki er <code>422 SECRET_INTERCEPTED</code> — þjónninn hafnar því áður en skilaboðin eru vistuð, send eða skráð, og skilríkið á heima í <code>/api/secrets</code>."
+      "refusals": "Tvær hafnanir á þessari leið er vert að meðhöndla sérstaklega. Efni umfram lengdarmörk spjallsins er <code>413 MESSAGE_TOO_LARGE</code>, og rétt viðbrögð eru að senda textann sem skrá. Efni sem lítur út eins og skilríki er <code>422 SECRET_INTERCEPTED</code> — þjónninn hafnar því áður en skilaboðin eru vistuð, send eða skráð, og skilríkið á heima í <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

@@ -48,7 +48,7 @@ try {
     let reads = 0
     let failDownload = false
     const errors = []
-    await context.route('**/api/projects', (route) => route.fulfill({
+    await context.route('**/api/v1/tasks/projects', (route) => route.fulfill({
       contentType: 'application/json', body: JSON.stringify({ data: [] }),
     }))
     await context.route('**/api/attachments/*', (route) => {
@@ -58,13 +58,13 @@ try {
       assert.equal(route.request().headers().authorization, 'Bearer attachment-viewer-fixture')
       return route.fulfill({ contentType: types[index], body: bytes[index] })
     })
-    await context.route('**/api/knowledge-base/pages/*/versions/*/download', (route) => route.fulfill({
+    await context.route('**/api/v1/knowledge/pages/*/versions/*/download', (route) => route.fulfill({
       contentType: 'application/pdf', body: bytes[3],
     }))
-    await context.route('**/api/knowledge-base/pages/*/attachments', (route) => route.fulfill({
+    await context.route('**/api/v1/knowledge/pages/*/attachments', (route) => route.fulfill({
       contentType: 'application/json', body: JSON.stringify({ data: [] }),
     }))
-    await context.route('**/api/messages/*/attachments', (route) => route.fulfill({
+    await context.route('**/api/v1/knowledge/messages/*/attachments', (route) => route.fulfill({
       contentType: 'application/json', body: JSON.stringify({ data: types.map((mime, index) => ({
         id: `10000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
         organizationId: '10000000-0000-4000-8000-000000000099',

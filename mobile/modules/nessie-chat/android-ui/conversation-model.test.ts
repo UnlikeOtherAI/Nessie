@@ -23,7 +23,7 @@ test('earlier transcript pages and refreshed messages overlap without duplicates
   const edited = { ...middle, content: 'New text', editedAt: '2026-11-25T10:00:00.000Z' }
   assert.deepEqual(mergeTranscript([newest, edited], [oldest, middle, newest]), [oldest, edited, newest])
   assert.equal(transcriptPath('thread', 'parent', 'cursor+/='),
-    '/api/threads/thread/messages?rootMessageId=parent&before=cursor%2B%2F%3D')
+    '/api/v1/messaging/threads/thread/messages?rootMessageId=parent&before=cursor%2B%2F%3D')
 })
 
 test('unavailable content and read-only channels fence interaction', () => {

@@ -55,12 +55,12 @@ const captureProductForm = async (page, surface, width) => {
       assert.equal(await field.getAttribute('aria-invalid'), 'true')
       assert.ok(await field.getAttribute('aria-describedby'))
       assert.equal(await page.evaluate(() => window.formsFixture.calls
-        .filter((call) => typeof call !== 'string' && call.path === '/api/apps/custom').length), 1)
+        .filter((call) => typeof call !== 'string' && call.path === '/api/v1/integrations/apps/custom').length), 1)
       assert.equal((await page.evaluate(() => window.formsFixture.saved())).customApps, 0,
         'a rejected URL does not create a custom app')
     } else {
       assert.equal(await page.evaluate(() => window.formsFixture.calls
-        .some((call) => typeof call !== 'string' && call.path === '/api/apps/custom')), false)
+        .some((call) => typeof call !== 'string' && call.path === '/api/v1/integrations/apps/custom')), false)
     }
     await page.screenshot({ path: resolve(artifacts,
       `custom-app-invalid-url-${captureBaseline ? 'before' : 'after'}-${width}.png`), fullPage: true })
@@ -76,7 +76,7 @@ const captureProductForm = async (page, surface, width) => {
       assert.equal(await pattern.getAttribute('aria-invalid'), 'true')
       assert.ok(await pattern.getAttribute('aria-describedby'))
       assert.equal(await page.evaluate(() => window.formsFixture.calls
-        .some((call) => typeof call !== 'string' && call.path === '/api/ledger/tokens/pricing')), false)
+        .some((call) => typeof call !== 'string' && call.path === '/api/v1/billing-platform/ledger/tokens/pricing')), false)
     }
     await page.screenshot({ path: resolve(artifacts,
       `pricing-required-${captureBaseline ? 'before' : 'after'}-${width}.png`), fullPage: true })
@@ -90,7 +90,7 @@ const captureProductForm = async (page, surface, width) => {
       assert.equal(await rate.getAttribute('aria-invalid'), 'true')
       assert.ok(await rate.getAttribute('aria-describedby'))
       assert.equal(await page.evaluate(() => window.formsFixture.calls
-        .some((call) => typeof call !== 'string' && call.path === '/api/ledger/tokens/pricing')), false)
+        .some((call) => typeof call !== 'string' && call.path === '/api/v1/billing-platform/ledger/tokens/pricing')), false)
     }
     await page.screenshot({ path: resolve(artifacts,
       `pricing-invalid-rate-${captureBaseline ? 'before' : 'after'}-${width}.png`), fullPage: true })

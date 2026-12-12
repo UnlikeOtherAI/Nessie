@@ -110,7 +110,7 @@ export const createConversationTicket = async (
   try {
     for (const sourceId of sources) {
       // A copy answers to the ticket; the conversation's own file keeps its own readers.
-      // Accounted like the person's own ticket uploads (`POST /api/uploads`).
+      // Accounted like the person's own ticket uploads (`POST /api/v1/knowledge/uploads`).
       const copied = await fileService.copy(sourceId, { organizationId, uploaderId: userId, scope: {}, attribution })
       if (!copied) throw new CommsTicketError(404, 'ATTACHMENT_NOT_FOUND', 'A file is no longer stored.')
       copies.push(copied.attachment.id)

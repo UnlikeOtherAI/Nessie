@@ -7,7 +7,7 @@ export const ssoFixture = ({ role = 'owner', mode = 'uoa', state = 'active', fai
   const respond = async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
-    if (path === '/api/organizations/current/sso') {
+    if (path === '/api/v1/identity/organizations/current/sso') {
       calls.push(path)
       if (delay) await new Promise((resolve) => setTimeout(resolve, delay))
       if (fail) return route.fulfill({ status: 503, json: { error: { code: 'UOA_UNAVAILABLE', message: 'Unavailable' } } })
@@ -15,7 +15,7 @@ export const ssoFixture = ({ role = 'owner', mode = 'uoa', state = 'active', fai
         connections: mode === 'local' || empty ? [] : [{ id: 'connection-one', displayName: 'Acme Microsoft', protocol: 'oidc', status: state }],
         enforcement: state === 'active' && !empty && mode === 'uoa' ? 'required_for_all_members' : 'off' } } })
     }
-    if (path === '/api/organizations/current/sso/management-continuation') {
+    if (path === '/api/v1/identity/organizations/current/sso/management-continuation') {
       calls.push(path)
       if (failManagement === 'reauth') return route.fulfill({ status: 403, json: { error: {
         code: 'SSO_MANAGEMENT_REAUTH_REQUIRED', message: 'Independent sign-in required',
@@ -53,7 +53,7 @@ export const loginFixture = ({ failBrowser = false } = {}) => {
       } } })
       return json({ browserSignInUrl: `https://app.example/login?sso_intent=${ssoIntent}` })
     }
-    if (url.pathname === '/api/brand') return json({ name: 'Nessie' })
+    if (url.pathname === '/api/v1/identity/brand') return json({ name: 'Nessie' })
     return json(null)
   } }
 }

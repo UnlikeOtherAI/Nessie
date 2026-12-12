@@ -7,7 +7,7 @@ import { scheduleMeetingForPerson } from '../services/team-calendar.js'
 import type { RouteDeps } from './types.js'
 
 /**
- * `POST /api/calendar/meetings`: one event on the organiser's own calendar,
+ * `POST /api/v1/comms/calendar/meetings`: one event on the organiser's own calendar,
  * with the guests invited by the provider. The Calendar page's "Schedule a
  * meeting"; `nessie_calendar_meeting_create` and the agents'
  * `calendar_event_create` create the same event the same way. Nobody else's
@@ -18,7 +18,7 @@ export const registerTeamCalendarMeetingRoutes = (
   deps: RouteDeps,
   options: { fetch?: TeamCalendarWeekDeps['fetch'] } = {},
 ): void => {
-  app.post('/api/calendar/meetings', async (request, reply) => {
+  app.post('/api/v1/comms/calendar/meetings', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!deps.requireUserActor(actorContext, reply)) return reply

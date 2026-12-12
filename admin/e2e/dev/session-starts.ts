@@ -29,7 +29,7 @@ const json = (status: number, body: unknown) => new Response(JSON.stringify(body
 export const answerSessionStart = (url: string, init?: RequestInit): unknown => {
   if (!start) return url.includes('/coding-sessions/start-options')
     ? json(404, { error: { code: 'EXECUTOR_NOT_FOUND', message: 'Executor not found.' } }) : undefined
-  const executorId = url.split('/')[3] ?? ''
+  const executorId = url.split('/')[4] ?? ''
   if (url.endsWith('/coding-sessions/start-options')) {
     return { data: start === 'ready' ? { rootNames: ['nessie', 'web'], unavailable: null,
       ...(hasCatalog ? { modelCatalog: {

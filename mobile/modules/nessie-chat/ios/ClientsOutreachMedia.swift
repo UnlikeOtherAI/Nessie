@@ -139,7 +139,7 @@ struct ReachMedia: View {
         try data.write(to: file, options: [.atomic, .completeFileProtection])
         preview = try await Self.frame(file); previewHref = target
       } else {
-        let response = try await api.get("/api/email-media/link-preview", "POST", ["url": target])
+        let response = try await api.get("/api/v1/comms/email-media/link-preview", "POST", ["url": target])
         let id = response["attachmentId"].text
         guard UUID(uuidString: id) != nil else { throw URLError(.cannotParseResponse) }
         insertPicture(id, alt: response["title"].text.isEmpty ? name : response["title"].text)

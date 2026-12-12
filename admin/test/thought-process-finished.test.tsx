@@ -82,8 +82,8 @@ const mount = async (thinking: () => Promise<RunThinkingLog>) => {
   const apiClient = {
     get: async (path: string) => {
       calls.gets.push(path)
-      if (path === `/api/threads/${THREAD}/runs/${RUN}/thinking`) return thinking()
-      if (path === '/api/users') {
+      if (path === `/api/v1/messaging/threads/${THREAD}/runs/${RUN}/thinking`) return thinking()
+      if (path === '/api/v1/identity/users') {
         return [{ channelIds: [], createdAt: T, displayName: 'Anna Novák', email: 'anna@example.test', id: ANNA,
           role: 'member', updatedAt: T }]
       }

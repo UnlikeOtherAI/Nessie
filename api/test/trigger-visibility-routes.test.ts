@@ -88,7 +88,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       } as unknown as Parameters<typeof registerTriggerRoutes>[1])
 
       const create = async (payload: Json) => {
-        const response = await app.inject({ method: 'POST', url: `/api/agents/${agent.id}/triggers`, payload })
+        const response = await app.inject({ method: 'POST', url: `/api/v1/workflows/agents/${agent.id}/triggers`, payload })
         assert.equal(response.statusCode, 201, response.body)
         return response.json().data as { id: string; visibility: string; config: Json }
       }
@@ -121,7 +121,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
         targetThreadId: threads[2]!.id, config: { interval_minutes: 60, sentry: {} } })
       assert.equal(defaultSchedule.visibility, 'private')
       for (const action of ['pause', 'resume']) {
-        const response = await app.inject({ method: 'POST', url: `/api/triggers/${defaultSchedule.id}/${action}` })
+        const response = await app.inject({ method: 'POST', url: `/api/v1/workflows/triggers/${defaultSchedule.id}/${action}` })
         assert.equal(response.statusCode, 200, response.body)
         assert.equal(response.json().data.status, action === 'pause' ? 'paused' : 'active')
       }
@@ -131,7 +131,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
 
       // ── Who reads and changes it ────────────────────────────────────────
       const listNames = async () => {
-        const response = await app.inject({ method: 'GET', url: `/api/agents/${agent.id}/triggers` })
+        const response = await app.inject({ method: 'GET', url: `/api/v1/workflows/agents/${agent.id}/triggers` })
         assert.equal(response.statusCode, 200, response.body)
         return (response.json().data as Array<{ name: string }>).map((row) => row.name).sort()
       }
@@ -140,10 +140,10 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       assert.deepEqual(await listNames(), ['Default webhook', 'Team schedule'],
         'an organisation admin reads the team\'s, and nobody\'s private ones')
       const privateInterval = await app.inject({
-        method: 'PUT', url: `/api/triggers/${defaultSchedule.id}`, payload: { name: 'Taken' },
+        method: 'PUT', url: `/api/v1/workflows/triggers/${defaultSchedule.id}`, payload: { name: 'Taken' },
       })
       assert.equal(privateInterval.statusCode, 404, 'the Sentry exception is only for webhooks')
-      for (const path of ['/api/triggers', '/api/triggers?index=1', '/api/triggers/scheduled']) {
+      for (const path of ['/api/v1/workflows/triggers', '/api/v1/workflows/triggers?index=1', '/api/v1/workflows/triggers/scheduled']) {
         const response = await app.inject({ method: 'GET', url: path })
         assert.equal(response.statusCode, 200, response.body)
         const names = (response.json().data as Array<{ name: string }>).map((row) => row.name)
@@ -152,22 +152,22 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
         assert.ok(!names.includes('My webhook'), path)
       }
       const doors: Array<[string, string, Json?]> = [
-        ['GET', `/api/triggers/${mine.id}`],
-        ['GET', `/api/triggers/${mine.id}/history`],
-        ['PUT', `/api/triggers/${mine.id}`, { name: 'Taken' }],
-        ['PUT', `/api/triggers/${mine.id}`, { visibility: 'team' }],
-        ['POST', `/api/triggers/${mine.id}/pause`],
-        ['POST', `/api/triggers/${mine.id}/resume`],
-        ['POST', `/api/triggers/${mine.id}/reauthorize`],
-        ['POST', `/api/triggers/${mine.id}/fire`, { dedupeKey: 'x' }],
-        ['DELETE', `/api/triggers/${mine.id}`],
+        ['GET', `/api/v1/workflows/triggers/${mine.id}`],
+        ['GET', `/api/v1/workflows/triggers/${mine.id}/history`],
+        ['PUT', `/api/v1/workflows/triggers/${mine.id}`, { name: 'Taken' }],
+        ['PUT', `/api/v1/workflows/triggers/${mine.id}`, { visibility: 'team' }],
+        ['POST', `/api/v1/workflows/triggers/${mine.id}/pause`],
+        ['POST', `/api/v1/workflows/triggers/${mine.id}/resume`],
+        ['POST', `/api/v1/workflows/triggers/${mine.id}/reauthorize`],
+        ['POST', `/api/v1/workflows/triggers/${mine.id}/fire`, { dedupeKey: 'x' }],
+        ['DELETE', `/api/v1/workflows/triggers/${mine.id}`],
       ]
       for (const [method, url, payload] of doors) {
         const refused = await app.inject({ method: method as 'GET', url, ...(payload ? { payload } : {}) })
         assert.equal(refused.statusCode, 404, `${method} ${url}: somebody else's private trigger is not found`)
       }
       assert.equal((await stored(mine.id))['createdByUserId'], owner!.id, 'and nothing about it moved')
-      const readable = await app.inject({ method: 'GET', url: `/api/triggers/${teams.id}` })
+      const readable = await app.inject({ method: 'GET', url: `/api/v1/workflows/triggers/${teams.id}` })
       assert.equal(readable.statusCode, 200, readable.body)
 
       // ── Whose identity its run carries ──────────────────────────────────
@@ -212,7 +212,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       await prisma.policyRule.create({ data: { organizationId: organization.id, scope: 'organization',
         scopeId: organization.id, resourceType: 'agent', action: 'invoke', effect: 'allow', createdBy: owner!.id,
         bindings: { create: { actorType: 'user', actorId: owner!.id } } } })
-      const ownClick = await app.inject({ method: 'POST', url: `/api/triggers/${mine.id}/fire`,
+      const ownClick = await app.inject({ method: 'POST', url: `/api/v1/workflows/triggers/${mine.id}/fire`,
         payload: { dedupeKey: 'private-owner' } })
       assert.equal(ownClick.statusCode, 202, ownClick.body)
       const ownReceipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({
@@ -242,7 +242,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
           afterTriggerAdmission = undefined
           await prisma.agentTrigger.update({ where: { id }, data: { config: promoted } })
         }
-        const response = await app.inject({ method, url: `/api/triggers/${raced.id}${action}`,
+        const response = await app.inject({ method, url: `/api/v1/workflows/triggers/${raced.id}${action}`,
           ...(action === '/fire' ? { payload: { dedupeKey: 'stale' } } : {}) })
         assert.equal(response.statusCode, 404, `${method} ${action}: ${response.body}`)
         assert.equal(afterTriggerAdmission, undefined)
@@ -295,13 +295,13 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
         targetThreadId: threads[0]!.id, config: { interval_minutes: 30 } })
       signedIn = colleague!
       await prisma.channelMember.deleteMany({ where: { channelId: channel.id, userId: owner!.id } })
-      const resume = () => app.inject({ method: 'POST', url: `/api/triggers/${pausedTeam.id}/resume` })
+      const resume = () => app.inject({ method: 'POST', url: `/api/v1/workflows/triggers/${pausedTeam.id}/resume` })
       const resumed = await resume()
       assert.equal(resumed.statusCode, 200, resumed.body)
       assert.equal(resumed.json().data.status, 'active')
       assert.deepEqual((await stored(pausedTeam.id))['authorizerOrigin'], originOf(owner!))
       assert.equal((await stored(pausedTeam.id))['createdByUserId'], undefined)
-      const pause = await app.inject({ method: 'POST', url: `/api/triggers/${pausedTeam.id}/pause` })
+      const pause = await app.inject({ method: 'POST', url: `/api/v1/workflows/triggers/${pausedTeam.id}/pause` })
       assert.equal(pause.statusCode, 200, pause.body)
       assert.equal(pause.json().data.status, 'paused')
       await prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: owner!.id } })
@@ -319,7 +319,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       } })
       await markAuthorizationStale()
       const refresh = (takeOver: boolean) => app.inject({ method: 'POST',
-        url: `/api/triggers/${pausedTeam.id}/reauthorize`, payload: { takeOver } })
+        url: `/api/v1/workflows/triggers/${pausedTeam.id}/reauthorize`, payload: { takeOver } })
       signedIn = owner!
       const repaired = await refresh(false)
       assert.equal(repaired.statusCode, 200, repaired.body)
@@ -336,7 +336,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
 
       // ── What a change of visibility moves ───────────────────────────────
       const change = async (id: string, visibility: 'private' | 'team') => {
-        const response = await app.inject({ method: 'PUT', url: `/api/triggers/${id}`, payload: { visibility } })
+        const response = await app.inject({ method: 'PUT', url: `/api/v1/workflows/triggers/${id}`, payload: { visibility } })
         assert.equal(response.statusCode, 200, response.body)
         return response.json().data as { visibility: string }
       }
@@ -349,7 +349,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       assert.equal(taken['cron'], '0 9 * * 1-5', 'nothing else about it moved')
       assert.equal(taken['prompt'], 'Post the report')
       signedIn = owner!
-      assert.equal((await app.inject({ method: 'GET', url: `/api/triggers/${teams.id}` })).statusCode, 404)
+      assert.equal((await app.inject({ method: 'GET', url: `/api/v1/workflows/triggers/${teams.id}` })).statusCode, 404)
 
       // Its owner gives it back: it carries nobody again, and the team reads it.
       signedIn = colleague!
@@ -360,7 +360,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
         assert.equal(Object.hasOwn(given, key), false, `given to the team it carries nobody: ${key}`)
       }
       signedIn = owner!
-      assert.equal((await app.inject({ method: 'GET', url: `/api/triggers/${teams.id}` })).statusCode, 200)
+      assert.equal((await app.inject({ method: 'GET', url: `/api/v1/workflows/triggers/${teams.id}` })).statusCode, 200)
 
       // The connected account's dependents respect the same private-trigger boundary.
       const connectionId = randomUUID()
@@ -398,7 +398,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       const originalSecret = randomUUID()
       const signed = await create({ type: 'webhook', name: 'Signed delivery', visibility: 'team',
         targetThreadId: threads[0]!.id, webhookSigningSecret: originalSecret })
-      const updateSigned = (replacement?: string) => app.inject({ method: 'PUT', url: `/api/triggers/${signed.id}`,
+      const updateSigned = (replacement?: string) => app.inject({ method: 'PUT', url: `/api/v1/workflows/triggers/${signed.id}`,
         payload: { visibility: 'private', webhookSigningSecret: replacement } })
       for (const replacement of [undefined, originalSecret]) {
         const refused = await updateSigned(replacement)

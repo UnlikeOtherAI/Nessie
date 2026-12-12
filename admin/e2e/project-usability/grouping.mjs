@@ -98,18 +98,18 @@ const main = async () => {
   try {
     const seed = await seedTeam(apiServer)
     const token = seed.token
-    const project = await call('/api/projects', {
+    const project = await call('/api/v1/tasks/projects', {
       token, method: 'POST', body: { name: `Ticket groups ${runId}`, teamId: seed.team.id },
     })
-    const [board] = await call(`/api/projects/${project.id}/boards`, { token })
+    const [board] = await call(`/api/v1/tasks/projects/${project.id}/boards`, { token })
     const todo = board.columns.find((column) => column.category === 'todo')
     const doing = board.columns.find((column) => column.category === 'in_progress')
     assert.ok(todo && doing)
     const create = async (title) => {
-      const task = await call('/api/tasks', { token, method: 'POST', body: {
+      const task = await call('/api/v1/tasks', { token, method: 'POST', body: {
         title, purpose: 'Keep this ticket description visible while dragging.', projectId: project.id, boardId: board.id,
       } })
-      await call(`/api/tasks/${task.id}/move`, { token, method: 'POST', body: { columnId: todo.id } })
+      await call(`/api/v1/tasks/${task.id}/move`, { token, method: 'POST', body: { columnId: todo.id } })
       return task
     }
     // Simultaneous ordinary column moves share the same ordering writer as group moves.
@@ -119,10 +119,10 @@ const main = async () => {
     )
     // Keep the visual starting order deterministic after exercising concurrent writes.
     for (const task of [loose, third, second, first, parent]) {
-      await call(`/api/tasks/${task.id}/move`, { token, method: 'POST', body: { columnId: todo.id, position: 0 } })
+      await call(`/api/v1/tasks/${task.id}/move`, { token, method: 'POST', body: { columnId: todo.id, position: 0 } })
     }
-    const read = (id) => call(`/api/tasks/${id}`, { token })
-    const search = () => call(`/api/tasks/search?parentTaskId=${parent.id}&includeArchived=true`, { token })
+    const read = (id) => call(`/api/v1/tasks/${id}`, { token })
+    const search = () => call(`/api/v1/tasks/search?parentTaskId=${parent.id}&includeArchived=true`, { token })
     browser = await launchBrowser()
     const desktop = await openViewportContext(browser, { name: 'desktop', token })
     const { page, errors } = await desktop.newPage()
@@ -247,12 +247,12 @@ const main = async () => {
     await eventually(() => read(first.id), (row) => row.status === siblingStage && row.parentTaskId === parent.id,
       'cross-column epic drop changed stage and attached child')
     // The ordinary API stage move still retains membership and projects the epic.
-    await call(`/api/tasks/${first.id}/move`, { token, method: 'POST', body: { columnId: doing.id } })
+    await call(`/api/v1/tasks/${first.id}/move`, { token, method: 'POST', body: { columnId: doing.id } })
     await page.reload({ waitUntil: 'domcontentloaded' })
     await group(doing.id).locator(`[data-kanban-child="${first.id}"]`).waitFor()
     assert.equal(await group(todo.id).locator('[data-kanban-child]').count(), 2)
     assert.equal((await read(second.id)).status, siblingStage, 'sibling stayed in its stage')
-    const boardRead = () => call(`/api/projects/${project.id}/boards/${board.id}/tasks`, { token })
+    const boardRead = () => call(`/api/v1/tasks/projects/${project.id}/boards/${board.id}/tasks`, { token })
     const childStagePosition = (await boardRead()).tasks.find((task) => task.id === first.id).position
     const roots = rootIds
     await group(todo.id).getByRole('button', { name: /^Collapse/ }).click()

@@ -65,7 +65,7 @@ enum NativeApprovalModel {
 
   /// A path the server named for a file, accepted only when it is the exact file route of this approval.
   static func isTicketFilePath(_ path: String, approval: String, file: String) -> Bool {
-    path.lowercased() == "/api/approvals/" + approval.lowercased() + "/ticket-comment/files/" + file.lowercased()
+    path.lowercased() == "/api/v1/workflows/approvals/" + approval.lowercased() + "/ticket-comment/files/" + file.lowercased()
   }
 }
 
@@ -157,11 +157,11 @@ struct NativeMailSource: Equatable {
 
   func path(approval: String) -> String {
     switch tool {
-    case "gmail_draft_send": return "/api/gmail/drafts/approvals/" + approval + "/draft"
-    case "email_send": return "/api/agent-email/approvals/" + approval + "/draft"
-    case "email_subscribers_send": return "/api/agent-email/approvals/" + approval + "/subscriber-email"
-    case "clients_reply": return "/api/comms/approvals/" + approval + "/draft"
-    default: return "/api/mailbox-connections/approvals/" + approval + "/draft"
+    case "gmail_draft_send": return "/api/v1/comms/gmail/drafts/approvals/" + approval + "/draft"
+    case "email_send": return "/api/v1/comms/agent-email/approvals/" + approval + "/draft"
+    case "email_subscribers_send": return "/api/v1/comms/agent-email/approvals/" + approval + "/subscriber-email"
+    case "clients_reply": return "/api/v1/comms/approvals/" + approval + "/draft"
+    default: return "/api/v1/comms/mailbox-connections/approvals/" + approval + "/draft"
     }
   }
 

@@ -24,7 +24,7 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
   registerPayrollImport(app, deps)
   registerPayrollTimeRoutes(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)
-  const base = '/api/finance/payroll'
+  const base = '/api/v1/finance/payroll'
   const empty = z.object({}).strict(), params = z.object({ id: z.string().uuid() }).strict()
   for (const kind of ['periods', 'months'] as const) {
     app.get(base + '/' + kind + '/:id/working-papers', (request, reply) => run(request, reply, false, async (actor, protect) => {

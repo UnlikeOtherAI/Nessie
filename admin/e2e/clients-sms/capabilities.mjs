@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 
 const czechBusiness = '51116d69-9e0e-4605-8f3d-8f2cdd417736'
 const britishBusiness = '5cc81f55-3405-45e7-8685-112fe460ffff'
-const inventoryRoute = /\/api\/sms\/applications\/[^/]+\/inventory(?:\?|$)/
+const inventoryRoute = /\/api\/v1\/comms\/sms-administration\/applications\/[^/]+\/inventory(?:\?|$)/
 
 export const verifyCapabilityPurchases = async ({ page, origin, control }) => {
   await control({ reset: true, scenario: 'capabilities' })
@@ -17,7 +17,7 @@ export const verifyCapabilityPurchases = async ({ page, origin, control }) => {
     await selectNumberCountry(page, country, { showAll: country === 'US' })
     await label('Legal business').selectOption(business)
   }
-  const directory = async () => (await (await page.request.get(origin + '/api/sms/directory')).json()).data
+  const directory = async () => (await (await page.request.get(origin + '/api/v1/comms/sms-administration/directory')).json()).data
   const purchases = async () => (await control({})).calls.filter((row) => row.path.endsWith('/purchase'))
   const type = label('Number type')
   const use = (name) => dialog.getByRole('radio', { name, exact: true })

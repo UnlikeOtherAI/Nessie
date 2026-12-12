@@ -122,7 +122,7 @@ interleave, and it now also:
   (`snapshotExecutorSessions`, `diffExecutorSessions`), so a change is decided
   under the lock, once.
 
-The list (`GET /api/executor-sessions`) and the view now carry `pending` on the
+The list (`GET /api/v1/executors/executor-sessions`) and the view now carry `pending` on the
 session summary. Only the session's page shows what is asked.
 
 ## Realtime audience
@@ -222,7 +222,7 @@ owner while the computer is theirs, private, not removed or revoked. A `waiting`
 row shows only while the session still waits on something answerable, so
 answering it — from Nessie or at the computer — clears it with nothing to
 delete; the others are history and stay. The team arm matches
-`metadata.teamId`. `GET /api/alerts` returns `executorId` and
+`metadata.teamId`. `GET /api/v1/messaging/alerts` returns `executorId` and
 `executorSession: { reason, pendingKind, sessionId, title, executorLabel }`,
 the names read when the bell is. The row opens `/dev/:executorId/:sessionId`.
 
@@ -240,7 +240,7 @@ mode and quiet hours apply, and so does the person's own switch,
 
 ## Answers
 
-`POST /api/executors/:executorId/coding-sessions/:sessionId/actions` accepts
+`POST /api/v1/executors/:executorId/coding-sessions/:sessionId/actions` accepts
 `{ id, kind: "answer", answer }` (`ExecutorSessionAnswer`):
 
 - **Who.** Only the pairing owner (`canInteract`). A person the session is
@@ -375,7 +375,7 @@ API will read them.
   build after such an executor release refuses that executor's exchanges for
   as long as it keeps sending the fields.
 - **An older admin breaks on them.** An admin bundle built before this release
-  parses `GET /api/executor-sessions` with a strict
+  parses `GET /api/v1/executors/executor-sessions` with a strict
   `ExecutorHostSessionListSchema` and the session view with a strict
   `ExecutorSessionViewResponseSchema`, neither of which knows `pending` or
   `requests`. Nothing changes for it until a computer runs an executor that

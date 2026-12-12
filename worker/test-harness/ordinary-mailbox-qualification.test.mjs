@@ -133,7 +133,7 @@ test('ordinary connected mailbox lifecycle', { timeout: 900_000 }, async t => {
     event('phase', { name, total: selected.length, rejected: results.filter(r => r.status === 'rejected').length })
   }
   await phase('connect', cases, async c => {
-    const start = await c.api.request('POST', '/api/comms/connections/google/start', { capabilities: ['gmail.read'] })
+    const start = await c.api.request('POST', '/api/v1/comms/connections/google/start', { capabilities: ['gmail.read'] })
     assert.equal(start.status, 200, start.body)
     const state = new URL(JSON.parse(start.body).data.authorizeUrl).searchParams.get('state')
     assert.ok(state)
@@ -160,7 +160,7 @@ test('ordinary connected mailbox lifecycle', { timeout: 900_000 }, async t => {
     for (const resource of ['thread', 'attachment']) await phase(phaseName + '-' + resource, selected, async c => {
       const suffix = resource === 'thread' ? '' : '/messages/arrival/attachments/0'
       const marker = resource === 'thread' ? c.threadMarker : c.fileMarker
-      const path = '/api/mail/accounts/gmail/' + c.account + '/threads/' + ids.thread + suffix
+      const path = '/api/v1/comms/mail/accounts/gmail/' + c.account + '/threads/' + ids.thread + suffix
       const result = await c.api.request('GET', path)
       const markers = cases.flatMap(other => [other.threadMarker, other.fileMarker]).filter(m => result.body.includes(m))
       event('resource', { owner: c.owner, account: c.account, arm: c.arm, resource, requestId: result.requestId,
@@ -198,7 +198,7 @@ test('ordinary connected mailbox lifecycle', { timeout: 900_000 }, async t => {
     await new Promise(resolve => setTimeout(resolve, 200))
   }
   await phase('disconnect', connected, async c => {
-    const result = await c.api.request('DELETE', '/api/comms/connections/' + c.account)
+    const result = await c.api.request('DELETE', '/api/v1/comms/connections/' + c.account)
     event('disconnect', { owner: c.owner, account: c.account, status: result.status, requestId: result.requestId })
     if (result.status === 204) c.arm = 'deny'
   })

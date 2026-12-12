@@ -80,7 +80,7 @@ try {
           : '/comms/records/deepcrm/' + fixture.binding.teamId + '/obj-person/record-1'
       await page.goto(adminUrl + path + '?section=finance')
       await page.locator('[data-client-finance-context]').waitFor()
-      assert.ok(fixture.calls.some(call => call.pathname.startsWith('/api/finance/')))
+      assert.ok(fixture.calls.some(call => call.pathname.startsWith('/api/v1/finance/')))
       evidence.push({ width: 390, name: role + '-' + alias, url: page.url() })
     } finally { await context.close() }
   }

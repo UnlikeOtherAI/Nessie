@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Omejitve hitrosti",
     "window": "Omejitve veljajo za fiksna časovna okna in se uveljavijo, preden se sploh prebere telo zahteve. Zavrnjena zahteva je <code>429</code> s kodo <code>RATE_LIMITED</code> in glavo <code>Retry-After</code> v sekundah.",
-    "buckets": "Večina vedrov se veže na IP naslov odjemalca; tista, občutljiva na poverila – prijava, obnova, ponovna potrditev gesla, zapisi poveril MCP – poleg tega vodijo števec na račun, in zavrnejo, kadar <em>katerikoli</em> sproži, zato tako en naslov, ki razpršeno napada veliko računov, kot en račun, napaden z mnogo naslovov, naletita na zid. Prijava privzeto dovoli 10 poskusov na IP in 5 na e-poštni naslov v desetih minutah; objava sporočila privzeto 60 na minuto; zapisi pod <code>/api/agents</code> 60 na minuto. Vsak prag je mogoče nastaviti za vsako namestitev, zato te vrednosti obravnavajte kot privzete vrednosti ob izdaji, ne kot pogodbo. Preverjanja stanja in tokovi v realnem času so izvzeti."
+    "buckets": "Večina vedrov se veže na IP naslov odjemalca; tista, občutljiva na poverila – prijava, obnova, ponovna potrditev gesla, zapisi poveril MCP – poleg tega vodijo števec na račun, in zavrnejo, kadar <em>katerikoli</em> sproži, zato tako en naslov, ki razpršeno napada veliko računov, kot en račun, napaden z mnogo naslovov, naletita na zid. Prijava privzeto dovoli 10 poskusov na IP in 5 na e-poštni naslov v desetih minutah; objava sporočila privzeto 60 na minuto; zapisi pod <code>/api/v1/agents</code> 60 na minuto. Vsak prag je mogoče nastaviti za vsako namestitev, zato te vrednosti obravnavajte kot privzete vrednosti ob izdaji, ne kot pogodbo. Preverjanja stanja in tokovi v realnem času so izvzeti."
   },
   "realtime": {
     "heading": "Realni čas",
     "intro": "Anketiranje seznama je napačen način sledenja pogovoru. Namesto tega obstajajo tri pretočne končne točke:",
-    "events": "<code>GET /api/events/stream</code> — dogodki, poslani strežniku (SSE), za vse, kar lahko prijavljena oseba vidi.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — SSE za eno nit. Spoštuje <code>Last-Event-ID</code>, zato ponovna povezava nadaljuje in ne začne znova.",
-    "activity": "<code>GET /api/activity</code> — WebSocket, ki prenaša vir dejavnosti.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — dogodki, poslani strežniku (SSE), za vse, kar lahko prijavljena oseba vidi.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — SSE za eno nit. Spoštuje <code>Last-Event-ID</code>, zato ponovna povezava nadaljuje in ne začne znova.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — WebSocket, ki prenaša vir dejavnosti.",
     "token": "Brskalniki ne morejo nastaviti glav pri rokovanju WebSocket, zato pot WebSocket sprejme dostopni žeton tudi kot poizvedbeni parameter <code>?token=</code>. To je edino mesto, kjer žeton sodi v URL; vse druge poti ga sprejmejo v glavi."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Sporočilo potrebuje bodisi nekaj <code>content</code> bodisi vsaj eno naloženo priponko. Pošljite <code>Idempotency-Key</code>, in ponovljena zahteva se razreši v sporočilo, ki ga je ustvaril prvi poskus, namesto da bi objavila drugo kopijo.",
       "created": "Novo sporočilo je <code>201</code>:",
       "replay": "Ponovitev z istim ključem idempotentnosti odgovori <code>200</code> z izvirnim sporočilom in prazno tabelo <code>pendingAgentInvites</code>, ker je prvi poskus že opravil obveščanje in pošiljanje, ki ju tabela opisuje.",
-      "refusals": "Dve zavrnitvi na tej poti je vredno obravnavati posebej. Vsebina, ki presega dolžino klepeta, je <code>413 MESSAGE_TOO_LARGE</code>, primeren odziv pa je naložiti besedilo kot datoteko. Vsebina, ki strukturno izgleda kot poverilo, je <code>422 SECRET_INTERCEPTED</code> – strežnik zavrne, preden je sporočilo shranjeno, poslano ali zabeleženo, poverilo pa sodi v <code>/api/secrets</code>."
+      "refusals": "Dve zavrnitvi na tej poti je vredno obravnavati posebej. Vsebina, ki presega dolžino klepeta, je <code>413 MESSAGE_TOO_LARGE</code>, primeren odziv pa je naložiti besedilo kot datoteko. Vsebina, ki strukturno izgleda kot poverilo, je <code>422 SECRET_INTERCEPTED</code> – strežnik zavrne, preden je sporočilo shranjeno, poslano ali zabeleženo, poverilo pa sodi v <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

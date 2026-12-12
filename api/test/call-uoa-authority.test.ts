@@ -132,7 +132,7 @@ databaseTest('bound calls use the original selected-team source and canonical pe
   registerCallRoutes(app, { prisma, humanAuthority: admission, authSecret: secret,
     realtimeHub: { publishWs: async () => undefined } } as unknown as RouteDeps)
   t.after(() => app.close())
-  const respond = (token: string) => app.inject({ method: 'POST', url: `/api/calls/${call.id}/respond`,
+  const respond = (token: string) => app.inject({ method: 'POST', url: `/api/v1/messaging/calls/${call.id}/respond`,
     payload: { token } })
   await prisma.uoaAssuranceCredential.update({ where: { id: recipient.id }, data: { revokedAt: new Date() } })
   await assert.rejects(acceptCallInvite(prisma, call.id, invitee.id, scope), /Call authority denied/)

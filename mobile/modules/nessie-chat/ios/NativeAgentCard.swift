@@ -27,7 +27,7 @@ struct NativeAgentCard: View {
 
   @MainActor private func load() async {
     do {
-      let read = try await api.get("/api/agent-cards/" + id)
+      let read = try await api.get("/api/v1/agents/agent-cards/" + id)
       guard api.isActive, !Task.isCancelled else { return }
       guard NativeAgentCardModel(card: read).matches(id: id, message: message) else {
         card = .null
@@ -60,7 +60,7 @@ struct NativeAgentCard: View {
     Task {
       defer { busy = false }
       do {
-        let result = try await api.get("/api/agent-cards/" + id + "/respond", "POST", body)
+        let result = try await api.get("/api/v1/agents/agent-cards/" + id + "/respond", "POST", body)
         form.secrets = [:]
         await finish(result, action: action)
       } catch {

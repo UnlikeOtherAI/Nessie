@@ -142,7 +142,7 @@ try {
         if (message.type === 'ping') socket.send(JSON.stringify({ type: 'pong', ts: new Date().toISOString() }))
       })
     })
-    await context.routeWebSocket('**/api/activity*', socket => {
+    await context.routeWebSocket('**/api/v1/messaging/activity*', socket => {
       sockets.add(socket)
       socket.onClose(() => sockets.delete(socket))
       socket.onMessage(raw => {
@@ -164,15 +164,15 @@ try {
       const currentHome = await provider.getSpace(organizationId, agentSpaceId)
       const currentRoot = { ...rootHome, ...currentHome }
       const json = data => route.fulfill({ json: { data } })
-      if (path === '/api/knowledge-base/root') return json({
+      if (path === '/api/v1/knowledge/root') return json({
         myDocuments: fixture.documentFixture.visibleSpace, projects: [], shared: [],
         agentHomes: [currentRoot], agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,
       })
-      if (path === '/api/knowledge-base/spaces') return route.fulfill({ json: {
+      if (path === '/api/v1/knowledge/spaces') return route.fulfill({ json: {
         data: [fixture.documentFixture.visibleSpace, currentRoot],
         meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 2 } } })
-      if (path === `/api/knowledge-base/spaces/${agentSpaceId}`) return json(currentRoot)
-      if (path === `/api/agents/${agentId}/docs`) {
+      if (path === `/api/v1/knowledge/spaces/${agentSpaceId}`) return json(currentRoot)
+      if (path === `/api/v1/agents/${agentId}/docs`) {
         if (!coreMode) return json({ space: { id: currentHome.id, name: currentHome.name, canRead: true } })
         if (holdRead) await new Promise(done => { releaseRead = done })
         if (denyRead) return json({ space: { canRead: false } })
@@ -181,7 +181,7 @@ try {
         const response = await wire.inject({ url: path })
         return route.fulfill({ status: response.statusCode, contentType: 'application/json', body: response.body })
       }
-      if (path === `/api/agents/${agentId}`) {
+      if (path === `/api/v1/agents/${agentId}`) {
         if (route.request().method() === 'PUT') {
           const input = route.request().postDataJSON()
           await writeCanonicalAgentCore(prisma, provider, files, { agentId, organizationId, userId: owner.id,
@@ -193,46 +193,46 @@ try {
         }
         return json({ ...agentRecord, name: (await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).name })
       }
-      if (path === '/api/agents') return json([agentRecord])
+      if (path === '/api/v1/agents') return json([agentRecord])
       if (path.includes('/model-funding')) return json({ current: null,
         version: null, canRevoke: false, options: [] })
       const dm = { ...fixture.channel, type: 'dm', label: 'Research conversation', slug: null,
         visibility: 'private', scope: undefined, dmUserId: null, isGroupDm: false }
-      if (path === '/api/channels') return json([dm])
-      if (path === `/api/channels/${fixture.ids.channel}`) {
+      if (path === '/api/v1/messaging/channels') return json([dm])
+      if (path === `/api/v1/messaging/channels/${fixture.ids.channel}`) {
         return json({ access: 'full', channel: dm, viewerIsMember: true })
       }
       const ownedPageIds = [agentPageId, ...initial.documents.map(document => document.pageId)]
       const envelope = row => ({ ...row, childPageIds: [], sourceRef: `knowledge:${row.id}`,
         visibilityReason: 'private visibility', policyChainTrace: [] })
-      if (path === `/api/knowledge-base/spaces/${agentSpaceId}/pages`
-        || path === `/api/knowledge-base/spaces/${agentSpaceId}/page-summaries`) {
+      if (path === `/api/v1/knowledge/spaces/${agentSpaceId}/pages`
+        || path === `/api/v1/knowledge/spaces/${agentSpaceId}/page-summaries`) {
         const rows = (await Promise.all(ownedPageIds.map(id => provider.getPage(organizationId, id)))).map(envelope)
         return json(path.endsWith('/page-summaries') ? documentListing(rows) : rows)
       }
-      const ownedId = ownedPageIds.find(id => path === `/api/knowledge-base/pages/${id}`)
+      const ownedId = ownedPageIds.find(id => path === `/api/v1/knowledge/pages/${id}`)
       if (ownedId) return json(envelope(await provider.getPage(organizationId, ownedId)))
-      const ownedVersions = ownedPageIds.find(id => path === `/api/knowledge-base/pages/${id}/versions`)
+      const ownedVersions = ownedPageIds.find(id => path === `/api/v1/knowledge/pages/${id}/versions`)
       if (ownedVersions) return json(await provider.listVersions(organizationId, ownedVersions))
-      if (ownedPageIds.some(id => path === `/api/knowledge-base/pages/${id}/attachments`
-        || path.startsWith(`/api/knowledge-base/pages/${id}/versions/`))) {
+      if (ownedPageIds.some(id => path === `/api/v1/knowledge/pages/${id}/attachments`
+        || path.startsWith(`/api/v1/knowledge/pages/${id}/versions/`))) {
         const response = await wire.inject({ url: path, method: route.request().method() })
         return route.fulfill({ status: response.statusCode, headers: response.headers, body: response.rawPayload })
       }
-      if (path.startsWith('/api/knowledge-base/directory/')) {
+      if (path.startsWith('/api/v1/knowledge/directory/')) {
         const response = await wire.inject({ url: path })
         return route.fulfill({ status: response.statusCode, contentType: 'application/json', body: response.body })
       }
       if (path.endsWith('/conversations') || path.endsWith('/conversation-summaries')) {
         return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
       }
-      if (path === '/api/mcp/tools') return json([])
-      if (path === '/api/integrations/products/deep-crm/agent-tools') return json({
+      if (path === '/api/v1/integrations/mcp/tools') return json([])
+      if (path === '/api/v1/integrations/products/deep-crm/agent-tools') return json({
         agentId, agentKind: 'shared', viewerCanGrant: true, viewerCanEdit: true, teams: [] })
-      if (path === '/api/inference/tiers') return json({ referenceCredits: null, residency: 'global', tiers: [] })
-      if (path === '/api/settings/scoped') return json({ settings: [] })
+      if (path === '/api/v1/inference/tiers') return json({ referenceCredits: null, residency: 'global', tiers: [] })
+      if (path === '/api/v1/workflows/settings/scoped') return json({ settings: [] })
       if (path.includes('/model-tiers')) return json({ enabled: false, tiers: [] })
-      if (path.includes('/models') || path === '/api/tools') return json([])
+      if (path.includes('/models') || path === '/api/v1/integrations/tools') return json([])
       return route.fallback()
     })
     const page = await context.newPage()

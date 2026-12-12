@@ -34,7 +34,7 @@ export const registerTeamInvitationAcceptanceRoute = (
   rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   for (const action of ['accept', 'decline'] as const) {
     app.post<{ Params: { inviteId: string } }>(
-      `/api/team/invitations/:inviteId/${action}`,
+      `/api/v1/identity/team/invitations/:inviteId/${action}`,
       async (request, reply) => {
         const actorContext = deps.requireActorContext(request, reply)
         if (!actorContext) return reply

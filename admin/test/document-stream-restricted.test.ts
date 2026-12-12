@@ -23,7 +23,7 @@ const runId = '00000000-0000-4000-8000-000000000002'
 const sessionId = '00000000-0000-4000-8000-000000000003'
 const agentId = '00000000-0000-4000-8000-000000000004'
 const markdown = '# Authorised document\n\nVisible to this reader.'
-const detailPath = `/api/threads/${threadId}/document-streams/${sessionId}`
+const detailPath = `/api/v1/messaging/threads/${threadId}/document-streams/${sessionId}`
 
 const detail: DocumentStreamDetailResponse = {
   lastSeq: 0,
@@ -175,7 +175,7 @@ for (const request of ['detail', 'bootstrap'] as const) {
     const calls: string[] = []
     const get: ApiClient['get'] = async <TData,>(path: string): Promise<TData> => {
       calls.push(path)
-      if (path.startsWith(`/api/threads/${threadId}/`)) {
+      if (path.startsWith(`/api/v1/messaging/threads/${threadId}/`)) {
         return new Promise((resolve) => { release = resolve }) as Promise<TData>
       }
       return nextDetail as TData
@@ -202,7 +202,7 @@ for (const request of ['detail', 'bootstrap'] as const) {
       assert.equal(controller().documentStore.read(sessionId), undefined)
       assert.equal(controller().documentStore.read(nextSession)?.markdown, '# Thread B')
       assert.doesNotMatch(container.textContent ?? '', /Authorised document/)
-      assert.equal(calls.filter((path) => path.startsWith(`/api/threads/${threadId}/`)).length, 1)
+      assert.equal(calls.filter((path) => path.startsWith(`/api/v1/messaging/threads/${threadId}/`)).length, 1)
     })
   })
 }

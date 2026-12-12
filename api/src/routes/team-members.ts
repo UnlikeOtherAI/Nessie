@@ -251,7 +251,7 @@ export const registerTeamMembersRoutes = (
    * is what lets the Members page show each person beside the agents they
    * steward, without Nessie storing any second copy of UOA's roster.
    */
-  app.get('/api/team/members', async (request, reply) =>
+  app.get('/api/v1/identity/team/members', async (request, reply) =>
     relayPage(request, reply, async (team, actorContext, subjectDeps) => {
       const page = await listTeamMembers(team, RosterQuerySchema.parse(request.query), subjectDeps)
       const localIdBySub = await resolveLocalUserIdsByUoaSub(
@@ -268,13 +268,13 @@ export const registerTeamMembersRoutes = (
       }
     }))
 
-  app.get('/api/team/members/candidates', async (request, reply) =>
+  app.get('/api/v1/identity/team/members/candidates', async (request, reply) =>
     relayPage(request, reply, async (team, _actorContext, subjectDeps) => {
       const query = RosterQuerySchema.parse(request.query)
       return findTeamMemberCandidates(team, { ...query, q: query.q ?? '' }, subjectDeps)
     }))
 
-  app.post('/api/team/members', async (request, reply) =>
+  app.post('/api/v1/identity/team/members', async (request, reply) =>
     relay(
       request,
       reply,
@@ -282,8 +282,9 @@ export const registerTeamMembersRoutes = (
         audit: {
           action: 'team.member_added',
           resourceType: 'team_member',
-          ...(typeof (request.body as { uoaSub?: unknown } | undefined)?.uoaSub === 'string'
-            ? { resourceId: (request.body as { uoaSub: string }).uoaSub }
+          ...(typeof request.body === 'object' && request.body !== null && 'uoaSub' in request.body
+            && typeof request.body.uoaSub === 'string'
+            ? { resourceId: request.body.uoaSub }
             : {}),
         },
         parse: () => parseInput(AddTeamMemberSchema, request.body, reply),
@@ -297,7 +298,7 @@ export const registerTeamMembersRoutes = (
   /**
    * The picture UOA holds for one person in this team's roster. Same
    * entitlement as the roster read itself — a roster row is only a UOA subject,
-   * so `GET /api/users/:userId/avatar` (keyed by a Nessie user id) cannot serve
+   * so `GET /api/v1/identity/users/:userId/avatar` (keyed by a Nessie user id) cannot serve
    * people who have no local row.
    *
    * The roster-membership check is load-bearing, not a formality: UOA's
@@ -307,7 +308,7 @@ export const registerTeamMembersRoutes = (
    * read the Members page is served from, briefly cached per team.
    */
   app.get<{ Params: { uoaSub: string } }>(
-    '/api/team/members/:uoaSub/avatar',
+    '/api/v1/identity/team/members/:uoaSub/avatar',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -349,7 +350,7 @@ export const registerTeamMembersRoutes = (
   )
 
   app.put<{ Params: { uoaSub: string } }>(
-    '/api/team/members/:uoaSub/role',
+    '/api/v1/identity/team/members/:uoaSub/role',
     async (request, reply) =>
       relay(
         request,
@@ -370,7 +371,7 @@ export const registerTeamMembersRoutes = (
   )
 
   app.delete<{ Params: { uoaSub: string } }>(
-    '/api/team/members/:uoaSub',
+    '/api/v1/identity/team/members/:uoaSub',
     async (request, reply) =>
       relay(request, reply, {
         audit: {
@@ -386,7 +387,7 @@ export const registerTeamMembersRoutes = (
 
   for (const action of ['deactivate', 'reactivate'] as const) {
     app.post<{ Params: { uoaSub: string } }>(
-      `/api/team/members/:uoaSub/${action}`,
+      `/api/v1/identity/team/members/:uoaSub/${action}`,
       async (request, reply) =>
         relay(request, reply, {
           audit: {
@@ -409,20 +410,21 @@ export const registerTeamMembersRoutes = (
 
   // UOA's separate actionable feed carries its own live visibility verdict.
   // Nessie's marker on an invitation sent as supervised rides beside it, for the team's admins.
-  app.get('/api/team/invitations', async (request, reply) =>
+  app.get('/api/v1/identity/team/invitations', async (request, reply) =>
     relayPage(request, reply, async (team, actorContext, subjectDeps) => {
       const page = await listTeamInvitations(team, RosterQuerySchema.parse(request.query), subjectDeps)
       return { ...page, items: await withInvitationSupervision(deps.prisma, team.teamId, actorContext, page.items) }
     }))
 
-  app.post('/api/team/invitations', async (request, reply) =>
+  app.post('/api/v1/identity/team/invitations', async (request, reply) =>
     relay(
       request,
       reply,
       {
         audit: {
           action: 'organization.member_invited',
-          metadata: { scope: 'team', supervised: Boolean((request.body as { supervision?: unknown })?.supervision) },
+          metadata: { scope: 'team', supervised: Boolean(typeof request.body === 'object' && request.body
+            && 'supervision' in request.body && request.body.supervision) },
           resourceType: 'team_invitation',
         },
         // A supervised invitation's refusals come before the relay asks UOA for anything.
@@ -439,7 +441,7 @@ export const registerTeamMembersRoutes = (
     ))
 
   app.post<{ Params: { inviteId: string } }>(
-    '/api/team/invitations/:inviteId/resend',
+    '/api/v1/identity/team/invitations/:inviteId/resend',
     async (request, reply) =>
       relay(request, reply, {}, async (team, _body, _actorContext, subjectDeps) => {
         await resendTeamInvitation(team, request.params.inviteId, subjectDeps)
@@ -454,7 +456,7 @@ export const registerTeamMembersRoutes = (
    * now, and removing them is a different decision.
    */
   app.post<{ Params: { inviteId: string } }>(
-    '/api/team/invitations/:inviteId/revoke',
+    '/api/v1/identity/team/invitations/:inviteId/revoke',
     async (request, reply) =>
       relay(request, reply, {
         audit: {
@@ -475,7 +477,7 @@ export const registerTeamMembersRoutes = (
   // that was never sent. Withdrawing a sent one is `/revoke`, above.
   for (const action of ['approve', 'deny'] as const) {
     app.post<{ Params: { inviteId: string } }>(
-      `/api/team/invitations/:inviteId/${action}`,
+      `/api/v1/identity/team/invitations/:inviteId/${action}`,
       async (request, reply) =>
         relay(request, reply, {
           audit: {

@@ -13,7 +13,7 @@ export const registerUserBySubjectRoute = (
   app: FastifyInstance,
   deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'uoaAssuranceResolver'>,
 ): void => {
-  app.get('/api/users/by-subject/:subject', async (request, reply) => {
+  app.get('/api/v1/identity/users/by-subject/:subject', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(SubjectParamsSchema, request.params, reply, 'params')

@@ -35,7 +35,7 @@ dbTest('a person adds and ticks evals through REST, the change is announced, and
       }),
       realtimeHub: { publishWs: async (message: unknown) => { published.push(message) } },
     } as unknown as RouteDeps)
-    const url = `/api/tasks/${task.id}/evals`
+    const url = `/api/v1/tasks/${task.id}/evals`
     assert.deepEqual((await app.inject({ method: 'GET', url })).json().data,
       { taskId: task.id, evals: [], progress: null })
     const added = await app.inject({ method: 'PATCH', url, payload: {

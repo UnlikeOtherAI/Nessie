@@ -162,7 +162,7 @@ export type DraftCreated = {
   versionId: string
 }
 
-/** `POST /api/agents/:agentId/store/versions` — start preparing. */
+/** `POST /api/v1/agents/:agentId/store/versions` — start preparing. */
 export const createDraftVersion = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,

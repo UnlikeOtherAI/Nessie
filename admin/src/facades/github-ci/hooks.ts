@@ -6,7 +6,7 @@ import { githubCiKeys } from './keys'
 export const useGitHubCiConnection = (enabled = true) =>
   useApiQuery({
     enabled,
-    path: '/api/dev/github-ci/connection',
+    path: '/api/v1/executors/dev/github-ci/connection',
     queryKey: githubCiKeys.connection,
     schema: GitHubCiConnectionSchema,
     staleTime: 30_000,
@@ -32,7 +32,7 @@ export const useGitHubCiRepositories = (query: string, enabled: boolean) => {
     enabled: enabled && query.length >= 2,
     queryFn: (api) =>
       recheckConnectionOnConflict(client, () =>
-        api.post<{ repositories: string[]; incomplete: boolean }>('/api/dev/github-ci/repositories', { query }),
+        api.post<{ repositories: string[]; incomplete: boolean }>('/api/v1/executors/dev/github-ci/repositories', { query }),
       ),
     queryKey: githubCiKeys.repositories(query),
     retry: false,
@@ -46,7 +46,7 @@ export const useGitHubCiReport = (query: GitHubCiQuery, enabled = true) => {
     enabled: enabled && query.repositories.length > 0,
     queryFn: (api) =>
       recheckConnectionOnConflict(client, async () =>
-        GitHubCiReportSchema.parse(await api.post('/api/dev/github-ci/pull-requests', query)),
+        GitHubCiReportSchema.parse(await api.post('/api/v1/executors/dev/github-ci/pull-requests', query)),
       ),
     queryKey: githubCiKeys.report(query.repositories, query.perRepository, query.sort),
     refetchOnWindowFocus: true,

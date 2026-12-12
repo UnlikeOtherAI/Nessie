@@ -77,7 +77,7 @@ const setup = async (lostResponse: 'owned' | 'wrong_owner' | 'wrong_address' | '
     teamHostBaseDomain: 'nessie.test',
   } as never, { fetchImpl: uoaFetch as never, resolveHost: (async () => ['93.184.216.34']) as never })
   const post = (body: Record<string, unknown>) =>
-    app.inject({ method: 'POST', url: '/api/teams/organizations', payload: body })
+    app.inject({ method: 'POST', url: '/api/v1/identity/teams/organizations', payload: body })
   return { app, created, organization, post, suffix, uoaSub, user }
 }
 

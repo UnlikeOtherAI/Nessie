@@ -80,7 +80,7 @@ const Fixture = () => {
 await initializeLocalization()
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const client = {
-  get: async (url: string) => url.startsWith('/api/apps') ? { apps: [], pagination: { total: 0 } } : [],
+  get: async (url: string) => url.startsWith('/api/v1/integrations/apps') ? { apps: [], pagination: { total: 0 } } : [],
   post: async () => [],
   getPage: async () => ({ data: [], pagination: { nextCursor: null } }),
 } as unknown as ApiClient

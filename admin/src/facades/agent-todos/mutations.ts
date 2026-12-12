@@ -31,7 +31,7 @@ export const useCreateAgentTodoTemplate = () =>
     visibility?: 'private' | 'team'
   }>({
     invalidate: (_data, input) => templateKeys(input.agentId),
-    mutationFn: (api, { agentId, ...body }) => api.post(`/api/agents/${agentId}/todo-templates`, body),
+    mutationFn: (api, { agentId, ...body }) => api.post(`/api/v1/agents/${agentId}/todo-templates`, body),
   })
 
 export const useUpdateAgentTodoTemplate = () =>
@@ -45,7 +45,7 @@ export const useUpdateAgentTodoTemplate = () =>
   }>({
     invalidate: (_data, input) => templateKeys(input.agentId),
     mutationFn: (api, { agentId, templateId, ...body }) =>
-      api.put(`/api/agents/${agentId}/todo-templates/${templateId}`, body),
+      api.put(`/api/v1/agents/${agentId}/todo-templates/${templateId}`, body),
     onError: (_error, input, { queryClient }) => {
       for (const queryKey of templateKeys(input.agentId)) {
         void queryClient.invalidateQueries({ queryKey })
@@ -57,7 +57,7 @@ export const useArchiveAgentTodoTemplate = () =>
   useApiMutation<AgentTodoTemplateRecord, { agentId: string; templateId: string }>({
     invalidate: (_data, input) => templateKeys(input.agentId),
     mutationFn: (api, { agentId, templateId }) =>
-      api.post(`/api/agents/${agentId}/todo-templates/${templateId}/archive`, {}),
+      api.post(`/api/v1/agents/${agentId}/todo-templates/${templateId}/archive`, {}),
   })
 
 export const useCreateAgentTodo = () =>
@@ -66,7 +66,7 @@ export const useCreateAgentTodo = () =>
     | { title: string; steps: AgentTodoTemplateStepInput[]; templateId?: never }
   )>({
     invalidate: (data, input) => todoKeys(input.agentId, data.id),
-    mutationFn: (api, { agentId, ...body }) => api.post(`/api/agents/${agentId}/todos`, body),
+    mutationFn: (api, { agentId, ...body }) => api.post(`/api/v1/agents/${agentId}/todos`, body),
   })
 
 export const useUpdateAgentTodoStep = () =>
@@ -79,18 +79,18 @@ export const useUpdateAgentTodoStep = () =>
   }>({
     invalidate: (_data, input) => todoKeys(input.agentId, input.todoId),
     mutationFn: (api, { agentId, stepKey, todoId, ...body }) =>
-      api.post(`/api/agents/${agentId}/todos/${todoId}/steps/${stepKey}`, body),
+      api.post(`/api/v1/agents/${agentId}/todos/${todoId}/steps/${stepKey}`, body),
   })
 
 export const useCancelAgentTodo = () =>
   useApiMutation<AgentTodoRecord, { agentId: string; todoId: string }>({
     invalidate: (_data, input) => todoKeys(input.agentId, input.todoId),
-    mutationFn: (api, { agentId, todoId }) => api.post(`/api/agents/${agentId}/todos/${todoId}/cancel`, {}),
+    mutationFn: (api, { agentId, todoId }) => api.post(`/api/v1/agents/${agentId}/todos/${todoId}/cancel`, {}),
   })
 
 export const useRunAgentTodo = () =>
   useApiMutation<unknown, { agentId: string; channelId: string; todoId: string }>({
     invalidate: (_data, input) => todoKeys(input.agentId, input.todoId),
     mutationFn: (api, { agentId, channelId, todoId }) =>
-      api.post(`/api/agents/${agentId}/todos/${todoId}/run`, { channelId }),
+      api.post(`/api/v1/agents/${agentId}/todos/${todoId}/run`, { channelId }),
   })

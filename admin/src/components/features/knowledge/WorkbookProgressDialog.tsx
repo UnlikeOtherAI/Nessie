@@ -21,7 +21,7 @@ export const WorkbookProgressDialog = ({ page, sheet, versionId, current, linked
   const [error, setError] = useState(false)
   const save = useMutation({
     mutationFn: (progressPageId: string | null) => api.post<KnowledgePageRecord>(
-      `/api/knowledge-base/pages/${page.id}/workbook-progress`,
+      `/api/v1/knowledge/pages/${page.id}/workbook-progress`,
       { sourceVersionId: versionId, sheet, progressPageId, expectedRevision: page.revision }),
     onSuccess: async result => {
       await refreshWrittenKnowledgePage(cache, api, result, true)

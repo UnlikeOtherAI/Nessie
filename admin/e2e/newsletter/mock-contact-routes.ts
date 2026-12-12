@@ -16,7 +16,7 @@ import { Refusal, created, deleted, parse, route, type MockRoute } from './mock-
 import type { ContactState } from './mock-contact-state'
 import { nextId, type MockState } from './mock-state'
 
-const ROOT = '/api/comms/contact-forms'
+const ROOT = '/api/v1/comms/contact-forms'
 const one = (tail = '') => new RegExp(`^${ROOT}/([^/]+)${tail}$`)
 
 /**

@@ -401,7 +401,7 @@ export const generateAgentAvatar = async (input: {
 /**
  * The generate-then-attach step every path that CREATES an agent runs.
  *
- * `POST /api/agents` generated a face and the assistant's `agent_create` tool
+ * `POST /api/v1/agents` generated a face and the assistant's `agent_create` tool
  * did not, so an agent made in chat was the only faceless one in the team.
  * One seam, called by both, is what keeps the two from drifting again.
  *
@@ -410,7 +410,7 @@ export const generateAgentAvatar = async (input: {
  * with no portrait still works. Every failure therefore resolves to `undefined`
  * and is reported to `onFailure` — never thrown. Both callers log what they are
  * handed, so the reason survives outside the chat the agent was made in. The
- * explicit `POST /api/agents/:id/avatar/generate` route keeps its own loud
+ * explicit `POST /api/v1/agents/:id/avatar/generate` route keeps its own loud
  * error, because there the picture IS the request.
  */
 export const generateAvatarForNewAgent = async (input: {

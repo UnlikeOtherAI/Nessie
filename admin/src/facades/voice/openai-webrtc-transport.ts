@@ -14,7 +14,7 @@ import type { TranscriptCollector } from './voice-transcript-collector'
 /**
  * Coordinates an OpenAI `gpt-live-1.1` WebRTC call over two parallel channels:
  * 1. Direct WebRTC media + `"oai-events"` data channel to OpenAI (no OpenAI credentials).
- * 2. Authenticated Nessie `/api/voice/sessions/:id/stream` WebSocket for numbered
+ * 2. Authenticated Nessie `/api/v1/messaging/voice/sessions/:id/stream` WebSocket for numbered
  *    transcript batches, delegation hand-offs, and usage reporting.
  */
 

@@ -9,9 +9,9 @@ import type { RouteDeps } from './types.js'
 
 const Params = z.object({ executorId: z.string().uuid() }).strict()
 
-/** `PATCH /api/executors/:executorId` — a computer's name, for the people who manage it. */
+/** `PATCH /api/v1/executors/:executorId` — a computer's name, for the people who manage it. */
 export const registerExecutorRenameRoute = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.patch('/api/executors/:executorId', async (request, reply) => {
+  app.patch('/api/v1/executors/:executorId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(Params, request.params, reply)

@@ -7,15 +7,15 @@ import tempfile
 from threading import Thread
 
 
-MAILBOX = "/api/mail/accounts/mailbox/10000000-0000-4000-8000-000000000001"
+MAILBOX = "/api/v1/comms/mail/accounts/mailbox/10000000-0000-4000-8000-000000000001"
 THREADS = MAILBOX + "/threads?folder=Studio%2BReview"
 SEND = MAILBOX + "/send"
-QUEUE = "/api/comms/overview/queue"
+QUEUE = "/api/v1/comms/overview/queue"
 EXPECTED = [
     ("GET", THREADS, "Bearer expired-read", None, None),
     ("GET", THREADS, "Bearer renewed-read", None, None),
     ("POST", SEND, "Bearer renewed-read", "loopback", {"body": "fixture message"}),
-    ("GET", "/api/mail/accounts", "Bearer renewed-write", None, None),
+    ("GET", "/api/v1/comms/mail/accounts", "Bearer renewed-write", None, None),
     ("GET", QUEUE, "Bearer renewed-write", None, None),
     ("GET", QUEUE, "Bearer still-rejected", None, None),
 ]
@@ -36,7 +36,7 @@ class Fixture(BaseHTTPRequestHandler):
         ))
         proof = {
             ("GET", THREADS, "Bearer renewed-read"): "renewed-read",
-            ("GET", "/api/mail/accounts", "Bearer renewed-write"): "renewed-write",
+            ("GET", "/api/v1/comms/mail/accounts", "Bearer renewed-write"): "renewed-write",
             # A replay would succeed here, so both Swift and the request trace reject one.
             ("POST", SEND, "Bearer renewed-write"): "unexpected-write",
         }.get((self.command, self.path, bearer))

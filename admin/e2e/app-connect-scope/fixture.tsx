@@ -289,7 +289,7 @@ const apiClient = {
       if (response !== undefined) return response
     }
     // `&slackPosting=1` is an installation whose operator has enabled Slack posting.
-    if (path === '/api/comms/providers') {
+    if (path === '/api/v1/comms/providers') {
       return { providers: [{ provider: 'slack', available: true }], slackPosting: params.get('slackPosting') === '1' }
     }
     const nessieApps = nessieAppsPage(path)
@@ -297,7 +297,7 @@ const apiClient = {
       calls.push({ body: null, path })
       return nessieApps
     }
-    if (path === `/api/agent-app-connection-requests/${app.id}`) {
+    if (path === `/api/v1/integrations/agent-app-connection-requests/${app.id}`) {
       calls.push({ body: null, path })
       return connectorView === 'offer' ? privateSourceCard
         : connectorView === 'builtin' ? builtinCard
@@ -307,25 +307,25 @@ const apiClient = {
               ? { ...connectorCard, status: 'needs_client', redirectUri: OWN_CLIENT_REDIRECT_URI }
               : connectorCard
     }
-    if (connectorView === 'edit-audience' && path === `/api/apps/${connector}`) {
+    if (connectorView === 'edit-audience' && path === `/api/v1/integrations/apps/${connector}`) {
       return { ...connectorApp, connections: [editableAccount] }
     }
-    if (connectorView === 'account-modes' && path === '/api/apps/stripe') {
+    if (connectorView === 'account-modes' && path === '/api/v1/integrations/apps/stripe') {
       return { ...connectorApp, connections: stripeAccounts.map(account => ({ ...account })) }
     }
-    if (path === `/api/apps/${connector}`) return { ...connectorApp, connections: secretSaved ? [
+    if (path === `/api/v1/integrations/apps/${connector}`) return { ...connectorApp, connections: secretSaved ? [
       { ...recoveryConnection, id: '33333333-3333-3333-3333-333333333333', status: 'connected' },
     ] : [] }
-    if (path === '/api/users') return [{ id: '99999999-9999-4999-8999-999999999999', displayName: 'Morgan Rivers' }]
-    if (path === '/api/projects') return [{ id: '22222222-2222-2222-2222-222222222222', name: 'Fixture project' }]
-    if (path === '/api/mcp/tools') return [
+    if (path === '/api/v1/identity/users') return [{ id: '99999999-9999-4999-8999-999999999999', displayName: 'Morgan Rivers' }]
+    if (path === '/api/v1/tasks/projects') return [{ id: '22222222-2222-2222-2222-222222222222', name: 'Fixture project' }]
+    if (path === '/api/v1/integrations/mcp/tools') return [
       { enabled: true, id: 'tool-active-a', mcpInstanceId: '33333333-3333-3333-8333-333333333333', policyKey: 'tool-active-a', requiresExplicitGrant: true, status: 'active' },
       { enabled: true, id: 'tool-active-b', mcpInstanceId: '33333333-3333-3333-8333-333333333333', policyKey: 'tool-active-b', requiresExplicitGrant: true, status: 'active' },
       { enabled: true, id: 'tool-active-c', mcpInstanceId: '33333333-3333-3333-8333-333333333333', policyKey: 'tool-active-c', requiresExplicitGrant: true, status: 'active' },
       { enabled: true, id: 'tool-waiting-a', mcpInstanceId: pendingConnectionId, policyKey: 'tool-waiting-a', requiresExplicitGrant: true, status: 'pending_review' },
       { enabled: true, id: 'tool-waiting-b', mcpInstanceId: pendingConnectionId, policyKey: 'tool-waiting-b', requiresExplicitGrant: true, status: 'pending_review' },
     ]
-    if (path === '/api/mcp/tools/policy-targets') { policyCalls.push(path); return [{ agentKind: 'shared', id: '99999999-9999-4999-8999-999999999999', name: 'Fixture researcher', role: 'Researcher', toolPolicy: {} }] }
+    if (path === '/api/v1/integrations/mcp/tools/policy-targets') { policyCalls.push(path); return [{ agentKind: 'shared', id: '99999999-9999-4999-8999-999999999999', name: 'Fixture researcher', role: 'Researcher', toolPolicy: {} }] }
     return []
   },
   patch: async (path: string) => {
@@ -339,7 +339,7 @@ const apiClient = {
   post: async (path: string, body: unknown) => {
     calls.push({ body, path })
     if (connectorView === 'account-modes' && path.endsWith('/toolset')) {
-      const account = stripeAccounts.find(row => path === '/api/app-connections/' + row.id + '/toolset')
+      const account = stripeAccounts.find(row => path === '/api/v1/integrations/app-connections/' + row.id + '/toolset')
       if (!account || typeof (body as { full?: unknown })?.full !== 'boolean') throw new Error('Invalid toolset')
       account.fullToolset = (body as { full: boolean }).full
       return { connectionId: account.id, fullToolset: account.fullToolset }
@@ -365,7 +365,7 @@ const apiClient = {
         'CONNECTION_FIELDS_INVALID', 400, { connectionFields: fixtureConnectors[connector].connectionFields
           .map((field) => ({ key: field.key, code: 'different' })) })
     }
-    if (path.startsWith('/api/apps/') && path.endsWith('/connect')
+    if (path.startsWith('/api/v1/integrations/apps/') && path.endsWith('/connect')
       && window.__appConnectScopeFixture.failConnectCode) {
       throw Object.assign(new Error('private upstream response'), {
         code: window.__appConnectScopeFixture.failConnectCode,
@@ -420,7 +420,7 @@ const apiClient = {
   put: async (path: string, body: Pick<AppConnectionSummaryRecord, 'scopeType' | 'customAudience'> & { scopeId?: string; accountLabel?: string }) => {
     calls.push({ path, body })
     if (path.endsWith('/mandatory-actions')) return mandatory.put(body as unknown as Parameters<typeof mandatory.put>[0])
-    if (path === `/api/app-connections/${editableAccount.id}/audience`) {
+    if (path === `/api/v1/integrations/app-connections/${editableAccount.id}/audience`) {
       editableAccount = {
         ...editableAccount,
         ...(body.accountLabel !== undefined ? { accountLabel: body.accountLabel || undefined } : {}),

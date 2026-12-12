@@ -133,15 +133,15 @@ export const createEmailAddressFixtures = ({ admin = true, native = false, googl
 
     // A member signs in to the same team; only the role differs.
     if (pathname === '/api/auth/me' && !admin) return json(member)
-    if (pathname === '/api/teams') return json([team])
-    if (pathname === '/api/comms/endpoints' && method === 'GET') {
+    if (pathname === '/api/v1/identity/teams') return json([team])
+    if (pathname === '/api/v1/comms/endpoints' && method === 'GET') {
       return json({ endpoints: [], availableMailboxes: [] })
     }
     // Once connected, the address is the team's mailbox connection; its page reads its controls from it.
-    if (pathname === '/api/mailbox-connections' && method === 'GET') {
+    if (pathname === '/api/v1/comms/mailbox-connections' && method === 'GET') {
       return json({ connections: base.connectAttempts.length > 0 ? [connection()] : [] })
     }
-    if (pathname === '/api/accounts' && method === 'GET') {
+    if (pathname === '/api/v1/identity/accounts' && method === 'GET') {
       const scope = url.searchParams.get('scope')
       accountReads.push(scope)
       const connected = base.connectAttempts.length > 0
@@ -149,7 +149,7 @@ export const createEmailAddressFixtures = ({ admin = true, native = false, googl
       if (!admin && scope !== 'me') return route.fulfill({ status: 403 })
       return json({ accounts: scope === `team:${ids.team}` && connected ? [mailboxAccount()] : [] })
     }
-    const nativeAccount = native ? nativeAccounts().find((account) => pathname.startsWith(`/api/accounts/${account.id}`)) : null
+    const nativeAccount = native ? nativeAccounts().find((account) => pathname.startsWith(`/api/v1/identity/accounts/${account.id}`)) : null
     if (nativeAccount) {
       if (pathname.endsWith('/mail-automation')) return json({ canManage: true,
         defaultAction: 'none', folderActions: {}, agents: [],
@@ -161,21 +161,21 @@ export const createEmailAddressFixtures = ({ admin = true, native = false, googl
       return json({ account: nativeAccount,
         usedIn: { agents: [], automations: [], browsers: [], hiddenCount: 0, projects: [] } })
     }
-    if (pathname === `/api/accounts/${accountId}` && method === 'GET') {
+    if (pathname === `/api/v1/identity/accounts/${accountId}` && method === 'GET') {
       return json({
         account: mailboxAccount(),
         usedIn: { agents: [], automations: [], browsers: [], hiddenCount: 0, projects: [] },
       })
     }
-    if (pathname === `/api/accounts/${accountId}/mail-automation`) return json({
+    if (pathname === `/api/v1/identity/accounts/${accountId}/mail-automation`) return json({
       canManage: admin, defaultAction: 'none', folderActions: {},
       folders: [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Junk', name: 'Junk', excluded: true }],
       agents: [{ id: ids.agentA, name: 'Support Bot' }],
     })
-    if (pathname === `/api/accounts/${accountId}/mail-sync`) return json({ canManage: admin,
+    if (pathname === `/api/v1/identity/accounts/${accountId}/mail-sync`) return json({ canManage: admin,
       defaultPollIntervalMinutes: 10, pollIntervalMinutes: null })
-    if (pathname === `/api/accounts/${accountId}/agents` && method === 'GET') return json(grants())
-    const grantPath = pathname.match(/^\/api\/accounts\/([^/]+)\/agents\/([^/]+)$/)
+    if (pathname === `/api/v1/identity/accounts/${accountId}/agents` && method === 'GET') return json(grants())
+    const grantPath = pathname.match(/^\/api\/v1\/identity\/accounts\/([^/]+)\/agents\/([^/]+)$/)
     if (grantPath && method === 'PUT') {
       const body = JSON.parse(request.postData() ?? '{}')
       const agentId = grantPath[2]
@@ -183,7 +183,7 @@ export const createEmailAddressFixtures = ({ admin = true, native = false, googl
       allowed.set(agentId, body.allowed)
       return json({ agent: grants().agents.find((agent) => agent.agentId === agentId) ?? null, subjectId: accountId })
     }
-    if (pathname === '/api/comms/endpoints' && method === 'POST') {
+    if (pathname === '/api/v1/comms/endpoints' && method === 'POST') {
       enrolments.push(JSON.parse(request.postData() ?? '{}'))
       return json({ id: ids.endpoint }, 201)
     }

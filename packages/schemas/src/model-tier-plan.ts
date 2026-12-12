@@ -258,7 +258,7 @@ export const ModelTierCallerOfferSchema = ModelTierOfferSchema.extend({
 export type ModelTierCallerOffer = z.infer<typeof ModelTierCallerOfferSchema>
 
 /**
- * `GET /api/inference/tiers` — the tiers one team's people may pick, in
+ * `GET /api/v1/inference/tiers` — the tiers one team's people may pick, in
  * order, in that team's place, each with who may choose it. A tier set to
  * No one is left out. Empty when this installation has no model for the
  * place. `referenceCredits` is the amount every estimate is stated for, null
@@ -290,7 +290,7 @@ export const ModelTierPlanChoiceSchema = AgentModelOptionFieldsSchema.extend({
 })
 export type ModelTierPlanChoice = z.infer<typeof ModelTierPlanChoiceSchema>
 
-/** `GET` / `PUT /api/inference/tier-plan` — instance operator only. */
+/** `GET` / `PUT /api/v1/inference/tier-plan` — instance operator only. */
 export const ModelTierPlanSettingsSchema = z.object({
   /** The plan in force: the saved one, else the built-in. */
   value: ModelTierPlanSchema,

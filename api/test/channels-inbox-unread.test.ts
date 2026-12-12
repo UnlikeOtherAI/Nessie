@@ -197,7 +197,7 @@ dbTest('Channels > INBOX unread, threads, and mark-read respect team boundary an
       requireUserActor: () => true,
     } as unknown as RouteDeps)
 
-    const initialRes = await app.inject({ method: 'GET', url: '/api/channels/inbox/unread' })
+    const initialRes = await app.inject({ method: 'GET', url: '/api/v1/messaging/channels/inbox/unread' })
     assert.equal(initialRes.statusCode, 200)
     const initialBody = initialRes.json().data
     assert.equal(initialBody.projects.length, 1, 'only unread project appears; 0-unread and foreign team are omitted')
@@ -213,27 +213,27 @@ dbTest('Channels > INBOX unread, threads, and mark-read respect team boundary an
     assert.equal(initialBody.sharedUnreadTotal, 1)
     assert.equal(initialBody.threadsUnreadTotal, 1)
 
-    const threadsRes = await app.inject({ method: 'GET', url: '/api/channels/inbox/threads?unread=true' })
+    const threadsRes = await app.inject({ method: 'GET', url: '/api/v1/messaging/channels/inbox/threads?unread=true' })
     assert.equal(threadsRes.statusCode, 200)
     assert.equal(threadsRes.json().data.items.length, 1)
     assert.equal(threadsRes.json().data.items[0].latestReply.content, 'Here is the answer')
 
     // Mark each scope read individually
     assert.equal((await app.inject({
-      method: 'POST', url: '/api/channels/inbox/mark-read', payload: { scope: 'project', projectId: projectAUnread.id },
+      method: 'POST', url: '/api/v1/messaging/channels/inbox/mark-read', payload: { scope: 'project', projectId: projectAUnread.id },
     })).statusCode, 200)
     assert.equal((await app.inject({
-      method: 'POST', url: '/api/channels/inbox/mark-read', payload: { scope: 'direct' },
+      method: 'POST', url: '/api/v1/messaging/channels/inbox/mark-read', payload: { scope: 'direct' },
     })).statusCode, 200)
     assert.equal((await app.inject({
-      method: 'POST', url: '/api/channels/inbox/mark-read', payload: { scope: 'shared' },
+      method: 'POST', url: '/api/v1/messaging/channels/inbox/mark-read', payload: { scope: 'shared' },
     })).statusCode, 200)
     assert.equal((await app.inject({
-      method: 'POST', url: '/api/channels/inbox/mark-read', payload: { scope: 'threads' },
+      method: 'POST', url: '/api/v1/messaging/channels/inbox/mark-read', payload: { scope: 'threads' },
     })).statusCode, 200)
     assert.ok(realtimeEvents.length >= 3, 'realtime read events fired')
 
-    const afterRes = await app.inject({ method: 'GET', url: '/api/channels/inbox/unread' })
+    const afterRes = await app.inject({ method: 'GET', url: '/api/v1/messaging/channels/inbox/unread' })
     assert.equal(afterRes.statusCode, 200)
     const afterBody = afterRes.json().data
     assert.deepEqual(afterBody.projects, [])

@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { attributionFromActorContext, recordStorageTransferUsage } from '@nessie/runtime'
 import { toAttachmentRecord } from '../contracts/messaging.js'
@@ -10,12 +11,12 @@ export const registerKnowledgeBaseAttachmentRoutes = (app: FastifyInstance, deps
   const { prisma, requireActorContext, fileService } = deps
   const { provider, buildViewer, accessPageSpace } = createKnowledgeAccess(deps)
   // ─── List a page's drawer attachments ─────────────────────────────────────
-  app.get('/api/knowledge-base/pages/:pageId/attachments', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/attachments', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -33,13 +34,13 @@ export const registerKnowledgeBaseAttachmentRoutes = (app: FastifyInstance, deps
   })
 
   // ─── Upload a drawer attachment to a page ─────────────────────────────────
-  app.post('/api/knowledge-base/pages/:pageId/attachments', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/attachments', async (request, reply) => {
     const startedAt = Date.now()
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -87,13 +88,13 @@ export const registerKnowledgeBaseAttachmentRoutes = (app: FastifyInstance, deps
   })
 
   // ─── Download a page attachment ───────────────────────────────────────────
-  app.get('/api/knowledge-base/attachments/:attachmentId/download', async (request, reply) => {
+  app.get('/api/v1/knowledge/attachments/:attachmentId/download', async (request, reply) => {
     const startedAt = Date.now()
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const { attachmentId } = request.params as { attachmentId: string }
+    const { attachmentId } = routeParams(request.params, 'attachmentId')
     const row = await prisma.attachment.findUnique({ where: { id: attachmentId } })
     if (!row?.knowledgePageId || row.organizationId !== actorContext.tenant.organizationId) {
       return sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
@@ -123,12 +124,12 @@ export const registerKnowledgeBaseAttachmentRoutes = (app: FastifyInstance, deps
   })
 
   // ─── Delete a page attachment ─────────────────────────────────────────────
-  app.delete('/api/knowledge-base/attachments/:attachmentId', async (request, reply) => {
+  app.delete('/api/v1/knowledge/attachments/:attachmentId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { attachmentId } = request.params as { attachmentId: string }
+    const { attachmentId } = routeParams(request.params, 'attachmentId')
     const row = await prisma.attachment.findUnique({ where: { id: attachmentId } })
     if (!row?.knowledgePageId || row.organizationId !== actorContext.tenant.organizationId) {
       return sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')

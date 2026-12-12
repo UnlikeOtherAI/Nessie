@@ -65,7 +65,8 @@ export const readPublicDocumentContent = async (
 
 const markdown = new MarkdownIt({ linkify: true })
 const htmlBlock = /^\s*<(?:p|div|h[1-6]|ul|ol|blockquote|pre|table|section)(?:\s|>)/i
-const attachmentSource = /^\/api\/(?:attachments\/([^/]+)|knowledge-base\/attachments\/([^/]+)\/download)$/i
+const attachmentSource =
+  /^\/api\/(?:attachments\/([^/]+)|(?:knowledge-base|v1\/knowledge)\/attachments\/([^/]+)\/download)$/i
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 /** Use the same parsed images for the public Markdown and for byte admission. */

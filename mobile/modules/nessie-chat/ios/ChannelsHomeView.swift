@@ -112,7 +112,7 @@ final class ChannelsHomeStore: ObservableObject {
 
   private func readPresence() async {
     guard api.isActive, !Task.isCancelled, data != nil,
-      let list = try? await api.get("/api/presence") else { return }
+      let list = try? await api.get("/api/v1/identity/presence") else { return }
     let next = ChannelsHomeData.presenceByUser(list)
     guard api.isActive, !Task.isCancelled, data != nil, data?.presence != next else { return }
     data?.presence = next
@@ -155,20 +155,20 @@ final class ChannelsHomeStore: ObservableObject {
     compose()
     switch scope {
     case .threads:
-      _ = try? await api.page("/api/channels/inbox/mark-read", "POST", ["scope": "threads"])
+      _ = try? await api.page("/api/v1/messaging/channels/inbox/mark-read", "POST", ["scope": "threads"])
     case .inboxProject(let projectID):
-      _ = try? await api.page("/api/channels/inbox/mark-read", "POST", ["scope": "project", "projectId": projectID])
+      _ = try? await api.page("/api/v1/messaging/channels/inbox/mark-read", "POST", ["scope": "project", "projectId": projectID])
     case .inboxDirect:
-      _ = try? await api.page("/api/channels/inbox/mark-read", "POST", ["scope": "direct"])
+      _ = try? await api.page("/api/v1/messaging/channels/inbox/mark-read", "POST", ["scope": "direct"])
     case .inboxShared:
-      _ = try? await api.page("/api/channels/inbox/mark-read", "POST", ["scope": "shared"])
+      _ = try? await api.page("/api/v1/messaging/channels/inbox/mark-read", "POST", ["scope": "shared"])
     case .inboxChannel(let channelID):
-      _ = try? await api.page("/api/channels/inbox/mark-read", "POST", ["scope": "channel", "channelId": channelID])
+      _ = try? await api.page("/api/v1/messaging/channels/inbox/mark-read", "POST", ["scope": "channel", "channelId": channelID])
     case .messages(let channels, let projects):
       var body: [String: Any] = [:]
       if !channels.isEmpty { body["channelIds"] = channels }
       if !projects.isEmpty { body["projectIds"] = projects }
-      _ = try? await api.page("/api/channels/unread/read", "POST", body)
+      _ = try? await api.page("/api/v1/messaging/channels/unread/read", "POST", body)
     }
     await reload()
   }
@@ -190,7 +190,7 @@ final class ChannelsHomeStore: ObservableObject {
     guard parts.count == 2, api.isActive else { return }
     let encodedSource = parts[0].addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? parts[0]
     let encodedID = parts[1].addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? parts[1]
-    guard let result = try? await api.get("/api/mail/accounts/" + encodedSource + "/" + encodedID + "/folders") else {
+    guard let result = try? await api.get("/api/v1/comms/mail/accounts/" + encodedSource + "/" + encodedID + "/folders") else {
       return
     }
     guard api.isActive, !Task.isCancelled, data != nil else { return }
@@ -246,7 +246,7 @@ final class ChannelsHomeStore: ObservableObject {
       let kept = starred.filter { !same($0) }.map { ["type": $0["type"].text, "id": $0.id] }
       _ = try? await api.get("/api/auth/me/preferences", "PATCH", ["starred": kept])
     }
-    _ = try? await api.page("/api/favorites/" + type + "/" + id, on ? "PUT" : "DELETE")
+    _ = try? await api.page("/api/v1/messaging/favorites/" + type + "/" + id, on ? "PUT" : "DELETE")
     await reload()
   }
 
@@ -441,7 +441,7 @@ final class ChannelsHomeStore: ObservableObject {
 
   func assistantRoom() async -> String? {
     guard api.isActive else { return nil }
-    let state = try? await api.get("/api/personal-assistant/bootstrap", "POST", [:])
+    let state = try? await api.get("/api/v1/messaging/personal-assistant/bootstrap", "POST", [:])
     let room = state?["channel"]["id"].text ?? ""
     scheduleReload(after: .zero)
     return room.isEmpty ? nil : "/channels/" + room
@@ -480,7 +480,7 @@ final class ChannelsHomeStore: ObservableObject {
     let assistantID = data.assistant["channel"].id == roomID ? data.assistant["agent"].id : ""
     let agentID = assistantID.isEmpty ? (data.agents.first { $0.servesChannel(roomID) }?.id ?? "") : assistantID
     guard !agentID.isEmpty,
-      let page = try? await api.page("/api/agents/" + agentID + "/conversation-summaries?channelId=" + roomID + "&limit=15"),
+      let page = try? await api.page("/api/v1/agents/" + agentID + "/conversation-summaries?channelId=" + roomID + "&limit=15"),
       let latest = page["data"].items.first(where: { $0["ticket"] == .null && $0["document"] == .null })
     else { return path }
     return "/channels/" + roomID + "/threads/" + latest.id

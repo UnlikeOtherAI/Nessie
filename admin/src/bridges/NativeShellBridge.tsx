@@ -117,7 +117,7 @@ export const NativeShellBridge = () => {
           finish();
           return;
         }
-        await apiClient.delete(`/api/devices/${encodeURIComponent(token)}`).catch(() => undefined);
+        await apiClient.delete(`/api/v1/messaging/devices/${encodeURIComponent(token)}`).catch(() => undefined);
         finish();
       })();
     };

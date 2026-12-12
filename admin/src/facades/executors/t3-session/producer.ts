@@ -9,7 +9,7 @@ import { checkSessionDetailResolution, checkT3DetailConnection, t3DetailIdentity
 import { detailConnectionSchema, detailResolutionSchema } from './detail-wire'
 
 const path = (request: ExecutorSessionDetailRequest) =>
-  `/api/executors/${encodeURIComponent(request.executorId)}`
+  `/api/v1/executors/${encodeURIComponent(request.executorId)}`
   + `/coding-sessions/${encodeURIComponent(request.sessionId)}/detail`
 
 /** Uses the existing authenticated, selected-team transport. Never caches bootstrap material. */

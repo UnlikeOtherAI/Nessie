@@ -20,7 +20,7 @@ import { createReceiptFiles } from './finance-cash-files.fixture.js'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
 
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC', 'base64')
-const base = '/api/finance/cash'
+const base = '/api/v1/finance/cash'
 
 test('selected-team receipts preserve original bytes, post exactly once, and compensate a void', {
   skip: !financeNamespaceDbAvailable,

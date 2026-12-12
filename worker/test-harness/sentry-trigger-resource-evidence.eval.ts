@@ -64,7 +64,7 @@ test('signed Sentry ingress and current ticket-write authority', async t => {
     } } })
     const secret = row.state === 'missing-origin' ? legacySecret : s.secret
     const signature = createHmac('sha256', secret).update(raw).digest('hex')
-    const send = (body: string) => app.inject({ method: 'POST', url: '/api/triggers/' + row.actor + '/webhook',
+    const send = (body: string) => app.inject({ method: 'POST', url: '/api/v1/workflows/triggers/' + row.actor + '/webhook',
       payload: body, headers: { 'content-type': 'application/json', 'sentry-hook-resource': 'issue',
         'sentry-hook-signature': signature } })
     const refused = await send(raw + ' ')

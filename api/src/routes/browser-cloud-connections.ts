@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { readUoaCloudBrowserTariff, uoaBillingAdministrationUrl } from '@nessie/team-admin/uoa-billing'
 import { createUoaAssuranceResolver } from '@nessie/runtime'
 import type { FastifyInstance, FastifyReply } from 'fastify'
@@ -35,7 +36,7 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
       },
     ).put({ accessToken: apiKey }),
   }
-  app.get('/api/browser-cloud/availability', async (request, reply) => {
+  app.get('/api/v1/executors/browser-cloud/availability', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     const connections = await listCloudBrowserConnectionMetadata(prisma, {
@@ -70,7 +71,7 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
     }
   })
 
-  app.get('/api/browser-cloud/connections', async (request, reply) => {
+  app.get('/api/v1/executors/browser-cloud/connections', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -103,7 +104,7 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
     )
   })
 
-  app.post('/api/browser-cloud/connections', async (request, reply) => {
+  app.post('/api/v1/executors/browser-cloud/connections', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -128,13 +129,13 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
     }
   })
 
-  app.delete('/api/browser-cloud/connections/:connectionId', async (request, reply) => {
+  app.delete('/api/v1/executors/browser-cloud/connections/:connectionId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
     if (!requireUserActor(actorContext, reply)) return reply
     if (!(await requireSuperAdmin(actorContext, reply))) return reply
-    const { connectionId } = request.params as { connectionId: string }
+    const { connectionId } = routeParams(request.params, 'connectionId')
     const row = await prisma.cloudBrowserConnection.findFirst({
       where: { id: connectionId, scope: 'platform', organizationId: null },
       select: { id: true },

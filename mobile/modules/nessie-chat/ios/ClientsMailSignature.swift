@@ -15,7 +15,7 @@ struct ClientsMailSignature: View {
   @State private var reload = 0
   private var path: String {
     let id = (account["source"].text == "gmail" ? "comms:" : "mailbox:") + account.id
-    return "/api/accounts/" + ClientsMailRoute.encode(id) + "/signature"
+    return "/api/v1/identity/accounts/" + ClientsMailRoute.encode(id) + "/signature"
   }
   private var template: ChatValue {
     catalog["templates"].items.first { $0.id == catalog["signatureId"].text } ?? overview["template"]
@@ -56,12 +56,12 @@ struct ClientsMailSignature: View {
     .task(id: reload) {
       error = nil
       do {
-        async let summary = api.get("/api/email-signature")
-        async let choices = api.get("/api/email-signature/catalog")
+        async let summary = api.get("/api/v1/comms/email-signature")
+        async let choices = api.get("/api/v1/comms/email-signature/catalog")
         (overview, catalog) = try await (summary, choices)
         guard !Task.isCancelled, configured else { return }
         settings = try await api.get(path)
-        async let fields = api.get("/api/email-signature/values/" + ClientsMailRoute.encode(api.userID))
+        async let fields = api.get("/api/v1/comms/email-signature/values/" + ClientsMailRoute.encode(api.userID))
         async let person = api.get("/api/auth/me")
         let (details, me) = try await (fields, person)
         var values: [String: String] = [:]
@@ -112,7 +112,7 @@ struct ClientsMailSignature: View {
     busy = true; defer { busy = false }
     let value: Any = id.isEmpty ? NSNull() as Any : id
     do {
-      _ = try await api.get("/api/email-signature/choice", "PUT", ["signatureId": value])
+      _ = try await api.get("/api/v1/comms/email-signature/choice", "PUT", ["signatureId": value])
       reload += 1
     } catch { self.error = mailText("sig.library.choiceError") }
   }

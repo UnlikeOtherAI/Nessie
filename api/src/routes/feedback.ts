@@ -26,7 +26,7 @@ export const registerFeedbackRoutes = (app: FastifyInstance, deps: RouteDeps): v
     }
   }
 
-  app.get('/api/feedback', async (request, reply) => {
+  app.get('/api/v1/billing-platform/feedback', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
@@ -36,7 +36,7 @@ export const registerFeedbackRoutes = (app: FastifyInstance, deps: RouteDeps): v
     return createApiResponse(FeedbackRecordSchema.array().parse(page.data), page.meta)
   })
 
-  app.post('/api/feedback', async (request, reply) => {
+  app.post('/api/v1/billing-platform/feedback', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 

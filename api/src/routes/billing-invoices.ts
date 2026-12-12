@@ -42,7 +42,7 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
     }
   }
 
-  app.get('/api/billing/invoices', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.get('/api/v1/billing-platform/billing/invoices', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const query = parseInput(InvoiceListQuerySchema, request.query, reply, 'query')
@@ -60,7 +60,7 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
     }
   })
 
-  app.get('/api/billing/invoices/detail', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.get('/api/v1/billing-platform/billing/invoices/detail', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const query = parseInput(InvoiceDetailQuerySchema, request.query, reply, 'query')
@@ -78,7 +78,7 @@ export const registerBillingInvoiceRoutes = (app: FastifyInstance, deps: RouteDe
     }
   })
 
-  app.post('/api/billing/invoices/download', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.post('/api/v1/billing-platform/billing/invoices/download', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     if (!parseInput(EmptyBodySchema, request.query, reply, 'query')) return reply

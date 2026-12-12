@@ -52,12 +52,12 @@ export const registerWhatsAppConnectRoutes = (app: FastifyInstance, deps: RouteD
   }
   const config = meta?.config.whatsAppLoginConfigId ? meta.config : null
   registerWhatsAppSignupFrame(app, deps, config)
-  app.get('/api/comms/whatsapp/status', async (request, reply) => {
+  app.get('/api/v1/comms/whatsapp/status', async (request, reply) => {
     if (!actorFor(request, reply)) return reply
     return createApiResponse(config ? { configured: true, appId: config.appId, configId: config.whatsAppLoginConfigId,
       graphVersion: config.graphVersion } : { configured: false })
   })
-  app.post('/api/comms/whatsapp/share', async (request, reply) => {
+  app.post('/api/v1/comms/whatsapp/share', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const input = parseInput(z.object({ id: z.string().uuid(), teamId: z.string().uuid(),
@@ -65,7 +65,7 @@ export const registerWhatsAppConnectRoutes = (app: FastifyInstance, deps: RouteD
     if (!input) return reply
     return run(reply, () => shareWhatsAppNumber(deps, actor, input))
   })
-  app.post('/api/comms/whatsapp/start', async (request, reply) => {
+  app.post('/api/v1/comms/whatsapp/start', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
     if (!config) return sendApiError(reply, 503, 'NOT_CONFIGURED', 'WhatsApp is unavailable.')
@@ -75,7 +75,7 @@ export const registerWhatsAppConnectRoutes = (app: FastifyInstance, deps: RouteD
       return { launchUrl: url.href, attempt: await startWhatsApp(deps, actor) }
     })
   })
-  app.post('/api/comms/whatsapp/preview', async (request, reply) => {
+  app.post('/api/v1/comms/whatsapp/preview', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     if (!config) return sendApiError(reply, 503, 'NOT_CONFIGURED', 'WhatsApp is unavailable.')
@@ -83,7 +83,7 @@ export const registerWhatsAppConnectRoutes = (app: FastifyInstance, deps: RouteD
     if (!input) return reply
     return run(reply, () => previewWhatsApp(deps, actor, { config, fetchImpl }, input))
   })
-  app.post('/api/comms/whatsapp/native/start', async (request, reply) => {
+  app.post('/api/v1/comms/whatsapp/native/start', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const input = parseInput(nativeStartInput, request.body, reply)
@@ -95,7 +95,7 @@ export const registerWhatsAppConnectRoutes = (app: FastifyInstance, deps: RouteD
       return { launchUrl: url.href, attempt: await startNativeWhatsApp(deps, actor, input) }
     })
   })
-  app.post('/api/comms/whatsapp/native/preview', async (request, reply) => {
+  app.post('/api/v1/comms/whatsapp/native/preview', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const input = parseInput(nativePreviewInput, request.body, reply)
@@ -106,7 +106,7 @@ export const registerWhatsAppConnectRoutes = (app: FastifyInstance, deps: RouteD
       return previewWhatsApp(deps, actor, { config, fetchImpl }, { ...result, attempt: input.attempt })
     })
   })
-  app.post('/api/comms/whatsapp/complete', async (request, reply) => {
+  app.post('/api/v1/comms/whatsapp/complete', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     if (!config) return sendApiError(reply, 503, 'NOT_CONFIGURED', 'WhatsApp is unavailable.')

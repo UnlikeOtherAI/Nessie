@@ -23,7 +23,7 @@ export const registerDesignerRoutes = (app: FastifyInstance, deps: RouteDeps): v
     teamHostBaseDomain,
   } = deps
 
-  app.post('/api/designer/chat', async (request, reply) => {
+  app.post('/api/v1/agents/designer/chat', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -66,7 +66,7 @@ export const registerDesignerRoutes = (app: FastifyInstance, deps: RouteDeps): v
   // draft over the way `agent_handoff` hands a brief over — one shared
   // delivery, a hidden server-authored `system` message — and answers with the
   // channel to navigate to.
-  app.post('/api/designer/continue-in-chat', async (request, reply) => {
+  app.post('/api/v1/agents/designer/continue-in-chat', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 

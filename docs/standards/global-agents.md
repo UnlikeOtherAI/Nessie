@@ -564,7 +564,7 @@ everyone they have ever messaged is the roster again a year later; messaging
 that person again brings the row straight back, since the only thing that ages
 out is the row. The channel, its history and its URL are untouched, and every
 door back to it (the section's `+`, a project member row, any `useNavigateToDm`
-caller) resolves that same DM through `POST /api/dm/:userId`. Two facts outrank
+caller) resolves that same DM through `POST /api/v1/messaging/dm/:userId`. Two facts outrank
 the window because hiding the row would cost the reader something: the channel
 they are standing in, and a DM still holding unread messages. Agent DMs keep the
 plain "has a message" rule — `ChannelRecord.lastMessageAt` is the default
@@ -576,7 +576,7 @@ and marked "you"** — before its first message and however long it has been
 quiet, because it is where a person keeps notes to themselves and nobody else's
 activity ever surfaces it. Starring themselves moves the row to Starred like
 anyone else's. Selecting it before it exists provisions it through the same
-`POST /api/dm/:userId`, with the viewer's own id (`personRow` in
+`POST /api/v1/messaging/dm/:userId`, with the viewer's own id (`personRow` in
 `channels-menu/rows.tsx`, shared with Starred). Starring is otherwise unaffected —
 it resolves through the full people directory, because starring somebody *is*
 adding them, and a starred person renders in Starred rather than here, so an

@@ -50,7 +50,7 @@ test('an entitled rename replaces one agent in both catalogues and the open deta
       return response({ ...agent, name: 'The Sales Guy' })
     })
     await refreshAgentRecord(cache, api, agent.id, event)
-    assert.deepEqual(paths, [`http://localhost/api/agents/${agent.id}`])
+    assert.deepEqual(paths, [`http://localhost/api/v1/agents/${agent.id}`])
     for (const key of [agentKeys.all, agentKeys.allScopes]) {
       const rows = cache.getQueryData<typeof agent[]>(key)!
       assert.equal(rows[0].name, 'The Sales Guy')
@@ -126,7 +126,7 @@ test('channel row changes add, rename and remove without replacing another room 
       return response({ access: 'full', channel: { ...channel, label: 'New planning' }, viewerIsMember: false })
     })
     await refreshDirectoryRecord(cache, api, { kind: 'channel', id: channel.id })
-    assert.deepEqual(paths, [`http://localhost/api/channels/${channel.id}`])
+    assert.deepEqual(paths, [`http://localhost/api/v1/messaging/channels/${channel.id}`])
     assert.equal(cache.getQueryData<typeof channel[]>(channelKeys.all)?.[1].label, 'New planning')
     cacheDirectoryChannel(cache, channel.id, { ...channel, archivedAt: timestamp })
     assert.deepEqual(cache.getQueryData(channelKeys.all), [other])
@@ -174,7 +174,7 @@ test('a project rename settles initial channel breadcrumbs before applying the p
     assert.equal(paths.length, 0)
     held.resolve([channel])
     await Promise.all([bootstrap, renamed])
-    assert.deepEqual(paths, [`http://localhost/api/projects/${project.id}`])
+    assert.deepEqual(paths, [`http://localhost/api/v1/tasks/projects/${project.id}`])
     assert.equal(cache.getQueryData<typeof channel[]>(channelKeys.all)?.[0].projectName, 'Current delivery')
   }))
 

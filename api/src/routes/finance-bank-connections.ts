@@ -14,7 +14,7 @@ import type { BankServices } from '../services/finance-bank/service.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import type { RouteDeps } from './types.js'
 
-const path = '/api/finance/bank-connections'
+const path = '/api/v1/finance/bank-connections'
 const empty = z.object({}).strict()
 function configuredProviders(deps: RouteDeps): BankServices['providers'] {
   const plaid = configuredBankProvider()

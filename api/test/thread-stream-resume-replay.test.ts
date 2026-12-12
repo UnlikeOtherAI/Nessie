@@ -184,7 +184,7 @@ dbTest('a resumed thread stream replays every durable event above its watermark,
       // (2) The live-only rows are skipped, not re-emitted: replaying a delta
       // or a thought chunk against a finished run is the zombie bubble the skip
       // exists to prevent. Their content is durable elsewhere (the finished
-      // message, and `GET /api/threads/:id/runs/:runId/thinking`).
+      // message, and `GET /api/v1/messaging/threads/:id/runs/:runId/thinking`).
       for (const [label, event] of [
         ['stream.reasoning', reasoning],
         ['stream.thinking.tool', toolLine],

@@ -8,7 +8,7 @@ export const usePrepareOutbox = (conversationId: string) =>
     invalidate: [customerCommsKeys.outbox],
     mutationFn: async (api, input: OutboxFollowupInput) =>
       z.object({ id: z.string().uuid() }).parse(
-        await api.post(`/api/comms/conversations/${encodeURIComponent(conversationId)}/outbox-drafts`, input),
+        await api.post(`/api/v1/comms/conversations/${encodeURIComponent(conversationId)}/outbox-drafts`, input),
       ),
     onError: (_e, _v, { queryClient }) => {
       void queryClient.invalidateQueries({ queryKey: customerCommsKeys.conversation(conversationId) })

@@ -23,7 +23,7 @@ export const useMarkCommsSeen = (
   const seen = useApiMutation({
     mutationFn: async (api, messageId: string) =>
       CommsMarkSeenResponseSchema.parse(
-        await api.post(`/api/comms/conversations/${encodeURIComponent(conversation.id)}/seen`, { messageId }),
+        await api.post(`/api/v1/comms/conversations/${encodeURIComponent(conversation.id)}/seen`, { messageId }),
       ),
     onError: () => undefined,
   })

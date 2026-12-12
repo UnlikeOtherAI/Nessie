@@ -59,7 +59,7 @@ export type TeamWeekOutcome =
   | { ok: true; week: TeamCalendarWeek }
   | { ok: false; reason: 'team_required' | 'denied' | 'unavailable'; message: string }
 
-/** The selected team's days as this person may see them: `GET /api/calendar/team-week`'s function. */
+/** The selected team's days as this person may see them: `GET /api/v1/comms/calendar/team-week`'s function. */
 export const readTeamWeekForPerson = async (
   deps: TeamCalendarServiceDeps,
   actorContext: AuthorizedActionContext,
@@ -129,7 +129,7 @@ export type MeetingOutcome =
 
 /**
  * One event on the organiser's own calendar, with the guests invited by the
- * provider: `POST /api/calendar/meetings`'s function. Nobody else's calendar
+ * provider: `POST /api/v1/comms/calendar/meetings`'s function. Nobody else's calendar
  * is written. Never retried: an unclear answer may mean the meeting exists.
  */
 export const scheduleMeetingForPerson = async (
@@ -228,7 +228,7 @@ type OwnCalendarSettingKey =
 
 /**
  * Write one of the person's own calendar settings at their own level, as the
- * page's save does (`PUT /api/settings/scoped/:key`): the personal-only
+ * page's save does (`PUT /api/v1/workflows/settings/scoped/:key`): the personal-only
  * registry validates the value, and the write is audited.
  */
 const writeOwnCalendarSetting = async (

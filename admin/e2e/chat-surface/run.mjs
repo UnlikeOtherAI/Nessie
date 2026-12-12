@@ -18,7 +18,7 @@ const once = async (locator) => {
 }
 
 async function visit(page, fixture, adjustHistory) {
-  const history = url => url.pathname === `/api/threads/${fixture.threadId}/messages`
+  const history = url => url.pathname === `/api/v1/messaging/threads/${fixture.threadId}/messages`
   let messages
   // Capture the initial history. Later refreshes can finish normally when this tab closes.
   await page.route(history, async route => {
@@ -116,7 +116,7 @@ async function openTranscriptPage(context, fixture, theme, obsoleteReads) {
   })
   page.on('request', request => {
     const { pathname } = new URL(request.url())
-    if ([`/api/gmail/drafts/${fixture.draftId}`, `/api/tasks/${fixture.taskId}`].includes(pathname)) {
+    if ([`/api/v1/comms/gmail/drafts/${fixture.draftId}`, `/api/v1/tasks/${fixture.taskId}`].includes(pathname)) {
       obsoleteReads.push(pathname)
     }
   })

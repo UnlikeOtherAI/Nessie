@@ -247,7 +247,7 @@ export const WebsiteChatRemoveInputSchema = z.object({ remove: z.literal(true) }
 export const buildWebsiteChatSnippet = (scriptUrl: string, key: string): string =>
   `<script src="${scriptUrl}" data-key="${key}" async></script>`
 
-/** `POST /api/comms/website-chat/:endpointId/support`: the team's Support agent, now replying automatically. */
+/** `POST /api/v1/comms/website-chat/:endpointId/support`: the team's Support agent, now replying automatically. */
 export const WebsiteChatSupportEnabledSchema = z.object({
   agentId: z.string().uuid(),
   name: z.string(),

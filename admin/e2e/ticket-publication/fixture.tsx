@@ -14,7 +14,7 @@ import '../../src/styles.css'
 const id = '80000000-0000-4000-8000-000000000001'
 const fileId = '80000000-0000-4000-8000-000000000002'
 const agentId = '80000000-0000-4000-8000-000000000003'
-const previewPath = `/api/approvals/${id}/ticket-comment/files/${fileId}`
+const previewPath = `/api/v1/workflows/approvals/${id}/ticket-comment/files/${fileId}`
 const params = new URLSearchParams(location.search)
 let mode = params.get('mode') ?? 'pending'
 const decision = params.get('decision')
@@ -34,26 +34,26 @@ const posts: unknown[] = []
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const client = {
   get: async (path: string) => {
-    if (decision && path === `/api/approvals/${id}`) {
+    if (decision && path === `/api/v1/workflows/approvals/${id}`) {
       if (answered && params.has('holdRead')) await afterDecision
       return decisionRow()
     }
-    if (path === `/api/approvals/${id}`) return {
+    if (path === `/api/v1/workflows/approvals/${id}`) return {
       id, action: 'tool.invoke', toolName: 'ticket_comment_add', agentId,
       status: ['unknown', 'posted', 'not-copied'].includes(mode) ? 'approved' : 'pending', requiredApproverUserId: 'owner',
       context: { publicationPreview: true, publicationUnconfirmed: mode === 'unknown', publicationPosted: ['posted', 'not-copied'].includes(mode),
         publicationNotCopied: mode === 'not-copied',
         headline: 'Post the login fix update', audience: 'People who can read KM-1 will see the comment and screenshot.' },
     }
-    if (path === `/api/approvals/${id}/ticket-comment`) {
+    if (path === `/api/v1/workflows/approvals/${id}/ticket-comment`) {
       if (['closed', 'unknown', 'posted', 'not-copied'].includes(mode)) throw new ApiClientError('Not found', 'NOT_FOUND', 404)
       return { approvalId: id, body: `The login error is fixed.\n\n![Login confirmation](${previewPath})`,
         awaitsAnswer: true, destination: { ticketTitle: 'Login fails', externalKey: 'KM-1', provider: 'linear' },
         expiresAt: '2099-10-08T14:00:00.000Z', state: 'pending', files: [{ id: fileId,
           filename: 'login.png', mime: 'image/png', sizeBytes: 70, previewPath, inline: true }] }
     }
-    if (path.startsWith('/api/agents')) return [{ id: agentId, name: 'Private CTO', visibility: 'private' }]
-    if (path.startsWith('/api/users')) return []
+    if (path.startsWith('/api/v1/agents')) return [{ id: agentId, name: 'Private CTO', visibility: 'private' }]
+    if (path.startsWith('/api/v1/identity/users')) return []
     return null
   },
   post: async (_path: string, body: unknown) => {

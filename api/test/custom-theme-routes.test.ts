@@ -33,13 +33,13 @@ dbTest('theme routes enforce scope, selection isolation, defaults and atomic del
     await prisma.teamMember.createMany({ data: [ownerId, adminId, memberId].map((userId) => ({ teamId: teamA,
       userId, role: userId === ownerId ? 'owner' : userId === adminId ? 'admin' : 'member' })) })
     const read = async () => {
-      const response = await app.inject({ url: '/api/themes' })
+      const response = await app.inject({ url: '/api/v1/identity/themes' })
       assert.equal(response.statusCode, 200, response.body)
       return response.json().data
     }
     assert.equal((await read()).effectiveDefault, 'nessie')
-    assert.equal((await app.inject({ url: '/api/settings/scoped?keys=appearance.themeCatalog&scope=team' })).statusCode, 403)
-    assert.equal((await app.inject({ method: 'PUT', url: '/api/settings/scoped/appearance.themeCatalog',
+    assert.equal((await app.inject({ url: '/api/v1/workflows/settings/scoped?keys=appearance.themeCatalog&scope=team' })).statusCode, 403)
+    assert.equal((await app.inject({ method: 'PUT', url: '/api/v1/workflows/settings/scoped/appearance.themeCatalog',
       payload: { scope: 'organization', value: {} } })).statusCode, 400)
     await assert.rejects(writeScopedSetting(prisma, { organizationId: orgId, scope: 'organization',
       key: 'appearance.themeCatalog', value: {}, locked: false, updatedByUserId: ownerId }), /only/)
@@ -48,7 +48,7 @@ dbTest('theme routes enforce scope, selection isolation, defaults and atomic del
     })))
     const logo = PNG.sync.write(new PNG({ width: 2, height: 2 }))
     archive.addFile('organization.png', logo); archive.addFile('team.png', logo)
-    const upload = async (scope: string) => app.inject({ method: 'POST', url: '/api/themes',
+    const upload = async (scope: string) => app.inject({ method: 'POST', url: '/api/v1/identity/themes',
       payload: { scope, archive: archive.toBuffer().toString('base64'), makeDefault: true } })
     actor = { ...actor, actor: { ...actor.actor, actorId: memberId } }
     assert.equal((await read()).canManageTeam, false)
@@ -64,25 +64,25 @@ dbTest('theme routes enforce scope, selection isolation, defaults and atomic del
     actor = { ...actor, actor: { ...actor.actor, actorId: ownerId },
       tenant: { ...actor.tenant, teamId: teamB } } as AuthorizedActionContext
     assert.equal((await read()).themes.length, 0)
-    assert.equal((await app.inject({ method: 'DELETE', url: `/api/themes/${teamTheme.id}?scope=team` })).statusCode, 404)
-    assert.equal((await app.inject({ method: 'PUT', url: '/api/themes/default',
+    assert.equal((await app.inject({ method: 'DELETE', url: `/api/v1/identity/themes/${teamTheme.id}?scope=team` })).statusCode, 404)
+    assert.equal((await app.inject({ method: 'PUT', url: '/api/v1/identity/themes/default',
       payload: { scope: 'team', value: `custom:${teamTheme.id}` } })).statusCode, 404)
     assert.equal((await upload('organization')).statusCode, 200)
     const orgTheme = (await read()).themes[0]
     actor = { ...actor, tenant: { ...actor.tenant, teamId: teamA } } as AuthorizedActionContext
     assert.equal((await read()).themes.length, 2)
     actor = { ...actor, actor: { ...actor.actor, actorId: adminId } }
-    assert.equal((await app.inject({ method: 'DELETE', url: `/api/themes/${orgTheme.id}?scope=organization` })).statusCode, 403)
-    assert.equal((await app.inject({ method: 'PUT', url: '/api/themes/default',
+    assert.equal((await app.inject({ method: 'DELETE', url: `/api/v1/identity/themes/${orgTheme.id}?scope=organization` })).statusCode, 403)
+    assert.equal((await app.inject({ method: 'PUT', url: '/api/v1/identity/themes/default',
       payload: { scope: 'organization', value: 'forest' } })).statusCode, 403)
     actor = { ...actor, actor: { ...actor.actor, actorId: ownerId } }
-    assert.equal((await app.inject({ method: 'PUT', url: '/api/themes/default',
+    assert.equal((await app.inject({ method: 'PUT', url: '/api/v1/identity/themes/default',
       payload: { scope: 'team', value: `custom:${orgTheme.id}` } })).statusCode, 200)
-    assert.equal((await app.inject({ method: 'DELETE', url: `/api/themes/${orgTheme.id}?scope=organization` })).statusCode, 200)
+    assert.equal((await app.inject({ method: 'DELETE', url: `/api/v1/identity/themes/${orgTheme.id}?scope=organization` })).statusCode, 200)
     assert.equal((await read()).teamDefault, null)
     assert.equal((await read()).organizationDefault, null)
     assert.equal((await read()).effectiveDefault, 'nessie')
-    assert.equal((await app.inject({ method: 'DELETE', url: `/api/themes/${teamTheme.id}?scope=team` })).statusCode, 200)
+    assert.equal((await app.inject({ method: 'DELETE', url: `/api/v1/identity/themes/${teamTheme.id}?scope=team` })).statusCode, 200)
     assert.equal((await read()).themes.length, 0)
   } finally {
     await app.close()

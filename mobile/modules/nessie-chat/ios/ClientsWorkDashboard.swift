@@ -8,20 +8,20 @@ struct WorkDashboard: View {
   @State private var revision = 0
   var body: some View {
     List {
-      WorkRead(api: api, path: "/api/comms/endpoints", errorKey: "accounts.error") { data in
+      WorkRead(api: api, path: "/api/v1/comms/endpoints", errorKey: "accounts.error") { data in
         let endpoints = data["endpoints"].items.filter { $0["teamId"].text == api.teamID }
         let waiting = endpoints.filter {
           $0["provider"].text == "web" && $0["activatedAt"] == .null && $0["status"].text != "disconnected"
         }
         if endpoints.count == waiting.count {
           WorkSetup(api: api, waiting: waiting, mailboxes: data["availableMailboxes"].items.filter { $0["teamId"].text == api.teamID }, navigate: navigate)
-          WorkRead(api: api, path: "/api/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
+          WorkRead(api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
             if authority["teams"].items.contains(where: { $0.id == api.teamID && $0["canConfigure"].yes }) {
               Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
             }
           }
         } else {
-          WorkRead(api: api, path: "/api/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
+          WorkRead(api: api, path: "/api/v1/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
             let configure = authority["teams"].items.contains { $0.id == api.teamID && $0["canConfigure"].yes }
             WorkDashboardCards(api: api, route: route, configure: configure, navigate: navigate)
             if configure {
@@ -55,14 +55,14 @@ private struct WorkDashboardCards: View {
   }
   var body: some View {
     Section(workText("dashboard.lifecycle.title")) {
-      WorkRead(api: api, path: scope("/api/comms/overview/lifecycle"), errorKey: "dashboard.lifecycle.error") { value in
+      WorkRead(api: api, path: scope("/api/v1/comms/overview/lifecycle"), errorKey: "dashboard.lifecycle.error") { value in
         WorkLifecycle(value: value, configure: configure, navigate: navigate)
       }
     }
-    WorkSuggestions(api: api, path: scope("/api/comms/contact-suggestions", ["status":"open","limit":"5","page":String(route.page("suggestionPage"))]),
+    WorkSuggestions(api: api, path: scope("/api/v1/comms/contact-suggestions", ["status":"open","limit":"5","page":String(route.page("suggestionPage"))]),
       route: route, team: team, navigate: navigate)
     Section(workText("dashboard.inbox.title")) {
-      WorkRead(api: api, path: scope("/api/comms/overview/queue", ["tab":tab,"page":String(route.page("inboxPage"))]),
+      WorkRead(api: api, path: scope("/api/v1/comms/overview/queue", ["tab":tab,"page":String(route.page("inboxPage"))]),
         errorKey: "dashboard.inbox.error") { value in
         Picker(workText("dashboard.inbox.tabsLabel"), selection: Binding(get: { tab }, set: { update(["tab":$0, "inboxPage":""]) })) {
           ForEach(["open","assigned","unassigned"], id: \.self) { name in
@@ -93,8 +93,8 @@ private struct WorkDashboardCards: View {
       }
     }
     Section(workText("dashboard.members.title")) {
-      WorkRead(api: api, path: scope("/api/comms/overview/team"), errorKey: "dashboard.members.error") { value in
-        WorkRead(api: api, path: "/api/presence", errorKey: "dashboard.members.error") { presence in
+      WorkRead(api: api, path: scope("/api/v1/comms/overview/team"), errorKey: "dashboard.members.error") { value in
+        WorkRead(api: api, path: "/api/v1/identity/presence", errorKey: "dashboard.members.error") { presence in
           WorkMembers(members: value["members"].items, presence: presence["users"].items, route: route, team: team, navigate: navigate)
         }
       }
@@ -103,7 +103,7 @@ private struct WorkDashboardCards: View {
       Picker(workText("dashboard.conversations.rangeLabel"), selection: Binding(get: { range }, set: { update(["range": $0]) })) {
         ForEach(["7","14","30"], id: \.self) { Text(workText("dashboard.conversations.range", ["count":$0])).tag($0) }
       }
-      WorkRead(api: api, path: scope("/api/comms/overview/trend", ["days":range, "tz":TimeZone.current.identifier]), errorKey: "dashboard.conversations.error") { data in
+      WorkRead(api: api, path: scope("/api/v1/comms/overview/trend", ["days":range, "tz":TimeZone.current.identifier]), errorKey: "dashboard.conversations.error") { data in
         ForEach(["opened","closed"], id: \.self) { key in
           let current = data["totals"][key].count
           let previous = data["previous"][key].count

@@ -19,7 +19,7 @@ import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
 import { createReceiptFiles } from './finance-cash-files.fixture.js'
 
 export const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC', 'base64')
-const base = '/api/finance/cash'
+const base = '/api/v1/finance/cash'
 
 export const receiptPdf = async (text?: string) => {
   const document = await PDFDocument.create()

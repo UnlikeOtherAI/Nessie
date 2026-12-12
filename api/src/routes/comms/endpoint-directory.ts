@@ -9,7 +9,7 @@ import type { RouteDeps } from '../types.js'
 /** The endpoint list's own presenter, restricted to one live directory row. */
 export const registerCommsEndpointDirectoryRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const paramsSchema = z.object({ id: z.string().uuid() }).strict()
-  app.get('/api/comms/endpoints/:id', async (request, reply) => {
+  app.get('/api/v1/comms/endpoints/:id', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(paramsSchema, request.params, reply, 'params')

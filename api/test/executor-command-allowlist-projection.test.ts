@@ -23,7 +23,7 @@ import { ExecutorAccessViewSchema } from '../src/contracts/executors.js'
  * The permitted-program list travels on the signed capability descriptor. This
  * walks it the whole way a person's decision depends on: a daemon submits a
  * signed descriptor, the control plane stores that revision, and the review
- * surface reads it back out through the real `/api/executors/:id/access`
+ * surface reads it back out through the real `/api/v1/executors/:id/access`
  * response contract.
  *
  * The route itself needs a whole server to register, so the assertion runs the

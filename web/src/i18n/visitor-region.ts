@@ -35,7 +35,7 @@ const lookup = async (apiOrigin: string): Promise<VisitorRegion> => {
   const controller = new AbortController()
   const timer = window.setTimeout(() => controller.abort(), 5000)
   try {
-    const response = await fetch(new URL('/api/homepage-region', apiOrigin), {
+    const response = await fetch(new URL('/api/v1/identity/homepage-region', apiOrigin), {
       cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal,
     })
     return response.ok ? parse(await response.json()) : unknown

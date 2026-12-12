@@ -17,7 +17,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
       window.WebSocket = class extends NativeSocket {
         constructor(...args) {
           super(...args)
-          if (new URL(this.url).pathname === '/api/activity') window.closeActivity = () => this.close()
+          if (new URL(this.url).pathname === '/api/v1/messaging/activity') window.closeActivity = () => this.close()
         }
       }
     })
@@ -26,7 +26,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     // A development remount can retire a connecting socket. Observe the connection
     // that the server acknowledged before starting the independent write.
     const subscribed = page.waitForEvent('websocket', { timeout: 45_000, predicate: async socket => {
-      if (new URL(socket.url()).pathname !== '/api/activity') return false
+      if (new URL(socket.url()).pathname !== '/api/v1/messaging/activity') return false
       const receipt = await socket.waitForEvent('framereceived', { timeout: 15_000,
         predicate: frame => JSON.parse(String(frame.payload)).type === 'subscribed',
       }).catch(() => null)
@@ -46,8 +46,8 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
       return receipt.version
     }
     const latest = async () => {
-      const { latestVersion } = await call(`/api/knowledge-base/pages/${html.id}`)
-      const response = await fetch(`${API_URL}/api/knowledge-base/pages/${html.id}/versions/${latestVersion.id}/download`,
+      const { latestVersion } = await call(`/api/v1/knowledge/pages/${html.id}`)
+      const response = await fetch(`${API_URL}/api/v1/knowledge/pages/${html.id}/versions/${latestVersion.id}/download`,
         { headers: { authorization: `Bearer ${token}` } })
       return { id: latestVersion.id, text: await response.text() }
     }
@@ -107,7 +107,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     await prototype.getByText('Second remote edit', { exact: true }).waitFor()
 
     const gate = Promise.withResolvers()
-    await page.routeWebSocket('**/api/activity*', async route => {
+    await page.routeWebSocket('**/api/v1/messaging/activity*', async route => {
       await gate.promise
       route.connectToServer()
     })
@@ -122,7 +122,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     await prototype.getByText('Saved while disconnected', { exact: true }).waitFor()
 
     const content = starterWireframe({ title: 'Live package', home: 'Home', about: 'About', footer: 'Shared footer' })
-    const wireframe = await call(`/api/knowledge-base/spaces/${space.id}/pages`, { method: 'POST',
+    const wireframe = await call(`/api/v1/knowledge/spaces/${space.id}/pages`, { method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ title: 'Live package', kind: 'package', body: JSON.stringify(content) }) })
     await page.goto(`${adminUrl}/documents/${space.id}/${wireframe.id}`, { waitUntil: 'domcontentloaded' })

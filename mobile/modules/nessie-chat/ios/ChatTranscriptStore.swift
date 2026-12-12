@@ -62,7 +62,7 @@ final class ChatTranscriptStore: ObservableObject {
     if let until = cardTextRetryAfter[request], until <= Date() { forgetCardText(request) }
     if let existing = cardTextRequests[request] { return await existing.value.text }
     let task = Task { [api] () -> (text: String?, transient: Bool) in
-      let path = "/api/threads/\(request.threadID)/messages/\(request.messageID)/card-text"
+      let path = "/api/v1/messaging/threads/\(request.threadID)/messages/\(request.messageID)/card-text"
       for attempt in 0...1 {
         do {
           guard api.isActive, !Task.isCancelled else { return (nil, false) }
@@ -336,17 +336,17 @@ final class ChatLiveState: ObservableObject {
     let requestedAt = Date()
     var boot: [ChatValue]?
     do {
-      boot = try await api.get("/api/threads/" + encodedThread + "/thinking")["runs"].items
+      boot = try await api.get("/api/v1/messaging/threads/" + encodedThread + "/thinking")["runs"].items
     } catch where !Task.isCancelled && api.isActive {
       try? await Task.sleep(nanoseconds: 1_000_000_000)
       if !Task.isCancelled && api.isActive {
-        boot = try? await api.get("/api/threads/" + encodedThread + "/thinking")["runs"].items
+        boot = try? await api.get("/api/v1/messaging/threads/" + encodedThread + "/thinking")["runs"].items
       }
     } catch {}
     if let boot, api.isActive, !Task.isCancelled {
       reconcile(boot, requestedAt: requestedAt)
     }
-    if let sessions = try? await api.get("/api/threads/" + encodedThread + "/document-streams?active=1")["sessions"].items,
+    if let sessions = try? await api.get("/api/v1/messaging/threads/" + encodedThread + "/document-streams?active=1")["sessions"].items,
       api.isActive, !Task.isCancelled
     {
       documents = sessions.compactMap { session in

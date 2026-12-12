@@ -97,7 +97,7 @@ dbTest(
       pendingInvites: [],
     }))
     registerSharedBoardRoutes(app, deps)
-    const settings = `/api/projects/${s.sourceProjectId}/boards/${s.boardId}/sharing`
+    const settings = `/api/v1/tasks/projects/${s.sourceProjectId}/boards/${s.boardId}/sharing`
     const setAccess = (access: string | null, previousAccess: string | null, teamId = target.teamId) =>
       app.inject({
         method: 'PUT',
@@ -111,7 +111,7 @@ dbTest(
     const granted = await setAccess('read', null)
     assert.equal(granted.statusCode, 200, granted.body)
     actor = recipient
-    const list = () => app.inject({ url: '/api/shared-boards' })
+    const list = () => app.inject({ url: '/api/v1/tasks/shared-boards' })
     const [board] = (await list()).json().data
     await assert.rejects(
       revokeResourceShare(
@@ -121,7 +121,7 @@ dbTest(
       ),
       { code: 'not_found' },
     )
-    const url = `/api/shared-boards/${board.id}`
+    const url = `/api/v1/tasks/shared-boards/${board.id}`
     const ticket = {
       title: 'Launch checklist',
       detail: 'Check the copy',

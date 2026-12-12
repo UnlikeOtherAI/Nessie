@@ -433,7 +433,7 @@ Part of the set is logged by name and leaves it off. A WhatsApp channel's
 `CommsEndpoint.externalAccountId` is its AWS phone number id; the business
 account is read from it.
 
-- **Submit for approval.** `POST /api/comms/outreach/templates/:id/variants/:variantId/submit`
+- **Submit for approval.** `POST /api/v1/comms/outreach/templates/:id/variants/:variantId/submit`
   with `{ category, endpointId? }` (`OutreachWhatsAppSubmitSchema`). Only a
   `draft` WhatsApp variant of a team template is submittable
   (`OUTREACH_VARIANT_NOT_SUBMITTABLE`). It goes through one of the team's
@@ -554,9 +554,9 @@ refreshes the list, the batch and every doorway together.
   The list narrows to those through `outreachBatchDoorwayWhere`
   (`packages/team-admin/src/outreach/doorways.ts`), joined to the team scope.
 - **Route shapes the admin calls** (`api/src/routes/comms/outreach.ts`):
-  `GET|POST /api/comms/outreach/batches`, `GET|PATCH …/batches/:id`,
+  `GET|POST /api/v1/comms/outreach/batches`, `GET|PATCH …/batches/:id`,
   `POST …/batches/:id/{review,send,cancel,resume}`,
-  `GET …/batches/:id/recipients`, `GET /api/comms/outreach/templates?channel=`.
+  `GET …/batches/:id/recipients`, `GET /api/v1/comms/outreach/templates?channel=`.
   A batch route answers the batch itself (`OutreachBatchSchema`); Review
   answers `OutreachBatchReviewResultSchema`, the batch with its audience
   progress and, once ready, the preview.
@@ -570,7 +570,7 @@ and misspelled bodies, the draft's save shapes and the recipient doorways.
 
 ## API
 
-The routes live under `/api/comms/outreach` (`api/src/routes/comms/outreach*.ts`)
+The routes live under `/api/v1/comms/outreach` (`api/src/routes/comms/outreach*.ts`)
 and answer the caller's selected team while they are a live member of it.
 Every change comes from a permitted browser origin.
 
@@ -609,7 +609,7 @@ refusal is the core's `OutreachError` code with its status.
   `useOutreachReview` and draws `OutreachPreviewBlocks`, with the wording
   disclosures open; Send stays disabled
   while that review is incomplete or nobody can be sent the message.
-  `POST /api/approvals/:id/resolve` requires
+  `POST /api/v1/workflows/approvals/:id/resolve` requires
   `outreachReview: { expectedRevision }` when approving a batch. The current
   channel manager must have read its audience. The resolution records the
   reviewed revision and the server's preview on the approval context.

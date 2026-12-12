@@ -33,39 +33,39 @@ const memory = (scope: string) => ({
 export const withMemoryAnswers = (base: ApiClient): ApiClient => {
   const get = async (path: string): Promise<unknown> => {
     const url = new URL(path, location.origin)
-    if (url.pathname.startsWith(`/api/agents/${AGENT_ID}/memor`)) calls.push(path)
-    if (url.pathname === `/api/agents/${AGENT_ID}/memory`) {
+    if (url.pathname.startsWith(`/api/v1/agents/${AGENT_ID}/memor`)) calls.push(path)
+    if (url.pathname === `/api/v1/agents/${AGENT_ID}/memory`) {
       if (mode === 'loading') return new Promise(() => undefined)
       if (mode === 'error') throw new Error('Memory settings are unavailable.')
       return { canChange: params.get('readonly') !== '1', enabled: true, refusal: 'Only its manager can change this.',
         connection: { configured: mode !== 'disconnected', identityReady: true, service: 'remember.ninja' } }
     }
-    if (url.pathname === `/api/agents/${AGENT_ID}/memories`) return {
+    if (url.pathname === `/api/v1/agents/${AGENT_ID}/memories`) return {
       card: null, nextOffset: null, scope: url.searchParams.get('scope'), retrieval: 'list',
       records: url.searchParams.get('store') === 'local' || ['empty', 'disconnected'].includes(mode)
         ? [] : [memory(url.searchParams.get('scope') ?? 'personal')],
     }
-    if (url.pathname.startsWith(`/api/agents/${AGENT_ID}/memories/`)) return {
+    if (url.pathname.startsWith(`/api/v1/agents/${AGENT_ID}/memories/`)) return {
       ...memory('personal'), canEdit: false, canForget: false, createdAt: now,
       markdown: memory('personal').text, descriptor: 'Delivery dates', sources: [],
     }
-    if (url.pathname === `/api/agents/${AGENT_ID}/docs`) return {
+    if (url.pathname === `/api/v1/agents/${AGENT_ID}/docs`) return {
       core: { state: 'active' }, coreDocuments: [], space: { canRead: true, id: SPACE, name: space.name },
     }
-    if (url.pathname === '/api/knowledge-base/root') return { myDocuments: root(personal),
+    if (url.pathname === '/api/v1/knowledge/root') return { myDocuments: root(personal),
       projects: [], agentHomes: [root(space)], agentHomesTruncated: false,
       shared: [], sharedTruncated: false, sharedWithMeCount: 0 }
-    if (url.pathname === '/api/knowledge-base/spaces') return [space]
-    if (url.pathname === `/api/knowledge-base/spaces/${SPACE}`) return space
-    if (url.pathname === `/api/knowledge-base/spaces/${PERSONAL}`) return personal
-    if (url.pathname === `/api/knowledge-base/spaces/${SPACE}/page-summaries`) return [page]
-    if (url.pathname === `/api/knowledge-base/spaces/${PERSONAL}/page-summaries`) return []
-    if (url.pathname === '/api/agents') return [await base.get(`/api/agents/${AGENT_ID}`)]
+    if (url.pathname === '/api/v1/knowledge/spaces') return [space]
+    if (url.pathname === `/api/v1/knowledge/spaces/${SPACE}`) return space
+    if (url.pathname === `/api/v1/knowledge/spaces/${PERSONAL}`) return personal
+    if (url.pathname === `/api/v1/knowledge/spaces/${SPACE}/page-summaries`) return [page]
+    if (url.pathname === `/api/v1/knowledge/spaces/${PERSONAL}/page-summaries`) return []
+    if (url.pathname === '/api/v1/agents') return [await base.get(`/api/v1/agents/${AGENT_ID}`)]
     return base.get(path)
   }
   return { ...base, get,
     getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
-    post: async (path: string, body: unknown) => path === '/api/knowledge-base/my-docs'
+    post: async (path: string, body: unknown) => path === '/api/v1/knowledge/my-docs'
       ? { spaceId: PERSONAL } : base.post(path, body),
   } as unknown as ApiClient
 }

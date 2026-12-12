@@ -25,7 +25,7 @@ export const assignmentGuard = (identity: CommsContactIdentity): AssignmentTarge
 }
 
 const assignmentPath = (contactId: string, identityId: string) =>
-  `/api/comms/contacts/${encodeURIComponent(contactId)}/identities/${encodeURIComponent(identityId)}/assignment`
+  `/api/v1/comms/contacts/${encodeURIComponent(contactId)}/identities/${encodeURIComponent(identityId)}/assignment`
 
 const settleAssigned = async (
   _d: unknown, _e: Error | null,
@@ -49,7 +49,7 @@ export const useAssignmentBusinesses = (teamId: string, query: string, enabled: 
     queryFn: async ({ pageParam }) =>
       CrmDirectorySchema.parse(
         await api.get(
-          withQueryParams('/api/comms/crm-records/businesses', {
+          withQueryParams('/api/v1/comms/crm-records/businesses', {
             teamId,
             query: query.trim(),
             limit: 10,
@@ -71,7 +71,7 @@ export const useAssignmentLocations = (teamId: string, objectId: string, query: 
     queryFn: async ({ pageParam }) =>
       CrmDirectorySchema.parse(
         await api.get(
-          withQueryParams('/api/comms/crm-records/objects', {
+          withQueryParams('/api/v1/comms/crm-records/objects', {
             teamId,
             objectId,
             query: query.trim(),
@@ -90,7 +90,7 @@ export const useRecordAssignments = (key: AssignmentTarget & { teamId: string },
     queryFn: async (api) =>
       CommsContactAssignmentsResponseSchema.parse(
         await api.get(
-          withQueryParams('/api/comms/contact-assignments', {
+          withQueryParams('/api/v1/comms/contact-assignments', {
             teamId: key.teamId,
             kind: key.kind,
             provider: key.provider,
@@ -117,7 +117,7 @@ export const useAssignContactToPerson = () =>
       let linked: string | null = null
       for (let step = 0; step < 50; step += 1) {
         const detail = CommsContactDetailSchema.parse(
-          await api.get(`/api/comms/contacts/${encodeURIComponent(contactId)}`),
+          await api.get(`/api/v1/comms/contacts/${encodeURIComponent(contactId)}`),
         )
         if (detail.status === 'merged') return linked ?? detail.survivorId
         const next = detail.contact.identities.find((identity) => identity.assignment === null)

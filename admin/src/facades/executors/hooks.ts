@@ -39,7 +39,7 @@ export const useExecutors = (projectId?: string, enabled = true) =>
       })
     },
     queryFn: async (apiClient) => ExecutorListRecordSchema.array().parse(
-      await apiClient.get(withQueryParams('/api/executors', { projectId })),
+      await apiClient.get(withQueryParams('/api/v1/executors', { projectId })),
     ),
   })
 
@@ -49,7 +49,7 @@ export const useExecutors = (projectId?: string, enabled = true) =>
  * without spelling a second fetcher.
  */
 export const fetchExecutorAccess = (apiClient: ApiClient, executorId: string) =>
-  apiClient.get(`/api/executors/${executorId}/access`, ExecutorAccessViewWithLocalMcpSchema)
+  apiClient.get(`/api/v1/executors/${executorId}/access`, ExecutorAccessViewWithLocalMcpSchema)
 
 export const useExecutorAccess = (executorId?: string) =>
   useApiQuery({
@@ -74,7 +74,7 @@ export const useExecutorWorkspaceReviews = (executorId?: string) =>
     keepPrevious: true,
     queryKey: executorKeys.workspaceReviews(executorId),
     queryFn: async (apiClient) => ExecutorWorkspaceReviewRecordResponseSchema.array().parse(
-      await apiClient.get(`/api/executors/${executorId}/workspace-reviews`),
+      await apiClient.get(`/api/v1/executors/${executorId}/workspace-reviews`),
     ),
     enabled: Boolean(executorId),
   })
@@ -83,7 +83,7 @@ export const useMyExecutorWorkspaceReviews = () =>
   useApiQuery({
     queryKey: executorKeys.myWorkspaceReviews,
     queryFn: async (apiClient) => OriginatingExecutorWorkspaceReviewRecordResponseSchema.array().parse(
-      await apiClient.get('/api/executor-workspace-reviews/mine'),
+      await apiClient.get('/api/v1/executors/executor-workspace-reviews/mine'),
     ),
   })
 
@@ -92,7 +92,7 @@ export const useExecutorWorkspacePromotion = (promotionId?: string) =>
     keepPrevious: true,
     queryKey: executorKeys.workspacePromotion(promotionId),
     queryFn: async (apiClient) => ExecutorWorkspacePromotionRecordResponseSchema.parse(
-      await apiClient.get(`/api/executor-workspace-promotions/${promotionId}`),
+      await apiClient.get(`/api/v1/executors/executor-workspace-promotions/${promotionId}`),
     ),
     enabled: Boolean(promotionId),
     retry: false,
@@ -104,7 +104,7 @@ export const useExecutorAccessChange = (accessChangeId?: string) =>
     placeholderData: undefined,
     queryKey: executorKeys.accessChange(accessChangeId),
     queryFn: async (apiClient) => ExecutorAccessChangeResponseSchema.parse(
-      await apiClient.get(`/api/executor-access-changes/${accessChangeId}`),
+      await apiClient.get(`/api/v1/executors/executor-access-changes/${accessChangeId}`),
     ),
     enabled: Boolean(accessChangeId),
     retry: false,
@@ -124,7 +124,7 @@ export const useExecutorAvailability = () =>
         projectId?: string
       },
     ) => ExecutorAvailabilityResponseSchema.parse(
-      await apiClient.post('/api/executor-availability', input),
+      await apiClient.post('/api/v1/executors/executor-availability', input),
     ),
   })
 
@@ -141,7 +141,7 @@ export const useLaunchExecutorRun = () =>
         threadId: string
       },
     ) => ExecutorRunLaunchResponseSchema.parse(
-      await apiClient.post(`/api/threads/${input.threadId}/executor-runs`, {
+      await apiClient.post(`/api/v1/executors/threads/${input.threadId}/executor-runs`, {
         agentId: input.agentId,
         candidateHandle: input.candidateHandle,
         content: input.content,
@@ -156,7 +156,7 @@ export const usePrepareExecutorWorkspacePromotion = () =>
   useApiMutation({
     mutationFn: async (apiClient, input: { reviewCommandId: string }) =>
       PreparedExecutorWorkspacePromotionResponseSchema.parse(
-        await apiClient.post('/api/executor-workspace-promotions', input),
+        await apiClient.post('/api/v1/executors/executor-workspace-promotions', input),
       ),
   })
 
@@ -164,7 +164,7 @@ export const useConfirmExecutorWorkspacePromotion = () =>
   useApiMutation({
     invalidate: [executorKeys.all],
     mutationFn: (apiClient, input: { confirmationToken: string; currentPassword: string; promotionId: string }) =>
-      apiClient.post(`/api/executor-workspace-promotions/${input.promotionId}/confirm`, {
+      apiClient.post(`/api/v1/executors/executor-workspace-promotions/${input.promotionId}/confirm`, {
         confirmationToken: input.confirmationToken,
         currentPassword: input.currentPassword,
       }),
@@ -174,7 +174,7 @@ export const useRejectExecutorWorkspacePromotion = () =>
   useApiMutation({
     invalidate: [executorKeys.all],
     mutationFn: (apiClient, input: { confirmationToken: string; promotionId: string }) =>
-      apiClient.post(`/api/executor-workspace-promotions/${input.promotionId}/reject`, {
+      apiClient.post(`/api/v1/executors/executor-workspace-promotions/${input.promotionId}/reject`, {
         confirmationToken: input.confirmationToken,
       }),
   })
@@ -184,7 +184,7 @@ export const usePrepareExecutorAccessChange = () =>
     mutationFn: async (apiClient, input: { change: unknown; executorId: string }) => {
       const change = ExecutorAccessChangeRequestSchema.parse(input.change)
       return PreparedExecutorAccessChangeResponseSchema.parse(
-        await apiClient.post('/api/executor-access-changes', {
+        await apiClient.post('/api/v1/executors/executor-access-changes', {
           executorId: input.executorId,
           change,
         }),
@@ -204,7 +204,7 @@ export const useConfirmExecutorAccessChange = () =>
         currentPassword?: string
         ssoVerification?: ExecutorSsoVerification
       },
-    ) => apiClient.post(`/api/executor-access-changes/${input.accessChangeId}/confirm`, {
+    ) => apiClient.post(`/api/v1/executors/executor-access-changes/${input.accessChangeId}/confirm`, {
       confirmationToken: input.confirmationToken,
       ...(input.currentPassword ? { currentPassword: input.currentPassword } : {}),
       ...(input.ssoVerification ? { ssoVerification: input.ssoVerification } : {}),
@@ -215,7 +215,7 @@ export const useStartExecutorVerification = () =>
   useApiMutation({
     mutationFn: async (apiClient, input: { accessChangeId: string; confirmationToken: string }) =>
       ExecutorVerificationChallengeSchema.parse(await apiClient.post(
-        `/api/executor-access-changes/${input.accessChangeId}/verification`,
+        `/api/v1/executors/executor-access-changes/${input.accessChangeId}/verification`,
         { confirmationToken: input.confirmationToken },
       )),
   })
@@ -224,7 +224,7 @@ export const useRejectExecutorAccessChange = () =>
   useApiMutation({
     invalidate: [executorKeys.all],
     mutationFn: (apiClient, input: { accessChangeId: string; confirmationToken: string }) =>
-      apiClient.post(`/api/executor-access-changes/${input.accessChangeId}/reject`, {
+      apiClient.post(`/api/v1/executors/executor-access-changes/${input.accessChangeId}/reject`, {
         confirmationToken: input.confirmationToken,
       }),
   })
@@ -233,7 +233,7 @@ export type ExecutorListRecord = z.infer<typeof ExecutorListRecordSchema>
 
 /** The Computers list: every computer the reader may use, a page at a time, each saying how they reach it. */
 export const useExecutorList = (paramPrefix = '') => usePagedList<ExecutorListRecord>({ preferenceKey: 'computers', paramPrefix,
-  path: '/api/executors', queryKey: executorKeys.index, schema: ExecutorListRecordSchema.array(),
+  path: '/api/v1/executors', queryKey: executorKeys.index, schema: ExecutorListRecordSchema.array(),
   params: { index: '1' }, scope: 'all',
   structuralSharing: (previous, next) => {
     const old = previous as PagedResponse<ExecutorListRecord[]> | undefined

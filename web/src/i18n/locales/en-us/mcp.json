@@ -7,7 +7,7 @@
     "heading": "Nessie sits on both sides of it",
     "intro": "That is worth being precise about, because the two halves are easy to confuse and they live at deliberately different paths.",
     "items": [
-      "<strong>Outbound.</strong> Nessie is an MCP <em>client</em>. You connect servers somebody else runs, and the tools they expose become tools your agents can use. The management surface is <code>/api/mcp/*</code>.",
+      "<strong>Outbound.</strong> Nessie is an MCP <em>client</em>. You connect servers somebody else runs, and the tools they expose become tools your agents can use. The management surface is <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Inbound.</strong> Nessie is also an MCP <em>server</em>. An agent running somewhere else — Claude Code or Codex on a developer’s machine — can call into your boards and documents. That endpoint is <code>POST /mcp</code>, outside <code>/api</code> on purpose, so the two opposite meanings are not one path segment apart."
     ]
   },
@@ -37,8 +37,8 @@
         "A <strong>catalog entry</strong> is the definition of a server — its name, its transport, how it authenticates. It is written once and can be shared.",
         "An <strong>instance</strong> is that entry installed at one scope, with the credentials that reach it. You can connect as many instances as you need for any app — across teams or within the same audience."
       ],
-      "appStore": "Open <strong>Apps</strong> to find a listing and manage its connections. Operators can read the underlying entries and instances at <code>/api/mcp/catalog</code> and <code>/api/mcp/instances</code>.",
-      "discovery": "If a server is not in the catalog yet, <code>POST /api/mcp/discover</code> takes a URL and reads back what the server says about itself, and <code>POST /api/mcp/library/import</code> pulls an entry from the public server library. A first-run connection can also be created straight from a URL with <code>POST /api/apps/custom</code>."
+      "appStore": "Open <strong>Apps</strong> to find a listing and manage its connections. Operators can read the underlying entries and instances at <code>/api/v1/integrations/mcp/catalog</code> and <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "If a server is not in the catalog yet, <code>POST /api/v1/integrations/mcp/discover</code> takes a URL and reads back what the server says about itself, and <code>POST /api/v1/integrations/mcp/library/import</code> pulls an entry from the public server library. A first-run connection can also be created straight from a URL with <code>POST /api/v1/integrations/apps/custom</code>."
     },
     "transports": {
       "heading": "Transports",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "How Nessie authenticates to the server",
       "methods": "A catalog entry declares one of five methods: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> or <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> is header injection, and the entry says which header and what prefix — so <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> and <code>X-Auth-Token: Token …</code> are all the same method configured differently. The key itself is pasted once with <code>POST /api/mcp/instances/:instanceId/secret</code> and is never readable again; no response from the instance routes carries a credential reference.",
-      "oauth": "<code>oauth2</code> comes in two shapes. A server with fixed endpoints has them in its catalog entry. A server that publishes standard metadata needs nothing configured at all: Nessie reads the protected-resource and authorization-server documents, and mints itself a client through dynamic client registration or through the client-ID metadata document it publishes at its own well-known path. Either way the handshake is <code>POST /api/mcp/instances/:instanceId/oauth/start</code> followed by the provider’s redirect back to <code>GET /api/mcp/oauth/callback</code>. The state token is single-use, held in the database and valid for ten minutes, and PKCE is always used.",
+      "apiKey": "<code>api_key</code> is header injection, and the entry says which header and what prefix — so <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> and <code>X-Auth-Token: Token …</code> are all the same method configured differently. The key itself is pasted once with <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> and is never readable again; no response from the instance routes carries a credential reference.",
+      "oauth": "<code>oauth2</code> comes in two shapes. A server with fixed endpoints has them in its catalog entry. A server that publishes standard metadata needs nothing configured at all: Nessie reads the protected-resource and authorization-server documents, and mints itself a client through dynamic client registration or through the client-ID metadata document it publishes at its own well-known path. Either way the handshake is <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code> followed by the provider’s redirect back to <code>GET /api/mcp/oauth/callback</code>. The state token is single-use, held in the database and valid for ten minutes, and PKCE is always used.",
       "personal": "One rule surprises people: even an organization owner cannot attach a personal or OAuth token to somebody else. A shared credential is only possible for an API-key entry that has been validated as one; anything else is refused. A credential that belongs to a person stays a credential that belongs to that person."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Approval gates on tool calls",
-      "body": "Some tool calls stop and wait for a person. When one does, the run does not fail: the invocation is frozen — the tool name, a hash of its arguments and enough state to resume — and an approval request appears in <code>/api/approvals</code> for somebody to answer. Resuming is idempotent, so a duplicated approval cannot run the call twice. The person deciding sees a bounded summary of what is being asked; the exact arguments and the originating run stay server-side.",
+      "body": "Some tool calls stop and wait for a person. When one does, the run does not fail: the invocation is frozen — the tool name, a hash of its arguments and enough state to resume — and an approval request appears in <code>/api/v1/workflows/approvals</code> for somebody to answer. Resuming is idempotent, so a duplicated approval cannot run the call twice. The person deciding sees a bounded summary of what is being asked; the exact arguments and the originating run stay server-side.",
       "intro": "There are two distinct gates, and they are configured differently.",
       "items": [
         "<strong>Structural gates</strong> are a property of certain built-in tools and are not configurable. Sending mail from an agent’s own mailbox or from a connected one, sending a Gmail draft, disconnecting a mail account, creating, changing or canceling a calendar event, and a browser action that would write to a site the browser is not signed in to are all gated this way. They get a 24-hour window to be answered rather than the usual 30 minutes.",

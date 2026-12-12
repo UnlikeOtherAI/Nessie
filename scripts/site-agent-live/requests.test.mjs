@@ -5,20 +5,20 @@ import { classifyLiveRequest, liveResponseReceipt } from './requests.mjs'
 const publicId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const otherId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 test('the paid guard permits exact POST heartbeat owners and refuses business writes', () => {
-  for (const [path, expected] of [['/api/presence/heartbeat', 'presence_heartbeat'],
-    ['/api/push-surfaces/heartbeat', 'push_surface_heartbeat']]) {
+  for (const [path, expected] of [['/api/v1/identity/presence/heartbeat', 'presence_heartbeat'],
+    ['/api/v1/identity/push-surfaces/heartbeat', 'push_surface_heartbeat']]) {
     assert.equal(classifyLiveRequest('POST', path, publicId), expected)
     assert.equal(classifyLiveRequest('DELETE', path, publicId), 'blocked_write')
     assert.equal(classifyLiveRequest('POST', `${path}/extra`, publicId), 'blocked_write')
   }
-  for (const path of ['/api/site-agents', '/api/channels', '/api/auth/me/preferences', '/api/news/read',
-    '/api/threads/thread-id/read', '/api/presence', '/api/push-surfaces', '/api/auth/logout']) {
+  for (const path of ['/api/v1/comms/site-agents', '/api/v1/messaging/channels', '/api/auth/me/preferences', '/api/v1/billing-platform/news/read',
+    '/api/v1/messaging/threads/thread-id/read', '/api/v1/identity/presence', '/api/v1/identity/push-surfaces', '/api/auth/logout']) {
     for (const method of ['POST', 'PATCH', 'PUT', 'DELETE']) {
       assert.equal(classifyLiveRequest(method, path, publicId), 'blocked_write')
     }
   }
-  assert.equal(classifyLiveRequest('GET', '/api/events/stream', publicId), 'read')
-  assert.equal(classifyLiveRequest('GET', '/api/activity', publicId), 'read')
+  assert.equal(classifyLiveRequest('GET', '/api/v1/messaging/events/stream', publicId), 'read')
+  assert.equal(classifyLiveRequest('GET', '/api/v1/messaging/activity', publicId), 'read')
 })
 
 test('ordinary auth and paid work require POST and the exact installation', () => {
@@ -131,7 +131,7 @@ test('previous tool receipts preserve bounded nested outcomes, omitting refs, va
 })
 
 test('billing diagnostics keep finite HTTP status and error code without financial or profile fields', async () => {
-  for (const path of ['/api/billing/capability', '/api/billing/credits']) {
+  for (const path of ['/api/v1/billing-platform/billing/capability', '/api/v1/billing-platform/billing/credits']) {
     const upstream = response(path, { data: { balance: 'PRIVATE_BALANCE', name: 'PRIVATE_PROFILE' },
       error: { code: 'UOA_BILLING_UNAVAILABLE', message: 'PRIVATE_UPSTREAM_DETAILS' } })
     upstream.status = () => 503

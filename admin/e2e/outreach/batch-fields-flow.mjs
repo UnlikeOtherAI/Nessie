@@ -16,9 +16,9 @@ export const walkBatchFields = async ({ open, press, shoot, tab, width }) => {
   await tab.getByRole('textbox', { name: 'opening_time', exact: true }).press('Tab')
   await tab.getByText('Ready to review.', { exact: true }).waitFor()
   const savedFields = () => tab.evaluate(async () => {
-    const list = (await (await fetch('/api/comms/outreach/batches')).json()).data.rows
+    const list = (await (await fetch('/api/v1/comms/outreach/batches')).json()).data.rows
     const row = list.find((item) => item.name === 'Opening time')
-    return (await (await fetch(`/api/comms/outreach/batches/${row.id}`)).json()).data.fields
+    return (await (await fetch(`/api/v1/comms/outreach/batches/${row.id}`)).json()).data.fields
   })
   assert.deepEqual(await savedFields(), { opening_time: '09:00' })
   await tab.getByRole('textbox', { name: 'opening_time', exact: true }).scrollIntoViewIfNeeded()

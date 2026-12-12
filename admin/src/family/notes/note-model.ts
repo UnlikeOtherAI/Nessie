@@ -6,7 +6,7 @@
 
 export type NoteShelf = 'family' | 'mine'
 
-/** The fields of a page summary (`GET /api/knowledge-base/spaces/:id/page-summaries`) a shelf reads. */
+/** The fields of a page summary (`GET /api/v1/knowledge/spaces/:id/page-summaries`) a shelf reads. */
 export type NoteRow = {
   deletedAt?: string | null
   id: string

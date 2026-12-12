@@ -45,11 +45,11 @@ export type BriefApiFixture = {
   signIn: (person: Person, identity: BriefApiFixture['identity']) => void
   request: (method: 'GET' | 'POST', url: string, body?: unknown) =>
     Promise<{ statusCode: number;
-      body: { data?: Record<string, unknown>; error?: { code: string; details?: unknown } } }>
+      body: { data?: Record<string, unknown>; meta?: unknown; error?: { code: string; details?: unknown } } }>
   briefJobs: (runId: string) => Promise<Array<{ payload: Record<string, unknown> }>>
 }
 
-export const RUNS = '/api/integrations/products/deep-water/research-runs'
+export const RUNS = '/api/v1/integrations/products/deep-water/research-runs'
 
 const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promise<void> }> => {
   const prisma = new PrismaClient()

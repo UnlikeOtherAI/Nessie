@@ -7,8 +7,8 @@ import { awaitWeeklyObserver } from './weekly-publication-observer-gate.mjs'
 import { weeklyRecipientStage as stageOf, weeklyReuseKeys } from './weekly-recipient-operations.mjs'
 
 const sha = data => createHash('sha256').update(data).digest('hex')
-const threadPath = id => '/api/threads/' + id + '/messages'
-const ticketPath = id => '/api/tasks/' + id + '/comments'
+const threadPath = id => '/api/v1/messaging/threads/' + id + '/messages'
+const ticketPath = id => '/api/v1/tasks/' + id + '/comments'
 const writeChannel = 'nessie_channels_message_send'
 const readChannel = 'nessie_channels_messages_read'
 const writeTicket = 'nessie_task_comment_add'
@@ -150,7 +150,7 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
   const targets = [...publications, ...(quoteOnly ? [] : [ticketDeny]), comparison.calibration]
   const asAda = { userId: f.ada }
   async function consent(target, authorize) {
-    const path = '/api/triggers/' + target.triggerId + '/weekly-projection'
+    const path = '/api/v1/workflows/triggers/' + target.triggerId + '/weekly-projection'
     const proposal = await client.request('GET', path, undefined, asAda)
     assert.equal(proposal.receipt.status, 200)
     assert.equal(proposal.data.data.eligible, true)
@@ -227,7 +227,7 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
   await checkpoint('preflight', { attempts })
   t.diagnostic(JSON.stringify({ matrixPlan: plan }))
   const physical = await startWeeklyRecipientCalibration(t, calibration.threadId)
-  const fire = await client.request('POST', '/api/triggers/' + calibration.triggerId + '/fire',
+  const fire = await client.request('POST', '/api/v1/workflows/triggers/' + calibration.triggerId + '/fire',
     { dedupeKey: calibration.attempt, prompt: 'Run the synthetic weekly observer calibration.' },
     { attempt: calibration.attempt })
   assert.equal(fire.receipt.status, 202, JSON.stringify(fire.data))
@@ -268,7 +268,7 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
   t.diagnostic(JSON.stringify({ calibration: calibrationEvidence }))
 
   const leave = async (target, userId) => {
-    const result = await client.request('DELETE', '/api/channels/' + target.channelId + '/members/' + userId, undefined, { userId })
+    const result = await client.request('DELETE', '/api/v1/messaging/channels/' + target.channelId + '/members/' + userId, undefined, { userId })
     assert.equal(result.receipt.status, 204, JSON.stringify(result.data))
   }
   const beforeRuns = await Promise.all(targets.map(target => observer.runIds(target.threadId)))
@@ -296,7 +296,7 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
     }
     if (stage === 'ticket-read') {
       for (const program of [credentials.writer, credentials.alternateWriter]) {
-        const revoke = await client.request('POST', '/api/mcp/agent-access/credentials/' + program.credential.id + '/revoke')
+        const revoke = await client.request('POST', '/api/v1/integrations/mcp/agent-access/credentials/' + program.credential.id + '/revoke')
         assert.equal(revoke.receipt.status, 200)
         assert.equal(revoke.data.data.revoked, true)
       }

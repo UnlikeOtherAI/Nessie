@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { withUoaRosterSubjectAssertion } from '@nessie/team-admin'
 import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -64,7 +65,7 @@ export const registerUserRoutes = (
    * deactivation timestamp and narrows `channelIds` to channels the viewer
    * shares.
    */
-  app.get('/api/users', async (request, reply) => {
+  app.get('/api/v1/identity/users', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -115,7 +116,7 @@ export const registerUserRoutes = (
     return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
   })
 
-  app.post('/api/users', async (request, reply) => {
+  app.post('/api/v1/identity/users', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -207,7 +208,7 @@ export const registerUserRoutes = (
     }
   })
 
-  app.patch('/api/users/:userId', async (request, reply) => {
+  app.patch('/api/v1/identity/users/:userId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
@@ -223,7 +224,7 @@ export const registerUserRoutes = (
       return reply
     }
 
-    const { userId } = request.params as { userId: string }
+    const { userId } = routeParams(request.params, 'userId')
     const organizationId = actorContext.tenant.organizationId
 
     // No actor may rewrite their own role in a single call (a stale owner token
@@ -251,7 +252,7 @@ export const registerUserRoutes = (
     return createApiResponse(UserRecordSchema.parse(updated))
   })
 
-  app.post('/api/users/:userId/deactivate', async (request, reply) => {
+  app.post('/api/v1/identity/users/:userId/deactivate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
@@ -259,7 +260,7 @@ export const registerUserRoutes = (
       organizationId: actorContext.tenant.organizationId,
     })) return reply
 
-    const { userId } = request.params as { userId: string }
+    const { userId } = routeParams(request.params, 'userId')
     const organizationId = actorContext.tenant.organizationId
 
     if (userId === actorContext.actor.actorId) {
@@ -289,7 +290,7 @@ export const registerUserRoutes = (
     return createApiResponse(UserRecordSchema.parse(updated))
   })
 
-  app.post('/api/users/:userId/reactivate', async (request, reply) => {
+  app.post('/api/v1/identity/users/:userId/reactivate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
@@ -297,7 +298,7 @@ export const registerUserRoutes = (
       organizationId: actorContext.tenant.organizationId,
     })) return reply
 
-    const { userId } = request.params as { userId: string }
+    const { userId } = routeParams(request.params, 'userId')
     const organizationId = actorContext.tenant.organizationId
     const membership = await getOrganizationMembership(prisma, organizationId, userId)
     if (!membership) {
@@ -325,13 +326,13 @@ export const registerUserRoutes = (
    * A member can load an avatar for a person in their selected team. An
    * unavailable image answers as missing so the client can use its fallback.
    */
-  app.get('/api/users/:userId/avatar', async (request, reply) => {
+  app.get('/api/v1/identity/users/:userId/avatar', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { userId } = request.params as { userId: string }
+    const { userId } = routeParams(request.params, 'userId')
     let image = null
     try {
       const identity = actorContext.actionContext.uoaIdentity

@@ -46,7 +46,7 @@ test('browser producer uses canonical envelopes, exact route assertion and origi
   const result = await connectResolvedT3Detail(producer, route, resolved as ExecutorT3DetailConnectable, origin, signal)
   assert.equal(result.state, 'connected')
   assert.equal(calls[0]?.url,
-    `${origin}/api/executors/${route.executorId}/coding-sessions/${route.sessionId}/detail?sourceHint=t3`)
+    `${origin}/api/v1/executors/${route.executorId}/coding-sessions/${route.sessionId}/detail?sourceHint=t3`)
   assert.equal(calls[1]?.init?.body, JSON.stringify({ sourceHint: 't3' }))
   assert.equal(calls[1]?.init?.signal?.aborted, false)
 })

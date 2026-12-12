@@ -120,13 +120,13 @@ export const createProfileFixture = (provider, options) => {
         if (otherIdentity) body.data.user.id = '99999999-9999-4999-8999-999999999991'
         return route.fulfill({ ...answer, body: JSON.stringify(body) })
       } }, request)
-      if (path === '/api/comms/crm-authorities') return send(route, { catalogEntryId: base.ids.endpoint,
+      if (path === '/api/v1/comms/crm-authorities') return send(route, { catalogEntryId: base.ids.endpoint,
         teams: [{ id: otherIdentity ? base.ids.otherTeam : base.ids.team, name: 'Support', canConfigure,
           externalOrgId: 'org', externalTeamId: 'external-team' }],
         authorities: otherIdentity ? [] : [{ teamId: base.ids.team, provider, providerAccountId: '123',
           externalOrgId: 'org', externalTeamId: 'external-team', objectType: 'person',
           displayNameAttribute: 'name', emailAttribute: 'email' }] })
-      if (path.startsWith('/api/comms/crm-profiles/')) {
+      if (path.startsWith('/api/v1/comms/crm-profiles/')) {
         if (otherIdentity) return route.fulfill({ status: 404, body: JSON.stringify({ error: { code: 'CRM_SCOPE_NOT_FOUND' } }) })
         if (path.endsWith('/catalog')) return send(route, { ...schema(objects.business), objects: identities(),
           relations: relations.map(({ fieldKey: _fieldKey, ...relation }) => relation), mapping,
@@ -174,7 +174,7 @@ export const createProfileFixture = (provider, options) => {
           return send(route, { state: 'done' })
         }
       }
-      if (path.startsWith('/api/comms/crm-records/')) {
+      if (path.startsWith('/api/v1/comms/crm-records/')) {
         const parts = path.split('/'), kind = parts[4]
         let objectId = kind === 'businesses' ? objects.business : objects.person
         if (parts.length === 5) {

@@ -113,7 +113,7 @@ dbTest('an import creates the page now and hands the parse to the worker', async
     const { payload, headers } = multipartBody('quarterly.xlsx', sampleXlsx())
     const response = await fixture.request('owner', {
       method: 'POST',
-      url: `/api/knowledge-base/spaces/${fixture.spaceId}/spreadsheets/import`,
+      url: `/api/v1/knowledge/spaces/${fixture.spaceId}/spreadsheets/import`,
       payload,
       headers,
     })
@@ -137,7 +137,7 @@ dbTest('an import creates the page now and hands the parse to the worker', async
     assert.equal(Number(head.headSeq), 0)
     const bootstrap = await fixture.request('owner', {
       method: 'GET',
-      url: `/api/knowledge-base/pages/${body.data.page.id}/spreadsheet`,
+      url: `/api/v1/knowledge/pages/${body.data.page.id}/spreadsheet`,
     })
     assert.equal(bootstrap.statusCode, 200)
 
@@ -173,7 +173,7 @@ dbTest('an .xls upload is refused by name, not as a corrupt file', async () => {
     const { payload, headers } = multipartBody('legacy.xls', ole2)
     const response = await fixture.request('owner', {
       method: 'POST',
-      url: `/api/knowledge-base/spaces/${fixture.spaceId}/spreadsheets/import`,
+      url: `/api/v1/knowledge/spaces/${fixture.spaceId}/spreadsheets/import`,
       payload,
       headers,
     })
@@ -231,7 +231,7 @@ dbTest('converting a file node keeps the original and stages a new spreadsheet',
     // than inventing an empty workbook — which is the honest failure.
     const response = await fixture.request('owner', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${filePage.id}/convert-to-spreadsheet`,
+      url: `/api/v1/knowledge/pages/${filePage.id}/convert-to-spreadsheet`,
       payload: {},
     })
     assert.equal(response.statusCode, 400)
@@ -250,7 +250,7 @@ dbTest('converting a file node keeps the original and stages a new spreadsheet',
     })
     const refused = await fixture.request('owner', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${documentPage.id}/convert-to-spreadsheet`,
+      url: `/api/v1/knowledge/pages/${documentPage.id}/convert-to-spreadsheet`,
       payload: {},
     })
     assert.equal(refused.statusCode, 400)
@@ -274,7 +274,7 @@ dbTest('export serves the live workbook as xlsx and as csv', async () => {
     const pageId = await createSpreadsheetVia(fixture, 'owner')
     await fixture.request('owner', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/structure`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/structure`,
       payload: {
         action: {
           op: 'writeRange',
@@ -287,7 +287,7 @@ dbTest('export serves the live workbook as xlsx and as csv', async () => {
 
     const csv = await fixture.request('owner', {
       method: 'GET',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/export?format=csv`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/export?format=csv`,
     })
     assert.equal(csv.statusCode, 200)
     assert.match(csv.headers['content-type'] as string, /text\/csv/)
@@ -301,7 +301,7 @@ dbTest('export serves the live workbook as xlsx and as csv', async () => {
 
     const xlsx = await fixture.request('owner', {
       method: 'GET',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/export?format=xlsx`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/export?format=xlsx`,
     })
     assert.equal(xlsx.statusCode, 200)
     assert.match(

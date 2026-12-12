@@ -15,7 +15,7 @@ import { commsImportSourceKeys } from './keys'
 
 export type { CommsImportSourceChoice, CommsImportSources }
 
-const ROOT = '/api/comms/import-sources'
+const ROOT = '/api/v1/comms/import-sources'
 const SESSION_POLL_MS = 1500
 const privateRead = { gcTime: 0, placeholderData: undefined, retry: false } as const
 

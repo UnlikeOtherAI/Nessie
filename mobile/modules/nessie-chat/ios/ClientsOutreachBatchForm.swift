@@ -112,7 +112,7 @@ struct ReachBatchForm: View {
   }
   @MainActor private func load() async {
     do {
-      async let directory = api.get("/api/comms/contact-lists")
+      async let directory = api.get("/api/v1/comms/contact-lists")
       async let library = api.get(reachRoot + "/templates")
       (lists, templates) = try await (directory["lists"].items, library["templates"].items)
       endpoint = new ? rights.creators.first?.id ?? "" : batch["endpoint"].id

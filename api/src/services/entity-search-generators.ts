@@ -21,7 +21,7 @@ import { createPersonMessageSearchGenerator } from './message-search.js'
 import { personMemorySearchGenerator } from './thoughts.js'
 
 /**
- * The kinds `GET /api/search` offers a signed-in person, one decision per
+ * The kinds `GET /api/v1/messaging/search` offers a signed-in person, one decision per
  * kind (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md).
  *
  * The record is exhaustive over `SearchKind`, so a kind added to the search

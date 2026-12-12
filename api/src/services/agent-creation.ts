@@ -18,7 +18,7 @@ import { createExecutorAgentRecord } from './executor-agent-create.js'
 
 /*
  * Creating an agent for the person asking: the one function behind
- * `POST /api/agents` and the MCP `nessie_agent_create` tool, so a program
+ * `POST /api/v1/agents` and the MCP `nessie_agent_create` tool, so a program
  * signed in as a person makes exactly the agent that person's form would
  * (docs/standards/paired-agents.md). Refusals are thrown as the typed errors
  * the validators raise; each caller maps them to its own answer.

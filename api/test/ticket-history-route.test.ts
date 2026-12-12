@@ -9,7 +9,7 @@ import { registerTicketHistoryRoutes } from '../src/routes/ticket-history.js'
 import { createRouteHarness } from './task-activity-route-harness.js'
 
 /**
- * `GET /api/tasks/:taskId/activity` over HTTP (docs/standards/history-reads.md):
+ * `GET /api/v1/tasks/:taskId/activity` over HTTP (docs/standards/history-reads.md):
  * the browser's Activity tab reads the page the shared function builds, a
  * cursor it did not return is a client error, and a ticket the signed-in
  * person may not read answers exactly as a ticket that does not exist.
@@ -23,7 +23,7 @@ runDatabaseTest('a ticket’s history route pages the journal, pages on its own 
     await h.close()
     await prisma.$disconnect()
   })
-  const url = `/api/tasks/${h.ids.taskId}/activity`
+  const url = `/api/v1/tasks/${h.ids.taskId}/activity`
   const base = Date.UTC(2026, 11, 1, 9)
   for (const [index, eventType] of ['created', 'priority_changed', 'detail_edited', 'comment_added'].entries()) {
     await prisma.taskEvent.create({ data: { taskId: h.ids.taskId, eventType,
@@ -65,8 +65,8 @@ runDatabaseTest('a ticket’s history route pages the journal, pages on its own 
   // Somebody outside the project, and a ticket that does not exist: the same answer.
   h.as(h.ids.outsiderId)
   const hidden = await h.app.inject({ method: 'GET', url })
-  const missing = await h.app.inject({ method: 'GET', url: '/api/tasks/00000000-0000-4000-8000-000000000001/activity' })
-  const malformed = await h.app.inject({ method: 'GET', url: '/api/tasks/not-a-ticket/activity' })
+  const missing = await h.app.inject({ method: 'GET', url: '/api/v1/tasks/00000000-0000-4000-8000-000000000001/activity' })
+  const malformed = await h.app.inject({ method: 'GET', url: '/api/v1/tasks/not-a-ticket/activity' })
   for (const response of [hidden, missing, malformed]) {
     assert.equal(response.statusCode, 404)
     assert.equal(response.json().error.code, 'NOT_FOUND')
@@ -95,7 +95,7 @@ runDatabaseTest('the route projects a private agent as its owner and never names
   await prisma.taskEvent.create({ data: { taskId: h.ids.taskId, eventType: 'comment_added',
     payload: { by: `agent:${privateAgent.id}`, commentId: comment.id } } })
 
-  const response = await h.app.inject({ method: 'GET', url: `/api/tasks/${h.ids.taskId}/activity` })
+  const response = await h.app.inject({ method: 'GET', url: `/api/v1/tasks/${h.ids.taskId}/activity` })
   assert.equal(response.statusCode, 200, response.body)
   const page = TicketActivityPageSchema.parse(response.json().data)
   assert.equal(page.entries[0]!.actor.kind, 'delegated')
@@ -105,6 +105,6 @@ runDatabaseTest('the route projects a private agent as its owner and never names
   // A change about a comment that is no longer on the ticket ends the history there.
   await prisma.taskComment.delete({ where: { id: comment.id } })
   const stopped = TicketActivityPageSchema.parse((await h.app.inject({ method: 'GET',
-    url: `/api/tasks/${h.ids.taskId}/activity` })).json().data)
+    url: `/api/v1/tasks/${h.ids.taskId}/activity` })).json().data)
   assert.deepEqual([stopped.end, stopped.entries], ['unavailable', []])
 })

@@ -22,19 +22,19 @@ dbTest('the live CRM directory accepts the shared forward pager, rejects backwar
       list: async () => { providerCalls++; return { records: [], nextCursor: 'provider-cursor' } },
     }) as never)
     try {
-      const directory = await app.inject('/api/comms/customers?direction=forward&limit=25')
+      const directory = await app.inject('/api/v1/comms/customers?direction=forward&limit=25')
       assert.equal(directory.statusCode, 200)
       assert.equal(directory.json().data.scopes[0].status, 'ready')
-      const first = await app.inject(`/api/comms/customers?teamId=${f.team.id}&direction=forward&limit=25`)
+      const first = await app.inject(`/api/v1/comms/customers?teamId=${f.team.id}&direction=forward&limit=25`)
       assert.equal(first.statusCode, 200)
       assert.equal(first.json().data.nextCursor, 'provider-cursor')
       const next = await app.inject(
-        `/api/comms/customers?teamId=${f.team.id}&direction=forward&limit=25&cursor=provider-cursor`,
+        `/api/v1/comms/customers?teamId=${f.team.id}&direction=forward&limit=25&cursor=provider-cursor`,
       )
       assert.equal(next.statusCode, 200)
       assert.equal(providerCalls, 3)
       for (const query of ['direction=backward', 'direction=forward&cursor=provider-cursor']) {
-        const denied = await app.inject(`/api/comms/customers?${query}`)
+        const denied = await app.inject(`/api/v1/comms/customers?${query}`)
         assert.equal(denied.statusCode, 400)
         assert.equal(denied.json().error.code, 'VALIDATION_ERROR')
       }

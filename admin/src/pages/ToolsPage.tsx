@@ -63,7 +63,7 @@ const STATUS_OPTIONS: Array<{ label: string; value: StatusFilter }> = [
  * Source filters, the table and its pager belong to the tool registry;
  * a tool opens its own screen at `/admin/advanced/tools/:toolId`.
  *
- * Reads the full tool registry (`/api/mcp/tools`, organisation-management): builtin, MCP and
+ * Reads the full tool registry (`/api/v1/integrations/mcp/tools`, organisation-management): builtin, MCP and
  * bundle tools with source, transport, tags and status.
  */
 export const ToolsPage = () => {

@@ -143,7 +143,7 @@ function AgentChatHome({ api, palette, action, channel, agent, draft, draftKey, 
   const [composer, update] = draft
   const theme = colors(palette)
   const [sendError, setSendError] = useState<unknown>()
-  const endpoint = '/api/agents/' + urlId(agent.id) + '/conversations'
+  const endpoint = '/api/v1/agents/' + urlId(agent.id) + '/conversations'
   const feed = useWorkspaceFeed(api, endpoint + '?channelId=' + urlId(channel.id), true, byId)
   const go = (id: string) => action('navigate', roomThreadPath(urlId(channel.id), urlId(id)))
   const send = async () => {

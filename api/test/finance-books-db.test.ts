@@ -168,7 +168,7 @@ dbTest('late protected provider errors recheck the original authority before dis
 
 dbTest('authenticated routes require JSON/origin and reject forged books, arbitrary fields and query scope', async t => {
   const f = await createBooksFixture(); t.after(f.close)
-  const base = '/api/finance/books/connections/' + f.connection.id
+  const base = '/api/v1/finance/books/connections/' + f.connection.id
   assert.equal((await f.app.inject({ method: 'POST', url: base + '/prepare', payload: {} })).statusCode, 403)
   const headers = { origin: 'https://app.example.test' }
   assert.equal((await f.app.inject({ method: 'POST', url: base + '/prepare?teamId=' + f.sibling.id,

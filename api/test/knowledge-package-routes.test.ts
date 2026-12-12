@@ -12,12 +12,12 @@ dbTest('route metadata follows exact package body access and omits package conte
   try {
     const content = starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' })
     const created = await fixture.request('owner', { method: 'POST',
-      url: `/api/knowledge-base/spaces/${fixture.readOnlySpaceId}/pages`,
+      url: `/api/v1/knowledge/spaces/${fixture.readOnlySpaceId}/pages`,
       payload: { kind: 'package', title: 'Website', body: JSON.stringify(content) },
     })
     assert.equal(created.statusCode, 201, created.body)
     const page = created.json().data as KnowledgePageRecord
-    const detail = `/api/knowledge-base/pages/${page.id}`
+    const detail = `/api/v1/knowledge/pages/${page.id}`
     const url = `${detail}/package/routes`
     const response = await fixture.request('reader', { method: 'GET', url })
     assert.equal(response.statusCode, 200, response.body)
@@ -59,14 +59,14 @@ dbTest('package routes preserve read/write access, private conversations and por
   try {
     const content = starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' })
     const created = await fixture.request('owner', { method: 'POST',
-      url: `/api/knowledge-base/spaces/${fixture.readOnlySpaceId}/pages`,
+      url: `/api/v1/knowledge/spaces/${fixture.readOnlySpaceId}/pages`,
       payload: { kind: 'package', title: 'Website', body: JSON.stringify(content) },
     })
     assert.equal(created.statusCode, 201, created.body)
     const page = (created.json() as { data: KnowledgePageRecord }).data
-    const base = `/api/knowledge-base/pages/${page.id}/package`
-    const conversationUrl = `/api/knowledge-base/pages/${page.id}/design-conversation`
-    const headUrl = `/api/knowledge-base/pages/${page.id}/head`
+    const base = `/api/v1/knowledge/pages/${page.id}/package`
+    const conversationUrl = `/api/v1/knowledge/pages/${page.id}/design-conversation`
+    const headUrl = `/api/v1/knowledge/pages/${page.id}/head`
     const head = await fixture.request('reader', { method: 'GET', url: headUrl })
     assert.deepEqual(head.json().data, { id: page.id, kind: 'package', revision: page.revision,
       publishedReadOnly: false, latestVersion: { id: page.latestVersion!.id } })
@@ -92,11 +92,11 @@ dbTest('package routes preserve read/write access, private conversations and por
     assert.notEqual(conversations[0], conversations[2])
     // The designer edits wireframe packages and HTML files; nothing else has a conversation with it.
     const folder = await fixture.request('owner', { method: 'POST',
-      url: `/api/knowledge-base/spaces/${fixture.readOnlySpaceId}/pages`, payload: { kind: 'folder', title: 'Assets' },
+      url: `/api/v1/knowledge/spaces/${fixture.readOnlySpaceId}/pages`, payload: { kind: 'folder', title: 'Assets' },
     })
     assert.equal(folder.statusCode, 201, folder.body)
     const refused = await fixture.request('owner', { method: 'POST', payload: {},
-      url: `/api/knowledge-base/pages/${(folder.json() as { data: KnowledgePageRecord }).data.id}/design-conversation`,
+      url: `/api/v1/knowledge/pages/${(folder.json() as { data: KnowledgePageRecord }).data.id}/design-conversation`,
     })
     assert.equal(refused.statusCode, 404, refused.body)
     assert.equal((refused.json() as { error: { code: string } }).error.code, 'DESIGN_DOCUMENT_NOT_FOUND')
@@ -123,7 +123,7 @@ dbTest('package routes preserve read/write access, private conversations and por
     ])
     const payload = multipartZip(downloaded.rawPayload)
     const imported = await fixture.request('owner', { method: 'POST',
-      url: `/api/knowledge-base/spaces/${fixture.spaceId}/packages/import`,
+      url: `/api/v1/knowledge/spaces/${fixture.spaceId}/packages/import`,
       headers: { 'content-type': `multipart/form-data; boundary=${boundary}` }, payload,
     })
     assert.equal(imported.statusCode, 201, imported.body)

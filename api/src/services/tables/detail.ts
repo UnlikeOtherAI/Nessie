@@ -4,7 +4,7 @@ import { getTableDetail, isTeamDataRefusal, type TableViewer, type TeamDataDeps 
 import type { RouteDeps } from '../../routes/types.js'
 import { presentAccess, presentTables } from './present.js'
 
-// `GET /api/tables/:tableId`, and what every change to a table or its columns
+// `GET /api/v1/tables/:tableId`, and what every change to a table or its columns
 // answers with, so the interface settles one shape: the table, its live
 // columns, its views, what the viewer may do, and the limits.
 
@@ -27,7 +27,7 @@ export const tableDetailResponse = async (
 }
 
 /**
- * `GET /api/tables/:tableId`: a live table, or one in the viewer's Recently
+ * `GET /api/v1/tables/:tableId`: a live table, or one in the viewer's Recently
  * deleted, answered with `deletedAt` set, so a link to it lands on "This
  * table was deleted" with Restore table rather than on not found. A table the
  * viewer may not read, live or deleted, stays `not_available`.

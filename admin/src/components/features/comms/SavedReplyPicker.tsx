@@ -80,7 +80,7 @@ export const SavedReplyPicker = ({
     setSelectionError(false)
     try {
       // Re-read through Knowledge's live page access before copying any body.
-      const page = await api.get<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}`)
+      const page = await api.get<KnowledgePageRecord>(`/api/v1/knowledge/pages/${pageId}`)
       if (page.spaceId !== selectedSpaceId || !page.labels.includes(SAVED_REPLY_LABEL)
         || page.status !== 'published' || !page.publishedVersion?.body) throw new Error('Reply unavailable')
       onSelect(page.publishedVersion.body)

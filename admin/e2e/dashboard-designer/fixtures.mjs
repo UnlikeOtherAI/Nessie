@@ -116,25 +116,25 @@ export const createDashboardFixture = ({
     const path = new URL(request.url()).pathname
     requests.push(`${request.method()} ${path}`)
     const json = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/announcements/banner') return json(null)
-    if (path === '/api/themes') return json(ThemeSettingsSchema.parse({
+    if (path === '/api/v1/billing-platform/announcements/banner') return json(null)
+    if (path === '/api/v1/identity/themes') return json(ThemeSettingsSchema.parse({
       themes: [], organizationDefault: null, teamDefault: null, effectiveDefault: 'system',
       canManageOrganization: false, canManageTeam: false,
     }))
-    if (personalAssistant && path === '/api/personal-assistant') return json({ agent, channel, thread: null })
-    if (path === '/api/agents') return json(new URL(request.url()).searchParams.get('scope') === 'all' ? [agent] : [])
+    if (personalAssistant && path === '/api/v1/messaging/personal-assistant') return json({ agent, channel, thread: null })
+    if (path === '/api/v1/agents') return json(new URL(request.url()).searchParams.get('scope') === 'all' ? [agent] : [])
     if (path.endsWith('/browser-sessions')) return json({ sessions: [] })
     if (path.endsWith('/browser/tabs')) return json({ tabs: [], hasBrowser: false, quarantined: false, startPage: null })
-    if (path === `/api/dashboards/${ids.dashboard}/conversation`) return json({ channelId: ids.channel, threadId: ids.thread, agentId: ids.agent })
-    if (path === `/api/channels/${ids.channel}`) return json({ access: 'full', channel, viewerIsMember: true })
-    if (path === `/api/threads/${ids.thread}/conversation`) return json({
+    if (path === `/api/v1/integrations/dashboards/${ids.dashboard}/conversation`) return json({ channelId: ids.channel, threadId: ids.thread, agentId: ids.agent })
+    if (path === `/api/v1/messaging/channels/${ids.channel}`) return json({ access: 'full', channel, viewerIsMember: true })
+    if (path === `/api/v1/agents/threads/${ids.thread}/conversation`) return json({
       id: ids.thread, agentId: ids.agent, title: 'Delivery overview', titleIsDefault: false, isGeneral: false,
       channel: { id: ids.channel, label: channel.label, type: 'standard', systemChannelType: null, projectName: 'Delivery' },
       startedByUserId: ids.user, lastActivityAt: timestamp, lastMessagePreview: '', unreadCount: 0,
       activeRun: null, lastRunOutcome: null, ticket: null, document: null, createdAt: timestamp,
     })
-    if (path === `/api/threads/${ids.thread}/messages/${ids.root}`) return json({ message: messages[0] })
-    if (path === `/api/threads/${ids.thread}/messages`) {
+    if (path === `/api/v1/messaging/threads/${ids.thread}/messages/${ids.root}`) return json({ message: messages[0] })
+    if (path === `/api/v1/messaging/threads/${ids.thread}/messages`) {
       if (request.method() === 'POST') {
         const input = request.postDataJSON()
         const message = {
@@ -148,7 +148,7 @@ export const createDashboardFixture = ({
       return route.fulfill({ json: { data: rows, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
     }
     // Edit mode saves each drag with the revision it read; leaving edit mode seals the sitting.
-    if (path === `/api/dashboards/${ids.dashboard}/layout` && request.method() === 'PUT') {
+    if (path === `/api/v1/integrations/dashboards/${ids.dashboard}/layout` && request.method() === 'PUT') {
       const ifMatch = request.headers()['if-match']
       layoutSaves.push({ ifMatch, layout: request.postDataJSON() })
       if (ifMatch !== undefined && Number(ifMatch) !== dashboard.revision) {
@@ -159,11 +159,11 @@ export const createDashboardFixture = ({
       dashboard = { ...dashboard, layout: request.postDataJSON(), revision: dashboard.revision + 1 }
       return json(dashboard)
     }
-    if (path === `/api/dashboards/${ids.dashboard}/versions` && request.method() === 'POST') {
+    if (path === `/api/v1/integrations/dashboards/${ids.dashboard}/versions` && request.method() === 'POST') {
       seals.push(dashboard.revision)
       return json({ sealed: true })
     }
-    if (path === `/api/dashboards/${ids.dashboard}`) {
+    if (path === `/api/v1/integrations/dashboards/${ids.dashboard}`) {
       if (denied || deleted) return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not available' } } })
       if (request.method() === 'DELETE') {
         if (failDeletion) {
@@ -176,7 +176,7 @@ export const createDashboardFixture = ({
       }
       return json(dashboard)
     }
-    if (path === '/api/dashboards') {
+    if (path === '/api/v1/integrations/dashboards') {
       if (request.method() !== 'POST') return json(deleted ? [] : [dashboard])
       if (failCreation) {
         failCreation = false
@@ -185,19 +185,19 @@ export const createDashboardFixture = ({
       creations.push(request.postDataJSON())
       return json(dashboard)
     }
-    const widget = dashboard.widgets.find((row) => path === `/api/dashboard-widgets/${row.id}/data`)
+    const widget = dashboard.widgets.find((row) => path === `/api/v1/integrations/dashboard-widgets/${row.id}/data`)
     if (widget) return json(projection(widget))
-    if (path === `/api/dashboard-embeds/${uuid(90)}`) return json({
+    if (path === `/api/v1/integrations/dashboard-embeds/${uuid(90)}`) return json({
       visible: true, mode: 'live', projection: projection(dashboard.widgets[0]),
     })
-    if (path === `/api/dashboards/${ids.dashboard}/triggers`) return json([{
+    if (path === `/api/v1/integrations/dashboards/${ids.dashboard}/triggers`) return json([{
       id: uuid(80), agentId: ids.agent, type: 'scheduled', status: 'active', enabled: true,
       name: 'Weekly delivery review',
       config: { cron: '0 9 * * 1', timezone: 'Europe/London', prompt: 'Review delivery evidence every Monday.' },
       targetChannelId: ids.channel,
       targetThreadId: ids.thread, nextRunAt: '2026-10-05T08:00:00.000Z', createdAt: timestamp, updatedAt: timestamp,
     }])
-    if (path === '/api/settings/scoped') return json({ settings: [] })
+    if (path === '/api/v1/workflows/settings/scoped') return json({ settings: [] })
     // A signed-in person's theme is their profile's, so a themed picture sets it there.
     if (theme && path === '/api/auth/me') {
       let profile

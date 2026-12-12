@@ -116,7 +116,7 @@ try {
   assert.equal(native.state.purchases, 1)
   const beforeReturn = native.state.reads
   const refreshedCredits = native.page.waitForResponse((response) => (
-    new URL(response.url()).pathname === '/api/billing/overview'
+    new URL(response.url()).pathname === '/api/v1/billing-platform/billing/overview'
   ))
   await native.page.evaluate(() => {
     window.dispatchEvent(new CustomEvent('nessie:native-app-foreground', { detail: true }))
@@ -131,7 +131,7 @@ try {
   assert.ok(native.state.purchaseStatusReads.every((read) => read.locale === 'cs'))
   // The capability and the billing region carry no words, so they are the two reads without a locale.
   assert.ok(native.state.billingRequests
-    .filter((url) => !['/api/billing/capability', '/api/billing/region'].includes(url.pathname))
+    .filter((url) => !['/api/v1/billing-platform/billing/capability', '/api/v1/billing-platform/billing/region'].includes(url.pathname))
     .every((url) => url.searchParams.get('locale') === 'cs'))
   await native.page.waitForTimeout(2000)
   assert.equal(native.state.purchaseStatusReads.length, 2, 'a confirmed status stops the timer')

@@ -87,7 +87,7 @@ export const useComposerAttachments = (): ComposerAttachments => {
     async (clientId: string, file: File) => {
       try {
         const attachment = await uploadFileWithProgress<AttachmentRecord>(
-          '/api/uploads',
+          '/api/v1/knowledge/uploads',
           file,
           token,
           ({ pct }) => patchStaged(clientId, { pct }),

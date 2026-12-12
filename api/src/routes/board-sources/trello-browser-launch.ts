@@ -10,7 +10,7 @@ export const registerTrelloBrowserLaunch = (app: FastifyInstance, prisma: Prisma
   app.register(async scope => {
     scope.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 512 },
       (_request, body, done) => done(null, new URLSearchParams(String(body))))
-    scope.post('/api/board-sources/connections/trello/launch', { config: { public: true } }, async (request, reply) => {
+    scope.post('/api/v1/tasks/board-sources/connections/trello/launch', { config: { public: true } }, async (request, reply) => {
       const form = request.body
       const state = form instanceof URLSearchParams ? form.get('state') : null
       const proof = form instanceof URLSearchParams ? form.get('proof') : null

@@ -36,7 +36,7 @@ test('overview requires current UOA authority before reserving notification stat
       }),
     } as never, { env, fetchImpl })
     try {
-      const response = await app.inject({ method: 'GET', url: '/api/billing/overview?locale=en-GB' })
+      const response = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/billing/overview?locale=en-GB' })
       assert.equal(response.statusCode, verdict === 'manager' ? 200 : verdict === 'member' ? 403 : 503,
         response.body)
       assert.deepEqual(events, ['/billing/v1/organisation/capabilities',

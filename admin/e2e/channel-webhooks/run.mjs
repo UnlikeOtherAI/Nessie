@@ -45,7 +45,7 @@ try {
     /^curl -X POST -H 'Content-Type: application\/json' -d '\{"text":"Hello from my webhook"\}' https:/)
   assert.equal(await name.inputValue(), '', 'the name field is cleared for the next one')
   assert.deepEqual((await writes(page)).at(-1), {
-    body: { name: 'Sentry' }, method: 'POST', path: '/api/channels/11111111-1111-4111-8111-111111111111/webhooks',
+    body: { name: 'Sentry' }, method: 'POST', path: '/api/v1/messaging/channels/11111111-1111-4111-8111-111111111111/webhooks',
   })
   const row = page.getByTestId('channel-webhook-row').filter({ hasText: 'Sentry' })
   await row.getByText('No messages yet', { exact: false }).waitFor()

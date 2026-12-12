@@ -272,7 +272,7 @@ const withAttachmentPaths = (
   input: { source: ConnectedMailSource; accountId: string; threadId: string; folder?: string },
   conversation: ConnectedMailConversation,
 ): ConnectedMailConversation => {
-  const base = `/api/mail/accounts/${input.source}/${encodeURIComponent(input.accountId)}`
+  const base = `/api/v1/comms/mail/accounts/${input.source}/${encodeURIComponent(input.accountId)}`
     + `/threads/${encodeURIComponent(input.threadId)}/messages/`
   const query = input.folder ? `?folder=${encodeURIComponent(input.folder)}` : ''
   return ConnectedMailConversationSchema.parse({

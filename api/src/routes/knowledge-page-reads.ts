@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { selectedTeamIdOf } from '@nessie/db';
 import { buildNativeSourceRef, readPageHistory, PageHistoryError, wireframeRouteIndex } from '@nessie/knowledge';
@@ -30,7 +31,7 @@ export const registerKnowledgePageReadRoutes = (
     if (!query) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'view')
     if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
+    const { spaceId } = routeParams(request.params, 'spaceId')
     const viewer = await buildViewer(actorContext)
     // A folder somebody shared with this person lives in a space that is
     // private to the sharer. Naming the shared folder opens exactly its
@@ -72,10 +73,10 @@ export const registerKnowledgePageReadRoutes = (
       ? parseOutput(KnowledgePageSummarySchema, attachPageEnvelope(page, decision))
       : attachPageEnvelope(page, decision)))
   }
-  app.get('/api/knowledge-base/spaces/:spaceId/pages', listSpacePages(false))
-  app.get('/api/knowledge-base/spaces/:spaceId/page-summaries', listSpacePages(true))
+  app.get('/api/v1/knowledge/spaces/:spaceId/pages', listSpacePages(false))
+  app.get('/api/v1/knowledge/spaces/:spaceId/page-summaries', listSpacePages(true))
 
-  app.post('/api/knowledge-base/search', async (request, reply) => {
+  app.post('/api/v1/knowledge/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(SearchKnowledgePagesBodySchema, request.body, reply)
@@ -99,7 +100,7 @@ export const registerKnowledgePageReadRoutes = (
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -125,16 +126,16 @@ export const registerKnowledgePageReadRoutes = (
     }
     return createApiResponse(attachPageEnvelope(visible, decision))
   }
-  app.get('/api/knowledge-base/pages/:pageId', readPage('page'))
-  app.get('/api/knowledge-base/pages/:pageId/head', readPage('head'))
-  app.get('/api/knowledge-base/pages/:pageId/package/routes', readPage('routes'))
+  app.get('/api/v1/knowledge/pages/:pageId', readPage('page'))
+  app.get('/api/v1/knowledge/pages/:pageId/head', readPage('head'))
+  app.get('/api/v1/knowledge/pages/:pageId/package/routes', readPage('routes'))
 
-  app.get('/api/knowledge-base/pages/:pageId/versions', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/versions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const versionsPage = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!versionsPage) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -153,12 +154,12 @@ export const registerKnowledgePageReadRoutes = (
   // above with who saved them, and the change journal's renames, moves,
   // archive, restore and publish rows. It passes the version list's own gate,
   // and a page that has since been deleted answers as a missing one.
-  app.get('/api/knowledge-base/pages/:pageId/activity', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/activity', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(DocumentActivityQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     if (!isUuid(pageId)) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply

@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { LocalInferenceBindingError } from '../services/local-inference-bindings.js'
 import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
@@ -24,7 +25,7 @@ export const registerAgentCreationRoutes = (
 ): void => {
   const { requireActorContext } = deps
 
-  app.post('/api/agents', async (request, reply) => {
+  app.post('/api/v1/agents', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -91,13 +92,13 @@ export const registerAgentCloneRoutes = (
 ): void => {
   const { prisma, requireActorContext, isAgentAccessibleToActor } = deps
 
-  app.post('/api/agents/:agentId/clone', async (request, reply) => {
+  app.post('/api/v1/agents/:agentId/clone', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply

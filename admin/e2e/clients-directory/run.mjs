@@ -39,33 +39,33 @@ try {
       reads.push(path)
       const json = (data) => route.fulfill({ json: { data } })
       const missing = () => route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Missing' } } })
-      if (path === '/api/comms/contact-lists') return json({ lists: state.lists })
-      if (path.startsWith('/api/comms/contact-lists/')) {
+      if (path === '/api/v1/comms/contact-lists') return json({ lists: state.lists })
+      if (path.startsWith('/api/v1/comms/contact-lists/')) {
         const row = state.lists.find((row) => path.endsWith(row.id))
         return row ? json(row) : missing()
       }
-      if (path === '/api/comms/endpoints') return json({ endpoints: [state.endpoint], availableMailboxes: state.available })
-      if (path === `/api/comms/endpoints/${state.endpoint.id}`) return json(state.endpoint)
-      if (path === `/api/mail/accounts/mailbox/${id(7)}`) return json({
+      if (path === '/api/v1/comms/endpoints') return json({ endpoints: [state.endpoint], availableMailboxes: state.available })
+      if (path === `/api/v1/comms/endpoints/${state.endpoint.id}`) return json(state.endpoint)
+      if (path === `/api/v1/comms/mail/accounts/mailbox/${id(7)}`) return json({
         account: { ...state.mail, id: id(7), label: state.available[0]?.label ?? 'Shared enquiries', scope: 'shared' },
         availableMailbox: state.available[0] ?? null })
-      if (path === '/api/mail/accounts') return json([state.mail])
-      if (path === `/api/mail/accounts/mailbox/${state.mail.id}`) return json({ account: state.mail, availableMailbox: null })
-      if (path.startsWith(`/api/mail/accounts/mailbox/${state.mail.id}/threads`)) return json({ items: [] })
+      if (path === '/api/v1/comms/mail/accounts') return json([state.mail])
+      if (path === `/api/v1/comms/mail/accounts/mailbox/${state.mail.id}`) return json({ account: state.mail, availableMailbox: null })
+      if (path.startsWith(`/api/v1/comms/mail/accounts/mailbox/${state.mail.id}/threads`)) return json({ items: [] })
       const stages = state.configured
         ? { state: 'ready', teamId: base.ids.team, provider: 'hubspot', stages: state.stages }
         : { state: 'not_configured' }
-      if (path === '/api/comms/overview/stages') return json(stages)
-      if (path === `/api/comms/overview/stages/${base.ids.team}`) return json({ authority: state.configured ? {
+      if (path === '/api/v1/comms/overview/stages') return json(stages)
+      if (path === `/api/v1/comms/overview/stages/${base.ids.team}`) return json({ authority: state.configured ? {
         teamId: base.ids.team, externalOrgId: null, externalTeamId: null, provider: 'hubspot',
         providerAccountId: null, objectType: null, displayNameAttribute: null, emailAttribute: null,
         phoneAttribute: null } : null, stages })
-      if (path === '/api/comms/overview/lifecycle') return json({ ...stages, total: 30,
+      if (path === '/api/v1/comms/overview/lifecycle') return json({ ...stages, total: 30,
         stages: state.stages.map((row, index) => ({ ...row, count: index ? 12 : 18 })) })
       return base.respond(route, request)
     } }
     const { page, context } = await createCommsPage(browser, fixture, width, height, false, true)
-    await page.routeWebSocket('**/api/activity*', (socket) => {
+    await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => {
       sockets.add(socket)
       socket.onMessage((raw) => {
         const message = JSON.parse(String(raw))
@@ -109,7 +109,7 @@ try {
       }
       await page.getByText('Workshop guests', { exact: true }).first().waitFor()
       await captureMenu('menu-initial')
-      const collections = new Set(['/api/comms/contact-lists', '/api/comms/endpoints', '/api/mail/accounts'])
+      const collections = new Set(['/api/v1/comms/contact-lists', '/api/v1/comms/endpoints', '/api/v1/comms/mail/accounts'])
       const menuCollections = reads.filter((path) => collections.has(path)).length
       state.lists[0].name = 'Spring guests'
       state.endpoint.label = 'Customer care'

@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { emailPictureAuthorityForAgent } from '@nessie/dashboard'
 import { describeEmailMediaRefusals, EmailMediaError } from '@nessie/team-admin/email-media'
 import { findActiveEmailDocumentLinks } from '@nessie/team-admin/document-public-links'
@@ -98,14 +99,14 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
   // The email an agent sends its subscribers, shown to the person who must approve it.
   registerAgentEmailSubscriberPreviewRoutes(app, deps)
 
-  app.get('/api/agent-email/approvals/:approvalId/draft', async (request, reply) => {
+  app.get('/api/v1/comms/agent-email/approvals/:approvalId/draft', async (request, reply) => {
     privateNoStore(reply)
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
     }
-    const { approvalId } = request.params as { approvalId: string }
+    const { approvalId } = routeParams(request.params, 'approvalId')
 
     const approval = await prisma.approvalRequest.findFirst({
       select: {
@@ -193,11 +194,11 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
     })
   })
 
-  app.get('/api/mailbox-connections/approvals/:approvalId/draft', async (request, reply) => {
+  app.get('/api/v1/comms/mailbox-connections/approvals/:approvalId/draft', async (request, reply) => {
     privateNoStore(reply)
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { approvalId } = request.params as { approvalId: string }
+    const { approvalId } = routeParams(request.params, 'approvalId')
 
     const approval = await prisma.approvalRequest.findFirst({
       select: {
@@ -278,11 +279,11 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
     })
   })
 
-  app.get('/api/gmail/drafts/approvals/:approvalId/draft', async (request, reply) => {
+  app.get('/api/v1/comms/gmail/drafts/approvals/:approvalId/draft', async (request, reply) => {
     privateNoStore(reply)
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { approvalId } = request.params as { approvalId: string }
+    const { approvalId } = routeParams(request.params, 'approvalId')
     const approval = await prisma.approvalRequest.findFirst({
       select: {
         context: true, expiresAt: true, id: true, requiredApproverUserId: true,

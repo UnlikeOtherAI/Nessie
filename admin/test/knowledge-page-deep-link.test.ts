@@ -67,10 +67,10 @@ test('a ?pageId= deep link resolves and opens exactly once across re-renders', a
 
   let lookups = 0
   const get: ApiClient['get'] = async <TData,>(path: string): Promise<TData> => {
-    if (path.startsWith('/api/knowledge-base/spaces?')) return [space] as TData
-    if (path === `/api/knowledge-base/spaces/${spaceId}`) return space as TData
-    if (path === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return [page] as TData
-    if (path === `/api/knowledge-base/pages/${pageId}`) {
+    if (path.startsWith('/api/v1/knowledge/spaces?')) return [space] as TData
+    if (path === `/api/v1/knowledge/spaces/${spaceId}`) return space as TData
+    if (path === `/api/v1/knowledge/spaces/${spaceId}/page-summaries`) return [page] as TData
+    if (path === `/api/v1/knowledge/pages/${pageId}`) {
       lookups += 1
       return page as TData
     }
@@ -87,7 +87,7 @@ test('a ?pageId= deep link resolves and opens exactly once across re-renders', a
     getPage,
     patch: unavailable,
     post: async (path: string) => {
-      assert.equal(path, `/api/knowledge-base/projects/${projectId}/documents`)
+      assert.equal(path, `/api/v1/knowledge/projects/${projectId}/documents`)
       return space
     },
     put: unavailable,

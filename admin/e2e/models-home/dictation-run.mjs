@@ -38,7 +38,7 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     // No real credentials or hosted service in this fixture.
-    await page.route('**/api/voice/capability', (route) => route.fulfill({
+    await page.route('**/api/v1/messaging/voice/capability', (route) => route.fulfill({
       json: { data: { available: false } },
     }))
     const open = async (state, pageName = 'dictation') => page.goto(

@@ -58,17 +58,17 @@ const response = (path: string) => {
       state: 'ready', pageId: ids.progress, spaceId: ids.space, versionId: ids.version, title: 'Sales research progress',
     } : { state: 'none' } }
   }
-  if (path === '/api/knowledge-base/spaces') return { data: [space], pagination: { total: 1, limit: 25,
+  if (path === '/api/v1/knowledge/spaces') return { data: [space], pagination: { total: 1, limit: 25,
     offset: 0, page: 1, pageSize: 25, pageCount: 1, nextCursor: null, prevCursor: null } }
-  if (path.includes('/api/knowledge-base/spaces?')) return { data: [space], pagination: { total: 1, limit: 25,
+  if (path.includes('/api/v1/knowledge/spaces?')) return { data: [space], pagination: { total: 1, limit: 25,
     offset: 0, page: 1, pageSize: 25, pageCount: 1, nextCursor: null, prevCursor: null } }
-  if (path === `/api/knowledge-base/spaces/${ids.space}`) return space
-  if (path.startsWith(`/api/knowledge-base/spaces/${ids.space}/page`)) return [page(), progressPage]
-  if (path === `/api/knowledge-base/pages/${ids.page}`) return page()
-  if (path === `/api/knowledge-base/pages/${ids.progress}`) return progressPage
+  if (path === `/api/v1/knowledge/spaces/${ids.space}`) return space
+  if (path.startsWith(`/api/v1/knowledge/spaces/${ids.space}/page`)) return [page(), progressPage]
+  if (path === `/api/v1/knowledge/pages/${ids.page}`) return page()
+  if (path === `/api/v1/knowledge/pages/${ids.progress}`) return progressPage
   if (/\/(annotations|attachments|comments|labels)(\?|$)/.test(path)) return []
   if (path.includes('/versions')) return [page().latestVersion]
-  if (path === '/api/projects') return []
+  if (path === '/api/v1/tasks/projects') return []
   return undefined
 }
 const get = async (path: string) => {
@@ -88,7 +88,7 @@ const post = async (path: string, body: unknown) => {
   return taskSetClient.post(path, body)
 }
 export const workbookClient = { ...taskSetClient, get, post, getPage: async (path: string) => {
-  if (path.startsWith('/api/knowledge-base/spaces')) return { data: [space], meta: {
+  if (path.startsWith('/api/v1/knowledge/spaces')) return { data: [space], meta: {
     limit: 25, total: 1, hasMore: false, nextCursor: null, prevCursor: null,
   } }
   return taskSetClient.getPage(path)

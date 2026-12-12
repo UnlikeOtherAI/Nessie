@@ -45,7 +45,7 @@ reconciliation described below.
 Direct @mentions write durable per-recipient `UserAlert` rows in the
 message-create transaction (self skipped, broadcast none, agent-authored
 identical; mute suppresses push, never the row) and surface via
-`GET /api/alerts` + `POST /api/alerts/read`, realtime
+`GET /api/v1/messaging/alerts` + `POST /api/v1/messaging/alerts/read`, realtime
 `alert.created`/`alert.read`, the admin top-bar bell, and mention-framed push
 (`<author> mentioned you in <channel>`). `team_invitation` alerts are
 reconciled from every verified UOA `/org/me` read, follow the user's current
@@ -102,7 +102,7 @@ that names none. Coverage: `packages/db/test/user-alert-visibility-postgres.test
 
 ## Reading the bell
 
-The bell polls `GET /api/alerts?limit=8` and `GET /api/alerts/summary`, so
+The bell polls `GET /api/v1/messaging/alerts?limit=8` and `GET /api/v1/messaging/alerts/summary`, so
 each read is kept to one pass over the visibility predicate:
 
 - **One admission per request.** `admitAlertReader` consumes the request's
@@ -143,7 +143,7 @@ candidates. A context-free machine run does not acquire a human directory.
 
 - **The composer offers everyone.** `useChannelParticipants` hands
   `useChannelMentions` the whole active directory (`mentionableUsers`, from
-  `GET /api/users`) inside the selected team, not just the room's participants.
+  `GET /api/v1/identity/users`) inside the selected team, not just the room's participants.
 - **The server resolves against the room's audience.** `resolveMessageMentions`
   matches against the channel's members plus, for an **open** channel,
   the current selected-team directory. The local-install adapter is
@@ -172,7 +172,7 @@ candidates. A context-free machine run does not acquire a human directory.
   the notice's own transaction, and publishes `alert.created` after commit —
   never by parsing an `@` out of the text.
 - **A person chooses how to reach a nonmember.** The channel and reply composers
-  send the selected teammate IDs to `GET /api/channels/:channelId/mention-audience`.
+  send the selected teammate IDs to `GET /api/v1/messaging/channels/:channelId/mention-audience`.
   The read checks current team membership and channel membership in public and
   protected channels. A sender-only A2UI choice card appears before posting.
   Its three actions all keep the original post or reply. Direct delivery also
@@ -213,7 +213,7 @@ own organisation travels in the row's metadata (`organizationId`, and `orgName`
 when UOA supplies it), which is what the switcher, bell and `/alerts` name on
 the row so two organisations that both own a "General" can be told apart.
 Acceptance posts that metadata organisation to
-`POST /api/team/invitations/:inviteId/accept`, which never reads the session's
+`POST /api/v1/identity/team/invitations/:inviteId/accept`, which never reads the session's
 active organisation.
 
 The verified read that reconciles these rows is no longer only login and token

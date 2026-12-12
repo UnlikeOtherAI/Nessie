@@ -13,8 +13,8 @@ import { DOCUMENT_CURSOR_INVALID, hasDocumentCursorAuthority, openDocVersionsCur
  * Finding documents and reading their history.
  *
  * Search is the Documents search box and the version list is the page's
- * history: the same functions `POST /api/knowledge-base/search` and
- * `GET /api/knowledge-base/pages/:pageId/versions` call, under the same policy
+ * history: the same functions `POST /api/v1/knowledge/search` and
+ * `GET /api/v1/knowledge/pages/:pageId/versions` call, under the same policy
  * and the same viewer. A program finds what the person would and nothing more,
  * and a page it cannot read moves no result, order or cursor.
  */

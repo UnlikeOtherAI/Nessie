@@ -23,7 +23,7 @@ import { readInstallationModelTiers } from './model-tiers-cascade.js'
  * The installation's setup: the default model levels every organisation
  * starts from, and the two numbers every estimate needs — set by the instance
  * operator on Advanced › Default model levels and read through `GET` /
- * `PUT /api/inference/model-tiers/installation`.
+ * `PUT /api/v1/inference/model-tiers/installation`.
  *
  * A level is validated against the live Ledger catalogue with no organisation
  * filter — an organisation that switched a pair off is simply not offered that

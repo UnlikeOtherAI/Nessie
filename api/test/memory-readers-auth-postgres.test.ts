@@ -79,7 +79,7 @@ databaseTest('signed Memories list and inspect recheck an original separately fr
     isAgentAccessibleToActor: (actor, agentId) => isAgentAccessibleToActor(prisma, actor, agentId),
   })
   const read = await signIn(f.user.id, f.org.id, f.a.id, f.a.projectId)
-  const base = '/api/agents/' + f.agent.id + '/memories'
+  const base = '/api/v1/agents/' + f.agent.id + '/memories'
   const preference = await f.save('Read the current report before giving advice.')
   const fact = await f.save('The meeting is at 15:00.')
   const source = await prisma.message.create({ data: { threadId: f.thread.id, role: 'user', userId: f.user.id,
@@ -162,7 +162,7 @@ databaseTest('signed supervisor Memories revocation leaves an independently supe
     channelId: f.rooms.group.channelId, threadId: f.rooms.group.threadId, userId: f.users.sibling,
     ownerId: f.agentId, ownerType: 'agent', content: own.content, contentHash: randomUUID(),
   } })
-  const url = (userId: string) => '/api/people/' + userId + '/supervision/memories'
+  const url = (userId: string) => '/api/v1/identity/people/' + userId + '/supervision/memories'
   const allowed = async (userId: string, ids: string[]) => {
     const response = await asAdmin(url(userId))
     assert.equal(response.statusCode, 200, response.body)

@@ -36,13 +36,13 @@ dbTest('the member feed and the in-call assistant reply endpoint disclose the sa
     observe({ build, cases: [plan] })
     const replies = async (arm: string) => {
       const attempt = arm + '/voice-replies'
-      const res = await app.inject({ method: 'GET', url: '/api/voice/sessions/' + sessionId + '/replies?after=' + anchor.id })
+      const res = await app.inject({ method: 'GET', url: '/api/v1/messaging/voice/sessions/' + sessionId + '/replies?after=' + anchor.id })
       observe({ attempt, build, operation: key.operation, target: message.id, status: res.statusCode, body: res.body })
       assert.equal(res.statusCode, 200, res.body)
       return res.json().data.replies.find((row: { messageId: string }) => row.messageId === message.id)
     }
     const feed = async (arm: string) => {
-      const response = await app.inject({ method: 'GET', url: '/api/threads/' + threadId + '/messages' })
+      const response = await app.inject({ method: 'GET', url: '/api/v1/messaging/threads/' + threadId + '/messages' })
       observe({ attempt: arm + '/member-feed', build, operation: key.operation, target: message.id, status: response.statusCode, body: response.body })
       assert.equal(response.statusCode, 200, response.body)
       return response.json().data.find((row: { id: string }) => row.id === message.id)
@@ -87,7 +87,7 @@ dbTest('a replayed native voice history call rechecks the message returned by th
       if (!allow) await prisma.messageBasisScope.create({ data: {
         organizationId, messageId: message.id, scopeType: 'user', scopeId: deniedReader,
       } })
-      const response = await app.inject({ method: 'GET', url: '/api/threads/' + threadId + '/messages' })
+      const response = await app.inject({ method: 'GET', url: '/api/v1/messaging/threads/' + threadId + '/messages' })
       assert.equal(response.statusCode, 200, response.body)
       assert.equal(response.json().data.find((row: { id: string }) => row.id === message.id).content, allow ? content : '')
       await requireVoiceThreadReadAccess(prisma, actor, session)

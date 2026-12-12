@@ -26,8 +26,8 @@ import { defaultFanOutLogger, type RealtimeFanOutLogger } from './watermark.js'
 // stream.delta and stream.document.delta are live-only — don't replay from backlog. A
 // reconnecting client missed the live stream; the final message is already in
 // the messages table, an in-flight run's thought log is re-fetched over REST
-// (GET /api/threads/:threadId/runs/:runId/thinking) and a composing document
-// over GET /api/threads/:threadId/document-streams/:sessionId. Replaying live
+// (GET /api/v1/messaging/threads/:threadId/runs/:runId/thinking) and a composing document
+// over GET /api/v1/messaging/threads/:threadId/document-streams/:sessionId. Replaying live
 // chunks would show a zombie pending message, orphaned reasoning, or duplicated
 // document text until the terminator arrives. The document start/meta/done/
 // error/target events deliberately stay replayable, like stream.done: a

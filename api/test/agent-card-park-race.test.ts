@@ -60,7 +60,7 @@ const setup = async (t: test.TestContext, legacy = false, audience?: 'another re
     respondentUserIds: audience === 'another respondent' ? [seed.other!.id] : [],
   })
   const cardId = posted.cardId
-  const press = (expense = 'ink') => app.inject({ method: 'POST', url: `/api/agent-cards/${cardId}/respond`,
+  const press = (expense = 'ink') => app.inject({ method: 'POST', url: `/api/v1/agents/agent-cards/${cardId}/respond`,
     payload: { actionKey: 'send', values: { expenses: [expense] } } })
   const checkpoint = async (whileWritingNote?: () => Promise<void>) => {
     const inference = { runUtility: async () => {
@@ -93,7 +93,7 @@ const setup = async (t: test.TestContext, legacy = false, audience?: 'another re
     assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
   }
   const send = (payload: Record<string, unknown>) =>
-    app.inject({ method: 'POST', url: `/api/threads/${thread.id}/messages`, payload })
+    app.inject({ method: 'POST', url: `/api/v1/messaging/threads/${thread.id}/messages`, payload })
   return { prisma, seed, posted, press, park, recover, checkpoint, assertOnce, run, sweep, send, app }
 }
 
@@ -182,7 +182,7 @@ const sendAfterCardRead = async (
   } } } })
   const app = appFor(db as unknown as PrismaClient, f.seed, [])
   t.after(() => app.close())
-  const sending = app.inject({ method: 'POST', url: `/api/threads/${f.run.threadId}/messages`,
+  const sending = app.inject({ method: 'POST', url: `/api/v1/messaging/threads/${f.run.threadId}/messages`,
     payload: { content: 'Printer ink only.' } }).then(result => result)
   try {
     await Promise.race([observed.promise, sending.then(result => assert.fail('Send missed the reserved card: ' + result.body))])
@@ -323,7 +323,7 @@ dbTest('Stop requested during the note keeps an early answer and starts no conti
   const f = await setup(t)
   const checkpointId = await f.checkpoint(async () => {
     assert.equal((await f.press()).statusCode, 200)
-    const stop = await f.app.inject({ method: 'POST', url: `/api/runs/${f.run.id}/cancel` })
+    const stop = await f.app.inject({ method: 'POST', url: `/api/v1/agents/runs/${f.run.id}/cancel` })
     assert.equal(stop.statusCode, 202)
   })
   await f.park(checkpointId)
@@ -352,7 +352,7 @@ dbTest('Stop cancels a card that parks between reading the run and recording the
   } } })
   const app = appFor(concurrentClient as unknown as PrismaClient, f.seed, [])
   t.after(() => app.close())
-  const result = await app.inject({ method: 'POST', url: `/api/runs/${f.run.id}/cancel` })
+  const result = await app.inject({ method: 'POST', url: `/api/v1/agents/runs/${f.run.id}/cancel` })
   assert.equal(parked, true)
   assert.equal(result.statusCode, 200, result.body)
   assert.equal(result.json().data.status, 'cancelled')

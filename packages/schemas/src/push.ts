@@ -4,7 +4,7 @@ import { UiLanguageSchema } from './identity.js'
 /**
  * Push-credentials platform surface — type contracts.
  *
- * Backs the super-admin-only `/api/platform/push/*` endpoints (plan
+ * Backs the super-admin-only `/api/v1/billing-platform/platform/push/*` endpoints (plan
  * `docs/plans/2026-06-07-native-apps-and-push.md` → "Push credentials —
  * super-user upload"). These describe the Apple APNs / Google FCM credentials
  * the central push gateway uses.
@@ -40,7 +40,7 @@ export const ApnsUploadFieldsSchema = z.object({
 })
 export type ApnsUploadFields = z.infer<typeof ApnsUploadFieldsSchema>
 
-/** Per-provider status block returned by `GET /api/platform/push/status`. */
+/** Per-provider status block returned by `GET /api/v1/billing-platform/platform/push/status`. */
 export const ApnsStatusSchema = z.object({
   configured: z.literal(true),
   keyId: z.string(),
@@ -77,7 +77,7 @@ export const PushCredentialResultSchema = z.object({
 })
 export type PushCredentialResult = z.infer<typeof PushCredentialResultSchema>
 
-/** Body for `POST /api/platform/push/test`. */
+/** Body for `POST /api/v1/billing-platform/platform/push/test`. */
 export const PushTestRequestSchema = z.object({
   provider: PushProviderSchema,
   locale: UiLanguageSchema.optional(),

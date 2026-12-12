@@ -138,42 +138,42 @@ export const installGuideFixtures = async (context, { project = false, extra } =
       body: JSON.stringify({ data, ...(paging ? { meta: paging } : {}) }) })
     if (extra && await extra(route, request, path, json)) return
     // A document's live lane stays connecting: the screen shows no "paused" note.
-    if (/^\/api\/knowledge-base\/pages\/[^/]+\/live$/.test(path)) return undefined
-    if (path === `/api/knowledge-base/pages/${photosId}/versions/${photosId}/archive`) return json({ tooLarge: false, entries: [
+    if (/^\/api\/v1\/knowledge\/pages\/[^/]+\/live$/.test(path)) return undefined
+    if (path === `/api/v1/knowledge/pages/${photosId}/versions/${photosId}/archive`) return json({ tooLarge: false, entries: [
       { name: 'Café photos/', size: 0, compressedSize: 0, isDirectory: true, isText: false },
       { name: 'Café photos/counter.jpg', size: 412_000, compressedSize: 405_000, isDirectory: false, isText: false },
       { name: 'Café photos/window.jpg', size: 388_000, compressedSize: 381_000, isDirectory: false, isText: false },
       { name: 'Café photos/credits.txt', size: 120, compressedSize: 90, isDirectory: false, isText: true },
     ] })
-    if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
+    if (path === '/api/v1/identity/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
-    if (path === '/api/knowledge-base/root') return json({
+    if (path === '/api/v1/knowledge/root') return json({
       myDocuments: personal, projects: project ? [{ projectId, projectName: 'Spring menu launch', space }] : [],
       shared: [ops], agentHomes: [agentHome], agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 1,
     })
-    if (path === '/api/knowledge-base/spaces') {
+    if (path === '/api/v1/knowledge/spaces') {
       const listed = new URL(request.url()).searchParams.has('projectId') ? [space] : [space, ops, agentHome]
       return json(listed, { ...meta, total: listed.length })
     }
-    if (path === '/api/knowledge-base/my-docs') return json({ spaceId: personal.id })
-    if (path === `/api/knowledge-base/projects/${projectId}/documents`) return json(space)
-    const foundSpace = [space, personal, ops, agentHome].find((entry) => path === `/api/knowledge-base/spaces/${entry.id}`)
+    if (path === '/api/v1/knowledge/my-docs') return json({ spaceId: personal.id })
+    if (path === `/api/v1/knowledge/projects/${projectId}/documents`) return json(space)
+    const foundSpace = [space, personal, ops, agentHome].find((entry) => path === `/api/v1/knowledge/spaces/${entry.id}`)
     if (foundSpace) return json(foundSpace)
     const spacePages = { [space.id]: pages, [opsSpaceId]: opsPages, [agentSpaceId]: agentPages }
     for (const [sid, rows] of Object.entries(spacePages)) {
-      if (path === `/api/knowledge-base/spaces/${sid}/pages`) return json(rows)
-      if (path === `/api/knowledge-base/spaces/${sid}/page-summaries`) return json(listing(rows))
+      if (path === `/api/v1/knowledge/spaces/${sid}/pages`) return json(rows)
+      if (path === `/api/v1/knowledge/spaces/${sid}/page-summaries`) return json(listing(rows))
     }
-    if (path === '/api/knowledge-base/storage-usage') return json({ usedBytes: '734003200', limitBytes: '10737418240' })
-    const found = [...pages, ...opsPages, ...agentPages].find((entry) => path === `/api/knowledge-base/pages/${entry.id}`)
+    if (path === '/api/v1/knowledge/storage-usage') return json({ usedBytes: '734003200', limitBytes: '10737418240' })
+    const found = [...pages, ...opsPages, ...agentPages].find((entry) => path === `/api/v1/knowledge/pages/${entry.id}`)
     if (found) return json(found)
     if (path.endsWith('/document-triggers')) return json({ projectId, viewerCanCreateTriggers: true, reviews: [] })
-    if (path.startsWith('/api/knowledge-base/') && /annotations|attachments|backlinks|triggers|comments/.test(path)) return json([])
-    if (path === '/api/projects') return json([{ id: projectId, name: 'Spring menu launch',
+    if (path.startsWith('/api/v1/knowledge/') && /annotations|attachments|backlinks|triggers|comments/.test(path)) return json([])
+    if (path === '/api/v1/tasks/projects') return json([{ id: projectId, name: 'Spring menu launch',
       organizationId: ids.organization, avatarEmoji: '🌱', avatarAttachmentId: null,
       memberCount: 6, teamId: ids.team, viewerCanManage: true, visibility: 'public', createdAt: stamp, updatedAt: stamp }], meta)
-    if (path === `/api/projects/${projectId}/boards`) return json([])
-    if (path === `/api/agents/${agentId}/docs`) return json({ space: { ...agentHome, canRead: true } })
+    if (path === `/api/v1/tasks/projects/${projectId}/boards`) return json([])
+    if (path === `/api/v1/agents/${agentId}/docs`) return json({ space: { ...agentHome, canRead: true } })
     return shell.respond(route, request)
   })
   return { pages, space }

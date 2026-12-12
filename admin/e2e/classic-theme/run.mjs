@@ -61,7 +61,7 @@ try {
       localStorage.setItem('nessie.theme.applied', 'nebula')
     })
     await context.route('**/api/**', (route) => {
-      if (new URL(route.request().url()).pathname !== '/api/teams') return fixture.respond(route)
+      if (new URL(route.request().url()).pathname !== '/api/v1/identity/teams') return fixture.respond(route)
       // The older menu fixture predates these required directory decorations.
       return fixture.respond({ request: () => route.request(), fulfill: (options) => route.fulfill({
         ...options, json: { ...options.json, data: options.json.data.map((team) => ({ ...team,
@@ -70,10 +70,10 @@ try {
         })) },
       }) })
     })
-    await context.route('**/api/comms/overview/stages*', (route) => route.fulfill({ status: 503,
+    await context.route('**/api/v1/comms/overview/stages*', (route) => route.fulfill({ status: 503,
       json: { error: { code: 'READ_FAILED', message: 'Try again' } },
     }))
-    await context.route('**/api/projects/directory*', async (route) => {
+    await context.route('**/api/v1/tasks/projects/directory*', async (route) => {
       await directoryGate
       if (!directoryReady) return route.fulfill({ status: 503,
         json: { error: { code: 'READ_FAILED', message: 'Try again' } } })
@@ -90,7 +90,7 @@ try {
     page.on('pageerror', (error) => errors.push(String(error)))
     page.setDefaultTimeout(60_000)
     page.setDefaultNavigationTimeout(180_000)
-    await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+    await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
     const shot = async (name) => {
       await page.screenshot({ path: resolve(output, `${device}-${name}.png`) })
       results.push({ device, state: name, path: page.url() })

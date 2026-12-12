@@ -9,7 +9,7 @@ import type { RouteDeps } from './types.js'
 export const registerLocalUserDirectoryRoute = (
   app: FastifyInstance, deps: Pick<RouteDeps, 'prisma' | 'requireActorContext'>,
 ): void => {
-  app.get('/api/users/:userId/directory', async (request, reply) => {
+  app.get('/api/v1/identity/users/:userId/directory', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(z.object({ userId: z.string().uuid() }), request.params, reply, 'params')

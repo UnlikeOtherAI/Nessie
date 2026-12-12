@@ -16,7 +16,7 @@ export const commsEndpointRecordInclude = (viewerUserId: string) => ({
   grants: { where: { userId: viewerUserId } },
 }) satisfies Prisma.CommsEndpointInclude
 
-/** An endpoint as `GET /api/comms/endpoints` reads it: `grants` is the viewer's own, at most one. */
+/** An endpoint as `GET /api/v1/comms/endpoints` reads it: `grants` is the viewer's own, at most one. */
 export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
   include: {
     gmailConnection: { select: { status: true; ownerUserId: true; teamId: true; providerAccountId: true } }

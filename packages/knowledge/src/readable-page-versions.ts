@@ -6,7 +6,7 @@ import type { KnowledgePageVersionRecord, KnowledgeProvider } from './types.js'
  * The version half of a document read. The caller has already admitted the
  * page (its space or a share, then its whole history); each version is then
  * checked against this viewer's source boundary. The page's version list
- * (`GET /api/knowledge-base/pages/:pageId/versions`), the downloads, the
+ * (`GET /api/v1/knowledge/pages/:pageId/versions`), the downloads, the
  * previews, the paired-agent document tools and the agent's `kb_page_versions`
  * all read versions through these two functions, so no surface decides on its
  * own which versions a reader may see.

@@ -20,7 +20,7 @@ const Discovery = z.object({ protocolVersion: z.string(), models: z.array(VoiceM
 export type TelephoneVoiceChoice = z.infer<typeof VoiceChoice>
 
 const choicePath = (agentId: string) =>
-  `/api/agents/${encodeURIComponent(agentId)}/telephone-voice`
+  `/api/v1/agents/${encodeURIComponent(agentId)}/telephone-voice`
 
 /** Both reads follow the selected team's admission generation. */
 export const useTelephoneVoice = (agentId: string) => {
@@ -30,7 +30,7 @@ export const useTelephoneVoice = (agentId: string) => {
   const models = useQuery({ enabled,
     queryKey: agentKeys.telephoneVoiceModels(content.generation),
     queryFn: () => runInAdmittedTeamContent(content,
-      () => client.get('/api/voice/telephone/models', Discovery)) })
+      () => client.get('/api/v1/agents/voice/telephone/models', Discovery)) })
   const choice = useQuery({ enabled,
     queryKey: agentKeys.telephoneVoiceChoice(agentId, content.generation),
     queryFn: () => runInAdmittedTeamContent(content,

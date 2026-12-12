@@ -12,7 +12,7 @@ const Params = z.object({ messageId: z.string().uuid() }).strict()
 const Query = z.object({ item: z.string().min(1).max(200).optional() }).strict()
 
 export const registerReferenceListRoutes = (app: FastifyInstance, deps: RouteDeps) => {
-  app.get('/api/messages/:messageId/reference-list', async (request, reply) => {
+  app.get('/api/v1/messaging/messages/:messageId/reference-list', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply

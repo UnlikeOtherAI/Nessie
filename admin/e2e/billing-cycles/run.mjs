@@ -72,18 +72,18 @@ try {
     await context.route('**/api/**', async (route) => {
       const url = new URL(route.request().url())
       const path = url.pathname
-      if (path === '/api/billing/capability') return route.fulfill({ json: { data: {
+      if (path === '/api/v1/billing-platform/billing/capability') return route.fulfill({ json: { data: {
         canManageBilling: true, canReadTeamUsage: false, canReadStatement: true,
         scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user },
       } } })
-      if (path === '/api/billing/credits') return route.fulfill({ json: { data: credits } })
-      if (path === '/api/billing/overview') return route.fulfill({ json: { data: organisationOverview({ credits, statement, subject }) } })
-      if (path === '/api/billing/statement') return route.fulfill({ json: { data: statement } })
-      if (path === '/api/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
-      if (path === '/api/billing/cycles') return route.fulfill({ json: { data:
+      if (path === '/api/v1/billing-platform/billing/credits') return route.fulfill({ json: { data: credits } })
+      if (path === '/api/v1/billing-platform/billing/overview') return route.fulfill({ json: { data: organisationOverview({ credits, statement, subject }) } })
+      if (path === '/api/v1/billing-platform/billing/statement') return route.fulfill({ json: { data: statement } })
+      if (path === '/api/v1/billing-platform/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
+      if (path === '/api/v1/billing-platform/billing/cycles') return route.fulfill({ json: { data:
         url.searchParams.has('cursor') ? olderList : servedList } })
-      if (path === '/api/billing/cycles/detail') return route.fulfill({ json: { data: servedDetail } })
-      if (path === '/api/billing/cycles/download') {
+      if (path === '/api/v1/billing-platform/billing/cycles/detail') return route.fulfill({ json: { data: servedDetail } })
+      if (path === '/api/v1/billing-platform/billing/cycles/download') {
         const body = route.request().postDataJSON()
         downloads.push(body)
         const pdf = body.document_id.includes('monthly')

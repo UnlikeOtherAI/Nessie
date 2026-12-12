@@ -213,7 +213,7 @@ try {
       const state = await page.evaluate(() => window.__projectDocsFixture)
       const creates = state.writes.filter((write) => write.path.endsWith('/pages'))
       assert.equal(creates.length, 1)
-      assert.equal(creates[0].path, `/api/knowledge-base/spaces/${state.spaceId}/pages`)
+      assert.equal(creates[0].path, `/api/v1/knowledge/spaces/${state.spaceId}/pages`)
       assert.equal(creates[0].body.title, titleValue)
       assert.match(creates[0].body.body, /<ul>/, 'Markdown task items become a structured list')
       assert.match(creates[0].body.body, /☐ Check the approval path/)
@@ -229,7 +229,7 @@ try {
       assert.match(creates[0].body.body, /&lt;script&gt;literal&lt;\/script&gt;/)
       assert.doesNotMatch(creates[0].body.body, /<script(?:\s|>)|```javascript|\[ \] Check the approval path/)
       assert.equal(state.reads.filter(path => path.includes('/page-creations/')).length, 2)
-      assert.equal(state.writes.some((write) => write.path === '/api/knowledge-base/spaces'), false)
+      assert.equal(state.writes.some((write) => write.path === '/api/v1/knowledge/spaces'), false)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
       let readBack = state.pages.find((item) => item.title === titleValue)
       assert.ok(readBack, 'normal facade readback contains the new document')
@@ -247,15 +247,15 @@ try {
       const revisedMarkdown = `${markdown}\n\nEdited through the shared page editor.`
       await fill([{ name: 'Document body', value: revisedMarkdown }])
       await page.waitForFunction((pageId) => window.__projectDocsFixture.writes.some(write =>
-        write.path === `/api/knowledge-base/pages/${pageId}` && write.body.body?.includes('Edited through the shared page editor.')),
+        write.path === `/api/v1/knowledge/pages/${pageId}` && write.body.body?.includes('Edited through the shared page editor.')),
       readBack.id, { timeout: 15_000 })
       await page.screenshot({ path: resolve(output, `existing-document-after-edit-${view}-${width}.png`) })
       await click('Done', 'button')
       await page.getByRole('heading', { name: titleValue, exact: true }).last().waitFor()
       await page.waitForFunction((pageId) => window.__projectDocsFixture.writes.some(write =>
-        write.path === `/api/knowledge-base/pages/${pageId}` && write.body.version === true), readBack.id, { timeout: 15_000 })
+        write.path === `/api/v1/knowledge/pages/${pageId}` && write.body.version === true), readBack.id, { timeout: 15_000 })
       const editedState = await page.evaluate(() => window.__projectDocsFixture)
-      const edits = editedState.writes.filter(write => write.path === `/api/knowledge-base/pages/${readBack.id}`)
+      const edits = editedState.writes.filter(write => write.path === `/api/v1/knowledge/pages/${readBack.id}`)
       assert.ok(edits.length >= 2, 'editing and leaving the editor use the normal autosave and version-seal callbacks')
       assert.ok(edits.some(write => write.body.body?.includes('<pre><code')
         && write.body.body.includes('Edited through the shared page editor.')))

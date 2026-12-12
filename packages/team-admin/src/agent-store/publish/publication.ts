@@ -114,7 +114,7 @@ const publishStanding = async (
 const liveEntitlementsOf = (prisma: PrismaClient, actor: AuthorizedActionContext): Promise<LiveEntitlements> =>
   resolveOriginalActorEntitlements(prisma, actor)
 
-/** `GET /api/agents/:agentId/store` — may read the agent: publishing and origin in one read. */
+/** `GET /api/v1/agents/:agentId/store` — may read the agent: publishing and origin in one read. */
 export const getAgentStorePublication = async (
   prisma: PrismaClient,
   deps: AgentStoreDeps,
@@ -178,7 +178,7 @@ export const getAgentStorePublication = async (
 }
 
 /**
- * `GET /api/agent-store/publishable-agents` — the agents of the selected team
+ * `GET /api/v1/agents/agent-store/publishable-agents` — the agents of the selected team
  * as the Agents page lists them (built-in ones included, spawned helpers left
  * out as that page leaves them out), each with whether this person may
  * publish it and, when not, why. Where it stands in the store is said only
@@ -241,7 +241,7 @@ const firstWords = (text: string | null): string | null => {
 }
 
 /**
- * `GET /api/agent-store/mine` — every listing of the selected team that this
+ * `GET /api/v1/agents/agent-store/mine` — every listing of the selected team that this
  * person manages, decided per row by `resolveListingManageAuthority`, newest
  * first, each with its open version's gate counts and a reviewer's words when
  * the row's state is one of theirs.

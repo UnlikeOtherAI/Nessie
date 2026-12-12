@@ -97,7 +97,7 @@ export const createMailComposeActions = (
   resolveUrl: (path: string) => Promise<string | undefined>,
 ) => {
   const undoUrlFor = async (account: GrantedMailbox, actionId: string) =>
-    resolveUrl(`/api/mail/accounts/${account.source}/${encodeURIComponent(account.accountId)}`
+    resolveUrl(`/api/v1/comms/mail/accounts/${account.source}/${encodeURIComponent(account.accountId)}`
       + `/send-actions/${encodeURIComponent(actionId)}/undo`)
 
   const composeReviewUrl = (account: GrantedMailbox, draftId: string) =>

@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { isAdminActor, MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
 import {
@@ -156,7 +157,7 @@ export const sendFileServiceError = (reply: FastifyReply, error: unknown): boole
 export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, fileService } = deps
 
-  app.post('/api/uploads', async (request, reply) => {
+  app.post('/api/v1/knowledge/uploads', async (request, reply) => {
     const startedAt = Date.now()
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
@@ -190,13 +191,13 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
   })
 
-  app.get('/api/messages/:messageId/attachments', async (request, reply) => {
+  app.get('/api/v1/knowledge/messages/:messageId/attachments', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { messageId } = request.params as { messageId: string }
+    const { messageId } = routeParams(request.params, 'messageId')
     const canAccess = await canAccessMessageAttachment(prisma, {
       sourceActor: actorContext,
       messageId,
@@ -224,7 +225,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
 
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const attachment = await prisma.attachment.findUnique({ where: { id } })
     if (
       !attachment ||
@@ -271,7 +272,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
 
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const attachment = await prisma.attachment.findUnique({ where: { id } })
     if (
       !attachment ||
@@ -324,7 +325,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
 
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const organizationId = actorContext.tenant.organizationId
     const deletable = await prisma.attachment.findFirst({
       where: {

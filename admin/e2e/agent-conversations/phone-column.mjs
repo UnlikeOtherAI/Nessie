@@ -62,7 +62,7 @@ export const exercisePhoneColumn = async ({ fixture, goto, page, screenshots }) 
  *
  * `h1:visible` is not enough on a phone: the layer being left is still mounted
  * and still visible while it slides out, and the header's own title arrives
- * with `GET /api/threads/:id/conversation` rather than with the navigation. So
+ * with `GET /api/v1/agents/threads/:id/conversation` rather than with the navigation. So
  * this reads the current layer and waits for it to settle before judging.
  */
 const expectHeading = async (page, expected, message) => {

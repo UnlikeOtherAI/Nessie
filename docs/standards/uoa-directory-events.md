@@ -39,7 +39,7 @@ reference through its existing team-scoped `directory.updated` websocket/SSE
 transport. The event's idempotency key and occurrence timestamp remain stable
 across retries; the realtime row and its notification commit together. Delivery
 checks the current reader's team entitlement. An open view reads just
-`GET /api/users/by-subject/:subject` and updates or removes that subject's cached
+`GET /api/v1/identity/users/by-subject/:subject` and updates or removes that subject's cached
 row. A missing/removed person returns 404. A newly admitted person materialises a
 subject-only product reference, never a profile or membership copy.
 

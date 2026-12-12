@@ -30,9 +30,9 @@ const projects = ProjectDirectoryEntrySchema.array().parse(records((index) => ({
 // Only intercept the paged index. The shell's complete selector catalogues use
 // their existing fixtures so this cannot hide a contract mismatch between them.
 export const routedIndexRecords = (url) => {
-  if (url.pathname === '/api/agents' && url.searchParams.has('listTab')) return agents
-  if (url.pathname === '/api/triggers' && url.searchParams.get('index') === '1') return triggers
-  if (url.pathname === '/api/executors' && url.searchParams.get('index') === '1') return computers
-  if (url.pathname === '/api/projects/directory') return projects
+  if (url.pathname === '/api/v1/agents' && url.searchParams.has('listTab')) return agents
+  if (url.pathname === '/api/v1/workflows/triggers' && url.searchParams.get('index') === '1') return triggers
+  if (url.pathname === '/api/v1/executors' && url.searchParams.get('index') === '1') return computers
+  if (url.pathname === '/api/v1/tasks/projects/directory') return projects
   return null
 }

@@ -28,7 +28,7 @@ export const createDocumentLinksFixture = (taskId: string, params: URLSearchPara
   let transferAttempt = 0
   let queuedCopy: typeof pages[number] | undefined
   let progressReads = 0
-  const linkPath = `/api/knowledge-base/tasks/${taskId}/links`
+  const linkPath = `/api/v1/knowledge/tasks/${taskId}/links`
   const spaces = [{ id: SPACE, name: 'Team knowledge', projectId: PROJECT, visibility: 'organization', canWrite: false },
     { id: PRIVATE, name: 'My Documents', projectId: PROJECT, visibility: 'private' }]
   const root = (spaceId: string): KnowledgeRootSpace => ({ spaceId, projectId: PROJECT,
@@ -36,18 +36,18 @@ export const createDocumentLinksFixture = (taskId: string, params: URLSearchPara
     visibility: spaceId === PRIVATE ? 'private' : 'organization', ownerAgentId: null,
     projectName: null, canWrite: false, canManageAccess: false, writeRestricted: false,
     updatedAt: '2026-11-05T09:00:00.000Z' })
-  const handles = (path: string) => path.startsWith(linkPath) || path.startsWith('/api/knowledge-base/spaces')
-    || path.startsWith('/api/knowledge-base/transfers') || path === '/api/knowledge-base/shared-with-me'
-    || path === '/api/knowledge-base/root' || path.startsWith('/api/knowledge-base/pages/')
+  const handles = (path: string) => path.startsWith(linkPath) || path.startsWith('/api/v1/knowledge/spaces')
+    || path.startsWith('/api/v1/knowledge/transfers') || path === '/api/v1/knowledge/shared-with-me'
+    || path === '/api/v1/knowledge/root' || path.startsWith('/api/v1/knowledge/pages/')
   const get = (path: string) => {
     if (path === linkPath) return structuredClone(links)
-    if (path === '/api/knowledge-base/spaces') return spaces
-    if (path === '/api/knowledge-base/root') return { myDocuments: root(PRIVATE),
+    if (path === '/api/v1/knowledge/spaces') return spaces
+    if (path === '/api/v1/knowledge/root') return { myDocuments: root(PRIVATE),
       projects: [], shared: [root(SPACE)], agentHomes: [], agentHomesTruncated: false,
       sharedTruncated: false, sharedWithMeCount: 0 }
-    if (path === '/api/knowledge-base/shared-with-me') return []
-    if (path.startsWith('/api/knowledge-base/pages/')) {
-      const selected = pages.find((entry) => entry.id === path.split('/')[4])
+    if (path === '/api/v1/knowledge/shared-with-me') return []
+    if (path.startsWith('/api/v1/knowledge/pages/')) {
+      const selected = pages.find((entry) => entry.id === path.split('/')[5])
       if (path.endsWith('/directory')) return selected ?? null
       if (path.split('/').length > 5) return []
       return selected ? { ...selected, latestVersion: { id: id(90), versionNumber: 1,
@@ -55,7 +55,7 @@ export const createDocumentLinksFixture = (taskId: string, params: URLSearchPara
         authorId: selected.createdBy, authorType: 'user', origin: 'user_authored', changeComment: null,
         bodyRef: null, attachmentId: null, sourceContentHash: null, trust: 'explicitly_confirmed' } } : null
     }
-    if (path.startsWith('/api/knowledge-base/transfers/')) {
+    if (path.startsWith('/api/v1/knowledge/transfers/')) {
       const done = ++progressReads > 1
       if (done && failQueued) {
         failQueued = false
@@ -67,7 +67,7 @@ export const createDocumentLinksFixture = (taskId: string, params: URLSearchPara
       return { transferId: id(99 + transferAttempt), operation: 'copy', status: done ? 'done' : 'running',
         done: done ? 2 : 1, total: 2, error: null }
     }
-    const spaceId = path.split('/')[4]
+    const spaceId = path.split('/')[5]
     if (path.endsWith('/page-summaries')) return pages.filter((entry) => entry.spaceId === spaceId)
     return spaces.find((entry) => entry.id === spaceId)
   }

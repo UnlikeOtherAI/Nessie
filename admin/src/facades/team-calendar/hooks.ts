@@ -20,7 +20,7 @@ export const useTeamCalendarWeek = (
   useApiQuery<TeamCalendarWeek>({
     enabled: Boolean(teamId),
     keepPrevious: true,
-    path: withQueryParams('/api/calendar/team-week', { from, people: people?.join(','), to }),
+    path: withQueryParams('/api/v1/comms/calendar/team-week', { from, people: people?.join(','), to }),
     queryKey: teamCalendarKeys.week(teamId, from, to, people),
     staleTime: 30_000,
   })

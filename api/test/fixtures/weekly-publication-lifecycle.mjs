@@ -70,9 +70,9 @@ export async function checkWeeklyPublicationLifecycle({ t, db, observer, sql, va
   }
   const windowMs = 168 * 3_600_000
   const originalRange = { from: new Date(+secondWednesday - windowMs).toISOString(), to: secondWednesday.toISOString() }
-  const calendarWeek = range => '/api/calendar/team-week?' + new URLSearchParams({ ...range, people: f.ada })
+  const calendarWeek = range => '/api/v1/comms/calendar/team-week?' + new URLSearchParams({ ...range, people: f.ada })
   const expectedOperation = 'personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1'
-  const endpoint = '/api/triggers/' + f.triggerId + '/weekly-projection'
+  const endpoint = '/api/v1/workflows/triggers/' + f.triggerId + '/weekly-projection'
   const consent = async (authorize, path = endpoint) => {
     signedIn = f.ada
     const proposal = await request('GET', path)
@@ -117,7 +117,7 @@ export async function checkWeeklyPublicationLifecycle({ t, db, observer, sql, va
   }
   if (retirement) {
     const active = f.activeRoom
-    await consent(true, `/api/triggers/${active.triggerId}/weekly-projection`)
+    await consent(true, `/api/v1/workflows/triggers/${active.triggerId}/weekly-projection`)
     const delivery = (triggerId, at) => db.agentTriggerDelivery.findUnique({
       where: { triggerId_dedupeKey: { triggerId, dedupeKey: `scheduled:${triggerId}:${at.toISOString()}` } },
       select: { id: true, dedupeKey: true, status: true, result: true },
@@ -133,7 +133,7 @@ export async function checkWeeklyPublicationLifecycle({ t, db, observer, sql, va
     assert.deepEqual(first.result, { messageId: publication.id, projectionGrantId: grant.id })
     assert.deepEqual(retained.map(({ id, content }) => ({ id, content })), [{ id: publication.id, content: '17' }])
     assert.equal((await room(f.destination.channelId)).deletedAt, null)
-    const { receipt: deletion } = await client.request('DELETE', `/api/channels/${f.destination.channelId}`,
+    const { receipt: deletion } = await client.request('DELETE', `/api/v1/messaging/channels/${f.destination.channelId}`,
       undefined, { userId: f.ada })
     assert.equal(deletion.status, 204)
     const retired = await room(f.destination.channelId)
@@ -157,7 +157,7 @@ export async function checkWeeklyPublicationLifecycle({ t, db, observer, sql, va
     assert.deepEqual(outcomes.get(continued.id), { reads: 1, writes: 1 })
     const activeState = await room(active.channelId)
     assert.deepEqual(activeState, { id: active.channelId, deletedAt: null, archivedAt: null })
-    const activeMessages = await request('GET', `/api/threads/${active.threadId}/messages`)
+    const activeMessages = await request('GET', `/api/v1/messaging/threads/${active.threadId}/messages`)
     assert.deepEqual(activeMessages.map(({ id, content }) => ({ id, content })),
       [{ id: continued.result.messageId, content: '29' }])
     t.diagnostic(JSON.stringify({ variant, grantId: grant.id, first, firstEffects, publication, deletion, retired,

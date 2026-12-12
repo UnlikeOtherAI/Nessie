@@ -29,15 +29,15 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
     await prisma.teamMember.create({ data: { teamId, userId: world.adminId, role: 'owner' } })
     registerDevMachineRoutes(app, deps)
     registerDevPlacementRoutes(app, deps)
-    const placement = '/api/dev/placement/' + taskId
-    const url = '/api/executors/' + world.executorId
+    const placement = '/api/v1/executors/dev/placement/' + taskId
+    const url = '/api/v1/executors/' + world.executorId
     const preference = { platform: 'windows', pinnedMachineId: world.executorId }
     assert.equal((await app.inject({ url: url + '/dev-settings', method: 'PUT',
       payload: { maxSessions: 2 } })).json().data.maxSessions, 2)
     const paused = await app.inject({ url: url + '/dev-pause', method: 'POST',
       payload: { until: new Date(Date.now() + 60_000).toISOString() } })
     assert.equal(paused.statusCode, 200, paused.body)
-    const inventory = await app.inject({ url: '/api/dev/machines' })
+    const inventory = await app.inject({ url: '/api/v1/executors/dev/machines' })
     assert.equal(inventory.json().data.machines[0].now.sessions.reason, 'work_paused')
     assert.equal((await app.inject({ url: url + '/dev-pause', method: 'DELETE' })).statusCode, 204)
     const edited = await app.inject({ url: placement, method: 'PUT', payload: preference })

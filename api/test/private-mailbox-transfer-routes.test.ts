@@ -36,9 +36,9 @@ const fixture = (input: { own?: boolean; role?: string; actorType?: 'user' | 'ag
 for (const role of ['member', 'admin', 'owner']) test(`a ${role} cannot enumerate or transfer someone else's private mailbox`, async () => {
   const f = fixture({ role })
   try {
-    const recipients = await f.app.inject({ method: 'GET', url: `/api/mailbox-connections/${mailboxId}/transfer-recipients` })
+    const recipients = await f.app.inject({ method: 'GET', url: `/api/v1/comms/mailbox-connections/${mailboxId}/transfer-recipients` })
     assert.equal(recipients.statusCode, 404)
-    const transfer = await f.app.inject({ method: 'POST', url: `/api/mailbox-connections/${mailboxId}/transfer`,
+    const transfer = await f.app.inject({ method: 'POST', url: `/api/v1/comms/mailbox-connections/${mailboxId}/transfer`,
       headers: { origin: 'https://app.example.test' }, payload: { recipientUserId } })
     assert.equal(transfer.statusCode, 404)
     assert.deepEqual(f.reads, Array(2).fill({ where: {
@@ -51,10 +51,10 @@ test('agent actors and untrusted origins never reach private transfer admission'
   const agent = fixture({ own: true, actorType: 'agent' })
   const human = fixture({ own: true })
   try {
-    const blocked = await agent.app.inject({ method: 'POST', url: `/api/mailbox-connections/${mailboxId}/transfer`,
+    const blocked = await agent.app.inject({ method: 'POST', url: `/api/v1/comms/mailbox-connections/${mailboxId}/transfer`,
       headers: { origin: 'https://app.example.test' }, payload: { recipientUserId } })
     assert.equal(blocked.statusCode, 403)
-    const csrf = await human.app.inject({ method: 'POST', url: `/api/mailbox-connections/${mailboxId}/transfer`,
+    const csrf = await human.app.inject({ method: 'POST', url: `/api/v1/comms/mailbox-connections/${mailboxId}/transfer`,
       headers: { origin: 'https://attacker.example' }, payload: { recipientUserId } })
     assert.equal(csrf.statusCode, 403)
     assert.equal(agent.reads.length + human.reads.length, 0)
@@ -66,7 +66,7 @@ test('transfer takes only a selected human id, never team overrides, emails or a
   try {
     for (const payload of [{ recipientUserId, teamId }, { email: 'jakub@example.test' },
       { recipientUserId, accepted: true }]) {
-      const response = await f.app.inject({ method: 'POST', url: `/api/mailbox-connections/${mailboxId}/transfer`,
+      const response = await f.app.inject({ method: 'POST', url: `/api/v1/comms/mailbox-connections/${mailboxId}/transfer`,
         headers: { origin: 'https://app.example.test' }, payload })
       assert.equal(response.statusCode, 400)
     }
@@ -148,7 +148,7 @@ test('an unidentified fresh recipient is refused before any mailbox ownership tr
     allowedCorsOrigins:new Set(['https://app.example.test']),config:{mode:'local'},
   } as unknown as RouteDeps,f.directory)
   try {
-    const response=await app.inject({method:'POST',url:`/api/mailbox-connections/${mailboxId}/transfer`,
+    const response=await app.inject({method:'POST',url:`/api/v1/comms/mailbox-connections/${mailboxId}/transfer`,
       headers:{origin:'https://app.example.test'},payload:{recipientUserId}})
     assert.equal(response.statusCode,403)
     assert.equal(transactions,0)

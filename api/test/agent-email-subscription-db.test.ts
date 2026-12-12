@@ -100,9 +100,9 @@ dbTest('a parent allows Atlas\'s emails and each person switches them for themse
     const app = Fastify({ logger: false })
     registerAgentEmailSubscriptionRoutes(app, { config: { email: READY_EMAIL }, prisma,
       requireActorContext: () => state.actor } as never)
-    const read = async () => (await app.inject({ method: 'GET', url: `/api/agents/${atlas.id}/email-subscription` }))
+    const read = async () => (await app.inject({ method: 'GET', url: `/api/v1/comms/agents/${atlas.id}/email-subscription` }))
     const press = (subscribed: boolean, agentId = atlas.id) => app.inject({ method: 'PUT', payload: { subscribed },
-      url: `/api/agents/${agentId}/email-subscription` })
+      url: `/api/v1/comms/agents/${agentId}/email-subscription` })
 
     assert.deepEqual((await read()).json().data, { subscribed: false, unavailable: null })
     assert.equal((await press(true)).statusCode, 200)
@@ -147,7 +147,7 @@ dbTest('a parent allows Atlas\'s emails and each person switches them for themse
     registerAgentEmailSubscriberPreviewRoutes(preview, { config: { api: { port: 5454 }, email: READY_EMAIL,
       mode: 'local' }, prisma, requireActorContext: () => state.actor } as never)
     const look = () => preview.inject({ method: 'GET',
-      url: `/api/agent-email/approvals/${approval.id}/subscriber-email` })
+      url: `/api/v1/comms/agent-email/approvals/${approval.id}/subscriber-email` })
     state.actor = parentActor
     const shown = await look()
     assert.equal(shown.statusCode, 200)

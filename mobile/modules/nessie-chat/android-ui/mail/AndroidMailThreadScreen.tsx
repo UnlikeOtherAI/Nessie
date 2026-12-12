@@ -60,11 +60,11 @@ export function AndroidMailThreadScreen({
     setProblem(undefined)
     try {
       const qs = folder ? `?folder=${encodeURIComponent(folder)}` : ''
-      const base = `/api/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
+      const base = `/api/v1/comms/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
         + `/threads/${encodeURIComponent(threadId)}`
       const [convRaw, usersRaw] = await Promise.all([
         api.get(`${base}${qs}`),
-        api.get('/api/users').catch(() => []),
+        api.get('/api/v1/identity/users').catch(() => []),
       ])
       const parsed = parseMailConversation(convRaw)
       setConversation(parsed)

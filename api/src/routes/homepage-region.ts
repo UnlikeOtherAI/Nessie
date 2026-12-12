@@ -5,7 +5,7 @@ export const registerHomepageRegionRoutes = (
   app: FastifyInstance,
   landingOrigins: ReadonlySet<string>,
 ): void => {
-  app.get('/api/homepage-region', { config: { public: true } }, async (request, reply) => {
+  app.get('/api/v1/identity/homepage-region', { config: { public: true } }, async (request, reply) => {
     // request.ip uses the server's existing trusted-proxy policy. No client-supplied IP parameter.
     reply.header('Cache-Control', 'private, no-store')
     // The landing is intentionally outside the API-wide credentialed CORS allowlist.

@@ -16,7 +16,7 @@ test('the actual effective-policy route publishes native supported pairs and tru
     scope: 'team', scopeId: actor.tenant.teamId, actorType: 'user', actorId: actor.actor.actorId,
     effect: 'allow', priority: 100, conditions: { requiresApproval: true } }] } as unknown as PrismaClient
   registerPolicyRoutes(app, { prisma, requireActorContext: () => actor } as unknown as RouteDeps)
-  const response = await app.inject({ method: 'GET', url: '/api/policy/effective' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/workflows/policy/effective' })
   assert.equal(response.statusCode, 200)
   const data = EffectivePolicySchema.parse(response.json().data)
   const native = data.decisions.filter(d => ['finance_issuer', 'finance_invoice', 'finance_credit',
@@ -40,7 +40,7 @@ test('effective-policy discovery returns the existing authentication refusal wit
   registerPolicyRoutes(app, { prisma, requireActorContext: (_request, reply) => {
     reply.code(401).send({ error: { code: 'UNAUTHORIZED' } }); return null
   } } as RouteDeps)
-  const response = await app.inject({ method: 'GET', url: '/api/policy/effective' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/workflows/policy/effective' })
   assert.equal(response.statusCode, 401)
   assert.equal(response.json().error.code, 'UNAUTHORIZED')
 })

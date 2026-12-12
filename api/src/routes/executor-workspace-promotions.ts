@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import {
   confirmExecutorWorkspacePromotion,
   ExecutorError,
@@ -34,14 +35,14 @@ export const registerExecutorWorkspacePromotionRoutes = (
 ): void => {
   const { config, encryptionKeyRing, prisma, rateLimiter, requireActorContext, requireUserActor } = deps
 
-  app.get('/api/executor-workspace-reviews/mine', async (request, reply) => {
+  app.get('/api/v1/executors/executor-workspace-reviews/mine', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     const reviews = await listOriginatingExecutorWorkspaceReviews(prisma, encryptionKeyRing, actorContext)
     return createApiResponse(OriginatingExecutorWorkspaceReviewRecordSchema.array().parse(reviews))
   })
 
-  app.post('/api/executor-workspace-promotions', async (request, reply) => {
+  app.post('/api/v1/executors/executor-workspace-promotions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     const body = parseInput(ExecutorWorkspacePromotionPrepareBodySchema, request.body, reply)
@@ -76,10 +77,10 @@ export const registerExecutorWorkspacePromotionRoutes = (
     }
   })
 
-  app.get('/api/executor-workspace-promotions/:promotionId', async (request, reply) => {
+  app.get('/api/v1/executors/executor-workspace-promotions/:promotionId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
-    const { promotionId } = request.params as { promotionId: string }
+    const { promotionId } = routeParams(request.params, 'promotionId')
     const promotion = await getExecutorWorkspacePromotionForUser(prisma, actorContext, promotionId)
     if (!promotion) {
       sendApiError(reply, 404, 'EXECUTOR_PROMOTION_NOT_FOUND', 'Workspace promotion not found')
@@ -91,12 +92,12 @@ export const registerExecutorWorkspacePromotionRoutes = (
     }))
   })
 
-  app.post('/api/executor-workspace-promotions/:promotionId/confirm', async (request, reply) => {
+  app.post('/api/v1/executors/executor-workspace-promotions/:promotionId/confirm', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     const body = parseInput(ConfirmExecutorAccessChangeBodySchema, request.body, reply)
     if (!body) return reply
-    const { promotionId } = request.params as { promotionId: string }
+    const { promotionId } = routeParams(request.params, 'promotionId')
     const promotion = await getExecutorWorkspacePromotionForUser(prisma, actorContext, promotionId)
     if (!promotion) {
       sendApiError(reply, 404, 'EXECUTOR_PROMOTION_NOT_FOUND', 'Workspace promotion not found')
@@ -154,12 +155,12 @@ export const registerExecutorWorkspacePromotionRoutes = (
     }
   })
 
-  app.post('/api/executor-workspace-promotions/:promotionId/reject', async (request, reply) => {
+  app.post('/api/v1/executors/executor-workspace-promotions/:promotionId/reject', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     const body = parseInput(ConfirmExecutorAccessChangeBodySchema, request.body, reply)
     if (!body) return reply
-    const { promotionId } = request.params as { promotionId: string }
+    const { promotionId } = routeParams(request.params, 'promotionId')
     try {
       const rejected = await rejectExecutorWorkspacePromotion(prisma, actorContext, {
         confirmationToken: body.confirmationToken,

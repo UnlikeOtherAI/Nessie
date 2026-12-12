@@ -52,10 +52,10 @@ try {
       await context.route('**/api/**', async route => {
         const request = route.request()
         const path = new URL(request.url()).pathname
-        if (path === '/api/events/stream') return route.continue({
-          url: `${API_URL}/api/events/stream?mode=${mode}`,
+        if (path === '/api/v1/messaging/events/stream') return route.continue({
+          url: `${API_URL}/api/v1/messaging/events/stream?mode=${mode}`,
         })
-        if (path === `/api/channels/${channelId}/call`) {
+        if (path === `/api/v1/messaging/channels/${channelId}/call`) {
           reads++
           if (mode === 'unavailable') return route.fulfill({ status: 503,
             json: { error: { code: 'UOA_PEOPLE_UNAVAILABLE', message: 'Unavailable' } } })
@@ -66,7 +66,7 @@ try {
             ringExpiresAt: new Date(Date.now() + 600_000).toISOString(), endedAt: null, revision: 1,
             participants: [], invites: [{ userId: ids.user, displayName: null, state: 'ringing', respondedAt: null }] } } })
         }
-        if (path === `/api/calls/${callId}/decline`) {
+        if (path === `/api/v1/messaging/calls/${callId}/decline`) {
           actions++
           return route.fulfill({ json: { data: {} } })
         }
@@ -75,8 +75,8 @@ try {
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
-      await page.routeWebSocket('**/api/activity*', socket => socket.onMessage(() => {}))
-      const read = page.waitForResponse(response => new URL(response.url()).pathname === `/api/channels/${channelId}/call`)
+      await page.routeWebSocket('**/api/v1/messaging/activity*', socket => socket.onMessage(() => {}))
+      const read = page.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/messaging/channels/${channelId}/call`)
       await page.goto(`${adminUrl}/admin/organisation?tab=profile`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
       await read
       await page.waitForFunction(() => document.readyState === 'complete')

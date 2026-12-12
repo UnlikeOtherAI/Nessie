@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 
 import {
@@ -24,7 +25,7 @@ import type { RouteDeps } from './types.js'
  * renaming, recolouring and deleting are changing it (any member, or an
  * organisation owner/admin), one path deeper — the board must be the
  * project's or it is `BOARD_NOT_FOUND` (`createBoardRouteGate`).
- * `GET /api/projects/:projectId/labels` stays as the project-wide read (every
+ * `GET /api/v1/tasks/projects/:projectId/labels` stays as the project-wide read (every
  * board's, each naming its `boardId`). Every change repaints the cards
  * through `board.updated`.
  */
@@ -49,21 +50,21 @@ export const registerTaskLabelRoutes = (app: FastifyInstance, deps: RouteDeps): 
   const repaint = (project: { id: string; organizationId: string }) =>
     repaintProjectBoards(prisma, realtimeHub, project)
 
-  app.get('/api/projects/:projectId/labels', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/labels', async (request, reply) => {
     const loaded = await loadProject(request, reply, { modify: false })
     if (!loaded) return reply
     const labels = await listProjectLabels(prisma, loaded.project.id)
     return createApiResponse({ labels: TaskLabelRecordSchema.array().parse(labels) })
   })
 
-  app.get('/api/projects/:projectId/boards/:boardId/labels', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/boards/:boardId/labels', async (request, reply) => {
     const loaded = await loadBoard(request, reply, { modify: false })
     if (!loaded) return reply
     const labels = await listBoardLabels(prisma, loaded.board.id)
     return createApiResponse({ labels: TaskLabelRecordSchema.array().parse(labels) })
   })
 
-  app.post('/api/projects/:projectId/boards/:boardId/labels', async (request, reply) => {
+  app.post('/api/v1/tasks/projects/:projectId/boards/:boardId/labels', async (request, reply) => {
     const loaded = await loadBoard(request, reply, { modify: true })
     if (!loaded) return reply
     const body = parseInput(CreateTaskLabelBodySchema, request.body, reply)
@@ -80,12 +81,12 @@ export const registerTaskLabelRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return reply.code(201).send(createApiResponse(TaskLabelRecordSchema.parse(result)))
   })
 
-  app.patch('/api/projects/:projectId/boards/:boardId/labels/:labelId', async (request, reply) => {
+  app.patch('/api/v1/tasks/projects/:projectId/boards/:boardId/labels/:labelId', async (request, reply) => {
     const loaded = await loadBoard(request, reply, { modify: true })
     if (!loaded) return reply
     const body = parseInput(UpdateTaskLabelBodySchema, request.body, reply)
     if (!body) return reply
-    const { labelId } = request.params as { labelId: string }
+    const { labelId } = routeParams(request.params, 'labelId')
     const result = await updateBoardLabel(prisma, loaded.board, labelId, body)
     if (isTaskLabelError(result)) {
       sendLabelError(reply, result)
@@ -95,10 +96,10 @@ export const registerTaskLabelRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return createApiResponse(TaskLabelRecordSchema.parse(result))
   })
 
-  app.delete('/api/projects/:projectId/boards/:boardId/labels/:labelId', async (request, reply) => {
+  app.delete('/api/v1/tasks/projects/:projectId/boards/:boardId/labels/:labelId', async (request, reply) => {
     const loaded = await loadBoard(request, reply, { modify: true })
     if (!loaded) return reply
-    const { labelId } = request.params as { labelId: string }
+    const { labelId } = routeParams(request.params, 'labelId')
     const result = await deleteBoardLabel(prisma, loaded.board, labelId)
     if ('error' in result) {
       sendLabelError(reply, result)

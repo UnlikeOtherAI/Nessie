@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { TicketActivityPageSchema, TicketActivityQuerySchema } from '@nessie/schemas'
 import { readTicketActivity, TicketHistoryError } from '@nessie/team-admin'
@@ -17,8 +18,8 @@ import type { RouteDeps } from './types.js'
 export const registerTicketHistoryRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const gate = createTaskActivityGate(deps)
 
-  app.get('/api/tasks/:taskId/activity', async (request, reply) => {
-    const { taskId } = request.params as { taskId: string }
+  app.get('/api/v1/tasks/:taskId/activity', async (request, reply) => {
+    const { taskId } = routeParams(request.params, 'taskId')
     const query = parseInput(TicketActivityQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply
     const access = await gate(request, reply, taskId)

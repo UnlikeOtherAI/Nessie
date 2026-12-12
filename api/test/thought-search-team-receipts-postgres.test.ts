@@ -203,7 +203,7 @@ dbTest('the Thoughts API ranks, marks and logs only the selected team\'s eligibl
 
   const search = async (as: AuthorizedActionContext, mode: string, limit: number): Promise<SearchHit[]> => {
     current = as
-    const response = await app.inject({ method: 'POST', url: '/api/thoughts/search',
+    const response = await app.inject({ method: 'POST', url: '/api/v1/agents/thoughts/search',
       payload: { query: QUERY, mode, limit, threshold: 0 } })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json() as { data: SearchHit[] }).data

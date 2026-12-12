@@ -43,9 +43,9 @@ const rosterKey = (teamId: string) => [...peopleKeys.all, 'family-parents', team
  * Everyone in the family, with what makes each a parent, another grown-up or a
  * child (docs/plans/2026-11-17-family-teams/parents-and-children.md#roles):
  * the team's roster as UOA (or, unbound, the install) answers it through
- * `GET /api/people`, the role from the roster, and supervision from
- * `GET /api/people/:userId/supervision`, and each person's chosen colour from
- * `GET /api/tasks/assignees` (as Lists reads it). Nothing of it is stored:
+ * `GET /api/v1/identity/people`, the role from the roster, and supervision from
+ * `GET /api/v1/identity/people/:userId/supervision`, and each person's chosen colour from
+ * `GET /api/v1/tasks/assignees` (as Lists reads it). Nothing of it is stored:
  * every read is one the work interface already makes.
  */
 export const useFamilyMembers = (options: { invitations?: boolean } = {}) => {
@@ -55,14 +55,14 @@ export const useFamilyMembers = (options: { invitations?: boolean } = {}) => {
   const roster = useQuery<PeopleRosterPage>({
     enabled: Boolean(teamId),
     queryKey: rosterKey(teamId),
-    queryFn: () => api.get(`/api/people?team=${encodeURIComponent(teamId)}&status=ACTIVE&limit=${FAMILY_ROSTER_LIMIT}`),
+    queryFn: () => api.get(`/api/v1/identity/people?team=${encodeURIComponent(teamId)}&status=ACTIVE&limit=${FAMILY_ROSTER_LIMIT}`),
   })
   const rows = useMemo(() => roster.data?.items ?? [], [roster.data])
   const userIds = useMemo(() => [...new Set(rows.flatMap((row) => (row.userId ? [row.userId] : [])))], [rows])
   const supervision = useQueries({
     queries: userIds.map((userId) => ({
       queryKey: supervisionKeys.member(teamId, userId),
-      queryFn: () => api.get<MemberSupervision>(`/api/people/${encodeURIComponent(userId)}/supervision`),
+      queryFn: () => api.get<MemberSupervision>(`/api/v1/identity/people/${encodeURIComponent(userId)}/supervision`),
       staleTime: 30_000,
     })),
   })

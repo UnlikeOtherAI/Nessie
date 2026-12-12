@@ -137,7 +137,7 @@ test('a cold connection suppresses the replayed backlog, a resumed one does not'
 /**
  * The incoming-call reader is the fifth subscriber, not a fifth connection.
  *
- * It used to open its own `/api/events/stream` with its own reconnect loop,
+ * It used to open its own `/api/v1/messaging/events/stream` with its own reconnect loop,
  * which is exactly the shape that made the route — which marks presence per
  * connection — flap a reading user offline.
  */
@@ -175,10 +175,10 @@ test('a frame that is not a call event is not one', () => {
   assert.equal(parseIncomingCallEvent({ ...callFrame(), id: undefined }), null)
 })
 
-test('exactly one file opens a connection to /api/events/stream', () => {
+test('exactly one file opens a connection to /api/v1/messaging/events/stream', () => {
   const openers = walk(SRC)
     .filter((file) => file.endsWith('.ts') || file.endsWith('.tsx'))
-    .filter((file) => /fetch\([^\n]*\/api\/events\/stream/.test(readFileSync(file, 'utf8')))
+    .filter((file) => /fetch\([^\n]*\/api\/v1\/messaging\/events\/stream/.test(readFileSync(file, 'utf8')))
     .map((file) => `src/${relative(SRC, file).replaceAll('\\', '/')}`)
 
   assert.deepEqual(openers, ['src/facades/realtime/event-stream.ts'])

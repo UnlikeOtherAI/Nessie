@@ -177,7 +177,7 @@ const mount = async (appUnderTest: AppSummaryRecord = app) => {
   const calls: ConnectCall[] = []
   const apiClient = {
     delete: async () => undefined,
-    get: async (path: string) => path === '/api/projects' ? [project] : [channel],
+    get: async (path: string) => path === '/api/v1/tasks/projects' ? [project] : [channel],
     patch: async () => undefined,
     post: async (path: string, body: unknown) => {
       calls.push({ body, path })
@@ -239,7 +239,7 @@ test('the dialog posts personal scope by default and posts only the explicitly s
     await settle()
     assert.deepEqual(harness.calls[0], {
       body: { scopeType: 'user' },
-      path: '/api/apps/kilo-support/connect',
+      path: '/api/v1/integrations/apps/kilo-support/connect',
     })
   } finally {
     await harness.unmount()
@@ -280,7 +280,7 @@ test('the dialog posts personal scope by default and posts only the explicitly s
     await settle()
     assert.deepEqual(channelHarness.calls[0], {
       body: { scopeId: CHANNEL_ID, scopeType: 'channel' },
-      path: '/api/apps/kilo-support/connect',
+      path: '/api/v1/integrations/apps/kilo-support/connect',
     })
   } finally {
     await channelHarness.unmount()
@@ -317,7 +317,7 @@ test('the dialog posts personal scope by default and posts only the explicitly s
     await settle()
     assert.deepEqual(projectHarness.calls[0], {
       body: { scopeId: project.id, scopeType: 'project' },
-      path: '/api/apps/kilo-support/connect',
+      path: '/api/v1/integrations/apps/kilo-support/connect',
     })
   } finally {
     await projectHarness.unmount()

@@ -160,7 +160,7 @@ dbTest('40 nearer hidden rows never consume the 40-row HNSW arm limit for ticket
   for (const kind of ['ticket', 'message'] as const) {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/search?${new URLSearchParams({ query: 'meaningonly', kinds: kind, mode: 'hybrid', limit: '10' })}`,
+      url: `/api/v1/messaging/search?${new URLSearchParams({ query: 'meaningonly', kinds: kind, mode: 'hybrid', limit: '10' })}`,
     })
     assert.equal(response.statusCode, 200, response.body)
     const result = (response.json() as { data: EntitySearchResponse }).data

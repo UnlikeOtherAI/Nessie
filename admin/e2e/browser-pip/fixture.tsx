@@ -68,7 +68,7 @@ const api = {
   },
   get: async (path: string) => {
     if (path.endsWith('/screenshot')) return { imageDataUrl: world.tabs[world.activeTab]?.picture ?? null }
-    if (path === `/api/browser-sessions/${SESSION_ID}`) return detail()
+    if (path === `/api/v1/executors/browser-sessions/${SESSION_ID}`) return detail()
     throw new Error(`The fixture does not answer ${path}`)
   },
   post: async (path: string) => {

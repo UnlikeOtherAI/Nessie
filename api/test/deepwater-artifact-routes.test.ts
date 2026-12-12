@@ -225,7 +225,7 @@ const buildApp = async (s: Seed, actor: () => AuthorizedActionContext) => {
 }
 
 const path = (runId: string, artifact: string) =>
-  `/api/integrations/products/deep-water/research-runs/${runId}/artifacts/${artifact}`
+  `/api/v1/integrations/products/deep-water/research-runs/${runId}/artifacts/${artifact}`
 
 dbTest('the requester downloads the exact report and sources, and copies the markdown', async (t) => {
   const s = await seed()

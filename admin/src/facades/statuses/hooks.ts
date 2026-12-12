@@ -8,7 +8,7 @@ const STATUS_INVALIDATIONS = [statusKeys.all, userKeys.all, presenceKeys.all] as
 
 export const useStatuses = () =>
   useApiQuery<UserStatusRecord[]>({
-    path: '/api/statuses',
+    path: '/api/v1/identity/statuses',
     queryKey: statusKeys.all,
   })
 
@@ -21,7 +21,7 @@ export const useCreateStatus = () =>
     label: string
   }>({
     invalidate: STATUS_INVALIDATIONS,
-    mutationFn: (api, input) => api.post('/api/statuses', input),
+    mutationFn: (api, input) => api.post('/api/v1/identity/statuses', input),
   })
 
 export const useUpdateStatus = () =>
@@ -34,25 +34,25 @@ export const useUpdateStatus = () =>
     statusId: string
   }>({
     invalidate: STATUS_INVALIDATIONS,
-    mutationFn: (api, { statusId, ...body }) => api.patch(`/api/statuses/${statusId}`, body),
+    mutationFn: (api, { statusId, ...body }) => api.patch(`/api/v1/identity/statuses/${statusId}`, body),
   })
 
 export const useDeleteStatus = () =>
   useApiMutation<{ ok: true }, string>({
     invalidate: STATUS_INVALIDATIONS,
-    mutationFn: (api, statusId) => api.delete(`/api/statuses/${statusId}`),
+    mutationFn: (api, statusId) => api.delete(`/api/v1/identity/statuses/${statusId}`),
   })
 
 export const useActivateStatus = () =>
   useApiMutation<UserStatusRecord, string>({
     invalidate: STATUS_INVALIDATIONS,
-    mutationFn: (api, statusId) => api.post(`/api/statuses/${statusId}/activate`),
+    mutationFn: (api, statusId) => api.post(`/api/v1/identity/statuses/${statusId}/activate`),
   })
 
 export const useClearActiveStatus = () =>
   useApiMutation<{ ok: true }, void>({
     invalidate: STATUS_INVALIDATIONS,
-    mutationFn: (api) => api.delete('/api/statuses/active'),
+    mutationFn: (api) => api.delete('/api/v1/identity/statuses/active'),
   })
 
 export const useCreateStatusSchedule = () =>
@@ -69,11 +69,11 @@ export const useCreateStatusSchedule = () =>
     timezone?: string
   }>({
     invalidate: STATUS_INVALIDATIONS,
-    mutationFn: (api, { statusId, ...body }) => api.post(`/api/statuses/${statusId}/schedules`, body),
+    mutationFn: (api, { statusId, ...body }) => api.post(`/api/v1/identity/statuses/${statusId}/schedules`, body),
   })
 
 export const useDeleteStatusSchedule = () =>
   useApiMutation<UserStatusRecord, { scheduleId: string; statusId: string }>({
     invalidate: STATUS_INVALIDATIONS,
-    mutationFn: (api, { scheduleId, statusId }) => api.delete(`/api/statuses/${statusId}/schedules/${scheduleId}`),
+    mutationFn: (api, { scheduleId, statusId }) => api.delete(`/api/v1/identity/statuses/${statusId}/schedules/${scheduleId}`),
   })

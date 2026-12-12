@@ -77,7 +77,7 @@ export const registerDeepCrmRoutes = (
 ): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
-  app.post('/api/integrations/products/:productSlug/sync', async (request, reply) => {
+  app.post('/api/v1/integrations/products/:productSlug/sync', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -111,7 +111,7 @@ export const registerDeepCrmRoutes = (
     return createApiResponse(IntegratedProductResponseSchema.parse(product))
   })
 
-  app.get('/api/integrations/products/:productSlug/agent-tools', async (request, reply) => {
+  app.get('/api/v1/integrations/products/:productSlug/agent-tools', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -128,7 +128,7 @@ export const registerDeepCrmRoutes = (
   })
 
   // The About tab's groups: the Access tab's rows with no agent, for the session team.
-  app.get('/api/integrations/products/:productSlug/tool-groups', async (request, reply) => {
+  app.get('/api/v1/integrations/products/:productSlug/tool-groups', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply

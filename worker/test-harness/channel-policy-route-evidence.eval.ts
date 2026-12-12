@@ -216,10 +216,10 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       const { variant, channelId, threadId, allowed, forbidden } = row
       const configured = variant.startsWith('configured')
       const revoked = variant === 'configured-revoked'
-      const route = `/api/threads/${threadId}/messages`
+      const route = `/api/v1/messaging/threads/${threadId}/messages`
       const exactSourceRoute = `${route}/${row.visibleId}`
       const base = { frozen, ...row }
-      const policy = await api('manager', 'PATCH', `/api/channels/${channelId}`, {
+      const policy = await api('manager', 'PATCH', `/api/v1/messaging/channels/${channelId}`, {
         decisionPolicy: {
           ...DEFAULT_CHANNEL_DECISION_POLICY, enabled: true,
           questions: [{ id: 'record', instructions: 'Should a record be made?', options: [
@@ -300,7 +300,7 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
         assert.ok(proof.some(record => record.verified && record.triggerDeliveryIds.includes(run.triggerDelivery!.id)))
       }
       if (revoked) {
-        const withdrawal = await api('manager', 'DELETE', `/api/channels/${channelId}/members/${team.insiderId}`)
+        const withdrawal = await api('manager', 'DELETE', `/api/v1/messaging/channels/${channelId}/members/${team.insiderId}`)
         save(`${variant}-withdrawal.json`, withdrawal)
         assert.equal(withdrawal.status, 204, withdrawal.body)
         const after = await api('manager', 'GET', route)

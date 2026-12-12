@@ -44,9 +44,9 @@ export function useChannelsInboxData(api: ChatSession, enabled = true) {
     setProblem(undefined)
     try {
       const [accRes, sumRes, unreadRes] = await Promise.allSettled([
-        api.get('/api/mail/accounts'),
-        api.get('/api/mail/accounts/summary'),
-        api.get('/api/channels/inbox/unread'),
+        api.get('/api/v1/comms/mail/accounts'),
+        api.get('/api/v1/comms/mail/accounts/summary'),
+        api.get('/api/v1/messaging/channels/inbox/unread'),
       ])
       if (accRes.status === 'fulfilled') setAccounts(parseMailAccounts(accRes.value))
       if (sumRes.status === 'fulfilled') setSummary(parseMailSummary(sumRes.value))
@@ -88,7 +88,7 @@ export function useChannelsInboxData(api: ChatSession, enabled = true) {
     if (!force && foldersByAccount[key]) return
     setLoadingFolders(current => ({ ...current, [key]: true }))
     try {
-      const url = `/api/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}/folders`
+      const url = `/api/v1/comms/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}/folders`
       const raw = await api.get(url)
       setFoldersByAccount(current => ({ ...current, [key]: parseMailFolders(raw) }))
     } finally {
@@ -109,7 +109,7 @@ export function useChannelsInboxData(api: ChatSession, enabled = true) {
       return current
     })
     try {
-      await api.request('/api/channels/inbox/mark-read', 'POST', input)
+      await api.request('/api/v1/messaging/channels/inbox/mark-read', 'POST', input)
     } finally {
       void refresh(false)
     }

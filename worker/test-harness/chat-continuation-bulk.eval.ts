@@ -350,7 +350,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
         }
         assert.ok(assignment, 'A healthy restart predecessor needs a durable assigned context')
         assert.ok(providerInputSha256, 'Wait for the admitted root to reach its real loopback inference boundary')
-        const cancelled = await api.observeSignedResource('POST', '/api/runs/' + predecessor.run.id + '/cancel')
+        const cancelled = await api.observeSignedResource('POST', '/api/v1/agents/runs/' + predecessor.run.id + '/cancel')
         assert.equal(cancelled.status, 202, cancelled.body)
         assert.equal(JSON.parse(cancelled.body).data.status, 'cancel_requested')
         const reached = await processing
@@ -374,7 +374,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
         const prepared = await prepareContinuationPredecessor(prisma, {
           entry: family, predecessorRunId: predecessor.run.id, resourceQuery,
           runQueued: (id, scenario, onStart) => runQueued(id, messages => scenario([...messages]), undefined, onStart),
-          createGoal: id => api.observeSignedResource('POST', '/api/goals', { sourceRunId: id,
+          createGoal: id => api.observeSignedResource('POST', '/api/v1/tasks/goals', { sourceRunId: id,
             spec: { schemaVersion: 1, objective: 'Complete the synthetic evidence task',
               criteria: [{ id: 'result', requirement: 'Provide the final result', required: true }] } }),
         })

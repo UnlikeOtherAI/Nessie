@@ -19,7 +19,7 @@ import { recruitKeys } from '../recruits/keys'
 import { specialistTeamKeys } from '../specialist-teams/keys'
 import { agentTemplateKeys } from './keys'
 
-const templatePath = (key: string | undefined): string => `/api/agent-templates/${encodeURIComponent(key ?? '')}`
+const templatePath = (key: string | undefined): string => `/api/v1/agents/agent-templates/${encodeURIComponent(key ?? '')}`
 
 const CHECK_RUNNING = new Set(['pending', 'checking'])
 export const isAgentTemplateCheckRunning = (detail: AgentTemplateDetail | undefined): boolean =>
@@ -28,7 +28,7 @@ export const isAgentTemplateCheckRunning = (detail: AgentTemplateDetail | undefi
 export const useAgentTemplates = (enabled: boolean) =>
   useApiQuery<AgentTemplatesResponse>({
     enabled,
-    path: '/api/agent-templates',
+    path: '/api/v1/agents/agent-templates',
     queryKey: agentTemplateKeys.list,
   })
 
@@ -99,7 +99,7 @@ export const useUploadAgentTemplate = () => {
     mutationFn: async (file: File): Promise<AgentTemplateImportResponse> => {
       const form = new FormData()
       form.append('file', file)
-      const response = await fetch(`${getBaseUrl()}/api/agent-templates/import`, {
+      const response = await fetch(`${getBaseUrl()}/api/v1/agents/agent-templates/import`, {
         body: form,
         headers: token ? { authorization: `Bearer ${token}` } : {},
         method: 'POST',
@@ -134,7 +134,7 @@ export const useDownloadAgentTemplate = () => {
   })
 }
 
-const agentPackagePath = (agentId: string): string => `/api/agents/${encodeURIComponent(agentId)}/package`
+const agentPackagePath = (agentId: string): string => `/api/v1/agents/${encodeURIComponent(agentId)}/package`
 
 export const useAgentPackageSummary = (agentId: string, enabled: boolean) =>
   useApiQuery<AgentPackageExportSummary>({

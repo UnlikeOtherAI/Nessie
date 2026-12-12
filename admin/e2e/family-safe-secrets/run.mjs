@@ -78,9 +78,9 @@ try {
   console.log(`family-safe-secrets: team ${teamId}`)
 
   const person = async (who) => {
-    const directory = await request('/api/users', family.token)
+    const directory = await request('/api/v1/identity/users', family.token)
     let user = directory.find((entry) => entry.email === who.email)
-    if (!user) user = await request('/api/users', family.token, { body: { ...who, role: 'member' }, method: 'POST' })
+    if (!user) user = await request('/api/v1/identity/users', family.token, { body: { ...who, role: 'member' }, method: 'POST' })
     await prisma.teamMember.upsert({ where: { teamId_userId: { teamId, userId: user.id } },
       create: { teamId, userId: user.id, role: 'member' }, update: {} })
     const session = await request('/api/auth/session', null, { body: { email: who.email, password: who.password }, method: 'POST' })
@@ -89,15 +89,15 @@ try {
   const gran = await person(GRAN)
   const tom = await person(TOM)
   const uma = await person(UMA)
-  await request(`/api/people/${tom.id}/supervision`, family.token, { body: { ageBand: '8-9', supervised: true }, method: 'PUT' })
-  const channels = await request('/api/channels', family.token)
+  await request(`/api/v1/identity/people/${tom.id}/supervision`, family.token, { body: { ageBand: '8-9', supervised: true }, method: 'PUT' })
+  const channels = await request('/api/v1/messaging/channels', family.token)
   const main = channels.filter((channel) => channel.type === 'standard' && channel.visibility === 'public'
     && !channel.systemChannelType).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0]
-  const projects = await request('/api/projects', family.token)
+  const projects = await request('/api/v1/tasks/projects', family.token)
   const parents = projects.filter((project) => project.visibility === 'protected' && project.id !== main.projectId)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0]
   assert.ok(parents?.id, 'the family has its parents\' project')
-  await call(`/api/projects/${parents.id}/members`, family.token, { body: { userId: gran.id }, method: 'POST' })
+  await call(`/api/v1/tasks/projects/${parents.id}/members`, family.token, { body: { userId: gran.id }, method: 'POST' })
   check('a family with a parent, Gran (a grown-up let into the Safe), Uma (a grown-up who is not) and Tom (supervised)')
 
   const open = async (width, { language = 'en-GB', token = family.token } = {}) => {
@@ -237,7 +237,7 @@ try {
     await context.close()
   }
 
-  const secrets = await request('/api/secrets', family.token)
+  const secrets = await request('/api/v1/workflows/secrets', family.token)
   const saved = secrets.find((secret) => secret.description === broadband)
   assert.deepEqual([saved.userName, saved.webAddress, saved.note],
     ['carter.home', 'https://broadband.example', 'The router is in the hall cupboard.'])
@@ -294,20 +294,20 @@ try {
   // ── A child and an ordinary member are refused on the server ──
   {
     const reference = saved.reference
-    const childProof = await call('/api/secrets/reveal-verification', tom.token, { body: { currentPassword: TOM.password }, method: 'POST' })
+    const childProof = await call('/api/v1/workflows/secrets/reveal-verification', tom.token, { body: { currentPassword: TOM.password }, method: 'POST' })
     assert.equal(childProof.status, 403)
     assert.equal(childProof.body.error.code, 'SUPERVISED_MEMBER')
-    const childReveal = await call(`/api/secrets/${reference}/reveal`, tom.token, { body: {}, method: 'POST' })
+    const childReveal = await call(`/api/v1/workflows/secrets/${reference}/reveal`, tom.token, { body: {}, method: 'POST' })
     assert.equal(childReveal.status, 403)
     assert.equal(childReveal.body.error.code, 'SUPERVISED_MEMBER')
     assert.equal(JSON.stringify(childReveal.body).includes(FAKE_CHANGED), false)
     check('Tom (supervised) is refused proving presence and the reveal, on the server')
 
-    const listed = await request('/api/secrets', uma.token)
+    const listed = await request('/api/v1/workflows/secrets', uma.token)
     assert.equal(listed.some((secret) => secret.reference === reference), false, 'Uma does not list the Safe\'s logins')
-    assert.equal((await call('/api/secrets/reveal-verification', uma.token, { body: { currentPassword: UMA.password },
+    assert.equal((await call('/api/v1/workflows/secrets/reveal-verification', uma.token, { body: { currentPassword: UMA.password },
       method: 'POST' })).status, 200)
-    const umaReveal = await call(`/api/secrets/${reference}/reveal`, uma.token, { body: {}, method: 'POST' })
+    const umaReveal = await call(`/api/v1/workflows/secrets/${reference}/reveal`, uma.token, { body: {}, method: 'POST' })
     assert.equal(umaReveal.status, 403)
     assert.equal(umaReveal.body.error.code, 'SECRET_REVEAL_DENIED')
     assert.equal(JSON.stringify(umaReveal.body).includes(FAKE_CHANGED), false)
@@ -405,7 +405,7 @@ try {
     assert.deepEqual(errors, [])
     await context.close()
   }
-  const memberReveal = await call(`/api/secrets/${(await request('/api/secrets', family.token))
+  const memberReveal = await call(`/api/v1/workflows/secrets/${(await request('/api/v1/workflows/secrets', family.token))
     .find((secret) => secret.name === KEY).reference}/reveal`, uma.token, { body: {}, method: 'POST' })
   assert.equal(memberReveal.body.error.code, 'SECRET_REVEAL_DENIED', 'an ordinary member may not see the team\'s key')
   check('an ordinary member is refused the work team\'s key on the server')

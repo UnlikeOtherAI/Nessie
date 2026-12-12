@@ -5,12 +5,12 @@ const assert = (value, message) => { if (!value) throw new Error(message) }
 /** Real menu gestures and browser storage, with deliberately shuffled HTTP reads. */
 export const verifyMailboxOrder = async ({ context, page, menu, shots, width }) => {
   const baseline = await page.evaluate(async () => ({
-    accounts: (await (await fetch('/api/mail/accounts')).json()).data,
+    accounts: (await (await fetch('/api/v1/comms/mail/accounts')).json()).data,
     me: (await (await fetch('/api/auth/me')).json()).data,
   }))
   let accounts = [...baseline.accounts].reverse()
   let me = baseline.me
-  await context.route('**/api/mail/accounts', (route) => route.fulfill({
+  await context.route('**/api/v1/comms/mail/accounts', (route) => route.fulfill({
     contentType: 'application/json', body: JSON.stringify({ data: accounts }),
   }))
   await context.route('**/api/auth/me', (route) => route.fulfill({

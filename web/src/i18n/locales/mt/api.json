@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Limiti tar-rata",
     "window": "Il-limiti huma għal kull tieqa fissa u jiġu infurzati qabel ma jinqara anke l-korp tat-talba. Talba miċħuda hija <code>429</code> bil-kodiċi <code>RATE_LIMITED</code> u header <code>Retry-After</code> f’sekondi.",
-    "buckets": "Ħafna buckets huma marbuta mal-IP tal-klijent; dawk sensittivi għall-kredenzjali — id-dħul, it-tiġdid, it-tikkonferma tal-password, il-kitba tal-kredenzjali tal-MCP — iżommu wkoll kontatur għal kull kont u jiċħdu meta <em>jekk</em> wieħed minnhom jaqbeż, sabiex indirizz wieħed li jiffoka fuq ħafna kontijiet u kont wieħed attakkat minn ħafna indirizzi kulħadd jiltaqa’ ma’ ħajt. Id-dħul ikollu default ta’ 10 tentattivi għal kull IP u 5 għal kull indirizz tal-email f’għaxar minuti; l-ippostjar ta’ messaġġ ikollu default ta’ 60 kull minuta; il-kitbiet taħt <code>/api/agents</code> għal 60 kull minuta. Kull limitu huwa konfigurabbli għal kull tqegħid, għalhekk aħseb f’dawn bħala d-default li jintbagħtu, mhux bħala kuntratt. Il-kontrolli tas-saħħa u l-istreams fil-ħin reali huma eżentati."
+    "buckets": "Ħafna buckets huma marbuta mal-IP tal-klijent; dawk sensittivi għall-kredenzjali — id-dħul, it-tiġdid, it-tikkonferma tal-password, il-kitba tal-kredenzjali tal-MCP — iżommu wkoll kontatur għal kull kont u jiċħdu meta <em>jekk</em> wieħed minnhom jaqbeż, sabiex indirizz wieħed li jiffoka fuq ħafna kontijiet u kont wieħed attakkat minn ħafna indirizzi kulħadd jiltaqa’ ma’ ħajt. Id-dħul ikollu default ta’ 10 tentattivi għal kull IP u 5 għal kull indirizz tal-email f’għaxar minuti; l-ippostjar ta’ messaġġ ikollu default ta’ 60 kull minuta; il-kitbiet taħt <code>/api/v1/agents</code> għal 60 kull minuta. Kull limitu huwa konfigurabbli għal kull tqegħid, għalhekk aħseb f’dawn bħala d-default li jintbagħtu, mhux bħala kuntratt. Il-kontrolli tas-saħħa u l-istreams fil-ħin reali huma eżentati."
   },
   "realtime": {
     "heading": "Fil-ħin reali",
     "intro": "Li tagħmel polling għal lista hija triq ħażina biex issegwi konversazzjoni. Hemm tliet endpoints ta’ streaming minflok:",
-    "events": "<code>GET /api/events/stream</code> — server-sent events għal kollox li l-persuna mdaħħla tista’ tara.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events għal thread wieħed. Jirrispetta <code>Last-Event-ID</code>, sabiex ir-rikonnessjoni tkompli minflok ma tibdax mill-ġdid.",
-    "activity": "<code>GET /api/activity</code> — WebSocket li jġorr il-feed tal-attività.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — server-sent events għal kollox li l-persuna mdaħħla tista’ tara.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — server-sent events għal thread wieħed. Jirrispetta <code>Last-Event-ID</code>, sabiex ir-rikonnessjoni tkompli minflok ma tibdax mill-ġdid.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — WebSocket li jġorr il-feed tal-attività.",
     "token": "Il-browsers ma jistgħux isettjaw headers fuq il-handshake tal-WebSocket, għalhekk ir-route tal-WebSocket jaċċetta wkoll it-token tal-aċċess bħala parametru tal-query <code>?token=</code>. Dak huwa l-uniku post fejn token jitpoġġa f’URL; kull route oħra tieħdu fl-header."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Messaġġ jeħtieġ jew <code>content</code> xi ftit, jew mill-inqas attachment wieħed imqallab. Ibgħat <code>Idempotency-Key</code> u talba li terġa’ tiġi pprovata tirriżolvi ruħha fil-messaġġ li l-ewwel tentattiv ħoloq, minflok ma tibgħat kopja tieni.",
       "created": "Messaġġ ġdid huwa <code>201</code>:",
       "replay": "Replay tal-istess idempotency key iwieġeb b’<code>200</code> bil-messaġġ oriġinali u b’<code>pendingAgentInvites</code> vojt, għax l-ewwel tentattiv diġà għamel l-allert u d-dispatch li l-array tiddeskrivi.",
-      "refusals": "Żewġ rifjuti f’din ir-route jiswew li jiġu ttrattati b’mod espliċitu. Kontenut ogħla mil-limitu tat-tul tal-chat huwa <code>413 MESSAGE_TOO_LARGE</code>, u r-rispons it-tajjeb huwa li tittella’ t-test bħala fajl. Kontenut li strutturalment jidher bħal kredenzjali huwa <code>422 SECRET_INTERCEPTED</code> — is-server jirrifjuta qabel ma l-messaġġ jinħażen, jiġi ddispatchjat jew jinkiteb fil-log, u l-kredenzjali għandha tmur f’<code>/api/secrets</code>."
+      "refusals": "Żewġ rifjuti f’din ir-route jiswew li jiġu ttrattati b’mod espliċitu. Kontenut ogħla mil-limitu tat-tul tal-chat huwa <code>413 MESSAGE_TOO_LARGE</code>, u r-rispons it-tajjeb huwa li tittella’ t-test bħala fajl. Kontenut li strutturalment jidher bħal kredenzjali huwa <code>422 SECRET_INTERCEPTED</code> — is-server jirrifjuta qabel ma l-messaġġ jinħażen, jiġi ddispatchjat jew jinkiteb fil-log, u l-kredenzjali għandha tmur f’<code>/api/v1/workflows/secrets</code>."
     }
   }
 }

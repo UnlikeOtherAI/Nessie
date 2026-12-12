@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { SecretLoginFieldsInputSchema } from '@nessie/schemas'
 import { z } from 'zod'
@@ -81,7 +82,7 @@ export const registerSecretRoutes = (
     registerSecretRevealRoutes(app, deps, rosterDeps)
     registerSecretUpdateRoute(app, deps, rosterDeps)
 
-    app.get('/api/secrets', async (request, reply) => {
+    app.get('/api/v1/workflows/secrets', async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
       const authority = await prepareSecretVaultAuthority(prisma, actorContext, { rosterDeps })
@@ -92,7 +93,7 @@ export const registerSecretRoutes = (
       return createApiResponse(secrets.map((secret) => publicSecret(secret, manageable.has(secret.id))))
     })
 
-    app.post('/api/secrets', async (request, reply) => {
+    app.post('/api/v1/workflows/secrets', async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
       if (actorContext.actor.actorType !== 'user') {
@@ -179,7 +180,7 @@ export const registerSecretRoutes = (
       return reply.code(201).send(createApiResponse(publicSecret(secret, true)))
     })
 
-    app.post('/api/secrets/:reference/rotate', async (request, reply) => {
+    app.post('/api/v1/workflows/secrets/:reference/rotate', async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
       if (actorContext.actor.actorType !== 'user') {
@@ -190,7 +191,7 @@ export const registerSecretRoutes = (
       if (!body) return reply
       const authority = await prepareSecretVaultAuthority(prisma, actorContext, { fresh: true, rosterDeps })
       const secret = await findSecretInTeam(prisma, authority, actorContext.tenant.organizationId,
-        (request.params as { reference: string }).reference)
+        routeParams(request.params, 'reference').reference)
       if (!secret) {
         sendApiError(reply, 404, 'SECRET_NOT_FOUND', 'Secret not found.')
         return reply
@@ -234,7 +235,7 @@ export const registerSecretRoutes = (
       return createApiResponse(publicSecret(rotated, true))
     })
 
-    app.post('/api/secrets/:reference/revoke', async (request, reply) => {
+    app.post('/api/v1/workflows/secrets/:reference/revoke', async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
       if (actorContext.actor.actorType !== 'user') {
@@ -243,7 +244,7 @@ export const registerSecretRoutes = (
       }
       const authority = await prepareSecretVaultAuthority(prisma, actorContext, { fresh: true, rosterDeps })
       const secret = await findSecretInTeam(prisma, authority, actorContext.tenant.organizationId,
-        (request.params as { reference: string }).reference)
+        routeParams(request.params, 'reference').reference)
       if (!secret) {
         sendApiError(reply, 404, 'SECRET_NOT_FOUND', 'Secret not found.')
         return reply
@@ -281,7 +282,7 @@ export const registerSecretRoutes = (
       return createApiResponse(publicSecret(revoked, true))
     })
 
-    app.post('/api/secrets/:reference/grants', async (request, reply) => {
+    app.post('/api/v1/workflows/secrets/:reference/grants', async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
       if (actorContext.actor.actorType !== 'user') {
@@ -301,7 +302,7 @@ export const registerSecretRoutes = (
       }
       const authority = await prepareSecretVaultAuthority(prisma, actorContext, { fresh: true, rosterDeps })
       const secret = await findSecretInTeam(prisma, authority, actorContext.tenant.organizationId,
-        (request.params as { reference: string }).reference)
+        routeParams(request.params, 'reference').reference)
       if (!secret) {
         sendApiError(reply, 404, 'SECRET_NOT_FOUND', 'Secret not found.')
         return reply

@@ -61,7 +61,7 @@ const ALREADY_DECIDED = 'That sign-in request was already decided or has expired
 export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { config, prisma, requireActorContext } = deps
 
-  app.get('/api/mcp/agent-access/authorization', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/agent-access/authorization', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(PendingQuerySchema, request.query, reply)
@@ -104,7 +104,7 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
     })
   })
 
-  app.get('/api/mcp/agent-access/authorization/in-progress', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/agent-access/authorization/in-progress', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     return createApiResponse({
@@ -112,7 +112,7 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
     })
   })
 
-  app.post('/api/mcp/agent-access/authorization/decide', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/agent-access/authorization/decide', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(DecideBodySchema, request.body, reply)
@@ -184,7 +184,7 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
    * pairing switch may be locked for this team, and a document scope needs
    * this team's own SSO identity.
    */
-  app.post('/api/mcp/agent-access/authorization/teams', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/agent-access/authorization/teams', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(TeamStepBodySchema, request.body, reply)
@@ -237,7 +237,7 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
     return createApiResponse({ remaining: outcome.remaining })
   })
 
-  app.post('/api/mcp/agent-access/authorization/finish', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/agent-access/authorization/finish', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(RequestBodySchema, request.body, reply)
@@ -259,7 +259,7 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
     return createApiResponse({ approved: true, redirectTo, remaining: [] })
   })
 
-  app.post('/api/mcp/agent-access/authorization/cancel', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/agent-access/authorization/cancel', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(RequestBodySchema, request.body, reply)

@@ -154,7 +154,7 @@ dbTest('Latest shows a person only the pages they may open', async (t) => {
   const latestAs = async (actor: 'alice' | 'bob', query = '') => {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/knowledge-base/latest${query}`,
+      url: `/api/v1/knowledge/latest${query}`,
       headers: { 'x-kb-latest-actor': actor },
     })
     assert.equal(response.statusCode, 200, response.body)

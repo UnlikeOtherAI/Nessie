@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -49,7 +50,7 @@ export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void =
 
   // Org-scoped read of active runs — the "what is running right now / who can I
   // stop" surface (buzz #2453, #1593).
-  app.get('/api/runs/active', async (request, reply) => {
+  app.get('/api/v1/agents/runs/active', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -73,11 +74,11 @@ export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   // Cooperative, accountable cancel. A queued/approval-suspended run is cancelled
   // immediately; a running run gets a flag the agentic loop honours between
   // iterations and tool-call batches.
-  app.post('/api/runs/:runId/cancel', async (request, reply) => {
+  app.post('/api/v1/agents/runs/:runId/cancel', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { runId } = request.params as { runId: string }
+    const { runId } = routeParams(request.params, 'runId')
     const result = await requestRunCancellation(prisma, {
       sourceActor: actorContext,
       cancelledByUserId: actorContext.actor.actorId,
@@ -128,11 +129,11 @@ export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   // there with a checkpoint that Continue or a reply resumes; its notice says
   // so and carries `metadata.runStop` with `stopReason: 'paused'`. Anything
   // that is not working has nothing to pause.
-  app.post('/api/runs/:runId/pause', async (request, reply) => {
+  app.post('/api/v1/agents/runs/:runId/pause', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { runId } = request.params as { runId: string }
+    const { runId } = routeParams(request.params, 'runId')
     const result = await requestRunPause(prisma, {
       sourceActor: actorContext,
       organizationId: actorContext.tenant.organizationId,
@@ -164,11 +165,11 @@ export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void =
 
   // Restart a terminal failed/cancelled run: a fresh run replaying the same input
   // and thread, linked to the original via `restartOfRunId`.
-  app.post('/api/runs/:runId/restart', async (request, reply) => {
+  app.post('/api/v1/agents/runs/:runId/restart', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { runId } = request.params as { runId: string }
+    const { runId } = routeParams(request.params, 'runId')
     const result = await restartRun(prisma, actorContext, {
       organizationId: actorContext.tenant.organizationId,
       runId,
@@ -227,11 +228,11 @@ export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   // Resume a run that stopped with saved work, seeding the new run from the
   // stopped run's durable checkpoint. Restart stays available and does not
   // consume the checkpoint; Continue claims it exactly once.
-  app.post('/api/runs/:runId/continue', async (request, reply) => {
+  app.post('/api/v1/agents/runs/:runId/continue', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { runId } = request.params as { runId: string }
+    const { runId } = routeParams(request.params, 'runId')
     const result = await continueRun(prisma, actorContext, {
       humanAuthority: deps.humanAuthority,
       organizationId: actorContext.tenant.organizationId,

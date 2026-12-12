@@ -47,7 +47,7 @@ extension ClientsFinanceRead {
     for _ in 0..<10 {
       var query: [String: Any] = ["snapshot": point.map(snapshot) ?? ["ledgerId": ledgerId], "filter": filter, "limit": 100]
       if let cursor { query["cursor"] = cursor }
-      let response = try await read("/api/finance/native/" + kind + "s/query", query)
+      let response = try await read("/api/v1/finance/native/" + kind + "s/query", query)
       let received = response["snapshot"]
       let coverage = response["coverage"]
       let source = response["sourceIdentity"].text
@@ -106,7 +106,7 @@ extension ClientsFinanceRead {
     let point = invoices.point
     var totals = [String: ClientsFinanceBalance]()
     for (id, invoice) in invoices.records {
-      let path = Self.query("/api/finance/native/invoices/" + id + "/balance", snapshot(point))
+      let path = Self.query("/api/v1/finance/native/invoices/" + id + "/balance", snapshot(point))
       let read = try await self.read(path)
       let balance = read["balance"]
       let currency = invoice["calculation"]["currency"].text
@@ -155,7 +155,7 @@ extension ClientsFinanceRead {
       let sources = try await inventory(kind, client: client, ledgerId: ledger, basis: "economic_debtor", at: point)
       for (id, value) in sources.records {
         let source = ["kind": kind, kind + "Id": id]
-        let response = try await read("/api/finance/native/allocations/query", ["source": source, "snapshot": snapshot(point)])
+        let response = try await read("/api/v1/finance/native/allocations/query", ["source": source, "snapshot": snapshot(point)])
         let capacity = response["capacity"]
         let compatibility = response["compatibility"]
         let currency = kind == "credit" ? value["calculation"]["currency"].text : value["money"]["currency"].text

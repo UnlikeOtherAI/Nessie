@@ -95,7 +95,7 @@ dbTest('paired credentials manage website chat over HTTP with the same limits as
       assert.equal(created.isError, false, JSON.stringify(created.payload))
       const target = { endpointId: created.payload.endpointId as string }
       const readPage = async () => {
-        const response = await admin.inject({ method: 'GET', url: `/api/comms/website-chat/${target.endpointId}` })
+        const response = await admin.inject({ method: 'GET', url: `/api/v1/comms/website-chat/${target.endpointId}` })
         assert.equal(response.statusCode, 200, response.body)
         return response.json().data
       }

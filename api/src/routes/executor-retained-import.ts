@@ -24,7 +24,7 @@ const DaemonOperation = z.discriminatedUnion('operation', [RetainedImportCommitS
  */
 export function registerRetainedImportRoutes(app: FastifyInstance, deps: RouteDeps): void {
   registerRetainedIssuerRoutes(app, deps)
-  app.get('/api/retained-t3-import/grants', async (request, reply) => {
+  app.get('/api/v1/executors/retained-t3-import/grants', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(z.object({ executorId: z.string().uuid() }).strict(), request.query, reply)
@@ -33,7 +33,7 @@ export function registerRetainedImportRoutes(app: FastifyInstance, deps: RouteDe
     try { return createApiResponse(await listRetainedImportGrants(deps.prisma, actor, params.executorId)) }
     catch (error) { if (sendExecutorError(reply, error)) return reply; throw error }
   })
-  app.post('/api/retained-t3-import/challenges', async (request, reply) => {
+  app.post('/api/v1/executors/retained-t3-import/challenges', async (request, reply) => {
     const caller = deps.requireActorContext(request, reply)
     if (!caller || !deps.requireUserActor(caller, reply)) return reply
     const input = parseInput(RetainedImportChallengeInputSchema, request.body, reply)
@@ -48,7 +48,7 @@ export function registerRetainedImportRoutes(app: FastifyInstance, deps: RouteDe
       return createApiResponse(await createRetainedImportChallenge(deps.prisma, actor.actorContext, input))
     } catch (error) { if (sendExecutorError(reply, error)) return reply; throw error }
   })
-  app.post('/api/retained-t3-import/leases', async (request, reply) => {
+  app.post('/api/v1/executors/retained-t3-import/leases', async (request, reply) => {
     const caller = deps.requireActorContext(request, reply)
     if (!caller || !deps.requireUserActor(caller, reply)) return reply
     const input = parseInput(RetainedImportLeaseInputSchema, request.body, reply)
@@ -63,7 +63,7 @@ export function registerRetainedImportRoutes(app: FastifyInstance, deps: RouteDe
       return createApiResponse(await createRetainedImportReadLease(deps.prisma, actor.actorContext, input))
     } catch (error) { if (sendExecutorError(reply, error)) return reply; throw error }
   })
-  app.get('/api/retained-t3-import/grants/:grantId', async (request, reply) => {
+  app.get('/api/v1/executors/retained-t3-import/grants/:grantId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(GrantParams, request.params, reply)
@@ -72,7 +72,7 @@ export function registerRetainedImportRoutes(app: FastifyInstance, deps: RouteDe
     try { return createApiResponse(await readRetainedImportGrant(deps.prisma, actor, params.grantId)) }
     catch (error) { if (sendExecutorError(reply, error)) return reply; throw error }
   })
-  app.delete('/api/retained-t3-import/grants/:grantId', async (request, reply) => {
+  app.delete('/api/v1/executors/retained-t3-import/grants/:grantId', async (request, reply) => {
     const caller = deps.requireActorContext(request, reply)
     if (!caller || !deps.requireUserActor(caller, reply)) return reply
     const params = parseInput(GrantParams, request.params, reply)

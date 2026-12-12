@@ -10,7 +10,7 @@ type Definition = { name: string;
 type Registration = { definition: Definition; signal: AbortSignal }
 type EvaluationApi = Parameters<typeof createToolGroupEvaluationTransport>[0]
 type Call = { method: string; path: string; body?: unknown }
-const base = '/api/inference/tool-group-evaluations'
+const base = '/api/v1/inference/tool-group-evaluations'
 const campaignId = '3237c06a-bb6f-48ef-b514-cd7c1a337494'
 const selector = { bankHash: 'a'.repeat(64), caseId: 'fixture', variantId: 'cs-natural',
   modelPreset: 'qwen3.8-27b', repeat: 1, trialId: '72833e99-f747-5c7f-8d68-3c7a289a25d7' } as const

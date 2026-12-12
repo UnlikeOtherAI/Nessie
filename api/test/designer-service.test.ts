@@ -562,7 +562,7 @@ test('the chat route accepts a boolean quickSetup and refuses anything else', as
     const post = (payload: Record<string, unknown>) => app.inject({
       method: 'POST',
       payload: { formState: baseFormState, messages: [], ...payload },
-      url: '/api/designer/chat',
+      url: '/api/v1/agents/designer/chat',
     })
     for (const quickSetup of [true, false, undefined]) {
       const accepted = await post(quickSetup === undefined ? {} : { quickSetup })

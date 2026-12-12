@@ -132,11 +132,11 @@ test('signed Run now owner finds the published exact-space reply', { timeout: 90
   for (const route of ['listing', 'direct', 'global', 'channel', 'globalControl', 'channelControl']) {
     await wave(route, async ({ row, api }) => {
       const target = route.endsWith('Control') ? row.control : row.reply
-      const thread = '/api/threads/' + row.thread + '/messages'
+      const thread = '/api/v1/messaging/threads/' + row.thread + '/messages'
       const query = '?query=' + encodeURIComponent(target.content)
       const url = route === 'listing' ? thread : route === 'direct' ? thread + '/' + target.id :
-        route.startsWith('global') ? '/api/search' + query + '&kinds=message' :
-          '/api/channels/' + row.channelId + '/messages/search' + query
+        route.startsWith('global') ? '/api/v1/messaging/search' + query + '&kinds=message' :
+          '/api/v1/messaging/channels/' + row.channelId + '/messages/search' + query
       const { status, requestId, signedEvidence, body } = await api.observeRecipient(url, row.userId)
       assert.equal(status, 200, body)
       const data = JSON.parse(body).data

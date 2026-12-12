@@ -42,7 +42,7 @@ export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope 
   const scope = options?.scope ?? 'visible'
   return useApiQuery<AgentRecord[]>({
     enabled: options?.enabled ?? true,
-    path: scope === 'all' ? '/api/agents?scope=all' : '/api/agents',
+    path: scope === 'all' ? '/api/v1/agents?scope=all' : '/api/v1/agents',
     queryKey: scope === 'all' ? agentKeys.allScopes : agentKeys.all,
     schema: AgentRecordSchema.array(),
   })
@@ -53,7 +53,7 @@ export const agentDetailQueryOptions = (apiClient: ApiClient, content: TeamConte
     enabled: content.key !== null && Boolean(agentId),
     queryFn: () =>
       runInAdmittedTeamContent(content, () =>
-        apiClient.get(`/api/agents/${encodeURIComponent(agentId ?? '')}`, AgentRecordSchema),
+        apiClient.get(`/api/v1/agents/${encodeURIComponent(agentId ?? '')}`, AgentRecordSchema),
       ),
     queryKey: agentKeys.detail(agentId, content.generation),
     refetchInterval: (query) =>
@@ -98,7 +98,7 @@ export const useChannelPlaceableAgents = () => {
 export const usePausedPrivateAgentCount = (enabled: boolean) =>
   useApiQuery<PausedPrivateAgentCount>({
     enabled,
-    path: '/api/agents/paused-private-count',
+    path: '/api/v1/agents/paused-private-count',
     queryKey: agentKeys.pausedPrivateCount,
   })
 
@@ -111,8 +111,8 @@ export const useAgentModelOptions = (agentId?: string, options?: { privateCreate
   return useAdmittedQuery<AgentModelOption[]>({
     enabled: options?.enabled ?? true,
     path: agentId
-      ? withQueryParams('/api/agents/models', { agentId })
-      : privateCreate ? '/api/agents/models?scope=private_create' : '/api/agents/models',
+      ? withQueryParams('/api/v1/agents/models', { agentId })
+      : privateCreate ? '/api/v1/agents/models?scope=private_create' : '/api/v1/agents/models',
     placeholderData: (previousData, previousQuery) =>
       previousQuery !== undefined && previousQuery.queryKey.at(-1) === scope && previousQuery.queryKey[2] === catalogue
         ? previousData
@@ -123,7 +123,7 @@ export const useAgentModelOptions = (agentId?: string, options?: { privateCreate
 }
 
 export const fetchAgentStatus = (apiClient: ApiClient, agentId: string): Promise<AgentStatusResponse> =>
-  apiClient.get(`/api/agents/${agentId}/status`)
+  apiClient.get(`/api/v1/agents/${agentId}/status`)
 
 export const useAgentStatus = (agentId?: string) =>
   useApiQuery<AgentStatusResponse>({
@@ -138,7 +138,7 @@ export const useAgentAvailability = (agentId?: string, enabled = true) => {
   const scope = content.generation
   return useAdmittedQuery<AgentAvailabilityProjection>({
     enabled: Boolean(agentId) && enabled,
-    path: `/api/agents/${agentId ?? ''}/availability`,
+    path: `/api/v1/agents/${agentId ?? ''}/availability`,
     placeholderData: (previousData, previousQuery) =>
       previousQuery !== undefined && previousQuery.queryKey[1] === agentId && previousQuery.queryKey.at(-1) === scope
         ? previousData
@@ -153,7 +153,7 @@ export const useAgentActivity = (agentId?: string) =>
   useApiQuery<AgentActivityResponse>({
     enabled: Boolean(agentId),
     keepPrevious: true,
-    path: `/api/agents/${agentId}/activity`,
+    path: `/api/v1/agents/${agentId}/activity`,
     queryKey: agentKeys.activity(agentId),
   })
 
@@ -161,7 +161,7 @@ export const useAgentRunFailures = (agentId?: string) =>
   useApiQuery<AgentRunFailuresResponse>({
     enabled: Boolean(agentId),
     keepPrevious: true,
-    path: `/api/agents/${agentId}/run-failures`,
+    path: `/api/v1/agents/${agentId}/run-failures`,
     queryKey: agentKeys.runFailures(agentId),
   })
 
@@ -169,12 +169,12 @@ export const useAgentChildren = (agentId?: string) =>
   useApiQuery<AgentChild[]>({
     enabled: Boolean(agentId),
     keepPrevious: true,
-    path: `/api/agents/${agentId}/children`,
+    path: `/api/v1/agents/${agentId}/children`,
     queryKey: agentKeys.children(agentId),
   })
 
 export const fetchAgentDocuments = (apiClient: ApiClient, agentId: string): Promise<AgentDocumentsResponse> =>
-  apiClient.get(`/api/agents/${agentId}/docs`)
+  apiClient.get(`/api/v1/agents/${agentId}/docs`)
 
 export const useAgentDocuments = (agentId?: string) =>
   useApiQuery<AgentDocumentsResponse>({
@@ -193,7 +193,7 @@ const agentConversationsPath = (
   cursor: string | undefined,
   room: AgentConversationRoom | null,
 ): string =>
-  withQueryParams(`/api/agents/${encodeURIComponent(agentId)}/conversations`, {
+  withQueryParams(`/api/v1/agents/${encodeURIComponent(agentId)}/conversations`, {
     channelId: room?.channelId ?? undefined,
     cursor,
     limit: room?.pageSize ?? undefined,
@@ -290,7 +290,7 @@ export const useRunToolCalls = (agentId?: string, runId?: string) =>
   useApiQuery<ToolCallEntry[]>({
     enabled: Boolean(agentId && runId),
     keepPrevious: true,
-    path: `/api/agents/${agentId}/runs/${runId}/tools`,
+    path: `/api/v1/agents/${agentId}/runs/${runId}/tools`,
     queryKey: agentKeys.runTools(agentId, runId),
   })
 
@@ -299,7 +299,7 @@ export const CONVERSATION_SUGGESTIONS_REUSE_MS = 10_000
 export const useAgentConversationSuggestions = (agentId: string, channelId: string) =>
   useApiQuery({
     gcTime: CONVERSATION_SUGGESTIONS_REUSE_MS,
-    path: withQueryParams(`/api/agents/${encodeURIComponent(agentId)}/conversation-suggestions`, { channelId }),
+    path: withQueryParams(`/api/v1/agents/${encodeURIComponent(agentId)}/conversation-suggestions`, { channelId }),
     placeholderData: undefined,
     queryKey: agentKeys.suggestions(agentId, channelId),
     refetchInterval: (query) => (query.state.data?.refreshing ? 3_000 : 60_000),
@@ -311,7 +311,7 @@ export const useAgentConversationSuggestions = (agentId: string, channelId: stri
 export const useAgentList = (tab: 'mine' | 'shared' | 'built-in') =>
   usePagedList<AgentRecord>({
     params: { listTab: tab, scope: 'all' },
-    path: '/api/agents',
+    path: '/api/v1/agents',
     preferenceKey: 'agents',
     queryKey: agentKeys.all,
     schema: AgentRecordSchema.array(),
@@ -322,7 +322,7 @@ const RetiredIdsSchema = z.string().uuid().array()
 
 export const useRetiredAgentIds = () =>
   useAdmittedQuery<string[]>({
-    path: '/api/agents/retired-identities',
+    path: '/api/v1/agents/retired-identities',
     queryKey: (generation) => agentKeys.retired(generation),
     schema: RetiredIdsSchema,
   })

@@ -62,7 +62,7 @@ const createUser = async (
   password: string,
   role: 'owner' | 'member' = 'member',
 ): Promise<CreatedUser> => {
-  const res = await fetch(`${API}/api/users`, {
+  const res = await fetch(`${API}/api/v1/identity/users`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',

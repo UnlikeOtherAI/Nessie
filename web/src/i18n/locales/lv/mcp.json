@@ -7,7 +7,7 @@
     "heading": "Nessie atrodas abās pusēs",
     "intro": "To vērts precīzi pateikt, jo abas puses ir viegli sajaukt, un tās dzīvo apzināti dažādos ceļos.",
     "items": [
-      "<strong>Izejoši.</strong> Nessie ir MCP <em>klients</em>. Jūs savienojat serverus, ko kāds cits darbina, un rīki, ko tie piedāvā, kļūst par rīkiem, ko jūsu aģenti var izmantot. Pārvaldības virsma ir <code>/api/mcp/*</code>.",
+      "<strong>Izejoši.</strong> Nessie ir MCP <em>klients</em>. Jūs savienojat serverus, ko kāds cits darbina, un rīki, ko tie piedāvā, kļūst par rīkiem, ko jūsu aģenti var izmantot. Pārvaldības virsma ir <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Ienākoši.</strong> Nessie ir arī MCP <em>serveris</em>. Aģents, kas darbojas citur — Claude Code vai Codex izstrādātāja datorā —, var piekļūt jūsu dēļiem un dokumentiem. Šis galapunkts ir <code>POST /mcp</code>, apzināti ārpus <code>/api</code>, lai abas pretējās nozīmes nebūtu viens ceļa segments vienu no otra."
     ]
   },
@@ -37,8 +37,8 @@
         "<strong>Kataloga ieraksts</strong> ir servera definīcija — tā nosaukums, transports, autentifikācijas veids. To raksta vienreiz, un to var koplietot.",
         "<strong>Instance</strong> ir šis ieraksts, uzstādīts vienā darbības jomā ar akreditācijas datiem, kas tam piekļūst. Jebkurai lietotnei varat pievienot tik daudz instanču, cik nepieciešams — dažādās komandās vai vienā auditorijā."
       ],
-      "appStore": "Atveriet <strong>Apps</strong>, lai atrastu ierakstu un pārvaldītu savienojumus. Operatori var lasīt pamatierakstus un instances adresēs <code>/api/mcp/catalog</code> un <code>/api/mcp/instances</code>.",
-      "discovery": "Ja servera vēl nav katalogā, <code>POST /api/mcp/discover</code> pieņem URL un atgriež to, ko serveris par sevi saka, un <code>POST /api/mcp/library/import</code> ieved ierakstu no publiskās serveru bibliotēkas. Pirmā palaišanas savienojumu var izveidot arī tieši no URL ar <code>POST /api/apps/custom</code>."
+      "appStore": "Atveriet <strong>Apps</strong>, lai atrastu ierakstu un pārvaldītu savienojumus. Operatori var lasīt pamatierakstus un instances adresēs <code>/api/v1/integrations/mcp/catalog</code> un <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Ja servera vēl nav katalogā, <code>POST /api/v1/integrations/mcp/discover</code> pieņem URL un atgriež to, ko serveris par sevi saka, un <code>POST /api/v1/integrations/mcp/library/import</code> ieved ierakstu no publiskās serveru bibliotēkas. Pirmā palaišanas savienojumu var izveidot arī tieši no URL ar <code>POST /api/v1/integrations/apps/custom</code>."
     },
     "transports": {
       "heading": "Transporti",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Kā Nessie autentificējas serverī",
       "methods": "Kataloga ierakstā ir deklarēta viena no piecām metodēm: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> vai <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> ir galvenes injekcija, un ierakstā ir teikts, kura galvene un kāds priedēklis — tātad <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> un <code>X-Auth-Token: Token …</code> ir visas viena un tā pati metode, kas konfigurēta citādi. Pati atslēga tiek ievietota vienreiz ar <code>POST /api/mcp/instances/:instanceId/secret</code> un nekad vairs nav nolasāma; neviena atbilde no instances maršrutiem nenes akreditācijas datu atsauci.",
-      "oauth": "<code>oauth2</code> ir divās formās. Serverim ar fiksētiem galapunktiem tie ir tā kataloga ierakstā. Serverim, kas publicē standarta metadatus, nekas nav jākonfigurē: Nessie nolasa aizsargātā resursa un autorizācijas servera dokumentus un pats izveido klientu caur dinamisku klienta reģistrāciju vai caur klienta ID metadatu dokumentu, ko tas publicē savā well-known ceļā. Abos gadījumos rokasspiediens ir <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, kam seko pakalpojumu sniedzēja novirzīšana atpakaļ uz <code>GET /api/mcp/oauth/callback</code>. Stāvokļa marķieris ir vienreizējs, glabāts datubāzē un derīgs desmit minūtes, un PKCE vienmēr tiek izmantots.",
+      "apiKey": "<code>api_key</code> ir galvenes injekcija, un ierakstā ir teikts, kura galvene un kāds priedēklis — tātad <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> un <code>X-Auth-Token: Token …</code> ir visas viena un tā pati metode, kas konfigurēta citādi. Pati atslēga tiek ievietota vienreiz ar <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> un nekad vairs nav nolasāma; neviena atbilde no instances maršrutiem nenes akreditācijas datu atsauci.",
+      "oauth": "<code>oauth2</code> ir divās formās. Serverim ar fiksētiem galapunktiem tie ir tā kataloga ierakstā. Serverim, kas publicē standarta metadatus, nekas nav jākonfigurē: Nessie nolasa aizsargātā resursa un autorizācijas servera dokumentus un pats izveido klientu caur dinamisku klienta reģistrāciju vai caur klienta ID metadatu dokumentu, ko tas publicē savā well-known ceļā. Abos gadījumos rokasspiediens ir <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, kam seko pakalpojumu sniedzēja novirzīšana atpakaļ uz <code>GET /api/mcp/oauth/callback</code>. Stāvokļa marķieris ir vienreizējs, glabāts datubāzē un derīgs desmit minūtes, un PKCE vienmēr tiek izmantots.",
       "personal": "Viens noteikums pārsteidz cilvēkus: pat organizācijas īpašnieks nevar piesaistīt personisku vai OAuth marķieri kādam citam. Kopīga akreditācija ir iespējama tikai API atslēgas ierakstam, kas ir apstiprināts kā tāds; viss cits tiek noraidīts. Akreditācija, kas pieder personai, paliek akreditācija, kas pieder šai personai."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Apstiprinājuma vārti rīku izsaukumos",
-      "body": "Daži rīku izsaukumi apstājas un gaida personu. Kad tas notiek, palaidums neizdodas: izsaukums tiek iesaldēts — rīka nosaukums, tā argumentu jaukājs un pietiekams stāvoklis, lai atsāktu — un apstiprinājuma pieprasījums parādās <code>/api/approvals</code>, lai kāds to atbildētu. Atsākšana ir idempotenta, tāpēc dublēts apstiprinājums nevar izpildīt izsaukumu divreiz. Persona, kas lemj, redz ierobežotu kopsavilkumu par to, kas tiek prasīts; precīzie argumenti un izcelsmes palaidums paliek serverī.",
+      "body": "Daži rīku izsaukumi apstājas un gaida personu. Kad tas notiek, palaidums neizdodas: izsaukums tiek iesaldēts — rīka nosaukums, tā argumentu jaukājs un pietiekams stāvoklis, lai atsāktu — un apstiprinājuma pieprasījums parādās <code>/api/v1/workflows/approvals</code>, lai kāds to atbildētu. Atsākšana ir idempotenta, tāpēc dublēts apstiprinājums nevar izpildīt izsaukumu divreiz. Persona, kas lemj, redz ierobežotu kopsavilkumu par to, kas tiek prasīts; precīzie argumenti un izcelsmes palaidums paliek serverī.",
       "intro": "Ir divi atšķirīgi vārti, un tie ir konfigurēti atšķirīgi.",
       "items": [
         "<strong>Struktūras vārti</strong> ir dažu iebūvētu rīku īpašība un nav konfigurējami. Sūtīšana no aģenta pastkastes vai no savienotas, Gmail melnraksta sūtīšana, kontu atvienošana, kalendāra notikuma izveide, mainīšana vai atcelšana, un pārlūkprogrammas darbība, kas rakstītu vietnē, kurā pārlūkprogramma nav pieteikta, ir visi vārtoti šādi. Tiem ir 24 stundu logs, lai uz tiem atbildētu, nevis parastās 30 minūtes.",

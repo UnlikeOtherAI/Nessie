@@ -68,10 +68,10 @@ struct ChatDirectory {
 
   static func read(_ api: ChatAPI) async throws -> Self {
     async let identity = api.get("/api/auth/me")
-    async let rooms = api.get("/api/channels")
-    async let roster = api.get("/api/agents?scope=all")
-    async let personal = api.get("/api/personal-assistant")
-    async let directory = try? api.get("/api/users")
+    async let rooms = api.get("/api/v1/messaging/channels")
+    async let roster = api.get("/api/v1/agents?scope=all")
+    async let personal = api.get("/api/v1/messaging/personal-assistant")
+    async let directory = try? api.get("/api/v1/identity/users")
     let (me, channels, agents, assistant) = try await (identity, rooms, roster, personal)
     let people = await directory?.items ?? []
     try Task.checkCancellation()
@@ -116,7 +116,7 @@ struct ChatInbox: View {
     let unreadFilter = unread
     let filterChannel = channelID
     var target = URLComponents()
-    target.path = unreadMessages ? "/api/channels/unread" : "/api/threads/activity"
+    target.path = unreadMessages ? "/api/v1/messaging/channels/unread" : "/api/v1/messaging/threads/activity"
     var query: [URLQueryItem] = []
     if unreadMessages, let filterChannel { query.append(.init(name: "channelId", value: filterChannel)) }
     if !unreadMessages, unreadFilter { query.append(.init(name: "unread", value: "true")) }
@@ -156,7 +156,7 @@ struct ChatInbox: View {
         var body: [String: Any] = ["channelIds": [item["channelId"].text]]
         let thread = item["threadId"].text
         if !thread.isEmpty { body["threadId"] = thread }
-        _ = try await api.page("/api/channels/unread/read", "POST", body)
+        _ = try await api.page("/api/v1/messaging/channels/unread/read", "POST", body)
         NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
         await load()
       } catch { problem = error.localizedDescription }
@@ -170,7 +170,7 @@ struct ChatInbox: View {
       defer { markingAllRead = false }
       do {
         let body: [String: Any] = channelID.map { ["channelIds": [$0]] } ?? [:]
-        _ = try await api.page("/api/channels/unread/read", "POST", body)
+        _ = try await api.page("/api/v1/messaging/channels/unread/read", "POST", body)
         NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
         await load()
       } catch { problem = error.localizedDescription }
@@ -183,7 +183,7 @@ struct ChatInbox: View {
     Task {
       defer { markingRead.remove(root) }
       do {
-        try await api.get("/api/threads/" + item["threadId"].text + "/read", "POST", [
+        try await api.get("/api/v1/messaging/threads/" + item["threadId"].text + "/read", "POST", [
           "rootMessageId": root, "lastReadMessageId": item["latestReply"].id,
         ])
         NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
@@ -398,7 +398,7 @@ struct AgentChatHome: View {
     var body: [String: Any] = ["channelId": channel.id]
     if let message { body["message"] = message }
     if let clientMessageId { body["clientMessageId"] = clientMessageId }
-    let r = try await api.get("/api/agents/" + agent.id + "/conversations", "POST", body)
+    let r = try await api.get("/api/v1/agents/" + agent.id + "/conversations", "POST", body)
     guard UUID(uuidString: r["conversation"].id) != nil else {
       throw ChatFailure(message: L("Could not start a conversation. Please try again."))
     }
@@ -440,7 +440,7 @@ struct AgentChatHome: View {
   @MainActor private func loadSuggestions() async {
     guard rows.isEmpty,
       let result = try? await api.get(
-        "/api/agents/" + agent.id + "/conversation-suggestions?channelId=" + channel.id),
+        "/api/v1/agents/" + agent.id + "/conversation-suggestions?channelId=" + channel.id),
       !Task.isCancelled
     else { return }
     let items = result["questions"].items.map(\.text).filter { !$0.isEmpty }
@@ -452,7 +452,7 @@ struct AgentChatHome: View {
     Task {
       defer { markingRead.remove(row.id) }
       do {
-        _ = try await api.page("/api/channels/unread/read", "POST", [
+        _ = try await api.page("/api/v1/messaging/channels/unread/read", "POST", [
           "channelIds": [channel.id], "threadId": row.id,
         ])
         await load(resetQuery: true)
@@ -472,10 +472,10 @@ struct AgentChatHome: View {
       defer { updatingStartChoice = false }
       do {
         let updated = try await api.get(
-          "/api/channels/" + channel.id + "/conversation-start", "PATCH",
+          "/api/v1/agents/channels/" + channel.id + "/conversation-start", "PATCH",
           ["startWithLatestConversation": next])
         startWithLatest = updated["startWithLatestConversation"].yes
-        if let fresh = (try? await api.get("/api/channels"))?.items.first(where: { $0.id == channel.id }) {
+        if let fresh = (try? await api.get("/api/v1/messaging/channels"))?.items.first(where: { $0.id == channel.id }) {
           onChannelUpdated(fresh)
         }
       } catch {
@@ -493,7 +493,7 @@ struct AgentChatHome: View {
     if !append { loadedQuery = queryText }
     defer { loading = false }
     var target = URLComponents()
-    target.path = "/api/agents/" + agent.id + "/conversations"
+    target.path = "/api/v1/agents/" + agent.id + "/conversations"
     var query = [URLQueryItem(name: "channelId", value: channel.id)]
     if !queryText.isEmpty { query.append(.init(name: "q", value: queryText)) }
     if append, let cursor { query.append(.init(name: "cursor", value: cursor)) }
@@ -878,13 +878,13 @@ struct ChatCreate: View {
           guard !label.isEmpty else { return }
           var body: [String: Any] = ["label": label, "teamId": api.teamID, "visibility": visibility]
           if project.isEmpty { body["scope"] = "standalone" } else { body["projectId"] = project }
-          let c = try await api.get("/api/channels", "POST", body)
+          let c = try await api.get("/api/v1/messaging/channels", "POST", body)
           open("/channels/" + c.id)
         } else {
           let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
           guard !trimmed.isEmpty else { return }
           let p = try await api.get(
-            "/api/projects", "POST", ["name": trimmed, "teamId": api.teamID, "visibility": visibility])
+            "/api/v1/tasks/projects", "POST", ["name": trimmed, "teamId": api.teamID, "visibility": visibility])
           open("/projects/" + p.id)
         }
       } catch { problem = error.localizedDescription }
@@ -954,7 +954,7 @@ struct ChatCreate: View {
           }
         }.task {
           if kind == .channel {
-            do { projects = try await api.get("/api/projects").items } catch {
+            do { projects = try await api.get("/api/v1/tasks/projects").items } catch {
               problem = error.localizedDescription
             }
           }

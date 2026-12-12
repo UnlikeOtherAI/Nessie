@@ -56,7 +56,7 @@ struct ClientsInboxSavedReplies: View {
           var next = ""
           var all: [ChatValue] = []
           repeat {
-            let page = try await api.page(inboxPath("/api/knowledge-base/spaces", ["limit": "200", "cursor": next]))
+            let page = try await api.page(inboxPath("/api/v1/knowledge/spaces", ["limit": "200", "cursor": next]))
             all += page["data"].items.filter { $0["teamId"].text == team }
             next = page["meta"]["nextCursor"].text
           } while !next.isEmpty && !Task.isCancelled
@@ -77,7 +77,7 @@ struct ClientsInboxSavedReplies: View {
     if !query.isEmpty { input["query"] = query }
     if more { input["cursor"] = cursor }
     do {
-      let result = try await api.page("/api/knowledge-base/search", "POST", input)
+      let result = try await api.page("/api/v1/knowledge/search", "POST", input)
       try Task.checkCancellation()
       let rows = result["data"].items.map { $0["page"] }.filter {
         $0["kind"].text == "document" && $0["status"].text == "published" && !$0["publishedVersion"]["body"].text.isEmpty
@@ -92,7 +92,7 @@ struct ClientsInboxSavedReplies: View {
     busy = true
     defer { busy = false }
     do {
-      let page = try await api.get("/api/knowledge-base/pages/" + inboxSegment(hit.id))
+      let page = try await api.get("/api/v1/knowledge/pages/" + inboxSegment(hit.id))
       guard page["spaceId"].text == space, page["labels"].items.contains(.string(label)),
         page["status"].text == "published", !page["publishedVersion"]["body"].text.isEmpty else {
         throw ChatFailure(message: inboxText("saved.picker.unavailable"))
@@ -106,7 +106,7 @@ struct ClientsInboxSavedReplies: View {
     busy = true
     defer { busy = false }
     do {
-      let page = try await api.get("/api/knowledge-base/spaces/" + inboxSegment(space) + "/pages", "POST",
+      let page = try await api.get("/api/v1/knowledge/spaces/" + inboxSegment(space) + "/pages", "POST",
         ["title": title, "body": content, "labels": [label]])
       dismiss()
       navigate(inboxPath("/knowledge-base/spaces/" + inboxSegment(space), ["pageId": page.id]))

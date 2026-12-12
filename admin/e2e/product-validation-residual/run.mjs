@@ -46,7 +46,7 @@ try {
         assert.match(className ?? '', /text-xs/)
         if (!before) assert.match(className ?? '', /mt-1/)
         const calls = await page.evaluate(() => window.productValidationResidual.calls)
-        assert.equal(calls.filter((call) => call.method === 'POST' && call.path === '/api/channels').length, 1)
+        assert.equal(calls.filter((call) => call.method === 'POST' && call.path === '/api/v1/messaging/channels').length, 1)
         assert.equal(await page.evaluate(() => window.productValidationResidual.successfulWrites()), 0,
           'the fixture rejects the channel write and persists nothing')
         await page.screenshot({ fullPage: true, path: file('rejected') })
@@ -54,7 +54,7 @@ try {
         const field = page.getByRole('textbox')
         await page.getByText(/already in use|already taken/i).waitFor()
         const calls = await page.evaluate(() => window.productValidationResidual.calls)
-        assert.ok(calls.some((call) => call.method === 'GET' && call.path.startsWith('/api/teams/slug-available?')))
+        assert.ok(calls.some((call) => call.method === 'GET' && call.path.startsWith('/api/v1/identity/teams/slug-available?')))
         assert.equal(calls.some((call) => call.method !== 'GET'), false, 'checking an address sends no write')
         if (!before) {
           assert.equal(await field.getAttribute('aria-invalid'), 'true')

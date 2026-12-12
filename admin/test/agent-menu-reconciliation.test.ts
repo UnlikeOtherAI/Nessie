@@ -47,7 +47,7 @@ for (const first of ['all', 'visible'] as const) for (const outcome of ['success
     const replies = { all: deferred(), visible: deferred() }
     const calls: string[] = []
     const get: ApiClient['get'] = async (path, schema) => {
-      assert(path === '/api/agents' || path === '/api/agents?scope=all', path)
+      assert(path === '/api/v1/agents' || path === '/api/v1/agents?scope=all', path)
       calls.push(path)
       const data = await replies[path.includes('?') ? 'all' : 'visible'].promise
       assert(schema, 'the actual canonical query supplies its response schema')

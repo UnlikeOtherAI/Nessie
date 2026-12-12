@@ -14,7 +14,7 @@ import type { RouteDeps } from '../src/routes/types.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
- * Documents in `GET /api/search` (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md,
+ * Documents in `GET /api/v1/messaging/search` (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md,
  * "Documents (T3)"; evals DC-F1–F10, DC-H1, DC-U1, DC-U3).
  *
  * Team A holds the Harbour project (Ben, Pam) with its documents, a protected
@@ -201,7 +201,7 @@ dbTest('documents are admitted inside every query of the shared search', async (
   const search = async (as: AuthorizedActionContext, params: Record<string, string>) => {
     current = as
     const response = await app.inject({ method: 'GET',
-      url: `/api/search?${new URLSearchParams({ kinds: 'document', ...params })}` })
+      url: `/api/v1/messaging/search?${new URLSearchParams({ kinds: 'document', ...params })}` })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json() as { data: EntitySearchResponse }).data
   }
@@ -277,7 +277,7 @@ dbTest('documents are admitted inside every query of the shared search', async (
     assert.equal(found.hits[0]!.passage, null)
     assert.doesNotMatch(JSON.stringify(found), /CONFIDENTIAL/u)
     current = ben
-    const box = await app.inject({ method: 'POST', url: '/api/knowledge-base/search',
+    const box = await app.inject({ method: 'POST', url: '/api/v1/knowledge/search',
       payload: { query: 'payroll rounding' } })
     const hits = box.json().data as Array<{ page: { id: string }; snippet: string; passages?: unknown }>
     assert.deepEqual([hits[0]?.page.id, hits[0]?.snippet, hits[0]?.passages], [w.restricted, '', undefined])

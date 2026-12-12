@@ -32,8 +32,8 @@ for (const slug of [null, 'agent-designer', 'dashboard-designer']) {
       assert.notEqual(mine.channelId, theirs.channelId)
       const agentId = mine.agentId
       assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).todosEnabled, true)
-      const templatesUrl = `/api/agents/${agentId}/todo-templates`
-      const todosUrl = `/api/agents/${agentId}/todos`
+      const templatesUrl = `/api/v1/agents/${agentId}/todo-templates`
+      const todosUrl = `/api/v1/agents/${agentId}/todos`
       const saved = await member.inject({ method: 'POST', url: templatesUrl, payload: activeTemplatePayload })
       assert.equal(saved.statusCode, 201, saved.body)
       const template = saved.json().data
@@ -61,7 +61,7 @@ for (const slug of [null, 'agent-designer', 'dashboard-designer']) {
       })
       assert.equal(unscoped.meta.total, 0)
       assert.deepEqual(unscoped.data, [])
-      for (const url of [`${todosUrl}/${todo.id}`, `/api/todos/${todo.id}`]) {
+      for (const url of [`${todosUrl}/${todo.id}`, `/api/v1/agents/todos/${todo.id}`]) {
         assert.equal((await owner.inject({ method: 'GET', url })).statusCode, 404)
       }
       assert.deepEqual((await owner.inject({ method: 'GET', url: todosUrl })).json().data, [])

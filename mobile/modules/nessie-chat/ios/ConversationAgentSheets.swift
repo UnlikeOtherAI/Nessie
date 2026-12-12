@@ -25,7 +25,7 @@ struct ConversationRemindersSheet: View {
     guard !loading else { return }
     loading = true
     defer { loading = false }
-    var path = "/api/threads/" + thread + "/reminders"
+    var path = "/api/v1/messaging/threads/" + thread + "/reminders"
     if append, let cursor { path += "?cursor=" + cursor }
     do {
       let page = try await api.get(path)
@@ -43,7 +43,7 @@ struct ConversationRemindersSheet: View {
     Task {
       defer { cancelling.remove(reminder.id) }
       do {
-        try await api.get("/api/threads/" + thread + "/reminders/" + reminder.id, "DELETE")
+        try await api.get("/api/v1/messaging/threads/" + thread + "/reminders/" + reminder.id, "DELETE")
         rows.removeAll { $0.id == reminder.id }
         problem = nil
         changed(!rows.isEmpty || cursor != nil)
@@ -103,7 +103,7 @@ struct ConversationAgentSheet: View {
 
   @MainActor private func load() async {
     guard isLocal || systemManaged else { return }
-    availability = try? await api.get("/api/agents/" + agent.id + "/availability")
+    availability = try? await api.get("/api/v1/agents/" + agent.id + "/availability")
   }
 
   var body: some View {

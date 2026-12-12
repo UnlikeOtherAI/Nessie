@@ -283,7 +283,7 @@ runDatabaseTest('an unusable trigger is refused synchronously and queues nothing
  * The other end of the handle the 202 hands out.
  *
  * The ack returns a bare `dedupeKey` and calls it the key
- * `GET /api/triggers/:id/deliveries` reports for that fire. The worker stores it
+ * `GET /api/v1/workflows/triggers/:id/deliveries` reports for that fire. The worker stores it
  * namespaced (`webhook:<key>`) so a caller can never occupy the scheduler's
  * predictable key, and a claim-time refusal writes it as a terminal `skipped`
  * row rather than nothing at all. Both halves have to meet: what the endpoint

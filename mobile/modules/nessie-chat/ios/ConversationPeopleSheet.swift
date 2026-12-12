@@ -37,9 +37,9 @@ struct ConversationPeopleSheet: View {
 
   @MainActor private func load() async {
     do {
-      let roster = try await api.get("/api/channels/" + context.channel.id + "/members")
+      let roster = try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/members")
       members = roster.items
-      if context.canManage { candidates = try await api.get("/api/users").items }
+      if context.canManage { candidates = try await api.get("/api/v1/identity/users").items }
       loaded = true
       problem = nil
     } catch where !Task.isCancelled { problem = error.localizedDescription } catch {}
@@ -73,7 +73,7 @@ struct ConversationPeopleSheet: View {
       Spacer()
       if context.canManage && id != context.userID {
         Button(role: .destructive) {
-          change(id) { try await api.get("/api/channels/" + context.channel.id + "/members/" + id, "DELETE") }
+          change(id) { try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/members/" + id, "DELETE") }
         } label: { Image(systemName: "minus.circle") }
           .buttonStyle(.borderless).disabled(busy.contains(id)).accessibilityLabel(L("Remove from channel"))
       }
@@ -92,7 +92,7 @@ struct ConversationPeopleSheet: View {
       Spacer()
       Button {
         change(person.id) {
-          try await api.get("/api/channels/" + context.channel.id + "/members", "POST", ["userId": person.id])
+          try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/members", "POST", ["userId": person.id])
         }
       } label: { Image(systemName: "plus.circle") }
         .buttonStyle(.borderless).disabled(busy.contains(person.id)).accessibilityLabel(L("Add"))

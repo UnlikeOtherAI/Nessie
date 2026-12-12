@@ -217,7 +217,7 @@ describe('whose tools the rail offers', () => {
 
   it('an ordinary room: every agent bound to it, in the order they were bound', () => {
     // This is the whole defect: a project channel with agents in it offered no
-    // doorway at all, while `GET /api/agents/:id/conversations` listed that
+    // doorway at all, while `GET /api/v1/agents/:id/conversations` listed that
     // very room for the same reader.
     assert.deepEqual(
       resolveChatToolAgents({

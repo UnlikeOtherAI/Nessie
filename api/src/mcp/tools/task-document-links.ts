@@ -12,7 +12,7 @@ import { announceTaskActivity } from './task-activity.js'
 /**
  * Linking an existing document or folder to a ticket.
  *
- * The same contract as `POST /api/knowledge-base/tasks/:taskId/links`
+ * The same contract as `POST /api/v1/knowledge/tasks/:taskId/links`
  * (`api/src/routes/task-document-links.ts`), in the same order: the ticket
  * read gate, the `knowledge_page`/`view` policy, the selected team's document
  * viewer, the shared `addTaskDocumentLink` command, then the content-free

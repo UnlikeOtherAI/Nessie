@@ -176,7 +176,7 @@ export const registerTeamProvisioningRoutes = (
     requireUserActor,
   } = deps
 
-    app.post('/api/teams/organizations', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
+    app.post('/api/v1/identity/teams/organizations', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -232,7 +232,7 @@ export const registerTeamProvisioningRoutes = (
     }
   })
 
-            app.get('/api/teams/slug-available', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
+            app.get('/api/v1/identity/teams/slug-available', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -261,7 +261,7 @@ export const registerTeamProvisioningRoutes = (
     }
   })
 
-  app.post('/api/teams/teams', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
+  app.post('/api/v1/identity/teams/teams', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply

@@ -43,12 +43,12 @@ test('the native directory refuses a returned session for a different user, orga
     user: { id: scope.userId }, context: { teamId: scope.teamId, organizationId: scope.organizationId },
   }
   const people = [{ id: 'matej', displayName: 'Matěj Machač' }]
-  const api = { ...scope, get: async (path: string) => path === '/api/auth/me' ? identity : path === '/api/users' ? people : [] }
+  const api = { ...scope, get: async (path: string) => path === '/api/auth/me' ? identity : path === '/api/v1/identity/users' ? people : [] }
   assert.deepEqual(await readDirectory(api, 'scope changed'), {
     me: identity, channels: [], people, agents: [], assistant: {},
   })
   const noDirectory = { ...api, get: async (path: string) => {
-    if (path === '/api/users') throw new Error('unavailable')
+    if (path === '/api/v1/identity/users') throw new Error('unavailable')
     return api.get(path)
   } }
   assert.deepEqual((await readDirectory(noDirectory, 'scope changed')).people, [])

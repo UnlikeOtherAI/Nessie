@@ -15,24 +15,24 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
     getPage: async <T,>() => ({ data: [] as T, meta: { hasMore: false, nextCursor: null, prevCursor: null } }),
     get: async <T,>(path: string): Promise<T> => {
       const url = new URL(path, window.location.origin)
-      if (url.pathname === '/api/agents/models' && new URLSearchParams(location.search).get('unlinked') === '1') {
+      if (url.pathname === '/api/v1/agents/models' && new URLSearchParams(location.search).get('unlinked') === '1') {
         return (await base.get<AgentModelOption[]>(path)).filter(option => option.source !== 'subscription') as T
       }
-      if (/^\/api\/agents\/[^/]+\/docs$/.test(url.pathname)) return { space: null, coreDocuments: [] } as T
-      if (url.pathname === '/api/settings/scoped') return { settings: [] } as T
-      if (url.pathname === '/api/integrations/products' || url.pathname === '/api/favorites') return [] as T
-      if (/^\/api\/threads\/[^/]+\/document-streams$/.test(url.pathname)) return { sessions: [] } as T
-      if (/^\/api\/channels\/[^/]+\/call$/.test(url.pathname)) return null as T
-      if (/^\/api\/threads\/[^/]+\/reminders$/.test(url.pathname)) {
+      if (/^\/api\/v1\/agents\/[^/]+\/docs$/.test(url.pathname)) return { space: null, coreDocuments: [] } as T
+      if (url.pathname === '/api/v1/workflows/settings/scoped') return { settings: [] } as T
+      if (url.pathname === '/api/v1/integrations/products' || url.pathname === '/api/v1/messaging/favorites') return [] as T
+      if (/^\/api\/v1\/messaging\/threads\/[^/]+\/document-streams$/.test(url.pathname)) return { sessions: [] } as T
+      if (/^\/api\/v1\/messaging\/channels\/[^/]+\/call$/.test(url.pathname)) return null as T
+      if (/^\/api\/v1\/messaging\/threads\/[^/]+\/reminders$/.test(url.pathname)) {
         return { reminders: [], nextCursor: null } as T
       }
-      if (url.pathname === '/api/executor-leases') return [] as T
-      if (url.pathname === '/api/accounts') return { accounts: [] } as T
-      if (url.pathname === '/api/local-inference/hosts') return { hosts: [], meta: { total: 0 } } as T
-      if (url.pathname === '/api/model-subscriptions/providers') return { available: true, providers: [] } as T
-      if (url.pathname === '/api/executors' || url.pathname === '/api/model-subscriptions') return [] as T
+      if (url.pathname === '/api/v1/executors/executor-leases') return [] as T
+      if (url.pathname === '/api/v1/identity/accounts') return { accounts: [] } as T
+      if (url.pathname === '/api/v1/inference/local/hosts') return { hosts: [] } as T
+      if (url.pathname === '/api/v1/inference/model-subscriptions/providers') return { available: true, providers: [] } as T
+      if (url.pathname === '/api/v1/executors' || url.pathname === '/api/v1/inference/model-subscriptions') return [] as T
       if (completed) {
-        const root = `/api/agents/${completed.id}`
+        const root = `/api/v1/agents/${completed.id}`
         if (url.pathname === root) return completed as T
         if (url.pathname === `${root}/docs`) return { space: null, coreDocuments: [] } as T
         if (url.pathname === `${root}/model-funding`) {
@@ -40,15 +40,15 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
         }
         if (['status', 'mailbox', 'availability'].some(suffix => url.pathname === `${root}/${suffix}`)) return null as T
         if (url.pathname === `${root}/triggers`) return [] as T
-        if (url.pathname === '/api/agents') return [completed] as T
-        if (['/api/tools', '/api/mcp/tools', '/api/inference/routing-profiles/offered'].includes(url.pathname)) {
+        if (url.pathname === '/api/v1/agents') return [completed] as T
+        if (['/api/v1/integrations/tools', '/api/v1/integrations/mcp/tools', '/api/v1/inference/routing-profiles/offered'].includes(url.pathname)) {
           return [] as T
         }
-        if (url.pathname === '/api/integrations/products/deep-crm/agent-tools') return { teams: [] } as T
-        if (url.pathname === '/api/channels') return (conversation ? [conversation] : []) as T
-        if (url.pathname === '/api/projects' || url.pathname === '/api/agents/system') return [] as T
-        if (url.pathname === '/api/voice/capability') return { available: false } as T
-        if (url.pathname === '/api/users') return [{ id: completed.ownerUserId, displayName: 'Fixture member',
+        if (url.pathname === '/api/v1/integrations/products/deep-crm/agent-tools') return { teams: [] } as T
+        if (url.pathname === '/api/v1/messaging/channels') return (conversation ? [conversation] : []) as T
+        if (url.pathname === '/api/v1/tasks/projects' || url.pathname === '/api/v1/agents/system') return [] as T
+        if (url.pathname === '/api/v1/messaging/voice/capability') return { available: false } as T
+        if (url.pathname === '/api/v1/identity/users') return [{ id: completed.ownerUserId, displayName: 'Fixture member',
           email: 'fixture@example.test', role: 'owner', channelIds: conversation ? [conversation.id] : [] }] as T
         if (url.pathname === `${root}/conversation-suggestions`) return { questions: [], generatedAt: null } as T
         if (url.pathname === `${root}/conversation-summaries`) return { items: [], hasMore: false } as T
@@ -56,7 +56,7 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
       return base.get<T>(path)
     },
     post: async <T,>(path: string, body?: unknown): Promise<T> => {
-      if (path === '/api/channels/conversations' && completed) {
+      if (path === '/api/v1/messaging/channels/conversations' && completed) {
         flow.conversationAttempts++
         if (flow.failConversation) {
           throw new Error('Synthetic conversation unavailable')
@@ -72,8 +72,8 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
         return conversation as T
       }
       const result = await base.post<T>(path, body)
-      if (path === '/api/agents') completed = result as AgentRecord
-      if (path === '/api/agent-store/listings/refund-desk/install') {
+      if (path === '/api/v1/agents') completed = result as AgentRecord
+      if (path === '/api/v1/agents/agent-store/listings/refund-desk/install') {
         const created = result as { agentId: string; name: string }
         const choices = body as { model: string; provider: string; visibility: 'private' | 'team' }
         completed = AgentRecordSchema.parse({ ...fixtureAgent('custom'),

@@ -13,7 +13,7 @@ extension ClientsFinanceRead {
     totals: [String: ClientsFinanceBalance]) async throws -> [ClientsFinanceScheduleGroup] {
     let point = invoices.point
     let filter: [String: Any] = ["basis": "reviewed_association", "client": client.reference]
-    let read = try await self.read("/api/finance/native/schedule/query", ["snapshot": snapshot(point), "filter": filter])
+    let read = try await self.read("/api/v1/finance/native/schedule/query", ["snapshot": snapshot(point), "filter": filter])
     let output = read["output"]
     let population = output["population"]
     let reference = ChatValue.object(client.reference.mapValues(ChatValue.string))

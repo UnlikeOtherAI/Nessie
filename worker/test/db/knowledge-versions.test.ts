@@ -19,7 +19,7 @@ import { runDatabaseTest } from './support.js'
 
 /**
  * `kb_page_versions` against Postgres, beside the route it shares its version
- * reader with (`GET /api/knowledge-base/pages/:pageId/versions`,
+ * reader with (`GET /api/v1/knowledge/pages/:pageId/versions`,
  * `readableKnowledgePageVersions` in `@nessie/knowledge`).
  *
  * Every list is asked of the route and of the tool for the same person and the
@@ -165,7 +165,7 @@ const routeVersions = async (
   const app = Fastify({ logger: false })
   try {
     registerKnowledgePageReadRoutes(app, deps, createKnowledgeAccess(deps))
-    const response = await app.inject({ method: 'GET', url: `/api/knowledge-base/pages/${pageId}/versions` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/versions` })
     return response.statusCode === 200
       ? (response.json().data as Array<{ id: string }>).map((version) => version.id)
       : { status: response.statusCode }

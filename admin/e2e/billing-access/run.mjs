@@ -40,20 +40,20 @@ try {
       await context.route('**/api/**', async (route) => {
         const path = new URL(route.request().url()).pathname
         const json = (data) => route.fulfill({ json: { data } })
-        if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
+        if (path === '/api/v1/identity/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
           effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
-        if (path.startsWith('/api/billing/') && route.request().method() !== 'GET') writes += 1
-        if (path === '/api/billing/capability') {
+        if (path.startsWith('/api/v1/billing-platform/billing/') && route.request().method() !== 'GET') writes += 1
+        if (path === '/api/v1/billing-platform/billing/capability') {
           capabilityReads += 1
           return unavailable ? route.fulfill({ status: 503, json: { error: {
             code: 'UOA_BILLING_UPSTREAM_REJECTED', message: 'UnlikeOtherAI billing rejected the request with status 503.',
           } } }) : json({ canManageBilling: true, canReadTeamUsage: false, canReadStatement: true, scope })
         }
-        if (path.startsWith('/api/billing/')) downstream.push(path)
-        if (path === '/api/billing/overview') return json(overview)
-        if (['/api/billing/credits', '/api/billing/statement'].includes(path)) throw new Error('Retired team billing request')
-        if (path === '/api/billing/recurring-addons') return json(addons.recurring_addons)
-        if (path === '/api/billing/region') return json({ region: null, currency: null,
+        if (path.startsWith('/api/v1/billing-platform/billing/')) downstream.push(path)
+        if (path === '/api/v1/billing-platform/billing/overview') return json(overview)
+        if (['/api/v1/billing-platform/billing/credits', '/api/v1/billing-platform/billing/statement'].includes(path)) throw new Error('Retired team billing request')
+        if (path === '/api/v1/billing-platform/billing/recurring-addons') return json(addons.recurring_addons)
+        if (path === '/api/v1/billing-platform/billing/region') return json({ region: null, currency: null,
           suggested_region: 'UK', suggested_currency: 'GBP', suggested_from: null, can_set: true })
         return respondBillingShell(route, shell)
       })

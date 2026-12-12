@@ -229,7 +229,7 @@ test('REST schedule creation rejects a missing active team before write', async 
   try {
     const response = await harness.app.inject({
       method: 'POST',
-      url: `/api/agents/${AGENT_ID}/triggers`,
+      url: `/api/v1/workflows/agents/${AGENT_ID}/triggers`,
       payload: {
         config: { interval_minutes: 60 },
         targetThreadId: THREAD_ID,
@@ -257,7 +257,7 @@ test('REST schedule creation rejects a non-user actor before write', async () =>
   try {
     const response = await harness.app.inject({
       method: 'POST',
-      url: `/api/agents/${AGENT_ID}/triggers`,
+      url: `/api/v1/workflows/agents/${AGENT_ID}/triggers`,
       payload: {
         config: { interval_minutes: 60 },
         targetThreadId: THREAD_ID,

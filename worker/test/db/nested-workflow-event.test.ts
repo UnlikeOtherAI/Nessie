@@ -120,7 +120,7 @@ const checkEventWorkflow = async (t: TestContext, withdrawPublisher: boolean) =>
   assert.equal(settled.claimedAt, null)
   const step = await readStep()
   assert.equal(step.status, 'failed')
-  const detail = await api.observeSignedResource('GET', '/api/workflow-runs/' + workflow.id)
+  const detail = await api.observeSignedResource('GET', '/api/v1/workflows/workflow-runs/' + workflow.id)
   assert.equal(detail.status, 200, detail.body)
   const { run, steps } = JSON.parse(detail.body).data
   assert.equal(run.status, 'failed')

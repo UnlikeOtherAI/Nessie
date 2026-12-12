@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../../lib/request-input.js'
 import {
   canManageInstanceScope,
   createInstance,
@@ -154,11 +155,11 @@ export const registerMcpInstanceRoutes = (
     return instance
   }
 
-  app.get('/api/mcp/instances', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/instances', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const query = request.query as { scopeType?: string; scopeId?: string }
+    const query = scalarQuery.parse(request.query)
     const scopeTypeParsed = query.scopeType
       ? McpServerScopeTypeSchema.safeParse(query.scopeType)
       : null
@@ -195,7 +196,7 @@ export const registerMcpInstanceRoutes = (
     )
   })
 
-  app.post('/api/mcp/instances', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/instances', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -235,11 +236,11 @@ export const registerMcpInstanceRoutes = (
     }
   })
 
-  app.get('/api/mcp/instances/:instanceId', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/instances/:instanceId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { instanceId } = request.params as { instanceId: string }
+    const { instanceId } = routeParams(request.params, 'instanceId')
     const instance = await getInstance(
       prisma,
       actorContext.tenant.organizationId,
@@ -265,11 +266,11 @@ export const registerMcpInstanceRoutes = (
     return createApiResponse(publicInstance(instance))
   })
 
-  app.post('/api/mcp/instances/:instanceId/test', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/instances/:instanceId/test', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { instanceId } = request.params as { instanceId: string }
+    const { instanceId } = routeParams(request.params, 'instanceId')
     if (!(await loadManageable(actorContext, instanceId, reply))) return reply
     try {
       const instance = await testInstance(
@@ -288,11 +289,11 @@ export const registerMcpInstanceRoutes = (
   })
 
   // ─── Instance lifecycle (refresh / healthcheck) ─────────────────────────
-  app.post('/api/mcp/instances/:instanceId/refresh', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/instances/:instanceId/refresh', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { instanceId } = request.params as { instanceId: string }
+    const { instanceId } = routeParams(request.params, 'instanceId')
     if (!(await loadManageable(actorContext, instanceId, reply))) return reply
     try {
       const instance = await refreshInstance(
@@ -311,11 +312,11 @@ export const registerMcpInstanceRoutes = (
 
   // Healthcheck is read-only and surfaces no secret material; any actor that
   // can already manage the instance scope may probe it.
-  app.post('/api/mcp/instances/:instanceId/healthcheck', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/instances/:instanceId/healthcheck', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { instanceId } = request.params as { instanceId: string }
+    const { instanceId } = routeParams(request.params, 'instanceId')
     if (!(await loadManageable(actorContext, instanceId, reply))) return reply
     try {
       const result = await healthcheckInstance(
@@ -337,14 +338,14 @@ export const registerMcpInstanceRoutes = (
   // secret as the connection credential, shared instances get a per-user
   // override unless the caller manages the scope and asks for shared=true.
   // Shares @nessie/mcp-manage storage with masked connector credential cards.
-  app.post('/api/mcp/instances/:instanceId/secret', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/instances/:instanceId/secret', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
     const body = parseInput(SetSecretBodySchema, request.body, reply)
     if (!body) return reply
 
-    const { instanceId } = request.params as { instanceId: string }
+    const { instanceId } = routeParams(request.params, 'instanceId')
     const instance = await getInstance(
       prisma,
       actorContext.tenant.organizationId,
@@ -432,11 +433,11 @@ export const registerMcpInstanceRoutes = (
     }
   })
 
-  app.delete('/api/mcp/instances/:instanceId', async (request, reply) => {
+  app.delete('/api/v1/integrations/mcp/instances/:instanceId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { instanceId } = request.params as { instanceId: string }
+    const { instanceId } = routeParams(request.params, 'instanceId')
     if (!(await loadManageable(actorContext, instanceId, reply))) return reply
     try {
       const deleted = await deleteInstance(

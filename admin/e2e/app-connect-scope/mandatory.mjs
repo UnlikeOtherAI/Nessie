@@ -46,7 +46,7 @@ export async function verifyMandatoryApps(page, url) {
   await rows.filter({ hasText: 'Asana' }).getByRole('button', { name: 'Connect' }).click()
   await page.getByRole('button', { name: 'Connect Asana' }).click()
   await page.waitForFunction(() => window.__appConnectScopeFixture.calls.some(call =>
-    call.path === '/api/apps/asana/connect' && call.body?.scopeType === 'user' && !call.body.scopeId))
+    call.path === '/api/v1/integrations/apps/asana/connect' && call.body?.scopeType === 'user' && !call.body.scopeId))
   await page.getByRole('button', { name: 'Done' }).click()
   await rows.filter({ hasText: 'Asana' }).waitFor({ state: 'hidden' })
   assert.equal(await rows.count(), 2)

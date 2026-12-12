@@ -226,7 +226,7 @@ test('a refused telephone-voice read retires that panel, never the open agent pa
 })
 
 test('one agent\u2019s refused status read retires that read, never the list or the menu', async () => {
-  // The server once answered 404 for `/api/agents/:id/status` while its
+  // The server once answered 404 for `/api/v1/agents/:id/status` while its
   // authorization lookup was slow; `deniedReadFamilies` then retired every
   // `['agents', …]` query, and the sidebar's agents vanished right after they
   // had loaded. The refused read goes; the list and its menu projection

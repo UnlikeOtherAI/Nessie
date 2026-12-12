@@ -223,7 +223,7 @@ const offer = (
   access: 'everyone', displayName, effort: 'medium', estimate: null, model, provider, providerDisplayName, selectable: true, tier,
 })
 
-/** `GET /api/inference/tiers`: the levels the selected team is offered. */
+/** `GET /api/v1/inference/tiers`: the levels the selected team is offered. */
 export const MODEL_TIERS: ModelTierOffers = {
   referenceCredits: null,
   residency: 'global',

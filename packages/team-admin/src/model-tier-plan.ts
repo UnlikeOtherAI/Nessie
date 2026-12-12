@@ -35,7 +35,7 @@ import {
  * The installation's model tier plan: which model, at which effort, answers
  * each tier under each residency. The instance operator's alone, stored in
  * `installation_settings` under `inference.modelTierPlan` and edited through
- * `GET` / `PUT /api/inference/tier-plan`.
+ * `GET` / `PUT /api/v1/inference/tier-plan`.
  *
  * The stored value may leave a place's ladder out, which means "the built-in
  * ladder for that place" (`BUILT_IN_MODEL_TIER_PLAN`, empty everywhere) —

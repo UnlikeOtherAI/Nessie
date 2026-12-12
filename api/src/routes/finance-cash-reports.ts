@@ -22,7 +22,7 @@ import { downloadAccountantPackage } from '../services/finance-accountant-packag
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import type { RouteDeps } from './types.js'
 
-const path = '/api/finance/cash/reports'
+const path = '/api/v1/finance/cash/reports'
 const empty = z.object({}).strict()
 const exportParams = z.object({ id: z.string().uuid(), format: z.enum(['csv', 'json']) }).strict()
 const view = [{ resourceType: 'finance_cash', action: 'view' }] as const

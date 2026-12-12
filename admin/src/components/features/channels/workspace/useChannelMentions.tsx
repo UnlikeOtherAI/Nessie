@@ -80,7 +80,7 @@ const findNextTrigger = (
   return { index: hashIndex, marker: '#' }
 }
 
-// `agents` is the entitlement-scoped `GET /api/agents` result supplied by the
+// `agents` is the entitlement-scoped `GET /api/v1/agents` result supplied by the
 // page. Keep that server decision intact: filtering again here would both
 // duplicate the privacy rule and make the client an accidental authority.
 export const buildAgentMentionEntities = (agents: AgentRecord[]): MentionEntity[] =>

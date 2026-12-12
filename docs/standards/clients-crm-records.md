@@ -79,7 +79,7 @@ separate textarea definition. Archiving hides the field; existing values remain
 in DeepCRM. Definition writes require the current team's UOA-aware CRM
 administration rule. DeepCRM applies the actual caller's record and field redaction.
 
-The API home is `/api/comms/crm-records/:kind/:provider/:localTeamId`, with
+The API home is `/api/v1/comms/crm-records/:kind/:provider/:localTeamId`, with
 `schema`, `records`, `fields` and `continue` routes. Shared contracts are in
 `packages/schemas/src/comms-crm-records.ts`; provider-neutral workflows and
 adapters live in `api/src/services/comms/crm-records`. The DeepCRM human-call boundary is reused by the original
@@ -173,7 +173,7 @@ is linked); under the rule, "Reached through {n} channels · last active
 {time}" or "No conversations linked yet". Overview opens first, followed by
 Timeline, Details, Follow-ups and Relationships. Conversations and History appear
 once a contact is linked; Affiliations appears when that native object is mapped. Details is the record form, then **Emails and numbers**
-(the addresses `GET /api/comms/contact-assignments` names, with Change and
+(the addresses `GET /api/v1/comms/contact-assignments` names, with Change and
 Unlink), then **Languages**, then the newsletter block. Creating a person —
 Add contacts, the Contacts plus, or Create a person on a contact not in the
 CRM yet — opens this page. The generic record address of the mapped person
@@ -270,7 +270,7 @@ affiliations, addresses, financial observations and social profiles are
 Clients objects (`nessie_location` and the rest in `profile-definitions.ts`),
 so a team gets them from Nessie, not from the template. The team's own CRM
 administrator installs them without doing anything: their first Clients read
-(`GET /api/comms/crm-authorities`, a role directory such as Locations, or a
+(`GET /api/v1/comms/crm-authorities`, a role directory such as Locations, or a
 profile catalog read, from the page or a public MCP tool) runs
 `createCrmProfileProvisioning().ensure` as that person. New teams and teams
 that predate a record type are handled the same way. The products list does
@@ -330,7 +330,7 @@ no nested Lifecycle subsection. A stage row opens People in that stage
 (`/comms/customers?view=people&stage=<key>&team=<team>`), as the Dashboard's
 lifecycle tiles do ([one People list](../plans/2026-10-16-clients-people-list.md)).
 
-Stage labels, links and dropdowns read `GET /api/comms/overview/stages`, whose
+Stage labels, links and dropdowns read `GET /api/v1/comms/overview/stages`, whose
 explicit response contains definitions and styles without customer counts.
 The DeepCRM adapter reads live stage metadata under the current viewer;
 this operation never queries or counts customer records. The Dashboard and

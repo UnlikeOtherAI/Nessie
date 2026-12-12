@@ -19,7 +19,7 @@ import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 import { actor, commsRouteDeps, enableCommsMonitor, withFixture } from './comms-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-const root = '/api/comms/outbox'
+const root = '/api/v1/comms/outbox'
 
 dbTest('review existing team drafts using the owner’s private From without sharing the mailbox', () =>
   withFixture(async f => {
@@ -209,14 +209,14 @@ dbTest('replied private Outbox emails appear in Clients Inbox for the team while
       })
 
       viewer = outsiderId
-      const teammateInbox = await app.inject({ method: 'GET', url: '/api/comms/conversations' })
+      const teammateInbox = await app.inject({ method: 'GET', url: '/api/v1/comms/conversations' })
       assert.equal(teammateInbox.statusCode, 200, teammateInbox.body)
       const row = (teammateInbox.json().data.conversations as Array<{ id: string; audience: string }>)
         .find((c) => c.id === conversationId)
       assert.ok(row, 'teammate sees replied private Outbox conversation in Clients Inbox')
       assert.equal(row.audience, 'team')
 
-      const teammateDetail = await app.inject({ method: 'GET', url: `/api/comms/conversations/${conversationId}` })
+      const teammateDetail = await app.inject({ method: 'GET', url: `/api/v1/comms/conversations/${conversationId}` })
       assert.equal(teammateDetail.statusCode, 200, teammateDetail.body)
       const teammateConv = teammateDetail.json().data.conversation
       assert.equal(teammateConv.permissions.canRead, true)
@@ -226,7 +226,7 @@ dbTest('replied private Outbox emails appear in Clients Inbox for the team while
       const teammateReply = await app.inject({
         method: 'POST',
         headers: { origin },
-        url: `/api/comms/conversations/${conversationId}/replies`,
+        url: `/api/v1/comms/conversations/${conversationId}/replies`,
         payload: {
           streamId, inReplyToMessageId: inbound.id, body: 'Teammate attempt',
           expectedRevision: teammateConv.revision,
@@ -237,7 +237,7 @@ dbTest('replied private Outbox emails appear in Clients Inbox for the team while
       assert.equal(teammateReply.statusCode, 409, teammateReply.body)
 
       viewer = userId
-      const ownerDetail = await app.inject({ method: 'GET', url: `/api/comms/conversations/${conversationId}` })
+      const ownerDetail = await app.inject({ method: 'GET', url: `/api/v1/comms/conversations/${conversationId}` })
       assert.equal(ownerDetail.statusCode, 200, ownerDetail.body)
       const convDetail = ownerDetail.json().data.conversation
       assert.equal(convDetail.permissions.canReply, true)

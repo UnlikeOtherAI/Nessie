@@ -20,7 +20,7 @@ import { useOutreachTemplates as useTemplates } from '../comms-outreach-template
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { customerCommsKeys } from './keys'
 
-const ROOT = '/api/comms/outreach'
+const ROOT = '/api/v1/comms/outreach'
 const batchPath = (id: string) => `${ROOT}/batches/${encodeURIComponent(id)}`
 const MOVING_POLL_MS = 4_000
 const LIST_POLL_MS = 30_000

@@ -43,9 +43,9 @@ import SwiftUI
 
   @MainActor private func loadInitial() async {
     do {
-      async let projTask = api.get("/api/projects")
-      async let assigneesTask = try? api.get("/api/tasks/assignees")
-      async let agentsTask = try? api.get("/api/agents")
+      async let projTask = api.get("/api/v1/tasks/projects")
+      async let assigneesTask = try? api.get("/api/v1/tasks/assignees")
+      async let agentsTask = try? api.get("/api/v1/agents")
       let projResult = try await projTask
       projects = projResult.items
       assignees = await assigneesTask?.items ?? []
@@ -76,7 +76,7 @@ import SwiftUI
       return
     }
     do {
-      let result = try await api.get("/api/projects/" + pid + "/boards")
+      let result = try await api.get("/api/v1/tasks/projects/" + pid + "/boards")
       let available = result.items.filter { $0["managedSourceId"] == .null }
       boards = available
       if !available.contains(where: { $0.id == boardID }) {
@@ -95,7 +95,7 @@ import SwiftUI
       labels = []
       return
     }
-    let prefix = "/api/projects/" + projectID + "/boards/" + bid
+    let prefix = "/api/v1/tasks/projects/" + projectID + "/boards/" + bid
     async let typesTask = try? api.get(prefix + "/types")
     async let labelsTask = try? api.get(prefix + "/labels")
     types = (await typesTask)?["types"].items ?? []
@@ -136,7 +136,7 @@ import SwiftUI
           iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
           body["dueDate"] = iso.string(from: dueDate)
         }
-        let created = try await api.get("/api/tasks", "POST", body)
+        let created = try await api.get("/api/v1/tasks", "POST", body)
         UserDefaults.standard.set(["projectId": pid, "boardId": bid], forKey: destinationStorageKey)
         if UUID(uuidString: created.id) != nil {
           open("/projects/" + pid + "/board?task=" + created.id)

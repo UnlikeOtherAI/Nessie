@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { canAccessAttachment } from '@nessie/dashboard'
@@ -15,7 +16,7 @@ export const registerTicketPublicationPreviewRoutes = (app: FastifyInstance, dep
     const actor = deps.requireActorContext(request, reply)
     const teamId = actor ? selectedTeamIdOf(actor.tenant) : null
     if (!actor || !teamId || actor.actor.actorType !== 'user') return null
-    const { approvalId } = request.params as { approvalId: string }
+    const { approvalId } = routeParams(request.params, 'approvalId')
     try {
       const publication = await loadTicketPublicationApproval(deps.prisma, { approvalId,
         organizationId: actor.tenant.organizationId, teamId, ownerUserId: actor.actor.actorId })
@@ -27,14 +28,14 @@ export const registerTicketPublicationPreviewRoutes = (app: FastifyInstance, dep
     } catch { return null }
   }
 
-  app.get('/api/approvals/:approvalId/ticket-comment', async (request, reply) => {
+  app.get('/api/v1/workflows/approvals/:approvalId/ticket-comment', async (request, reply) => {
     const value = await load(request, reply)
     if (!value) return reply.sent ? reply : sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
     const task = await deps.prisma.task.findFirst({ where: { id: value.draft.ticketId,
       organizationId: value.draft.organizationId },
       select: { title: true, externalLink: { select: { externalKey: true } } } })
     if (!task) return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
-    const path = (id: string) => `/api/approvals/${value.approvalId}/ticket-comment/files/${id}`
+    const path = (id: string) => `/api/v1/workflows/approvals/${value.approvalId}/ticket-comment/files/${id}`
     const body = rewriteTicketPublicationBody(value.draft.body, value.draft.files, (file) => path(file.attachmentId))
     const inline = new Set(inspectPublicationMarkdown(body).images)
     return createApiResponse(TicketCommentPublicationPreviewSchema.parse({
@@ -51,10 +52,10 @@ export const registerTicketPublicationPreviewRoutes = (app: FastifyInstance, dep
     }))
   })
 
-  app.get('/api/approvals/:approvalId/ticket-comment/files/:attachmentId', async (request, reply) => {
+  app.get('/api/v1/workflows/approvals/:approvalId/ticket-comment/files/:attachmentId', async (request, reply) => {
     const value = await load(request, reply)
     if (!value) return reply.sent ? reply : sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
-    const { attachmentId } = request.params as { attachmentId: string }
+    const { attachmentId } = routeParams(request.params, 'attachmentId')
     const file = value.draft.files.find((candidate) => candidate.attachmentId === attachmentId)
     if (!file) return sendApiError(reply, 404, 'NOT_FOUND', 'Screenshot not found.')
     try {

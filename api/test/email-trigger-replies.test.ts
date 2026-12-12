@@ -13,7 +13,7 @@ dbTest('owner HTTP review activates only its exact pending request; agents canno
   const app = Fastify()
   t.after(() => app.close())
   registerEmailTriggerReplyRoutes(app, { prisma: f.prisma, requireActorContext: () => actor } as unknown as RouteDeps)
-  const path = `/api/triggers/${f.trigger.id}/email-replies`
+  const path = `/api/v1/workflows/triggers/${f.trigger.id}/email-replies`
   const pending = await app.inject({ method: 'POST', url: `${path}/request`,
     payload: { senderAccount: f.source.senderAccount, projectId: f.project.id } })
   assert.equal(pending.statusCode, 200, pending.body)

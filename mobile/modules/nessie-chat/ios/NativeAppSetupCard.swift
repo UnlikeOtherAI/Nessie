@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The app setup card an agent posts when it needs an app connected (`metadata.appSetupCard`).
 /// The message holds only a request id; the viewer-scoped presenter at
-/// `/api/agent-app-connection-requests/:id` says what can be pressed. A sign-in is always started by the
+/// `/api/v1/integrations/agent-app-connection-requests/:id` says what can be pressed. A sign-in is always started by the
 /// server and opened in the system browser, never inside the card or a web view; the card reads the request
 /// again when the person comes back. A key is typed into a masked field and goes only to the sealed store.
 /// An app at the person's own address asks for it first, and an app that needs the person's own OAuth client asks
@@ -30,7 +30,7 @@ struct NativeAppSetupCard: View {
   /// The Odoo guide the web card shows above its address and key.
   private static let odooCatalogID = "b0c7e6d2-7e2a-4f1a-9c3e-000000000005"
   private var requestID: String { message["metadata"]["appSetupCard"]["card"]["requestId"].text }
-  private var path: String { "/api/agent-app-connection-requests/" + requestID }
+  private var path: String { "/api/v1/integrations/agent-app-connection-requests/" + requestID }
   private var status: String { card["status"].text }
   private var action: String { card["action"].text }
   private var candidates: [ChatValue] { card["candidates"].items }

@@ -20,7 +20,7 @@ export const useDocumentContents = (
     queryFn: async (api) => {
       const retry = pendingRetry.current === fileKey ? ((pendingRetry.current = null), '1') : undefined
       return DocumentContentsSchema.parse(
-        await api.get(withQueryParams(`/api/knowledge-base/pages/${pageId}/versions/${versionId}/contents`, {
+        await api.get(withQueryParams(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/contents`, {
           section: input.query ? 0 : input.section,
           take: input.query ? 10 : 1,
           skip: input.query ? input.searchPage * 10 : 0,

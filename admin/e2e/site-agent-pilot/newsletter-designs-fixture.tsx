@@ -39,12 +39,12 @@ const writes: unknown[] = []
 const used: Array<{ id: string; choice: ChosenDesign['choice']; subject: string }> = []
 const api = {
   get: async (path: string) => {
-    if (path === '/api/comms/newsletter/settings') return structuredClone(settings)
-    if (path === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return []
+    if (path === '/api/v1/comms/newsletter/settings') return structuredClone(settings)
+    if (path === `/api/v1/knowledge/spaces/${spaceId}/page-summaries`) return []
     throw new Error(`Unexpected newsletter designs fixture read: ${path}`)
   },
   put: async (path: string, body: unknown) => {
-    if (path !== '/api/comms/newsletter/settings') throw new Error(`Unexpected newsletter designs fixture write: ${path}`)
+    if (path !== '/api/v1/comms/newsletter/settings') throw new Error(`Unexpected newsletter designs fixture write: ${path}`)
     const patch = NewsletterSettingsUpdateSchema.parse(body)
     writes.push(patch)
     settings = NewsletterSettingsSchema.parse({ ...settings, brand: { ...settings.brand, ...patch.brand } })

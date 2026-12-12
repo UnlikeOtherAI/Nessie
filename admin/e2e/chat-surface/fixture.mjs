@@ -15,7 +15,7 @@ const search = {
 // launcher only on a removed deep_research card would never exercise it.
 export async function withChatFixture(prisma, seed, run) {
   const me = await call('/api/auth/me', { token: seed.token })
-  const channel = await call('/api/channels', {
+  const channel = await call('/api/v1/messaging/channels', {
     token: seed.token, method: 'POST',
     body: { label: `Chat surfaces ${randomUUID().slice(0, 8)}`, scope: 'standalone', visibility: 'protected' },
   })

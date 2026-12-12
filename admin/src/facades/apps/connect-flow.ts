@@ -19,7 +19,7 @@ import { appText } from '../../i18n/apps'
 // ─── The server's answer ────────────────────────────────────────────────────
 
 /**
- * `POST /api/apps/:slug/connect`'s discriminated union.
+ * `POST /api/v1/integrations/apps/:slug/connect`'s discriminated union.
  *
  * Declared here rather than imported because the client has to *check* it: the
  * API client returns `payload.data` unvalidated, and a body this code did not

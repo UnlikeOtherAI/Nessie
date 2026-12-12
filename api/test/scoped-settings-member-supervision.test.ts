@@ -44,7 +44,7 @@ for (const scope of ['organization', 'team', 'user'] as const) {
     try {
       const response = await app.inject({
         method: 'PUT',
-        url: `/api/settings/scoped/${MEMBER_SUPERVISION_SETTING_KEY}`,
+        url: `/api/v1/workflows/settings/scoped/${MEMBER_SUPERVISION_SETTING_KEY}`,
         payload: { scope, value: { anything: { ageBand: null } }, locked: false, userId },
       })
       assert.equal(response.statusCode, 400)
@@ -60,7 +60,7 @@ test('the generic route refuses to read a member’s supervision', async () => {
   const { app, touched } = appWithoutDatabase()
   try {
     const response = await app.inject({
-      method: 'GET', url: `/api/settings/scoped?keys=${MEMBER_SUPERVISION_SETTING_KEY}&scope=user`,
+      method: 'GET', url: `/api/v1/workflows/settings/scoped?keys=${MEMBER_SUPERVISION_SETTING_KEY}&scope=user`,
     })
     assert.equal(response.statusCode, 403)
     assert.equal(response.json().error.code, 'RESERVED_SETTING')
@@ -91,12 +91,12 @@ for (const key of [MEMBER_AGENT_RULES_SETTING_KEY, SUPERVISED_MEMBERS_GUIDANCE_S
     const { app, touched } = appWithoutDatabase()
     try {
       for (const scope of ['organization', 'team', 'user'] as const) {
-        const write = await app.inject({ method: 'PUT', url: `/api/settings/scoped/${key}`,
+        const write = await app.inject({ method: 'PUT', url: `/api/v1/workflows/settings/scoped/${key}`,
           payload: { scope, value: { anything: true }, locked: false, userId } })
         assert.equal(write.statusCode, 400)
         assert.equal(write.json().error.code, 'SETTING_KEY_RESERVED')
       }
-      const read = await app.inject({ method: 'GET', url: `/api/settings/scoped?keys=${key}&scope=user` })
+      const read = await app.inject({ method: 'GET', url: `/api/v1/workflows/settings/scoped?keys=${key}&scope=user` })
       assert.equal(read.statusCode, 403)
       assert.equal(read.json().error.code, 'RESERVED_SETTING')
       assert.equal(touched(), 0)

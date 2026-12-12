@@ -80,7 +80,7 @@ test('a UOA refusal renews once through the coordinator and retries with the ren
       : refusal('UOA_ACCESS_REVOKED')
   }, async () => {
     const client = createApiClient({ baseUrl: API, admission: host.recover, token: 'stale-epoch' })
-    assert.deepEqual(await client.get('/api/billing/credits'), { remainingCredits: 9 })
+    assert.deepEqual(await client.get('/api/v1/billing-platform/billing/credits'), { remainingCredits: 9 })
   })
   assert.deepEqual(bearers, ['stale-epoch', 'rebound'])
   assert.equal(host.refreshCalls(), 1)
@@ -92,7 +92,7 @@ test('every call refused at once joins one renewal of the single-use refresh coo
   let releaseRefresh: ((payload: SessionPayload) => void) | undefined
   const heldRefresh = new Promise<SessionPayload>((resolve) => { releaseRefresh = resolve })
   const host = createHost(() => heldRefresh)
-  const paths = ['/api/auth/me', '/api/channels', '/api/agents', '/api/presence/heartbeat']
+  const paths = ['/api/auth/me', '/api/v1/messaging/channels', '/api/v1/agents', '/api/v1/identity/presence/heartbeat']
   let refusals = 0
   await withMockFetch(async (_input, init) => {
     if (bearerOf(init) === 'rebound') return Response.json({ data: { ok: true } })
@@ -118,7 +118,7 @@ test('a renewed bearer that is refused again is final: no second renewal, no end
   }, async () => {
     const client = createApiClient({ baseUrl: API, admission: host.recover, token: 'stale-epoch' })
     await assert.rejects(
-      client.get('/api/channels'),
+      client.get('/api/v1/messaging/channels'),
       (error: unknown) => error instanceof ApiClientError && error.code === 'UOA_ACCESS_REVOKED',
     )
   })
@@ -138,11 +138,11 @@ test('once the API admits the renewed bearer, a later refusal of it is a new one
     return Response.json({ data: { ok: true } })
   }, async () => {
     const client = createApiClient({ admission: host.recover, baseUrl: API, token: 'stale-epoch' })
-    assert.deepEqual(await client.get('/api/channels'), { ok: true })
+    assert.deepEqual(await client.get('/api/v1/messaging/channels'), { ok: true })
     // Minutes later UnlikeOtherAI's epoch moves again under the admitted bearer.
     refusing = false
     const later = createApiClient({ admission: host.recover, baseUrl: API, token: 'rebound-1' })
-    assert.deepEqual(await later.get('/api/agents'), { ok: true })
+    assert.deepEqual(await later.get('/api/v1/agents'), { ok: true })
   })
   assert.equal(host.refreshCalls(), 2)
   assert.deepEqual(host.applied, ['rebound-1', 'rebound-2'])
@@ -159,10 +159,10 @@ test('a call refused after the renewal landed retries once with the current bear
       : refusal('UOA_ACCESS_REVOKED')
   }, async () => {
     const client = createApiClient({ baseUrl: API, admission: host.recover, token: 'stale-epoch' })
-    assert.deepEqual(await client.get('/api/channels'), { ok: true })
+    assert.deepEqual(await client.get('/api/v1/messaging/channels'), { ok: true })
     // A request the old client had in flight answers after the renewal.
     const lateClient = createApiClient({ baseUrl: API, admission: host.recover, token: 'stale-epoch' })
-    assert.deepEqual(await lateClient.get('/api/agents'), { ok: true })
+    assert.deepEqual(await lateClient.get('/api/v1/agents'), { ok: true })
   })
   assert.deepEqual(bearers, ['stale-epoch', 'rebound', 'stale-epoch', 'rebound'])
   assert.equal(host.refreshCalls(), 1)
@@ -253,7 +253,7 @@ for (const code of ['ACCOUNT_DEACTIVATED', 'ORGANIZATION_MEMBERSHIP_REQUIRED'] a
     }, async () => {
       const client = createApiClient({ baseUrl: API, admission: host.recover, token: 'stale-epoch' })
       await assert.rejects(
-        client.get('/api/channels'),
+        client.get('/api/v1/messaging/channels'),
         (error: unknown) => error instanceof ApiClientError && error.code === code && error.status === 403,
       )
     })
@@ -305,7 +305,7 @@ test('a 403 that does not refuse the bearer is an ordinary error and never reach
         admission: { admitted: () => undefined, refused: async () => { recoveries += 1; return 'renewed' } },
         token: 'valid',
       })
-      await assert.rejects(client.get('/api/projects'), (error: unknown) =>
+      await assert.rejects(client.get('/api/v1/tasks/projects'), (error: unknown) =>
         error instanceof ApiClientError && error.code === code)
     })
     assert.equal(recoveries, 0, code)
@@ -318,7 +318,7 @@ test('a 403 that does not refuse the bearer is an ordinary error and never reach
       admission: { admitted: () => undefined, refused: async () => { recoveries += 1; return 'renewed' } },
       token: 'valid',
     })
-    await assert.rejects(client.get('/api/projects'), /refused/)
+    await assert.rejects(client.get('/api/v1/tasks/projects'), /refused/)
   })
   assert.equal(recoveries, 0)
 })
@@ -326,7 +326,7 @@ test('a 403 that does not refuse the bearer is an ordinary error and never reach
 test('a client without admission recovery still surfaces the refusal with its code', async () => {
   await withMockFetch(async () => refusal('ACCOUNT_DEACTIVATED'), async () => {
     const client = createApiClient({ baseUrl: API, onUnauthorized: async () => 'renewed', token: 't' })
-    await assert.rejects(client.get('/api/channels'), (error: unknown) =>
+    await assert.rejects(client.get('/api/v1/messaging/channels'), (error: unknown) =>
       error instanceof ApiClientError && error.code === 'ACCOUNT_DEACTIVATED')
   })
 })

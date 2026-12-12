@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { Prisma } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
@@ -26,7 +27,7 @@ export const UpdateSecretBodySchema = z.object({
 type Changes = { name?: string } & Partial<Record<'description' | 'userName' | 'webAddress' | 'note', string | null>>
 
 /**
- * `PATCH /api/secrets/:reference`: a secret's name, description and login
+ * `PATCH /api/v1/workflows/secrets/:reference`: a secret's name, description and login
  * details, changed by somebody who may manage it, without its value — a new
  * value stays `POST …/rotate`. The vault is not touched: none of these is
  * sent there. Audited with the names of the fields that changed, never their
@@ -34,7 +35,7 @@ type Changes = { name?: string } & Partial<Record<'description' | 'userName' | '
  */
 export const registerSecretUpdateRoute = (app: FastifyInstance, deps: RouteDeps, rosterDeps: UoaRosterDeps): void => {
   const { prisma, requireActorContext } = deps
-  app.patch('/api/secrets/:reference', async (request, reply) => {
+  app.patch('/api/v1/workflows/secrets/:reference', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (actorContext.actor.actorType !== 'user') {
@@ -43,7 +44,7 @@ export const registerSecretUpdateRoute = (app: FastifyInstance, deps: RouteDeps,
     }
     const body = parseInput(UpdateSecretBodySchema, request.body, reply)
     if (!body) return reply
-    const { reference } = request.params as { reference: string }
+    const { reference } = routeParams(request.params, 'reference')
     const authority = await prepareSecretVaultAuthority(prisma, actorContext, { fresh: true, rosterDeps })
     const secret = await findSecretInTeam(prisma, authority, actorContext.tenant.organizationId, reference)
     if (!secret) {

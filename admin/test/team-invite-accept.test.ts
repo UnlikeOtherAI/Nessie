@@ -149,7 +149,7 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
     calls.push({ body, method, path })
     if (path === '/api/auth/me') return jsonResponse(currentMe)
     if (path === '/api/auth/providers') return jsonResponse([])
-    if (path === '/api/team/invitations/invite-1/accept') {
+    if (path === '/api/v1/identity/team/invitations/invite-1/accept') {
       return jsonResponse({ ok: true, organizationId: 'uoa-org-2', teamId: 'uoa-team-2' })
     }
     if (path === '/api/auth/uoa/team') {
@@ -226,7 +226,7 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
       {
         body: { organizationId: 'uoa-org-2', teamId: 'uoa-team-2' },
         method: 'POST',
-        path: '/api/team/invitations/invite-1/accept',
+        path: '/api/v1/identity/team/invitations/invite-1/accept',
       },
     )
     assert.deepEqual(

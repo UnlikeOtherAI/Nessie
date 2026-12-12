@@ -118,7 +118,7 @@ runDatabaseTest('a ticket.work run comments, presents its ticket, and receives a
   const viewer = { actorContext: s.actorContext }
   const app = appFor(prisma, viewer, [])
   t.after(() => app.close())
-  const url = `/api/threads/${work.threadId}/messages`
+  const url = `/api/v1/messaging/threads/${work.threadId}/messages`
   const payload = { clientMessageId: randomUUID(), rootMessageId: source.rootMessageId ?? source.id,
     content: 'Explain its priority', ticketReference: { action: 'explain', messageId: source.id, taskIds: [task.id] } }
   const post = () => app.inject({ method: 'POST', url, payload })

@@ -46,7 +46,7 @@ const plan: AgentModelOption = {
   source: 'subscription',
 }
 
-/** `GET /api/agents/models`: a person's own models. The organisation's are the levels. */
+/** `GET /api/v1/agents/models`: a person's own models. The organisation's are the levels. */
 export const modelOptions = (): AgentModelOption[] => [plan]
 
 /** US dollars per million tokens, as the model service publishes them. Gemini has none. */
@@ -72,7 +72,7 @@ const five: ModelTierAssignment[] = [
   { effort: 'high', model: 'gemini-3-pro', provider: 'google', tier: 'max' },
 ]
 
-/** `GET /api/inference/tiers`: the levels as the server answers them, each with its estimate at the prices above. */
+/** `GET /api/v1/inference/tiers`: the levels as the server answers them, each with its estimate at the prices above. */
 export const tierOffers = (levels: string): ModelTierOffers => {
   if (levels === 'none') {
     return { referenceCredits: null, residency: 'eu', residencySource: 'organisation_default', surchargePercent: 10, tiers: [] }
@@ -103,7 +103,7 @@ export const tierOffers = (levels: string): ModelTierOffers => {
 const tool = (id: string, label: string, category: string, description: string, extra: Record<string, unknown> = {}) =>
   ({ builtin: true, category, description, enabled: true, id, label, ...extra })
 
-/** `GET /api/tools`: enough of the catalogue for the web question and a tool list worth folding. */
+/** `GET /api/v1/integrations/tools`: enough of the catalogue for the web question and a tool list worth folding. */
 export const tools = [
   tool('web_search', 'Web Search', 'web', 'Search the public web.'),
   tool('web_fetch', 'Web Fetch', 'web', 'Read a public web page.'),

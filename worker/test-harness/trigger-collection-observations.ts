@@ -169,7 +169,7 @@ export const prepareTriggerCollectionObservations = async (input: CollectionOpti
   const target = (options: CollectionTarget) =>
     collectionObservation(api, input.ownerUserId, otherUserId, teamId, options)
   const search = { toolName: 'kb_search', args: { spaceId, query, limit: 8 }, method: 'POST',
-    url: '/api/knowledge-base/search', payload: { spaceId, query, limit: 8, mode: 'keyword' } } as const
+    url: '/api/v1/knowledge/search', payload: { spaceId, query, limit: 8, mode: 'keyword' } } as const
   const searchExpected = {
     resourceId: searched.id, allowed: collectionAllowed, deniedHttpStatus: 200,
     workerAbsence: 'No knowledge-base pages matched',
@@ -177,7 +177,7 @@ export const prepareTriggerCollectionObservations = async (input: CollectionOpti
   return [
     target({
       operation: 'list-entitled-items', toolName: 'kb_list', args: { spaceId: listSpace.id }, method: 'GET',
-      url: '/api/knowledge-base/spaces/' + listSpace.id + '/pages',
+      url: '/api/v1/knowledge/spaces/' + listSpace.id + '/pages',
       expected: { resourceId: listed.id, allowed: history.allowed, deniedHttpStatus: 200,
         workerAbsence: 'has no readable pages in this scope.' },
     }),
@@ -185,7 +185,7 @@ export const prepareTriggerCollectionObservations = async (input: CollectionOpti
     target({ ...search, operation: 'read-preview', expected: { ...searchExpected, sentinel: preview } }),
     target({
       operation: 'read-conversation', toolName: 'message_history', args: { threadId: history.threadId, limit: 10 },
-      method: 'GET', url: '/api/threads/' + history.threadId + '/messages?limit=10',
+      method: 'GET', url: '/api/v1/messaging/threads/' + history.threadId + '/messages?limit=10',
       expected: { resourceId: history.messageId, allowed: history.allowed, deniedHttpStatus: 404,
         sentinel: history.body, workerRefusal: 'That conversation is not one you can read.' },
     }),

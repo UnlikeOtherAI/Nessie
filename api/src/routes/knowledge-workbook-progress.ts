@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { createReadStream } from 'node:fs'
 import type { Readable } from 'node:stream'
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -20,14 +21,14 @@ import { createWorkbookProgressAccess } from './knowledge-workbook-progress-acce
 export const registerKnowledgeWorkbookProgressRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
   const access = createKnowledgeAccess(deps)
   const progress = createWorkbookProgressAccess(deps)
-  app.post('/api/knowledge-base/pages/:pageId/workbook-progress', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/workbook-progress', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const decision = await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
     const body = parseInput(WorkbookProgressUpdateSchema, request.body, reply, 'body')
     if (!body) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const page = await access.provider.getPage(actor.tenant.organizationId, pageId)
     if (!page || page.kind !== 'file') return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'File not found')
     const viewer = await access.buildViewer(actor)
@@ -65,13 +66,13 @@ export const registerKnowledgeWorkbookProgressRoutes = (app: FastifyInstance, de
     }
   })
 
-  app.get('/api/knowledge-base/pages/:pageId/versions/:versionId/workbook-progress/download', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/versions/:versionId/workbook-progress/download', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     if (!await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'read')) return reply
     const query = parseInput(WorkbookPreviewQuerySchema.pick({ sheet: true }), request.query, reply, 'query')
     if (!query) return reply
-    const { pageId, versionId } = request.params as { pageId: string; versionId: string }
+    const { pageId, versionId } = routeParams(request.params, 'pageId', 'versionId')
     const page = await access.provider.getPage(actor.tenant.organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'File not found')
     const viewer = await access.buildViewer(actor)

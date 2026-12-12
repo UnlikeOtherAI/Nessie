@@ -79,7 +79,7 @@ export const EmailMediaRefusalSchema = z.union([
 ])
 export type EmailMediaRefusal = z.infer<typeof EmailMediaRefusalSchema>
 
-/** POST /api/email-media/check. The body is inspected without sharing or sending anything. */
+/** POST /api/v1/comms/email-media/check. The body is inspected without sharing or sending anything. */
 export const EmailMediaCheckRequestSchema = z.object({ body: z.string().max(100_000) }).strict()
 export type EmailMediaCheckRequest = z.infer<typeof EmailMediaCheckRequestSchema>
 
@@ -96,7 +96,7 @@ export const EmailMediaCheckSchema = z.object({
 }).strict()
 export type EmailMediaCheck = z.infer<typeof EmailMediaCheckSchema>
 
-/** POST /api/email-media/link-preview. */
+/** POST /api/v1/comms/email-media/link-preview. */
 export const EmailLinkPreviewRequestSchema = z.object({
   url: z.string().max(EMAIL_MEDIA_LIMITS.linkCharacters).url().regex(/^https?:\/\//i),
 }).strict()

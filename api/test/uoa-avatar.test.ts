@@ -250,7 +250,7 @@ test('fetchUoaUserAvatar is a no-op when UOA is not configured', async () => {
   }
 })
 
-test('GET /api/users/:userId/avatar relays the image for a linked user', async () => {
+test('GET /api/v1/identity/users/:userId/avatar relays the image for a linked user', async () => {
   await withUoaEnv(async () => {
     const app = makeApp()
     const originalFetch = globalThis.fetch
@@ -262,7 +262,7 @@ test('GET /api/users/:userId/avatar relays the image for a linked user', async (
     try {
       const response = await app.inject({
         method: 'GET',
-        url: `/api/users/${linkedUserId}/avatar`,
+        url: `/api/v1/identity/users/${linkedUserId}/avatar`,
       })
 
       assert.equal(response.statusCode, 200)
@@ -279,7 +279,7 @@ test('GET /api/users/:userId/avatar relays the image for a linked user', async (
   })
 })
 
-test('GET /api/users/:userId/avatar 404s an unlinked user without calling UOA', async () => {
+test('GET /api/v1/identity/users/:userId/avatar 404s an unlinked user without calling UOA', async () => {
   await withUoaEnv(async () => {
     const app = makeApp()
     const originalFetch = globalThis.fetch
@@ -290,7 +290,7 @@ test('GET /api/users/:userId/avatar 404s an unlinked user without calling UOA', 
     try {
       const response = await app.inject({
         method: 'GET',
-        url: `/api/users/${unlinkedUserId}/avatar`,
+        url: `/api/v1/identity/users/${unlinkedUserId}/avatar`,
       })
 
       assert.equal(response.statusCode, 404)
@@ -304,7 +304,7 @@ test('GET /api/users/:userId/avatar 404s an unlinked user without calling UOA', 
   })
 })
 
-test('GET /api/users/:userId/avatar 404s a user linked in another organization', async () => {
+test('GET /api/v1/identity/users/:userId/avatar 404s a user linked in another organization', async () => {
   await withUoaEnv(async () => {
     const app = makeApp()
     const originalFetch = globalThis.fetch
@@ -315,7 +315,7 @@ test('GET /api/users/:userId/avatar 404s a user linked in another organization',
     try {
       const response = await app.inject({
         method: 'GET',
-        url: `/api/users/${otherOrgUserId}/avatar`,
+        url: `/api/v1/identity/users/${otherOrgUserId}/avatar`,
       })
 
       assert.equal(response.statusCode, 404)
@@ -326,7 +326,7 @@ test('GET /api/users/:userId/avatar 404s a user linked in another organization',
   })
 })
 
-test('GET /api/users/:userId/avatar reports an upstream failure as 502', async () => {
+test('GET /api/v1/identity/users/:userId/avatar reports an upstream failure as 502', async () => {
   await withUoaEnv(async () => {
     const app = makeApp()
     const originalFetch = globalThis.fetch
@@ -336,7 +336,7 @@ test('GET /api/users/:userId/avatar reports an upstream failure as 502', async (
     try {
       const response = await app.inject({
         method: 'GET',
-        url: `/api/users/${linkedUserId}/avatar`,
+        url: `/api/v1/identity/users/${linkedUserId}/avatar`,
       })
 
       assert.equal(response.statusCode, 502)

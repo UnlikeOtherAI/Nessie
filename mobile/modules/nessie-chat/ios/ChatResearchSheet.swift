@@ -67,7 +67,7 @@ import SwiftUI
   private func load() async {
     phase = .loading
     do {
-      let products = try await model.api.get("/api/integrations/products")
+      let products = try await model.api.get("/api/v1/integrations/products")
       admin = await model.viewerIsOrganizationAdmin()
       let verdict = products.items.first { $0["slug"].text == "deep-water" }?["research"]["state"].text ?? "unavailable"
       let known = ["ready", "team_off", "contract_outdated", "account_not_linked", "unavailable"]
@@ -92,7 +92,7 @@ import SwiftUI
     let trimmedBackground = background.trimmingCharacters(in: .whitespacesAndNewlines)
     if !trimmedBackground.isEmpty { body["context"] = trimmedBackground }
     do {
-      let brief = try await model.api.get("/api/integrations/products/deep-water/research-runs", "POST", body)
+      let brief = try await model.api.get("/api/v1/integrations/products/deep-water/research-runs", "POST", body)
       guard UUID(uuidString: brief.id) != nil else { throw ChatFailure(message: L("Check your connection, then try again.")) }
       createdRunID = brief.id
     } catch {

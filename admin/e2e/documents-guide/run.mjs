@@ -29,9 +29,9 @@ const versions = [3, 2, 1].map((n) => ({ id: `00000000-0000-4000-8000-0000000009
   changeComment: ['', 'First draft', 'Supplier dates added', 'Agreed with the café leads'][n],
   createdAt: `2026-11-0${n + 2}T10:00:00.000Z`, sourceRef: `knowledge:${planId}`, visibilityReason: 'owner', policyChainTrace: [] }))
 const extra = async (route, request, path, json) => {
-  if (path === '/api/users') return json(people.map((person) => ({ ...person, status: 'active', roleIds: [] }))), true
-  if (path === `/api/knowledge-base/pages/${planId}/versions`) return json(versions), true
-  if (path === `/api/knowledge-base/pages/${planId}/shares`) return json([{ id: '00000000-0000-4000-8000-000000000990',
+  if (path === '/api/v1/identity/users') return json(people.map((person) => ({ ...person, status: 'active', roleIds: [] }))), true
+  if (path === `/api/v1/knowledge/pages/${planId}/versions`) return json(versions), true
+  if (path === `/api/v1/knowledge/pages/${planId}/shares`) return json([{ id: '00000000-0000-4000-8000-000000000990',
     pageId: planId, granteeUserId: people[0].id, grantedByUserId: userId, access: 'edit',
     createdAt: stamp, updatedAt: stamp }]), true
   return false

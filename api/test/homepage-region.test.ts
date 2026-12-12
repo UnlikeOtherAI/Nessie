@@ -27,7 +27,7 @@ test('homepage region: anonymous response cannot be cached or spoofed with count
   registerHomepageRegionRoutes(app, new Set())
   try {
     const response = await app.inject({
-      url: '/api/homepage-region?ip=217.31.205.50&country=CZ', remoteAddress: '8.8.8.8',
+      url: '/api/v1/identity/homepage-region?ip=217.31.205.50&country=CZ', remoteAddress: '8.8.8.8',
       headers: { 'x-forwarded-for': '217.31.205.50', 'cf-ipcountry': 'CZ', 'accept-language': 'cs' },
     })
     assert.equal(response.statusCode, 200)
@@ -40,10 +40,10 @@ test('homepage region: uses only the configured trusted proxy hop', async () => 
   const app = Fastify({ trustProxy: 'loopback' })
   registerHomepageRegionRoutes(app, new Set())
   try {
-    const eu = await app.inject({ url: '/api/homepage-region', headers: { 'x-forwarded-for': '217.31.205.50' } })
+    const eu = await app.inject({ url: '/api/v1/identity/homepage-region', headers: { 'x-forwarded-for': '217.31.205.50' } })
     assert.deepEqual(eu.json(), { data: { region: 'eu', country: 'CZ' } })
     const spoof = await app.inject({
-      url: '/api/homepage-region', headers: { 'x-forwarded-for': '217.31.205.50, 8.8.8.8' },
+      url: '/api/v1/identity/homepage-region', headers: { 'x-forwarded-for': '217.31.205.50, 8.8.8.8' },
     })
     assert.deepEqual(spoof.json(), { data: { region: 'world', country: 'US' } })
   } finally { await app.close() }
@@ -63,7 +63,7 @@ test('homepage region: landing CORS is exact, anonymous and scoped to this route
   app.get('/api/other', async () => ({ data: {} }))
   try {
     for (const origin of ['https://nessie.works', 'https://www.nessie.works']) {
-      const response = await app.inject({ url: '/api/homepage-region', headers: { origin } })
+      const response = await app.inject({ url: '/api/v1/identity/homepage-region', headers: { origin } })
       assert.equal(response.statusCode, 200)
       assert.equal(response.headers['access-control-allow-origin'], origin)
       assert.equal(response.headers['access-control-allow-credentials'], undefined)
@@ -71,7 +71,7 @@ test('homepage region: landing CORS is exact, anonymous and scoped to this route
       assert.equal(response.headers['cache-control'], 'private, no-store')
     }
     for (const origin of ['https://evil-nessie.works', 'https://nessie.works.evil.com', 'null']) {
-      const response = await app.inject({ url: '/api/homepage-region', headers: { origin } })
+      const response = await app.inject({ url: '/api/v1/identity/homepage-region', headers: { origin } })
       assert.equal(response.headers['access-control-allow-origin'], undefined)
     }
     const other = await app.inject({ url: '/api/other', headers: { origin: 'https://nessie.works' } })

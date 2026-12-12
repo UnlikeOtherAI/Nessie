@@ -32,12 +32,12 @@ export const createAppearanceFixture = async () => {
     if (path === '/api/auth/me/preferences') {
       Object.assign(preferences[state.user], request.postDataJSON()); return json(me())
     }
-    if (path === '/api/projects') return json(state.teamId === teamId ? state.projects : [])
+    if (path === '/api/v1/tasks/projects') return json(state.teamId === teamId ? state.projects : [])
     if (path.endsWith('/boards') || path.endsWith('/iterations')) return json([])
-    if (path.endsWith('/members') || path === '/api/tasks' || path === '/api/dashboards'
-      || path === '/api/knowledge-base/recent-pages') return json([])
-    if (path === '/api/statuses') return json([])
-    if (path === '/api/push-surfaces/heartbeat') return json({ ok: true })
+    if (path.endsWith('/members') || path === '/api/v1/tasks' || path === '/api/v1/integrations/dashboards'
+      || path === '/api/v1/knowledge/recent-pages') return json([])
+    if (path === '/api/v1/identity/statuses') return json([])
+    if (path === '/api/v1/identity/push-surfaces/heartbeat') return json({ ok: true })
     return base.respond(route, request)
   } }
 }

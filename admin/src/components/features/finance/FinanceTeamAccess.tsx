@@ -35,7 +35,7 @@ export function FinanceTeamAccess() {
     setSaving(true)
     setNotice(undefined)
     try {
-      await runInAdmittedTeamContent(readTeamContentContext(), () => api.put('/api/finance/access', {
+      await runInAdmittedTeamContent(readTeamContentContext(), () => api.put('/api/v1/finance/access', {
         teamId, userId, previous: person.role, role: role ? FinanceCashRoleSchema.parse(role) : null,
       }))
       setNotice('saved')

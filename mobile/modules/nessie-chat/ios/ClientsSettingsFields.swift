@@ -27,7 +27,7 @@ struct SettingsFields: View {
   }
   private func load() async {
     await request.run {
-      authorities = try await api.get("/api/comms/crm-authorities")
+      authorities = try await api.get("/api/v1/comms/crm-authorities")
     }
   }
 }
@@ -64,7 +64,7 @@ private struct SettingsTeamFields: View {
   }
   private func load() async {
     await request.run {
-      catalog = try await api.get("/api/comms/crm-profiles/" + scope + "/catalog")
+      catalog = try await api.get("/api/v1/comms/crm-profiles/" + scope + "/catalog")
       object = kind == "objects" ? initialObject : ""
     }
   }
@@ -88,7 +88,7 @@ private struct SettingsFieldList: View {
   @State private var query = ""
   @State private var operation: FieldOperation?
   private var path: String {
-    "/api/comms/crm-records/" + settingsSegment(kind) + "/" + scope + (object.isEmpty ? "" : "/objects/" + settingsSegment(object))
+    "/api/v1/comms/crm-records/" + settingsSegment(kind) + "/" + scope + (object.isEmpty ? "" : "/objects/" + settingsSegment(object))
   }
   private var filtered: [ChatValue] {
     schema["fields"].items.filter { $0["custom"].yes && (query.isEmpty || $0.label.localizedCaseInsensitiveContains(query)) }

@@ -28,7 +28,7 @@ export const useNativeKelpiePresentation = (threadId: string | undefined, client
       if (!current() || busy || document.visibilityState === 'hidden') return
       busy = true
       try {
-        const pending = await api.get('/api/kelpie/presentations?' + query, Pending)
+        const pending = await api.get('/api/v1/integrations/kelpie/presentations?' + query, Pending)
         for (const request of pending.requests) {
           if (!current() || request.clientId !== clientId || request.threadId !== threadId
             || Date.parse(request.expiresAt) <= Date.now() || completed.has(request.id)) continue
@@ -40,7 +40,7 @@ export const useNativeKelpiePresentation = (threadId: string | undefined, client
           const body = installationId ? { clientId, status: 'ready', installationId } : { clientId, status: 'failed' }
           while (current() && Date.now() < Date.parse(request.expiresAt)) {
             const result = await api.post<{ acknowledged: boolean }>(
-              '/api/kelpie/presentations/' + request.id + '?' + query, body)
+              '/api/v1/integrations/kelpie/presentations/' + request.id + '?' + query, body)
             if (result.acknowledged) { completed.add(request.id); break }
             if (!installationId) break
             // Gateway hello follows native authorization; this never repeats a page action.

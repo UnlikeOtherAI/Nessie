@@ -88,7 +88,7 @@ export const registerIntegrationProductRoutes = (
     { teamId, available: Boolean(deps.deepCrmMcpIdentity) },
   )
 
-  app.get('/api/integrations/products', async (request, reply) => {
+  app.get('/api/v1/integrations/products', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -112,7 +112,7 @@ export const registerIntegrationProductRoutes = (
     ))
   })
 
-  app.get('/api/integrations/products/:productSlug/manifest', async (request, reply) => {
+  app.get('/api/v1/integrations/products/:productSlug/manifest', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -129,7 +129,7 @@ export const registerIntegrationProductRoutes = (
     return createApiResponse(IntegrationPluginManifestSchema.parse(manifest))
   })
 
-  app.get('/api/integrations/products/:productSlug/agent-access', async (request, reply) => {
+  app.get('/api/v1/integrations/products/:productSlug/agent-access', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -160,7 +160,7 @@ export const registerIntegrationProductRoutes = (
     }))
   })
 
-  app.patch('/api/integrations/products/:productSlug/agent-access', async (request, reply) => {
+  app.patch('/api/v1/integrations/products/:productSlug/agent-access', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -236,7 +236,7 @@ export const registerIntegrationProductRoutes = (
     return createApiResponse(DeepWaterAgentAccessResponseSchema.parse(access))
   })
 
-  app.patch('/api/integrations/products/:productSlug/team-enablement', async (request, reply) => {
+  app.patch('/api/v1/integrations/products/:productSlug/team-enablement', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply

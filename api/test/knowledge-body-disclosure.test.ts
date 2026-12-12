@@ -28,7 +28,7 @@ dbTest('document release HTTP pins an already published body and refuses agent a
   t.after(() => app.close())
   registerKnowledgeBodyDisclosureRoutes(app, { prisma: f.prisma,
     requireActorContext: () => actor } as KnowledgeRouteDeps)
-  const url = `/api/knowledge-base/pages/${page.id}/project-body-disclosure`
+  const url = `/api/v1/knowledge/pages/${page.id}/project-body-disclosure`
   const initial = await app.inject({ method: 'GET', url })
   assert.equal(initial.statusCode, 200, initial.body)
   const review = initial.json().data

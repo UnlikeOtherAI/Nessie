@@ -50,7 +50,7 @@ home's project, visibility and sensitivity, remain at its top level, and cannot
 be archived, moved, renamed, rescoped, or replaced with a non-Markdown file.
 Content edits append an immutable file version through `FileService`; broad
 notebook write access is never enough to edit core instructions. The agent
-page saves each field as it is committed, so `PUT /api/agents/:id` treats an
+page saves each field as it is committed, so `PUT /api/v1/agents/:id` treats an
 instruction edit as an autosave: inside ten quiet minutes it replaces the
 published version the same person wrote last, under a new id and the same
 version number, rather than adding one per blur, and the replaced bytes are
@@ -91,7 +91,7 @@ settings saves cannot send instruction fields until the canonical pair is read.
 A retained historical archive is a distinct `restore_required` state. The
 About tab offers **Restore required file** only after the ordinary home
 and exact published-version read checks and canonical human field authority.
-`POST /api/agents/:id/core-documents/restore` accepts the role, page ID and
+`POST /api/v1/agents/:id/core-documents/restore` accepts the role, page ID and
 expected published version. It rechecks the original human authority under
 canonical source-policy/page locks, restores only that archived mapped page,
 and retains its IDs, versions, disclosure lineage and snapshots. Same-version
@@ -180,7 +180,7 @@ requires both for continuation so one read cannot mix revisions.
 a `nextCursor` (a version number) for older ones, so an agent asked what changed
 this month finds the two `versionId`s `kb_page_diff` compares. It lists through
 `readableKnowledgePageVersions` in `@nessie/knowledge`, the function behind
-`GET /api/knowledge-base/pages/:pageId/versions`, after the route's own gates:
+`GET /api/v1/knowledge/pages/:pageId/versions`, after the route's own gates:
 the page is admitted by its space or a person-to-person share, in the selected
 team, and a reader who cannot read every retained version (a published-only
 reader) is refused the list. The page's home and each version returned are

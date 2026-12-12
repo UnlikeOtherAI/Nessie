@@ -11,8 +11,8 @@ import { z } from 'zod'
 import { financeMcpDbAvailable, openFinanceMcpFixture } from './fixtures/finance-mcp-journey.js'
 
 const dbTest = financeMcpDbAvailable ? test : test.skip
-const cashPath = '/api/finance/cash'
-const proposalPath = '/api/finance/proposals/'
+const cashPath = '/api/v1/finance/cash'
+const proposalPath = '/api/v1/finance/proposals/'
 const header = 'reference,date,description,amount\r\n'
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 const csvFile = z.object({ filename: z.string(), mime: z.literal('text/csv'),
@@ -158,7 +158,7 @@ dbTest('signed bank originals preserve published storage and charge only a commi
   await readOriginal(statementId, combined, input.filename)
 
   for (const resourceType of ['finance_cash', 'finance_cash_recovery']) {
-    const grant = await person('POST', '/api/policy/rules', { resourceType, action: 'view',
+    const grant = await person('POST', '/api/v1/workflows/policy/rules', { resourceType, action: 'view',
       scope: 'team', scopeId: teamId, effect: 'allow', priority: 100,
       bindings: [{ actorType: 'user', actorId: recoveryPerson.userId }] })
     assert.equal(grant.status, 201, JSON.stringify(grant.body))

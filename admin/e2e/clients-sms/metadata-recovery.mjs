@@ -56,7 +56,7 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
       if (!document) await page.getByLabel(/^Region \/ state/).fill('London')
       await field().fill('Earlier metadata')
       const started = deferred(), release = deferred(), completed = deferred()
-      const endpoint = '**/api/sms/applications/' + id + (document ? '/documents' : '/addresses')
+      const endpoint = '**/api/v1/comms/sms-administration/applications/' + id + (document ? '/documents' : '/addresses')
       await page.route(endpoint, async (route) => {
         const response = await route.fetch()
         assert.equal(response.status(), 200)
@@ -93,7 +93,7 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
         }
         await save().click()
         await field().waitFor({ state: 'detached' })
-        const directory = (await (await page.request.get(origin + '/api/sms/directory')).json()).data
+        const directory = (await (await page.request.get(origin + '/api/v1/comms/sms-administration/directory')).json()).data
         const addresses = directory.businesses.flatMap((business) => business.addresses)
         for (const street of ['Earlier metadata', 'Newer metadata']) {
           assert.equal(addresses.filter((address) => address.street === street).length, 1,
@@ -133,7 +133,7 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
   const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
   await dialog.getByRole('checkbox', { name: '+44 7700 900789', exact: true }).waitFor({ state: 'attached' })
   const started = deferred(), release = deferred()
-  await page.route('**/api/sms/applications/' + purchaseId + '/purchase', async (route) => {
+  await page.route('**/api/v1/comms/sms-administration/applications/' + purchaseId + '/purchase', async (route) => {
     started.resolve(); await release.promise
     await route.fulfill({ response: await route.fetch() })
   }, { times: 1 })

@@ -48,7 +48,7 @@ runDatabaseTest('K20 installed learning stays with its version, receiving agent 
   })
   fixture = f
   const { listing, version, itemId } = f.listings.team
-  const base = '/api/agent-store/listings/' + listing.slug
+  const base = '/api/v1/agents/agent-store/listings/' + listing.slug
   const install = (name: string, learned = true, path = base) => f.app.inject({
     method: 'POST', url: path + '/install', payload: {
       name, visibility: 'team', modelTier: 'medium', apps: [], tools: [],
@@ -60,7 +60,7 @@ runDatabaseTest('K20 installed learning stays with its version, receiving agent 
     select: { installCount: true, publishedVersionId: true, status: true } })
   const copies = () => prisma.thought.findMany({ where: { organizationId: f.ids.organizationId,
     metadata: { path: ['store', 'listingId'], equals: listing.id } }, orderBy: { id: 'asc' } })
-  const reload = (agentId: string) => f.app.inject({ method: 'POST', url: '/api/agents/' + agentId + '/store/load-learned' })
+  const reload = (agentId: string) => f.app.inject({ method: 'POST', url: '/api/v1/agents/' + agentId + '/store/load-learned' })
   const withdraw = () => f.app.inject({ method: 'POST', url: base + '/withdraw' })
 
   // The same listing and install payload reach the real route in each selected team.
@@ -204,7 +204,7 @@ runDatabaseTest('K20 installed learning stays with its version, receiving agent 
 
   f.as('orgOwner')
   const siblingInstall = await install('Sibling organization listing', true,
-    '/api/agent-store/listings/' + f.listings.organization.listing.slug)
+    '/api/v1/agents/agent-store/listings/' + f.listings.organization.listing.slug)
   assert.equal(siblingInstall.statusCode, 201, siblingInstall.body)
   const siblingAgent = siblingInstall.json().data.agentId as string
   const siblingCopy = await prisma.thought.findFirstOrThrow({ where: { ownerId: siblingAgent, ownerType: 'agent' } })

@@ -9,7 +9,7 @@ import {
   resolvePageLimit,
 } from '@nessie/schemas'
 
-import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
+import { createApiPage, createApiResponse, parseInput, parseOutput, sendApiError } from '../../lib/api.js'
 import {
   loadVisibleDeepWaterRun,
   resolveDeepWaterResearchViewer,
@@ -55,7 +55,7 @@ export const registerResearchRunRoutes = (app: FastifyInstance, deps: RouteDeps)
     const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext)
     const limit = resolvePageLimit(query.limit)
     const page = await listVisibleDeepWaterRuns(prisma, viewer, { teamId, limit, cursor })
-    return createApiResponse(DeepWaterResearchRunListSchema.parse({
+    return createApiPage(parseOutput(DeepWaterResearchRunListSchema, {
       items: await toDeepWaterResearchRunViews(prisma, viewer, page.runs),
       meta: {
         hasMore: page.hasMore,

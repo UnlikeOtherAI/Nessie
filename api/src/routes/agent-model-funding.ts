@@ -42,14 +42,14 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
     }
     return { actor, agent, teamId }
   }
-  app.get('/api/agents/:id/model-funding', async (request, reply) => {
+  app.get('/api/v1/agents/:id/model-funding', async (request, reply) => {
     const target = await readTarget(request, reply)
     if (!target) return reply
     return createApiResponse(AgentModelFundingSchema.parse(await readAgentModelFunding(deps.prisma,
       target.actor, { agentId: target.agent.id, systemManaged: target.agent.systemManaged,
         teamId: target.teamId, subscriptionSecrets: deps.subscriptionSecrets }, deps)))
   })
-  app.put('/api/agents/:id/model-funding', async (request, reply) => {
+  app.put('/api/v1/agents/:id/model-funding', async (request, reply) => {
     const target = await readTarget(request, reply)
     if (!target) return reply
     const body = parseInput(SetAgentModelFundingSchema, request.body, reply)

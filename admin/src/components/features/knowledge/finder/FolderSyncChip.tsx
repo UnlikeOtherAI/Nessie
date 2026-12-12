@@ -8,7 +8,7 @@ import { folderSyncChipState } from './folder-sync-chip-state'
 /**
  * Documents' doorway to a computer's Sync tab, in the strip under the
  * columns. Only the reader's own computers in the selected team are asked
- * about (`GET /api/executors/folder-sync`), so it never names somebody else's.
+ * about (`GET /api/v1/executors/folder-sync`), so it never names somebody else's.
  */
 export const FolderSyncChip = () => {
   const navigate = useOpenRoute()

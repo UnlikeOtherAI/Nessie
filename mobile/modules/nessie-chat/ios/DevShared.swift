@@ -268,7 +268,7 @@ struct DevLoadDemand: View {
         while !Task.isCancelled, api.isActive {
           await withTaskGroup(of: Void.self) { group in
             for machine in machines {
-              group.addTask { _ = try? await api.get("/api/executors/" + ClientsLink.segment(machine) + "/monitor") }
+              group.addTask { _ = try? await api.get("/api/v1/executors/" + ClientsLink.segment(machine) + "/monitor") }
             }
           }
           try? await Task.sleep(for: .seconds(DevLoadDemand.interval))

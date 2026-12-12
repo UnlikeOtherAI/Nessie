@@ -2,6 +2,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { NessieConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
+import { apiResourceTemplate } from '../lib/api-resource.js'
 import { sendApiError } from '../lib/api.js'
 import type { RateLimiter, RateLimitRule } from '../services/rate-limit.js'
 import { RATE_LIMIT_BUCKETS, rateLimitFor, type RateLimitBucketName } from '../services/rate-limit-rules.js'
@@ -160,8 +161,8 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   // handler's, after the signature (`@nessie/executor-manage`
   // executor-command-attachments.ts).
   ['/api/executor-daemon/commands/attachment', 'executorAttachmentIp'],
-  ['/api/threads/:threadId/messages', 'threadMessageIp'],
-  ['/api/mailbox-connections/discover', 'mailboxDiscoverIp'],
+  ['/api/v1/messaging/threads/:threadId/messages', 'threadMessageIp'],
+  ['/api/v1/comms/mailbox-connections/discover', 'mailboxDiscoverIp'],
   ['/api/triggers/webhook', 'triggerWebhookIp'],
   ['/api/triggers/:triggerId/webhook', 'triggerWebhookIp'],
   ['/api/comms/webhooks/slack', 'commsWebhookIp'],
@@ -219,7 +220,7 @@ export const resolveGlobalRateLimitBucket = (input: {
       return 'executorDaemonSessionIp'
     }
   }
-  if (input.routePath.startsWith('/api/agents') && AGENT_WRITE_METHODS.has(method)) {
+  if (apiResourceTemplate(input.routePath).startsWith('/api/agents') && AGENT_WRITE_METHODS.has(method)) {
     return 'agentWriteIp'
   }
   return input.isPublic ? 'publicRouteIp' : null

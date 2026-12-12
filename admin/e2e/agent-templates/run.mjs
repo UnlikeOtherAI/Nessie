@@ -230,7 +230,7 @@ try {
   await shot(exporting, 'agent-package-dialog-1280')
   await packageDialog.getByTestId('agent-package-download').click()
   await packageDialog.waitFor({ state: 'detached' })
-  assert.ok((await calls(exporting)).some((call) => /^\/api\/agents\/[^/]+\/package$/u.test(call.path)))
+  assert.ok((await calls(exporting)).some((call) => /^\/api\/v1\/agents\/[^/]+\/package$/u.test(call.path)))
   await exporting.close()
 
   // Somebody who is not a platform superuser is told so, and nothing is read.

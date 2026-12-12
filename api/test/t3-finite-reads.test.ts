@@ -6,7 +6,7 @@ import type { RouteDeps } from '../src/routes/types.js'
 import { registerT3FiniteReadRoutes } from '../src/routes/t3-finite-reads.js'
 
 const id = '11111111-1111-4111-8111-111111111111'
-const url = `/api/executors/${id}/t3/finite-reads`
+const url = `/api/v1/executors/${id}/t3/finite-reads`
 const payload = { environmentId: 'prostředí/原文', method: 'orchestration.getThreadTitles',
   input: { threadIds: ['mcp:český/2', 'vlákno/原文'] } }
 

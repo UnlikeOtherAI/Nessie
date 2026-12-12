@@ -180,7 +180,7 @@ drains into a run of its own, with a budget of its own.
   than re-deriving it.
 
 - **A thought steer's route.** What the requester types into the run's
-  thought process goes to `POST /api/runs/:runId/steer` `{ id, content }`
+  thought process goes to `POST /api/v1/agents/runs/:runId/steer` `{ id, content }`
   (`api/src/routes/run-steering.ts`, `api/src/services/run-steering-inputs.ts`),
   never to the thread: it is kept as a `RunSteeringInput` addressed to that
   run alone, and `id` — the composer's `clientMessageId` — is its retry key.
@@ -208,7 +208,7 @@ drains into a run of its own, with a budget of its own.
   message typed into the feed or a reply panel; it stays in the chat and the
   run answering that exchange takes it. A *thought steer* is typed into the
   run's thought-process dialog, goes to that one run
-  (`POST /api/runs/:runId/steer`, `{ id, content }`, the composer's retry key
+  (`POST /api/v1/agents/runs/:runId/steer`, `{ id, content }`, the composer's retry key
   as `id`) and is kept only in its thought log — never in the feed, in any
   room. Which composer promises what is one client predicate over the stored
   requester, `steeringReach` (`admin/.../channels/steering-reach.ts`): *next

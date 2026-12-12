@@ -7,7 +7,7 @@ import { attachGrantsToRegistryEntries } from '../src/routes/mcp.js'
 import type { ToolRegistryRow } from '../src/services/tool-grants.js'
 
 /**
- * Coverage for task #25: `GET /api/mcp/tools` includes per-entry `grants`
+ * Coverage for task #25: `GET /api/v1/integrations/mcp/tools` includes per-entry `grants`
  * so the admin `AgentGrantMatrix` can render pre-existing grants on initial
  * load (no need to capture grant ids from in-session POSTs).
  *

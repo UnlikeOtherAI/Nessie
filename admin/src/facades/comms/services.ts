@@ -8,7 +8,7 @@ import {
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { customerCommsKeys } from './keys'
 
-const servicesPath = (endpointId: string) => `/api/comms/endpoints/${encodeURIComponent(endpointId)}/services`
+const servicesPath = (endpointId: string) => `/api/v1/comms/endpoints/${encodeURIComponent(endpointId)}/services`
 const servicePath = (endpointId: string, serviceId: string) => `${servicesPath(endpointId)}/${encodeURIComponent(serviceId)}`
 const OPEN_REFRESH_MS = 15_000
 
@@ -53,7 +53,7 @@ export const useCommsConversationServiceRequests = (conversationId: string) =>
   useApiQuery({
     queryFn: async (api) =>
       CommsConversationServiceRequestsSchema.parse(
-        await api.get(`/api/comms/conversations/${encodeURIComponent(conversationId)}/service-requests`),
+        await api.get(`/api/v1/comms/conversations/${encodeURIComponent(conversationId)}/service-requests`),
       ),
     queryKey: customerCommsKeys.conversationServiceRequests(conversationId),
     refetchInterval: (query) =>

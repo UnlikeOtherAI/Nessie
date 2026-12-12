@@ -53,7 +53,7 @@ test('a press is the server\'s call: nothing is offered from a copied entitlemen
   assert.ok(plans.includes('run["viewer"]["canRetryDelivery"]'))
   assert.ok(plans.includes('run["viewer"]["canCancel"]'))
   assert.ok(research.includes('actionID.value'), 'a retry carries its action id')
-  assert.ok(ios('NativeOutcomeCard.swift').includes('"/api/outcome-jobs/" + jobID + "/" + action'))
+  assert.ok(ios('NativeOutcomeCard.swift').includes('"/api/v1/agents/outcome-jobs/" + jobID + "/" + action'))
   assert.ok(ios('NativeWorkflowRunCard.swift').includes('"/retry"'))
 })
 

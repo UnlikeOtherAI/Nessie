@@ -7,7 +7,7 @@ import { readTeamContentContext, runInAdmittedTeamContent } from '../../lib/team
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useScopedFinanceRead } from '../finance-shared/read'
 
-const path = '/api/finance/bank-connections'
+const path = '/api/v1/finance/bank-connections'
 
 export const useBankDirectory = (input: FinanceBankDirectoryQuery) => useScopedFinanceRead(
   ['cash', 'bank-directory', input], path + '/directory', FinanceBankDirectorySchema, {

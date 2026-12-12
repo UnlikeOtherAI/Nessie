@@ -36,10 +36,10 @@ export const startMonitorDemandServer = async () => {
   const stats = { reads: 0, inventoryReads: 0, uploads: [], snapshots: [], heartbeats: 0, ready: false, errors: [] }
   app.addHook('onResponse', async (request) => {
     if (request.url.endsWith('/monitor')) stats.reads += 1
-    if (request.url.split('?')[0] === '/api/executors') stats.inventoryReads += 1
+    if (request.url.split('?')[0] === '/api/v1/executors') stats.inventoryReads += 1
   })
   app.get('/health', async () => ({ ok: true }))
-  app.get('/api/executors', async () => ({ data: [{ id: world.executorId, label: 'Maxis monitor verification',
+  app.get('/api/v1/executors', async () => ({ data: [{ id: world.executorId, label: 'Maxis monitor verification',
     status: 'online', scope: { kind: 'private', organizationId: world.organizationId },
     profiles: ['coding_session'], authorizationRevision: 1, viewerAccess: { kind: 'owner' },
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }] }))

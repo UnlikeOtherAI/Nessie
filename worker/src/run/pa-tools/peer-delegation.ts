@@ -123,7 +123,7 @@ export const runAgentPeerDelegateTool = async (
  * The Personal Assistant works across projects, so it names one (from
  * project_list) and makes the board as the person asking, through the gate
  * every ticket tool's PA arm uses (`projectFor`) — which is
- * `POST /api/projects/:projectId/boards`'s `requireProjectModifier`, since the
+ * `POST /api/v1/tasks/projects/:projectId/boards`'s `requireProjectModifier`, since the
  * people who may change a project are the people who may read it.
  */
 const personalAssistantBoardProject = async (

@@ -120,7 +120,7 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
       return route.fulfill({ ...options, body: JSON.stringify(response) })
     },
   }, request))
-  await context.route('**/api/comms/translation/settings', (route, request) => {
+  await context.route('**/api/v1/comms/translation/settings', (route, request) => {
     if (request.method() === 'PATCH') {
       const { expectedRevision, ...body } = request.postDataJSON()
       settingsWrites.push({ ...body, expectedRevision })
@@ -129,7 +129,7 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
     }
     return json(route, settings)
   })
-  await context.route(`**/api/comms/conversations/${fixture.ids.conversation}`, (route, request) =>
+  await context.route(`**/api/v1/comms/conversations/${fixture.ids.conversation}`, (route, request) =>
     fixture.respond({
       fulfill: (options) => {
         const response = JSON.parse(options.body)
@@ -144,7 +144,7 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
         return route.fulfill({ ...options, body: JSON.stringify(response) })
       },
     }, request))
-  await context.route(`**/api/comms/conversations/${fixture.ids.conversation}/translation`, (route, request) => {
+  await context.route(`**/api/v1/comms/conversations/${fixture.ids.conversation}/translation`, (route, request) => {
     const body = request.postDataJSON()
     conversationTranslation = {
       ...conversationTranslation,
@@ -153,7 +153,7 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
     }
     return json(route, conversationTranslation)
   })
-  await context.route('**/api/comms/conversations/*/messages/*/translation', (route, request) => {
+  await context.route('**/api/v1/comms/conversations/*/messages/*/translation', (route, request) => {
     const targetLanguage = request.postDataJSON().targetLanguage
     const messageId = new URL(request.url()).pathname.split('/').at(-2)
     const isVietnameseMessage = messageId === fixture.ids.inbound
@@ -168,7 +168,7 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
   // The next outbound translation can be held open, to see the composer while it runs, or refused.
   let nextTranslation = 'answer'
   let releaseTranslation = () => undefined
-  await context.route('**/api/comms/conversations/*/reply-translation', async (route, request) => {
+  await context.route('**/api/v1/comms/conversations/*/reply-translation', async (route, request) => {
     const { body, targetLanguage } = request.postDataJSON()
     replyTranslations.push({ body, targetLanguage })
     const outcome = nextTranslation
@@ -180,7 +180,7 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
       ? json(route, translationResult(body, 'vi', targetLanguage))
       : json(route, translationResult(clientReply, 'en', targetLanguage))
   })
-  await context.route(`**/api/comms/contacts/${fixture.ids.contact}`, (route, request) => fixture.respond({
+  await context.route(`**/api/v1/comms/contacts/${fixture.ids.contact}`, (route, request) => fixture.respond({
     fulfill: (options) => {
       const response = JSON.parse(options.body)
       response.data.contact.languagePolicy = contactPolicy
@@ -188,7 +188,7 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
     },
   }, request))
   let failNextPolicy = false
-  await context.route(`**/api/comms/contacts/${fixture.ids.contact}/language-policy`, (route, request) => {
+  await context.route(`**/api/v1/comms/contacts/${fixture.ids.contact}/language-policy`, (route, request) => {
     const body = request.postDataJSON()
     contactWrites.push(body)
     if (failNextPolicy) {

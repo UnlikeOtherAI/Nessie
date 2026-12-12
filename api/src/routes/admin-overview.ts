@@ -10,7 +10,7 @@ import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
 import type { RouteDeps } from './types.js'
 
 /**
- * `GET /api/admin/overview` — what an organisation administrator has to
+ * `GET /api/v1/billing-platform/admin/overview` — what an organisation administrator has to
  * decide, counted (`services/admin-overview.ts` has what and for whom). The
  * route answers the organisation's owners and admins, and on a bound
  * organisation anybody the sign-in provider says administers it; each item
@@ -24,7 +24,7 @@ export const registerAdminOverviewRoutes = (
   rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { prisma, requireActorContext } = deps
 
-  app.get('/api/admin/overview', async (request, reply) => {
+  app.get('/api/v1/billing-platform/admin/overview', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 

@@ -186,8 +186,8 @@ try {
 
   // A new workflow keeps one button: it is created, and from then on saves itself.
   await page.getByRole('button', { name: 'Create workflow', exact: true }).first().click()
-  await page.waitForFunction(() => window.__workflowClassifierFixture.writes.some((write) => write.path === '/api/workflows'))
-  const created = (await fixtureWrites(page)).find((write) => write.path === '/api/workflows').body
+  await page.waitForFunction(() => window.__workflowClassifierFixture.writes.some((write) => write.path === '/api/v1/workflows'))
+  const created = (await fixtureWrites(page)).find((write) => write.path === '/api/v1/workflows').body
   const steps = created.graph.steps
   assert.deepEqual(steps.map((step) => step.type), ['tool_call', 'classify', 'agent_task', 'agent_task'])
   const classify = steps[1]
@@ -252,8 +252,8 @@ try {
   assert.equal(await outcomeCount(page, 'Gate'), 2)
   // A new workflow keeps one button: it is created, and from then on saves itself.
   await page.getByRole('button', { name: 'Create workflow', exact: true }).first().click()
-  await page.waitForFunction(() => window.__workflowClassifierFixture.writes.some((write) => write.path === '/api/workflows'))
-  const gate = (await fixtureWrites(page)).find((write) => write.path === '/api/workflows').body.graph.steps[0]
+  await page.waitForFunction(() => window.__workflowClassifierFixture.writes.some((write) => write.path === '/api/v1/workflows'))
+  const gate = (await fixtureWrites(page)).find((write) => write.path === '/api/v1/workflows').body.graph.steps[0]
   assert.deepEqual(
     { kind: gate.input.kind, stops: gate.input.stopOutcomes, threshold: gate.input.threshold },
     { kind: 'yes_no', stops: undefined, threshold: 80 },

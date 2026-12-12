@@ -1,3 +1,4 @@
+import { requestRecord } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ORCHESTRATION_PROTOCOL_QUERY_PARAM } from '@nessie/t3-session-source/contracts'
 import { SocketFrameParts } from '@nessie/t3-session-source/engine'
@@ -17,7 +18,7 @@ export const registerT3EnvironmentRpc = (app: FastifyInstance, ingress: T3Gatewa
       const abort = () => controller.abort()
       request.raw.once('aborted', abort)
       try {
-        const query = request.query as Record<string, unknown>
+        const query = requestRecord.parse(request.query)
         if (query[ORCHESTRATION_PROTOCOL_QUERY_PARAM] !== '2') {
           return reply.code(426).header('cache-control', 'no-store').send({
             code: 'orchestration_protocol_incompatible',
@@ -45,7 +46,7 @@ export const registerT3EnvironmentRpc = (app: FastifyInstance, ingress: T3Gatewa
     const binding = admitted.get(request)
     admitted.delete(request)
     if (!binding) { socket.close(1008); return }
-    const query = request.query as Record<string, unknown>
+    const query = requestRecord.parse(request.query)
     const wire = new T3SocketWire(socket, query[SocketFrameParts.SOCKET_FRAME_PARTS_QUERY_PARAM] === '1')
     void serveT3RpcSocket(wire, binding).catch(() => wire.close(1013))
   })

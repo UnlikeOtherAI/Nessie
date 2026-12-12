@@ -4,7 +4,7 @@ import { applyTeamInterface } from '@nessie/team-admin'
 
 /**
  * The interface a person asked for when they created a UOA organisation in
- * the product (`POST /api/teams/organizations` with `interface`), read back
+ * the product (`POST /api/v1/identity/teams/organizations` with `interface`), read back
  * where the organisation's one team is first materialized, so the local team
  * is born a family inside the same transaction that creates it
  * (docs/plans/2026-11-17-family-teams/build.md, "As built" → address and creation).

@@ -25,7 +25,7 @@ struct ClientsInboxSender: View {
   @State private var receipt: InboxSendReceipt?
   @State private var requestKey = UUID()
   @State private var pending: [String: Any]?
-  private var base: String { "/api/comms/conversations/" + inboxSegment(id) + "/sender" }
+  private var base: String { "/api/v1/comms/conversations/" + inboxSegment(id) + "/sender" }
   private var admitted: Bool { admittedGrant == ClientsGrant(api) && api.isActive }
   private var draft: ChatComposerDraft { api.drafts.composer(channel: "clients:sender:" + sender, thread: query["endpoint"]) }
   private var target: ChatValue? {
@@ -106,7 +106,7 @@ struct ClientsInboxSender: View {
             requestKey = UUID()
           })).disabled(busy || pending != nil || (selected.count >= 200 && !selected.contains(message.id)))
       } else { Text(conversation["topic"].text).font(.caption) }
-      ClientsInboxMessage(api: api, base: "/api/comms/conversations/" + inboxSegment(conversation.id),
+      ClientsInboxMessage(api: api, base: "/api/v1/comms/conversations/" + inboxSegment(conversation.id),
         message: message, provider: stream?["provider"].text ?? conversation["provider"].text, translation: .null)
       Button(inboxText("sender.openConversation")) {
         var next = query

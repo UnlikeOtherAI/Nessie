@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, RouteShorthandOptions } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -54,10 +55,10 @@ export const registerVoiceConversationRoutes = (
    * top-level message replies *into that message's reply thread*, so the
    * hand-off's own id is the anchor for everything that follows it.
    */
-  app.post('/api/voice/sessions/:sessionId/pa-send', duringACall, async (request, reply) => {
+  app.post('/api/v1/messaging/voice/sessions/:sessionId/pa-send', duringACall, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
 
     const body = parseInput(VoiceSendToAssistantRequestSchema, request.body ?? {}, reply)
     if (!body) return reply
@@ -101,10 +102,10 @@ export const registerVoiceConversationRoutes = (
    * viewer-entitled read always answers correctly — with the reply when the
    * caller may see it, and without it when they may not.
    */
-  app.get('/api/voice/sessions/:sessionId/replies', duringACall, async (request, reply) => {
+  app.get('/api/v1/messaging/voice/sessions/:sessionId/replies', duringACall, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
 
     const query = parseInput(VoiceAssistantRepliesQuerySchema, request.query ?? {}, reply)
     if (!query) return reply

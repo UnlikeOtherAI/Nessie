@@ -21,7 +21,7 @@ export const toolFeedbackListOptions = (
   enabled: permitted && enabled,
   queryFn: () => {
     if (!permitted) throw new ApiClientError('Access denied', 'FORBIDDEN', 403)
-    return api.get(withQueryParams('/api/ops/tool-feedback', query), SystemToolFeedbackListSchema)
+    return api.get(withQueryParams('/api/v1/billing-platform/ops/tool-feedback', query), SystemToolFeedbackListSchema)
   },
   queryKey: systemToolFeedbackKeys.list(query),
   staleTime: 30_000,
@@ -36,7 +36,7 @@ export const useToolFeedbackDetail = (id?: string) => {
     enabled: permitted && Boolean(id),
     queryFn: (api) => {
       if (!permitted || !id) throw new ApiClientError('Access denied', 'FORBIDDEN', 403)
-      return api.get(`/api/ops/tool-feedback/${encodeURIComponent(id)}`, SystemToolFeedbackReportSchema)
+      return api.get(`/api/v1/billing-platform/ops/tool-feedback/${encodeURIComponent(id)}`, SystemToolFeedbackReportSchema)
     },
     queryKey: systemToolFeedbackKeys.detail(id),
   })

@@ -14,7 +14,7 @@ export const useUoaTeamUsage = () => {
   const query = useQuery<BillingTeamOverviewV1>({
     enabled: canRead,
     queryKey: billingKeys.teamUsage(scope, locale),
-    queryFn: () => api.get(billingApiUrl('/api/billing/team-overview', locale)),
+    queryFn: () => api.get(billingApiUrl('/api/v1/billing-platform/billing/team-overview', locale)),
     staleTime: 0, retry: false, refetchOnWindowFocus: true,
   })
   return { ...query, data: canRead ? query.data : undefined }

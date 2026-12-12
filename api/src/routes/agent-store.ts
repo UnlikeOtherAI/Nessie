@@ -192,7 +192,7 @@ export const actorAndParams = <TParams>(
 export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, store: AgentStoreDeps): void => {
   const { prisma } = deps
 
-  app.get('/api/agent-store/listings', async (request, reply) => {
+  app.get('/api/v1/agents/agent-store/listings', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const query = parseInput(AgentStoreListQuerySchema, request.query ?? {}, reply, 'query')
@@ -200,7 +200,7 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     return createApiResponse(AgentStoreListResponseSchema.parse(await listAgentListings(prisma, actor, query)))
   })
 
-  app.get('/api/agent-store/listings/:slug', async (request, reply) => {
+  app.get('/api/v1/agents/agent-store/listings/:slug', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, SlugParamsSchema)
     if (!input) return reply
     return handle(reply, async () => createApiResponse(
@@ -208,7 +208,7 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     ))
   })
 
-  app.get('/api/agent-store/listings/:slug/items', async (request, reply) => {
+  app.get('/api/v1/agents/agent-store/listings/:slug/items', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, SlugParamsSchema)
     if (!input) return reply
     return handle(reply, async () => createApiResponse(
@@ -216,7 +216,7 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     ))
   })
 
-  app.get('/api/agent-store/listings/:slug/items/:itemId', async (request, reply) => {
+  app.get('/api/v1/agents/agent-store/listings/:slug/items/:itemId', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, ItemParamsSchema)
     if (!input) return reply
     return handle(reply, async () => createApiResponse(AgentListingItemTextSchema.parse(
@@ -224,7 +224,7 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     )))
   })
 
-  app.get('/api/agent-store/listings/:slug/avatar', async (request, reply) => {
+  app.get('/api/v1/agents/agent-store/listings/:slug/avatar', async (request, reply) => {
     const startedAt = Date.now()
     const input = actorAndParams(deps, request, reply, SlugParamsSchema)
     if (!input) return reply
@@ -248,7 +248,7 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     })
   })
 
-  app.get('/api/agent-store/listings/:slug/install-plan', async (request, reply) => {
+  app.get('/api/v1/agents/agent-store/listings/:slug/install-plan', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, SlugParamsSchema)
     if (!input) return reply
     return handle(reply, async () => createApiResponse(
@@ -256,14 +256,14 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     ))
   })
 
-  app.post('/api/agent-store/listings/:slug/install', async (request, reply) => {
+  app.post('/api/v1/agents/agent-store/listings/:slug/install', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, SlugParamsSchema)
     if (!input) return reply
     const body = parseInput(AgentInstallBodySchema, request.body, reply)
     if (!body) return reply
     try {
       // The knowledge writes that follow attribute their inference to this
-      // person, as `POST /api/agents` arranges through its viewer.
+      // person, as `POST /api/v1/agents` arranges through its viewer.
       enterKnowledgeInferenceActorContext(input.actor)
       const installed = await installAgentListing(prisma, store, input.actor, input.params.slug, body)
       await seedAgentStoreMemories(deps, input.actor, installed.agentId).catch(() => undefined)
@@ -278,7 +278,7 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     }
   })
 
-  app.post('/api/agent-store/listings/:slug/withdraw', async (request, reply) => {
+  app.post('/api/v1/agents/agent-store/listings/:slug/withdraw', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, SlugParamsSchema)
     if (!input) return reply
     return handle(reply, async () => {
@@ -287,7 +287,7 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     })
   })
 
-  app.post('/api/agent-store/listings/:slug/remove', async (request, reply) => {
+  app.post('/api/v1/agents/agent-store/listings/:slug/remove', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, SlugParamsSchema)
     if (!input) return reply
     if (!(await deps.requireSuperAdmin(input.actor, reply))) return reply
@@ -299,13 +299,13 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     })
   })
 
-  app.get('/api/agent-store/mine', async (request, reply) => {
+  app.get('/api/v1/agents/agent-store/mine', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     return createApiResponse(AgentStoreMineResponseSchema.parse(await listMyListings(prisma, store, actor)))
   })
 
-  app.get('/api/agent-store/publishable-agents', async (request, reply) => {
+  app.get('/api/v1/agents/agent-store/publishable-agents', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     return createApiResponse(
@@ -313,7 +313,7 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     )
   })
 
-  app.post('/api/agents/:agentId/store/load-learned', async (request, reply) => {
+  app.post('/api/v1/agents/:agentId/store/load-learned', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, AgentParamsSchema)
     if (!input) return reply
     return handle(reply, async () => {
@@ -323,7 +323,7 @@ export const registerAgentStoreRoutes = (app: FastifyInstance, deps: RouteDeps, 
     })
   })
 
-  app.get('/api/agents/:agentId/store', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/store', async (request, reply) => {
     const input = actorAndParams(deps, request, reply, AgentParamsSchema)
     if (!input) return reply
     return handle(reply, async () => createApiResponse(AgentStorePublicationSchema.parse(

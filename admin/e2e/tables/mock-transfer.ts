@@ -130,11 +130,11 @@ export const installTransferApi = (
   const answer = (
     method: string, path: string, body: unknown, detailOf: (tableId: string) => TableDetailResponse | null,
   ): Answer | null => {
-    if (path === '/api/uploads' && method === 'POST') {
+    if (path === '/api/v1/knowledge/uploads' && method === 'POST') {
       return { ok: { id: UPLOAD, organizationId: ORG, kind: 'file', mime: 'text/csv', filename: 'Venues master.csv',
         sizeBytes: '48213', createdAt: at(0), hasThumbnail: false } }
     }
-    if (path === '/api/tables/imports/preview' && method === 'POST') {
+    if (path === '/api/v1/tables/imports/preview' && method === 'POST') {
       if (switches.file === 'unsupported') return { refuse: { status: 422, code: 'unsupported_file' } }
       if (switches.file === 'unreadable') return { refuse: { status: 422, code: 'unreadable_file' } }
       if (switches.file === 'tooMany') {
@@ -142,7 +142,7 @@ export const installTransferApi = (
       }
       return { ok: proposal(switches, body as PreviewRequest) }
     }
-    if (path === '/api/tables/imports' && method === 'POST') {
+    if (path === '/api/v1/tables/imports' && method === 'POST') {
       starts += 1
       startBodies.push(body)
       if (switches.firstImport && starts < 3) return { refuse: { status: 409, code: 'database_being_created' } }
@@ -156,14 +156,14 @@ export const installTransferApi = (
       reads = 0
       return { ok: { ...progress(), state: 'queued', rowsDone: 0 } }
     }
-    if (path === `/api/tables/imports/${IMPORT}` && method === 'GET') return { ok: progress() }
+    if (path === `/api/v1/tables/imports/${IMPORT}` && method === 'GET') return { ok: progress() }
     // History names a removed column from Recently deleted.
     const venues = detailOf(TABLE_ID.venues)
-    if (path === '/api/tables/bin' && method === 'GET' && switches.history === 'full' && venues) {
+    if (path === '/api/v1/tables/bin' && method === 'GET' && switches.history === 'full' && venues) {
       const tables = [{ table: venues.table, removedColumns: [FAX], deletedRowCount: 14 }]
       return { ok: { deletedTables: [], tables } }
     }
-    const match = /^\/api\/tables\/([^/]+)\/(export|history|columns\/[^/]+\/restore)$/.exec(path)
+    const match = /^\/api\/v1\/tables\/([^/]+)\/(export|history|columns\/[^/]+\/restore)$/.exec(path)
     const detail = match ? detailOf(match[1] ?? '') : null
     if (!match || !detail) return null
     if (match[2] === 'export' && method === 'POST') {

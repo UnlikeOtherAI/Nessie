@@ -7,13 +7,13 @@ import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 export const useUsers = (enabled = true) =>
   useApiQuery<UserRecord[]>({
     enabled,
-    path: '/api/users',
+    path: '/api/v1/identity/users',
     queryKey: userKeys.all,
   })
 
 /**
  * A local write changes the directory and the People roster read from the same
- * rows (`GET /api/people` on an install with no sign-in provider).
+ * rows (`GET /api/v1/identity/people` on an install with no sign-in provider).
  */
 const useLocalMemberMutation = <TInput,>(
   run: (apiClient: ReturnType<typeof useApiClient>, input: TInput) => Promise<UserRecord>,
@@ -34,15 +34,15 @@ export const useCreateUser = () =>
     email: string
     password: string
     role?: string
-  }>((apiClient, input) => apiClient.post<UserRecord>('/api/users', input))
+  }>((apiClient, input) => apiClient.post<UserRecord>('/api/v1/identity/users', input))
 
 export const useUpdateUserRole = () =>
   useLocalMemberMutation<{ userId: string; role: string }>((apiClient, input) =>
-    apiClient.patch<UserRecord>(`/api/users/${input.userId}`, { role: input.role }))
+    apiClient.patch<UserRecord>(`/api/v1/identity/users/${input.userId}`, { role: input.role }))
 
 export const useSetUserDeactivated = () =>
   useLocalMemberMutation<{ userId: string; deactivated: boolean }>((apiClient, input) =>
     apiClient.post<UserRecord>(
-      `/api/users/${input.userId}/${input.deactivated ? 'deactivate' : 'reactivate'}`,
+      `/api/v1/identity/users/${input.userId}/${input.deactivated ? 'deactivate' : 'reactivate'}`,
       {},
     ))

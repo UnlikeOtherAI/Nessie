@@ -4,7 +4,7 @@ import Fastify from 'fastify'
 import { registerExecutorSessionFileRoutes } from '../src/routes/executor-session-files.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
-const route = '/api/executors/12345678-1234-4123-8123-123456789012'
+const route = '/api/v1/executors/12345678-1234-4123-8123-123456789012'
   + '/coding-sessions/87654321-1234-4123-8123-123456789012/files'
 
 test('registered production operation/stream routes stay unavailable without signed broker', async () => {

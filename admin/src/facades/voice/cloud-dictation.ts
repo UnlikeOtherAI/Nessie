@@ -4,7 +4,7 @@ type Recognize = (audioBase64: string, signal: AbortSignal) => Promise<{ transcr
 
 /**
  * One continuous dictation through the configured model. Each closed segment is
- * its own short `/api/voice/transcriptions` request, sent one at a time while
+ * its own short `/api/v1/messaging/voice/transcriptions` request, sent one at a time while
  * the person keeps talking; Stop sends the tail and returns the joined text.
  * At most `maxPending` segments wait; beyond that the dictation fails rather
  * than dropping or piling up audio.

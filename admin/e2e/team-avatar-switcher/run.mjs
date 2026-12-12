@@ -40,7 +40,7 @@ const run = async (browser, scenario, width) => {
   await context.route('**/api/**', (route) => {
     // Hold the switch so the real pending-team card can be inspected before navigation.
     if (new URL(route.request().url()).pathname === '/api/auth/uoa/team') return
-    if (new URL(route.request().url()).pathname === '/api/team/avatar') relayReads += 1
+    if (new URL(route.request().url()).pathname === '/api/v1/identity/team/avatar') relayReads += 1
     return fixture.respond(route)
   })
   const images = new Map()
@@ -63,7 +63,7 @@ const run = async (browser, scenario, width) => {
   page.setDefaultNavigationTimeout(300_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error).slice(0, 300)))
-  await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+  await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
   try {
     await page.goto(`${ADMIN_URL}/`, { waitUntil: 'domcontentloaded' })
     const trigger = page.getByRole('button', { name: 'Switch team', exact: true })

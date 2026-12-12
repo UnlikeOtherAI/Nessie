@@ -12,7 +12,7 @@ import { taskKeys } from './keys'
 export const useGroupTask = () =>
   useApiMutation({
     mutationFn: (api, { taskId, ...body }: GroupTaskBody & { taskId: string }) =>
-      api.post<GroupTaskResult>(`/api/tasks/${taskId}/group`, body),
+      api.post<GroupTaskResult>(`/api/v1/tasks/${taskId}/group`, body),
     onSettled: async (result, _error, input, { queryClient }) => {
       const keys = [
         taskKeys.all,
@@ -29,7 +29,7 @@ export const useGroupTask = () =>
 export const useReorderEpicColumn = () =>
   useApiMutation({
     mutationFn: (api, { taskId, ...body }: ReorderEpicColumnBody & { taskId: string }) =>
-      api.post<ReorderEpicColumnResult>(`/api/tasks/${taskId}/epic-column-order`, body),
+      api.post<ReorderEpicColumnResult>(`/api/v1/tasks/${taskId}/epic-column-order`, body),
     onSettled: async (_d, _e, _v, { queryClient }) => {
       await Promise.all(
         [taskKeys.all, iterationKeys.all].map((queryKey) => queryClient.invalidateQueries({ queryKey })),

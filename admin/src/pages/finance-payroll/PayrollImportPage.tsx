@@ -57,7 +57,7 @@ export function PayrollImportPage() {
 function Flow({runId,selected,hours,history}:{runId?:string;selected?:string;hours:boolean;history:boolean}) {
   const {t}=useTranslation('payrollImport'), api=useApiClient(), open=useOpenRoute()
   const people=!runId, target = hours && runId ? hoursTarget(runId) : runId ?? 'people'
-  const path='/api/finance/payroll/imports/'+target, route=importPath(runId)
+  const path='/api/v1/finance/payroll/imports/'+target, route=importPath(runId)
   const receiptRoute = (id:string) => route + '?import=' + id + (hours ? '&kind=hours' : '')
   const home = usePayrollHome(people && !selected && !history)
   const employers = home.canUse() ? home.data?.employers ?? [] : []

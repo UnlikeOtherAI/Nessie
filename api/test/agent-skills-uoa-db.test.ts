@@ -115,23 +115,23 @@ databaseTest('the Skills routes of a UOA team answer from the request’s origin
   const all = (status: number) => Object.fromEntries(reads.map(read => [read, status]))
   const answers = async (agentId: string) => {
     const statuses: Record<string, number> = {}
-    for (const read of reads) statuses[read] = (await app.inject({ url: `/api/agents/${agentId}${read}` })).statusCode
+    for (const read of reads) statuses[read] = (await app.inject({ url: `/api/v1/agents/${agentId}${read}` })).statusCode
     return statuses
   }
 
   // The agent's own record and its three Skills reads agree: all four answer.
-  const detail = await app.inject({ url: `/api/agents/${agent.id}` })
+  const detail = await app.inject({ url: `/api/v1/agents/${agent.id}` })
   assert.equal(detail.statusCode, 200, detail.body)
   assert.deepEqual(await answers(agent.id), all(200), 'an agent whose record loads has readable skills')
-  const policy = (await app.inject({ url: `/api/agents/${agent.id}/skills` })).json().data
+  const policy = (await app.inject({ url: `/api/v1/agents/${agent.id}/skills` })).json().data
   assert.equal(policy.canEdit, true, 'its owner, an organisation owner, may change its skills')
   assert.equal(policy.mode, 'all_published')
-  const saved = await app.inject({ method: 'PUT', url: `/api/agents/${agent.id}/skills`,
+  const saved = await app.inject({ method: 'PUT', url: `/api/v1/agents/${agent.id}/skills`,
     payload: { mode: 'selected_only', revision: 0, selections: [] } })
   assert.equal(saved.statusCode, 200, saved.body)
   assert.equal(saved.json().data.mode, 'selected_only', 'the write consumes the same authority under its lock')
 
-  const builtIn = await app.inject({ url: `/api/agents/${systemAgent.id}/skills` })
+  const builtIn = await app.inject({ url: `/api/v1/agents/${systemAgent.id}/skills` })
   assert.equal(builtIn.statusCode, 200, builtIn.body)
   assert.equal(builtIn.json().data.canEdit, false)
 
@@ -147,7 +147,7 @@ databaseTest('the Skills routes of a UOA team answer from the request’s origin
 
   // The selected team is still the boundary: another team's agent is not found.
   assert.deepEqual(await answers(foreignAgent.id), all(404))
-  assert.equal((await app.inject({ method: 'PUT', url: `/api/agents/${foreignAgent.id}/skills`,
+  assert.equal((await app.inject({ method: 'PUT', url: `/api/v1/agents/${foreignAgent.id}/skills`,
     payload: { mode: 'selected_only', revision: 0, selections: [] } })).statusCode, 404)
 
   // A serialized actor carries no admission receipt, so its access cannot be
@@ -156,19 +156,19 @@ databaseTest('the Skills routes of a UOA team answer from the request’s origin
   actor = JSON.parse(JSON.stringify(originalActor))
   assert.deepEqual(await answers(agent.id), all(503))
   assert.deepEqual(await answers(systemAgent.id), all(503))
-  const unavailable = await app.inject({ url: `/api/agents/${agent.id}/skills` })
+  const unavailable = await app.inject({ url: `/api/v1/agents/${agent.id}/skills` })
   assert.equal(unavailable.json().error.code, 'UOA_AUTHORIZATION_UNAVAILABLE', unavailable.body)
-  const refusedWrite = await app.inject({ method: 'PUT', url: `/api/agents/${agent.id}/skills`,
+  const refusedWrite = await app.inject({ method: 'PUT', url: `/api/v1/agents/${agent.id}/skills`,
     payload: { mode: 'all_published', revision: 1, selections: [] } })
   assert.equal(refusedWrite.statusCode, 503, refusedWrite.body)
   assert.equal((await prisma.agentSkillPolicy.findUniqueOrThrow({ where: { agentId: agent.id } })).mode,
     'selected_only', 'an unverifiable write changes nothing')
-  assert.equal((await app.inject({ url: `/api/agents/${randomUUID()}/skills` })).statusCode, 404,
+  assert.equal((await app.inject({ url: `/api/v1/agents/${randomUUID()}/skills` })).statusCode, 404,
     'an agent that does not exist is still not found')
 
   // Revoked custody is an authoritative refusal, answered as the agent read answers it.
   actor = originalActor
   await prisma.uoaAssuranceCredential.update({ where: { id: credentialId }, data: { revokedAt: new Date() } })
   assert.deepEqual(await answers(agent.id), all(404))
-  assert.equal((await app.inject({ url: `/api/agents/${agent.id}` })).statusCode, 404)
+  assert.equal((await app.inject({ url: `/api/v1/agents/${agent.id}` })).statusCode, 404)
 })

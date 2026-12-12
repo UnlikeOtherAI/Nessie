@@ -111,7 +111,7 @@ databaseTest('paired sales stage writes keep both fences and each route’s auth
   const call = await paired(['clients_read', 'clients_write'])
   const member = await paired(['clients_read', 'clients_write'], seed.responder.id)
   const denied = await paired(['documents_read'])
-  const cataloguePath = '/api/comms/outbox/lifecycle'
+  const cataloguePath = '/api/v1/comms/outbox/lifecycle'
   const rules = await call('nessie_clients_sales_stage_get')
   assert.deepEqual(rules, await person(cataloguePath))
   assert.equal((await denied('nessie_clients_sales_stage_get')).scope, 'clients_read')
@@ -129,7 +129,7 @@ databaseTest('paired sales stage writes keep both fences and each route’s auth
   const contact = await seed.hear(seed.endpoints.mail, { provider: 'email', from: 'customer@example.test' })
   const stream = await prisma.commsStream.findFirstOrThrow({ where: { identityId: contact.id } })
   const ids = { conversationId: contact.conversationId, streamId: stream.id }
-  const stagePath = `/api/comms/conversations/${ids.conversationId}/lifecycle?streamId=${ids.streamId}`
+  const stagePath = `/api/v1/comms/conversations/${ids.conversationId}/lifecycle?streamId=${ids.streamId}`
   const before = await call('nessie_clients_sales_stage_get', ids)
   assert.deepEqual(before, await person(stagePath))
   assert.equal((await member('nessie_clients_sales_stage_get', ids)).code, 'OUTBOX_NOT_AUTHORIZED')
@@ -163,7 +163,7 @@ databaseTest('each paired dashboard section matches its human route', async t =>
     ['account_attention', '/conversations/account-attention', {}],
   ] as const) {
     const result = await call('nessie_clients_overview_get', { section, ...args })
-    assert.deepEqual(result, await person(`/api/comms${path}`), section)
+    assert.deepEqual(result, await person(`/api/v1/comms${path}`), section)
     if (section === 'queue') {
       const ids = result.rows.map((row: { id: string }) => row.id)
       assert.ok(ids.includes(visible.conversationId))
@@ -188,7 +188,7 @@ databaseTest('paired replies use team spaces, a revision fence and a human publi
   assert.ok(createdSpace.space, JSON.stringify(createdSpace))
   const { space } = createdSpace
   assert.equal(space.teamId, tenant.teamId)
-  assert.equal((await person(`/api/knowledge-base/spaces/${space.id}`)).visibility, 'team')
+  assert.equal((await person(`/api/v1/knowledge/spaces/${space.id}`)).visibility, 'team')
 
   const spaceId = space.id
   const discover = 'nessie_clients_saved_reply_list'
@@ -222,16 +222,16 @@ databaseTest('paired replies use team spaces, a revision fence and a human publi
   assert.equal((await call('nessie_clients_saved_reply_list', { spaceId: otherSpace.id })).code, 'KNOWLEDGE_SPACE_NOT_FOUND')
   assert.ok(!(await call(discover)).spaces.some((item: { id: string }) => item.id === otherSpace.id))
 
-  const pageApi = `/api/knowledge-base/pages/${created.page.id}`
+  const pageApi = `/api/v1/knowledge/pages/${created.page.id}`
   const published = await person(`${pageApi}/publish`, { expectedVersionId: created.page.latestVersion.id })
   assert.equal(published.publishedVersion.id, created.page.latestVersion.id)
   assert.equal((await call('nessie_clients_saved_reply_write', draft)).publication.status, 'published')
-  const hits = await person('/api/knowledge-base/search', search)
+  const hits = await person('/api/v1/knowledge/search', search)
   assert.ok(hits.find((hit: { page: { id: string; publishedVersion: unknown } }) =>
     hit.page.id === created.page.id && hit.page.publishedVersion))
 
   const update = { action: 'update', pageId: created.page.id, expectedRevision: published.revision, body: 'The new draft.' }
-  const ordinaryPage = await person(`/api/knowledge-base/spaces/${spaceId}/pages`, { title: 'Ordinary document' })
+  const ordinaryPage = await person(`/api/v1/knowledge/spaces/${spaceId}/pages`, { title: 'Ordinary document' })
   assert.equal((await call('nessie_clients_saved_reply_write',
     { ...update, pageId: ordinaryPage.id, expectedRevision: ordinaryPage.revision })).code, 'SAVED_REPLY_NOT_FOUND')
   assert.equal((await readOnly('nessie_clients_saved_reply_write', update)).scope, 'clients_write')

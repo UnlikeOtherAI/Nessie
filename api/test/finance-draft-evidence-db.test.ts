@@ -44,7 +44,7 @@ dbTest('bounded evidence API lists current metadata without bytes, URLs or ambie
   const f = await createFinanceDraftFixture(); t.after(f.close)
   const own = await f.linkedFile(), input = queryFor(own.attachment)
   f.state.actor = { ...f.state.actor, tenant: { ...f.state.actor.tenant, projectId: randomUUID() } }
-  const response = await f.app.inject({ method: 'POST', url: '/api/finance/drafts/evidence/query',
+  const response = await f.app.inject({ method: 'POST', url: '/api/v1/finance/drafts/evidence/query',
     headers: f.headers, payload: input })
   assert.equal(response.statusCode, 200)
   assert.equal(response.headers['cache-control'], 'private, no-store')
@@ -57,10 +57,10 @@ dbTest('bounded evidence API lists current metadata without bytes, URLs or ambie
   assert.equal(f.byteReads(), 0)
   assert.equal(JSON.stringify(page).includes('fixture/'), false)
   assert.equal('nextCursor' in page, false); assert.equal('withheldCount' in page, false)
-  const bad = await f.app.inject({ method: 'POST', url: '/api/finance/drafts/evidence/query',
+  const bad = await f.app.inject({ method: 'POST', url: '/api/v1/finance/drafts/evidence/query',
     headers: f.headers, payload: { ...input, organizationId: randomUUID() } })
   assert.equal(bad.statusCode, 400)
-  const noOrigin = await f.app.inject({ method: 'POST', url: '/api/finance/drafts/evidence/query', payload: input })
+  const noOrigin = await f.app.inject({ method: 'POST', url: '/api/v1/finance/drafts/evidence/query', payload: input })
   assert.equal(noOrigin.statusCode, 403)
 })
 
@@ -200,11 +200,11 @@ const readStream = async (stream: Readable) => {
 dbTest('pre-link bytes require the exact current holder independently of a saved draft link', async t => {
   const f = await createFinanceDraftFixture(); t.after(f.close)
   const own = await f.linkedFile(), holder = queryFor(own.attachment).source
-  const path = '/api/finance/drafts/evidence/message/' + holder.id + '/files/' + own.attachment.id
+  const path = '/api/v1/finance/drafts/evidence/message/' + holder.id + '/files/' + own.attachment.id
   const wrong = await f.app.inject({ method: 'GET', url: path.replace(holder.id, randomUUID()) })
   assert.equal(wrong.statusCode, 404); assert.equal(f.byteReads(), 0)
   const deniedLinked = await f.app.inject({ method: 'GET',
-    url: '/api/finance/drafts/' + randomUUID() + '/files/' + own.attachment.id })
+    url: '/api/v1/finance/drafts/' + randomUUID() + '/files/' + own.attachment.id })
   assert.equal(deniedLinked.statusCode, 404); assert.equal(f.byteReads(), 0)
   const response = await f.app.inject({ method: 'GET', url: path + '?requestId=' + randomUUID() })
   assert.equal(response.statusCode, 200); assert.equal(response.body, 'document bytes')

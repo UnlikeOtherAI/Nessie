@@ -13,14 +13,14 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { memberRulesKeys } from './keys'
 
-const memberPath = (userId: string): string => `/api/people/${encodeURIComponent(userId)}`
+const memberPath = (userId: string): string => `/api/v1/identity/people/${encodeURIComponent(userId)}`
 const useSessionTeamId = (): string => useAuthSession().me?.context.teamId ?? ''
 
 /** Which guidance list a change is for. */
 export type GuidanceList = { kind: 'member'; userId: string } | { kind: 'supervised' }
 
 const listPath = (list: GuidanceList): string =>
-  list.kind === 'member' ? `${memberPath(list.userId)}/guidance` : '/api/supervision/guidance'
+  list.kind === 'member' ? `${memberPath(list.userId)}/guidance` : '/api/v1/identity/supervision/guidance'
 
 export const useMemberGuidance = (userId: string | null, enabled = true) => {
   const teamId = useSessionTeamId()
@@ -35,7 +35,7 @@ export const useSupervisedMembersGuidance = (enabled = true) => {
   const teamId = useSessionTeamId()
   return useApiQuery<SupervisedMembersGuidance>({
     enabled: Boolean(teamId) && enabled,
-    path: '/api/supervision/guidance',
+    path: '/api/v1/identity/supervision/guidance',
     queryKey: memberRulesKeys.supervisedGuidance(teamId),
   })
 }

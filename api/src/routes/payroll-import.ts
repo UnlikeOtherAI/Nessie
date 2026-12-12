@@ -28,7 +28,7 @@ async function unrestricted<T>(db: PrismaClient, actor: AuthorizedActionContext,
 }
 
 export function registerPayrollImport(app:FastifyInstance,deps:RouteDeps) {
-  const base = '/api/finance/payroll/imports/:target', run = createFinanceNativeRouteBoundary(deps)
+  const base = '/api/v1/finance/payroll/imports/:target', run = createFinanceNativeRouteBoundary(deps)
   for (const step of ['inspect','check','apply','undo'] as const) {
     app.post(base+'/'+step,(req,reply) => run(req,reply,true,async(actor,protect) => {
       const target = parse(params,req.params,reply)?.target

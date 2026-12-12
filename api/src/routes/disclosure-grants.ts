@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 
@@ -48,7 +49,7 @@ export const registerDisclosureGrantRoutes = (
    * caller must currently satisfy the message's full basis, verified against
    * live membership inside the same transaction as the insert.
    */
-  app.post('/api/messages/:messageId/disclosure-grants', async (request, reply) => {
+  app.post('/api/v1/workflows/messages/:messageId/disclosure-grants', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -68,7 +69,7 @@ export const registerDisclosureGrantRoutes = (
       return reply
     }
 
-    const { messageId } = request.params as { messageId: string }
+    const { messageId } = routeParams(request.params, 'messageId')
 
     try {
       if (body.kind === 'message') {
@@ -125,7 +126,7 @@ export const registerDisclosureGrantRoutes = (
   })
 
   /** Withdraw a grant. Immediate everywhere, because evaluation is read-time. */
-  app.delete('/api/disclosure-grants/:grantId', async (request, reply) => {
+  app.delete('/api/v1/workflows/disclosure-grants/:grantId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -135,7 +136,7 @@ export const registerDisclosureGrantRoutes = (
       return reply
     }
 
-    const { grantId } = request.params as { grantId: string }
+    const { grantId } = routeParams(request.params, 'grantId')
     const now = new Date()
     const [messageGrants, scopeGrants] = await Promise.all([
       // Your share, your revoke. The filter was organisation-wide, which was

@@ -50,7 +50,7 @@ test('the real scoped API client refuses a late prior-recipient invitation read 
     activateTeamContent({ apiOrigin: 'https://nessie.example.test', userId: 'recipient-a',
       organizationId: 'current-org', teamId: 'current-team' })
     globalThis.fetch = async () => reply
-    const late = createApiClient('recipient-a-token').get('/api/alerts?limit=6')
+    const late = createApiClient('recipient-a-token').get('/api/v1/messaging/alerts?limit=6')
     activateTeamContent({ apiOrigin: 'https://nessie.example.test', userId: 'recipient-b',
       organizationId: 'current-org', teamId: 'current-team' })
     respond(new Response(JSON.stringify({ data: named }), { headers: { 'content-type': 'application/json' } }))
@@ -58,6 +58,6 @@ test('the real scoped API client refuses a late prior-recipient invitation read 
     globalThis.fetch = async () => new Response(JSON.stringify({ data: current }), {
       headers: { 'content-type': 'application/json' },
     })
-    assert.deepEqual(await createApiClient('recipient-b-token').get('/api/alerts?limit=6'), current)
+    assert.deepEqual(await createApiClient('recipient-b-token').get('/api/v1/messaging/alerts?limit=6'), current)
   } finally { globalThis.fetch = previousFetch; retireTeamContent() }
 })

@@ -4,7 +4,7 @@ Authoritative standard, written in the shape [`AGENTS.md`](../../AGENTS.md)
 uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
 **this file is the rule**.
 
-Nessie is an MCP **server** as well as a client. `/api/mcp/*` manages
+Nessie is an MCP **server** as well as a client. `/api/v1/integrations/mcp/*` manages
 connectors Nessie calls *out* to; this is the other direction — an outside
 program (ChatGPT, Claude, Claude Code, Codex, any MCP client) calling *in* on
 `POST /mcp`, holding a credential a person deliberately lent it. How a person
@@ -386,7 +386,7 @@ captured at a UOA sign-in to it, which bills that team and signs its model
 calls, and one derived from another team's would be a locally minted identity.
 
 1. Allow carries the chosen teams (`additionalTeams` on
-   `POST /api/mcp/agent-access/authorization/decide`). The request stays
+   `POST /api/v1/integrations/mcp/agent-access/authorization/decide`). The request stays
    `pending` with `pendingTeams` and mints no code; it is now this person's
    alone (`approvedByUserId`), and nobody else can read, continue or finish it.
 2. The screen switches into each chosen team the way the team picker does and
@@ -452,7 +452,7 @@ change for an agent the person may edit, and gives agents sub-agents.
   (`api/src/mcp/tools/agents.ts`). `nessie_agent_create` and
   `nessie_agent_update` call `createAgentForPerson` and `updateAgentForPerson`
   (`api/src/services/agent-creation.ts`, `agent-configuration.ts`), which
-  `POST /api/agents` and `PUT /api/agents/:agentId` call too. The sub-agent
+  `POST /api/v1/agents` and `PUT /api/v1/agents/:agentId` call too. The sub-agent
   tools call the Sub-agents tab's services
   ([specialist teams](specialist-teams.md#ready-made-sub-agents)):
   `nessie_agent_team_get` reads the team and `nessie_agent_sub_agent_write`
@@ -500,8 +500,8 @@ change for an agent the person may edit, and gives agents sub-agents.
     conversation, and placing an agent does not make the person a member.
   - List triggers with `nessie_agent_triggers_list`. The `create`, `update`
     and `delete` actions on `nessie_agent_trigger_write` call `api/src/services/agent-trigger-writes.ts`,
-    which `POST /api/agents/:agentId/triggers` and `PUT` / `DELETE
-    /api/triggers/:triggerId` call. A schedule captures the person as its
+    which `POST /api/v1/workflows/agents/:agentId/triggers` and `PUT` / `DELETE
+    /api/v1/workflows/triggers/:triggerId` call. A schedule captures the person as its
     launch origin, as it does from the page. A webhook's signing secret is
     typed by a person in Nessie and is never a tool input.
   - Read agent access and computers with `nessie_agent_config_get` using `aspect`.
@@ -601,7 +601,7 @@ own settings and schedules a meeting on their own calendar.
   the same two scopes: `nessie_calendar_list` reads which calendars the
   person may read and which of their own accounts hold a calendar. `nessie_calendar_write`
   creates, renames or removes calendars. `nessie_calendar_event_write` changes
-  them, by the `/api/calendars` routes' own functions. Nothing is sent to
+  them, by the `/api/v1/comms/calendars` routes' own functions. Nothing is sent to
   anybody for these events, so only the meeting tool is open-world.
 
 `api/test/mcp-calendar-tools-db.test.ts` drives these tools through an MCP
@@ -756,7 +756,7 @@ limit 25, at most 50); `TASK_SEARCH_EXCLUDED_FILTERS` names the ones it leaves
 out, and a parity test fails on a filter that is neither. It returns compact
 cards without description, custom fields or nulls; `nessie_task_get` reads the
 full ticket. Its `text` matches any word ranked by distinct-word coverage
-before activity time (`GET /api/tasks/search` pickers keep requiring every
+before activity time (`GET /api/v1/tasks/search` pickers keep requiring every
 word). Its cursor is bound to the person, filters, projects, text mode,
 coverage anchor and issuing credential, and is refused (`CURSOR_INVALID`) for
 any other credential.
@@ -771,7 +771,7 @@ board, and `api/test/board-task-disclosure.test.ts` holds the search to the
 board list's rule: a ticket a run derived in a room the reader is not in is
 left out.
 
-`nessie_task_create` (`boards_write`) takes the arguments of `POST /api/tasks`,
+`nessie_task_create` (`boards_write`) takes the arguments of `POST /api/v1/tasks`,
 parsed by the same schema (`CreateTicketInputSchema` in `@nessie/schemas`;
 [the ticket create sweep](../plans/2026-12-09-nessie-ontology/step5-verb-ticket-create.md)).
 `projectId` is required: a program has no conversation to take one from. Beside
@@ -796,7 +796,7 @@ the ticket and its comments. Mirrored tickets are managed at their source.
 `nessie_task_document_link_add` links an existing document or folder to a
 ticket through the write runner. It needs both `boards_write` and
 `documents_read`, and takes the route's `{ taskId, pageId }`. It follows
-`POST /api/knowledge-base/tasks/:taskId/links` step for step: Projects section
+`POST /api/v1/knowledge/tasks/:taskId/links` step for step: Projects section
 admission in the selected team, the ticket read gate, the `knowledge_page`
 `view` policy, the person's document viewer, the shared `addTaskDocumentLink`
 command, then the `task.activity` event. The link and its one

@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
@@ -72,19 +73,19 @@ export const registerCommsConnectionRoutes = (
     return serializeConnectionDetail(row, resources, syncJobs)
   }
 
-  // ── GET /api/comms/connections ────────────────────────────────────────────
-  app.get('/api/comms/connections', async (request, reply) => {
+  // ── GET /api/v1/comms/connections ────────────────────────────────────────────
+  app.get('/api/v1/comms/connections', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
     return createApiResponse(await listCommsConnectionsForActor(prisma, actorContext))
   })
 
-  // ── GET /api/comms/connections/:id ────────────────────────────────────────
-  app.get('/api/comms/connections/:id', async (request, reply) => {
+  // ── GET /api/v1/comms/connections/:id ────────────────────────────────────────
+  app.get('/api/v1/comms/connections/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const connection = await loadOwnedConnection(
       actorContext.tenant,
       actorContext.actor.actorId,
@@ -99,16 +100,16 @@ export const registerCommsConnectionRoutes = (
     )
   })
 
-  // ── PATCH /api/comms/connections/:id/capabilities ─────────────────────────
+  // ── PATCH /api/v1/comms/connections/:id/capabilities ─────────────────────────
   // Switch capabilities off locally. This is NOT a revocation at Google —
   // /revoke kills an entire grant, so there is no way to hand one scope back —
   // which is why the enforcement lives at the credential chokepoint and the UI
   // says "blocked locally" rather than "revoked".
-  app.patch('/api/comms/connections/:id/capabilities', async (request, reply) => {
+  app.patch('/api/v1/comms/connections/:id/capabilities', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const connection = await loadOwnedConnection(
       actorContext.tenant,
       actorContext.actor.actorId,
@@ -158,11 +159,11 @@ export const registerCommsConnectionRoutes = (
     )
   })
 
-  // ── PATCH /api/comms/connections/:id/resources ────────────────────────────
-  app.patch('/api/comms/connections/:id/resources', async (request, reply) => {
+  // ── PATCH /api/v1/comms/connections/:id/resources ────────────────────────────
+  app.patch('/api/v1/comms/connections/:id/resources', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const connection = await loadOwnedConnection(
       actorContext.tenant,
       actorContext.actor.actorId,
@@ -203,11 +204,11 @@ export const registerCommsConnectionRoutes = (
     )
   })
 
-  // ── POST /api/comms/connections/:id/resync ────────────────────────────────
-  app.post('/api/comms/connections/:id/resync', async (request, reply) => {
+  // ── POST /api/v1/comms/connections/:id/resync ────────────────────────────────
+  app.post('/api/v1/comms/connections/:id/resync', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     try {
       await queueOwnedCommsConnectionSync(prisma, {
         connectionId: id,
@@ -229,11 +230,11 @@ export const registerCommsConnectionRoutes = (
     }
   })
 
-  // ── DELETE /api/comms/connections/:id (disconnect) ────────────────────────
-  app.delete('/api/comms/connections/:id', async (request, reply) => {
+  // ── DELETE /api/v1/comms/connections/:id (disconnect) ────────────────────────
+  app.delete('/api/v1/comms/connections/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     let disconnected: { connectionId: string; provider: string }
     try {
       disconnected = await disconnectOwnedCommsConnection(prisma, {
@@ -268,11 +269,11 @@ export const registerCommsConnectionRoutes = (
     return reply.code(204).send()
   })
 
-  // ── DELETE /api/comms/connections/:id/data ────────────────────────────────
-  app.delete('/api/comms/connections/:id/data', async (request, reply) => {
+  // ── DELETE /api/v1/comms/connections/:id/data ────────────────────────────────
+  app.delete('/api/v1/comms/connections/:id/data', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const connection = await loadOwnedConnection(
       actorContext.tenant,
       actorContext.actor.actorId,

@@ -123,7 +123,7 @@ export const ChannelRecordSchema = z.object({
   // Server-computed: may the viewer add or remove an AGENT in this channel
   // right now? Deliberately separate from `viewerCanManage`, because the two
   // authorities genuinely differ — adding a person is any member of the
-  // channel, while `POST/DELETE /api/agents/:agentId/bindings` require an
+  // channel, while `POST/DELETE /api/v1/agents/:agentId/bindings` require an
   // organisation OWNER or ADMIN on a standard, non-system, non-group-DM
   // channel. The client drew the agent "Add" control unconditionally while the
   // server refused every non-owner, which is the control-that-403s Rule zero
@@ -168,7 +168,7 @@ export const isProjectOwnedChannelRecord = (channel: ChannelRecord): channel is 
 
 /**
  * A project and a team, produced by `@nessie/team-admin` for both
- * `POST /api/projects` / `POST /api/teams` and the Agent Designer's
+ * `POST /api/v1/tasks/projects` / `POST /api/v1/identity/teams` and the Agent Designer's
  * `project_create` / `team_create` tools — so, like `ChannelRecord`, the shape
  * has to live where both processes can see it.
  */
@@ -205,7 +205,7 @@ export const ProjectDirectoryMemberSchema = z.object({
 export type ProjectDirectoryMember = z.infer<typeof ProjectDirectoryMemberSchema>
 
 /**
- * One row of `GET /api/projects/directory` — every project in the organisation,
+ * One row of `GET /api/v1/tasks/projects/directory` — every project in the organisation,
  * shaped by role (`docs/standards/team-model.md` → "What a person outside a
  * project may see").
  *
@@ -377,7 +377,7 @@ export type AgentVisibility = z.infer<typeof AgentVisibilitySchema>
 /**
  * The display projection for an agent's steward. It exists because there is no
  * guarantee that a steward still appears in the people directory — `GET
- * /api/users` omits deactivated people from a member's view and the UOA roster
+ * /api/v1/identity/users` omits deactivated people from a member's view and the UOA roster
  * is keyed by subject — so without this an owner cell could render an id and
  * nothing else.
  *
@@ -442,7 +442,7 @@ export const AgentRecordSchema = z.object({
    * applies whenever `provider` and `model` are absent — an agent on a
    * person's own model (a signed-in plan or a local model, which do carry a
    * `provider`) ignores it. The model behind a tier is the installation's
-   * plan under the team's residency, read from `GET /api/inference/tiers`.
+   * plan under the team's residency, read from `GET /api/v1/inference/tiers`.
    */
   modelTier: AgentModelTierSchema.optional(),
   /**

@@ -5,7 +5,7 @@
  * first line of the opening message — and it is renamable by whoever started
  * it or can manage the room it lives in
  * (docs/plans/2026-09-08-agent-conversations.md → "Titles are text, not
- * intent"). `PATCH /api/threads/:threadId` has always accepted the rename and
+ * intent"). `PATCH /api/v1/agents/threads/:threadId` has always accepted the rename and
  * `useRenameThread` has always been wired to it; until this module there was
  * no control anywhere that reached either, which is the gap Rule zero names.
  *

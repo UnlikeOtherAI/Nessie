@@ -33,7 +33,7 @@ import { actorFor, ORIGIN, seedContacts } from './comms-contacts-fixture.js'
  */
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
-const ROOT = '/api/comms/outbox'
+const ROOT = '/api/v1/comms/outbox'
 
 const world = async (t: test.TestContext) => {
   const prisma = new PrismaClient()

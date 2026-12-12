@@ -45,7 +45,7 @@ try {
   agent = await prisma.agent.create({ data: { name: 'Reminder doorway agent', visibility: 'team',
     organizationId: me.context.organizationId, teamId: me.context.teamId, projectId: channel.projectId } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
-  const started = await call(`/api/agents/${agent.id}/conversations`, { token: seed.token, method: 'POST',
+  const started = await call(`/api/v1/agents/${agent.id}/conversations`, { token: seed.token, method: 'POST',
     body: { channelId: channel.id, title: 'Reminder doorway conversation' } })
   threadId = started.conversation.id
   assert.notEqual(threadId, channel.defaultThreadId)
@@ -55,7 +55,7 @@ try {
   for (const width of [1280, 390]) {
     const reminder = await prisma.agentReminder.create({ data: { agentId: agent.id, threadId,
       createdByRunId: run.id, dueAt: new Date(Date.now() + 86_400_000), note: 'Check report in this conversation' } })
-    assert.equal((await call(`/api/threads/${threadId}/reminders`, { token: seed.token })).reminders.length, 1)
+    assert.equal((await call(`/api/v1/messaging/threads/${threadId}/reminders`, { token: seed.token })).reminders.length, 1)
     const context = await browser.newContext({ viewport: { width, height: 900 } })
     await context.addInitScript((token) => localStorage.setItem('nessie.admin.token', token), seed.token)
     const page = await context.newPage()

@@ -18,7 +18,7 @@ import { sendCustomerProviderError } from './customer-read.js'
  * member of it, and the one way a refusal is answered.
  */
 
-export const OUTREACH_ROOT = '/api/comms/outreach'
+export const OUTREACH_ROOT = '/api/v1/comms/outreach'
 
 /** One refusal mapper for batches, templates and WhatsApp submission. */
 export const outreachRouteFailure = (reply: FastifyReply, error: unknown): FastifyReply => {

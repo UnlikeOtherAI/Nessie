@@ -46,43 +46,43 @@ export const registerCommsCustomerImportRoutes = (app: FastifyInstance, deps: Ro
       throw error
     }
   }
-  app.get('/api/comms/customer-imports/sources', (request, reply) => act(request, reply, false, async (actor) => {
+  app.get('/api/v1/comms/customer-imports/sources', (request, reply) => act(request, reply, false, async (actor) => {
     const query = parseInput(SourcesQuery, request.query, reply, 'query')
     if (!query) return reply
     return createApiResponse(await listCustomerImportSources(service.source, actor, query.query, query.cursor))
   }))
-  app.post('/api/comms/customer-imports', { bodyLimit: Math.ceil(COMMS_CUSTOMER_IMPORT_LIMITS.bytes / 3) * 4 + 4096 },
+  app.post('/api/v1/comms/customer-imports', { bodyLimit: Math.ceil(COMMS_CUSTOMER_IMPORT_LIMITS.bytes / 3) * 4 + 4096 },
     (request, reply) => act(request, reply, true, async (actor) => {
       const body = parseInput(CommsCustomerImportCreateSchema, request.body, reply)
       if (!body) return reply
       return reply.code(201).send(createApiResponse(await createCustomerImport(service, actor, body)))
     }))
-  app.get('/api/comms/customer-imports/:id', (request, reply) => act(request, reply, false, async (actor) => {
+  app.get('/api/v1/comms/customer-imports/:id', (request, reply) => act(request, reply, false, async (actor) => {
     const params = parseInput(Id, request.params, reply, 'params')
     const query = parseInput(ProgressQuery, request.query, reply, 'query')
     if (!params || !query) return reply
     return createApiResponse(await readCustomerImport(service, actor, params.id, query.afterOrdinal, query.limit))
   }))
-  app.post('/api/comms/customer-imports/:id/preview', (request, reply) => act(request, reply, true, async (actor) => {
+  app.post('/api/v1/comms/customer-imports/:id/preview', (request, reply) => act(request, reply, true, async (actor) => {
     const params = parseInput(Id, request.params, reply, 'params')
     const body = parseInput(CommsCustomerImportSelectionSchema, request.body, reply)
     if (!params || !body) return reply
     return createApiResponse(await previewCustomerImport(service, actor, params.id, body))
   }))
-  app.put('/api/comms/customer-imports/:id/mapping', (request, reply) => act(request, reply, true, async (actor) => {
+  app.put('/api/v1/comms/customer-imports/:id/mapping', (request, reply) => act(request, reply, true, async (actor) => {
     const params = parseInput(Id, request.params, reply, 'params')
     const body = parseInput(CommsCustomerImportMappingBodySchema, request.body, reply)
     if (!params || !body) return reply
     return createApiResponse(await mapCustomerImport(service, actor, params.id, body.mappings))
   }))
-  app.get('/api/comms/customer-imports/:id/people', (request, reply) => act(request, reply, false, async (actor) => {
+  app.get('/api/v1/comms/customer-imports/:id/people', (request, reply) => act(request, reply, false, async (actor) => {
     const params = parseInput(Id, request.params, reply, 'params')
     const query = parseInput(PeopleQuery, request.query, reply, 'query')
     if (!params || !query) return reply
     return createApiResponse(CommsCustomerImportPeopleSchema.parse(
       await listCustomerImportPeople(service, actor, params.id, query.afterOrdinal, query.limit)))
   }))
-  app.put('/api/comms/customer-imports/:id/choice', (request, reply) => act(request, reply, true, async (actor) => {
+  app.put('/api/v1/comms/customer-imports/:id/choice', (request, reply) => act(request, reply, true, async (actor) => {
     const params = parseInput(Id, request.params, reply, 'params')
     const body = parseInput(CommsCustomerImportChoiceSchema, request.body, reply)
     if (!params || !body) return reply
@@ -92,25 +92,25 @@ export const registerCommsCustomerImportRoutes = (app: FastifyInstance, deps: Ro
     confirm: confirmCustomerImport, cancel: cancelCustomerImport,
     read: continueCustomerImportRead, prepare: prepareCustomerImport }
   for (const [action, operation] of Object.entries(mutations)) {
-    app.post(`/api/comms/customer-imports/:id/${action}`, (request, reply) => act(request, reply, true, async (actor) => {
+    app.post(`/api/v1/comms/customer-imports/:id/${action}`, (request, reply) => act(request, reply, true, async (actor) => {
       const params = parseInput(Id, request.params, reply, 'params')
       if (!params || !parseInput(Empty, request.body ?? {}, reply)) return reply
       return createApiResponse(await operation(service, actor, params.id))
     }))
   }
-  app.post('/api/comms/customer-imports/:id/execute-next-page', (request, reply) => act(request, reply, true, async (actor) => {
+  app.post('/api/v1/comms/customer-imports/:id/execute-next-page', (request, reply) => act(request, reply, true, async (actor) => {
     const params = parseInput(Id, request.params, reply, 'params')
     const body = parseInput(CommsCustomerImportExecuteSchema, request.body, reply)
     if (!params || !body) return reply
     return createApiResponse(await executeCustomerImportPage(service, actor, params.id, body.mappingHash))
   }))
-  app.post('/api/comms/customer-imports/:id/retry-row', (request, reply) => act(request, reply, true, async (actor) => {
+  app.post('/api/v1/comms/customer-imports/:id/retry-row', (request, reply) => act(request, reply, true, async (actor) => {
     const params = parseInput(Id, request.params, reply, 'params')
     const body = parseInput(CommsCustomerImportRetrySchema, request.body, reply)
     if (!params || !body) return reply
     return createApiResponse(await executeCustomerImportPage(service, actor, params.id, body.mappingHash, body.ordinal))
   }))
-  app.get('/api/comms/customer-imports/:id/issues.csv', (request, reply) => act(request, reply, false, async (actor) => {
+  app.get('/api/v1/comms/customer-imports/:id/issues.csv', (request, reply) => act(request, reply, false, async (actor) => {
     const params = parseInput(Id, request.params, reply, 'params')
     if (!params) return reply
     const csv = await exportCustomerImportIssues(service, actor, params.id)

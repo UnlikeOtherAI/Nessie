@@ -58,7 +58,7 @@ test('paired Finance previews the exact ticket original and fences source and gr
 
   const original = Buffer.from('%PDF-1.4\n% synthetic ticket evidence\n%%EOF\n')
   const input = await f.storeTicketEvidence('fixture-evidence.pdf', 'application/pdf', original)
-  const url = new URL(`/api/finance/drafts/evidence/ticket/${input.ticketId}/files/${input.attachmentId}`, f.origin)
+  const url = new URL(`/api/v1/finance/drafts/evidence/ticket/${input.ticketId}/files/${input.attachmentId}`, f.origin)
   const response = await fetch(url, { headers: { Authorization: `Bearer ${f.browserToken}` } })
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('content-type'), 'application/pdf')

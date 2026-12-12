@@ -25,7 +25,7 @@ export const registerCustomerCommsEndpointLifecycleRoutes = (
 ): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
-  app.post('/api/comms/endpoints/:id/replies', async (request, reply) => {
+  app.post('/api/v1/comms/endpoints/:id/replies', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -40,7 +40,7 @@ export const registerCustomerCommsEndpointLifecycleRoutes = (
   })
 
   // A channel's name. One on an IMAP/SMTP mailbox is renamed with that mailbox.
-  app.post('/api/comms/endpoints/:id/label', async (request, reply) => {
+  app.post('/api/v1/comms/endpoints/:id/label', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -54,7 +54,7 @@ export const registerCustomerCommsEndpointLifecycleRoutes = (
     }
   })
 
-  app.post('/api/comms/endpoints/:id/disconnect', async (request, reply) => {
+  app.post('/api/v1/comms/endpoints/:id/disconnect', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply

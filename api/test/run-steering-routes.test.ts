@@ -11,7 +11,7 @@ import { SECRET_INTERCEPTED_MESSAGE } from '../src/routes/thread-message-create.
 import { registerThreadRoutes } from '../src/routes/threads.js'
 
 // A thought steer (docs/standards/tech-and-run-budgets.md → "A message reaches
-// a working run"): `POST /api/runs/:runId/steer` keeps what the run's stored
+// a working run"): `POST /api/v1/agents/runs/:runId/steer` keeps what the run's stored
 // requester typed into its thought process, for that run alone, and both
 // thinking reads hand each person back their own inputs with their outcome.
 // The worker half — taking an input at a boundary, marking it dropped when the
@@ -131,14 +131,14 @@ const call = async (
 
 const steer = (prisma: PrismaClient, world: World, runId: string, payload: Record<string, unknown>, caller?: Caller) =>
   call(prisma, world, caller ?? { userId: world.requesterId }, {
-    method: 'POST', payload, url: `/api/runs/${runId}/steer`,
+    method: 'POST', payload, url: `/api/v1/agents/runs/${runId}/steer`,
   })
 
 const bootstrap = (prisma: PrismaClient, world: World, userId: string) =>
-  call(prisma, world, { userId }, { method: 'GET', url: `/api/threads/${world.threadId}/thinking` })
+  call(prisma, world, { userId }, { method: 'GET', url: `/api/v1/messaging/threads/${world.threadId}/thinking` })
 
 const fullLog = (prisma: PrismaClient, world: World, runId: string, userId: string) =>
-  call(prisma, world, { userId }, { method: 'GET', url: `/api/threads/${world.threadId}/runs/${runId}/thinking` })
+  call(prisma, world, { userId }, { method: 'GET', url: `/api/v1/messaging/threads/${world.threadId}/runs/${runId}/thinking` })
 
 const nudge = 'Přeskoč krok čtyři — účtenka z Makity je soukromá, nepočítej ji.'
 

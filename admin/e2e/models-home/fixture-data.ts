@@ -238,7 +238,7 @@ export const residencySettings = (seed: ResidencySeed): ModelResidencySettings =
   }
 }
 
-/** What the working team's people are offered (`GET /api/inference/tiers`), for the seed's viewer. */
+/** What the working team's people are offered (`GET /api/v1/inference/tiers`), for the seed's viewer. */
 export const offersFor = (seed: ResidencySeed, isAdmin: boolean): ModelTierOffers => {
   const settings = residencySettings(seed)
   const residency = settings.team?.effective ?? settings.organisation.value

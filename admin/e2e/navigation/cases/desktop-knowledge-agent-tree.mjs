@@ -58,7 +58,7 @@ export const desktopKnowledgeAgentTree = {
   run: async ({ page, seed }) => {
     const checks = createChecks(CASE)
     const { agent, documents } = await seedKnowledgeAgent(seed)
-    const root = await call('/api/knowledge-base/root', { token: seed.token })
+    const root = await call('/api/v1/knowledge/root', { token: seed.token })
     const agentSpaceId = documents.space?.canRead ? documents.space.id : null
     if (!agentSpaceId) throw new Error('the seeded agent home is not readable')
     const fileRows = documents.coreDocuments.map((document) => treeRow(page, document.pageId))

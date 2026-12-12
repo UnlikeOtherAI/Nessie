@@ -26,7 +26,7 @@ try {
     page.on('pageerror', (error) => errors.push(String(error)))
     let requests = []
     let refuse = false
-    await context.route('**/api/comms/conversations/*/email-draft', async (route, request) => {
+    await context.route('**/api/v1/comms/conversations/*/email-draft', async (route, request) => {
       const input = request.postDataJSON()
       requests.push(input)
       if (refuse) return route.fulfill({ status: 503, contentType: 'application/json',

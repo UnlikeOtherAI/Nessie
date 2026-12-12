@@ -125,7 +125,7 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       }
     }
     const get = async (suffix = '') => {
-      const response = await fetch(origin + '/api/comms/conversations/' + conversationId + suffix)
+      const response = await fetch(origin + '/api/v1/comms/conversations/' + conversationId + suffix)
       assert.equal(response.status, 200, suffix + ' ' + await response.clone().text())
       return (await response.json()).data
     }

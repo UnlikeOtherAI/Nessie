@@ -153,7 +153,7 @@ struct NativeRecordEntry: Equatable {
     canDecide = record["canDecide"].yes
   }
 
-  /// The entry of this approval in `GET /api/comms/conversations/:id/records`.
+  /// The entry of this approval in `GET /api/v1/comms/conversations/:id/records`.
   static func find(in records: ChatValue, context: NativeRecordContext) -> NativeRecordEntry? {
     records["records"].items.first { $0["id"].text.lowercased() == context.entryID.lowercased() }
       .flatMap { NativeRecordEntry($0) }

@@ -153,7 +153,7 @@ const makeApp = async (attachments: AttachmentRow[], selectedTeamId = teamId, in
   return { app, getSavedAvatar: () => savedAvatarAttachmentId }
 }
 
-test('PATCH /api/agents/:agentId/avatar sets an accessible image attachment', async () => {
+test('PATCH /api/v1/agents/:agentId/avatar sets an accessible image attachment', async () => {
   const { app, getSavedAvatar } = await makeApp([
     { id: imageAttachmentId, organizationId, messageId: null, uploaderId: userId, kind: 'image' },
   ])
@@ -161,7 +161,7 @@ test('PATCH /api/agents/:agentId/avatar sets an accessible image attachment', as
   try {
     const response = await app.inject({
       method: 'PATCH',
-      url: `/api/agents/${agentId}/avatar`,
+      url: `/api/v1/agents/${agentId}/avatar`,
       payload: { avatarAttachmentId: imageAttachmentId },
     })
 
@@ -173,7 +173,7 @@ test('PATCH /api/agents/:agentId/avatar sets an accessible image attachment', as
   }
 })
 
-test('PATCH /api/agents/:agentId/avatar rejects non-image attachments', async () => {
+test('PATCH /api/v1/agents/:agentId/avatar rejects non-image attachments', async () => {
   const { app, getSavedAvatar } = await makeApp([
     { id: textAttachmentId, organizationId, messageId: null, uploaderId: userId, kind: 'text' },
   ])
@@ -181,7 +181,7 @@ test('PATCH /api/agents/:agentId/avatar rejects non-image attachments', async ()
   try {
     const response = await app.inject({
       method: 'PATCH',
-      url: `/api/agents/${agentId}/avatar`,
+      url: `/api/v1/agents/${agentId}/avatar`,
       payload: { avatarAttachmentId: textAttachmentId },
     })
 
@@ -192,7 +192,7 @@ test('PATCH /api/agents/:agentId/avatar rejects non-image attachments', async ()
   }
 })
 
-test('PATCH /api/agents/:agentId/avatar rejects attachments outside the organization', async () => {
+test('PATCH /api/v1/agents/:agentId/avatar rejects attachments outside the organization', async () => {
   const { app, getSavedAvatar } = await makeApp([
     {
       id: otherOrgAttachmentId,
@@ -206,7 +206,7 @@ test('PATCH /api/agents/:agentId/avatar rejects attachments outside the organiza
   try {
     const response = await app.inject({
       method: 'PATCH',
-      url: `/api/agents/${agentId}/avatar`,
+      url: `/api/v1/agents/${agentId}/avatar`,
       payload: { avatarAttachmentId: otherOrgAttachmentId },
     })
 
@@ -222,7 +222,7 @@ test('the avatar service finds no agent when the selected team differs', async (
   const { app, getSavedAvatar } = await makeApp([], '00000000-0000-4000-8000-000000000088')
   try {
     const response = await app.inject({
-      method: 'PATCH', url: `/api/agents/${agentId}/avatar`, payload: { avatarAttachmentId: null },
+      method: 'PATCH', url: `/api/v1/agents/${agentId}/avatar`, payload: { avatarAttachmentId: null },
     })
     assert.equal(response.statusCode, 404, response.body)
     assert.equal(getSavedAvatar(), null)
@@ -236,7 +236,7 @@ test('the avatar service refuses a guessed installation-agent id even for its li
     { id: imageAttachmentId, organizationId, messageId: null, uploaderId: userId, kind: 'image' },
   ], teamId, true)
   try {
-    const response = await app.inject({ method: 'PATCH', url: `/api/agents/${agentId}/avatar`,
+    const response = await app.inject({ method: 'PATCH', url: `/api/v1/agents/${agentId}/avatar`,
       payload: { avatarAttachmentId: imageAttachmentId } })
     assert.equal(response.statusCode, 404, response.body)
     assert.equal(response.json().error.code, 'AGENT_NOT_FOUND')

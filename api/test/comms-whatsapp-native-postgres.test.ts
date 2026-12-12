@@ -9,9 +9,9 @@ import { fakeMetaRuntime, graphId, metaApp, metaRouteDeps, mutation } from './co
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const origin = 'https://api.example.test'
-const native = '/api/comms/whatsapp/native'
-const signup = '/api/comms/whatsapp/signup'
-const complete = '/api/comms/whatsapp/complete'
+const native = '/api/v1/comms/whatsapp/native'
+const signup = '/api/v1/comms/whatsapp/signup'
+const complete = '/api/v1/comms/whatsapp/complete'
 const nativeMutation = (url: string, body: Record<string, unknown>) => {
   const request = mutation('POST', url, body)
   return { ...request, headers: { ...request.headers, origin } }
@@ -86,7 +86,7 @@ dbTest('WhatsApp browser completion is single-use and bound to the initiating me
       const stored = await prisma.commsMetaConnectSession.findFirstOrThrow({ where: { organizationId } })
       assert.equal(stored.status, 'authorized')
       assert.ok(stored.discoveryCiphertext && !stored.discoveryCiphertext.includes(code))
-      assert.equal((await app.inject({ method: 'GET', url: '/api/comms/meta/connect/' + stored.id })).statusCode, 404)
+      assert.equal((await app.inject({ method: 'GET', url: '/api/v1/comms/meta/connect/' + stored.id })).statusCode, 404)
       const wrongCallback = await app.inject({
         method: 'GET', url: '/api/comms/meta/callback?' + new URLSearchParams({ state: stored.stateToken, code }),
       })

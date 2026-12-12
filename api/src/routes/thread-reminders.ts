@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { ConversationReminderListSchema } from '@nessie/schemas'
@@ -15,11 +16,11 @@ import type { RouteDeps } from './types.js'
 export const registerThreadReminderRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
-  app.get('/api/threads/:threadId/reminders', async (request, reply) => {
+  app.get('/api/v1/messaging/threads/:threadId/reminders', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
-    const { threadId } = request.params as { threadId: string }
-    const { cursor } = request.query as { cursor?: string }
+    const { threadId } = routeParams(request.params, 'threadId')
+    const { cursor } = scalarQuery.parse(request.query)
     if (!isUuid(threadId)) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
@@ -43,10 +44,10 @@ export const registerThreadReminderRoutes = (app: FastifyInstance, deps: RouteDe
     return createApiResponse(ConversationReminderListSchema.parse(reminders))
   })
 
-  app.delete('/api/threads/:threadId/reminders/:reminderId', async (request, reply) => {
+  app.delete('/api/v1/messaging/threads/:threadId/reminders/:reminderId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
-    const { threadId, reminderId } = request.params as { threadId: string; reminderId: string }
+    const { threadId, reminderId } = routeParams(request.params, 'threadId', 'reminderId')
     if (!isUuid(threadId)) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply

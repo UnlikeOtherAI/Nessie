@@ -21,7 +21,7 @@ import {
 import { TablePredicateSchema, TableQuerySchema, TableResultColumnSchema } from './query.js'
 import { TableActorDisplaySchema, TableRowSchema } from './rows.js'
 
-// The shapes `/api/tables` answers with, shared by the admin and the tools.
+// The shapes `/api/v1/tables` answers with, shared by the admin and the tools.
 // docs/plans/2026-11-17-team-databases/access-and-agents.md → "API"
 
 const InstantSchema = z.string().datetime({ offset: true })
@@ -41,7 +41,7 @@ export const TableListItemSchema = TableSummarySchema.extend({
 }).strict()
 export type TableListItem = z.infer<typeof TableListItemSchema>
 
-/** `GET /api/tables`. Listing never creates a database. */
+/** `GET /api/v1/tables`. Listing never creates a database. */
 export const TableListResponseSchema = z.object({
   database: TeamDatabaseStateSchema,
   /** Shown to organisation owners and admins only. */
@@ -115,7 +115,7 @@ export const TableViewUpdateRequestSchema = z.object({
 }).strict()
 export type TableViewUpdateRequest = z.infer<typeof TableViewUpdateRequestSchema>
 
-/** `GET /api/tables/:tableId`: the table, its live columns, its views, the viewer's access, the limits. */
+/** `GET /api/v1/tables/:tableId`: the table, its live columns, its views, the viewer's access, the limits. */
 export const TableDetailResponseSchema = z.object({
   table: TableListItemSchema,
   columns: z.array(TableColumnSchema),
@@ -202,14 +202,14 @@ export const TableHistoryEntrySchema = z.object({
 }).strict()
 export type TableHistoryEntry = z.infer<typeof TableHistoryEntrySchema>
 
-/** `GET /api/tables/:tableId/history`: newest first, by cursor. */
+/** `GET /api/v1/tables/:tableId/history`: newest first, by cursor. */
 export const TableHistoryResponseSchema = z.object({
   entries: z.array(TableHistoryEntrySchema),
   cursor: z.string().min(1).max(200).optional(),
 }).strict()
 export type TableHistoryResponse = z.infer<typeof TableHistoryResponseSchema>
 
-/** `GET /api/tables/bin`: deleted tables, and per live table its removed columns and deleted rows. */
+/** `GET /api/v1/tables/bin`: deleted tables, and per live table its removed columns and deleted rows. */
 export const TableBinResponseSchema = z.object({
   deletedTables: z.array(TableListItemSchema),
   tables: z.array(z.object({
@@ -236,8 +236,8 @@ export const TableImportFirstRowIsHeadingsSchema = z.boolean()
 
 /**
  * Where an import reads from and how: the file, and whether its first row is
- * the headings. `POST /api/tables/imports/preview` takes it as its body and
- * `POST /api/tables/imports` as its `source`.
+ * the headings. `POST /api/v1/tables/imports/preview` takes it as its body and
+ * `POST /api/v1/tables/imports` as its `source`.
  */
 const firstRow = { firstRowIsHeadings: TableImportFirstRowIsHeadingsSchema.optional() }
 export const TableImportSourceRequestSchema = z.union([
@@ -287,7 +287,7 @@ export const TableImportProposedColumnSchema = z.object({
 export type TableImportProposedColumn = z.infer<typeof TableImportProposedColumnSchema>
 
 /**
- * `POST /api/tables/imports/preview`: what the file holds and what the server
+ * `POST /api/v1/tables/imports/preview`: what the file holds and what the server
  * proposes. Nothing is stored and no database is created for it.
  */
 export const TableImportProposalSchema = z.object({
@@ -313,7 +313,7 @@ export const TableImportMappingEntrySchema = z.union([
 ])
 export type TableImportMappingEntry = z.infer<typeof TableImportMappingEntrySchema>
 
-/** `POST /api/tables/imports`: the source again, the reviewed mapping, and a new table or the table to add to. */
+/** `POST /api/v1/tables/imports`: the source again, the reviewed mapping, and a new table or the table to add to. */
 export const TableImportStartRequestSchema = z.object({
   source: TableImportSourceRequestSchema,
   mapping: z.array(TableImportMappingEntrySchema).min(1).max(1_000),
@@ -345,7 +345,7 @@ export const TableImportSkippedRowSchema = z.object({
 }).strict()
 export type TableImportSkippedRow = z.infer<typeof TableImportSkippedRowSchema>
 
-/** `POST /api/tables/imports` and `GET /api/tables/imports/:importId`: the import and its progress. */
+/** `POST /api/v1/tables/imports` and `GET /api/v1/tables/imports/:importId`: the import and its progress. */
 export const TableImportSchema = z.object({
   id: z.string().uuid(),
   state: TableImportStateSchema,
@@ -389,14 +389,14 @@ export const TeamDataImportJobPayloadSchema = z.object({
 }).strict()
 export type TeamDataImportJobPayload = z.infer<typeof TeamDataImportJobPayloadSchema>
 
-/** `POST /api/tables/:tableId/export`: the whole table, or every row a query matches. */
+/** `POST /api/v1/tables/:tableId/export`: the whole table, or every row a query matches. */
 export const TableExportRequestSchema = z.object({
   format: z.enum(['csv', 'xlsx']),
   query: TableQuerySchema.optional(),
 }).strict()
 export type TableExportRequest = z.infer<typeof TableExportRequestSchema>
 
-/** `POST /api/tables/:tableId/query-draft`: plain language in; a query document out, never run. */
+/** `POST /api/v1/tables/:tableId/query-draft`: plain language in; a query document out, never run. */
 export const TableQueryDraftRequestSchema = z.object({
   text: z.string().trim().min(1).max(2_000),
 }).strict()

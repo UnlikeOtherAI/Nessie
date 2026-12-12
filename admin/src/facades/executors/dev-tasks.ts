@@ -42,7 +42,7 @@ export type DevTaskPage = ApiResponse<z.infer<typeof ExecutorHostSessionListSche
 export type DevTaskRow = z.infer<typeof ExecutorHostSessionListSchema>[number]
 
 const devTasksPath = (cursor?: string) =>
-  withQueryParams('/api/executor-sessions', { limit: MAX_PAGE_LIMIT, cursor })
+  withQueryParams('/api/v1/executors/executor-sessions', { limit: MAX_PAGE_LIMIT, cursor })
 
 /** The sidebar keeps each loaded page, so saved sessions remain reachable. */
 export const useDevTasks = (source: ExecutorSessionSourceFilter = 'all', executorId?: string) => {
@@ -59,7 +59,7 @@ export const useDevTasks = (source: ExecutorSessionSourceFilter = 'all', executo
       return next?.availability === 'reported' && next.nextCursor ? { source: next.source, cursor: next.nextCursor } : undefined
     },
     queryFn: ({ pageParam }) => apiClient.get(
-      withQueryParams('/api/executor-sessions/catalog', {
+      withQueryParams('/api/v1/executors/executor-sessions/catalog', {
         source,
         limit: 100,
         executorId,

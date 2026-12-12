@@ -35,13 +35,13 @@ try {
       await context.route('**/api/**', async (route) => {
         const url = new URL(route.request().url())
         const path = url.pathname
-        if (path === '/api/billing/capability') return route.fulfill({ json: { data: {
+        if (path === '/api/v1/billing-platform/billing/capability') return route.fulfill({ json: { data: {
           canManageBilling: manager, canReadTeamUsage: false, canReadStatement: false,
           scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user },
         } } })
-        if (path === '/api/billing/credits') return route.fulfill({ json: { data: credits } })
-        if (path === '/api/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
-        if (path === '/api/billing/region' && route.request().method() === 'POST') {
+        if (path === '/api/v1/billing-platform/billing/credits') return route.fulfill({ json: { data: credits } })
+        if (path === '/api/v1/billing-platform/billing/recurring-addons') return route.fulfill({ json: { data: addonsFixture.recurring_addons } })
+        if (path === '/api/v1/billing-platform/billing/region' && route.request().method() === 'POST') {
           const body = route.request().postDataJSON()
           posted.push(body)
           if (!manager) return route.fulfill({ status: 403, json: { error: { code: 'BILLING_ORG_MANAGER_REQUIRED',
@@ -50,7 +50,7 @@ try {
             can_set: false }
           return route.fulfill({ json: { data: region } })
         }
-        if (path === '/api/billing/region') return route.fulfill({ json: { data: region } })
+        if (path === '/api/v1/billing-platform/billing/region') return route.fulfill({ json: { data: region } })
         return shell.respond(route)
       })
       const page = await context.newPage()

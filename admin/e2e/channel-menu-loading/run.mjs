@@ -20,7 +20,7 @@ try {
     await page.addInitScript((ids) => localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
       JSON.stringify(Object.fromEntries(ids.map((id) => [id, true])))), agents.map((agent) => agent.id))
     let activitySocket
-    await page.routeWebSocket('**/api/activity*', (ws) => {
+    await page.routeWebSocket('**/api/v1/messaging/activity*', (ws) => {
       activitySocket = ws
       ws.onMessage((raw) => {
         const message = JSON.parse(String(raw))
@@ -68,7 +68,7 @@ try {
       assert.ok(fixture.availabilityRequests.length > 0,
         'the local agent polled its separate availability projection')
       const deniedAvailability = page.waitForResponse((response) =>
-        new URL(response.url()).pathname === `/api/agents/${agents[0].id}/availability`
+        new URL(response.url()).pathname === `/api/v1/agents/${agents[0].id}/availability`
           && response.status() === 404)
       fixture.releaseAvailability()
       await deniedAvailability
@@ -124,7 +124,7 @@ try {
       // empty answer, just as the held refresh preserved the CTO's rows.
       let attempts = 0
       const nextPoll = page.waitForRequest((request) =>
-        new URL(request.url()).pathname === `/api/agents/${emptyAssistant.id}/conversation-summaries`
+        new URL(request.url()).pathname === `/api/v1/agents/${emptyAssistant.id}/conversation-summaries`
           && request.method() === 'GET' && ++attempts === 3, { timeout: 45_000 })
       fixture.fail()
       activitySocket.send(JSON.stringify({ type: 'event', event: 'conversation.updated', ts: new Date().toISOString(),
@@ -136,7 +136,7 @@ try {
       assert.ok(await noConversations.isVisible())
       assert.equal(await emptyBranch.getByRole('alert').count(), 0)
       fixture.recover()
-      const suggestionsPath = `/api/agents/${emptyAssistant.id}/conversation-suggestions`
+      const suggestionsPath = `/api/v1/agents/${emptyAssistant.id}/conversation-suggestions`
       await page.route(`**${suggestionsPath}?*`, route => route.fulfill({
         status: 404, json: { error: { code: 'AGENT_HOME_NOT_FOUND', message: 'Agent conversation home not found' } },
       }))

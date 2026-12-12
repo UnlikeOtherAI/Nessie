@@ -31,7 +31,7 @@ const RequestParamsSchema = z.object({ id: z.string().uuid() })
 export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
-  app.get('/api/agent-app-connection-requests/:id', async (request, reply) => {
+  app.get('/api/v1/integrations/agent-app-connection-requests/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -57,7 +57,7 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
   })
 
   for (const action of ['client', 'resource'] as const) {
-    app.post(`/api/agent-app-connection-requests/:id/${action}`, async (request, reply) => {
+    app.post(`/api/v1/integrations/agent-app-connection-requests/:id/${action}`, async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext || !requireUserActor(actorContext, reply)) return reply
       if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
@@ -89,7 +89,7 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
   }
 
   for (const action of ['secret', 'resume'] as const) {
-    app.post(`/api/agent-app-connection-requests/:id/${action}`, async (request, reply) => {
+    app.post(`/api/v1/integrations/agent-app-connection-requests/:id/${action}`, async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext || !requireUserActor(actorContext, reply)) return reply
       if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
@@ -119,7 +119,7 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
     })
   }
 
-  app.post('/api/agent-app-connection-requests/:id/begin' , async (request, reply) => {
+  app.post('/api/v1/integrations/agent-app-connection-requests/:id/begin' , async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply

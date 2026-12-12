@@ -72,7 +72,7 @@ try {
       assert.equal(input.siteAgent.installationId, publicId)
       return route.fulfill({ json: { data: { token: 'fixture-isolated-session', frameRefreshToken: 'f'.repeat(43) } } })
     })
-    await context.route('**/api/billing/**', async (route) => {
+    await context.route('**/api/v1/billing-platform/billing/**', async (route) => {
       const path = new URL(route.request().url()).pathname
       const data = canManage ? manager : member
       if (path.endsWith('/capability') && billingFails) return route.fulfill({ status: 502,

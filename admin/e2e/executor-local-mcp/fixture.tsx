@@ -241,17 +241,17 @@ const unavailable = async () => { throw new Error('unexpected API call') }
 const client = {
   delete: unavailable,
   get: async (path: string) => {
-    if (path === `/api/executors/${EXECUTOR_ID}/access`) {
+    if (path === `/api/v1/executors/${EXECUTOR_ID}/access`) {
       return access(undefined, [suiteRevision])
     }
-    if (path.startsWith('/api/agents')) {
+    if (path.startsWith('/api/v1/agents')) {
       return [{ id: GRANT_AGENT_ID, name: 'Repo Researcher', visibility: 'team' }]
     }
     return unavailable()
   },
   getPage: async (path: string) => {
     const url = new URL(path, 'http://fixture.test')
-    if (url.pathname === '/api/executor-sessions' && url.searchParams.get('executorId') === EXECUTOR_ID) {
+    if (url.pathname === '/api/v1/executors/executor-sessions' && url.searchParams.get('executorId') === EXECUTOR_ID) {
       return { data: [], meta: { total: 0, hasMore: false, nextCursor: null, prevCursor: null } }
     }
     return unavailable()

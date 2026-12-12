@@ -19,7 +19,7 @@ is a capability of every team
   ([scoped settings](scoped-settings.md)) as a person-scope row, and only
   there: `writeScopedSetting` throws `PERSONAL_SETTING` for an organisation or
   team row or a lock, and `INVALID_SETTING_VALUE` for anything but the four;
-  `PUT /api/settings/scoped/calendar.teamVisibility` answers 400
+  `PUT /api/v1/workflows/settings/scoped/calendar.teamVisibility` answers 400
   `SETTING_PERSONAL_ONLY` or `VALIDATION_ERROR` before it reads anything. The
   reader, `readCalendarVisibilities` (`@nessie/team-admin`), reads the
   person-scope rows alone, so even a row written around the guard is ignored.
@@ -72,7 +72,7 @@ rules above: only the person writes it, only their person-scope row is read
   differs from the reader's is drawn in the reader's time and says where they
   are ("London, 1 h behind").
 
-## The team's week: `GET /api/calendar/team-week?from&to&people`
+## The team's week: `GET /api/v1/comms/calendar/team-week?from&to&people`
 
 `registerTeamCalendarRoutes` (`api/src/routes/team-calendar.ts`) and
 `readTeamCalendarWeek` (`packages/team-admin/src/team-calendar-week.ts`, so the
@@ -137,7 +137,7 @@ Every rule below exists for that reason.
 8. **Dated tickets.** Tickets with a `dueDate` in the range, not archived or
    cancelled, through the reader's own ticket visibility
    (`projectTaskVisibilityWhere`). The family's "Add to the family calendar"
-   creates one through `POST /api/tasks`.
+   creates one through `POST /api/v1/tasks`.
 
 A connection that stops working is its owner's to fix. Their own row and the
 accounts list say so (`needs_reauthorization` is set by the coordinator when
@@ -194,7 +194,7 @@ sidebar as Overview under Calendars, immediately above Outbox.
 - **The menu's Calendars section** (`calendarsMenuGroup` in
   `admin/src/layouts/admin-shell/clients-menu/calendars-menu-group.ts`): **Overview** opens the page; below it are the
   reader's own provider accounts and each calendar kept in Nessie they may
-  read, from one read (`GET /api/calendars`, `useCalendarDirectory`). Nobody
+  read, from one read (`GET /api/v1/comms/calendars`, `useCalendarDirectory`). Nobody
   else's account is ever listed. An account's row opens the reader's own week
   (`?account=<id>&view=week&people=<reader>`): a person has one calendar
   account the week reads, so their own week is that account's calendar, and an
@@ -286,7 +286,7 @@ their answer, and Edit where the reader may change the event.
   with neither, any hour.
 - **One function creates the event.** `createCalendarEvent`
   (`@nessie/team-admin` `calendar-meeting.ts`) puts one event on a person's
-  own calendar, Google or Microsoft. `POST /api/calendar/meetings`
+  own calendar, Google or Microsoft. `POST /api/v1/comms/calendar/meetings`
   (`team-calendar-meetings.ts`, the page's Schedule a meeting) and the
   agents' `calendar_event_create` both call it. The provider sends the
   invitations; each guest answers in their own calendar. **Nobody else's

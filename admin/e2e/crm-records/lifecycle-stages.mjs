@@ -40,7 +40,7 @@ try {
     fixture.records.contacts.values[fieldKey] = 'lead'
     const originalRespond = fixture.respond.bind(fixture)
     fixture.respond = (route, request) => {
-      if (new URL(request.url()).pathname === '/api/comms/overview/stages') {
+      if (new URL(request.url()).pathname === '/api/v1/comms/overview/stages') {
         const field = fixture.fields.contacts.find((item) => item.key === fieldKey)
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: {
           state: 'ready', teamId: fixture.ids.team, provider,

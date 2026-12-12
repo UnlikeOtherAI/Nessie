@@ -142,11 +142,11 @@ const installDialogApi = () => {
   const original = window.fetch.bind(window)
   window.fetch = (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-    if (url.includes('/api/super/agent-portraits/redraw')) {
+    if (url.includes('/api/v1/agents/super/agent-portraits/redraw')) {
       return Promise.resolve(new Response(JSON.stringify({ data: { agents: 107, kept: 5, listingPortraits: 18 } }),
         { headers: { 'content-type': 'application/json' }, status: init?.method === 'POST' ? 202 : 200 }))
     }
-    if (!url.includes('/api/settings/scoped')) return original(input, init)
+    if (!url.includes('/api/v1/workflows/settings/scoped')) return original(input, init)
     return Promise.resolve(new Response(JSON.stringify({ data: {
       settings: [{
         canEdit: lock === null,

@@ -283,7 +283,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
     // An already captured worker context probes REST capability. This does not
     // give the agent a public HTTP credential or substitute the human actor.
     const crmProbe = await app.inject({ method: 'GET',
-      url: `/api/comms/crm-records/businesses/deepcrm/${teamId}/objects/${watch.objectId}/records/${watch.recordId}`,
+      url: `/api/v1/comms/crm-records/businesses/deepcrm/${teamId}/objects/${watch.objectId}/records/${watch.recordId}`,
       headers: { authorization: `Bearer ${crmProbeToken}`, 'x-request-id': entryPlan.arm('allow').attempts.api },
     })
     assert.equal(crmProbe.statusCode, 404, crmProbe.body)
@@ -296,7 +296,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
       method: 'GET', url, headers: { authorization: `Bearer ${tokenFor(userId)}`, 'x-request-id': requestId },
     })
     const bells = async (userId: string, requestId?: string, capture?: (bytes: unknown) => void) => {
-      const response = await get(userId, '/api/alerts', requestId)
+      const response = await get(userId, '/api/v1/messaging/alerts', requestId)
       capture?.({ attempt: requestId, userId, status: response.statusCode, body: response.body })
       assert.equal(response.statusCode, 200, response.body)
       return response.json<{ data: { id: string; kind: string }[] }>().data
@@ -317,7 +317,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
       team: teamId, fixtureRevision: boardEvent.fingerprint, taskScope: board.id, census: 'supplemental',
       allow: { principal: allowed, target: task.id, grantRevision: 'project-member-with-watch' },
       deny: { principal: denied, target: task.id, grantRevision: 'watch-without-project-membership' },
-      apiComparator: 'GET /api/alerts reads the recipient’s persisted bell. No board-watch realtime or push sender.',
+      apiComparator: 'GET /api/v1/messaging/alerts reads the recipient’s persisted bell. No board-watch realtime or push sender.',
     })
 
     const workflow = await seedWorkflowInstallation(prisma)
@@ -346,7 +346,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
       team: teamId, fixtureRevision: markerRow.id, taskScope: teamId, census: 'supplemental',
       allow: { principal: allowed, target: markerRow.id, grantRevision: 'active-organization-admin' },
       deny: { principal: denied, target: markerRow.id, grantRevision: 'ordinary-organization-member' },
-      apiComparator: 'GET /api/alerts reads the durable bell. This dispatcher has no realtime sender.',
+      apiComparator: 'GET /api/v1/messaging/alerts reads the durable bell. This dispatcher has no realtime sender.',
     })
     const outputScope = { organizationId, teamId, channelId, relatedOrganizationId: workflow.organizationId,
       workflowThreadId: workflowThread.id, calibration, budgetMarkerId: markerRow.id, boardTaskId: task.id }
@@ -436,7 +436,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
     assert.deepEqual(await bells(denied), [])
     const message = await prisma.message.findFirstOrThrow({ where: { thread: { channelId },
       metadata: { path: ['kind'], equals: 'call_missed' } } })
-    const url = `/api/threads/${message.threadId}/messages/${message.id}`
+    const url = `/api/v1/messaging/threads/${message.threadId}/messages/${message.id}`
     for (const side of ['allow', 'deny'] as const) {
       const arm = callPlan.arm(side)
       const response = await get(arm.principal, url, arm.attempts.api)
@@ -511,7 +511,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
       assert.ok(copy)
       assert.equal(copy.content, outputMarker)
       assert.equal(copy.userId, workflow.userId)
-      const url = `/api/threads/${workflowThread.id}/messages/${copy.id}`
+      const url = `/api/v1/messaging/threads/${workflowThread.id}/messages/${copy.id}`
       const response = await get(arm.principal, url, arm.attempts.api)
       assert.equal(response.statusCode, side === 'allow' ? 200 : 404, response.body)
       if (side === 'allow') assert.equal(response.json().data.message.content, outputMarker)

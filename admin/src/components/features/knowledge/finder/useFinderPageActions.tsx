@@ -54,7 +54,7 @@ export const useFinderPageActions = (renderMoveTo: UseFinderMenusOptions['render
   const download = useMutation({
     mutationFn: async (input: { pages: KnowledgePageRecord[]; archive: boolean } | { pageId: string }) => {
       const pages = 'pages' in input ? input.pages
-        : [await api.get<KnowledgePageRecord>(`/api/knowledge-base/pages/${input.pageId}`)]
+        : [await api.get<KnowledgePageRecord>(`/api/v1/knowledge/pages/${input.pageId}`)]
       const archive = 'archive' in input && input.archive
       const page = pages[0]
       if (!page) throw new Error('Empty selection')

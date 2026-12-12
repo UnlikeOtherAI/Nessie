@@ -56,7 +56,7 @@ requireDb('a combined month-end ZIP requires both authorizations and cash-only a
   await f.seed(entry)
   await f.seed({ action: 'approve', version: 2, periodId })
   await f.seed({ action: 'finalize', version: 3, periodId })
-  const route = '/api/finance/cash/reports/accountant-packages/internal/2027-01'
+  const route = '/api/v1/finance/cash/reports/accountant-packages/internal/2027-01'
   f.session.actor = f.manager
   assert.equal((await f.app.inject(route + '?payroll=include')).statusCode, 403)
   const cashOnly = await f.addActor([])
@@ -153,7 +153,7 @@ for (const format of ['csv', 'runZip', 'monthZip', 'combined'] as const) {
     const f = await paidExporter(t)
     const routes = { csv: f.csv, runZip: base + '/periods/' + f.periodId + '/working-papers',
       monthZip: base + '/months/2027-01/working-papers',
-      combined: '/api/finance/cash/reports/accountant-packages/internal/2027-01?payroll=include' }
+      combined: '/api/v1/finance/cash/reports/accountant-packages/internal/2027-01?payroll=include' }
     if (format === 'combined') {
       for (const action of ['view', 'create'] as const) await createPolicyRule(f.db, { resourceType: 'finance_cash',
         action, organizationId: f.org.id, scope: 'team', scopeId: f.team.id, effect: 'allow',

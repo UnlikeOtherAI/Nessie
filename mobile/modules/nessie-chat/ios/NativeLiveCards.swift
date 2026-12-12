@@ -17,7 +17,7 @@ struct ProgressCard: View {
 
   var body: some View {
     ChatCardResource(
-      api: card.api, path: "/api/todos/" + card.metadata["todoRef"]["todoId"].text, twin: card.twin,
+      api: card.api, path: "/api/v1/agents/todos/" + card.metadata["todoRef"]["todoId"].text, twin: card.twin,
       refresh: { ["open", "running"].contains($0["status"].text) ? 15 : nil }, content: checklist)
   }
 
@@ -121,7 +121,7 @@ struct ConversationCard: View {
   var body: some View {
     let reference = card.metadata["conversationRef"]
     ChatCardResource(
-      api: card.api, path: "/api/threads/" + reference["threadId"].text + "/conversation"
+      api: card.api, path: "/api/v1/agents/threads/" + reference["threadId"].text + "/conversation"
     ) { $0["activeRun"].isObject ? 15 : 60 } content: { record in
       ChatCardShell {
         ChatCardDoorway(title: title(record), detail: preview(record), symbol: "bubble.left.and.bubble.right") {
@@ -184,7 +184,7 @@ struct DashboardCard: View {
 
   var body: some View {
     let id = card.metadata["dashboardPresentation"]["dashboardId"].text
-    ChatCardResource(api: card.api, path: "/api/dashboards/" + id) { dashboard in
+    ChatCardResource(api: card.api, path: "/api/v1/integrations/dashboards/" + id) { dashboard in
       ChatCardShell {
         ChatCardDoorway(title: dashboard["title"].text, detail: L("Dashboard"), symbol: "chart.bar.xaxis") {
           card.navigate(card.threadPath + "/dashboards/" + id)
@@ -202,7 +202,7 @@ struct TableCard: View {
   var body: some View {
     let pointer = card.metadata["tableRef"]
     ChatCardResource(
-      api: card.api, path: "/api/tables/" + pointer["tableId"].text, twin: card.twin
+      api: card.api, path: "/api/v1/tables/" + pointer["tableId"].text, twin: card.twin
     ) { detail in
       let table = detail["table"]
       let view = detail["views"].items.first { $0.id == pointer["viewId"].text && !$0.id.isEmpty }
@@ -228,7 +228,7 @@ struct WorkflowPreviewCard: View {
 
   var body: some View {
     ChatCardResource(
-      api: card.api, path: "/api/workflows/" + card.metadata["workflowPreview"]["workflowTemplateId"].text
+      api: card.api, path: "/api/v1/workflows/" + card.metadata["workflowPreview"]["workflowTemplateId"].text
     ) { workflow in
       ChatCardShell {
         ChatCardHeader(eyebrow: L("Workflow preview"), title: workflow["name"].text)
@@ -247,7 +247,7 @@ struct OutboxCard: View {
 
   var body: some View {
     let id = card.metadata["outboxRequestRef"]["requestId"].text
-    ChatCardResource(api: card.api, path: "/api/comms/outbox/requests/" + id, twin: card.twin) { request in
+    ChatCardResource(api: card.api, path: "/api/v1/comms/outbox/requests/" + id, twin: card.twin) { request in
       let counts = request["counts"]
       let needsReview = counts["to_review"].count
       let lines = [

@@ -49,7 +49,7 @@ struct ContactsMergeRecovery: View {
     Task {
       defer { busy = false }
       do {
-        let base = "/api/comms/contact-merges/" + contactsID(merge.id)
+        let base = "/api/v1/comms/contact-merges/" + contactsID(merge.id)
         if retry {
           let value = try await api.get(base + "/retry-crm","POST",["retry":true])
           outcome = crmMessage(value["crm"])

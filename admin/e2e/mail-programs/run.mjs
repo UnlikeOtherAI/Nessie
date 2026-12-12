@@ -61,7 +61,7 @@ try {
     await capture(page, 'device-consent', width)
     await dialog.getByRole('button', { name: 'Allow', exact: true }).click()
     await dialog.getByRole('button', { name: 'Done', exact: true }).waitFor()
-    const [device] = await calls(page, '/api/mcp/agent-access/decide')
+    const [device] = await calls(page, '/api/v1/integrations/mcp/agent-access/decide')
     assert.deepEqual(device.body.mailboxSelections, ['token-sales-work'])
     assert.ok(device.body.scopes.includes('mail_read'))
 
@@ -75,7 +75,7 @@ try {
     assert.equal(await dialog.getByTestId('mailbox-choices').count(), 0)
     await dialog.getByRole('button', { name: 'Allow', exact: true }).click()
     await dialog.getByRole('button', { name: 'Done', exact: true }).waitFor()
-    const [withoutMail] = await calls(page, '/api/mcp/agent-access/decide')
+    const [withoutMail] = await calls(page, '/api/v1/integrations/mcp/agent-access/decide')
     assert.deepEqual(withoutMail.body.mailboxSelections, [])
     assert.equal(withoutMail.body.scopes.includes('mail_read'), false)
 
@@ -116,7 +116,7 @@ try {
     const opened = await page.evaluate(() => window.openedProgramUrls)
     assert.equal(opened.length, 2)
     assert.equal(opened[0], opened[1])
-    assert.equal((await calls(page, '/api/mcp/agent-access/authorization/decide')).length, 1)
+    assert.equal((await calls(page, '/api/v1/integrations/mcp/agent-access/authorization/decide')).length, 1)
     await dialog.getByRole('button', { name: 'Done' }).click()
     await dialog.waitFor({ state: 'hidden' })
 
@@ -141,7 +141,7 @@ try {
     assert.equal(await avatar.isChecked(), false)
     await dialog.getByRole('button', { name: 'Allow', exact: true }).click()
     await dialog.getByRole('button', { name: 'Done', exact: true }).waitFor()
-    const [withoutAvatar] = await calls(page, '/api/mcp/agent-access/decide')
+    const [withoutAvatar] = await calls(page, '/api/v1/integrations/mcp/agent-access/decide')
     assert.equal(withoutAvatar.body.teamAvatarConsent, undefined)
 
     await open(page, 'oauth', '&avatar=stale')
@@ -157,7 +157,7 @@ try {
       await dialog.getByRole('button', { name: button, exact: true }).click()
       await dialog.waitFor({ state: 'hidden' })
       await page.evaluate(() => window.mailPrograms.releaseResume())
-      assert.equal((await calls(page, '/api/mcp/agent-access/authorization/in-progress')).length, 0,
+      assert.equal((await calls(page, '/api/v1/integrations/mcp/agent-access/authorization/in-progress')).length, 0,
         'an explicit approval link takes precedence over automatic resume')
       if (button === 'Done') await capture(page, 'expired-request-dismissed', width)
       await page.getByRole('button', { name: 'Pair an agent', exact: true }).click()

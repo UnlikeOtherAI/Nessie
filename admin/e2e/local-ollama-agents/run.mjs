@@ -124,7 +124,7 @@ try {
   const contextCalls = (await page.evaluate(() => window.localOllamaFixtureCalls))
     .filter((call) => call.path.endsWith('/model-context'))
   assert.deepEqual(contextCalls, [{ method: 'PUT', body: { modelName: 'mystery:7b', contextTokens: 16_384 },
-    path: '/api/local-inference/hosts/00000000-0000-4000-8000-0000000000e1/model-context' }])
+    path: '/api/v1/inference/local/hosts/00000000-0000-4000-8000-0000000000e1/model-context' }])
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-context-entered.png') })
 
   // A ChatGPT selection stays in Your AI plans, names OpenAI cloud processing,

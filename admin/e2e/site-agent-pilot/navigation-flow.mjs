@@ -83,7 +83,7 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
   await page.getByRole('button', { name: 'Open Journey reviewed', exact: true }).waitFor()
   const writes = await page.evaluate(() => window.__siteAgentJourneyFixture.writes)
   assert.equal(writes.length, 1, 'The model must submit the editor once, then observe its visible result')
-  assert.ok(writes[0].startsWith('PATCH /api/site-agents/'))
+  assert.ok(writes[0].startsWith('PATCH /api/v1/comms/site-agents/'))
   if (!await frame.getByRole('textbox', { name: 'Message', exact: true }).isVisible()) {
     await openChatDoorway(page, { hasHelp: true })
   }

@@ -60,7 +60,7 @@ struct AgentTriggersPanel: View {
 
   @MainActor private func load() async {
     do {
-      triggers = try await api.get("/api/agents/" + agent.id + "/triggers?state=live").items
+      triggers = try await api.get("/api/v1/workflows/agents/" + agent.id + "/triggers?state=live").items
       loaded = true
       problem = nil
     } catch where !Task.isCancelled { problem = error.localizedDescription } catch {}
@@ -83,7 +83,7 @@ struct AgentTriggersPanel: View {
     HStack(spacing: 16) {
       if canRunNow(trigger) {
         Button(L("Run now")) {
-          act(trigger, "/api/triggers/" + trigger.id + "/fire", [
+          act(trigger, "/api/v1/workflows/triggers/" + trigger.id + "/fire", [
             "dedupeKey": UUID().uuidString,
             "payload": ["agentId": agent.id, "triggerType": trigger["type"].text],
             "prompt": String(format: L("Run %@ from its schedule."), agent["name"].text),
@@ -91,8 +91,8 @@ struct AgentTriggersPanel: View {
         }
       }
       switch trigger["status"].text {
-      case "active": Button(L("Pause")) { act(trigger, "/api/triggers/" + trigger.id + "/pause") }
-      case "paused", "error": Button(L("Resume")) { act(trigger, "/api/triggers/" + trigger.id + "/resume") }
+      case "active": Button(L("Pause")) { act(trigger, "/api/v1/workflows/triggers/" + trigger.id + "/pause") }
+      case "paused", "error": Button(L("Resume")) { act(trigger, "/api/v1/workflows/triggers/" + trigger.id + "/resume") }
       case "needs_reauthorization": Button(L("Reauthorise")) { navigate(page(trigger)) }
       default: EmptyView()
       }

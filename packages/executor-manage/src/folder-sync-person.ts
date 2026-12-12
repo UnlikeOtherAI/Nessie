@@ -99,7 +99,7 @@ const decodeConflictCursor = (cursor: string): { createdAt: Date; id: string } |
   }
 }
 
-/** `GET /api/executors/:executorId/folder-sync`. Open and resolving rows, newest first. */
+/** `GET /api/v1/executors/:executorId/folder-sync`. Open and resolving rows, newest first. */
 export const readFolderSyncStatus = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
@@ -279,7 +279,7 @@ export const resolveFolderSyncConflict = async (
   return { conflict: conflictRow(row) }
 }
 
-/** `GET /api/executors/folder-sync`: the caller's own computers in the selected team with a sync. */
+/** `GET /api/v1/executors/folder-sync`: the caller's own computers in the selected team with a sync. */
 export const listFolderSyncComputers = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
 ): Promise<FolderSyncComputersResponse> => {

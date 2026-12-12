@@ -134,12 +134,12 @@ try {
   familyToken = family.token
   const asParent = (path, options = {}) => call(path, { ...options, token: family.token })
   console.log(`family-setup: team ${family.teamId} (${family.origin})`)
-  for (const recruit of (await asParent('/api/recruits')).recruits) {
-    if (recruit.hiredAgentId) await asParent(`/api/agents/${recruit.hiredAgentId}?deleteDocuments=true`, { method: 'DELETE' })
+  for (const recruit of (await asParent('/api/v1/agents/recruits')).recruits) {
+    if (recruit.hiredAgentId) await asParent(`/api/v1/agents/${recruit.hiredAgentId}?deleteDocuments=true`, { method: 'DELETE' })
   }
   await publishHelperSkills()
   await cleanup(organizationId)
-  const channels = await asParent('/api/channels')
+  const channels = await asParent('/api/v1/messaging/channels')
   const projectIds = [...new Set(channels.flatMap((channel) => (channel.projectId ? [channel.projectId] : [])))]
   const scope = { organizationId, projectId: family.me.context.projectId, teamId: family.teamId, projectIds }
 
@@ -192,7 +192,7 @@ try {
     await page.waitForURL(new RegExp(`/family/setup/${step}$`))
     await page.locator(`[data-setup-step="${step}"]`).waitFor()
   }
-  const progressOf = async (token) => (await call(`/api/settings/scoped?keys=${FIRST_RUN}&scope=user`, { token }))
+  const progressOf = async (token) => (await call(`/api/v1/workflows/settings/scoped?keys=${FIRST_RUN}&scope=user`, { token }))
     .settings.find((setting) => setting.key === FIRST_RUN)?.value?.steps ?? {}
   const until = async (read, expected) => {
     for (let attempt = 0; attempt < 40 && JSON.stringify(await read()) !== JSON.stringify(expected); attempt += 1) {
@@ -200,9 +200,9 @@ try {
     }
     assert.deepEqual(await read(), expected)
   }
-  const hiredId = async (key) => (await asParent('/api/recruits')).recruits.find((recruit) => recruit.key === key)
+  const hiredId = async (key) => (await asParent('/api/v1/agents/recruits')).recruits.find((recruit) => recruit.key === key)
     ?.hiredAgentId
-  const accessOf = async (agentId) => Object.fromEntries((await asParent(`/api/recruits/agents/${agentId}/setup`)).items
+  const accessOf = async (agentId) => Object.fromEntries((await asParent(`/api/v1/agents/recruits/agents/${agentId}/setup`)).items
     .filter((item) => item.kind === 'access').map((item) => [item.access, item.done]))
 
   // Every step at 390 px and in Czech first, without adding anyone, then cleared again.
@@ -329,7 +329,7 @@ try {
 
   const dan = await member(scope, 'Dan')
   const tom = await member(scope, 'Tom')
-  await asParent(`/api/people/${tom.id}/supervision`, { method: 'PUT', body: { supervised: true } })
+  await asParent(`/api/v1/identity/people/${tom.id}/supervision`, { method: 'PUT', body: { supervised: true } })
 
   // Dan, a grown-up who joined: Welcome, his own email and calendar, Done.
   for (const width of [1280, 390]) {
@@ -350,7 +350,7 @@ try {
     await page.getByTestId('family-setup-open-chat').click()
     await page.waitForURL(/\/family\/chat/)
     assert.deepEqual(await progressOf(dan.token), { welcome: 'done', email: 'later', done: 'done' })
-    await call(`/api/settings/scoped/${FIRST_RUN}`, { method: 'PUT', token: dan.token,
+    await call(`/api/v1/workflows/settings/scoped/${FIRST_RUN}`, { method: 'PUT', token: dan.token,
       body: { scope: 'user', value: null, locked: false } })
     assert.deepEqual(errors, [])
     await context.close()
@@ -372,7 +372,7 @@ try {
     await page.getByTestId('family-setup-open-chat').click()
     await page.waitForURL(/\/family\/chat/)
     assert.deepEqual(await progressOf(tom.token), { welcome: 'done', done: 'done' })
-    await call(`/api/settings/scoped/${FIRST_RUN}`, { method: 'PUT', token: tom.token,
+    await call(`/api/v1/workflows/settings/scoped/${FIRST_RUN}`, { method: 'PUT', token: tom.token,
       body: { scope: 'user', value: null, locked: false } })
     assert.deepEqual(errors, [])
     await context.close()
@@ -380,7 +380,7 @@ try {
   }
 
   // Nobody writes another person's place in setup, a parent included.
-  const refused = await fetch(`${API_URL}/api/settings/scoped/${FIRST_RUN}`, { method: 'PUT',
+  const refused = await fetch(`${API_URL}/api/v1/workflows/settings/scoped/${FIRST_RUN}`, { method: 'PUT',
     headers: { authorization: `Bearer ${family.token}`, 'content-type': 'application/json' },
     body: JSON.stringify({ scope: 'user', userId: tom.id, value: { steps: { welcome: 'done' } }, locked: false }) })
   assert.equal(refused.status, 400)
@@ -390,10 +390,10 @@ try {
   // The helpers the parent added go the ordinary way, so other family journeys start clean.
   if (familyToken) {
     const token = familyToken
-    const recruits = await call('/api/recruits', { token }).catch(() => ({ recruits: [] }))
+    const recruits = await call('/api/v1/agents/recruits', { token }).catch(() => ({ recruits: [] }))
     for (const recruit of recruits.recruits) {
       if (recruit.hiredAgentId) {
-        await call(`/api/agents/${recruit.hiredAgentId}?deleteDocuments=true`, { method: 'DELETE', token })
+        await call(`/api/v1/agents/${recruit.hiredAgentId}?deleteDocuments=true`, { method: 'DELETE', token })
           .catch(() => undefined)
       }
     }

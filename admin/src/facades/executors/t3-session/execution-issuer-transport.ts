@@ -8,7 +8,7 @@ import {
 } from '@nessie/schemas/t3-session/execution-issuer'
 import { readTeamContentContext, runInAdmittedTeamContent, type TeamContentContext } from '../../../lib/team-content-context'
 
-const path = '/api/t3/execution/issuer-enrollments'
+const path = '/api/v1/executors/t3/execution/issuer-enrollments'
 const mismatch = () => { throw new ApiClientError('Execution enrollment response mismatch.', 'INVALID_RESPONSE', 502) }
 
 /** Human-only transport. Never pass it to WebMCP, MCP or a generic page tool.
@@ -31,7 +31,7 @@ export const createT3ExecutionIssuerTransport = (
   const target = (id: string) => `${path}/${T3ExecutionEnrollmentIdSchema.parse(id)}`
   const read = (id: string) => run(async () => check(await api.get(target(id), T3ExecutionIssuerReviewSchema), id))
   const discover = () => run(async () => {
-    const offers = await api.get(`/api/t3/execution/issuer-offers?${query}`, T3ExecutionIssuerOffersSchema)
+    const offers = await api.get(`/api/v1/executors/t3/execution/issuer-offers?${query}`, T3ExecutionIssuerOffersSchema)
     if (offers.some(offer => offer.descriptor.executorId !== executorId)) mismatch()
     return offers
   })

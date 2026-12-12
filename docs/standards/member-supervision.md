@@ -37,8 +37,8 @@ helpers ([Nessie Family](../plans/2026-11-17-family-teams/parents-and-children.m
   `writeMemberSupervision` (`@nessie/team-admin`), one `INSERT … ON CONFLICT`
   or `UPDATE` statement each way, so two teams' admins writing the same person
   at once keep both entries. `writeScopedSetting` refuses the key
-  (`RESERVED_SETTING`), the generic `PUT /api/settings/scoped/:key` answers
-  `400 SETTING_KEY_RESERVED`, and `GET /api/settings/scoped` answers `403` for
+  (`RESERVED_SETTING`), the generic `PUT /api/v1/workflows/settings/scoped/:key` answers
+  `400 SETTING_KEY_RESERVED`, and `GET /api/v1/workflows/settings/scoped` answers `403` for
   it, because the value names every team that supervises the person. A
   malformed value or entry reads as not supervised.
 - **The age band** (`SUPERVISION_AGE_BANDS`: under 6, 6–7, 8–9, 10–12, 13–15,
@@ -52,7 +52,7 @@ helpers ([Nessie Family](../plans/2026-11-17-family-teams/parents-and-children.m
   `changeMemberSupervisionInTransaction`, `@nessie/team-admin`, so a mark made
   by hand and one that arrives by a supervised invitation both do it), and ends
   any machine access they gave those projects' triggers, as a removal does.
-  Adding them back is refused (`POST /api/projects/:projectId/members`,
+  Adding them back is refused (`POST /api/v1/tasks/projects/:projectId/members`,
   `403 SUPERVISED_MEMBER_PROTECTED_PROJECT`), so a supervised member is in no
   protected project whichever came first. Another team's projects are that
   team's business, and unmarking adds nobody back.
@@ -68,7 +68,7 @@ helpers ([Nessie Family](../plans/2026-11-17-family-teams/parents-and-children.m
   `/api/auth/me` carries `context.supervised` for the session's own team,
   which the family shell reads as `familyViewer.supervised`.
 
-Routes: `GET` and `PUT /api/people/:userId/supervision` (body
+Routes: `GET` and `PUT /api/v1/identity/people/:userId/supervision` (body
 `{ supervised, ageBand? }`). The answer carries `refusal` (`self`,
 `administrator`, `not_signed_in`) when the reader may not change it; a person
 not in the team is `404`. The switch and its audit are one function,
@@ -79,7 +79,7 @@ both call.
 ## Inviting a supervised member
 
 A team admin's invitation may say the person joins supervised, with an
-optional age band: `POST /api/team/invitations` with
+optional age band: `POST /api/v1/identity/team/invitations` with
 `supervision: { ageBand? }` (`CreateTeamInvitationBodySchema`). There is no
 moment when that person is an ordinary member of the team.
 
@@ -98,9 +98,9 @@ moment when that person is an ordinary member of the team.
   `supervised-invitations.ts` (`@nessie/team-admin`) writes it, under the
   row's lock; the generic settings route refuses the key both ways. If the
   marker cannot be written the invitation is revoked at once. Revoking the
-  invitation drops its marker, and `GET /api/team/invitations` gives each one
+  invitation drops its marker, and `GET /api/v1/identity/team/invitations` gives each one
   sent supervised `supervision: { ageBand }`, for the team's admins.
-- **When they join.** `POST /api/team/invitations/:inviteId/accept` applies
+- **When they join.** `POST /api/v1/identity/team/invitations/:inviteId/accept` applies
   the marker as soon as UOA confirms the acceptance, and every UOA sign-in and
   team switch (`resolveUoaTeamContext` → `applySupervisedInvitationsOnEntry`)
   checks the team's markers before a session is issued there: for each, UOA's
@@ -193,7 +193,7 @@ customer conversation thread.
   the reader marks it Not checked until a later check succeeds
   ([when the check fails](safeguarding-review.md#when-the-check-fails)).
 
-Routes: `GET /api/people/:userId/supervision/conversations` (at most 100, newest
+Routes: `GET /api/v1/identity/people/:userId/supervision/conversations` (at most 100, newest
 first, `truncated` when there are more), `GET …/conversations/:threadId/messages`
 (`before`, `limit`, `rootMessageId`),
 `GET …/conversations/:threadId/messages/:messageId/attachments`,
@@ -210,7 +210,7 @@ it ([the page assistant pilot](../testing/site-agent-pilot.md)).
 
 ## The notice
 
-`GET /api/channels/:channelId/supervision` answers `{ readableBySupervisors }`
+`GET /api/v1/identity/channels/:channelId/supervision` answers `{ readableBySupervisors }`
 for a room the caller can open with the ordinary predicate: true when one of
 its members is supervised in the team and the room matches the arm for them.
 `SupervisionNotice` (`admin/src/components/features/supervision/`) draws it in

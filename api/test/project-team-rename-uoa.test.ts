@@ -136,7 +136,7 @@ const makeApp = (options: {
 }
 
 const rename = (app: ReturnType<typeof makeApp>['app'], payload = { name: 'Nessie' }) =>
-  app.inject({ method: 'PATCH', url: `/api/projects/${projectId}`, payload })
+  app.inject({ method: 'PATCH', url: `/api/v1/tasks/projects/${projectId}`, payload })
 
 test('renaming the original project leaves the UOA team name untouched', async () => {
   await withUoaEnv(async () => {
@@ -209,7 +209,7 @@ test('invalid local fields prevent the project rename', async () => {
   await withUoaEnv(async () => {
     const { app, calls, projectUpdates } = makeApp({})
     try {
-      const response = await app.inject({ method: 'PATCH', url: `/api/projects/${projectId}`,
+      const response = await app.inject({ method: 'PATCH', url: `/api/v1/tasks/projects/${projectId}`,
         payload: { name: 'Design guild', avatarAttachmentId: '00000000-0000-4000-8000-0000000000e6' } })
       assert.equal(response.statusCode, 404, response.body)
       assert.deepEqual(calls, [])
@@ -240,7 +240,7 @@ test('restoring the team name after a project rename preserves the project name'
     })
     try {
       assert.equal((await rename(app)).statusCode, 200)
-      const response = await app.inject({ method: 'PATCH', url: `/api/teams/${teamId}`,
+      const response = await app.inject({ method: 'PATCH', url: `/api/v1/identity/teams/${teamId}`,
         payload: { name: 'UnlikeOtherAI' } })
       assert.equal(response.statusCode, 200, response.body)
       assert.equal(response.json().data.name, 'UnlikeOtherAI')

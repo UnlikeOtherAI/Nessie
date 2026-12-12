@@ -66,7 +66,7 @@ export const uploadAttachment = async (
   file: File,
   token: string | null,
 ): Promise<AttachmentRecord> => {
-  const { context, response } = await sendMultipart('POST', '/api/uploads', file, token)
+  const { context, response } = await sendMultipart('POST', '/api/v1/knowledge/uploads', file, token)
   if (!response.ok) {
     const text = await response.text()
     throw new Error(text || `${response.status} ${response.statusText}`)
@@ -89,7 +89,7 @@ const uploadRelayedAvatar = async (
 }
 
 export const uploadTeamAvatar = (file: File, token: string | null): Promise<void> =>
-  uploadRelayedAvatar('/api/team/avatar', file, token)
+  uploadRelayedAvatar('/api/v1/identity/team/avatar', file, token)
 
 /** Replace the signed-in person's UnlikeOtherAI-hosted profile photo. */
 export const uploadMyUoaAvatar = (file: File, token: string | null): Promise<void> =>

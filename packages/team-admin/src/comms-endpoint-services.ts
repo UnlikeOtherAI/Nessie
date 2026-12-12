@@ -15,7 +15,7 @@ import { captureCommsSourceAuthority } from './comms-source-authority.js'
 /*
  * What a customer may ask a Clients channel to do (docs/standards/clients-services.md).
  * A service is the channel's, and this module is its one writer: the route
- * `PUT /api/comms/endpoints/:id/services/:serviceId` and the PA/Designer tool
+ * `PUT /api/v1/comms/endpoints/:id/services/:serviceId` and the PA/Designer tool
  * `clients_service_configure` call the same functions, under the endpoint's
  * advisory lock — the same lock the channel's agent writer takes.
  */

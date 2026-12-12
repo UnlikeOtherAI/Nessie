@@ -10,7 +10,7 @@ export const useConversationReminders = (threadId: string | null, enabled = true
     queryKey: threadKeys.reminders(threadId ?? undefined),
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam }) => ConversationReminderListSchema.parse(
-      await apiClient.get(`/api/threads/${threadId}/reminders${pageParam ? `?cursor=${pageParam}` : ''}`),
+      await apiClient.get(`/api/v1/messaging/threads/${threadId}/reminders${pageParam ? `?cursor=${pageParam}` : ''}`),
     ),
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: enabled && Boolean(threadId),
@@ -23,7 +23,7 @@ export const useCancelConversationReminder = (threadId: string) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (reminderId: string) => apiClient.delete(
-      `/api/threads/${threadId}/reminders/${reminderId}`,
+      `/api/v1/messaging/threads/${threadId}/reminders/${reminderId}`,
     ),
     onSettled: () => queryClient.invalidateQueries({ queryKey: threadKeys.reminders(threadId) }),
   })

@@ -299,7 +299,7 @@ dbTest('an agent in another organisation is not found', async () => {
   })
 })
 
-/** `DELETE /api/agents/:agentId` over the real database, as `state.actor` asks it. */
+/** `DELETE /api/v1/agents/:agentId` over the real database, as `state.actor` asks it. */
 const withDeleteRoute = async (
   prisma: PrismaClient,
   state: { actor: AuthorizedActionContext },
@@ -313,7 +313,7 @@ const withDeleteRoute = async (
     requireUserActor: () => true,
   } as never)
   try {
-    await run((id) => app.inject({ method: 'DELETE', url: `/api/agents/${id}?deleteDocuments=true` }))
+    await run((id) => app.inject({ method: 'DELETE', url: `/api/v1/agents/${id}?deleteDocuments=true` }))
   } finally {
     await app.close()
   }
@@ -449,7 +449,7 @@ dbTest('retired identity lookup stays inside the team and excludes somebody else
     registerAgentIndexRoutes(app, { prisma, requireActorContext: () => actor } as never)
     try {
       const identities = async () => {
-        const result = await app.inject({ url: '/api/agents/retired-identities' })
+        const result = await app.inject({ url: '/api/v1/agents/retired-identities' })
         assert.equal(result.statusCode, 200, result.body)
         return result.json().data.sort()
       }

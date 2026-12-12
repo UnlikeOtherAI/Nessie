@@ -40,7 +40,7 @@ export const registerOutcomeJobRoutes = (
     const context = deps.requireActorContext(request, reply)
     return context && deps.requireUserActor(context, reply) ? context : null
   }
-  app.get('/api/outcome-jobs', async (request, reply) => {
+  app.get('/api/v1/agents/outcome-jobs', async (request, reply) => {
     const context = actor(request, reply)
     if (!context) return reply
     const query = parseInput(ListQuery, request.query, reply, 'query')
@@ -50,7 +50,7 @@ export const registerOutcomeJobRoutes = (
         readOptions(context))).map(customerOutcomeJobRecord))
     } catch (error) { return sendOutcomeError(reply, error) }
   })
-  app.get('/api/outcome-jobs/:jobId', async (request, reply) => {
+  app.get('/api/v1/agents/outcome-jobs/:jobId', async (request, reply) => {
     const context = actor(request, reply)
     if (!context) return reply
     const params = parseInput(JobParams, request.params, reply, 'params')
@@ -59,7 +59,7 @@ export const registerOutcomeJobRoutes = (
       return createApiResponse(await record(context, params.jobId))
     } catch (error) { return sendOutcomeError(reply, error) }
   })
-  app.get('/api/outcome-jobs/:jobId/graph', async (request, reply) => {
+  app.get('/api/v1/agents/outcome-jobs/:jobId/graph', async (request, reply) => {
     const context = actor(request, reply)
     if (!context) return reply
     const params = parseInput(JobParams, request.params, reply, 'params')
@@ -73,7 +73,7 @@ export const registerOutcomeJobRoutes = (
   const action = (
     name: 'finish' | 'stop' | 'save-team',
     apply: (context: AuthorizedActionContext, jobId: string) => Promise<unknown>,
-  ) => app.post(`/api/outcome-jobs/:jobId/${name}`, async (request, reply) => {
+  ) => app.post(`/api/v1/agents/outcome-jobs/:jobId/${name}`, async (request, reply) => {
     const context = actor(request, reply)
     if (!context) return reply
     const params = parseInput(JobParams, request.params, reply, 'params')
@@ -87,7 +87,7 @@ export const registerOutcomeJobRoutes = (
   action('finish', (context, id) => finishOutcomeJob(deps.prisma, context, id))
   action('stop', (context, id) => stopOutcomeJob(deps.prisma, context, id))
   action('save-team', (context, id) => saveOutcomeJobTeam(deps.prisma, context, id))
-  app.post('/api/outcome-jobs/:jobId/access/:blockId/resume', async (request, reply) => {
+  app.post('/api/v1/agents/outcome-jobs/:jobId/access/:blockId/resume', async (request, reply) => {
     const context = actor(request, reply)
     if (!context) return reply
     const params = parseInput(AccessParams, request.params, reply, 'params')

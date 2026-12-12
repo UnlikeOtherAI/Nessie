@@ -51,44 +51,44 @@ databaseTest('signature template, fields, values and published pictures', async 
 
   // Any member reads; the first read seeds the default fields once.
   h.as('member')
-  const first = SignatureOverviewSchema.parse((await call('GET', '/api/email-signature')).json().data)
+  const first = SignatureOverviewSchema.parse((await call('GET', '/api/v1/comms/email-signature')).json().data)
   assert.equal(first.canManage, false)
   assert.equal(first.coverage, null)
   assert.equal(coverageReads, 0)
   assert.deepEqual(first.fields.map((field) => field.key), ['POSITION', 'PHONE'])
-  assert.equal((await call('PUT', '/api/email-signature/template',
+  assert.equal((await call('PUT', '/api/v1/comms/email-signature/template',
     { bodyMarkdown: 'x', design: DEFAULT_SIGNATURE_DESIGN, applyToAll: true })).statusCode, 403)
-  assert.equal((await call('POST', '/api/email-signature/fields', { label: 'Mobile' })).statusCode, 403)
+  assert.equal((await call('POST', '/api/v1/comms/email-signature/fields', { label: 'Mobile' })).statusCode, 403)
 
   // An owner or admin manages; a label becomes a key, taken keys are suffixed, builtins refused.
   h.as('admin')
-  assert.equal(SignatureOverviewSchema.parse((await call('GET', '/api/email-signature')).json().data).canManage, true)
+  assert.equal(SignatureOverviewSchema.parse((await call('GET', '/api/v1/comms/email-signature')).json().data).canManage, true)
   assert.equal(coverageReads, 1)
-  const mobile = await call('POST', '/api/email-signature/fields', { label: 'Mobilní telefon' })
+  const mobile = await call('POST', '/api/v1/comms/email-signature/fields', { label: 'Mobilní telefon' })
   assert.equal(mobile.statusCode, 201)
   assert.equal(mobile.json().data.key, 'MOBILNI_TELEFON')
-  assert.equal((await call('POST', '/api/email-signature/fields', { label: 'Mobilní telefon' })).json().data.key,
+  assert.equal((await call('POST', '/api/v1/comms/email-signature/fields', { label: 'Mobilní telefon' })).json().data.key,
     'MOBILNI_TELEFON_2')
-  assert.equal((await call('POST', '/api/email-signature/fields', { label: 'Full name' })).statusCode, 400)
+  assert.equal((await call('POST', '/api/v1/comms/email-signature/fields', { label: 'Full name' })).statusCode, 400)
   const foreignField = await prisma.emailSignatureField.create({ data: { organizationId: foreign.id, key: 'X',
     label: 'X' } })
-  assert.equal((await call('PATCH', `/api/email-signature/fields/${foreignField.id}`, { label: 'Y' })).statusCode, 404)
-  assert.equal((await call('DELETE', `/api/email-signature/fields/${foreignField.id}`)).statusCode, 404)
+  assert.equal((await call('PATCH', `/api/v1/comms/email-signature/fields/${foreignField.id}`, { label: 'Y' })).statusCode, 404)
+  assert.equal((await call('DELETE', `/api/v1/comms/email-signature/fields/${foreignField.id}`)).statusCode, 404)
 
   // Values: a person their own, an admin anyone's in the organisation, nobody's elsewhere.
   h.as('member')
-  const own = `/api/email-signature/values/${h.ids.users.member}`
+  const own = `/api/v1/comms/email-signature/values/${h.ids.users.member}`
   assert.equal((await call('PUT', own, { values: { POSITION: 'Analyst', MOBILNI_TELEFON: '+420 1' } })).statusCode, 200)
   assert.deepEqual((await call('GET', own)).json().data.values, { MOBILNI_TELEFON: '+420 1', POSITION: 'Analyst' })
   assert.equal((await call('PUT', own, { values: { NOT_A_FIELD: 'x' } })).statusCode, 400)
-  assert.equal((await call('GET', `/api/email-signature/values/${h.ids.users.other}`)).statusCode, 404)
+  assert.equal((await call('GET', `/api/v1/comms/email-signature/values/${h.ids.users.other}`)).statusCode, 404)
   h.as('admin')
   assert.equal((await call('GET', own)).json().data.values.POSITION, 'Analyst')
   const outsider = await prisma.user.create({ data: { displayName: 'Out', email: `out-${Date.now()}@example.test` } })
   t.after(() => prisma.user.delete({ where: { id: outsider.id } }).then(() => undefined))
-  assert.equal((await call('GET', `/api/email-signature/values/${outsider.id}`)).statusCode, 404)
+  assert.equal((await call('GET', `/api/v1/comms/email-signature/values/${outsider.id}`)).statusCode, 404)
   // Deleting a field deletes its values.
-  assert.equal((await call('DELETE', `/api/email-signature/fields/${mobile.json().data.id}`)).statusCode, 204)
+  assert.equal((await call('DELETE', `/api/v1/comms/email-signature/fields/${mobile.json().data.id}`)).statusCode, 204)
   assert.deepEqual((await call('GET', own)).json().data.values, { POSITION: 'Analyst' })
 
   // Saving publishes the template's own pictures; another organisation's never.
@@ -103,18 +103,18 @@ databaseTest('signature template, fields, values and published pictures', async 
   const oversized = await store(h.ids.organizationId)
   await prisma.attachment.update({ where: { id: oversized.id },
     data: { sizeBytes: BigInt(SIGNATURE_PICTURE_UPLOAD_MAX_BYTES + 1) } })
-  const rejected = await call('PUT', '/api/email-signature/template', {
+  const rejected = await call('PUT', '/api/v1/comms/email-signature/template', {
     bodyMarkdown: `![Large logo](/api/attachments/${oversized.id})`, design: null, applyToAll: false,
   })
   assert.equal(rejected.statusCode, 413)
   assert.equal(rejected.json().error.code, 'SIGNATURE_PICTURE_TOO_LARGE')
   const withLogo = `![Logo](/api/attachments/${logo.id})\n{FULL_NAME}`
-  assert.equal((await call('PUT', '/api/email-signature/template',
+  assert.equal((await call('PUT', '/api/v1/comms/email-signature/template',
     { bodyMarkdown: '', applyToAll: true, design: { ...DEFAULT_SIGNATURE_DESIGN,
       logo: { attachmentId: theirs.id, width: 100, link: null } } })).statusCode, 400)
   const design = { ...DEFAULT_SIGNATURE_DESIGN, logo: { attachmentId: logo.id, width: 100, link: null },
     banner: { attachmentId: banner.id, description: 'News', link: null } }
-  const savedTemplate = await call('PUT', '/api/email-signature/template', {
+  const savedTemplate = await call('PUT', '/api/v1/comms/email-signature/template', {
     bodyMarkdown: withLogo, design, applyToAll: false,
   })
   assert.equal(savedTemplate.statusCode, 200)
@@ -127,12 +127,12 @@ databaseTest('signature template, fields, values and published pictures', async 
   assert.equal(publishedLogo.height, 1)
   assert.equal(publishedBanner.width, 900)
   assert.equal(publishedBanner.height, 300)
-  assert.deepEqual((await call('GET', '/api/email-signature')).json().data.coverage, { addresses: 1, signing: 0 })
+  assert.deepEqual((await call('GET', '/api/v1/comms/email-signature')).json().data.coverage, { addresses: 1, signing: 0 })
   await prisma.mailboxSignatureSetting.create({ data: { enabled: true, organizationId: h.ids.organizationId,
     mailboxKind: 'mailbox', mailboxId: h.ids.mailboxShared } })
-  assert.deepEqual((await call('GET', '/api/email-signature')).json().data.coverage, { addresses: 1, signing: 1 })
+  assert.deepEqual((await call('GET', '/api/v1/comms/email-signature')).json().data.coverage, { addresses: 1, signing: 1 })
   coverageUnavailable = true
-  const withoutCount = await call('GET', '/api/email-signature')
+  const withoutCount = await call('GET', '/api/v1/comms/email-signature')
   assert.equal(withoutCount.statusCode, 200)
   const overview = SignatureOverviewSchema.parse(withoutCount.json().data)
   assert.equal(overview.coverage, null)
@@ -141,7 +141,7 @@ databaseTest('signature template, fields, values and published pictures', async 
 
   // An installed admin that sends only the details keeps the existing settings and image URLs.
   h.as('owner')
-  const legacySave = await call('PUT', '/api/email-signature/template', { bodyMarkdown: '{FULL_NAME}' })
+  const legacySave = await call('PUT', '/api/v1/comms/email-signature/template', { bodyMarkdown: '{FULL_NAME}' })
   assert.equal(legacySave.statusCode, 200)
   assert.equal(legacySave.json().data.bodyMarkdown, '{FULL_NAME}')
   assert.deepEqual(legacySave.json().data.design, design)
@@ -161,18 +161,18 @@ databaseTest('signature template, fields, values and published pictures', async 
 
   // A shared picture stays published until the last template stops using it.
   h.as('admin')
-  const named = await call('POST', '/api/email-signature/templates', { scope: 'organization',
+  const named = await call('POST', '/api/v1/comms/email-signature/templates', { scope: 'organization',
     template: { name: 'With logo', design: null, bodyMarkdown: withLogo } })
   assert.equal(named.statusCode, 201)
   h.as('owner')
-  assert.equal((await call('PUT', `/api/email-signature/templates/${named.json().data.id}`,
+  assert.equal((await call('PUT', `/api/v1/comms/email-signature/templates/${named.json().data.id}`,
     { name: 'Kept logo', design: null, bodyMarkdown: withLogo })).statusCode, 200)
-  assert.equal((await call('PUT', '/api/email-signature/template',
+  assert.equal((await call('PUT', '/api/v1/comms/email-signature/template',
     { bodyMarkdown: '{FULL_NAME}', design: null, applyToAll: false })).statusCode, 200)
   assert.equal(await prisma.emailSignatureImage.count({ where: { organizationId: h.ids.organizationId } }), 1)
   assert.equal((await h.app.inject({ method: 'GET',
     url: `/api/email-signature/images/${publishedLogo.id}` })).statusCode, 200)
-  assert.equal((await call('DELETE', `/api/email-signature/templates/${named.json().data.id}`)).statusCode, 204)
+  assert.equal((await call('DELETE', `/api/v1/comms/email-signature/templates/${named.json().data.id}`)).statusCode, 204)
   assert.equal((await h.app.inject({ method: 'GET',
     url: `/api/email-signature/images/${publishedLogo.id}` })).statusCode, 404)
   assert.equal(await prisma.auditLog.count({ where: { organizationId: h.ids.organizationId,
@@ -195,7 +195,7 @@ databaseTest('named signatures enforce scope and appear on the selecting person�
   await prisma.teamMember.createMany({ data: [
     { teamId: team, userId: users.other }, { teamId: otherTeam.id, userId: users.other },
   ] })
-  const base = '/api/email-signature'
+  const base = '/api/v1/comms/email-signature'
   const write = (method: 'POST' | 'PUT', path: string, payload: object) => h.app.inject({
     method, url: base + path, payload,
   })
@@ -255,7 +255,7 @@ databaseTest('account signature settings: readers read, managers write, validate
   const prisma = new PrismaClient()
   const h = await createAccountsHarness(prisma)
   t.after(async () => { await h.close(); await prisma.$disconnect() })
-  const url = (kind: string, id: string) => `/api/accounts/${kind}:${id}/signature`
+  const url = (kind: string, id: string) => `/api/v1/identity/accounts/${kind}:${id}/signature`
   const write = (address: string, payload: unknown) => h.app.inject({ method: 'PUT', url: address,
     payload: payload as object })
   h.as('member')
@@ -333,7 +333,7 @@ databaseTest('with a public asset URL, saving copies every picture to the store 
       attribution: { organizationId, actorId: 'test', actorType: 'service', systemComponent: 'test' } })).attachment
     const [logo, banner] = [await store('logo.gif'), await store('banner.gif')]
     const keyOf = (id: string) => `public/email-signature/${organizationId}/${id}.gif`
-    const save = (bodyMarkdown: string) => h.app.inject({ method: 'PUT', url: '/api/email-signature/template',
+    const save = (bodyMarkdown: string) => h.app.inject({ method: 'PUT', url: '/api/v1/comms/email-signature/template',
       payload: { bodyMarkdown, design: null, applyToAll: false } })
     const publicKeys = async () => (await prisma.emailSignatureImage.findMany({ where: { organizationId },
       orderBy: { attachmentId: 'asc' } })).map((row) => [row.attachmentId, row.publicKey])
@@ -342,7 +342,7 @@ databaseTest('with a public asset URL, saving copies every picture to the store 
     assert.deepEqual(await publicKeys(), [[logo.id, keyOf(logo.id)], [banner.id, keyOf(banner.id)]]
       .sort((a, b) => a[0]!.localeCompare(b[0]!)))
     assert.deepEqual(await readFile(join(directory, keyOf(banner.id))), Buffer.from('GIF89a-banner.gif'))
-    const overview = () => h.app.inject({ method: 'GET', url: '/api/email-signature' })
+    const overview = () => h.app.inject({ method: 'GET', url: '/api/v1/comms/email-signature' })
     assert.equal((await overview()).json().data.images.find((image: { attachmentId: string }) =>
       image.attachmentId === banner.id).publicUrl, `${base}/${keyOf(banner.id)}`)
     // A published picture is not a pending upload its uploader can discard.
@@ -373,11 +373,11 @@ databaseTest('with a public asset URL, saving copies every picture to the store 
     assert.deepEqual(await publicKeys(), [[logo.id, keyOf(logo.id)], [banner.id, keyOf(banner.id)]]
       .sort((a, b) => a[0]!.localeCompare(b[0]!)))
 
-    const setBanner = await h.app.inject({ method: 'PUT', url: '/api/email-signature/template',
+    const setBanner = await h.app.inject({ method: 'PUT', url: '/api/v1/comms/email-signature/template',
       payload: { bodyMarkdown: `![L](/api/attachments/${logo.id})`, design: { ...DEFAULT_SIGNATURE_DESIGN,
         banner: { attachmentId: banner.id, link: null, description: '' } } } })
     assert.equal(setBanner.statusCode, 200)
-    const legacy = await h.app.inject({ method: 'PUT', url: '/api/email-signature/template',
+    const legacy = await h.app.inject({ method: 'PUT', url: '/api/v1/comms/email-signature/template',
       payload: { bodyMarkdown: `Regards\n![L](/api/attachments/${logo.id})` } })
     assert.equal(legacy.statusCode, 200)
     assert.equal(legacy.json().data.design.banner.attachmentId, banner.id)

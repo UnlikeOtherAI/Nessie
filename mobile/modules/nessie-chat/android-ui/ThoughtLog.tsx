@@ -123,7 +123,7 @@ export function ThoughtLog({
       let transientFailures = 0
       while (!signal.aborted) {
         try {
-          const result = record(await api.get(`/api/threads/${encodedThread}/runs/${encodedRun}/thinking`))
+          const result = record(await api.get(`/api/v1/messaging/threads/${encodedThread}/runs/${encodedRun}/thinking`))
           if (signal.aborted) return
           setLog(result)
           setError('')
@@ -168,7 +168,7 @@ export function ThoughtLog({
     setBusy(true)
     setError('')
     try {
-      await api.request(`/api/runs/${encodedRun}/steer`, 'POST', { content, id })
+      await api.request(`/api/v1/agents/runs/${encodedRun}/steer`, 'POST', { content, id })
       setText('')
       attempt.current = ''
     } catch (cause) { setError(describeError(cause, fallback)) }

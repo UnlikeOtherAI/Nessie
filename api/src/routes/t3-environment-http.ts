@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { randomUUID } from 'node:crypto'
 import * as Schema from 'effect/Schema'
 import type { FastifyInstance, FastifyReply } from 'fastify'
@@ -41,7 +42,7 @@ export const registerT3EnvironmentHttp = (app: FastifyInstance, ingress: T3Gatew
       try {
         binding = await ingress.http(request, controller.signal)
         const signal = AbortSignal.any([controller.signal, binding.invalidated])
-        const params = request.params as { routeKey: string; threadId?: string }
+        const params = routeParams(request.params, 'routeKey')
         const result = await dispatchT3Http(binding, endpoint, {
           ...(descriptor.params ? { params: { threadId: params.threadId } } : {}),
           ...(descriptor.query ? { query: request.query } : {}),

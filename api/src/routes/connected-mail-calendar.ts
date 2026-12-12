@@ -32,7 +32,7 @@ export const registerConnectedMailCalendarRoutes = (
 ): void => {
   const { prisma } = deps
   const { actor, requireMutation, fail, serviceDeps, noStore } = options
-  app.post('/api/mail/accounts/:source/:accountId/threads/:threadId/calendar-rsvp', async (request, reply) => {
+  app.post('/api/v1/comms/mail/accounts/:source/:accountId/threads/:threadId/calendar-rsvp', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved || !requireMutation(request, reply)) return reply
     const params = parseInput(ConnectedMailConversationParamsSchema, request.params, reply, 'params')

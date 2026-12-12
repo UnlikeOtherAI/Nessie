@@ -54,7 +54,7 @@ export function sessionFileResourcePath(target: Pick<SessionFileTarget, 'executo
   const parts = relativePath?.split('/')
   if (parts && (relativePath!.length > 2048 || parts.some(part => !part || part === '.' || part === '..'
     || /[\\\u0000:]/u.test(part)))) throw new SessionFilesError('invalid')
-  return `/api/executors/${encodeURIComponent(target.executorId)}/coding-sessions/`
+  return `/api/v1/executors/${encodeURIComponent(target.executorId)}/coding-sessions/`
     + `${encodeURIComponent(target.sessionId)}/files/resources/${resourceId}`
     + (parts ? '/' + parts.map(part => encodeURIComponent(part)).join('/') : '')
 }

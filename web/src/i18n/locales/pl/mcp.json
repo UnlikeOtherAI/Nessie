@@ -7,7 +7,7 @@
     "heading": "Nessie działa po obu stronach",
     "intro": "Warto to precyzyjnie opisać, bo obie strony łatwo pomylić, a działają na celowo różnych ścieżkach.",
     "items": [
-      "<strong>Wychodzące.</strong> Nessie jest <em>klientem</em> MCP. Podłączasz serwery, które prowadzi ktoś inny, a udostępniane przez nie narzędzia stają się narzędziami, z których mogą korzystać twoi agenci. Powierzchnia zarządzania to <code>/api/mcp/*</code>.",
+      "<strong>Wychodzące.</strong> Nessie jest <em>klientem</em> MCP. Podłączasz serwery, które prowadzi ktoś inny, a udostępniane przez nie narzędzia stają się narzędziami, z których mogą korzystać twoi agenci. Powierzchnia zarządzania to <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Przychodzące.</strong> Nessie jest także <em>serwerem</em> MCP. Agent działający gdzie indziej — Claude Code lub Codex na komputerze programisty — może wywoływać twoje tablice i dokumenty. Ten punkt końcowy to <code>POST /mcp</code>, poza <code>/api</code> celowo, aby dwa przeciwne znaczenia nie znajdowały się obok siebie w jednym segmencie ścieżki."
     ]
   },
@@ -37,8 +37,8 @@
         "<strong>Wpis katalogu</strong> to definicja serwera — jego nazwa, transport, sposób uwierzytelniania. Zapisuje się go raz i można go udostępniać.",
         "<strong>Instancja</strong> to ten wpis zainstalowany w jednym zakresie, z poświadczeniami, które do niego docierają. Dla dowolnej aplikacji możesz podłączyć tyle instancji, ile potrzebujesz — w różnych zespołach lub w ramach tej samej grupy odbiorców."
       ],
-      "appStore": "Otwórz <strong>Aplikacje</strong>, aby znaleźć listę i zarządzać jej połączeniami. Operatorzy mogą odczytać podstawowe wpisy i instancje w <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
-      "discovery": "Jeśli serwera nie ma jeszcze w katalogu, <code>POST /api/mcp/discover</code> przyjmuje adres URL i odczytuje, co serwer mówi o sobie, a <code>POST /api/mcp/library/import</code> pobiera wpis z publicznej biblioteki serwerów. Połączenie przy pierwszym uruchomieniu można też utworzyć wprost z adresu URL przez <code>POST /api/apps/custom</code>."
+      "appStore": "Otwórz <strong>Aplikacje</strong>, aby znaleźć listę i zarządzać jej połączeniami. Operatorzy mogą odczytać podstawowe wpisy i instancje w <code>/api/v1/integrations/mcp/catalog</code> i <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Jeśli serwera nie ma jeszcze w katalogu, <code>POST /api/v1/integrations/mcp/discover</code> przyjmuje adres URL i odczytuje, co serwer mówi o sobie, a <code>POST /api/v1/integrations/mcp/library/import</code> pobiera wpis z publicznej biblioteki serwerów. Połączenie przy pierwszym uruchomieniu można też utworzyć wprost z adresu URL przez <code>POST /api/v1/integrations/apps/custom</code>."
     },
     "transports": {
       "heading": "Transporty",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Jak Nessie uwierzytelnia się wobec serwera",
       "methods": "Wpis katalogu deklaruje jedną z pięciu metod: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> lub <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> to wstrzyknięcie nagłówka, a wpis określa, który nagłówek i jaki prefiks — więc <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> i <code>X-Auth-Token: Token …</code> to ta sama metoda skonfigurowana inaczej. Sam klucz wkleja się raz przez <code>POST /api/mcp/instances/:instanceId/secret</code> i nigdy nie da się go ponownie odczytać; żadna odpowiedź z tras instancji nie zawiera odniesienia do poświadczenia.",
-      "oauth": "<code>oauth2</code> występuje w dwóch postaciach. Serwer ze stałymi punktami końcowymi ma je we wpisie katalogu. Serwer publikujący standardowe metadane nie wymaga konfigurowania niczego: Nessie odczytuje dokumenty zasobu chronionego i serwera autoryzacji oraz sam tworzy sobie klienta przez dynamiczną rejestrację klienta albo przez dokument metadanych ID klienta, który publikuje pod własną ścieżką well-known. W obu przypadkach uzgadnianie to <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, a następnie przekierowanie dostawcy z powrotem do <code>GET /api/mcp/oauth/callback</code>. Token stanu jest jednorazowy, przechowywany w bazie danych i ważny przez dziesięć minut, a zawsze używany jest PKCE.",
+      "apiKey": "<code>api_key</code> to wstrzyknięcie nagłówka, a wpis określa, który nagłówek i jaki prefiks — więc <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> i <code>X-Auth-Token: Token …</code> to ta sama metoda skonfigurowana inaczej. Sam klucz wkleja się raz przez <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> i nigdy nie da się go ponownie odczytać; żadna odpowiedź z tras instancji nie zawiera odniesienia do poświadczenia.",
+      "oauth": "<code>oauth2</code> występuje w dwóch postaciach. Serwer ze stałymi punktami końcowymi ma je we wpisie katalogu. Serwer publikujący standardowe metadane nie wymaga konfigurowania niczego: Nessie odczytuje dokumenty zasobu chronionego i serwera autoryzacji oraz sam tworzy sobie klienta przez dynamiczną rejestrację klienta albo przez dokument metadanych ID klienta, który publikuje pod własną ścieżką well-known. W obu przypadkach uzgadnianie to <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, a następnie przekierowanie dostawcy z powrotem do <code>GET /api/mcp/oauth/callback</code>. Token stanu jest jednorazowy, przechowywany w bazie danych i ważny przez dziesięć minut, a zawsze używany jest PKCE.",
       "personal": "Jedna zasada zaskakuje ludzi: nawet właściciel organizacji nie może przypisać osobistego tokenu ani tokenu OAuth komuś innemu. Współdzielone poświadczenie jest możliwe tylko dla wpisu z kluczem API, który został zatwierdzony jako taki; wszystko inne jest odrzucane. Poświadczenie należące do osoby pozostaje poświadczeniem należącym do tej osoby."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Bramki zatwierdzania wywołań narzędzi",
-      "body": "Niektóre wywołania narzędzi zatrzymują się i czekają na osobę. Gdy tak się dzieje, uruchomienie nie kończy się błędem: wywołanie jest zamrożone — nazwa narzędzia, skrót jego argumentów i dość stanu, by wznowić — a prośba o zatwierdzenie pojawia się w <code>/api/approvals</code>, by ktoś na nią odpowiedział. Wznawianie jest idempotentne, więc powielone zatwierdzenie nie może uruchomić wywołania dwa razy. Osoba decydująca widzi ograniczone streszczenie tego, o co się prosi; dokładne argumenty i uruchomienie źródłowe pozostają po stronie serwera.",
+      "body": "Niektóre wywołania narzędzi zatrzymują się i czekają na osobę. Gdy tak się dzieje, uruchomienie nie kończy się błędem: wywołanie jest zamrożone — nazwa narzędzia, skrót jego argumentów i dość stanu, by wznowić — a prośba o zatwierdzenie pojawia się w <code>/api/v1/workflows/approvals</code>, by ktoś na nią odpowiedział. Wznawianie jest idempotentne, więc powielone zatwierdzenie nie może uruchomić wywołania dwa razy. Osoba decydująca widzi ograniczone streszczenie tego, o co się prosi; dokładne argumenty i uruchomienie źródłowe pozostają po stronie serwera.",
       "intro": "Są dwie odrębne bramki i konfiguruje się je inaczej.",
       "items": [
         "<strong>Bramki strukturalne</strong> są cechą niektórych wbudowanych narzędzi i nie podlegają konfiguracji. Wysyłanie poczty ze skrzynki agenta albo z podłączonej skrzynki, wysyłanie szkicu Gmaila, odłączanie konta pocztowego, tworzenie, zmiana lub anulowanie wydarzenia w kalendarzu oraz działanie w przeglądarce, które zapisałoby coś na stronie, do której przeglądarka nie jest zalogowana, są wszystkie bramkowane w ten sposób. Mają 24-godzinne okno na odpowiedź, zamiast zwykłych 30 minut.",

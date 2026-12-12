@@ -81,7 +81,7 @@ test('bearer and signed workflow webhook admission evidence', async t => {
         ? { 'x-nessie-signature': 'sha256=' + createHmac('sha256', secret).update(raw).digest('hex') }
         : { authorization: 'Bearer ' + secret }
       const send = (authenticate = true) => app.inject({ method: 'POST',
-        url: signed ? '/api/triggers/' + row.triggerId + '/webhook' : '/api/triggers/webhook',
+        url: signed ? '/api/v1/workflows/triggers/' + row.triggerId + '/webhook' : '/api/triggers/webhook',
         payload: raw, headers: { 'content-type': 'application/json',
           'x-nessie-delivery-id': arm.occurrence, ...(authenticate ? credentials : {}) } })
       const rejected = await send(false)

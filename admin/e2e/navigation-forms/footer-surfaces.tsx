@@ -35,26 +35,26 @@ const page = (path: string, rows: unknown[]) => {
 }
 export const footerClient = {
   getPage: async (path: string) => {
-    if (path.startsWith('/api/comms/contacts?')) { const result = page(path, contacts)
+    if (path.startsWith('/api/v1/comms/contacts?')) { const result = page(path, contacts)
       return { data: { rows: result.data, meta: result.meta }, meta: result.meta } }
-    if (path.startsWith('/api/comms/customers?')) { const result = page(path, records)
+    if (path.startsWith('/api/v1/comms/customers?')) { const result = page(path, records)
       return { data: { records: result.data, nextCursor: result.meta.nextCursor, scopes: [] }, meta: result.meta } }
     if (path.includes('/todo-items')) return page(path, todos)
     if (path.includes('/runs')) return page(path, runs)
     throw new Error(`Unhandled page ${path}`)
   },
   get: async (path: string) => {
-    if (path === '/api/comms/endpoints') return { endpoints: [], availableMailboxes: [] }
-    if (path === '/api/comms/crm-authorities') return { catalogEntryId: 'hubspot', teams: [{ id: id(902),
+    if (path === '/api/v1/comms/endpoints') return { endpoints: [], availableMailboxes: [] }
+    if (path === '/api/v1/comms/crm-authorities') return { catalogEntryId: 'hubspot', teams: [{ id: id(902),
       name: 'Fixture team', externalOrgId: null, externalTeamId: null, canConfigure: false }], authorities: [{
       teamId: id(902), externalOrgId: null, externalTeamId: null, provider: 'hubspot', providerAccountId: null,
       objectType: 'contacts', displayNameAttribute: null, emailAttribute: null, phoneAttribute: null }] }
-    if (path.startsWith('/api/comms/contact-suggestions?')) {
+    if (path.startsWith('/api/v1/comms/contact-suggestions?')) {
       const params = new URLSearchParams(path.split('?')[1]); const size = Number(params.get('limit') ?? 25)
       const n = Number(params.get('page') ?? 1)
       return { rows: suggestions.slice((n - 1) * size, n * size), page: n, pageCount: Math.ceil(63 / size), total: 63 }
     }
-    if (path === '/api/agents' || path === '/api/channels' || path.endsWith('/triggers')) return []
+    if (path === '/api/v1/agents' || path === '/api/v1/messaging/channels' || path.endsWith('/triggers')) return []
     throw new Error(`Unhandled get ${path}`)
   },
 } as unknown as ApiClient
@@ -63,7 +63,7 @@ const installation = { id: id(800), active: true, channelId: null, createdAt: st
 const WorkflowFooter = () => {
   const navigate = useNavigate()
   const list = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-runs',
-    path: `/api/workflow-installations/${installation.id}/runs`,
+    path: `/api/v1/workflows/workflow-installations/${installation.id}/runs`,
     paramPrefix: 'runs-', queryKey: ['footer-fixture-runs'] })
   return <ColumnBrowserColumn title="Installation history" footer={<PaginationFooter {...list} />}>
     <WorkflowInstallationDetail canManageTriggers installation={installation} runsList={list}

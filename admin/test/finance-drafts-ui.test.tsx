@@ -29,7 +29,7 @@ test('lost response reconciles the same key through its receipt and reloads curr
     assert.equal(ui.writes.length, 1)
     await act(async () => { await ui.editor.check() })
     assert.equal(ui.writes.length, 1); assert.equal(ui.editor.draft.draft.attempt, null)
-    assert.ok(ui.reads.includes('/api/finance/drafts/receipts/' + pending.body.key))
+    assert.ok(ui.reads.includes('/api/v1/finance/drafts/receipts/' + pending.body.key))
     assert.equal(ui.editor.draft.draft.revision, ui.row.revision)
   } finally { await ui.close() }
 })

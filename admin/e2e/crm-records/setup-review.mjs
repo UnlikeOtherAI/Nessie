@@ -32,19 +32,19 @@ const fixtureFor = () => {
   return { services, crm, template, updates, failSchema: (value) => { schemaFails = value },
     respond: async (route, request) => {
       const url = new URL(request.url()), path = url.pathname
-      if (path === '/api/apps') return json(route, { apps: [
+      if (path === '/api/v1/integrations/apps') return json(route, { apps: [
         { id: svcIds.order, slug: 'orders', displayName: 'Orders' },
         { id: svcIds.hours, slug: 'other', displayName: 'Other app' },
       ] })
-      if (path.startsWith('/api/apps/') && path.endsWith('/other')) await new Promise(resolve => setTimeout(resolve, 500))
-      if (path.startsWith('/api/apps/')) return json(route, { connections: path.endsWith('/orders')
+      if (path.startsWith('/api/v1/integrations/apps/') && path.endsWith('/other')) await new Promise(resolve => setTimeout(resolve, 500))
+      if (path.startsWith('/api/v1/integrations/apps/')) return json(route, { connections: path.endsWith('/orders')
         ? [{ id: svcIds.instance, displayName: 'Team orders account' }]
         : [{ id: svcIds.hours, displayName: 'Other account' }], capabilities: { tools: [
         { name: 'orders_get', description: 'Read an order' },
         { name: 'shipments_track', description: 'Track its delivery' },
       ] } })
-      if (path === '/api/comms/outreach/templates') return json(route, { templates: [template] })
-      if (path === `/api/comms/outreach/templates/${template.id}`) {
+      if (path === '/api/v1/comms/outreach/templates') return json(route, { templates: [template] })
+      if (path === `/api/v1/comms/outreach/templates/${template.id}`) {
         if (request.method() === 'PATCH') {
           const patch = request.postDataJSON()
           updates.push(patch)
@@ -52,9 +52,9 @@ const fixtureFor = () => {
         }
         return json(route, { template })
       }
-      if (path.startsWith('/api/comms/crm-records/') && path.endsWith('/schema') && schemaFails)
+      if (path.startsWith('/api/v1/comms/crm-records/') && path.endsWith('/schema') && schemaFails)
         return json(route, null, 503)
-      if (path === '/api/comms/crm-authorities' || path.startsWith('/api/comms/crm-records/'))
+      if (path === '/api/v1/comms/crm-authorities' || path.startsWith('/api/v1/comms/crm-records/'))
         return crm.respond(route, request)
       return services.respond(route, request)
     },

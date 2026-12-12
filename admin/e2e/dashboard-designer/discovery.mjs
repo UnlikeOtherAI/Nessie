@@ -27,20 +27,20 @@ try {
     await context.route('**/api/**', async route => {
       const request = route.request()
       const path = new URL(request.url()).pathname
-      if (path === '/api/audit-log/audit-entry') return route.fulfill({ json: { data: auditEntry } })
-      if (path === '/api/audit-log') return route.fulfill({ json: { data: [auditEntry] } })
-      if (path === '/api/audit-log/summary') {
+      if (path === '/api/v1/workflows/audit-log/audit-entry') return route.fulfill({ json: { data: auditEntry } })
+      if (path === '/api/v1/workflows/audit-log') return route.fulfill({ json: { data: [auditEntry] } })
+      if (path === '/api/v1/workflows/audit-log/summary') {
         const groupBy = new URL(request.url()).searchParams.get('groupBy')
         return route.fulfill({ json: { data: { groupBy, entries: [{ count: 1,
           key: groupBy === 'actorId' ? ids.user : auditEntry.action }] } } })
       }
-      if (path === '/api/secrets'  || path === '/api/auth/sessions' || path.includes('/agent-access/credentials')) {
+      if (path === '/api/v1/workflows/secrets'  || path === '/api/auth/sessions' || path.includes('/agent-access/credentials')) {
         return route.fulfill({ json: { data: [] } })
       }
-      if (path === `/api/dashboards/${ids.dashboard}` && failPreview) {
+      if (path === `/api/v1/integrations/dashboards/${ids.dashboard}` && failPreview) {
         return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Unavailable' } } })
       }
-      if (path === '/api/dashboards') {
+      if (path === '/api/v1/integrations/dashboards') {
         let response
         await fixture.respond({ request: () => request, fulfill: value => { response = value } })
         if (request.method() === 'POST' && response.json?.data) {
@@ -51,10 +51,10 @@ try {
         if (added && Array.isArray(response.json?.data)) response.json.data.push(added)
         return route.fulfill(response)
       }
-      if (added && path === `/api/dashboards/${added.id}`) return route.fulfill({ json: { data: added } })
+      if (added && path === `/api/v1/integrations/dashboards/${added.id}`) return route.fulfill({ json: { data: added } })
       return fixture.respond(route)
     })
-    await context.routeWebSocket('**/api/activity*', fixture.connect)
+    await context.routeWebSocket('**/api/v1/messaging/activity*', fixture.connect)
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
     page.setDefaultNavigationTimeout(120_000)
@@ -141,7 +141,7 @@ try {
       await Promise.all([
         page.waitForResponse(response => {
           const url = new URL(response.url())
-          return url.pathname === '/api/audit-log' && url.searchParams.get(apiFilter) === value
+          return url.pathname === '/api/v1/workflows/audit-log' && url.searchParams.get(apiFilter) === value
         }),
         link.click(),
       ])
@@ -152,7 +152,7 @@ try {
     }
     let releaseComputer
     let accessReads = 0
-    await context.route('**/api/executors/loading-computer/access', async route => {
+    await context.route('**/api/v1/executors/loading-computer/access', async route => {
       accessReads += 1
       if (accessReads === 1) await new Promise(resolve => {
         releaseComputer = resolve

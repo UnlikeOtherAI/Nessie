@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Hastighedsgrænser",
     "window": "Grænser er pr. fast vindue og håndhæves, før forespørgslens body overhovedet læses. En afvist forespørgsel er <code>429</code> med koden <code>RATE_LIMITED</code> og en <code>Retry-After</code>-header i sekunder.",
-    "buckets": "De fleste buckets nøgles på klientens IP; de legitimationsfølsomme — login, fornyelse, genbekræftelse af kodeord, skrivninger af MCP-legitimationer — har også en tæller pr. konto og afviser, når <em>enten</em> udløses, så én adresse, der spreder sig over mange konti, og én konto angrebet fra mange adresser begge støder ind i en mur. Login har som standard 10 forsøg pr. IP og 5 pr. e-mailadresse pr. ti minutter; at sende en besked har som standard 60 pr. minut; skrivninger under <code>/api/agents</code> har 60 pr. minut. Hver grænse kan konfigureres pr. udrulning, så behandl disse som de udleverede standarder og ikke som en kontrakt. Sundhedstjek og realtidsstrømmene er undtaget."
+    "buckets": "De fleste buckets nøgles på klientens IP; de legitimationsfølsomme — login, fornyelse, genbekræftelse af kodeord, skrivninger af MCP-legitimationer — har også en tæller pr. konto og afviser, når <em>enten</em> udløses, så én adresse, der spreder sig over mange konti, og én konto angrebet fra mange adresser begge støder ind i en mur. Login har som standard 10 forsøg pr. IP og 5 pr. e-mailadresse pr. ti minutter; at sende en besked har som standard 60 pr. minut; skrivninger under <code>/api/v1/agents</code> har 60 pr. minut. Hver grænse kan konfigureres pr. udrulning, så behandl disse som de udleverede standarder og ikke som en kontrakt. Sundhedstjek og realtidsstrømmene er undtaget."
   },
   "realtime": {
     "heading": "Realtid",
     "intro": "At polle en liste er den forkerte måde at følge en samtale på. Der findes i stedet tre streaming-endepunkter:",
-    "events": "<code>GET /api/events/stream</code> — server-sent events for alt, den indloggede person kan se.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events for én tråd. Den respekterer <code>Last-Event-ID</code>, så en genforbindelse genoptager i stedet for at starte forfra.",
-    "activity": "<code>GET /api/activity</code> — en WebSocket, der bærer aktivitetsfeedet.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — server-sent events for alt, den indloggede person kan se.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — server-sent events for én tråd. Den respekterer <code>Last-Event-ID</code>, så en genforbindelse genoptager i stedet for at starte forfra.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — en WebSocket, der bærer aktivitetsfeedet.",
     "token": "Browsere kan ikke sætte headere på et WebSocket-handshake, så WebSocket-ruten accepterer også adgangstokenet som en <code>?token=</code>-query-parameter. Det er det eneste sted, et token hører hjemme i en URL; alle andre ruter tager headeren."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "En besked kræver enten noget <code>content</code> eller mindst én uploadet vedhæftning. Send en <code>Idempotency-Key</code>, og en gensendt forespørgsel løses til den besked, første forsøg oprettede, i stedet for at poste en ekstra kopi.",
       "created": "En ny besked er <code>201</code>:",
       "replay": "En gentagelse med samme idempotency-nøgle svarer <code>200</code> med den oprindelige besked og et tomt <code>pendingAgentInvites</code>, fordi første forsøg allerede udførte den alarmering og afsendelse, arrayet beskriver.",
-      "refusals": "To afvisninger på denne rute er værd at håndtere eksplicit. Indhold over beskedens længdegrænse er <code>413 MESSAGE_TOO_LARGE</code>, og det rigtige svar er at uploade teksten som en fil i stedet. Indhold, der strukturelt ligner en legitimation, er <code>422 SECRET_INTERCEPTED</code> — serveren afviser, før beskeden gemmes, afsendes eller logges, og legitimationen hører hjemme i <code>/api/secrets</code>."
+      "refusals": "To afvisninger på denne rute er værd at håndtere eksplicit. Indhold over beskedens længdegrænse er <code>413 MESSAGE_TOO_LARGE</code>, og det rigtige svar er at uploade teksten som en fil i stedet. Indhold, der strukturelt ligner en legitimation, er <code>422 SECRET_INTERCEPTED</code> — serveren afviser, før beskeden gemmes, afsendes eller logges, og legitimationen hører hjemme i <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

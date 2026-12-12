@@ -24,7 +24,7 @@ export async function checkOwnerCadenceEdit({ t, f, db, observer, grant, fire, r
   assert.deepEqual(retained.map(({ id, content }) => ({ id, content })), [{ id: publication.id, content: '17' }])
 
   const proposedCadence = { ...f.schedule, cron: '0 10 * * 3' }
-  const edit = await client.request('PUT', '/api/triggers/' + triggerId, { config: proposedCadence }, { userId: f.ada })
+  const edit = await client.request('PUT', '/api/v1/workflows/triggers/' + triggerId, { config: proposedCadence }, { userId: f.ada })
   t.diagnostic(JSON.stringify({ proposedCadence, edit: edit.receipt, error: edit.data.error }))
   assert.equal(edit.receipt.status, 403, 'If saving succeeds, verify the new schedule before and after renewed consent')
   assert.equal(edit.data.error.code, 'FORBIDDEN')

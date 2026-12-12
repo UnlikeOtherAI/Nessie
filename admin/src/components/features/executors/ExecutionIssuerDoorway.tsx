@@ -32,7 +32,7 @@ const EnrollmentPanel = ({ executorId, enrollmentId, signal, onSelect, onClose }
   const computer = useQuery({ queryKey: executorKeys.executionIssuer(context.generation, executorId, 'computer'),
     enabled: context.key !== null, retry: false, gcTime: 0, placeholderData: undefined,
     queryFn: () => runInAdmittedTeamContent(context, () =>
-      api.get(`/api/executors/${encodeURIComponent(executorId)}`, ExecutorRecordResponseSchema)) })
+      api.get(`/api/v1/executors/${encodeURIComponent(executorId)}`, ExecutorRecordResponseSchema)) })
   const attempts = useRef(new Map<string, T3ExecutionIssuerEnrollmentInput>())
   const [error, setError] = useState<string | null>(null)
   const request = (offerId: string) => {

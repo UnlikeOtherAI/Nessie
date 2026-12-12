@@ -28,7 +28,7 @@ import { DEEP_CRM_GROUPS, type FixtureTool } from './fixture-tools'
  * starts asking for something new is noticed rather than silently 404'd.
  *
  * The session and the realtime stream are the browser's own: `/api/auth/me`
- * and `/api/events/stream` are answered by `window.fetch`, so the shell's
+ * and `/api/v1/messaging/events/stream` are answered by `window.fetch`, so the shell's
  * stream reader carries an `integration.product.updated` frame to whatever
  * the admin mounts for it — case 46 needs no knowledge of that handler.
  */
@@ -66,7 +66,7 @@ export const installSession = () => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const path = new URL(url, window.location.origin).pathname
     if (path === '/api/auth/me') return Response.json({ data: me })
-    if (path === '/api/events/stream') {
+    if (path === '/api/v1/messaging/events/stream') {
       // The shell's one stream: held open, fed by `announce`.
       const body = new ReadableStream<Uint8Array>({
         cancel: () => { stream = null },
@@ -229,7 +229,7 @@ const policyTarget = (agentId: string) => {
 
 // ─── The app page ───────────────────────────────────────────────────────────
 
-/** `/api/apps/deep-crm` as a Sales member reads it: the team's managed instance is its one connection. */
+/** `/api/v1/integrations/apps/deep-crm` as a Sales member reads it: the team's managed instance is its one connection. */
 const deepCrmApp = (): AppDetailRecord => AppDetailRecordSchema.parse({
   agentsWithAccess: [
     { agentId: AGENT, name: 'Sales Assistant', role: 'Account research' },
@@ -254,7 +254,7 @@ const deepCrmApp = (): AppDetailRecord => AppDetailRecordSchema.parse({
   websiteUrl: null,
 })
 
-/** The registry rows `/api/mcp/tools` lists for the owner: the explicit and standard rows of Sales' instance. */
+/** The registry rows `/api/v1/integrations/mcp/tools` lists for the owner: the explicit and standard rows of Sales' instance. */
 const registryRows = () => teams[0]!.groups.flatMap((group) => group.rows).map((row) => ({
   builtin: false, bundleId: null, createdAt: ago(600), createdBy: 'system', description: row.description,
   enabled: true, grants: [], id: row.id, inputSchema: { type: 'object' }, label: row.name,
@@ -351,22 +351,22 @@ const parsed = (value: unknown, schema?: Schema): unknown => {
 const notFound = () => new ApiClientError('Not in fixture', 'NOT_FOUND', 404)
 
 const read = (rawPath: string): unknown => {
-  if (rawPath === '/api/accounts/access-check-capability') return { allowed: params.get('system-admin') === '1' }
-  if (rawPath.startsWith('/api/accounts?')) return { accounts: [] }
-  if (rawPath === '/api/channels') return []
+  if (rawPath === '/api/v1/identity/accounts/access-check-capability') return { allowed: params.get('system-admin') === '1' }
+  if (rawPath.startsWith('/api/v1/identity/accounts?')) return { accounts: [] }
+  if (rawPath === '/api/v1/messaging/channels') return []
   const url = new URL(rawPath, window.location.origin)
   const path = url.pathname
-  if (path === '/api/integrations/products') {
+  if (path === '/api/v1/integrations/products') {
     return [{ crm: readinessFor(store.readiness, viewer), name: 'DeepCRM', slug: 'deep-crm' }]
   }
-  if (path === '/api/integrations/products/deep-crm/agent-tools') {
+  if (path === '/api/v1/integrations/products/deep-crm/agent-tools') {
     const agentId = url.searchParams.get('agentId') ?? ''
     return DeepCrmAgentToolsResponseSchema.parse(
       teamCount === 0 ? { ...agentTools(agentId), teams: [] } : agentTools(agentId),
     )
   }
-  if (path === '/api/integrations/products/deep-crm/tool-groups') return DeepCrmToolGroupsResponseSchema.parse(toolGroups())
-  if (path === '/api/tools') {
+  if (path === '/api/v1/integrations/products/deep-crm/tool-groups') return DeepCrmToolGroupsResponseSchema.parse(toolGroups())
+  if (path === '/api/v1/integrations/tools') {
     return [
       ['web_search', 'Web search', 'Search the web.', 'web'],
       ['send_message', 'Send message', 'Post a message in a conversation.', 'conversation'],
@@ -377,17 +377,17 @@ const read = (rawPath: string): unknown => {
       heldByPersonalAssistant: true,
     }))
   }
-  if (path === '/api/mcp/tools') return registryRows()
-  if (path === '/api/mcp/tools/policy-targets') return [policyTarget(AGENT), policyTarget(PA)]
-  if (path === '/api/teams') return [{ id: SALES, name: 'Sales' }, { id: SUPPORT, name: 'Support' }]
-  if (path === '/api/users') return PEOPLE.map((person) => ({ displayName: person.name, id: person.id }))
-  if (path === '/api/agents') return [agentRecordFor(AGENT), agentRecordFor(OUTREACH_AGENT)]
-  if (path.startsWith('/api/agents/')) return agentRecordFor(path.split('/')[3] ?? '')
-  if (path === '/api/personal-assistant') return agentRecordFor(PA)
-  if (path === '/api/agent-email/config') return { available: false, reason: 'Not set up here.' }
-  if (path === '/api/apps/deep-crm') return deepCrmApp()
+  if (path === '/api/v1/integrations/mcp/tools') return registryRows()
+  if (path === '/api/v1/integrations/mcp/tools/policy-targets') return [policyTarget(AGENT), policyTarget(PA)]
+  if (path === '/api/v1/identity/teams') return [{ id: SALES, name: 'Sales' }, { id: SUPPORT, name: 'Support' }]
+  if (path === '/api/v1/identity/users') return PEOPLE.map((person) => ({ displayName: person.name, id: person.id }))
+  if (path === '/api/v1/agents') return [agentRecordFor(AGENT), agentRecordFor(OUTREACH_AGENT)]
+  if (path.startsWith('/api/v1/agents/')) return agentRecordFor(path.split('/')[4] ?? '')
+  if (path === '/api/v1/messaging/personal-assistant') return agentRecordFor(PA)
+  if (path === '/api/v1/comms/agent-email/config') return { available: false, reason: 'Not set up here.' }
+  if (path === '/api/v1/integrations/apps/deep-crm') return deepCrmApp()
   if (path === THOUGHT_LOG_PATH) return thoughtLog()
-  if (path.startsWith('/api/approvals/')) {
+  if (path.startsWith('/api/v1/workflows/approvals/')) {
     const found = APPROVAL_CASES.find((entry) => path.endsWith(entry.id))
     if (found) {
       if (approvalUnavailable && found.name === 'merge-pending') {
@@ -403,7 +403,7 @@ const read = (rawPath: string): unknown => {
         : shown)
     }
   }
-  if (path === '/api/comms/crm-authorities') {
+  if (path === '/api/v1/comms/crm-authorities') {
     return {
       authorities: [{
         displayNameAttribute: 'name', emailAttribute: 'email', externalOrgId: 'uoa-org', externalTeamId: 'uoa-sales',
@@ -422,7 +422,7 @@ const read = (rawPath: string): unknown => {
 
 const write = async (method: string, path: string, body: unknown): Promise<unknown> => {
   calls.push({ body, method, path })
-  const batch = path.match(/^\/api\/mcp\/tools\/policy-targets\/([^/]+)$/)
+  const batch = path.match(/^\/api\/v1\/integrations\/mcp\/tools\/policy-targets\/([^/]+)$/)
   if (method === 'PATCH' && batch) {
     if (store.failNextBatch) {
       store.failNextBatch = false
@@ -441,12 +441,12 @@ const write = async (method: string, path: string, body: unknown): Promise<unkno
     }
     return policyTarget(batch[1]!)
   }
-  const single = path.match(/^\/api\/mcp\/tools\/([^/]+)\/policy-targets\/([^/]+)$/)
+  const single = path.match(/^\/api\/v1\/integrations\/mcp\/tools\/([^/]+)\/policy-targets\/([^/]+)$/)
   if (method === 'PATCH' && single) {
     grant(single[2]!, { enabled: (body as { enabled: boolean }).enabled, toolRegistryEntryId: single[1]! })
     return policyTarget(single[2]!)
   }
-  const agentPut = path.match(/^\/api\/agents\/([^/]+)$/)
+  const agentPut = path.match(/^\/api\/v1\/agents\/([^/]+)$/)
   if (method === 'PUT' && agentPut) {
     // The generic PUT replaces the ordinary policy and never touches an explicit grant's key.
     const agent = agentState(agentPut[1]!)
@@ -455,7 +455,7 @@ const write = async (method: string, path: string, body: unknown): Promise<unkno
     agent.policy = { ...(body as { toolPolicy?: Record<string, boolean> }).toolPolicy, ...explicitKeys }
     return agentRecordFor(agentPut[1]!)
   }
-  if (method === 'POST' && path === '/api/integrations/products/deep-crm/sync') {
+  if (method === 'POST' && path === '/api/v1/integrations/products/deep-crm/sync') {
     const outcome = await new Promise<string>((resolve) => { store.syncGate = resolve })
     if (outcome === 'unreachable') {
       throw new ApiClientError('DeepCRM could not be reached.', 'DEEP_CRM_UNAVAILABLE', 503,
@@ -467,13 +467,13 @@ const write = async (method: string, path: string, body: unknown): Promise<unkno
     store.readiness = 'ready'
     return { crm: readinessFor('ready', viewer), name: 'DeepCRM', slug: 'deep-crm' }
   }
-  const resolve = path.match(/^\/api\/approvals\/([^/]+)\/resolve$/)
+  const resolve = path.match(/^\/api\/v1\/workflows\/approvals\/([^/]+)\/resolve$/)
   if (method === 'POST' && resolve) {
     const answer = body as { note?: string; resolution: string }
     store.resolved.set(resolve[1]!, { note: answer.note ?? null, status: answer.resolution })
     return { id: resolve[1] }
   }
-  if (method === 'PUT' && path === `/api/comms/crm-authorities/${SALES}`) return { teamId: SALES }
+  if (method === 'PUT' && path === `/api/v1/comms/crm-authorities/${SALES}`) return { teamId: SALES }
   unknown.push(`${method} ${path}`)
   throw notFound()
 }

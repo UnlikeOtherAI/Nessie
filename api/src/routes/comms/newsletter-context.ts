@@ -33,7 +33,7 @@ import { commsAdminBaseUrl } from '../../services/comms/oauth-config.js'
  * lives in this closure and never at module scope.
  */
 
-export const NEWSLETTER_ROOT = '/api/comms/newsletter'
+export const NEWSLETTER_ROOT = '/api/v1/comms/newsletter'
 
 export const NewsletterIdParams = z.object({ id: z.string().uuid() }).strict()
 
@@ -133,7 +133,7 @@ export const createNewsletterRouteContext = (
     sending: {
       authSecret: deps.authSecret,
       deliver: options.deliver ?? createNewsletterMailboxDeliver(prisma, deps.encryptionKeyRing),
-      // The logo is the team's picture as UOA holds it, read as the person sending (`GET /api/team/avatar`).
+      // The logo is the team's picture as UOA holds it, read as the person sending (`GET /api/v1/identity/team/avatar`).
       fetchTeamLogo: options.fetchTeamLogo ?? (async (actor) => {
         const team = await resolveUoaTeam(prisma, {
           organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,

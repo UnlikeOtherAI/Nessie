@@ -122,7 +122,7 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
   const access = createKnowledgeAccess(deps)
   registerKnowledgeDirectoryRoutes(app, deps, access)
   const read = (viewer: string, path = `pages/${page.id}`, foreign = false) => app.inject({
-    method: 'GET', url: `/api/knowledge-base/directory/${path}`,
+    method: 'GET', url: `/api/v1/knowledge/directory/${path}`,
     headers: { 'x-viewer': viewer, ...(foreign ? { 'x-team': 'foreign' } : {}) },
   })
   const owner = await read('owner')

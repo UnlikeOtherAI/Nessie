@@ -40,7 +40,7 @@ export const registerBillingRoutes = (
   registerBillingOrganisationRoutes(app, deps)
   registerBillingFundingActions(app, deps)
   const { prisma, requireActorContext } = deps
-  app.get('/api/billing/capability', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.get('/api/v1/billing-platform/billing/capability', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     try {
@@ -55,7 +55,7 @@ export const registerBillingRoutes = (
     }
   })
 
-  app.post('/api/billing/credits/funding-request', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.post('/api/v1/billing-platform/billing/credits/funding-request', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const locale = parseBillingLocale(request, reply)
@@ -74,7 +74,7 @@ export const registerBillingRoutes = (
     }
   })
 
-  app.get('/api/billing/recurring-addons', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.get('/api/v1/billing-platform/billing/recurring-addons', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(AddonsQuerySchema, request.query, reply, 'query')
@@ -94,7 +94,7 @@ export const registerBillingRoutes = (
   })
 
   app.post(
-    '/api/billing/recurring-addons/offers/:offerId/subscribe',
+    '/api/v1/billing-platform/billing/recurring-addons/offers/:offerId/subscribe',
     { config: { sessionAuthority: 'billing' } },
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
@@ -124,7 +124,7 @@ export const registerBillingRoutes = (
   )
 
   app.post(
-    '/api/billing/recurring-addons/subscriptions/:subscriptionId/cancellation/preview',
+    '/api/v1/billing-platform/billing/recurring-addons/subscriptions/:subscriptionId/cancellation/preview',
     { config: { sessionAuthority: 'billing' } },
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
@@ -159,7 +159,7 @@ export const registerBillingRoutes = (
   )
 
   app.post(
-    '/api/billing/recurring-addons/cancellation/confirm',
+    '/api/v1/billing-platform/billing/recurring-addons/cancellation/confirm',
     { config: { sessionAuthority: 'billing' } },
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
@@ -191,7 +191,7 @@ export const registerBillingRoutes = (
   )
 
   const registerHostedAction = (id: 'portal' | 'upgrade'): void => {
-    app.post(`/api/billing/actions/${id}`, { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+    app.post(`/api/v1/billing-platform/billing/actions/${id}`, { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
       const locale = parseBillingLocale(request, reply)
@@ -221,7 +221,7 @@ export const registerBillingRoutes = (
   registerHostedAction('upgrade')
   registerHostedAction('portal')
 
-  app.post('/api/billing/cancellation/preview', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.post('/api/v1/billing-platform/billing/cancellation/preview', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const locale = parseBillingLocale(request, reply)
@@ -245,7 +245,7 @@ export const registerBillingRoutes = (
     }
   })
 
-  app.post('/api/billing/cancellation/confirm', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.post('/api/v1/billing-platform/billing/cancellation/confirm', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const locale = parseBillingLocale(request, reply)
@@ -277,7 +277,7 @@ export const registerBillingRoutes = (
     }
   })
 
-  app.get('/api/billing/credits/purchase-status', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.get('/api/v1/billing-platform/billing/credits/purchase-status', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(CreditPurchaseStatusQuerySchema, request.query, reply, 'query')

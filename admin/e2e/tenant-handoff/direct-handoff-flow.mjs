@@ -135,7 +135,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
         return fixture.respond({ request: () => request, fulfill: (options) => route.fulfill({
           ...options, headers: { ...options.headers, ...cors(request) } }) })
       }
-      if (path === '/api/themes') return json(route, { themes: [], organizationDefault: null,
+      if (path === '/api/v1/identity/themes') return json(route, { themes: [], organizationDefault: null,
         teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
       if (path === '/api/auth/providers') return json(route, [
         { providerId: 'uoa', type: 'uoa', label: 'Continue with UOA', enabled: true, autoRedirect: false },

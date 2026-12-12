@@ -48,11 +48,11 @@ const readConnection = () => {
 }
 const client = {
   get: async (path: string) => {
-    if (path === '/api/accounts?scope=me') {
+    if (path === '/api/v1/identity/accounts?scope=me') {
       sessionStorage.setItem('google-fixture-account-reads', String(Number(sessionStorage.getItem('google-fixture-account-reads') ?? '0') + 1))
       return { accounts: sessionStorage.getItem('google-fixture-connected') ? [account] : [] }
     }
-    if (path === '/api/comms/providers') {
+    if (path === '/api/v1/comms/providers') {
       if (sessionStorage.getItem('google-fixture-provider-error')) throw Error('Provider read failed')
       return { providers: [{
         provider: 'google', available: !sessionStorage.getItem('google-fixture-unavailable'),
@@ -61,20 +61,20 @@ const client = {
           ? { approvedCapabilities: [...GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES] } : {}),
       }] }
     }
-    if (path === '/api/comms/connections') return { connections: [readConnection()] }
-    if (path === '/api/comms/connections/google-fixture') return readConnection()
-    if (path === '/api/accounts/comms%3Agoogle-fixture') return {
+    if (path === '/api/v1/comms/connections') return { connections: [readConnection()] }
+    if (path === '/api/v1/comms/connections/google-fixture') return readConnection()
+    if (path === '/api/v1/identity/accounts/comms%3Agoogle-fixture') return {
       account, usedIn: { agents: [], projects: [], automations: [], browsers: [], hiddenCount: 0 },
     }
-    if (path.endsWith('/agents')) return path.startsWith('/api/accounts/')
+    if (path.endsWith('/agents')) return path.startsWith('/api/v1/identity/accounts/')
       ? { agents: [], rule: 'requester', canManage: false, manageReason: 'Your agents use Google when you ask.' } : []
-    if (path === '/api/gmail/send-grants') return { grants: [] }
-    if (path === '/api/personal-assistant') return { agent: null }
+    if (path === '/api/v1/comms/gmail/send-grants') return { grants: [] }
+    if (path === '/api/v1/messaging/personal-assistant') return { agent: null }
     if (path.includes('billing')) throw Error('Billing unavailable in fixture')
     throw Error(`Unexpected GET ${path}`)
   },
   getPage: async (path: string) => {
-    if (path === '/api/workflow-runs?status=failed&countOnly=true') return { data: [], meta: { total: 0 } }
+    if (path === '/api/v1/workflows/workflow-runs?status=failed&countOnly=true') return { data: [], meta: { total: 0 } }
     throw Error(`Unexpected paged GET ${path}`)
   },
   post: async (path: string, body: unknown) => {

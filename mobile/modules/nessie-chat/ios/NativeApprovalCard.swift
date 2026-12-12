@@ -21,7 +21,7 @@ struct NativeApprovalEnv {
 
 /// The in-conversation doorway of a suspended tool gate or a proposed publication
 /// (`metadata.approvalGate`). It resolves the opaque approval id through the same viewer-scoped endpoint as
-/// the web card and answers it with `POST /api/approvals/:id/resolve`. Each kind shows exactly what the person
+/// the web card and answers it with `POST /api/v1/workflows/approvals/:id/resolve`. Each kind shows exactly what the person
 /// authorises before a press is offered: an email's complete frozen draft, a ticket comment and its
 /// screenshots, an outreach batch as the person reads it, a customer record change as the viewer reads it, and
 /// DeepCRM's request with the viewer's standing. A kind whose authority sits elsewhere is read-only here and
@@ -83,7 +83,7 @@ struct NativeApprovalCard: View {
       return
     }
     do {
-      let read = try await api.get("/api/approvals/" + approvalID)
+      let read = try await api.get("/api/v1/workflows/approvals/" + approvalID)
       guard NativeApprovalModel.bound(gate: gate, approval: read) else {
         throw ChatFailure(message: L("Approval details are no longer available."))
       }
@@ -110,7 +110,7 @@ struct NativeApprovalCard: View {
     Task {
       defer { busy = false }
       do {
-        let answer = try await api.get("/api/approvals/" + approvalID + "/resolve", "POST", body)
+        let answer = try await api.get("/api/v1/workflows/approvals/" + approvalID + "/resolve", "POST", body)
         if NativeApprovalModel.bound(gate: gate, approval: answer) {
           approval = answer
           settled = answer["status"].text

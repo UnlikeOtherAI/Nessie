@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 const assignButton = (page) => page.getByRole('button', { name: 'Assign to Perf agent', exact: true })
 const assignment = {
   method: 'POST',
-  path: '/api/tasks/10000000-0000-4000-8000-000000000006/assign',
+  path: '/api/v1/tasks/10000000-0000-4000-8000-000000000006/assign',
   body: { assigneeAgentId: '30000000-0000-4000-8000-000000000001', assigneeUserId: null },
 }
 

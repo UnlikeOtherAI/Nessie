@@ -13,7 +13,7 @@ import {
 import { REALTIME_ENTITLEMENT_TTL_MS } from '../src/realtime/delivery-entitlements.js'
 
 /**
- * `GET /api/threads/:threadId/stream` is the route wiring for F4-3
+ * `GET /api/v1/messaging/threads/:threadId/stream` is the route wiring for F4-3
  * (`docs/reviews/2026-09-05-api-architecture-review.md`): the hub's per-event
  * entitlement recheck (`threadConnectionStillEntitled` in
  * `notification-delivery.ts`) only works when the connection carries its
@@ -154,7 +154,7 @@ test(`a ${uoaIdentity ? 'UOA' : 'local'} member receives live replies until revo
       actionContext: { ...actorContext.actionContext, uoaIdentity } }),
   } as unknown as Parameters<typeof registerThreadRoutes>[1])
 
-  const injected = app.inject({ method: 'GET', url: `/api/threads/${THREAD_ID}/stream` })
+  const injected = app.inject({ method: 'GET', url: `/api/v1/messaging/threads/${THREAD_ID}/stream` })
   // Let the handler run past its `await addSseConnection(...)`.
   await new Promise((resolve) => setTimeout(resolve, 20))
 

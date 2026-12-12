@@ -22,7 +22,7 @@ export const sendT3EnvironmentError = (reply: FastifyReply, error: unknown): boo
 
 /** Nessie discovery uses the canonical executor index; it is not the T3 product relay. */
 export const registerT3EnvironmentDirectoryRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/t3/environments', async (request, reply) => {
+  app.get('/api/v1/executors/t3/environments', async (request, reply) => {
     reply.header('Cache-Control', 'no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
@@ -34,7 +34,7 @@ export const registerT3EnvironmentDirectoryRoutes = (app: FastifyInstance, deps:
       throw error
     }
   })
-  app.get('/api/t3/environments/:routeKey', async (request, reply) => {
+  app.get('/api/v1/executors/t3/environments/:routeKey', async (request, reply) => {
     reply.header('Cache-Control', 'no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply

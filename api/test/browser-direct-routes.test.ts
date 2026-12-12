@@ -212,7 +212,7 @@ runDatabaseTest('the direct browser answers its person only, in their own conver
   const app = await appFor(prisma, s)
   try {
     const face = (threadId: string, options: { team?: string; user?: string } = {}, session = 'personal') =>
-      call(app, 'GET', `/api/threads/${threadId}/browser/direct?session=${session}`, options)
+      call(app, 'GET', `/api/v1/executors/threads/${threadId}/browser/direct?session=${session}`, options)
 
     const own = await face(s.alpha.ownerSelf.threadId)
     assert.equal(own.statusCode, 200)
@@ -237,7 +237,7 @@ runDatabaseTest('the direct browser answers its person only, in their own conver
       assert.deepEqual(refused.json(), missing.json())
     }
     for (const path of ['resume', 'reset']) {
-      const refused = await call(app, 'POST', `/api/threads/${s.alpha.ownerSelf.threadId}/browser/direct/${path}`, {
+      const refused = await call(app, 'POST', `/api/v1/executors/threads/${s.alpha.ownerSelf.threadId}/browser/direct/${path}`, {
         team: s.beta.teamId, body: { session: 'team' },
       })
       assert.equal(refused.statusCode, 404)
@@ -258,10 +258,10 @@ runDatabaseTest('the person’s tabs and an agent’s never cross through the ro
   const s = await seed(prisma)
   const app = await appFor(prisma, s)
   try {
-    const person = await call(app, 'GET', `/api/threads/${s.alpha.ownerSelf.threadId}/browser/direct?session=team`)
+    const person = await call(app, 'GET', `/api/v1/executors/threads/${s.alpha.ownerSelf.threadId}/browser/direct?session=team`)
     assert.equal(person.statusCode, 200)
     assert.deepEqual(person.json().data.tabs.map((row: { url: string }) => row.url), ['https://owner.example/inbox'])
-    const agent = await call(app, 'GET', `/api/threads/${s.alpha.room.threadId}/agents/${s.scout}/browser/tabs`)
+    const agent = await call(app, 'GET', `/api/v1/executors/threads/${s.alpha.room.threadId}/agents/${s.scout}/browser/tabs`)
     assert.equal(agent.statusCode, 200)
     assert.deepEqual(agent.json().data.tabs.map((row: { url: string }) => row.url), ['https://scout.example/report'])
   } finally {
@@ -278,7 +278,7 @@ runDatabaseTest('a live direct browser is its person’s alone; the team session
   try {
     const live = await s.directSession(s.alpha.ownerSelf.threadId, s.teamStoreId, 'team')
     const detail = (options: { team?: string; user?: string } = {}) =>
-      call(app, 'GET', `/api/browser-sessions/${live.id}`, options)
+      call(app, 'GET', `/api/v1/executors/browser-sessions/${live.id}`, options)
 
     const own = await detail()
     assert.equal(own.statusCode, 200)
@@ -288,7 +288,7 @@ runDatabaseTest('a live direct browser is its person’s alone; the team session
     assert.equal(body.sessionKind, 'team')
     assert.equal(body.canControl, true)
     // Another team selected, or another person: as missing as a session that never was.
-    const missing = await call(app, 'GET', `/api/browser-sessions/${randomUUID()}`)
+    const missing = await call(app, 'GET', `/api/v1/executors/browser-sessions/${randomUUID()}`)
     for (const options of [{ team: s.beta.teamId }, { user: s.colleague }]) {
       const refused = await detail(options)
       assert.equal(refused.statusCode, 404)
@@ -296,7 +296,7 @@ runDatabaseTest('a live direct browser is its person’s alone; the team session
     }
 
     // It is listed in the person's own conversation, never in a room.
-    const listed = (threadId: string) => call(app, 'GET', `/api/threads/${threadId}/browser-sessions?active=1`)
+    const listed = (threadId: string) => call(app, 'GET', `/api/v1/executors/threads/${threadId}/browser-sessions?active=1`)
     assert.deepEqual(
       (await listed(s.alpha.ownerSelf.threadId)).json().data.sessions.map((row: { id: string }) => row.id),
       [live.id],
@@ -304,24 +304,24 @@ runDatabaseTest('a live direct browser is its person’s alone; the team session
     assert.deepEqual((await listed(s.alpha.room.threadId)).json().data.sessions, [])
 
     // A second direct browser while this one is live is refused.
-    const second = await call(app, 'POST', `/api/threads/${s.alpha.ownerSelf.threadId}/browser/direct/resume`, {
+    const second = await call(app, 'POST', `/api/v1/executors/threads/${s.alpha.ownerSelf.threadId}/browser/direct/resume`, {
       body: { session: 'private' },
     })
     assert.equal(second.statusCode, 409)
     assert.equal(codeOf(second), 'CLOUD_BROWSER_SESSION_ALREADY_OPEN')
 
     // The colleague never takes its controls.
-    const stranger = await call(app, 'POST', `/api/browser-sessions/${live.id}/control`, { user: s.colleague })
+    const stranger = await call(app, 'POST', `/api/v1/executors/browser-sessions/${live.id}/control`, { user: s.colleague })
     assert.equal(stranger.statusCode, 404)
     // The person, without the confirmation: refused, nothing saved.
-    const unconfirmed = await call(app, 'POST', `/api/browser-sessions/${live.id}/control`)
+    const unconfirmed = await call(app, 'POST', `/api/v1/executors/browser-sessions/${live.id}/control`)
     assert.equal(unconfirmed.statusCode, 409)
     assert.equal(codeOf(unconfirmed), 'CLOUD_BROWSER_TEAM_SHARE_UNCONFIRMED')
     assert.equal(await prisma.agentBrowserLogin.count({ where: { agentBrowserId: s.teamStoreId } }), 0)
     const untouched = await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: live.id } })
     assert.equal(untouched.controlledByUserId, null)
     // With it: control, and a sign-in saved as confirmed for the team.
-    const confirmed = await call(app, 'POST', `/api/browser-sessions/${live.id}/control`, {
+    const confirmed = await call(app, 'POST', `/api/v1/executors/browser-sessions/${live.id}/control`, {
       body: { sharedWithTeamConfirmed: true },
     })
     assert.equal(confirmed.statusCode, 200)
@@ -331,13 +331,13 @@ runDatabaseTest('a live direct browser is its person’s alone; the team session
 
     // Who can remove it: the signer may reset the team session; a colleague
     // who neither signed it in nor administers the organisation may not.
-    const signer = await call(app, 'GET', `/api/threads/${s.alpha.ownerSelf.threadId}/browser/direct?session=team`)
+    const signer = await call(app, 'GET', `/api/v1/executors/threads/${s.alpha.ownerSelf.threadId}/browser/direct?session=team`)
     assert.equal(signer.json().data.canReset, true)
-    const colleagueFace = await call(app, 'GET', `/api/threads/${s.alpha.colleagueSelf.threadId}/browser/direct?session=team`, {
+    const colleagueFace = await call(app, 'GET', `/api/v1/executors/threads/${s.alpha.colleagueSelf.threadId}/browser/direct?session=team`, {
       user: s.colleague,
     })
     assert.equal(colleagueFace.json().data.canReset, false)
-    const colleagueReset = await call(app, 'POST', `/api/threads/${s.alpha.colleagueSelf.threadId}/browser/direct/reset`, {
+    const colleagueReset = await call(app, 'POST', `/api/v1/executors/threads/${s.alpha.colleagueSelf.threadId}/browser/direct/reset`, {
       user: s.colleague, body: { session: 'team' },
     })
     assert.equal(colleagueReset.statusCode, 403)
@@ -371,13 +371,13 @@ runDatabaseTest('a group conversation shrunk to one member is not the person’s
     assert.ok(group, 'group conversation')
     await prisma.channelMember.deleteMany({ where: { channelId: group.id, userId: { not: s.owner } } })
 
-    const face = await call(app, 'GET', `/api/threads/${group.defaultThreadId}/browser/direct?session=personal`)
+    const face = await call(app, 'GET', `/api/v1/executors/threads/${group.defaultThreadId}/browser/direct?session=personal`)
     assert.equal(face.statusCode, 404)
     // A live direct browser placed in it is nobody's either.
     const live = await s.directSession(group.defaultThreadId, null, 'private')
-    assert.equal((await call(app, 'GET', `/api/browser-sessions/${live.id}`)).statusCode, 404)
+    assert.equal((await call(app, 'GET', `/api/v1/executors/browser-sessions/${live.id}`)).statusCode, 404)
     // The owner's real conversation with themselves still answers.
-    assert.equal((await call(app, 'GET', `/api/threads/${s.alpha.ownerSelf.threadId}/browser/direct`)).statusCode, 200)
+    assert.equal((await call(app, 'GET', `/api/v1/executors/threads/${s.alpha.ownerSelf.threadId}/browser/direct`)).statusCode, 200)
   } finally {
     await app.close()
     await s.cleanup()
@@ -404,12 +404,12 @@ runDatabaseTest('an agent and a person share the team browser through the routes
     })
 
     // The person's conversation lists their own use only, never the agent's.
-    const listed = await call(app, 'GET', `/api/threads/${s.alpha.ownerSelf.threadId}/browser-sessions?active=1`)
+    const listed = await call(app, 'GET', `/api/v1/executors/threads/${s.alpha.ownerSelf.threadId}/browser-sessions?active=1`)
     assert.deepEqual(listed.json().data.sessions.map((row: { id: string }) => row.id), [person.id])
 
     // Their sign-in, confirmed for the team, marks the shared browser: the
     // agent's use reads it at once, and the agent's controls are untouched.
-    const confirmed = await call(app, 'POST', `/api/browser-sessions/${person.id}/control`, {
+    const confirmed = await call(app, 'POST', `/api/v1/executors/browser-sessions/${person.id}/control`, {
       body: { sharedWithTeamConfirmed: true },
     })
     assert.equal(confirmed.statusCode, 200)
@@ -418,7 +418,7 @@ runDatabaseTest('an agent and a person share the team browser through the routes
     assert.equal(agentUse.controlledByUserId, null)
 
     // Done in the person's browser ends their use; the browser runs on for the agent.
-    const done = await app.inject({ method: 'DELETE', url: `/api/browser-sessions/${person.id}` })
+    const done = await app.inject({ method: 'DELETE', url: `/api/v1/executors/browser-sessions/${person.id}` })
     assert.equal(done.statusCode, 204, done.body)
     assert.equal((await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: person.id } })).status, 'released')
     assert.equal((await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: agent.id } })).status, 'active')

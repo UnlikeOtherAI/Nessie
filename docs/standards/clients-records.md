@@ -290,7 +290,7 @@ offered it either (`clientsReplyRunHolds`).
 
 ## Admin surface
 
-`GET /api/comms/conversations/:id/records`
+`GET /api/v1/comms/conversations/:id/records`
 (`api/src/routes/comms/conversation-records.ts`) returns
 `CommsConversationRecordsSchema`: the conversation's entries and the customer
 messages whose screening flagged them. Whoever may read the conversation may
@@ -306,7 +306,7 @@ change or next step said whole — "proposes moving [client] from [stage] to
 [stage]", or "proposes a next step for [client]: [title], assigned to
 [person], due [date]" — labelled as the agent's suggestion. Approve and
 Cancel resolve the same approval as the card, through
-`POST /api/approvals/:id/resolve`; they are offered only to a reader who may
+`POST /api/v1/workflows/approvals/:id/resolve`; they are offered only to a reader who may
 decide, and Approve only when a next step's assignee can be named. Anyone
 else reads "Waiting for a person who answers this channel". An applied line
 says what happened ("Moved …", "Next step created for …"); a cancelled,

@@ -22,7 +22,7 @@ export const useOwnComputerCount = () =>
   useApiQuery({
     queryKey: executorKeys.ownCount,
     queryFn: async (client) => (await client.getPage(
-      '/api/executors?index=1&ownership=mine&limit=1', ExecutorListRecordSchema.array(),
+      '/api/v1/executors?index=1&ownership=mine&limit=1', ExecutorListRecordSchema.array(),
     )).meta?.total ?? 0,
   })
 
@@ -36,7 +36,7 @@ export const useRunningSessionCounts = () =>
   useApiQuery({
     queryKey: executorKeys.runningSessions,
     queryFn: async (client) => {
-      const sessions = await client.get(`/api/executor-sessions?limit=${MAX_PAGE_LIMIT}`, ExecutorHostSessionListSchema)
+      const sessions = await client.get(`/api/v1/executors/executor-sessions?limit=${MAX_PAGE_LIMIT}`, ExecutorHostSessionListSchema)
       const counts = new Map<string, number>()
       for (const session of sessions) {
         if (!EXECUTOR_CODING_SESSION_OPEN_STATUSES.has(session.status)) continue
@@ -57,7 +57,7 @@ export const useComputerOwnerConfirmation = (executorId: string) => {
   const client = useApiClient()
   return useQuery({
     queryKey: executorKeys.detail(executorId),
-    queryFn: () => client.get(`/api/executors/${executorId}`, ExecutorComputerRecordSchema),
+    queryFn: () => client.get(`/api/v1/executors/${executorId}`, ExecutorComputerRecordSchema),
     select: (record) => record.ownerConfirmationNeeded === true,
   })
 }
@@ -67,7 +67,7 @@ export const useConfirmComputerOwner = () =>
   useApiMutation({
     waitForInvalidation: true,
     invalidate: [executorKeys.all],
-    mutationFn: (client, executorId: string) => client.post(`/api/executors/${executorId}/owner-confirmation`, {}),
+    mutationFn: (client, executorId: string) => client.post(`/api/v1/executors/${executorId}/owner-confirmation`, {}),
   })
 
 /**
@@ -81,7 +81,7 @@ export const useComputerConnection = (executorId: string | null) =>
     queryKey: executorKeys.pairingStatus(executorId),
     // A previous computer's answer must never mark a fresh one as connected.
     placeholderData: undefined,
-    queryFn: (client) => client.get(`/api/executors/${executorId}`, ExecutorComputerRecordSchema),
+    queryFn: (client) => client.get(`/api/v1/executors/${executorId}`, ExecutorComputerRecordSchema),
     refetchInterval: (query) => (['online', 'revoked'].includes(query.state.data?.status ?? '') ? false : 3_000),
     retry: false,
   })

@@ -53,7 +53,7 @@ const sourceInvalidation = (projectId: string) =>
 
 export const useBoardSourceProviders = () =>
   useApiQuery<BoardSourceProviderMethods[]>({
-    path: '/api/board-sources/providers',
+    path: '/api/v1/tasks/board-sources/providers',
     queryKey: boardSourceKeys.providers,
     staleTime: 5 * 60 * 1000,
   })
@@ -62,14 +62,14 @@ export const useConnectWithApiKey = () =>
   useApiMutation({
     invalidate: CONNECTION_INVALIDATE,
     mutationFn: (api, input: { provider: BoardSourceProvider; values: Record<string, string> }) =>
-      api.post<{ connectionId: string }>(`/api/board-sources/connections/${input.provider}/api-key`, {
+      api.post<{ connectionId: string }>(`/api/v1/tasks/board-sources/connections/${input.provider}/api-key`, {
         values: input.values,
       }),
   })
 
 export const useBoardSourceConnections = () =>
   useApiQuery<BoardSourceConnectionRecord[]>({
-    path: '/api/board-sources/connections',
+    path: '/api/v1/tasks/board-sources/connections',
     queryKey: boardSourceKeys.connections,
   })
 
@@ -77,7 +77,7 @@ export const useConnectionContainers = (connectionId?: string) =>
   useApiQuery<ContainerDescriptor[]>({
     enabled: Boolean(connectionId),
     keepPrevious: true,
-    path: `/api/board-sources/connections/${connectionId}/containers`,
+    path: `/api/v1/tasks/board-sources/connections/${connectionId}/containers`,
     queryKey: boardSourceKeys.containers(connectionId),
   })
 
@@ -109,7 +109,7 @@ export const useStartConnection = () => {
           : tab && /^[a-z-]+$/.test(tab) ? `?tab=${tab}` : ''
         const returnPath = window.location.pathname + search
         const start = await api.post<{ authorizeUrl: string; confirmationState?: string }>(
-          `/api/board-sources/connections/${input.provider}/start`,
+          `/api/v1/tasks/board-sources/connections/${input.provider}/start`,
           { reauthorizeConnectionId: input.reauthorizeConnectionId, externalBrowser, returnPath },
         )
         assertCurrentTeamContent(context)
@@ -129,13 +129,13 @@ export const useStartConnection = () => {
       const challenge = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proof))))
       assertCurrentTeamContent(context)
       const { callbackOrigin } = await api.post<{ callbackOrigin: string }>(
-        '/api/board-sources/connections/trello/confirm',
+        '/api/v1/tasks/board-sources/connections/trello/confirm',
         { state, challenge },
       )
       assertCurrentTeamContent(context)
       const form = document.createElement('form')
       form.method = 'POST'
-      form.action = new URL('/api/board-sources/connections/trello/launch', callbackOrigin).href
+      form.action = new URL('/api/v1/tasks/board-sources/connections/trello/launch', callbackOrigin).href
       for (const [name, value] of Object.entries({ state, proof })) {
         const field = document.createElement('input')
         field.type = 'hidden'
@@ -155,7 +155,7 @@ export const useDeleteConnection = () =>
     waitForInvalidation: true,
     invalidate: CONNECTION_INVALIDATE,
     mutationFn: (api, connectionId: string) =>
-      api.delete<{ ok: true }>(`/api/board-sources/connections/${connectionId}`),
+      api.delete<{ ok: true }>(`/api/v1/tasks/board-sources/connections/${connectionId}`),
   })
 
 export const isSourceSyncing = (source: BoardSourceRecord): boolean =>
@@ -167,7 +167,7 @@ export const useProjectSources = (projectId?: string, boardId?: string) =>
   useApiQuery<BoardSourceRecord[]>({
     enabled: Boolean(projectId),
     keepPrevious: !boardId,
-    path: withQueryParams(`/api/projects/${projectId}/sources`, { boardId }),
+    path: withQueryParams(`/api/v1/tasks/projects/${projectId}/sources`, { boardId }),
     queryKey: projectKeys.sources(projectId ?? '', boardId),
     refetchInterval: (query) => ((query.state.data ?? []).some(isSourceSyncing) ? 5000 : false),
   })
@@ -176,7 +176,7 @@ export const useProjectSource = (projectId?: string, sourceId?: string) =>
   useApiQuery<BoardSourceDetailRecord>({
     enabled: Boolean(projectId && sourceId),
     keepPrevious: true,
-    path: `/api/projects/${projectId}/sources/${sourceId}`,
+    path: `/api/v1/tasks/projects/${projectId}/sources/${sourceId}`,
     queryKey: projectKeys.source(projectId ?? '', sourceId),
   })
 
@@ -186,7 +186,7 @@ export const useCreateProjectSource = (projectId: string) =>
     mutationFn: (
       api,
       input: { boardId?: string; connectionId: string; container: Record<string, unknown>; name?: string },
-    ) => api.post<BoardSourceRecord>(`/api/projects/${projectId}/sources`, input),
+    ) => api.post<BoardSourceRecord>(`/api/v1/tasks/projects/${projectId}/sources`, input),
   })
 
 export const useUpdateProjectSource = (projectId: string) =>
@@ -201,7 +201,7 @@ export const useUpdateProjectSource = (projectId: string) =>
         syncWindowDays?: number
         connectionId?: string
       },
-    ) => api.patch<BoardSourceRecord>(`/api/projects/${projectId}/sources/${id}`, body),
+    ) => api.patch<BoardSourceRecord>(`/api/v1/tasks/projects/${projectId}/sources/${id}`, body),
   })
 
 export const usePutSourceMappings = (projectId: string) =>
@@ -220,7 +220,7 @@ export const usePutSourceMappings = (projectId: string) =>
           agentId?: string | null
         }[]
       },
-    ) => api.put<BoardSourceRecord>(`/api/projects/${projectId}/sources/${id}/mappings`, body),
+    ) => api.put<BoardSourceRecord>(`/api/v1/tasks/projects/${projectId}/sources/${id}/mappings`, body),
   })
 
 /** The explicit health actions: sync now, pause, resume, retry. */
@@ -228,12 +228,12 @@ export const useSourceAction = (projectId: string) =>
   useApiMutation({
     invalidate: sourceInvalidation(projectId),
     mutationFn: (api, input: { id: string; action: 'sync' | 'pause' | 'resume' | 'retry'; sourceProjectId?: string }) =>
-      api.post<{ ok: true }>(`/api/projects/${input.sourceProjectId ?? projectId}/sources/${input.id}/${input.action}`, {}),
+      api.post<{ ok: true }>(`/api/v1/tasks/projects/${input.sourceProjectId ?? projectId}/sources/${input.id}/${input.action}`, {}),
   })
 
 export const useDeleteProjectSource = (projectId: string) =>
   useApiMutation({
     invalidate: sourceInvalidation(projectId),
     mutationFn: (api, input: { sourceId: string; sourceProjectId: string }) =>
-      api.delete<{ ok: true }>(`/api/projects/${input.sourceProjectId}/sources/${input.sourceId}`),
+      api.delete<{ ok: true }>(`/api/v1/tasks/projects/${input.sourceProjectId}/sources/${input.sourceId}`),
   })

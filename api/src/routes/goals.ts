@@ -1,3 +1,4 @@
+import { requestRecord } from '../lib/request-input.js'
 import { prepareCheckpointEvidence } from '@nessie/worker/checkpoint-admission'
 import type { FastifyInstance } from 'fastify'
 import { GoalOwnerSchema, CreateGoalSchema, UpdateGoalSchema } from '@nessie/schemas'
@@ -21,7 +22,7 @@ export const registerGoalRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
     throw error
   }
-  app.post('/api/goals', async (request, reply) => {
+  app.post('/api/v1/tasks/goals', async (request, reply) => {
     const context = deps.requireActorContext(request, reply)
     if (!context || !deps.requireUserActor(context, reply)) return reply
     const body = parseInput(CreateGoalSchema, request.body, reply)
@@ -32,10 +33,10 @@ export const registerGoalRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return createApiResponse(goal)
     } catch (error) { return fail(reply, error) }
   })
-  app.post('/api/goals/ticket_work/:id/activate', async (request, reply) => {
+  app.post('/api/v1/tasks/goals/ticket_work/:id/activate', async (request, reply) => {
     const context = deps.requireActorContext(request, reply)
     if (!context || !deps.requireUserActor(context, reply)) return reply
-    const owner = parseInput(GoalOwnerSchema, { kind: 'ticket_work', ...(request.params as object) }, reply, 'params')
+    const owner = parseInput(GoalOwnerSchema, { kind: 'ticket_work', ...(requestRecord.parse(request.params)) }, reply, 'params')
     if (!owner) return reply
     try {
       const goal = await activateTicketGoal(deps.prisma, context, owner.id)
@@ -43,7 +44,7 @@ export const registerGoalRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return createApiResponse(goal)
     } catch (error) { return fail(reply, error) }
   })
-  app.get('/api/goals/:kind/:id', async (request, reply) => {
+  app.get('/api/v1/tasks/goals/:kind/:id', async (request, reply) => {
     const context = deps.requireActorContext(request, reply)
     if (!context || !deps.requireUserActor(context, reply)) return reply
     const owner = parseInput(GoalOwnerSchema, request.params, reply, 'params')
@@ -51,7 +52,7 @@ export const registerGoalRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     try { return createApiResponse(await getGoal(deps.prisma, context, owner)) }
     catch (error) { return fail(reply, error) }
   })
-  app.post('/api/goals/:kind/:id', async (request, reply) => {
+  app.post('/api/v1/tasks/goals/:kind/:id', async (request, reply) => {
     const context = deps.requireActorContext(request, reply)
     if (!context || !deps.requireUserActor(context, reply)) return reply
     const owner = parseInput(GoalOwnerSchema, request.params, reply, 'params')

@@ -6,7 +6,7 @@ import { createT3ExecutionIssuerTransport } from '../src/facades/executors/t3-se
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 import { executorId, enrollmentId, offerId, requestId, review, offer, approval } from './support/execution-issuer-fixture'
 
-const root = '/api/t3/execution/issuer-enrollments'
+const root = '/api/v1/executors/t3/execution/issuer-enrollments'
 const fixture = () => {
   activateTeamContent({ apiOrigin: 'https://api.example', userId: 'synthetic', organizationId: 'org', teamId: 'team' })
   const lifetime = new AbortController()
@@ -32,7 +32,7 @@ test('current selected computer discovery and return list use the canonical HTTP
   })
   assert.deepEqual(await transport.discover(), [offer])
   assert.deepEqual(await transport.list(), [review])
-  assert.deepEqual(paths, [`https://api.example/api/t3/execution/issuer-offers?executorId=${executorId}`,
+  assert.deepEqual(paths, [`https://api.example/api/v1/executors/t3/execution/issuer-offers?executorId=${executorId}`,
     `https://api.example${root}?executorId=${executorId}`])
 })
 

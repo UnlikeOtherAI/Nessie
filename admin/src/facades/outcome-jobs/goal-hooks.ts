@@ -8,7 +8,7 @@ export const useGoalControl = () =>
     waitForInvalidation: true,
     invalidate: [taskKeys.all, outcomeJobKeys.all],
     mutationFn: (api, input) =>
-      api.post<GoalView>(`/api/goals/${input.owner.kind}/${input.owner.id}`, {
+      api.post<GoalView>(`/api/v1/tasks/goals/${input.owner.kind}/${input.owner.id}`, {
         action: input.action,
         revision: input.revision,
       }),
@@ -17,7 +17,7 @@ export const useGoalControl = () =>
 export const useGoalView = (owner: GoalOwner, enabled: boolean) =>
   useApiQuery<GoalView>({
     enabled,
-    path: `/api/goals/${owner.kind}/${owner.id}`,
+    path: `/api/v1/tasks/goals/${owner.kind}/${owner.id}`,
     placeholderData: undefined,
     queryKey: outcomeJobKeys.goal(owner.kind, owner.id),
   })

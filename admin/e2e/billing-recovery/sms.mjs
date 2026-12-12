@@ -47,35 +47,35 @@ const createCase = async (locale, canManage, width) => {
     const req = route.request(), url = new URL(req.url())
     const json = (data) => route.fulfill({ json: { data } })
     const refused = (status, code) => route.fulfill({ status, json: { error: { code, message: 'Private diagnostic' } } })
-    if (url.pathname === '/api/billing/capability') return state.capabilityError ? refused(503, 'UNAVAILABLE')
+    if (url.pathname === '/api/v1/billing-platform/billing/capability') return state.capabilityError ? refused(503, 'UNAVAILABLE')
       : json({ canManageBilling: canManage, canReadTeamUsage: false, canReadStatement: canManage, scope: {
         organisationId: base.ids.mailbox, teamId: base.ids.team, tokenVersion: 1, userId: base.ids.user,
       } })
-    if (url.pathname === '/api/billing/credits/funding-request') {
+    if (url.pathname === '/api/v1/billing-platform/billing/credits/funding-request') {
       state.requests.push({ body: req.postDataJSON(), locale: url.searchParams.get('locale') })
       return json({ delivered: state.delivered })
     }
-    if (['/api/billing/credits', '/api/billing/statement'].includes(url.pathname)) {
+    if (['/api/v1/billing-platform/billing/credits', '/api/v1/billing-platform/billing/statement'].includes(url.pathname)) {
       state.retiredReads.push(url.pathname)
       return refused(410, 'RETIRED_FIXTURE')
     }
-    if (url.pathname.startsWith('/api/billing/')) {
+    if (url.pathname.startsWith('/api/v1/billing-platform/billing/')) {
       state.financialReads.push(url.pathname)
       if (!canManage) return refused(403, 'BILLING_MANAGER_REQUIRED')
     }
-    if (url.pathname === '/api/billing/overview') {
+    if (url.pathname === '/api/v1/billing-platform/billing/overview') {
       assert.equal(url.searchParams.get('locale'), locale)
       return state.creditsError ? refused(503, 'UNAVAILABLE') : json(organisationOverview({ credits, statement, subject, locale }))
     }
-    if (url.pathname === '/api/billing/recurring-addons') return json(organisationAddons(subject,
+    if (url.pathname === '/api/v1/billing-platform/billing/recurring-addons') return json(organisationAddons(subject,
       credits.collection.stripe_mode === 'live' ? 'live' : 'sandbox', 'sms-visible-options').recurring_addons)
-    if (url.pathname === '/api/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
+    if (url.pathname === '/api/v1/billing-platform/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
       suggested_region: null, suggested_currency: null, suggested_from: null })
-    if (url.pathname.startsWith('/api/billing/')) return refused(503, 'TEST_ONLY')
-    if (url.pathname === '/api/comms/outreach/batches' && req.method() === 'GET') {
+    if (url.pathname.startsWith('/api/v1/billing-platform/billing/')) return refused(503, 'TEST_ONLY')
+    if (url.pathname === '/api/v1/comms/outreach/batches' && req.method() === 'GET') {
       return json({ rows: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } })
     }
-    if (url.pathname === '/api/comms/sms/conversations') return refused(402, 'BILLING_SMS_INSUFFICIENT_CREDITS')
+    if (url.pathname === '/api/v1/comms/sms/conversations') return refused(402, 'BILLING_SMS_INSUFFICIENT_CREDITS')
     if (url.pathname === `/api${path}/replies` && req.method() === 'POST') {
       const body = req.postDataJSON()
       state.sent.push(body)
@@ -88,7 +88,7 @@ const createCase = async (locale, canManage, width) => {
       return state.accepted ? json({ messageId: saved.id, deliveryState: 'sent' })
         : refused(402, 'BILLING_SMS_INSUFFICIENT_CREDITS')
     }
-    if (url.pathname === `/api${path}` || url.pathname === '/api/comms/endpoints') {
+    if (url.pathname === `/api${path}` || url.pathname === '/api/v1/comms/endpoints') {
       let answer
       await base.respond({ fulfill: (value) => { answer = value } }, req)
       const payload = JSON.parse(answer.body)

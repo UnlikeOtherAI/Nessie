@@ -38,7 +38,7 @@ file is the rule**.
   [the Apps standard](app-store.md).
 - **A verb's arguments are one input schema, parsed by every door that takes
   them.** `ticket_create` is the first: `CreateTicketInputSchema` in
-  `@nessie/schemas` (`task-create.ts`) is what `POST /api/tasks`, the builtin's
+  `@nessie/schemas` (`task-create.ts`) is what `POST /api/v1/tasks`, the builtin's
   handler and `nessie_task_create` parse; the builtin's `parameters` and the
   MCP tool's input schema are generated from it (`createTicketFieldsFor`) with
   each door's own words, and `createProjectTask` takes the schema's output as
@@ -62,7 +62,7 @@ file is the rule**.
   (also `team-structure.ts`) mirror the current creation routes: any active member
   may create a project in their selected team; team creation requires organisation
   administration. Binding reproduces all four gates of
-  `POST /api/agents/:agentId/bindings` (channel membership, the system-channel
+  `POST /api/v1/agents/:agentId/bindings` (channel membership, the system-channel
   refusal, owner-or-admin, `checkPolicy('agent','bind')`); trigger creation parses the
   route's own `CreateAgentTriggerBodySchema` and refuses a schedule with no UOA
   identity on a signing deployment. Because `api/src/services/*` is unreachable
@@ -77,7 +77,7 @@ file is the rule**.
   comes from the live `OrganizationMember` row at call time, not from the run's
   enqueue-time `actorContext`. **A tool that takes an id ships with the read
   that resolves it**: in the UI the owner picks the agent from a list, so
-  `agent_list` (→ `listAgentsForUser`, `GET /api/agents`'s own entitlement
+  `agent_list` (→ `listAgentsForUser`, `GET /api/v1/agents`'s own entitlement
   scoping) is what makes `agent_bind_channel` / `agent_trigger_create` usable on
   an agent the user merely named. Details: `AGENTS.md` → "Personal assistant —
   team provisioning".
@@ -112,7 +112,7 @@ file is the rule**.
   (`PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS`, over `BUILTIN_TOOL_DEFINITIONS`): a
   capability grant (`project_operator` — the PA reaches the operator verbs on
   its own arm) and a workflow-only step tool are registry rows no agent holds.
-  The API resolves that set onto every `/api/tools` row as
+  The API resolves that set onto every `/api/v1/integrations/tools` row as
   `heldByPersonalAssistant`, and onto Admin › Tools' registry records under
   the same name, so no client re-derives it. The worker's gate (`authorizeToolCall`) applies
   it; every surface that reports whether an agent holds an explicit builtin
@@ -133,12 +133,12 @@ file is the rule**.
   presence receives no private to-do tools. Task-owned Checklist follows ticket access. Personal templates save active without
   organisation publication; shared-agent proposals still need admin approval.
   The PA's Access list
-  (`usePersonalAssistantToolCatalog`) renders the same rule from `/api/tools`,
+  (`usePersonalAssistantToolCatalog`) renders the same rule from `/api/v1/integrations/tools`,
   every row on and no switch, and says "every built-in tool": connectors,
   machines and connected-mailbox reach are decided elsewhere. Admin › Tools
   shows the PA's row on an explicit builtin on and disabled
   (`heldByPersonalAssistant` on the registry record). `ticket_board_create`
-  works for the PA as `POST /api/projects/:projectId/boards` does — the named
+  works for the PA as `POST /api/v1/tasks/projects/:projectId/boards` does — the named
   project, through `projectFor`, the gate every ticket tool's PA arm uses —
   rather than refusing it as a non-shared agent. Like `project_create`, which
   already makes a project with its first board, it is not
@@ -165,7 +165,7 @@ file is the rule**.
   `meeting_link_create` names a team rather than a channel, so it passes the
   run's own tenant (`resolveActingMember`'s `organizationId`) as
   `createCallLinkForTeamUser`'s required `organizationId` with
-  `entitlement: 'team_member'`, exactly as `POST /api/meetings/links` passes
+  `entitlement: 'team_member'`, exactly as `POST /api/v1/messaging/meetings/links` passes
   the session's tenant; a team outside that organisation is the same
   indistinguishable `Team not found`.
   An unattended run has no requesting user and must refuse before minting.
@@ -386,20 +386,20 @@ a global agent on its own home DM are in the invariants above.
 Per-tool facts:
 
 - `agent_list` → `listAgentsForUser` (`safe: true`). Any active member, matching
-  `GET /api/agents` and scoped by the same entitlement the Agents page uses —
+  `GET /api/v1/agents` and scoped by the same entitlement the Agents page uses —
   never narrowed by the session's project/team. It exists because
   `agent_bind_channel` and `agent_trigger_create` take an `agentId` an owner
   would pick from a list. Output is name, role, `agentId` and bound channels;
   the read stamps the sink (private agents, and non-public bound channels).
 - `channel_create` → `createChannelForUser`. Any active member, matching `POST
-  /api/channels`. The team defaults from the run context: explicit `teamId`,
+  /api/v1/messaging/channels`. The team defaults from the run context: explicit `teamId`,
   else the session tenant/action team, else the team of the channel the
   conversation is in — never an invented default.
 - `agent_create` is in this file but **not reachable from the PA** — it carries
   `identityDelegatedOnly`, so only the Agent Designer calls it (above), and the
   PA hands the conversation over with `agent_handoff`. It maps to
   `assertAgentModelSelection` + `createAgentRecord`, is member-level like
-  `POST /api/agents`, accepts optional `visibility`, and exposes no
+  `POST /api/v1/agents`, accepts optional `visibility`, and exposes no
   `agentKind`/`systemManaged`/`surfacePolicy`/`delegationMode`/`parentAgentId`;
   private creation stamps the acting member as owner and atomically provisions
   the owner-only home DM. `assertGenericAgentToolPolicyInput` refuses every
@@ -411,7 +411,7 @@ Per-tool facts:
   A named organisation-paid pair is refused (`AGENT_MODEL_TIER_REQUIRED`), and
   the Designer's catalogue lists the offered tiers with the model each runs on.
 - `agent_conversations_list` → `listAgentConversationsForUser` (`safe: true`),
-  mirroring `GET /api/agents/:agentId/conversations`, and
+  mirroring `GET /api/v1/agents/:agentId/conversations`, and
   `agent_conversation_start` → `startAgentConversation`, mirroring
   `POST` on the same path — both in
   `packages/team-admin/src/agent-conversations.ts`, both member-level, both
@@ -426,7 +426,7 @@ Per-tool facts:
   into the origin thread. It is deliberately allowed on unattended runs: a
   scheduled "every morning, ask the researcher to…" is the point.
 - `agent_bind_channel` → `bindAgentToChannel`. Reproduces all four gates of
-  `POST /api/agents/:agentId/bindings`: channel membership
+  `POST /api/v1/agents/:agentId/bindings`: channel membership
   (`getChannelIfMember`), the system-channel refusal (any non-null
   `systemChannelType`), owner, and `checkPolicy(…, 'agent', 'bind', …)`.
 - `agent_trigger_create` → `createAgentTrigger`, parsing the route's own
@@ -441,7 +441,7 @@ Per-tool facts:
   sentence ([ticket-work.md](ticket-work.md)).
 - `agent_avatar_generate` (also `identityDelegatedOnly`, so the Designer's
   alone) → `generateAgentAvatar` + `updateAgentAvatar`, mirroring
-  `POST /api/agents/:agentId/avatar/generate` in its exact order — the
+  `POST /api/v1/agents/:agentId/avatar/generate` in its exact order — the
   accessibility read first, then `assertAgentEditAuthority`, and only then the
   billed Ledger call — followed by the confirming `PATCH …/avatar`. It runs both
   halves because a conversation has no preview to accept, and its refusals are
@@ -450,7 +450,7 @@ Per-tool facts:
   `canEditAgent`. Mirroring the route is the rule; matching a sibling tool's
   phrasing is not. A named `style` is remembered through the settings cascade
   (`agentAvatar.style`, see [scoped-settings.md](scoped-settings.md)) and a
-  locked house style refuses that write exactly as `PUT /api/settings` would;
+  locked house style refuses that write exactly as `PUT /api/v1/workflows/settings` would;
   `instructions` describe one portrait and are never stored.
 
 Three more (`worker/src/run/pa-tools/team-structure.ts`) cover the
@@ -461,7 +461,7 @@ Organisation → Team → Project → Channel; see
 is, so they are left as-is until the foreign key is flipped.)
 
 - `project_list` → `listProjectsForUser` + `listTeamsForOrganization`. Any
-  active member, matching `GET /api/projects`, inside the selected team.
+  active member, matching `GET /api/v1/tasks/projects`, inside the selected team.
   Organisation owners and admins see that team's projects; other members see
   the projects their access permits. Associated non-system teams are narrowed
   by those projects and the selected team. It is the read that
@@ -470,12 +470,12 @@ is, so they are left as-is until the foreign key is flipped.)
   membership arm: an owner reads by role, so stamping would compute a basis the
   requesting owner does not satisfy (the `recordVisibleAgentRead` reasoning).
 - `project_create` → `createProjectForUser`. **Any active member with access to
-  the selected team**, matching `POST /api/projects`; defaults to that team and
+  the selected team**, matching `POST /api/v1/tasks/projects`; defaults to that team and
   refuses placement in another. It creates the route's single owner-membership
   row, default board and General channel. Ordinary agents additionally need the
   live-turn `project_creator` or `project_operator` grant described above.
 - `team_create` → `createTeamForUser`. **Organisation owner or admin**, matching `POST
-  /api/teams`; a `projectId` outside the organisation gets the route's own
+  /api/v1/identity/teams`; a `projectId` outside the organisation gets the route's own
   indistinguishable "not found".
 
 There is deliberately no project-shaped shortcut inside `createChannelForUser`:
@@ -508,7 +508,7 @@ Private-agent transfer is deliberately unsupported: the owner-only home DM
 encodes the steward, so an `ownerUserId` change is refused with
 `AGENT_PRIVATE_TRANSFER_UNSUPPORTED` until the agent is published. When a
 private owner is deactivated, the organisation-management Members surface receives only the
-aggregate count from `GET /api/agents/paused-private-count` — never rows or
+aggregate count from `GET /api/v1/agents/paused-private-count` — never rows or
 names.
 
 Private creation is one transaction: the agent, its
@@ -534,7 +534,7 @@ the same reason; `api/src/contracts` re-exports them.
 
 **Knowledge: `kb_page_presence`** mirrors the participant strip a person sees
 at the top of a document or spreadsheet — the same `collab.presence` lane,
-read by the same collector `GET /api/knowledge-base/pages/:pageId/presence`
+read by the same collector `GET /api/v1/knowledge/pages/:pageId/presence`
 uses, under `kb_page_read`'s admission. Every agent holds it where it holds `kb_page_read`;
 a shared-channel PA presence does not (`PA_PRESENCE_PRIVATE_READ_TOOL_IDS`). See
 [collaboration presence](collaboration-presence.md#agents).
@@ -562,7 +562,7 @@ the household addendum's place (`personalAssistantInstructionsFor(interface,
 Focused gates: `test:family-helpers` on `@nessie/worker` and
 `@nessie/team-admin`, `test:family-rules`.
 
-`member_guidance_add` mirrors `POST /api/people/:userId/guidance` exactly: a
+`member_guidance_add` mirrors `POST /api/v1/identity/people/:userId/guidance` exactly: a
 live requester who is one of the run's team's admins by their live role,
 adding a line for an ordinary member of that team — never themselves, never
 another admin — through the same `resolveSupervisionStanding` and the same
@@ -584,7 +584,7 @@ them from there:
   reconstructs that person for a webhook or an event exactly as for a
   schedule (`worker/src/control/trigger-identity.test.ts`). The fire is still
   not a live turn: `requiresLiveRequester` tools stay closed to it, as they
-  do on a `schedule_task` fire. `POST /api/triggers/:id/reauthorize` repairs
+  do on a `schedule_task` fire. `POST /api/v1/workflows/triggers/:id/reauthorize` repairs
   a PA trigger of any type, since each carries the identity it re-stamps.
   On a local install, the fire checks its saved organisation, team and project
   membership before identity admission. Lost local access is a restore-access
@@ -597,7 +597,7 @@ them from there:
   neither lists nor reaches it, and that team's own PA conversation is the only
   target there (`personalAssistantTriggerAuthorWhere`,
   `api/test/personal-assistant-trigger-routes.test.ts`).
-  `GET /api/triggers`, `/api/triggers/scheduled` and the admin overview list a
+  `GET /api/v1/workflows/triggers`, `/api/v1/workflows/triggers/scheduled` and the admin overview list a
   viewer's own PA triggers and nobody else's. Anyone else changing one would
   steer somebody's assistant as them. Managing triggers stays an
   organisation owner’s or admin’s action, as it is for every agent.
@@ -610,7 +610,7 @@ them from there:
   conversation (`AgentTriggerPanel`, offered to an owner by
   `isConversationTriggersTabAvailable`, which mirrors the holder rule through
   `holdsTriggers`), and Automations, where the registry adds the viewer's
-  own PA record because `GET /api/agents` leaves it out. The editor offers
+  own PA record because `GET /api/v1/agents` leaves it out. The editor offers
   the PA only the types it may hold, and a board column's or a folder's
   doorway never offers it (`agentsForTriggerType`). A global agent holds no
   trigger, so its conversation offers no Triggers tab. The PA's shared agent

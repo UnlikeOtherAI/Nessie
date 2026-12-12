@@ -42,7 +42,7 @@ test('paired supplier saves keep existing references and distinguish vendors wit
     requestInit: { headers: { Authorization: `Bearer ${fixture.tokens.full}` } },
   }))
   const input = { action: 'supplier', name: 'Workshop Parts', reference: 'VAT-23' }
-  const save = (command = input, key = randomUUID()) => fixture.person('POST', '/api/finance/cash', { key, command })
+  const save = (command = input, key = randomUUID()) => fixture.person('POST', '/api/v1/finance/cash', { key, command })
   const key = randomUUID()
   const original = await save(input, key)
   assert.equal(original.status, 200)
@@ -120,8 +120,8 @@ test('paired payable proposals recover and record six approvals through signed F
   for (const action of ['bill', 'payment', 'credit', 'reversal', 'reverseCredit', 'voidBill'])
     assert.ok(JSON.stringify(descriptor.inputSchema).includes(`"${action}"`), action)
 
-  const route = '/api/finance/proposals'
-  const payable = '/api/finance/cash/payables?supplierId=' + fixture.supplierId
+  const route = '/api/v1/finance/proposals'
+  const payable = '/api/v1/finance/cash/payables?supplierId=' + fixture.supplierId
   const date = '2026-01-02'
   const readBill = async (billId?: string) => {
     const result = await fixture.person('GET', payable + (billId ? '&billId=' + billId : ''))
@@ -207,7 +207,7 @@ test('paired payable proposals recover and record six approvals through signed F
   assert.equal(entries.find(entry => entry.id === reversal.entryId)?.reversesId, payment.entryId)
 
   const currentBill = (await approve({ ...bill, reference: 'Allocate recorded debit' })).billId
-  const existing = await fixture.person('POST', '/api/finance/cash', { key: randomUUID(), command: {
+  const existing = await fixture.person('POST', '/api/v1/finance/cash', { key: randomUUID(), command: {
     action: 'entry', accountId: fixture.accountId, date, amount: '-4.00', description: 'Earlier debit',
     supplierId: fixture.supplierId, receiptId: null,
   } })
@@ -216,7 +216,7 @@ test('paired payable proposals recover and record six approvals through signed F
   const cashCount = () => fixture.prisma.financeCashEntry.count({ where: { accountId: fixture.accountId } })
   const beforeLink = await cashCount()
   const entryQuery = { supplierId: fixture.supplierId, billId: currentBill }
-  const queryPath = '/api/finance/cash/payables/payment-entries?' + new URLSearchParams(entryQuery)
+  const queryPath = '/api/v1/finance/cash/payables/payment-entries?' + new URLSearchParams(entryQuery)
   assert.ok((await fixture.person('GET', queryPath)).body?.data)
   const readCandidates = () => run('read', 'nessie_finance_payable_get', { mode: 'entries', entryQuery })
   assert.deepEqual((await readCandidates()).entries.map((row: { id: string }) => row.id), [existingEntryId])
@@ -232,7 +232,7 @@ test('paired payable proposals recover and record six approvals through signed F
   assert.equal(allocated.entryId, existingEntryId)
   assert.equal((await readBill(currentBill)).selectedBill?.due.amount, '6.00')
   assert.deepEqual((await readCandidates()).entries, [])
-  const blocked = await fixture.person('POST', '/api/finance/cash', { key: randomUUID(), command: {
+  const blocked = await fixture.person('POST', '/api/v1/finance/cash', { key: randomUUID(), command: {
     action: 'reverseEntry', entryId: existingEntryId, date, description: 'One live payable claim',
   } })
   assert.equal(blocked.status, 409)
@@ -466,7 +466,7 @@ test('paired Finance discovers, recovers and verifies a receipt over Streamable 
   assert.equal((await read(reader, receiptId)).status, 'unposted')
   assert.equal((await run(reader, 'read', tools.changes, { key: proposal.id })).data.committed, false)
 
-  const route = '/api/finance/proposals'
+  const route = '/api/v1/finance/proposals'
   const personalReview = await fixture.person('GET', `${route}/${proposal.id}`)
   assert.equal(personalReview.status, 200)
   assert.deepEqual(FinanceCashReceiptProposalSchema.parse(personalReview.body?.data), proposal)
@@ -515,7 +515,7 @@ test('paired Finance discovers, recovers and verifies a receipt over Streamable 
   assert.equal(completed.status, 'posted')
   assert.equal(completed.movement?.id, result.receipt.entryId)
   assert.equal(completed.history.filter(event => event.kind === 'posted').length, 1)
-  const browserReadback = await fixture.person('GET', `/api/finance/cash/receipts/${receiptId}`)
+  const browserReadback = await fixture.person('GET', `/api/v1/finance/cash/receipts/${receiptId}`)
   assert.equal(browserReadback.status, 200, JSON.stringify(browserReadback.body))
   const browserReceipt = FinanceCashReceiptDetailSchema.parse(browserReadback.body?.data)
   assert.deepEqual(browserReceipt.movement, completed.movement)
@@ -538,7 +538,7 @@ test('paired Finance discovers, recovers and verifies a receipt over Streamable 
   }), { code: 'FINANCE_PERSON_REQUIRED' })
   const interrupted = FinanceCashReceiptProposalSchema.parse(withdrawHandoff.proposal)
   const renamed = 'Renamed during review'
-  const rename = (old: string, name: string) => fixture.person('POST', '/api/finance/cash', { key: randomUUID(),
+  const rename = (old: string, name: string) => fixture.person('POST', '/api/v1/finance/cash', { key: randomUUID(),
     command: { action: 'renameAccount', accountId: interrupted.review.accountId, expectedName: old, name } })
   assert.equal((await rename(interrupted.review.accountName, renamed)).status, 200)
   const changedReview = await fixture.person('POST', `${route}/${interrupted.id}/decision`, {
@@ -551,7 +551,7 @@ test('paired Finance discovers, recovers and verifies a receipt over Streamable 
     decision: 'approved', intentHash: interrupted.intentHash,
   })
   assert.equal(refused.status, 403)
-  const unchanged = await fixture.person('GET', `/api/finance/cash/receipts/${withdrawnId}`)
+  const unchanged = await fixture.person('GET', `/api/v1/finance/cash/receipts/${withdrawnId}`)
   assert.equal(FinanceCashReceiptDetailSchema.parse(unchanged.body?.data).status, 'unposted')
 })
 
@@ -581,7 +581,7 @@ test('paired native settlement retains one effect through explicit human confirm
   const reader = await connect(fixture.tokens.readOnly)
   const sibling = await connect(fixture.tokens.sibling)
   const { run, refusal } = financeCalls()
-  const route = '/api/finance/proposals'
+  const route = '/api/v1/finance/proposals'
   const native = { propose: 'nessie_finance_settlement_propose', review: 'nessie_finance_billing_review',
     operation: 'nessie_finance_operation_get', settlement: 'nessie_finance_settlement_get' }
   const issuer = await fixture.prisma.financeNativeIssuerVersion.findFirstOrThrow({
@@ -612,7 +612,7 @@ test('paired native settlement retains one effect through explicit human confirm
   const pendingLedger = await run(reader, 'read', native.operation, originalKey)
   assert.equal(pendingLedger.isError, false, JSON.stringify(pendingLedger.data))
   assert.equal(pendingLedger.data.receipt, null)
-  const listNative = await fixture.person('GET', `/api/finance/native/settlements/proposals?ledgerId=${fixture.ledgerId}`)
+  const listNative = await fixture.person('GET', `/api/v1/finance/native/settlements/proposals?ledgerId=${fixture.ledgerId}`)
   assert.equal(listNative.status, 200, JSON.stringify(listNative.body))
   assert.deepEqual(FinanceNativeSettlementProposalSchema.array().parse(listNative.body?.data), [nativePending])
   const nativePath = `${route}/${nativePending.id}/decision`
@@ -679,7 +679,7 @@ test('paired native applications conserve partial payment, credit, reversal and 
     return row
   }
   const decide = (row: ReturnType<typeof FinanceNativeApplicationProposalSchema.parse>) =>
-    fixture.person('POST', '/api/finance/proposals/' + row.id + '/decision', {
+    fixture.person('POST', '/api/v1/finance/proposals/' + row.id + '/decision', {
       decision: 'approved', intentHash: row.intentHash,
     })
   const confirm = async (row: ReturnType<typeof FinanceNativeApplicationProposalSchema.parse>) => {
@@ -709,7 +709,7 @@ test('paired native applications conserve partial payment, credit, reversal and 
   assert.equal((await run(sibling, 'write', propose, reverseInput)).isError, true)
   const original = await open('allocation.reverse', reversal)
   assert.deepEqual(original.review.money, money('50.00'))
-  const pending = await fixture.person('GET', '/api/finance/native/allocations/proposals?ledgerId=' + ledgerId)
+  const pending = await fixture.person('GET', '/api/v1/finance/native/allocations/proposals?ledgerId=' + ledgerId)
   assert.equal(pending.status, 200, JSON.stringify(pending.body))
   assert.deepEqual(pending.body?.data, [original])
   await confirm(original)
@@ -728,7 +728,7 @@ test('paired native applications conserve partial payment, credit, reversal and 
   assert.equal((await run(reader, 'read', 'nessie_finance_operation_get', {
     mode: 'native', ledgerId, key: stale.key, action: 'refund.record',
   })).data.receipt, null)
-  const declined = await fixture.person('POST', '/api/finance/proposals/' + stale.id + '/decision', {
+  const declined = await fixture.person('POST', '/api/v1/finance/proposals/' + stale.id + '/decision', {
     decision: 'declined', intentHash: stale.intentHash,
   })
   assert.equal(declined.status, 200, JSON.stringify(declined.body))
@@ -771,7 +771,7 @@ test('paired debt adjustments retain document scope, late review and original re
   const { call, run, refusal } = financeCalls()
   const { ledgerId, invoiceId } = fixture
   const snapshot = { ledgerId }
-  const route = '/api/finance/proposals/'
+  const route = '/api/v1/finance/proposals/'
   const effectiveDate = new Date().toISOString().slice(0, 10)
   const money = (amount: string) => ({ amount, currency: 'GBP' })
   const read = async (name: string, input: Record<string, unknown>) => {
@@ -830,7 +830,7 @@ test('paired debt adjustments retain document scope, late review and original re
   assert.equal(recorded.review.action, 'dispute.record')
   assert.deepEqual(recorded.review.resultingDisputed, money('20.00'))
   assert.equal((await lookup(recorded)).receipt, null)
-  const listed = await fixture.person('GET', '/api/finance/native/debt-adjustments/proposals?'
+  const listed = await fixture.person('GET', '/api/v1/finance/native/debt-adjustments/proposals?'
     + new URLSearchParams({ ledgerId, documentId: invoiceId, documentKind: 'invoice' }))
   assert.equal(listed.status, 200, JSON.stringify(listed.body))
   assert.deepEqual(listed.body?.data, [recorded])

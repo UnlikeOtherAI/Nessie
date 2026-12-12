@@ -222,11 +222,11 @@ const withApp = async (run: (call: Call, context: Harness) => Promise<void>) => 
   }
 }
 
-const PLAN = '/api/inference/tier-plan'
-const RESIDENCY = '/api/inference/residency'
-const REQUIRED = '/api/inference/residency/required'
-const ACCESS = '/api/inference/level-access'
-const TIERS = '/api/inference/tiers'
+const PLAN = '/api/v1/inference/tier-plan'
+const RESIDENCY = '/api/v1/inference/residency'
+const REQUIRED = '/api/v1/inference/residency/required'
+const ACCESS = '/api/v1/inference/level-access'
+const TIERS = '/api/v1/inference/tiers'
 const orgResidency = (teamId?: string) => `${RESIDENCY}?scope=organization${teamId ? `&teamId=${teamId}` : ''}`
 const teamResidency = (teamId: string) => `${RESIDENCY}?scope=team&teamId=${teamId}`
 
@@ -440,7 +440,7 @@ dbTest('the organisation’s place is the default; a team chooses any place; the
     assert.deepEqual(audit.map((row) => row.metadata), [{ required: true }, { required: false }])
 
     for (const key of ['inference.residency', 'inference.levelAccess']) {
-      const generic = await call(owner, 'PUT', `/api/settings/scoped/${key}`, {
+      const generic = await call(owner, 'PUT', `/api/v1/workflows/settings/scoped/${key}`, {
         scope: 'organization', value: 'global',
       })
       assert.equal(generic.status, 400)

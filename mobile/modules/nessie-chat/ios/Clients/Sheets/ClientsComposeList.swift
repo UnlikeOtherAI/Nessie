@@ -10,7 +10,7 @@ struct ClientsComposeList: View {
   @State private var failed = false
   @State private var nameTaken = false
 
-  private let endpoint = "/api/comms/contact-lists"
+  private let endpoint = "/api/v1/comms/contact-lists"
   private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
   var body: some View {

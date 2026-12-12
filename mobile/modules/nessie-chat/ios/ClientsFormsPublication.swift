@@ -4,7 +4,7 @@ import UIKit
 /// Only an explicit null means the team has no provider. A failed or incomplete
 /// settings read cannot enable edits or generate an unprotected embed.
 func clientsFormsChallenge(_ api: ChatAPI) async throws -> ChatValue {
-  let settings = try await api.get("/api/comms/newsletter/settings")
+  let settings = try await api.get("/api/v1/comms/newsletter/settings")
   guard case .object(let object) = settings, let challenge = object["challenge"] else {
     throw ChatFailure(message: formsText("loadFailedOne"))
   }

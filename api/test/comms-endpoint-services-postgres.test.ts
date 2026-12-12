@@ -21,7 +21,7 @@ const servicesApp = (fixture: MetaFixture, userId = fixture.memberId, roles: str
 }
 
 const base = (fixture: MetaFixture, endpointId = fixture.facebookEndpointId) =>
-  `/api/comms/endpoints/${endpointId}/services`
+  `/api/v1/comms/endpoints/${endpointId}/services`
 
 const lookup = (name = 'Stav objednávky') => ({
   name,

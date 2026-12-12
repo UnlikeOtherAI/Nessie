@@ -411,7 +411,7 @@ A family team's `data-shell='family'` tokens and shared parts follow [the family
   wrappers use flex layout so inline baseline space cannot offset the picture
   inside its ring. An agent's picture
   resolves from its **id** through `providers/AgentIdentityProvider.tsx`, since
-  `GET /api/agents` omits `systemManaged` agents — which is why the Personal
+  `GET /api/v1/agents` omits `systemManaged` agents — which is why the Personal
   Assistant was a portrait in the sidebar and a `⚡` in the thread panel; see
   [identity avatars](../done/2026-09-02-identity-avatars.md).
 - **One actor name, and it is never an id.** The two governance surfaces —

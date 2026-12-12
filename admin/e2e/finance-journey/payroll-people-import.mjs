@@ -20,10 +20,10 @@ try {
     assert.equal(response.status(), 200, path)
     return (await response.json()).data
   }
-  const members = await read('/api/team/members?status=ACTIVE&limit=100')
+  const members = await read('/api/v1/identity/team/members?status=ACTIVE&limit=100')
   const member = members.items.find(item => item.displayName === 'Finance test operator')
   assert.ok(member)
-  const payroll = '/api/finance/payroll'
+  const payroll = '/api/v1/finance/payroll'
   const home = await read(payroll)
   const employer = home.employers.find(choice => !home.employees.some(person =>
     person.employerId === choice.id && person.uoaSubject === member.uoaSub))

@@ -33,35 +33,35 @@ const seedApproval = (store: TenantStore) => {
   ])
 }
 
-test('GET /api/approvals never lists another org\'s approvals', async () => {
+test('GET /api/v1/workflows/approvals never lists another org\'s approvals', async () => {
   const store = new TenantStore()
   seedApproval(store)
   const app = makeApp(registerApprovalRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: '/api/approvals' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/approvals' })
   assert.equal(res.statusCode, 200)
   assert.deepEqual((res.json() as { data: unknown[] }).data, [])
   await app.close()
 })
 
-test('GET /api/approvals/:id 404s on another org\'s approval', async () => {
+test('GET /api/v1/workflows/approvals/:id 404s on another org\'s approval', async () => {
   const store = new TenantStore()
   seedApproval(store)
   const app = makeApp(registerApprovalRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: `/api/approvals/${IDS.approvalA}` })
+  const res = await app.inject({ method: 'GET', url: `/api/v1/workflows/approvals/${IDS.approvalA}` })
   assert.equal(res.statusCode, 404)
   await app.close()
 })
 
-test('POST /api/approvals/:id/resolve rejects resolving another org\'s approval', async () => {
+test('POST /api/v1/workflows/approvals/:id/resolve rejects resolving another org\'s approval', async () => {
   const store = new TenantStore()
   const rows = seedApproval(store)
   const app = makeApp(registerApprovalRoutes, store, foreignOwner())
 
   const res = await app.inject({
     method: 'POST',
-    url: `/api/approvals/${IDS.approvalA}/resolve`,
+    url: `/api/v1/workflows/approvals/${IDS.approvalA}/resolve`,
     payload: { resolution: 'approved' },
   })
   assert.equal(res.statusCode, 404)

@@ -32,7 +32,7 @@ export const registerAgentSpecialistRoutes = (app: FastifyInstance, deps: RouteD
     const context = deps.requireActorContext(request, reply)
     return context && deps.requireUserActor(context, reply) ? context : null
   }
-  app.get('/api/agents/:agentId/specialists', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/specialists', async (request, reply) => {
     const context = actor(request, reply)
     if (!context) return reply
     const params = parseInput(RootParams, request.params, reply, 'params')
@@ -43,7 +43,7 @@ export const registerAgentSpecialistRoutes = (app: FastifyInstance, deps: RouteD
       return createApiResponse(AgentSpecialistGraphSchema.parse(graph))
     } catch (error) { return sendSpecialistError(reply, error) }
   })
-  app.get('/api/agents/:agentId/specialists/candidates', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/specialists/candidates', async (request, reply) => {
     const context = actor(request, reply)
     if (!context) return reply
     const params = parseInput(RootParams, request.params, reply, 'params')
@@ -55,7 +55,7 @@ export const registerAgentSpecialistRoutes = (app: FastifyInstance, deps: RouteD
     } catch (error) { return sendSpecialistError(reply, error) }
   })
   // The ready-made sub-agents this agent can be given, and which it already has.
-  app.get('/api/agents/:agentId/specialists/templates', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/specialists/templates', async (request, reply) => {
     const context = actor(request, reply)
     if (!context) return reply
     const params = parseInput(RootParams, request.params, reply, 'params')
@@ -67,7 +67,7 @@ export const registerAgentSpecialistRoutes = (app: FastifyInstance, deps: RouteD
     } catch (error) { return sendSpecialistError(reply, error) }
   })
   // Makes the sub-agent and connects it: the one function the Designer's and the agent's own tools call.
-  app.post('/api/agents/:agentId/specialists/templates/:key', async (request, reply) => {
+  app.post('/api/v1/agents/:agentId/specialists/templates/:key', async (request, reply) => {
     const context = actor(request, reply)
     if (!context) return reply
     const params = parseInput(TemplateParams, request.params, reply, 'params')
@@ -75,7 +75,7 @@ export const registerAgentSpecialistRoutes = (app: FastifyInstance, deps: RouteD
     if (!params || !body) return reply
     try {
       // The instruction documents that follow attribute their inference to
-      // this person, as `POST /api/agents` arranges.
+      // this person, as `POST /api/v1/agents` arranges.
       enterKnowledgeInferenceActorContext(context)
       const added = await addSubAgentTemplate(deps.prisma, {
         avatarGeneration: {
@@ -94,7 +94,7 @@ export const registerAgentSpecialistRoutes = (app: FastifyInstance, deps: RouteD
       return sendSpecialistError(reply, error)
     }
   })
-  app.put('/api/agents/:agentId/specialists/:specialistId', async (request, reply) => {
+  app.put('/api/v1/agents/:agentId/specialists/:specialistId', async (request, reply) => {
     const context = actor(request, reply)
     if (!context) return reply
     const params = parseInput(EdgeParams, request.params, reply, 'params')
@@ -106,7 +106,7 @@ export const registerAgentSpecialistRoutes = (app: FastifyInstance, deps: RouteD
       ))
     } catch (error) { return sendSpecialistError(reply, error) }
   })
-  app.delete('/api/agents/:agentId/specialists/:specialistId', async (request, reply) => {
+  app.delete('/api/v1/agents/:agentId/specialists/:specialistId', async (request, reply) => {
     const context = actor(request, reply)
     if (!context) return reply
     const params = parseInput(EdgeParams, request.params, reply, 'params')

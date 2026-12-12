@@ -74,7 +74,7 @@ export function useDevLoadDemand(api: ChatSession, machineIds: readonly string[]
     if (!foreground || !ids) return undefined
     const ask = () => {
       for (const id of ids.split(',')) {
-        void api.get('/api/executors/' + encodeURIComponent(id) + '/monitor').catch(() => undefined)
+        void api.get('/api/v1/executors/' + encodeURIComponent(id) + '/monitor').catch(() => undefined)
       }
     }
     ask()

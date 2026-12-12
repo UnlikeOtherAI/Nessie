@@ -29,7 +29,7 @@ try {
       otherSlotRefreshes++
       return route.fulfill({ status: 401, json: { error: 'The fixture sign-in has ended' } })
     }
-    if (path === '/api/teams/' + ids.billingTeam + '/avatar') {
+    if (path === '/api/v1/identity/teams/' + ids.billingTeam + '/avatar') {
       assert.ok(route.request().headers().authorization)
       return route.fulfill({ contentType: 'image/png', body: Buffer.from(picture, 'base64') })
     }

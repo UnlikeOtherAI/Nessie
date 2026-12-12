@@ -31,15 +31,15 @@ export const verifyAuthorityRecovery = async ({ browser, device, width, output, 
         const url = new URL(route.request().url())
         const path = url.pathname
         const json = (data) => route.fulfill({ json: { data } })
-        if (path === '/api/billing/capability') {
+        if (path === '/api/v1/billing-platform/billing/capability') {
           capabilityReads += 1
           return json({ canManageBilling: manager, canReadTeamUsage: false, canReadStatement: manager,
             scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
         }
-        if (path.startsWith('/api/billing/')) reads.push(path)
-        if (path === '/api/billing/overview') return manager ? json(overview)
+        if (path.startsWith('/api/v1/billing-platform/billing/')) reads.push(path)
+        if (path === '/api/v1/billing-platform/billing/overview') return manager ? json(overview)
           : route.fulfill({ status: 403, json: { error: { code: 'UOA_BILLING_FORBIDDEN', message: 'Manager required.' } } })
-        if (path === '/api/billing/recurring-addons') {
+        if (path === '/api/v1/billing-platform/billing/recurring-addons') {
           assert.equal(url.searchParams.get('billing_mode'), overview.financial_scope.mode)
           assert.equal(url.searchParams.get('billing_epoch'), overview.financial_scope.epoch)
           assert.equal(url.searchParams.get('billing_revision'), String(overview.financial_scope.revision))
@@ -47,7 +47,7 @@ export const verifyAuthorityRecovery = async ({ browser, device, width, output, 
           return json(scenario === 'addon-mode-mismatch' ? addon.recurring_addons
             : organisationAddons(subject, overview.financial_scope.mode, 'current-binding').recurring_addons)
         }
-        if (path === '/api/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
+        if (path === '/api/v1/billing-platform/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
           suggested_region: null, suggested_currency: null, suggested_from: null })
         return respondBillingShell(route, shell)
       })

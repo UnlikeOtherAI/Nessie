@@ -30,7 +30,7 @@ try {
       localStorage.setItem('nessie.theme.applied', 'nebula')
     })
     await context.route('**/api/**', fixture.respond)
-    await context.routeWebSocket('**/api/activity*', fixture.connect)
+    await context.routeWebSocket('**/api/v1/messaging/activity*', fixture.connect)
     const page = await context.newPage()
     page.setDefaultNavigationTimeout(120_000)
     page.setDefaultTimeout(30_000)

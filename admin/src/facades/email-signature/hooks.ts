@@ -20,7 +20,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { emailSignatureKeys } from './keys'
 
-const BASE = '/api/email-signature'
+const BASE = '/api/v1/comms/email-signature'
 
 export const useSignatureOverview = (enabled = true) =>
   useApiQuery({
@@ -127,7 +127,7 @@ export const useUpdateSignatureValues = (userId: string | null) =>
 export const useMailboxSignatureSettings = (accountId: string | null) =>
   useApiQuery({
     enabled: Boolean(accountId),
-    path: `/api/accounts/${encodeURIComponent(accountId ?? '')}/signature`,
+    path: `/api/v1/identity/accounts/${encodeURIComponent(accountId ?? '')}/signature`,
     queryKey: emailSignatureKeys.mailbox(accountId ?? 'none'),
     schema: MailboxSignatureSettingsSchema,
   })
@@ -135,7 +135,7 @@ export const useMailboxSignatureSettings = (accountId: string | null) =>
 export const useSetMailboxSignatureSettings = (accountId: string | null) =>
   useApiMutation<MailboxSignatureSettings, UpdateMailboxSignatureSettingsBody>({
     mutationFn: (api, body) =>
-      api.put(`/api/accounts/${encodeURIComponent(accountId ?? '')}/signature`, body, undefined, MailboxSignatureSettingsSchema),
+      api.put(`/api/v1/identity/accounts/${encodeURIComponent(accountId ?? '')}/signature`, body, undefined, MailboxSignatureSettingsSchema),
     onSuccess: (settings, _vars, { queryClient }) => {
       queryClient.setQueryData(emailSignatureKeys.mailbox(accountId ?? 'none'), settings)
       void queryClient.invalidateQueries({ queryKey: emailSignatureKeys.overview })

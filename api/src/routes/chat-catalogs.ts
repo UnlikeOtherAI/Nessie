@@ -61,7 +61,7 @@ const agentCardCatalogDefinition = {
   protocolVersion: '1.0',
   catalogId: AGENT_CARD_CATALOG_ID,
   title: 'Nessie agent card presenter',
-  description: 'Nessie renders this surface from GET /api/agent-cards/{cardId} for the current viewer.',
+  description: 'Nessie renders this surface from GET /api/v1/agents/agent-cards/{cardId} for the current viewer.',
   instructions: 'Basic controls bind to /fields/{key}. Text, numeric text and dates use strings, checkboxes use '
     + 'booleans, and choice pickers use string arrays. Optional free text binds to /ownAnswers/{key}. '
     + 'SecureCapture delegates entry to the host. Its value is absent from the data model and action context. '

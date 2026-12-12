@@ -16,7 +16,7 @@ export async function verifyStatementPeriod(page, origin) {
   const [report] = await Promise.all([
     page.waitForResponse(response => {
       const url = new URL(response.url())
-      return url.pathname === '/api/finance/general-ledger/reports' && changedRange(url)
+      return url.pathname === '/api/v1/finance/general-ledger/reports' && changedRange(url)
     }),
     page.waitForURL(changedRange),
     page.keyboard.press('Enter'),

@@ -66,7 +66,7 @@ export const usePreviewTableImport = () => {
   const api = useApiClient()
   return useMutation({
     mutationFn: (source: TableImportSourceRequest) =>
-      api.post('/api/tables/imports/preview', source, undefined, TableImportProposalSchema),
+      api.post('/api/v1/tables/imports/preview', source, undefined, TableImportProposalSchema),
   })
 }
 
@@ -81,7 +81,7 @@ export const useStartTableImport = () => {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (start: TableImportStartRequest) =>
-      api.post('/api/tables/imports', start, undefined, TableImportSchema),
+      api.post('/api/v1/tables/imports', start, undefined, TableImportSchema),
     ...GETTING_READY_RETRY,
     onSuccess: async (started) => {
       client.setQueryData(tableKeys.import(started.id), started)
@@ -100,7 +100,7 @@ export const useTableImport = (importId: string | undefined) => {
     enabled: Boolean(importId),
     queryKey: tableKeys.import(importId ?? ''),
     queryFn: async () => {
-      const current = await api.get(`/api/tables/imports/${encodeURIComponent(importId ?? '')}`, TableImportSchema)
+      const current = await api.get(`/api/v1/tables/imports/${encodeURIComponent(importId ?? '')}`, TableImportSchema)
       // The rows it inserted show in the table once it is done.
       if (!RUNNING.has(current.state)) await client.invalidateQueries({ queryKey: tableKeys.rows(current.tableId) })
       return current

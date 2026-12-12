@@ -34,7 +34,7 @@ dbTest('board removal API requires authority and explicit disposition; archive r
     },
   } as unknown as RouteDeps)
   t.after(async () => { await app.close(); await s.cleanup(); await prisma.$disconnect() })
-  const url = `/api/projects/${s.projectId}/boards/${s.devBoard.id}/remove`
+  const url = `/api/v1/tasks/projects/${s.projectId}/boards/${s.devBoard.id}/remove`
   const post = (payload: unknown) => app.inject({ method: 'POST', url, payload: payload as object })
   assert.equal((await post({ action: 'delete', confirmed: true })).statusCode, 403)
   canModify = true
@@ -44,15 +44,15 @@ dbTest('board removal API requires authority and explicit disposition; archive r
   assert.equal((await post({ action: 'move', targetBoardId: s.otherProjectBoard.id })).statusCode, 400)
   assert.equal((await prisma.board.count({ where: { id: s.devBoard.id } })), 1)
   assert.equal((await post({ action: 'archive' })).statusCode, 200)
-  const active = await app.inject({ method: 'GET', url: `/api/projects/${s.projectId}/boards` })
+  const active = await app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${s.projectId}/boards` })
   assert.deepEqual(active.json().data.map((board: { id: string }) => board.id), [s.board.id])
-  const archived = await app.inject({ method: 'GET', url: `/api/projects/${s.projectId}/boards?archived=true` })
+  const archived = await app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${s.projectId}/boards?archived=true` })
   assert.deepEqual(archived.json().data.map((board: { id: string }) => board.id), [s.devBoard.id])
   assert.ok(archived.json().data[0].archivedAt)
   const emptyProject = await prisma.project.create({
     data: { name: 'No boards', organizationId: s.organizationId, teamId, visibility: 'public' },
   })
-  const list = (projectId: string) => app.inject({ method: 'GET', url: `/api/projects/${projectId}/boards` })
+  const list = (projectId: string) => app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${projectId}/boards` })
   canModify = false
   canRead = false
   actorId = s.outsiderId
@@ -71,7 +71,7 @@ dbTest('board removal API requires authority and explicit disposition; archive r
   await prisma.project.update({ where: { id: s.projectId }, data: { visibility: 'protected' } })
   assert.equal((await list(s.projectId)).statusCode, 404)
   assert.equal((await app.inject({
-    method: 'GET', url: `/api/projects/${s.projectId}/boards?archived=true`,
+    method: 'GET', url: `/api/v1/tasks/projects/${s.projectId}/boards?archived=true`,
   })).statusCode, 404)
   assert.equal((await post({ action: 'delete', confirmed: true })).statusCode, 404)
   assert.equal((await prisma.board.count({ where: { id: s.devBoard.id } })), 1)

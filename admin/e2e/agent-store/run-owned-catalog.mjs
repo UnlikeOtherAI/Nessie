@@ -74,7 +74,7 @@ const checkBuiltinApp = async (page, fixture, viewportName) => {
   await connected.waitFor()
   assert.equal((await connected.getByTestId('app-card-action').innerText()).trim(), 'Manage')
   assert.deepEqual(await page.evaluate(() => window.__agentStore.calls
-    .filter((call) => call.path.includes('/connect') || call.path.startsWith('/api/mcp/instances'))), [])
+    .filter((call) => call.path.includes('/connect') || call.path.startsWith('/api/v1/integrations/mcp/instances'))), [])
 }
 
 const admin = await startAdmin()
@@ -175,7 +175,7 @@ try {
     await page.getByTestId('app-reconnect-a0000000-0000-4000-8000-000000000999').click()
     await page.getByRole('dialog').waitFor()
     assert.deepEqual(await page.evaluate(() => window.__agentStore.calls), [{
-      body: {}, method: 'POST', path: '/api/app-connections/a0000000-0000-4000-8000-000000000999/reconnect',
+      body: {}, method: 'POST', path: '/api/v1/integrations/app-connections/a0000000-0000-4000-8000-000000000999/reconnect',
     }], 'Recovery uses the existing account endpoint, never new-account creation')
     await checkBuiltinApp(page, fixture, viewportName)
     assert.deepEqual(failures, [])

@@ -27,7 +27,7 @@ dbTest('private ended-work metadata requires both historical and current ticket 
     }),
     requireUserActor: () => true,
   } as never)
-  const read = () => app.inject({ method: 'GET', url: `/api/threads/${s.thread.id}/ticket-work` })
+  const read = () => app.inject({ method: 'GET', url: `/api/v1/tasks/threads/${s.thread.id}/ticket-work` })
   try {
     const card = await s.prisma.message.create({ data: {
       threadId: s.thread.id, role: 'assistant', agentId: s.agent.id, content: 'Tickets',

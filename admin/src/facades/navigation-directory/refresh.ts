@@ -80,12 +80,12 @@ export const refreshDirectoryRecord = (
         ])
         if (!isCurrentTeamContent(content)) return
         if (event.kind === 'channel') {
-          const row = await api.get(`/api/channels/${event.id}`, ChannelDirectoryEntrySchema)
+          const row = await api.get(`/api/v1/messaging/channels/${event.id}`, ChannelDirectoryEntrySchema)
           if (!isCurrentTeamContent(content)) return
           cacheDirectoryChannel(cache, event.id, row.access === 'full' ? row.channel : null)
           if (row.access === 'limited') cache.setQueryData(channelKeys.detail(event.id), row)
         } else {
-          const row = await api.get(`/api/projects/${event.id}`, ProjectDirectoryEntrySchema)
+          const row = await api.get(`/api/v1/tasks/projects/${event.id}`, ProjectDirectoryEntrySchema)
           if (!isCurrentTeamContent(content)) return
           cacheDirectoryProject(cache, event.id, row.access === 'full' ? row.project : null)
         }

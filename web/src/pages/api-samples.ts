@@ -66,7 +66,7 @@ export const signInResponse = `{
 export const refreshRequest = `curl -sS -X POST https://api.example.com/api/auth/refresh \\
   --cookie nessie.cookies --cookie-jar nessie.cookies`
 
-export const channelsRequest = `curl -sS https://api.example.com/api/channels \\
+export const channelsRequest = `curl -sS https://api.example.com/api/v1/messaging/channels \\
   -H "Authorization: Bearer $TOKEN"`
 
 export const channelsResponse = `{
@@ -87,7 +87,7 @@ export const channelsResponse = `{
   ]
 }`
 
-export const postRequest = `curl -sS https://api.example.com/api/threads/c41a…/messages \\
+export const postRequest = `curl -sS https://api.example.com/api/v1/messaging/threads/c41a…/messages \\
   -H "Authorization: Bearer $TOKEN" \\
   -H 'Content-Type: application/json' \\
   -H 'Idempotency-Key: 0f9c2d16-8f4a-4c1e-9a77-6b0d4f2e1a53' \\

@@ -23,11 +23,11 @@ import type { RouteDeps } from './types.js'
 /**
  * Model tiers and the installation's plan.
  *
- * - `GET /api/inference/tiers` — the tiers a team's people may pick, in the
+ * - `GET /api/v1/inference/tiers` — the tiers a team's people may pick, in the
  *   team's place, each with who may choose it and whether the caller may. Any
  *   member; the team is the agent's own (`?agentId=`) or the session's,
- *   exactly as `GET /api/inference/model-tiers` resolves it.
- * - `GET` / `PUT /api/inference/tier-plan` — the installation's plan: instance
+ *   exactly as `GET /api/v1/inference/model-tiers` resolves it.
+ * - `GET` / `PUT /api/v1/inference/tier-plan` — the installation's plan: instance
  *   administration, so `User.superAdmin` and never an organisation's owner.
  *
  * Where models run and who may choose a level: `model-residency-routes.ts`.
@@ -53,7 +53,7 @@ export const registerModelTierPlanRoutes = (app: FastifyInstance, deps: RouteDep
     return false
   }
 
-  app.get('/api/inference/tiers', async (request, reply) => {
+  app.get('/api/v1/inference/tiers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -79,7 +79,7 @@ export const registerModelTierPlanRoutes = (app: FastifyInstance, deps: RouteDep
     return createApiResponse(ModelTierOffersSchema.parse(offers))
   })
 
-  app.get('/api/inference/tier-plan', async (request, reply) => {
+  app.get('/api/v1/inference/tier-plan', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireSuperAdmin(actorContext, reply))) return reply
@@ -88,7 +88,7 @@ export const registerModelTierPlanRoutes = (app: FastifyInstance, deps: RouteDep
     return createApiResponse(ModelTierPlanSettingsSchema.parse(settings))
   })
 
-  app.put('/api/inference/tier-plan', async (request, reply) => {
+  app.put('/api/v1/inference/tier-plan', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireSuperAdmin(actorContext, reply))) return reply

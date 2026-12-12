@@ -41,19 +41,19 @@ const computerMocks = async (context) => {
   await context.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     const respond = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/executors') return respond([executor])
-    if (path === '/api/executor-sessions') return route.fulfill({ json: page([]) })
+    if (path === '/api/v1/executors') return respond([executor])
+    if (path === '/api/v1/executors/executor-sessions') return route.fulfill({ json: page([]) })
     if (path.endsWith('/coding-sessions')) return respond({ canClose: true, sessions: [] })
     if (path.endsWith('/sharing')) return respond(sharing)
     if (path.endsWith('/access')) return respond(access)
-    if (path.endsWith('/agents') && path.startsWith('/api/executors/')) return route.fulfill({ json: page([]) })
+    if (path.endsWith('/agents') && path.startsWith('/api/v1/executors/')) return route.fulfill({ json: page([]) })
     if (path.endsWith('/leases')) return respond([])
     if (path.endsWith('/standing-policies')) return respond({ policies: [] })
-    if (path === '/api/executor-workspace-reviews/mine') return respond([])
-    if (path === '/api/agents') return respond([])
-    if (path === '/api/users') return respond([{ id: ownerId, displayName: 'Alex' }, { id: samId, displayName: 'Sam' }])
-    if (path === '/api/local-inference/hosts') return respond({ hosts: [], meta: { total: 0 } })
-    if (decodeURIComponent(path).startsWith('/api/accounts/computer:')) {
+    if (path === '/api/v1/executors/executor-workspace-reviews/mine') return respond([])
+    if (path === '/api/v1/agents') return respond([])
+    if (path === '/api/v1/identity/users') return respond([{ id: ownerId, displayName: 'Alex' }, { id: samId, displayName: 'Sam' }])
+    if (path === '/api/v1/inference/local/hosts') return respond({ hosts: [] })
+    if (decodeURIComponent(path).startsWith('/api/v1/identity/accounts/computer:')) {
       return respond({ agents: [{ agentId: 'aaaa0000-0000-4000-8000-000000000001', allowed: true, name: 'CTO',
         role: null, tools: null, visibility: 'team' }], canManage: true, manageReason: null, rule: 'listed',
       subjectId: `computer:${executorId}`, toolsLabel: null })

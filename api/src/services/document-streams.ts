@@ -317,7 +317,7 @@ const persistOverride = async (
  * One behaviour from the user's seat, two mechanisms. While the document is
  * still being written the new location is persisted on the session and wins over
  * the model's arguments at save time; once it is saved the page itself moves
- * through the same provider core `POST /api/knowledge-base/pages/:pageId/move`
+ * through the same provider core `POST /api/v1/knowledge/pages/:pageId/move`
  * calls. Disclosure entitlement is checked before any target read or write,
  * with an unreadable session shaped like an absent one. Target authorization
  * is then `canWriteSpace` — the same check the save will make, so a retarget

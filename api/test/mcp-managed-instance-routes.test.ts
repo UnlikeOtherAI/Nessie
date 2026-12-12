@@ -78,10 +78,10 @@ test('generic lifecycle routes return 409 for managed DeepWater without mutation
 
   try {
     const requests = [
-      { method: 'POST' as const, url: `/api/mcp/instances/${INSTANCE_ID}/test` },
-      { method: 'POST' as const, url: `/api/mcp/instances/${INSTANCE_ID}/refresh` },
-      { method: 'POST' as const, url: `/api/mcp/instances/${INSTANCE_ID}/healthcheck` },
-      { method: 'DELETE' as const, url: `/api/mcp/instances/${INSTANCE_ID}` },
+      { method: 'POST' as const, url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/test` },
+      { method: 'POST' as const, url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/refresh` },
+      { method: 'POST' as const, url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/healthcheck` },
+      { method: 'DELETE' as const, url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}` },
     ]
 
     for (const request of requests) {
@@ -134,7 +134,7 @@ test('public instance creation rejects every caller-supplied credential ref befo
     ]) {
       const response = await app.inject({
         method: 'POST',
-        url: '/api/mcp/instances',
+        url: '/api/v1/integrations/mcp/instances',
         payload: {
           catalogEntryId: CATALOG_ID,
           credentialRef,

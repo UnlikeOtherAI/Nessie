@@ -170,7 +170,7 @@ struct ClientsMailCompose: View {
     mediaError = false
     do {
       try await Task.sleep(for: .milliseconds(350))
-      let result = try await api.get("/api/email-media/check", "POST", ["body": checked])
+      let result = try await api.get("/api/v1/comms/email-media/check", "POST", ["body": checked])
       try Task.checkCancellation()
       media = result
       mediaBody = checked
@@ -264,7 +264,7 @@ struct ClientsMailCompose: View {
       if receipt.state == "draft" {
         if let id = receipt.draftID {
           guard gmail, UUID(uuidString: id) != nil else { throw ChatFailure(message: mailText("mail.draftGone")) }
-          let draft = try await api.get("/api/gmail/drafts/" + id)
+          let draft = try await api.get("/api/v1/comms/gmail/drafts/" + id)
           try Task.checkCancellation()
           guard draft["connectionId"].text == route.accountID, draft.id == id else { throw ChatFailure(message: mailText("mail.draftGone")) }
           receipt.state = draft["state"].text
@@ -309,7 +309,7 @@ struct ClientsMailCompose: View {
       guard UUID(uuidString: id) != nil, route.query["draftId"] == nil else {
         throw ChatFailure(message: mailText("mail.draftGone"))
       }
-      let card = try await api.get("/api/agent-cards/" + id)
+      let card = try await api.get("/api/v1/agents/agent-cards/" + id)
       try Task.checkCancellation()
       guard api.isActive else { throw CancellationError() }
       let reference = card["mailCompose"]
@@ -456,7 +456,7 @@ struct ClientsMailCompose: View {
         try await Task.sleep(for: .seconds(2))
         if form.busy { continue }
         let path: String
-        if gmail, let id = receipt.draftID { path = "/api/gmail/drafts/" + ClientsMailRoute.encode(id) + "/status" }
+        if gmail, let id = receipt.draftID { path = "/api/v1/comms/gmail/drafts/" + ClientsMailRoute.encode(id) + "/status" }
         else if let id = receipt.actionID, !id.isEmpty { path = route.endpoint + "/send-actions/" + ClientsMailRoute.encode(id) }
         else { receipt.state = "delivery_unknown"; try persist(); return }
         let status = try await api.get(path)
@@ -488,7 +488,7 @@ struct ClientsMailCompose: View {
     form.busy = true
     defer { form.busy = false }
     do {
-      _ = try await api.get("/api/gmail/drafts/" + ClientsMailRoute.encode(id) + "/undo", "POST", [:])
+      _ = try await api.get("/api/v1/comms/gmail/drafts/" + ClientsMailRoute.encode(id) + "/undo", "POST", [:])
       receipt.state = "checking"
       try persist()
       error = nil

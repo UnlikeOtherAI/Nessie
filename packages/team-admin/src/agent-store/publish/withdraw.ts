@@ -28,7 +28,7 @@ export type ListingTakenDown = {
 }
 
 /**
- * `POST /api/agent-store/listings/:slug/withdraw` — the listing's managers, or
+ * `POST /api/v1/agents/agent-store/listings/:slug/withdraw` — the listing's managers, or
  * an owner or admin of the publishing organisation: from the listing's team,
  * or from any of its teams for an organisation or public listing, which is not
  * team content. Anybody else reads the listing as missing.
@@ -80,7 +80,7 @@ export const withdrawListing = async (
 }
 
 /**
- * `POST /api/agent-store/listings/:slug/remove` — a super-admin takes a public
+ * `POST /api/v1/agents/agent-store/listings/:slug/remove` — a super-admin takes a public
  * listing down with a reason its publisher is shown and alerted to. From then
  * on every new version of it, whatever its audience, waits for a super-admin.
  */

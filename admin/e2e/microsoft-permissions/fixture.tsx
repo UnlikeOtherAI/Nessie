@@ -99,41 +99,41 @@ const answerApps = (query: string): AppListResponse => {
 const client = {
   get: async (path: string) => {
     const url = new URL(path, location.origin)
-    if (url.pathname === '/api/accounts' || path === '/api/accounts?scope=me') {
+    if (url.pathname === '/api/v1/identity/accounts' || path === '/api/v1/identity/accounts?scope=me') {
       return { accounts: connected() && url.searchParams.get('scope') !== 'organisation' ? [account] : [] }
     }
-    if (path === '/api/comms/providers') {
+    if (path === '/api/v1/comms/providers') {
       return { providers: [{ provider: 'microsoft', available: true }, { provider: 'google', available: true }] }
     }
-    if (path === '/api/comms/connections') return { connections: connected() ? [connection()] : [] }
-    if (path === '/api/comms/connections/ms-fixture') return connection()
-    if (path === '/api/accounts/comms%3Ams-fixture') return {
+    if (path === '/api/v1/comms/connections') return { connections: connected() ? [connection()] : [] }
+    if (path === '/api/v1/comms/connections/ms-fixture') return connection()
+    if (path === '/api/v1/identity/accounts/comms%3Ams-fixture') return {
       account, usedIn: { agents: [], projects: [], automations: [], browsers: [], hiddenCount: 0 },
     }
-    if (path.endsWith('/agents')) return path.startsWith('/api/accounts/')
+    if (path.endsWith('/agents')) return path.startsWith('/api/v1/identity/accounts/')
       ? { agents: [], rule: 'requester', canManage: false, manageReason: 'Your agents use Microsoft 365 when you ask.' }
       : []
-    if (url.pathname === '/api/apps') return answerApps(url.searchParams.get('query') ?? '')
+    if (url.pathname === '/api/v1/integrations/apps') return answerApps(url.searchParams.get('query') ?? '')
     // The account page's other sections, answered as the server does for a person's own mailbox.
-    if (path === '/api/accounts/comms%3Ams-fixture/mail-automation') return { canManage: true,
+    if (path === '/api/v1/identity/accounts/comms%3Ams-fixture/mail-automation') return { canManage: true,
       defaultAction: 'none', folderActions: {}, agents: [],
       folders: [{ id: 'inbox', name: 'Inbox', excluded: false }, { id: 'junk', name: 'Junk Email', excluded: true }] }
-    if (path === '/api/accounts/comms%3Ams-fixture/mail-sync') return { canManage: true,
+    if (path === '/api/v1/identity/accounts/comms%3Ams-fixture/mail-sync') return { canManage: true,
       defaultPollIntervalMinutes: 10, pollIntervalMinutes: null }
-    if (path === '/api/email-signature') return {
+    if (path === '/api/v1/comms/email-signature') return {
       template: { bodyMarkdown: '**{FULL_NAME}**', design: null, applyToAll: false, updatedAt: null },
       fields: [], canManage: false, coverage: { addresses: 1, signing: 0 } }
-    if (path === '/api/accounts/comms%3Ams-fixture/signature') return {
+    if (path === '/api/v1/identity/accounts/comms%3Ams-fixture/signature') return {
       enabled: false, agentIdentity: 'agent', contactUserId: null, agentSubtitle: null }
-    if (path === '/api/accounts/access-check-capability') return { allowed: false }
-    if (path === '/api/gmail/send-grants') return { grants: [] }
-    if (path === '/api/personal-assistant') return { agent: null }
+    if (path === '/api/v1/identity/accounts/access-check-capability') return { allowed: false }
+    if (path === '/api/v1/comms/gmail/send-grants') return { grants: [] }
+    if (path === '/api/v1/messaging/personal-assistant') return { agent: null }
     if (path.includes('billing')) throw Error('Billing unavailable in fixture')
     console.warn(`microsoft fixture: unexpected GET ${path}`)
     throw Error(`Unexpected GET ${path}`)
   },
   getPage: async (path: string) => {
-    if (path === '/api/workflow-runs?status=failed&countOnly=true') return { data: [], meta: { total: 0 } }
+    if (path === '/api/v1/workflows/workflow-runs?status=failed&countOnly=true') return { data: [], meta: { total: 0 } }
     throw Error(`Unexpected paged GET ${path}`)
   },
   post: async (path: string, body: unknown) => {

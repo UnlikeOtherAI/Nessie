@@ -64,9 +64,9 @@ export const seedKnowledgeCreation = async (
   const deps = { prisma: routePrisma, knowledgeProvider: provider, requireActorContext: () => actor }
   registerKnowledgeBaseRoutes(app, deps as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
   const create = (key: string, payload: Record<string, unknown>) => app.inject({ method: 'POST',
-    url: `/api/knowledge-base/spaces/${space.id}/pages`, headers: { 'idempotency-key': key }, payload })
+    url: `/api/v1/knowledge/spaces/${space.id}/pages`, headers: { 'idempotency-key': key }, payload })
   const receipt = (key: string) => app.inject({ method: 'GET',
-    url: `/api/knowledge-base/spaces/${space.id}/page-creations/${key}` })
+    url: `/api/v1/knowledge/spaces/${space.id}/page-creations/${key}` })
   const markSuccessful = () => { successful = true }
   return { prisma, org, user, project, team, actor, space, app, provider, create, receipt, markSuccessful }
 }

@@ -9,7 +9,7 @@ import {
   createTicketFieldsFor, createTicketWireFields, type CreateTicketField, type CreateTicketSurface,
 } from '../task-create.js'
 
-// Creating a ticket has one input schema, parsed by `POST /api/tasks`, the
+// Creating a ticket has one input schema, parsed by `POST /api/v1/tasks`, the
 // Personal Assistant's `ticket_create` and the paired `nessie_task_create`
 // (docs/plans/2026-12-09-nessie-ontology/step5-verb-ticket-create.md). These
 // are the checks that need no door: the fields, the alias table (TK-V2), the

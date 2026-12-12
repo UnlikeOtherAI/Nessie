@@ -11,7 +11,7 @@ import { AgentIdSchema, ChannelIdSchema, ThreadIdSchema } from '@nessie/executor
  * `agentHandoffDoorway` are.
  *
  * It deliberately carries no status. The card is *live*: it renders whatever
- * `GET /api/threads/:threadId/conversation` says right now, so a status stored
+ * `GET /api/v1/agents/threads/:threadId/conversation` says right now, so a status stored
  * here would be a snapshot that lies within a minute.
  *
  * Spec: docs/plans/2026-09-08-agent-conversations.md § "The doorway".

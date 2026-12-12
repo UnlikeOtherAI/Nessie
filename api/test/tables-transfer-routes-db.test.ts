@@ -115,14 +115,14 @@ const CSV = 'Name,Seats\nHall,120\nBarn,80\n'
 dbTest('preview reads an upload or a document and creates no database', async (t) => {
   const f = await fixture(t)
   const reader = f.actorFor(f.reader.id)
-  const preview = await f.call(reader, 'POST', '/api/tables/imports/preview', { attachmentId: await f.upload(CSV,
+  const preview = await f.call(reader, 'POST', '/api/v1/tables/imports/preview', { attachmentId: await f.upload(CSV,
     f.reader.id) })
   assert.equal(preview.statusCode, 200, preview.body)
   const proposal = preview.json().data
   assert.deepEqual(proposal.columns.map((column: { key: string; kind: string }) => [column.key, column.kind]),
     [['name', 'text'], ['seats', 'integer']])
   assert.equal(proposal.rowCount, 2)
-  const page = await f.call(reader, 'POST', '/api/tables/imports/preview', { pageId: await f.document(CSV) })
+  const page = await f.call(reader, 'POST', '/api/v1/tables/imports/preview', { pageId: await f.document(CSV) })
   assert.equal(page.statusCode, 200, page.body)
   assert.equal(page.json().data.source.kind, 'page')
   assert.equal(await f.prisma.teamDatabase.count({ where: { teamId: f.team.id } }), 0)
@@ -132,15 +132,15 @@ dbTest('a document or an upload the person may not read answers as missing', asy
   const f = await fixture(t)
   const outsider = f.actorFor(f.outsider.id)
   const pageId = await f.document(CSV)
-  const page = await f.call(outsider, 'POST', '/api/tables/imports/preview', { pageId })
+  const page = await f.call(outsider, 'POST', '/api/v1/tables/imports/preview', { pageId })
   assert.equal(page.statusCode, 404)
   assert.equal(page.json().error.code, 'not_available')
-  const upload = await f.call(outsider, 'POST', '/api/tables/imports/preview', {
+  const upload = await f.call(outsider, 'POST', '/api/v1/tables/imports/preview', {
     attachmentId: await f.upload(CSV, f.reader.id) })
   assert.equal(upload.statusCode, 404)
-  const unknown = await f.call(outsider, 'POST', '/api/tables/imports/preview', { pageId: randomUUID() })
+  const unknown = await f.call(outsider, 'POST', '/api/v1/tables/imports/preview', { pageId: randomUUID() })
   assert.equal(unknown.statusCode, 404)
-  const noTeam = await f.call(f.actorFor(f.reader.id, null), 'POST', '/api/tables/imports/preview', { pageId })
+  const noTeam = await f.call(f.actorFor(f.reader.id, null), 'POST', '/api/v1/tables/imports/preview', { pageId })
   assert.equal(noTeam.statusCode, 404)
 })
 
@@ -151,36 +151,36 @@ dbTest('start checks the file again, imports, reports progress, and the table ex
   const mapping = [{ source: 0, heading: 'Name', column: { name: 'Name', kind: 'text' } },
     { source: 1, heading: 'Seats', column: { name: 'Seats', kind: 'integer' } }]
   const body = { source: { attachmentId }, mapping, name: 'Venues' }
-  const noOrigin = await f.call(reader, 'POST', '/api/tables/imports', body, null)
+  const noOrigin = await f.call(reader, 'POST', '/api/v1/tables/imports', body, null)
   assert.equal(noOrigin.statusCode, 403)
-  const wrong = await f.call(reader, 'POST', '/api/tables/imports', { ...body,
+  const wrong = await f.call(reader, 'POST', '/api/v1/tables/imports', { ...body,
     mapping: [{ ...mapping[0], heading: 'Title' }] })
   assert.equal(wrong.statusCode, 400)
   assert.equal(wrong.json().error.code, 'unknown_column')
   assert.equal(wrong.json().error.details.path, '/mapping/0/heading')
-  const big = await f.call(reader, 'POST', '/api/tables/imports', { ...body,
+  const big = await f.call(reader, 'POST', '/api/v1/tables/imports', { ...body,
     source: { attachmentId: await f.upload(`Name\n${'x\n'.repeat(6)}`, f.reader.id) }, mapping: [mapping[0]] })
   assert.equal(big.statusCode, 422)
   assert.equal(big.json().error.details.count, 6)
-  const started = await f.call(reader, 'POST', '/api/tables/imports', body)
+  const started = await f.call(reader, 'POST', '/api/v1/tables/imports', body)
   assert.equal(started.statusCode, 202, started.body)
   const queued = started.json().data
   assert.equal(queued.state, 'queued')
   await f.runJob(queued.id, attachmentId)
-  const done = await f.call(reader, 'GET', `/api/tables/imports/${queued.id}`)
+  const done = await f.call(reader, 'GET', `/api/v1/tables/imports/${queued.id}`)
   assert.equal(done.statusCode, 200)
   assert.deepEqual([done.json().data.state, done.json().data.rowsDone], ['done', 2])
-  const missing = await f.call(reader, 'GET', `/api/tables/imports/${randomUUID()}`)
+  const missing = await f.call(reader, 'GET', `/api/v1/tables/imports/${randomUUID()}`)
   assert.equal(missing.statusCode, 404)
-  const exported = await f.call(reader, 'POST', `/api/tables/${queued.tableId}/export`, { format: 'csv' })
+  const exported = await f.call(reader, 'POST', `/api/v1/tables/${queued.tableId}/export`, { format: 'csv' })
   assert.equal(exported.statusCode, 200)
   assert.equal(exported.headers['content-type'], 'text/csv; charset=utf-8')
   assert.match(String(exported.headers['content-disposition']), /filename\*=UTF-8''Venues\.csv/)
   assert.equal(exported.body, '﻿Name,Seats\r\nHall,120\r\nBarn,80\r\n')
-  const badQuery = await f.call(reader, 'POST', `/api/tables/${queued.tableId}/export`, { format: 'csv',
+  const badQuery = await f.call(reader, 'POST', `/api/v1/tables/${queued.tableId}/export`, { format: 'csv',
     query: { version: '0', mode: 'records', from: 'venues', take: 1, select: ['colour'] } })
   assert.equal(badQuery.statusCode, 400)
   assert.equal(badQuery.json().error.code, 'unknown_field')
-  const noTable = await f.call(reader, 'POST', '/api/tables/missing/export', { format: 'xlsx' })
+  const noTable = await f.call(reader, 'POST', '/api/v1/tables/missing/export', { format: 'xlsx' })
   assert.equal(noTable.statusCode, 404)
 })

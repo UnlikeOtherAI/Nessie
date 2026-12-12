@@ -6,15 +6,15 @@ import { ADMIN_URL, API_URL } from '../navigation/lib/config.mjs'
 import { call } from '../navigation/lib/seed.mjs'
 
 const post = (token, path, body) => call(path, { token, method: 'POST', body })
-const history = threadId => `/api/threads/${threadId}/messages`
-const roomPath = room => '/api/channels/' + room.id
+const history = threadId => `/api/v1/messaging/threads/${threadId}/messages`
+const roomPath = room => '/api/v1/messaging/channels/' + room.id
 const isPost = path => response => response.request().method() === 'POST' && new URL(response.url()).pathname === path
 const action = (card, key) => card.getByTestId('agent-card-choice-option-audience-' + key)
 const labels = { direct: 'Post and send a direct message', invite: 'Add to channel and post', channel: 'Post in channel only' }
 
 async function createPerson(token, displayName, initialChannelId) {
   const login = { email: randomUUID() + '@example.test', password: randomUUID() }
-  const user = await post(token, '/api/users', { ...login, displayName, role: 'member', channelIds: [initialChannelId] })
+  const user = await post(token, '/api/v1/identity/users', { ...login, displayName, role: 'member', channelIds: [initialChannelId] })
   const session = await post(null, '/api/auth/session', login)
   return { id: user.id, displayName, token: session.token }
 }
@@ -56,7 +56,7 @@ async function members(room, token) {
 }
 
 async function dmsWith(person, senderId) {
-  return (await call('/api/channels', { token: person.token })).filter(room => room.type === 'dm' && room.dmUserId === senderId)
+  return (await call('/api/v1/messaging/channels', { token: person.token })).filter(room => room.type === 'dm' && room.dmUserId === senderId)
 }
 
 async function publicChoices(page, room, token, senderId, invited, reader) {
@@ -80,7 +80,7 @@ async function publicChoices(page, room, token, senderId, invited, reader) {
   await card.waitFor({ state: 'hidden' })
   assert.ok(!(await members(room, token)).includes(invited.id))
   assert.equal((await dmsWith(invited, senderId)).length, 0)
-  assert.ok(!(await call('/api/alerts', { token: invited.token })).some(alert => alert.messageId === channelMessage.id))
+  assert.ok(!(await call('/api/v1/messaging/alerts', { token: invited.token })).some(alert => alert.messageId === channelMessage.id))
 
   // A public-room reader can ask about the audience, but cannot add its members.
   const audience = await call(roomPath(room) + '/mention-audience?userIds=' + invited.id, { token: reader.token })
@@ -120,7 +120,7 @@ async function directReply(page, room, token, senderId, member, recipient) {
   // Lose only the acknowledgement of the committed DM. Retrying goes through
   // the person's normal reply composer and the API's real idempotency keys.
   let firstDm
-  await page.route(/\/api\/threads\/[^/]+\/messages$/, async route => {
+  await page.route(/\/api\/v1\/messaging\/threads\/[^/]+\/messages$/, async route => {
     const req = route.request()
     if (firstDm || req.method() !== 'POST' || new URL(req.url()).pathname === path) return route.continue()
     const response = await route.fetch()
@@ -201,7 +201,7 @@ async function openTeammateMentions(browser, token, room) {
       await plain.getByText('A plain mention of @Alex Example', { exact: true }).waitFor()
       assert.equal(await plain.locator('.mention-tag').count(), 0)
       const [response] = await Promise.all([
-        page.waitForResponse(isPost('/api/dm/' + person.id)), target.click(),
+        page.waitForResponse(isPost('/api/v1/messaging/dm/' + person.id)), target.click(),
       ])
       assert.ok(response.ok())
       const resolved = (await response.json()).data
@@ -224,7 +224,7 @@ export async function exerciseMentionDelivery(browser, prisma, seed) {
   const invited = await createPerson(token, 'Mira Typesetter', seed.channels[1].id)
   const recipient = await createPerson(token, 'Ellis Binder', seed.channels[1].id)
   const publicRoom = seed.channels[0]
-  const privateRoom = await post(token, '/api/channels', { label: 'Print cost review', scope: 'standalone', visibility: 'protected' })
+  const privateRoom = await post(token, '/api/v1/messaging/channels', { label: 'Print cost review', scope: 'standalone', visibility: 'protected' })
   const context = await openViewportContext(browser, { name: 'desktop', token })
   try {
     const { page, errors } = await context.newPage()

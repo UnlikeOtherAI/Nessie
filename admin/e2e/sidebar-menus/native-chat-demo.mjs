@@ -2,11 +2,11 @@
 // API answers them and with no dependency, so a Node process with no workspace build can run it.
 //
 // Contracts read, not guessed (all under this repository):
-//   POST /api/threads/:threadId/messages      api/src/contracts/messaging.ts (CreateThreadMessageBodySchema),
+//   POST /api/v1/messaging/threads/:threadId/messages   api/src/contracts/messaging.ts (CreateThreadMessageBodySchema),
 //                                             api/src/routes/thread-message-create.ts
-//   GET  /api/threads/:threadId/messages      same contract; `?rootMessageId=` lists a root's replies
-//   POST /api/threads/:threadId/messages/:messageId/card-text  returns text for a card the client cannot display
-//   GET  /api/integrations/products           api/src/routes/integrations/products.ts (`research` block)
+//   GET  /api/v1/messaging/threads/:threadId/messages      same contract; `?rootMessageId=` lists a root's replies
+//   POST /api/v1/messaging/threads/:threadId/messages/:messageId/card-text  returns the text of an unsupported card
+//   GET  /api/v1/integrations/products           api/src/routes/integrations/products.ts (`research` block)
 //   *    …/deep-water/research-runs…          packages/schemas/src/deep-water-briefs.ts and
 //                                             api/src/routes/integrations/research-run*.ts
 //
@@ -18,7 +18,7 @@ import { futureCardMessage, futureCardText } from './native-chat-demo-card-text.
 const MESSAGE_LIMIT = 4000
 const TOPIC_MIN = 3
 const TOPIC_MAX = 20_000
-const RUNS = '/api/integrations/products/deep-water/research-runs'
+const RUNS = '/api/v1/integrations/products/deep-water/research-runs'
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const id = (prefix, n) => `${prefix}-${prefix.slice(-4)}-4${prefix.slice(-3)}-8${prefix.slice(-3)}-${String(n).padStart(12, '0')}`
 const messageId = n => id('44444444', n)
@@ -275,7 +275,7 @@ export function createNativeChatDemo({ viewer, threads, seeds, cardText, now = (
   function researchRoute({ method, pathname, body, product }) {
     if (method === 'GET' && pathname === RUNS) {
       const items = product ? [...briefs.values()].reverse().map(run) : []
-      return ok({ data: { items, meta: pageMeta() } })
+      return ok({ data: { items }, meta: pageMeta() })
     }
     if (method === 'POST' && pathname === RUNS) return openBrief({ body, product })
     const match = new RegExp('^' + RUNS + '/([^/]+)(/brief|/messages|/start)?$').exec(pathname)
@@ -335,8 +335,8 @@ export function createNativeChatDemo({ viewer, threads, seeds, cardText, now = (
    * the caller's other routes apply.
    */
   const handle = ({ method, pathname, query = new URLSearchParams(), body = '', headers = {}, product }) => {
-    if (method === 'GET' && pathname === '/api/integrations/products') return ok({ data: [productRow(product)] })
-    const availability = new RegExp('^/api/agents/([^/]+)/availability$').exec(pathname)
+    if (method === 'GET' && pathname === '/api/v1/integrations/products') return ok({ data: [productRow(product)] })
+    const availability = new RegExp('^/api/v1/agents/([^/]+)/availability$').exec(pathname)
     if (availability && method === 'GET' && product && Object.hasOwn(AVAILABILITY, availability[1])) {
       const [state, reason] = AVAILABILITY[availability[1]]
       const at = now()
@@ -344,7 +344,7 @@ export function createNativeChatDemo({ viewer, threads, seeds, cardText, now = (
         validUntil: new Date(at.getTime() + 60_000).toISOString() } })
     }
     if (pathname === RUNS || pathname.startsWith(RUNS + '/')) return researchRoute({ method, pathname, body, product })
-    const one = /^\/api\/threads\/([^/]+)\/messages(?:\/([^/]+)(\/card-text)?)?$/.exec(pathname)
+    const one = /^\/api\/v1\/messaging\/threads\/([^/]+)\/messages(?:\/([^/]+)(\/card-text)?)?$/.exec(pathname)
     if (!one) return null
     const [, thread, wanted, cardTextPath] = one
     if (cardTextPath) return method === 'POST' ? readCardText({ thread, wanted, body, product }) : null

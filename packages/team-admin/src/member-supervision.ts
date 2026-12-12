@@ -128,7 +128,7 @@ export const writeMemberSupervision = async (
  * project of that team — the parents' project behind a family's Safe is one —
  * in the transaction that writes the mark, and answers which projects they
  * left so the mark's audit row can name them. Adding them back is refused
- * (`POST /api/projects/:projectId/members`), so the two together keep a
+ * (`POST /api/v1/tasks/projects/:projectId/members`), so the two together keep a
  * supervised member out of every protected project, whichever came first.
  */
 export const removeFromProtectedProjectsInTransaction = async (

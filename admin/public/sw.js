@@ -186,7 +186,7 @@ const apiOrigin = () => {
 const postCallResponse = (data, action) => {
   const token = action === 'accept' ? data.acceptToken : data.declineToken
   if (typeof data.callId !== 'string' || typeof token !== 'string') return Promise.resolve()
-  const responseUrl = new URL(`/api/calls/${encodeURIComponent(data.callId)}/respond`, apiOrigin())
+  const responseUrl = new URL(`/api/v1/messaging/calls/${encodeURIComponent(data.callId)}/respond`, apiOrigin())
   return fetch(responseUrl, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

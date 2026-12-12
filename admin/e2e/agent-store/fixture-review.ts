@@ -129,8 +129,8 @@ const submission = (versionId: string): AgentStoreSubmissionDetail => {
 
 /** `GET`s of the review screens; null when the path is not one of them. */
 export const answerReviewGet = (pathname: string, search: URLSearchParams): unknown => {
-  if (pathname === '/api/agent-store/review') return queue(search.get('status') ?? 'waiting')
-  const itemMatch = /^\/api\/agent-store\/review\/([^/]+)\/items\/([^/]+)$/.exec(pathname)
+  if (pathname === '/api/v1/agents/agent-store/review') return queue(search.get('status') ?? 'waiting')
+  const itemMatch = /^\/api\/v1\/agents\/agent-store\/review\/([^/]+)\/items\/([^/]+)$/.exec(pathname)
   if (itemMatch?.[2]) {
     const id = decodeURIComponent(itemMatch[2])
     return {
@@ -139,14 +139,14 @@ export const answerReviewGet = (pathname: string, search: URLSearchParams): unkn
       text: ITEM_TEXT[id] ?? `The text of ${id}.`,
     } satisfies AgentStoreSubmissionItemDetail
   }
-  const match = /^\/api\/agent-store\/review\/([^/]+)$/.exec(pathname)
+  const match = /^\/api\/v1\/agents\/agent-store\/review\/([^/]+)$/.exec(pathname)
   if (match?.[1]) return submission(decodeURIComponent(match[1]))
   return null
 }
 
 /** Writes of the review screens; undefined when the path is not one of them. */
 export const answerReviewWrite = (method: string, path: string, body: unknown): unknown => {
-  const match = /^\/api\/agent-store\/review\/([^/]+)\/decision$/.exec(path)
+  const match = /^\/api\/v1\/agents\/agent-store\/review\/([^/]+)\/decision$/.exec(path)
   if (method !== 'POST' || !match?.[1]) return undefined
   if (mood === 'refuse') {
     throw new ApiClientError('Already decided', 'AGENT_STORE_ALREADY_DECIDED', 409)

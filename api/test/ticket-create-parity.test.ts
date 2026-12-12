@@ -29,7 +29,7 @@ import { createRouteHarness, type RouteHarness } from './task-activity-route-har
 
 // The doors of "create a ticket" against their one input schema
 // (packages/schemas/src/task-create.ts). Three take the arguments —
-// `POST /api/tasks`, the Personal Assistant's `ticket_create` and the paired
+// `POST /api/v1/tasks`, the Personal Assistant's `ticket_create` and the paired
 // `nessie_task_create` — and each used to spell them out by hand. This file
 // reads what each door really offers and fails when they drift apart (TK-V1),
 // when a door's words name an argument that door does not offer (TK-V6), when
@@ -344,7 +344,7 @@ runDatabaseTest('TK-V5: the route settles the caller before it reads the target,
     await prisma.$disconnect()
   })
   const targets = targetsFor(h, hidden)
-  const create = (payload: object) => h.app.inject({ method: 'POST', url: '/api/tasks', payload })
+  const create = (payload: object) => h.app.inject({ method: 'POST', url: '/api/v1/tasks', payload })
 
   // Someone who may not open the project gets one answer, whatever board is
   // named, and no board, label, type or ticket is read.
@@ -380,7 +380,7 @@ runDatabaseTest('TK-V4: one argument through the route and through MCP makes the
   })
   const types = await prisma.taskType.findMany({ where: { boardId: h.ids.defaultBoardId } })
   const typeId = types.find((type) => type.systemNameKey === 'feature')!.id
-  const epic = (await h.app.inject({ method: 'POST', url: '/api/tasks',
+  const epic = (await h.app.inject({ method: 'POST', url: '/api/v1/tasks',
     payload: { title: 'Epic', projectId, typeId: types.find((type) => type.systemNameKey === 'epic')!.id } })).json().data.id as string
   const iteration = await prisma.iteration.create({ data: { projectId, organizationId, name: 'Sprint 1', position: 0 } })
   const label = await prisma.taskLabel.create({ data: {
@@ -397,7 +397,7 @@ runDatabaseTest('TK-V4: one argument through the route and through MCP makes the
     typeId, labelIds: [label.id], priority: 'high' as const, dueDate: '2026-12-24T10:00:00Z', assigneeUserId: h.ids.secondMemberId,
     assigneeAgentId: agent.id, ownerUserId: h.ids.secondMemberId, iterationId: iteration.id, storyPoints: 3,
   }
-  const viaRoute = await h.app.inject({ method: 'POST', url: '/api/tasks', payload: { ...input, attachmentIds: uploads } })
+  const viaRoute = await h.app.inject({ method: 'POST', url: '/api/v1/tasks', payload: { ...input, attachmentIds: uploads } })
   assert.equal(viaRoute.statusCode, 201, viaRoute.body)
   const routeTaskId = viaRoute.json().data.id as string
   assert.equal(viaRoute.json().data.title, 'Payments revamp')

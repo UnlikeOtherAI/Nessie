@@ -50,7 +50,7 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
           await cache.cancelQueries(routes)
           if (!isCurrentTeamContent(content)) return
           void cache.invalidateQueries(routes)
-          const row = await api.get(`/api/knowledge-base/directory/pages/${event.id}`, KnowledgeDirectoryPageSchema)
+          const row = await api.get(`/api/v1/knowledge/directory/pages/${event.id}`, KnowledgeDirectoryPageSchema)
           if (!isCurrentTeamContent(content)) return
           if (row.page.spaceId !== event.spaceId) {
             await settleDirectoryReads(cache, [{ queryKey: knowledgeKeys.pages(row.page.spaceId) }])
@@ -74,7 +74,7 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
             if (cache.getQueryData(queryKey) === null) await cache.invalidateQueries({ queryKey, exact: true })
           }
         } else {
-          const row = await api.get(`/api/knowledge-base/directory/spaces/${event.id}`, KnowledgeDirectorySpaceSchema)
+          const row = await api.get(`/api/v1/knowledge/directory/spaces/${event.id}`, KnowledgeDirectorySpaceSchema)
           if (!isCurrentTeamContent(content)) return
           cacheKnowledgeSpace(cache, event.id, row)
         }

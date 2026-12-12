@@ -38,14 +38,14 @@ const view = (): z.infer<typeof EmailTriggerReplyConsentViewSchema> => ({
   }],
 })
 export const emailReplyConsentGet = (url: URL): unknown => {
-  if (url.pathname === `/api/triggers/${ID}/email-replies`) {
+  if (url.pathname === `/api/v1/workflows/triggers/${ID}/email-replies`) {
     if (params.get('refuse') === '1') throw new ApiClientError('Not available', 'NOT_FOUND', 404)
     return view()
   }
   return undefined
 }
 export const emailReplyConsentPost = (path: string, body: Record<string, unknown>): unknown => {
-  if (!path.startsWith(`/api/triggers/${ID}/email-replies/`)) return undefined
+  if (!path.startsWith(`/api/v1/workflows/triggers/${ID}/email-replies/`)) return undefined
   window.__emailReplyConsentWrites.push({ path, body })
   if (params.get('refuseWrite') === '1') throw new ApiClientError('Not allowed', 'FORBIDDEN', 403)
   if (path.endsWith('/request')) { state = 'pending'; projectId = body.projectId as string | undefined }

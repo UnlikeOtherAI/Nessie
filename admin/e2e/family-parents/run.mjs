@@ -97,22 +97,22 @@ try {
   const asParent = (path, init) => call(path, { ...init, token: family.token })
   const tom = await person(prisma, scope, 'Tom Carter')
   const jo = await person(prisma, scope, 'Jo Carter')
-  const marked = await asParent(`/api/people/${tom.id}/supervision`, { body: { supervised: true, ageBand: '10-12' }, method: 'PUT' })
+  const marked = await asParent(`/api/v1/identity/people/${tom.id}/supervision`, { body: { supervised: true, ageBand: '10-12' }, method: 'PUT' })
   assert.equal(marked.status, 200)
   // Helpers can be added once their methods are published (as the helpers' journey does).
   await publishHelperSkills()
   const helpers = {}
   for (const key of ['digit', 'lingo']) {
-    const recruits = (await asParent('/api/recruits')).json.data.recruits
+    const recruits = (await asParent('/api/v1/agents/recruits')).json.data.recruits
     let hired = recruits.find((recruit) => recruit.key === key)?.hiredAgentId
     if (!hired) {
-      const answer = await asParent(`/api/recruits/${key}/hire`, { body: {}, method: 'POST' })
+      const answer = await asParent(`/api/v1/agents/recruits/${key}/hire`, { body: {}, method: 'POST' })
       hired = answer.json?.data?.agentId
       assert.ok(hired, `${key} is hired: ${answer.status} ${JSON.stringify(answer.json)}`)
     }
     helpers[key] = hired
   }
-  await asParent(`/api/people/${tom.id}/allowed-agents`, { body: { agentIds: [] }, method: 'PUT' })
+  await asParent(`/api/v1/identity/people/${tom.id}/allowed-agents`, { body: { agentIds: [] }, method: 'PUT' })
   // Tom's chat with Digit, said a while ago (the judgement has had its time).
   const room = await prisma.channel.create({ data: { label: 'parents-journey-digit', type: 'standard',
     slug: `parents-journey-${randomUUID().slice(0, 8)}`, visibility: 'private', organizationId: scope.organizationId,
@@ -131,14 +131,14 @@ try {
   // ── Refusals, on the server, for everyone who is not a parent ──
   for (const who of [jo, tom]) {
     const routes = [
-      ['GET', `/api/people/${tom.id}/supervision/conversations`],
-      ['GET', `/api/people/${tom.id}/supervision/conversations/${thread.id}/messages`],
-      ['GET', `/api/people/${tom.id}/supervision/memories`],
-      ['PUT', `/api/people/${tom.id}/supervision`, { supervised: false }],
-      ['POST', `/api/people/${tom.id}/guidance`, { text: 'no' }],
-      ['PUT', `/api/people/${tom.id}/agent-hours`, { hours: null }],
-      ['PUT', `/api/people/${tom.id}/allowed-agents`, { agentIds: [] }],
-      ['POST', '/api/team/invitations', { email: `x@${DOMAIN}`, supervision: {} }],
+      ['GET', `/api/v1/identity/people/${tom.id}/supervision/conversations`],
+      ['GET', `/api/v1/identity/people/${tom.id}/supervision/conversations/${thread.id}/messages`],
+      ['GET', `/api/v1/identity/people/${tom.id}/supervision/memories`],
+      ['PUT', `/api/v1/identity/people/${tom.id}/supervision`, { supervised: false }],
+      ['POST', `/api/v1/identity/people/${tom.id}/guidance`, { text: 'no' }],
+      ['PUT', `/api/v1/identity/people/${tom.id}/agent-hours`, { hours: null }],
+      ['PUT', `/api/v1/identity/people/${tom.id}/allowed-agents`, { agentIds: [] }],
+      ['POST', '/api/v1/identity/team/invitations', { email: `x@${DOMAIN}`, supervision: {} }],
     ]
     for (const [method, path, body] of routes) {
       const answer = await call(path, { body, method, token: who.token })
@@ -151,14 +151,14 @@ try {
   const sent = []
   const waiting = []
   const controlled = async (context) => {
-    await context.route(/\/api\/people\?team=/, async (route) => {
+    await context.route(/\/api\/v1\/identity\/people\?team=/, async (route) => {
       const real = await route.fetch()
       const body = await real.json()
       const items = body.data.items.map((row) => ({ uoaSub: `usr_${row.userId}`, userId: row.userId, displayName: row.displayName,
         email: row.email, teamRole: row.orgRole === 'owner' || row.orgRole === 'admin' ? 'admin' : 'member', status: 'ACTIVE' }))
       await route.fulfill({ json: { ...body, data: { ...body.data, items, source: 'provider' } } })
     })
-    await context.route(/\/api\/team\/invitations(\?|$)/, async (route) => {
+    await context.route(/\/api\/v1\/identity\/team\/invitations(\?|$)/, async (route) => {
       if (route.request().method() === 'POST') {
         const invite = JSON.parse(route.request().postData() ?? '{}')
         sent.push(invite)
@@ -184,7 +184,7 @@ try {
     page.on('pageerror', (error) => errors.push(String(error)))
     page.on('console', (message) => { if (message.type() === 'error') console.log(`  [console] ${message.text().slice(0, 300)}`) })
     page.on('response', (response) => {
-      if (response.url().includes('/api/team/invitations')) {
+      if (response.url().includes('/api/v1/identity/team/invitations')) {
         console.log(`  [invitations] ${response.request().method()} ${response.url().replace(ADMIN_URL, '')} → ${response.status()}`)
       }
     })
@@ -237,7 +237,7 @@ try {
     await page.getByTestId('fpar-chat-rule').getByRole('textbox').fill(rule)
     await page.getByTestId('fpar-chat-rule').getByRole('button', { name: en.rule.add }).click()
     await page.getByTestId('fpar-chat-rule').getByText(en.rule.added).waitFor()
-    const lines = (await asParent(`/api/people/${tom.id}/guidance`)).json.data.lines
+    const lines = (await asParent(`/api/v1/identity/people/${tom.id}/guidance`)).json.data.lines
     assert.ok(JSON.stringify(lines).includes(rule), 'the house rule is saved')
     assert.ok(JSON.stringify(lines).includes(helpers.digit), 'for Digit')
     check(`${width} px: a house rule added while reading the chat is saved for Tom and Digit`)
@@ -254,9 +254,9 @@ try {
       if (tab === 'rules') await page.getByText(rule).first().waitFor()
       if (tab === 'helpers' && width === 1280) {
         await page.getByTestId('member-allowed-agents').getByLabel(/Digit/).check()
-        await until(async () => (await asParent(`/api/people/${tom.id}/allowed-agents`)).json.data.agentIds, [helpers.digit])
+        await until(async () => (await asParent(`/api/v1/identity/people/${tom.id}/allowed-agents`)).json.data.agentIds, [helpers.digit])
         await page.getByTestId('member-agent-hours').getByRole('switch').click()
-        await until(async () => Boolean((await asParent(`/api/people/${tom.id}/agent-hours`)).json.data.hours), true)
+        await until(async () => Boolean((await asParent(`/api/v1/identity/people/${tom.id}/agent-hours`)).json.data.hours), true)
         check('1280 px: Tom\'s helpers are limited to Digit and his helper hours are set, saved through the API')
       }
       if (tab === 'settings') await page.getByText(shell.supervision.alertKinds.title).waitFor()
@@ -353,7 +353,7 @@ try {
       await goto(page, '/family/chat/new')
       const dialog = page.getByRole('dialog')
       await dialog.getByText('Nessie', { exact: true }).waitFor()
-      // Only what GET /api/agents gives Tom: never Lingo, whom his parents did not allow.
+      // Only what GET /api/v1/agents gives Tom: never Lingo, whom his parents did not allow.
       assert.equal(await dialog.getByText('Lingo', { exact: true }).count(), 0, 'Tom is not offered Lingo')
       console.log(`  (New chat offers Tom: ${(await dialog.locator('button').allTextContents()).join(' | ')})`)
       await shot(page, '1280-child-new-chat')

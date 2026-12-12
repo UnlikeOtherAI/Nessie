@@ -1,3 +1,4 @@
+import { scalarQuery } from '../lib/request-input.js'
 import { listScheduledTriggers } from '../services/trigger-crud.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -9,7 +10,7 @@ import type { RouteDeps } from './types.js'
 
 export const registerTriggerIndexRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireOrgAdmin } = deps
-  app.get('/api/triggers', async (request, reply) => {
+  app.get('/api/v1/workflows/triggers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -45,7 +46,7 @@ export const registerTriggerIndexRoutes = (app: FastifyInstance, deps: RouteDeps
     )
     return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
   })
-  app.get('/api/triggers/scheduled', async (request, reply) => {
+  app.get('/api/v1/workflows/triggers/scheduled', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -55,7 +56,7 @@ export const registerTriggerIndexRoutes = (app: FastifyInstance, deps: RouteDeps
       return reply
     }
 
-    const rawLimit = (request.query as { limit?: string }).limit
+    const rawLimit = scalarQuery.parse(request.query).limit
     const parsedLimit = rawLimit === undefined ? 50 : Number.parseInt(rawLimit, 10)
     if (Number.isNaN(parsedLimit)) {
       sendApiError(reply, 400, 'INVALID_LIMIT', 'limit must be an integer')

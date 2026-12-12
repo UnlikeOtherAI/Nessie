@@ -210,11 +210,11 @@ dbTest('the related route refuses missing, private, sibling-team and policy-deni
       const page = async (spaceId: string, title: string) => provider.createPage({ organizationId, spaceId, title,
         authorId: memberId, authorType: 'user', createdBy: memberId })
       const guide = await page((await space({ projectId, visibility: 'organization' })).id, 'Release guide')
-      const linked = await h.app.inject({ method: 'POST', url: `/api/knowledge-base/tasks/${taskId}/links`,
+      const linked = await h.app.inject({ method: 'POST', url: `/api/v1/knowledge/tasks/${taskId}/links`,
         payload: { pageId: guide.id } })
       assert.equal(linked.statusCode, 200, linked.body)
       const read = (pageId: string, query = '') => h.app.inject({ method: 'GET',
-        url: `/api/related?kind=document&id=${pageId}&links=document.tickets${query}` })
+        url: `/api/v1/messaging/related?kind=document&id=${pageId}&links=document.tickets${query}` })
 
       const listed = await read(guide.id)
       assert.equal(listed.statusCode, 200, listed.body)
@@ -265,7 +265,7 @@ dbTest('the related route refuses missing, private, sibling-team and policy-deni
         assert.equal((await read(guide.id, query)).statusCode, 400, query)
       }
       const unknownGroup = await h.app.inject({ method: 'GET',
-        url: `/api/related?kind=document&id=${guide.id}&links=document.nothing` })
+        url: `/api/v1/messaging/related?kind=document&id=${guide.id}&links=document.nothing` })
       assert.equal(unknownGroup.statusCode, 400)
     } finally {
       await h.close()

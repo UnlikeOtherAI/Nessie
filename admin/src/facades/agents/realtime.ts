@@ -41,7 +41,7 @@ import {
 /**
  * Agent, dashboard and thread liveness for one screen.
  *
- * The transport is the tab's single `/api/activity` socket
+ * The transport is the tab's single `/api/v1/messaging/activity` socket
  * (`activity-socket.ts`): this hook contributes its scope to the union that
  * connection subscribes to and applies what comes back to the query cache.
  */

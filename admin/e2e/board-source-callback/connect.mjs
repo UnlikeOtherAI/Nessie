@@ -11,7 +11,7 @@ const fixtures = createBoardSettingsFixtures()
 const boardPath = '/projects/' + ids.project + '/boards/' + ids.localBoard + '/settings?tab=sources'
 const startState = 'synthetic-state'
 const fixtureToken = 'fixture-provider-grant'
-const root = '/api/board-sources/connections/trello'
+const root = '/api/v1/tasks/board-sources/connections/trello'
 let confirmed, redeemed = false
 const provider = createServer(async (req, res) => {
   const path = req.url.split('?')[0]
@@ -64,7 +64,7 @@ try {
     const req = route.request()
     const path = new URL(req.url()).pathname
     const json = data => route.fulfill({ json: { data } })
-    if (path === '/api/board-sources/providers') return json([{ provider: 'trello', methods: ['oauth'] }])
+    if (path === '/api/v1/tasks/board-sources/providers') return json([{ provider: 'trello', methods: ['oauth'] }])
     if (path === root + '/start') {
       assert.equal(req.postDataJSON().returnPath, boardPath + '&connect=trello')
       return json({ authorizeUrl: callbackOrigin + '/authorize', callbackOrigin, confirmationState: startState })
@@ -77,7 +77,7 @@ try {
       confirmed = body.challenge
       return json({ confirmed: true, callbackOrigin })
     }
-    if (path === '/api/board-sources/connections') return json(redeemed ? [{
+    if (path === '/api/v1/tasks/board-sources/connections') return json(redeemed ? [{
       id: ids.connection, provider: 'trello', status: 'active', isOwnedByViewer: true, externalAccountId: 'qa-trello',
     }] : [])
     if (path.endsWith('/containers')) return json([{ key: 'board', container: { boardId: 'board' }, label: 'QA Trello board' }])

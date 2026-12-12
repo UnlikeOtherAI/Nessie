@@ -6,7 +6,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useApiMutation } from '../shared/api-hooks'
 import { APPS_QUERY_KEY } from './hooks'
 
-const connectionPath = (id: string) => `/api/app-connections/${encodeURIComponent(id)}`
+const connectionPath = (id: string) => `/api/v1/integrations/app-connections/${encodeURIComponent(id)}`
 const APPS_INVALIDATE = [APPS_QUERY_KEY] as const
 
 /** Remove one connection and refresh every list/detail that can name it. */

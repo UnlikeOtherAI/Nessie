@@ -42,7 +42,7 @@ let revision = 3
 let conflict = false
 let writes = 0
 const api = { put: async (path: string, body: unknown) => {
-  if (path !== `/api/comms/newsletter/campaigns/${campaignId}/content`) throw new Error('Unexpected newsletter route')
+  if (path !== `/api/v1/comms/newsletter/campaigns/${campaignId}/content`) throw new Error('Unexpected newsletter route')
   const input = NewsletterContentWriteSchema.parse(body)
   if (conflict || input.baseRevision !== revision) {
     throw new ApiClientError('The email changed', 'NEWSLETTER_CONTENT_CONFLICT', 409)

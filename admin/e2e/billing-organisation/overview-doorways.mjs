@@ -32,20 +32,20 @@ export const verifyOverviewDoorways = async ({ browser, device, width, output, c
       await context.route('**/api/**', async (route) => {
         const path = new URL(route.request().url()).pathname
         const json = (data) => route.fulfill({ json: { data } })
-        if (path === '/api/organizations/current') return json({ id: ids.org, name: 'Acme',
+        if (path === '/api/v1/identity/organizations/current') return json({ id: ids.org, name: 'Acme',
           administration: { status: 'allowed' }, role: 'owner', logoAttachmentId: null, theme: null })
-        if (path === '/api/admin/overview') return json({ items: [], unavailable: [] })
-        if (path === '/api/billing/capability') return scenario === 'capability-unavailable'
+        if (path === '/api/v1/billing-platform/admin/overview') return json({ items: [], unavailable: [] })
+        if (path === '/api/v1/billing-platform/billing/capability') return scenario === 'capability-unavailable'
           ? route.fulfill({ status: 503, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } } })
           : json({ canManageBilling: manager, canReadTeamUsage: false, canReadStatement: manager,
             scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
-        if (path.startsWith('/api/billing/')) financialReads.push(path)
-        if (path === '/api/billing/overview') return json(overview)
-        if (path === '/api/billing/recurring-addons') return json(
+        if (path.startsWith('/api/v1/billing-platform/billing/')) financialReads.push(path)
+        if (path === '/api/v1/billing-platform/billing/overview') return json(overview)
+        if (path === '/api/v1/billing-platform/billing/recurring-addons') return json(
           organisationAddons(subject, overview.financial_scope.mode, 'overview-doorway').recurring_addons)
-        if (path === '/api/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
+        if (path === '/api/v1/billing-platform/billing/region') return json({ region: 'US', currency: 'USD', can_set: false,
           suggested_region: null, suggested_currency: null, suggested_from: null })
-        assert.ok(!['/api/billing/credits', '/api/billing/statement'].includes(path), 'no retired finance read')
+        assert.ok(!['/api/v1/billing-platform/billing/credits', '/api/v1/billing-platform/billing/statement'].includes(path), 'no retired finance read')
         return respondBillingShell(route, shell)
       })
       const page = await context.newPage()

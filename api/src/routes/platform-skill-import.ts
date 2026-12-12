@@ -10,7 +10,7 @@ import type { RouteDeps } from './types.js'
 export const registerPlatformSkillImportRoutes = (
   app: FastifyInstance, deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireSuperAdmin'>,
 ): void => {
-  for (const preview of [true, false]) app.post(`/api/platform-skills/import${preview ? '/preview' : ''}`,
+  for (const preview of [true, false]) app.post(`/api/v1/agents/platform-skills/import${preview ? '/preview' : ''}`,
     async (request, reply) => {
       const actor = deps.requireActorContext(request, reply)
       if (!actor || !await deps.requireSuperAdmin(actor, reply)) return reply

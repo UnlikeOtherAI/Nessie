@@ -279,7 +279,7 @@ export const createSpreadsheetVia = async (
 ): Promise<string> => {
   const response = await fixture.request(actor, {
     method: 'POST',
-    url: `/api/knowledge-base/spaces/${spaceId ?? fixture.spaceId}/spreadsheets`,
+    url: `/api/v1/knowledge/spaces/${spaceId ?? fixture.spaceId}/spreadsheets`,
     payload: { title: 'Route test sheet' },
   })
   if (response.statusCode !== 201) {

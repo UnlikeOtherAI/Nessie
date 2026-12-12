@@ -69,7 +69,7 @@ const openCase = async (browser, { localAppsReady, width, signedIn = false }) =>
     const respond = (data) => route.fulfill({ json: { data } })
     // The session read answers signed out, which keeps the shared event
     // stream closed; the launcher's own lease notice finds no lease here.
-    if (path === '/api/billing/capability' && signedIn) return respond({
+    if (path === '/api/v1/billing-platform/billing/capability' && signedIn) return respond({
       canManageBilling: false, canReadTeamUsage: false, canReadStatement: false,
       scope: { organisationId: ids.org, teamId: ids.team,
         tokenVersion: 7, userId: ids.user },
@@ -78,8 +78,8 @@ const openCase = async (browser, { localAppsReady, width, signedIn = false }) =>
     if (path.startsWith('/api/auth/')) {
       return route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'fixture' } } })
     }
-    if (path === '/api/executor-leases' && request.method() === 'GET') return respond([])
-    if (path === '/api/executor-availability') {
+    if (path === '/api/v1/executors/executor-leases' && request.method() === 'GET') return respond([])
+    if (path === '/api/v1/executors/executor-availability') {
       availability.push(body)
       const localApps = JSON.stringify(body.operationKeys) === JSON.stringify(LOCAL_APPS)
       if (localApps && localAppsReady) {
@@ -102,7 +102,7 @@ const openCase = async (browser, { localAppsReady, width, signedIn = false }) =>
         }],
       })
     }
-    if (path === `/api/threads/${THREAD_ID}/executor-runs`) {
+    if (path === `/api/v1/executors/threads/${THREAD_ID}/executor-runs`) {
       launches.push(body)
       const runId = uuid('d7')
       return respond({

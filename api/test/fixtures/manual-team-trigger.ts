@@ -22,7 +22,7 @@ export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: Fastify
   projectId: string; teamId: string; payer: string; invoker: string
 }, worker?: Pick<Awaited<ReturnType<typeof startRoomHarness>>, 'dispatch' | 'execute'>) => {
   const { agentId, triggerId, threadId, organizationId, projectId, teamId, payer, invoker } = scope
-  const fire = (dedupeKey: string) => app.inject({ method: 'POST', url: `/api/triggers/${triggerId}/fire`,
+  const fire = (dedupeKey: string) => app.inject({ method: 'POST', url: `/api/v1/workflows/triggers/${triggerId}/fire`,
     payload: { dedupeKey, payload: { manualAuthority: { userId: payer } } } })
   const deny = await prisma.policyRule.create({ data: { organizationId, scope: 'organization',
     scopeId: organizationId, resourceType: 'agent', action: 'invoke', effect: 'deny', createdBy: payer,
@@ -122,7 +122,7 @@ export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: Fastify
   registerKnowledgePageReadRoutes(api, deps, createKnowledgeAccess(deps))
   try {
     for (reader of [independentAgent, actorContext]) {
-      const read = (id: string) => api.inject({ method: 'GET', url: `/api/knowledge-base/pages/${id}` })
+      const read = (id: string) => api.inject({ method: 'GET', url: `/api/v1/knowledge/pages/${id}` })
       const allowed = await read(pageIds[0]!)
       assert.equal(allowed.statusCode, 200, allowed.body)
       assert.equal(allowed.json().data.id, pageIds[0])

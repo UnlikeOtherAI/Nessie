@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 
 export function createRecordTask(base) {
-  const path = '/api/comms/tasks'
+  const path = '/api/v1/comms/tasks'
   const { user, team } = base.ids
   const clientReference = { teamId: team, provider: 'hubspot', objectId: base.objects.location, recordId: 'inland' }
   const people = [{ id: user, displayName: 'Alex Example' }]

@@ -45,7 +45,7 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   } as unknown as Parameters<typeof registerKnowledgeWorkbookPreviewRoutes>[1]
   registerKnowledgeWorkbookPreviewRoutes(f.app, deps)
   registerKnowledgeWorkbookProgressRoutes(f.app, deps)
-  const url = `/api/knowledge-base/pages/${page.id}/versions/${page.latestVersion!.id}/workbook`
+  const url = `/api/v1/knowledge/pages/${page.id}/versions/${page.latestVersion!.id}/workbook`
   const preview = await f.app.inject({ url: `${url}?sheet=Sheet1&firstRow=2&limit=1` })
   assert.equal(preview.statusCode, 200, preview.body)
   assert.deepEqual(preview.json().data.rows, [{ number: 2, cells: ['source-00123', 'Original business'] }])
@@ -82,7 +82,7 @@ dbTest('original workbook preview gates exact versions and the selected team bef
     authorId: f.user.id, authorType: 'user', createdBy: f.user.id })
   const linkBody = { sourceVersionId: page.latestVersion!.id, sheet: 'Sheet1',
     progressPageId: progressPage.id, expectedRevision: page.revision }
-  const linkUrl = `/api/knowledge-base/pages/${page.id}/workbook-progress`
+  const linkUrl = `/api/v1/knowledge/pages/${page.id}/workbook-progress`
   const linked = await f.app.inject({ method: 'POST', url: linkUrl, payload: linkBody })
   assert.equal(linked.statusCode, 200, linked.body)
   assert.equal((await f.app.inject({ method: 'POST', url: linkUrl, payload: linkBody })).statusCode, 409,

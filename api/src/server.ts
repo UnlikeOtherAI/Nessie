@@ -33,7 +33,7 @@ import { createLifecycleState } from './lifecycle.js'
 import { createRealtimeHub } from './realtime/hub.js'
 import { runReconcile } from './db/reconcile-cli.js'
 import { startApiMaintenance } from './services/api-maintenance.js'
-import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
+import { createPgSecretStore } from '@nessie/mcp-manage'
 import { createCommsContactAgentOperation } from './services/comms/contacts/agent-operations.js'
 import { createClientsWorkspace } from './mcp/clients-workspace.js'
 import { createThoughtService } from './services/thoughts.js'
@@ -49,6 +49,8 @@ import {
   ServerConfigurationError,
   type ServerContext,
 } from './lib/server-context.js'
+import { parseEnabledApiSections } from './sections/registry.js'
+import type { ApiSectionName } from './contracts/api-sections.js'
 import { registerApiRoutes } from './register-api-routes.js'
 import { lazyOutreachServices } from './services/comms/outreach/create-services.js'
 import { lazyClientRecordEffects } from './services/comms/clients-record-effect.js'
@@ -56,19 +58,16 @@ import { resolveSiteAgentPilotConfig, resolveSiteAgentAdminOrigin } from './serv
 import type { RouteDeps } from './routes/types.js'
 import { registerCommsConnectorsFromEnv } from '@nessie/comms-providers'
 import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
-import { registerInferenceControlPlaneRoutes } from './routes/inference-control-plane.js'
-import { registerInferenceModelCatalogRoutes } from './routes/inference-model-catalog.js'
-import { registerMcpRoutes } from './routes/mcp.js'
-import { registerPlatformPushRoutes } from './routes/platform-push.js'
-import { registerToolBundleRoutes } from './routes/tools-bundles.js'
 import { createTeamDataConnections } from '@nessie/team-data'
 import { agentGrantDeps } from './services/mcp-agent/agent-connection-grant.js'
 
 export const buildApp = async (
-  options: { serverContext?: ServerContext;
+  options: { serverContext?: ServerContext; sections?: ReadonlySet<ApiSectionName> | null;
     outboxTransport?: NonNullable<Parameters<typeof registerApiRoutes>[2]>['outboxTransport'];
     smsRuntime?: import('./routes/comms/sms-runtime.js').CommsSmsRuntime | null } = {},
 ) => {
+  const sections = options.sections === undefined ? parseEnabledApiSections(process.env.NESSIE_API_SECTIONS)
+    : options.sections
   const serverContext = options.serverContext ?? createDefaultServerContext()
   const {
     config,
@@ -79,9 +78,6 @@ export const buildApp = async (
     allowedCorsOrigins,
     teamHostBaseDomain,
     authenticateRequest,
-    requireActorContext,
-    requireOrgAdmin,
-    requireSuperAdmin,
     canAccessChannelRealtimeEvent,
     canAccessDashboardRealtimeEvent,
     rateLimiter,
@@ -361,67 +357,8 @@ export const buildApp = async (
     teamData,
   }
 
-  registerApiRoutes(app, deps, { smsRuntime: options.smsRuntime, outboxTransport: options.outboxTransport })
-
-  // ─── Inference control plane routes ─────────────────────────────────────
-  registerInferenceControlPlaneRoutes(app, {
-    prisma,
-    requireActorContext,
-    requireOrgAdmin,
-  })
-
-  // The owner-facing Models page: Ledger's live catalogue, this organisation's
-  // enable/disable decisions over it, and the reachability test. Same owner
-  // gate as the control plane above; separate module because the source of the
-  // list is Ledger rather than the local rows.
-  registerInferenceModelCatalogRoutes(app, {
-    authorize: serverContext.authorizeUoa,
-    config: { ...config.model, apiKey: modelApiKey },
-    ledgerIdentity,
-    prisma,
-    requireActorContext,
-    requireOrgAdmin,
-  })
-
-  // ─── MCP universal connector routes (Slice C) ──────────────────────────
-  // Inject a persistent, encrypted SecretStore so completing an OAuth handshake
-  // durably stores the token bundle under the independent encryption key ring
-  // instead of dropping it. `registerMcpRoutes` still enforces the production
-  // guard — a deploy without this store fails loud at startup.
-  registerMcpRoutes(app, {
-    humanAuthority: serverContext.humanAuthority,
-    prisma,
-    realtimeHub,
-    config,
-    rateLimiter,
-    requireActorContext,
-    requireOrgAdmin,
-    oauthSecretStore: createPgSecretStore(prisma, encryptionKeyRing),
-    // Probe/test paths resolve credentialRefs through the same layered
-    // resolver the worker uses (encrypted pg store first, env fallback), so
-    // OAuth tokens and assistant-collected secrets work for connection tests.
-    secretResolver: createMcpSecretResolver(prisma, encryptionKeyRing),
-    mcpSecretStore: createPgSecretStore(prisma, encryptionKeyRing, {
-      refPrefix: 'secret_mcp_',
-    }),
-  })
-
-  registerToolBundleRoutes(app, {
-    prisma,
-    requireActorContext,
-    requireOrgAdmin,
-  })
-
-  // ─── Platform push-credentials surface (super-admin only) ──────────────
-  // Apple/Google credentials for the central push gateway. Secret bytes are
-  // stored encrypted via the independent encryption key ring and are
-  // write-only; only metadata is ever returned.
-  registerPlatformPushRoutes(app, {
-    prisma,
-    requireActorContext,
-    requireSuperAdmin,
-    encryptionKeyRing,
-  })
+  registerApiRoutes(app, deps, { modelApiKey, smsRuntime: options.smsRuntime,
+    outboxTransport: options.outboxTransport }, sections)
 
   // The four maintenance sweeps take a session advisory lock on a connection
   // held for the body's duration, so they need the `pg` pool rather than the
@@ -433,7 +370,7 @@ export const buildApp = async (
   }, fileService, deps.humanAuthority,
   // An approved outreach batch whose Send did not finish is admitted by the sweep, as its presser.
   { outreach: lazyOutreachServices(deps, { logger: app.log, sms: null }),
-    clientRecords: lazyClientRecordEffects(deps) })
+    clientRecords: lazyClientRecordEffects(deps) }, sections)
   app.addHook('onClose', async () => {
     await stopApiMaintenance()
   })

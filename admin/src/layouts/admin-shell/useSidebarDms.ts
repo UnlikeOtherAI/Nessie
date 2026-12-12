@@ -32,7 +32,7 @@ type UseSidebarDmsInput = {
   /** Starred rooms: a starred agent DM resolves whether or not it is started. */
   starredChannelIds: ReadonlySet<string>;
   /**
-   * The read-only system tier (`GET /api/agents?scope=all`). `agents` above
+   * The read-only system tier (`GET /api/v1/agents?scope=all`). `agents` above
    * deliberately excludes it, so a global agent's home DM would otherwise
    * resolve to no agent at all and be dropped from the list entirely.
    */

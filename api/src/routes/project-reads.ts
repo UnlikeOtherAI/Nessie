@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { z } from 'zod'
@@ -44,7 +45,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     limit: z.coerce.number().int().positive().max(50).optional(),
   })
 
-  app.get('/api/projects', async (request, reply) => {
+  app.get('/api/v1/tasks/projects', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -65,7 +66,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
   // project's name, description and members only, so they know it exists and
   // whom to ask; members and organisation owners/admins get the full record.
   // Registered before `/:projectId` so the literal segment is not read as an id.
-  app.get('/api/projects/directory', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/directory', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -83,7 +84,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
   // Explicit lookup is wider than browsing by exactly one fact: a protected
   // project's limited card can match its name/description. It still carries no
   // board, task, count, source or settings data for a non-member.
-  app.get('/api/projects/search', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(projectSearchQuery, request.query ?? {}, reply)
@@ -119,11 +120,11 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
    * with the same `404` a non-existent project gives, so the refusal never
    * confirms the room exists to somebody who may not know.
    */
-  app.get('/api/projects/:projectId', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const { projectId } = routeParams(request.params, 'projectId')
     const viewer = {
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,

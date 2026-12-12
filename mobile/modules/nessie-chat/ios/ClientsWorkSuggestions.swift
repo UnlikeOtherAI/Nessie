@@ -57,7 +57,7 @@ struct WorkSuggestions: View {
     dismissing = Task { @MainActor in
       defer { dismissing = nil }
       do {
-        try await api.get("/api/comms/contact-suggestions/" + workSegment(id) + "/dismiss", "POST", ["dismiss":true])
+        try await api.get("/api/v1/comms/contact-suggestions/" + workSegment(id) + "/dismiss", "POST", ["dismiss":true])
         if api.isActive && !Task.isCancelled { revision += 1 }
       } catch { if !Task.isCancelled { failed = true } }
     }
@@ -87,7 +87,7 @@ private struct WorkMerge: View {
   @State private var revision = 0
 
   var body: some View {
-    let base = "/api/comms/contacts/"
+    let base = "/api/v1/comms/contacts/"
     WorkRead(api: api, path: base + workSegment(suggestion["contact"].id), errorKey: "merge.loadFailed") { first in
       WorkRead(api: api, path: base + workSegment(suggestion["other"].id), errorKey: "merge.loadFailed") { second in
         if first["status"].text == "ready" && second["status"].text == "ready" {
@@ -152,7 +152,7 @@ private struct WorkMerge: View {
     saving = Task { @MainActor in
       defer { saving = nil }
       do {
-        let result = try await api.get("/api/comms/contacts/" + workSegment(id) + "/merge", "POST", body)
+        let result = try await api.get("/api/v1/comms/contacts/" + workSegment(id) + "/merge", "POST", body)
         guard api.isActive, !Task.isCancelled else { return }
         let pending = ["approval_required", "failed", "denied"].contains(result["crm"]["state"].text)
         finished(pending ? id : nil)

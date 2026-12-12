@@ -17,7 +17,7 @@ import { taskReadableBy, taskViewerOf } from '../services/tasks.js'
 import type { PersonTaskActor } from '@nessie/team-admin'
 
 /**
- * `GET /api/related?kind=&id=&links=&limit=&cursor=`: what is connected to one
+ * `GET /api/v1/messaging/related?kind=&id=&links=&limit=&cursor=`: what is connected to one
  * thing, for the screen a person is standing on
  * (docs/plans/2026-12-09-nessie-ontology/step3-related-sweep.md). One admitted
  * query per group asked for; no counts. A thing the person may not open, one
@@ -32,7 +32,7 @@ export const registerRelatedRoutes = (app: FastifyInstance, deps: KnowledgeRoute
     secret: deps.authSecret,
   }
 
-  app.get('/api/related', async (request, reply) => {
+  app.get('/api/v1/messaging/related', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
     const query = parseInput(EntityRelatedQuerySchema, request.query ?? {}, reply)

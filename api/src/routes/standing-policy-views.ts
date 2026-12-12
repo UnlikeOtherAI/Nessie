@@ -36,21 +36,21 @@ const idOf = (params: unknown, key: string): string | null => {
  * presses (docs/standards/ticket-work-machine-access.md → "What the screens
  * show"):
  *
- * - `GET /api/triggers/:triggerId/machine-access` — a ticket trigger's Machine
+ * - `GET /api/v1/workflows/triggers/:triggerId/machine-access` — a ticket trigger's Machine
  *   access section, for the Triggers routes' readers (owners) and the
  *   trigger's author; anyone else is "not found". Machines are named only to
  *   the author and the machines' administrators.
- * - `GET /api/triggers/:triggerId/machine-access/machines` — the author's own
+ * - `GET /api/v1/workflows/triggers/:triggerId/machine-access/machines` — the author's own
  *   private machines for the setup form; nobody else's, and nobody else.
- * - `GET /api/executors/:executorId/standing-policies` — the executor page's
+ * - `GET /api/v1/workflows/executors/:executorId/standing-policies` — the executor page's
  *   Standing access panel, for the people who administer the machine.
- * - `POST /api/standing-policies/:policyId/end` — its author, or an
+ * - `POST /api/v1/workflows/standing-policies/:policyId/end` — its author, or an
  *   administrator of one of its machines; "not found" for anyone else.
  */
 export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
-  app.get('/api/triggers/:triggerId/machine-access', async (request, reply) => {
+  app.get('/api/v1/workflows/triggers/:triggerId/machine-access', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const triggerId = idOf(request.params, 'triggerId')
@@ -66,7 +66,7 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     return createApiResponse(TriggerMachineAccessViewSchema.parse(view))
   })
 
-  app.get('/api/triggers/:triggerId/machine-access/machines', async (request, reply) => {
+  app.get('/api/v1/workflows/triggers/:triggerId/machine-access/machines', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const triggerId = idOf(request.params, 'triggerId')
@@ -91,7 +91,7 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     return createApiResponse(StandingPolicyMachineOptionsResponseSchema.parse({ machines }))
   })
 
-  app.get('/api/executors/:executorId/standing-policies', async (request, reply) => {
+  app.get('/api/v1/workflows/executors/:executorId/standing-policies', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const executorId = idOf(request.params, 'executorId')
@@ -116,7 +116,7 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     }))
   })
 
-  app.post('/api/standing-policies/:policyId/end', async (request, reply) => {
+  app.post('/api/v1/workflows/standing-policies/:policyId/end', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const policyId = idOf(request.params, 'policyId')

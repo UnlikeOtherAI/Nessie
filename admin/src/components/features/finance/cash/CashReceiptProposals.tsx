@@ -19,7 +19,7 @@ export function CashReceiptProposals({ receiptId, proposalId, revision, canPost,
   const { t: permission } = useTranslation('emailTriggerReplies')
   const proposals = useFinanceProposalReview({
     key: ['receipt-proposals', receiptId],
-    listPath: `/api/finance/cash/receipts/${receiptId}/proposals?include=voiding`,
+    listPath: `/api/v1/finance/cash/receipts/${receiptId}/proposals?include=voiding`,
     proposalId, schema: receiptProposal,
     matches: row => row.operation === posting ? row.review.receiptId === receiptId
       : row.review.command.action === 'voidReceipt' && row.review.command.receiptId === receiptId,

@@ -59,7 +59,7 @@ the pair is ignored at run time and nulled by the next write.
 The plan is an `InstallationSetting` under `inference.modelTierPlan`
 (`MODEL_TIER_PLAN_SETTING_KEY`): `{ ladders: { global, us, eu },
 referenceCredits, creditsPerUsd }`. It is the instance operator's alone:
-`GET` / `PUT /api/inference/tier-plan` are `requireSuperAdmin`, never an
+`GET` / `PUT /api/v1/inference/tier-plan` are `requireSuperAdmin`, never an
 organisation's owner.
 
 - **A built-in plan answers until one is saved** (`BUILT_IN_MODEL_TIER_PLAN`):
@@ -130,7 +130,7 @@ for; no price, rate or token count leaves the server on this path.
 
 The place is a `ScopedSetting` under `inference.residency`
 (`MODEL_RESIDENCY_SETTING_KEY`), organisation → team, with no personal level.
-Its own routes own it; the generic `PUT /api/settings/scoped/:key` refuses
+Its own routes own it; the generic `PUT /api/v1/workflows/settings/scoped/:key` refuses
 this key and `inference.levelAccess`. Every write of either key goes through
 `packages/team-admin/src/model-residency-store.ts`, in one transaction under
 one advisory lock per organisation.
@@ -159,15 +159,15 @@ one advisory lock per organisation.
 
 Routes (`api/src/routes/model-residency-routes.ts`):
 
-- `GET /api/inference/residency?scope=organization|team&teamId=` returns
+- `GET /api/v1/inference/residency?scope=organization|team&teamId=` returns
   `ModelResidencySettings`: the organisation's place, `chosen`, `required`
   and level access; the team's own and effective values with their source;
   what each place offers; the surcharges; per-tier agent counts; and
   `canEdit`. `teamId` is the working team at organisation scope and the team
   itself at team scope.
-- `PUT /api/inference/residency` writes `{ scope, teamId?, value }`.
-- `PUT /api/inference/residency/required` writes `{ required }`.
-- `PUT /api/inference/level-access` writes `{ scope, teamId?, tier, access }`.
+- `PUT /api/v1/inference/residency` writes `{ scope, teamId?, value }`.
+- `PUT /api/v1/inference/residency/required` writes `{ required }`.
+- `PUT /api/v1/inference/level-access` writes `{ scope, teamId?, tier, access }`.
 
 Every write answers with the settings read. **Who may:** the organisation's
 owners and admins (`isAdminActor`) everything, for any team of the
@@ -214,7 +214,7 @@ Level access is a `ScopedSetting` under `inference.levelAccess`
   assistant's and the Designer's agent tools (as the person they act for),
   an Agent Store install (whose recommended level is offered only when the
   installer may choose it) and a built-in's private choice. A No one level
-  is not offered (left out of `GET /api/inference/tiers`), and an agent on
+  is not offered (left out of `GET /api/v1/inference/tiers`), and an agent on
   one runs on the nearest offered level below, else the lowest above, from
   its next run; it keeps its stored tier and returns to it when the level is
   offered again. Admins only never moves an agent already on the level.
@@ -279,7 +279,7 @@ carrying `deepEffort`. An assignment the readable catalogue no longer lists
 is not offered; with the catalogue unreadable nothing is dropped. A place
 with no ladder offers one Medium tier on the deployment default.
 `listCallerModelTierOffers` drops No one tiers and adds `access` and
-`selectable` for the person asking; `GET /api/inference/tiers[?agentId]`
+`selectable` for the person asking; `GET /api/v1/inference/tiers[?agentId]`
 serves it to any member, for the agent's own team or the session's, with
 `residency`, `residencySource` and `surchargePercent`.
 
@@ -303,9 +303,9 @@ serves it to any member, for the agent's own team or the session's, with
   nothing (`MODEL_RESIDENCY_HAS_NO_MODEL`). **An unchanged selection always
   passes**, so a rename never fails because the plan or level access moved
   under the agent.
-- **`GET /api/agents/models` lists personal options only**: subscriptions,
+- **`GET /api/v1/agents/models` lists personal options only**: subscriptions,
   local Ollama and local CLI engines. Tiers come from
-  `GET /api/inference/tiers`.
+  `GET /api/v1/inference/tiers`.
 - **Everything else that chooses a model goes through the same writer and
   validator**: a built-in agent's private choice (`selection` is `null`,
   `{ modelTier }` or a named personal model; a tier grant row is `model_tier`
@@ -411,7 +411,7 @@ The organisation and team model switches (`inference_models.enabled`,
 
 ## The test button
 
-`POST /api/inference/models/test` sends `Hi` as the only message to one exact
+`POST /api/v1/inference/models/test` sends `Hi` as the only message to one exact
 pair and reports the reply verbatim, the latency, or a structured failure
 carrying the provider's own words. It lives on the All models tab of Super
 users › AI models. The machine-only
@@ -470,7 +470,7 @@ choice is that team's: teams are wholly independent
 ([team model](team-model.md)), so the page names no other team and an owner
 or admin switches team to reach it. Anybody else sees no control: the page
 shows the place and levels in force for their team (`GET
-/api/inference/tiers`, which any member may read) and names the owners and
+/api/v1/inference/tiers`, which any member may read) and names the owners and
 admins to ask (`AdministratorContact`, [scoped-settings.md](scoped-settings.md)).
 Each level carries its own "AI on people's own computers" policy, shown only
 to the standing its reads require (`resolveOrganizationAdministrationAccess`,
@@ -508,7 +508,7 @@ published model name, provider identity and UOA-rated credits per million
 input/output tokens, cached input when supplied, and labelled conditional
 price dimensions.
 
-`POST /api/inference/model-prices` accepts at most 100 provider/model pairs.
+`POST /api/v1/inference/model-prices` accepts at most 100 provider/model pairs.
 It loads fresh authenticated Ledger service cards for the allowed chat
 catalogue and sends those backend cards to UOA's
 `POST /billing/v1/model-prices` with the selected team's exact subject, the

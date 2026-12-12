@@ -145,7 +145,7 @@ recovery deadline and whether spendable credits remain. Only current organisatio
 billing managers receive a payment reason. The selected team grants no financial
 authority. This read never charges a card or reserves credit.
 
-Nessie reads that projection at `/api/billing/access`; its API admission hook
+Nessie reads that projection at `/api/v1/billing-platform/billing/access`; its API admission hook
 checks ordinary authenticated requests, including delegated human credentials.
 The shell owns the live reminder state and the page that replaces the work
 during a hold. `BillingAccessAlert` renders the live reminder in the Alerts page
@@ -158,9 +158,9 @@ recovery page and sign-out reachable while ordinary access is held. Identity and
 organisation API routes remain reachable for recovery and switching to another
 organisation; invitation and supplier boundaries retain their own payment
 checks. Read-only shell bootstrap routes (`GET /api/hosts/team`, `/api/hosts/address`,
-`/api/teams` and `/api/themes`) declare `billingRecovery: true` so a cold team
+`/api/v1/identity/teams` and `/api/v1/identity/themes`) declare `billingRecovery: true` so a cold team
 address and appearance can resolve before the hold page mounts. Presence heartbeats
-(`presenceOnly: true`: `/api/presence/heartbeat`, `/api/push-surfaces/heartbeat`)
+(`presenceOnly: true`: `/api/v1/identity/presence/heartbeat`, `/api/v1/identity/push-surfaces/heartbeat`)
 record only that the person is here; they are not paused work and make no UOA
 billing read. The browser can
 also POST to `/api/auth/tenant-handoff` to carry its existing session from shared
@@ -186,11 +186,11 @@ signal (`invalidateUoaLiveCaches`) drops every entry. A held answer is never
 reused, so the next request after payment asks again. An organisation UOA has
 just held can keep working for at most 30 seconds on an instance that read it
 as allowed; seat deadlines are measured in hours, and a failed read already
-lets work continue. `/api/billing/access` itself always reads afresh
+lets work continue. `/api/v1/billing-platform/billing/access` itself always reads afresh
 (`api/src/services/billing-access-reuse.ts`).
 
 **The shell does not withhold the page while the answer is on its way.** The
-page's own reads start beside `/api/billing/access`; the API refuses them with
+page's own reads start beside `/api/v1/billing-platform/billing/access`; the API refuses them with
 402 while access is held, and the hold page replaces the work as soon as UOA's
 answer says held.
 

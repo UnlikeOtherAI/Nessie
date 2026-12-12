@@ -92,9 +92,9 @@ export function resolvePersonAvatarPaths(
   const attachment = string(person?.avatarAttachmentId)
   const paths: string[] = []
   if (id) {
-    paths.push(`/api/users/${encodeURIComponent(id)}/avatar`)
+    paths.push(`/api/v1/identity/users/${encodeURIComponent(id)}/avatar`)
   } else if (uoaSub) {
-    paths.push(`/api/team/members/${encodeURIComponent(uoaSub)}/avatar`)
+    paths.push(`/api/v1/identity/team/members/${encodeURIComponent(uoaSub)}/avatar`)
   }
   if (attachment) {
     paths.push(`/api/attachments/${encodeURIComponent(attachment)}`)

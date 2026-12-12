@@ -1,6 +1,6 @@
 # Internal events — a fact in one part of Nessie wakes an agent in a thread of its own
 
-The signed `POST /api/events` route records the publishing administrator in the
+The signed `POST /api/v1/workflows/events` route records the publishing administrator in the
 accepted dispatch job. Each matched agent or workflow delivery retains the job
 ID, authenticated request ID, publisher's organization and team, and hosted
 identity reference when present. Dispatch and failed-delivery retry check the
@@ -30,7 +30,7 @@ trigger on that event, in that scope, wakes within seconds with the payload,
 in a thread of its own, as itself. The trigger type is the existing `event`;
 a config that names a catalogue event (`{ event: '<name>', … }`) is an
 internal event's trigger, and one that names open events (`{ events: [...] }`)
-keeps today's path (`dispatchEventTriggers`, `POST /api/events`) unchanged.
+keeps today's path (`dispatchEventTriggers`, `POST /api/v1/workflows/events`) unchanged.
 
 ## What is shipped (W4A)
 
@@ -367,12 +367,12 @@ and `internal_event_config_invalid`; each reads as a sentence
 
 ## Routes
 
-`POST /api/agents/:agentId/triggers` and `PUT /api/triggers/:id` take the
+`POST /api/v1/workflows/agents/:agentId/triggers` and `PUT /api/v1/workflows/triggers/:id` take the
 catalogue arm unchanged in shape, owner-gated, with `TRIGGER_CONFIG_REFUSED`
-naming every field. `POST /api/triggers/:id/fire` answers 409
-`INTERNAL_EVENT_TRIGGER_NOT_FIREABLE`, and `POST /api/events` 400
+naming every field. `POST /api/v1/workflows/triggers/:id/fire` answers 409
+`INTERNAL_EVENT_TRIGGER_NOT_FIREABLE`, and `POST /api/v1/workflows/events` 400
 `EVENT_NAME_RESERVED` for a catalogue name: only its source fires it. `GET
-/api/triggers/:id` and `/history` admit an owner or whoever the event's
+/api/v1/workflows/triggers/:id` and `/history` admit an owner or whoever the event's
 `readableBy` admits; everything that changes a trigger stays the owner's.
 
 ## The admin

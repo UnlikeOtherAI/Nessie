@@ -14,7 +14,7 @@ export async function withDocumentMcpWriter(apiUrl, call, run) {
   const scopes = ['documents_read', 'documents_write']
   const label = 'Document live window ' + randomUUID()
   const device = await post('/mcp/auth/device', { clientName: label, scopes })
-  await call('/api/mcp/agent-access/decide', { method: 'POST', headers: { 'content-type': 'application/json' },
+  await call('/api/v1/integrations/mcp/agent-access/decide', { method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ approve: true, scopes, userCode: device.user_code }) })
   const issued = await post('/mcp/auth/token', { deviceCode: device.device_code, label })
   const client = new Client({ name: 'document-window-test', version: '1' })
@@ -29,10 +29,10 @@ export async function withDocumentMcpWriter(apiUrl, call, run) {
     })
   } finally {
     try { await client.close() } finally {
-      const { credentials } = await call('/api/mcp/agent-access/credentials')
+      const { credentials } = await call('/api/v1/integrations/mcp/agent-access/credentials')
       const credential = credentials.find(entry => entry.label === label)
       assert.ok(credential, 'locate the paired test writer for revocation')
-      await call('/api/mcp/agent-access/credentials/' + credential.id + '/revoke', { method: 'POST' })
+      await call('/api/v1/integrations/mcp/agent-access/credentials/' + credential.id + '/revoke', { method: 'POST' })
     }
   }
 }

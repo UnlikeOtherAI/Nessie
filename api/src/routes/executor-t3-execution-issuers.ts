@@ -16,7 +16,7 @@ import { guardAuthRequest } from './auth-rate-limit.js'
 import type { RouteDeps } from './types.js'
 
 const Params = z.object({ enrollmentId: z.string().regex(/^[a-f0-9]{64}$/u) }).strict()
-const path = '/api/t3/execution/issuer-enrollments'
+const path = '/api/v1/executors/t3/execution/issuer-enrollments'
 
 const sendError = (reply: FastifyReply, error: unknown) => {
   if (sendT3EnvironmentError(reply, error) || sendExecutorError(reply, error)) return reply
@@ -42,7 +42,7 @@ async function currentActor(deps: RouteDeps, actor: AuthorizedActionContext, rep
  */
 export function registerT3ExecutionIssuerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   for (const resource of ['issuer-offers', 'issuer-enrollments'] as const) {
-    app.get('/api/t3/execution/' + resource, async (request, reply) => {
+    app.get('/api/v1/executors/t3/execution/' + resource, async (request, reply) => {
       reply.header('Cache-Control', 'no-store')
       const actor = deps.requireActorContext(request, reply)
       if (!actor || !deps.requireUserActor(actor, reply)) return reply

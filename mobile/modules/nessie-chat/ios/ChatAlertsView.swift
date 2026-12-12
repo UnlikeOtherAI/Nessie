@@ -24,13 +24,13 @@ import SwiftUI
     if append { loadingMore = true }
     defer { if append { loadingMore = false } }
     let filterUnread = unreadOnly
-    var path = "/api/alerts?includeTotal=true&limit=25"
+    var path = "/api/v1/messaging/alerts?includeTotal=true&limit=25"
     if filterUnread { path += "&unread=true" }
     if append, let cursor = nextCursor { path += "&cursor=" + cursor }
     let requestPath = path
     do {
       async let alertsTask = api.page(requestPath)
-      async let summaryTask = try? api.get("/api/alerts/summary")
+      async let summaryTask = try? api.get("/api/v1/messaging/alerts/summary")
       let page = try await alertsTask
       if let summary = await summaryTask, summary != .null {
         unreadCount = summary["unreadCount"].count
@@ -56,7 +56,7 @@ import SwiftUI
     Task {
       defer { markingAll = false }
       do {
-        let res = try await api.get("/api/alerts/read", "POST", ["all": true])
+        let res = try await api.get("/api/v1/messaging/alerts/read", "POST", ["all": true])
         unreadCount = res["unreadCount"].count
         NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
         await load()
@@ -75,7 +75,7 @@ import SwiftUI
       defer { acceptingInviteID = nil }
       do {
         _ = try await api.get(
-          "/api/team/invitations/" + inviteID + "/accept", "POST",
+          "/api/v1/identity/team/invitations/" + inviteID + "/accept", "POST",
           [
             "organizationId": invite["organizationId"].text,
             "teamId": invite["teamId"].text,
@@ -91,7 +91,7 @@ import SwiftUI
   private func openAlert(_ alert: ChatValue) {
     if alert["readAt"] == .null {
       Task {
-        _ = try? await api.page("/api/alerts/read", "POST", ["ids": [alert.id]])
+        _ = try? await api.page("/api/v1/messaging/alerts/read", "POST", ["ids": [alert.id]])
         NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
       }
       unreadCount = max(0, unreadCount - 1)

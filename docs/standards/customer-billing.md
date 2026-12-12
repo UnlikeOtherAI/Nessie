@@ -135,7 +135,7 @@ action can start newly authorized owed work while retaining the earlier failure.
   Capped and uncapped launches, scheduled triggers and worker starts share one
   ordinary queue path. UOA still checks an older stopping budget it holds at
   paid dispatch until a billing manager replaces or deletes it.
-  Legacy `/api/ledger/budget*` token/estimate controls and raw metering APIs are
+  Legacy `/api/v1/billing-platform/ledger/budget*` token/estimate controls and raw metering APIs are
   verified instance-super-admin routes, including direct API requests.
   Integrated-product APIs do not query or return local usage summaries.
   A consumer deployed before UOA starts serving these protocols fails
@@ -163,7 +163,7 @@ line, and nothing stores it: no estimate, price or rate is persisted, and the
 price list is held in a process for at most a minute. No price, rate or token
 count reaches a customer response — people read only the estimate's two
 integers and the reference amount (`EffectiveModelTiers`), and the conversion
-is the operator's alone (`/api/inference/model-tiers/installation`,
+is the operator's alone (`/api/v1/inference/model-tiers/installation`,
 `User.superAdmin`). An organisation's own model pricing profiles are not
 consulted. The typed conversion duplicates one commercial term UOA owns —
 1,000 credits to US$1 times the tariff's markup — so a UOA-authored rate
@@ -325,8 +325,8 @@ A new purchase control is gated on `isAppStoreApp()` in the same change.
 Every organisation has one billing region — United Kingdom (GBP), United
 States (USD) or Europe (EUR) — chosen once by an owner or admin and never
 changed. UOA owns it; Nessie stores nothing and decides nothing about it.
-`GET /api/billing/region` relays the `billing_region` block of UOA's
-`POST /billing/v1/organisation-billing` read, and `POST /api/billing/region`
+`GET /api/v1/billing-platform/billing/region` relays the `billing_region` block of UOA's
+`POST /billing/v1/organisation-billing` read, and `POST /api/v1/billing-platform/billing/region`
 relays the once-only choice to `BILLING_ORG_REGION_PATH`, both with the
 customer-lifecycle app key and an actor assertion for that exact endpoint, and
 both answers validated against the protocol's `billingRegionViewV1JsonSchema`
@@ -360,7 +360,7 @@ capability with no scope. Rendering the body before an answer took
 and charges will be in <currency>. This can't be changed later." UOA's create
 call does not carry it: once UOA has created the organisation and the session
 has switched onto it, `useCreateOrganization` sets it through
-`POST /api/billing/region` with the bearer the switch produced, so as the new
+`POST /api/v1/billing-platform/billing/region` with the bearer the switch produced, so as the new
 owner, then opens Credits and billing in the new team. On an automatic paid
 seat tariff, the new owner sees the monthly price for their own seat and can
 register their card through the statement's hosted Stripe action. The offer

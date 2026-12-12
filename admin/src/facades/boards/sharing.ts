@@ -35,7 +35,7 @@ export type SharedTicketInput = {
 }
 
 export const useBoardSharing = (projectId: string, boardId: string) => {
-  const path = `/api/projects/${projectId}/boards/${boardId}/sharing`
+  const path = `/api/v1/tasks/projects/${projectId}/boards/${boardId}/sharing`
   const { me } = useAuthSession()
   const queryKey = boardSharingKeys.board(me?.context.teamId, me?.user.id, projectId, boardId)
   const query = useApiQuery<{ teams: TeamChoice[]; canEdit: boolean }>({
@@ -59,7 +59,7 @@ export const useBoardSharing = (projectId: string, boardId: string) => {
 export const useReceivedBoards = () => {
   const { me } = useAuthSession()
   return useApiQuery<(BoardLabel & { id: string; access: BoardShareAccess })[]>({
-    path: '/api/shared-boards',
+    path: '/api/v1/tasks/shared-boards',
     placeholderData: undefined,
     queryKey: sharedBoardKeys.list(me?.context.teamId, me?.user.id),
   })
@@ -68,7 +68,7 @@ export const useReceivedBoards = () => {
 export const useReceivedBoard = (id: string) => {
   const { me } = useAuthSession()
   const queryKey = sharedBoardKeys.detail(me?.context.teamId, me?.user.id, id)
-  const path = `/api/shared-boards/${id}`
+  const path = `/api/v1/tasks/shared-boards/${id}`
   const query = useApiQuery<ReceivedBoard>({
     enabled: Boolean(id),
     path,

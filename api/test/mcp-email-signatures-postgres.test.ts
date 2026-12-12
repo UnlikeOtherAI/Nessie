@@ -94,7 +94,7 @@ databaseTest('paired programs manage email signatures through /mcp with the same
   }
   h.as('admin')
   await writeOnly('get', {}, 'clients_read')
-  assert.deepEqual(await admin('get'), await readRoute('/api/email-signature'))
+  assert.deepEqual(await admin('get'), await readRoute('/api/v1/comms/email-signature'))
   assert.equal((await member<{ canManage: boolean }>('get')).canManage, false)
 
   const createField = { action: 'create', label: 'Office' }
@@ -102,11 +102,11 @@ databaseTest('paired programs manage email signatures through /mcp with the same
   const fieldUpdate = { action: 'update', fieldId: field.id, label: 'Office number', position: 0 }
   const deleteField = { action: 'delete', fieldId: field.id }
   await admin('field_write', fieldUpdate)
-  assert.equal((await readRoute('/api/email-signature')).fields.find(({ id }: { id: string }) => id === field.id).label,
+  assert.equal((await readRoute('/api/v1/comms/email-signature')).fields.find(({ id }: { id: string }) => id === field.id).label,
     'Office number')
   const values = { [field.key]: 'Office A' }
   await admin('values_set', { values })
-  assert.deepEqual(await admin('get', { mode: 'values' }), await readRoute('/api/email-signature/values/' + users.admin))
+  assert.deepEqual(await admin('get', { mode: 'values' }), await readRoute('/api/v1/comms/email-signature/values/' + users.admin))
   const memberValues = { [field.key]: 'Office B' }
   await member('values_set', { values: memberValues })
   assert.deepEqual((await admin<{ values: object }>('get', { mode: 'values', userId: users.member })).values, memberValues)
@@ -120,9 +120,9 @@ databaseTest('paired programs manage email signatures through /mcp with the same
   } }
   await admin('template_set', { bodyMarkdown: '', applyToAll: false })
   await admin('template_set', template)
-  assert.deepEqual((await readRoute('/api/email-signature')).template.design, template.design)
-  assert.equal((await readRoute('/api/email-signature')).template.applyToAll, true)
-  assert.equal((await readRoute('/api/email-signature')).images[0].attachmentId, attachmentId)
+  assert.deepEqual((await readRoute('/api/v1/comms/email-signature')).template.design, template.design)
+  assert.equal((await readRoute('/api/v1/comms/email-signature')).template.applyToAll, true)
+  assert.equal((await readRoute('/api/v1/comms/email-signature')).images[0].attachmentId, attachmentId)
 
   const channel = await prisma.commsEndpoint.create({ data: {
     organizationId, teamId, provider: 'email', label: 'Support', address: 'support@example.test',
@@ -134,7 +134,7 @@ databaseTest('paired programs manage email signatures through /mcp with the same
   } })
   const mailbox = { kind: 'mailbox', id: h.ids.mailboxShared }
   const channelAddress = { kind: 'channel', id: channel.id }
-  const accountPath = '/api/accounts/mailbox:' + h.ids.mailboxShared + '/signature'
+  const accountPath = '/api/v1/identity/accounts/mailbox:' + h.ids.mailboxShared + '/signature'
   const get = (target: { kind: string; id: string }) =>
     admin<{ settings: MailboxSignatureSettings; html: string | null }>('get', { mode: 'address', address: target })
   const initial = await get(channelAddress)
@@ -156,7 +156,7 @@ databaseTest('paired programs manage email signatures through /mcp with the same
   await member('get', { mode: 'address', address: privateMailbox }, 'ACCOUNT_NOT_FOUND')
   await member('address_set', { ...privateMailbox, enabled: false }, 'ACCOUNT_NOT_FOUND')
   h.as('member')
-  assert.equal((await readRoute('/api/accounts/comms:' + h.ids.comms + '/signature')).enabled, true)
+  assert.equal((await readRoute('/api/v1/identity/accounts/comms:' + h.ids.comms + '/signature')).enabled, true)
   h.as('admin')
 
   const address = 'scout-' + h.ids.agentShared + '@example.test'
@@ -164,7 +164,7 @@ databaseTest('paired programs manage email signatures through /mcp with the same
     organizationId, teamId, agentId: h.ids.agentShared, channelId: h.ids.channel, address,
   } })
   const hosted = { kind: 'agent', id: h.ids.agentShared }
-  const hostedPath = '/api/agents/' + h.ids.agentShared + '/mailbox'
+  const hostedPath = '/api/v1/comms/agents/' + h.ids.agentShared + '/mailbox'
   assert.match((await get(hosted)).html!, /Scout/)
   await admin('address_set', { ...hosted, enabled: false })
   assert.equal((await readRoute(hostedPath)).signature.enabled, false)
@@ -187,6 +187,6 @@ databaseTest('paired programs manage email signatures through /mcp with the same
   await admin('get', { mode: 'address', address: { kind: 'agent', id: h.ids.agentOthers } }, 'NOT_FOUND')
   await readOnly('address_set', { ...mailbox, enabled: false }, 'clients_write')
   await admin('field_write', deleteField)
-  assert.deepEqual((await readRoute('/api/email-signature/values/' + users.admin)).values, {})
+  assert.deepEqual((await readRoute('/api/v1/comms/email-signature/values/' + users.admin)).values, {})
   assert.doesNotMatch((await get(mailbox)).html!, /Office A/)
 })

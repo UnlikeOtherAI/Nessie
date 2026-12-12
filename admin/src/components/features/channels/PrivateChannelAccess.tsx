@@ -19,7 +19,7 @@ export const PrivateChannelDoor = ({ entry }: { entry: LimitedChannel }) => {
   const api = useApiClient()
   const cache = useQueryClient()
   const request = useMutation({
-    mutationFn: () => api.post<void>(`/api/channels/${entry.id}/access-requests`),
+    mutationFn: () => api.post<void>(`/api/v1/messaging/channels/${entry.id}/access-requests`),
     onError: claimError,
     onSuccess: () => cache.invalidateQueries({ queryKey: channelKeys.detail(entry.id) }),
   })
@@ -43,7 +43,7 @@ export const ChannelAccessNotice = ({ message, channelId, canGrant }: {
   const api = useApiClient()
   const cache = useQueryClient()
   const grant = useMutation({
-    mutationFn: () => api.post<void>(`/api/channels/${channelId}/access-requests/${message.id}/grant`),
+    mutationFn: () => api.post<void>(`/api/v1/messaging/channels/${channelId}/access-requests/${message.id}/grant`),
     onError: claimError,
     onSuccess: async () => {
       await Promise.all([cache.invalidateQueries({ queryKey: threadKeys.messages(message.threadId) }),

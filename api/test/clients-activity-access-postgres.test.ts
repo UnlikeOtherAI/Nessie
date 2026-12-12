@@ -15,7 +15,7 @@ databaseTest('Clients activity opens without joining and closes with the owning 
   t.after(fixture.close)
   const { app, endpoint, message, org, prisma, room, team, thread, user, viewer } = fixture
   const helpers = createRequestHelpers(prisma)
-  const url = `/api/threads/${thread.id}/messages`
+  const url = `/api/v1/messaging/threads/${thread.id}/messages`
   const read = await app.inject({ method: 'GET', url })
   assert.equal(read.statusCode, 200, read.body)
   assert.equal(read.json().data[0].content, message.content)
@@ -24,7 +24,7 @@ databaseTest('Clients activity opens without joining and closes with the owning 
   assert.equal(entry?.access === 'full' && entry.channel.viewerIsMember, true, 'nothing to join')
   assert.equal(entry?.access === 'full' && entry.channel.viewerCanPost, false, 'a reader cannot steer the agent')
   assert.equal((await app.inject({ method: 'POST', url, payload: { content: 'Please send a reply' } })).statusCode, 403)
-  assert.equal((await app.inject({ method: 'GET', url: `/api/channels/${room.id}/members` })).statusCode, 200)
+  assert.equal((await app.inject({ method: 'GET', url: `/api/v1/messaging/channels/${room.id}/members` })).statusCode, 200)
   assert.equal(await prisma.channelMember.count({ where: { channelId: room.id } }), 0)
   const ordinary = await prisma.channel.create({ data: {
     organizationId: org.id, teamId: team.id, projectId: team.projectId,
@@ -74,7 +74,7 @@ databaseTest('Clients activity opens without joining and closes with the owning 
   await prisma.channelMember.create({ data: { channelId: room.id, userId: user.id } })
   await prisma.teamMember.delete({ where: { teamId_userId: { teamId: team.id, userId: user.id } } })
   assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404)
-  assert.equal((await app.inject({ method: 'GET', url: `/api/channels/${room.id}/members` })).statusCode, 404)
+  assert.equal((await app.inject({ method: 'GET', url: `/api/v1/messaging/channels/${room.id}/members` })).statusCode, 404)
   assert.equal(await readChannelForViewer(prisma, viewer, room.id), null)
   assert.equal(await helpers.canAccessChannelRealtimeEvent({ ...viewer, channelId: room.id }), false)
 })

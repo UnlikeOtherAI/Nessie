@@ -13,7 +13,7 @@ const Params = z.object({ installationId: z.string().uuid() }).strict()
 const Input = z.object({ publicKey: SiteAgentHostPublicKey,
   externalTenantRef: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/u), enabled: z.boolean() }).strict()
 export const registerSiteAgentHostAdminRoutes = (app: FastifyInstance, deps: RouteDeps) => {
-  app.get('/api/site-agents/:installationId/host-identity', async (request, reply) => {
+  app.get('/api/v1/comms/site-agents/:installationId/host-identity', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     if (!isAdminActor(actor) || !actor.tenant.teamId) return sendApiError(reply, 403, 'FORBIDDEN', 'An administrator is required.')
@@ -36,7 +36,7 @@ export const registerSiteAgentHostAdminRoutes = (app: FastifyInstance, deps: Rou
     return createApiResponse({ enabled: row.enabled, revision: row.revision, publicKey: row.publicKey,
       externalTenantRef: row.externalTenantRef, health })
   })
-  app.post('/api/site-agents/:installationId/host-identity', async (request, reply) => {
+  app.post('/api/v1/comms/site-agents/:installationId/host-identity', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     if (!isAdminActor(actor) || !actor.tenant.teamId) return sendApiError(reply, 403, 'FORBIDDEN', 'An administrator is required.')

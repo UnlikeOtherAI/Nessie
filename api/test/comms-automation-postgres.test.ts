@@ -99,7 +99,7 @@ databaseTest('taking over marks a person\'s pause; Resume hands it back and wake
     const app = appFor(fixture)
     try {
       const before = await current(prisma, conversationId)
-      const claimed = await app.inject(mutation('POST', `/api/comms/conversations/${conversationId}/claim`,
+      const claimed = await app.inject(mutation('POST', `/api/v1/comms/conversations/${conversationId}/claim`,
         { expectedRevision: before.revision }))
       assert.equal(claimed.statusCode, 200, claimed.body)
       const taken = await current(prisma, conversationId)
@@ -107,15 +107,15 @@ databaseTest('taking over marks a person\'s pause; Resume hands it back and wake
         [fixture.memberId, 'person', null])
       assert.ok(taken.automationPausedAt)
 
-      const detail = (await app.inject({ method: 'GET', url: `/api/comms/conversations/${conversationId}` })).json().data
+      const detail = (await app.inject({ method: 'GET', url: `/api/v1/comms/conversations/${conversationId}` })).json().data
       assert.equal(detail.conversation.automation.state, 'paused_by_person')
       assert.equal(detail.conversation.automation.canResume, true)
       assert.equal(detail.conversation.automation.agent.name, 'Juno')
 
-      const stale = await app.inject(mutation('POST', `/api/comms/conversations/${conversationId}/automation/resume`,
+      const stale = await app.inject(mutation('POST', `/api/v1/comms/conversations/${conversationId}/automation/resume`,
         { expectedRevision: before.revision }))
       assert.deepEqual([stale.statusCode, stale.json().error.code], [409, 'CONVERSATION_CHANGED'])
-      const resumed = await app.inject(mutation('POST', `/api/comms/conversations/${conversationId}/automation/resume`,
+      const resumed = await app.inject(mutation('POST', `/api/v1/comms/conversations/${conversationId}/automation/resume`,
         { expectedRevision: taken.revision }))
       assert.equal(resumed.statusCode, 200, resumed.body)
       assert.deepEqual(resumed.json().data, { revision: taken.revision + 1 })
@@ -130,7 +130,7 @@ databaseTest('taking over marks a person\'s pause; Resume hands it back and wake
       assert.deepEqual(await wakeJobs(prisma, conversationId), [{
         idempotencyKey: `comms-agent-wake:${conversationId}:${back.revision}`, payload: { conversationId },
       }])
-      const on = (await app.inject({ method: 'GET', url: `/api/comms/conversations/${conversationId}` })).json().data
+      const on = (await app.inject({ method: 'GET', url: `/api/v1/comms/conversations/${conversationId}` })).json().data
       assert.equal(on.conversation.automation.state, 'on')
       assert.equal(on.conversation.automation.canResume, false)
     } finally {
@@ -151,7 +151,7 @@ databaseTest('Resume wakes nobody when nothing is owed, and needs an agent that 
     const outsider = appFor(fixture, fixture.outsiderId)
     try {
       const { revision } = await current(prisma, conversationId)
-      const hidden = await outsider.inject(mutation('POST', `/api/comms/conversations/${conversationId}/automation/resume`,
+      const hidden = await outsider.inject(mutation('POST', `/api/v1/comms/conversations/${conversationId}/automation/resume`,
         { expectedRevision: revision }))
       assert.deepEqual([hidden.statusCode, hidden.json().error.code], [404, 'NOT_FOUND'], 'no grant, no conversation')
 
@@ -160,7 +160,7 @@ databaseTest('Resume wakes nobody when nothing is owed, and needs an agent that 
         agentId, mode: 'on_request', actorUserId: fixture.memberId,
       })
       const { revision: fenced } = await current(prisma, conversationId)
-      const nobody = await app.inject(mutation('POST', `/api/comms/conversations/${conversationId}/automation/resume`,
+      const nobody = await app.inject(mutation('POST', `/api/v1/comms/conversations/${conversationId}/automation/resume`,
         { expectedRevision: fenced }))
       assert.deepEqual([nobody.statusCode, nobody.json().error.code], [409, 'NO_RESPONDER'])
       assert.equal((await current(prisma, conversationId)).assignedUserId, fixture.memberId, 'nothing changed')
@@ -170,7 +170,7 @@ databaseTest('Resume wakes nobody when nothing is owed, and needs an agent that 
         agentId, mode: 'auto', actorUserId: fixture.memberId,
       })
       const { revision: again } = await current(prisma, conversationId)
-      const resumed = await app.inject(mutation('POST', `/api/comms/conversations/${conversationId}/automation/resume`,
+      const resumed = await app.inject(mutation('POST', `/api/v1/comms/conversations/${conversationId}/automation/resume`,
         { expectedRevision: again }))
       assert.equal(resumed.statusCode, 200, resumed.body)
       assert.deepEqual(await wakeJobs(prisma, conversationId), [], 'every message is answered: nobody is woken')
@@ -205,7 +205,7 @@ databaseTest('the list derives automation for every row, and its query count doe
       const app = appFor(fixture, fixture.memberId, counted)
       try {
         queries = 0
-        const answered = await app.inject({ method: 'GET', url: '/api/comms/conversations' })
+        const answered = await app.inject({ method: 'GET', url: '/api/v1/comms/conversations' })
         assert.equal(answered.statusCode, 200, answered.body)
         // Results can precede their query logs. Await the marker's own event
         // to drain the ordered SQL log before capturing or resetting counts.

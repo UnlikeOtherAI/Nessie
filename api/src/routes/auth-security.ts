@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { uoaFamilyLogout } from '../services/uoa-family-logout.js'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -6,7 +7,7 @@ import { MeResponseSchema, SessionSummarySchema } from '@nessie/schemas'
 import { hashPassword, verifyPassword } from '../auth/password.js'
 import { verifySessionToken } from '../auth/session.js'
 import { ChangePasswordRequestSchema, SwitchContextBodySchema } from '../contracts/auth.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { clearRefreshCookie } from '../lib/refresh-cookie.js'
 import {
   ActorContextSwitchError,
@@ -95,7 +96,7 @@ export const registerAuthSecurityRoutes = (
   app.delete('/api/auth/sessions/:sessionId', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
     const revoked = await revokeUserSession(prisma, actorContext.actor.actorId, sessionId,
         uoaFamilyLogout(deps.encryptionKeyRing))
     if (revoked === 0) {
@@ -198,7 +199,7 @@ export const registerAuthSecurityRoutes = (
       }
       throw error
     }
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
   app.post('/api/auth/switch-context', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {

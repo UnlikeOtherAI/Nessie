@@ -69,7 +69,7 @@ export const verifyLegalDocuments = async ({ page, origin, artifacts, control })
   const id = (await (await added).json()).data.id
   await identity.getByText('Government-issued ID', { exact: true }).waitFor()
   await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
-  const directory = (await (await page.request.get(origin + '/api/sms/directory')).json()).data
+  const directory = (await (await page.request.get(origin + '/api/v1/comms/sms-administration/directory')).json()).data
   const document = directory.businesses.flatMap((business) => business.documents).find((row) => row.id === id)
   assert.equal(document.hasFile, false, 'Metadata-only evidence does not fabricate an uploaded file')
   assert.ok(directory.applications.find((row) => row.id === 'b4360372-a950-4de6-8d08-f0e2763777d6').documentIds.includes(id),

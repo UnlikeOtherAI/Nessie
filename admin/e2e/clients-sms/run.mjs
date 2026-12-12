@@ -341,9 +341,9 @@ try {
 
   await open('/admin/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735', 'Sales')
   // Reallocation is an operator operation, not a second team choice in the customer form.
-  const currentDirectory = (await (await context.request.get(origin + '/api/sms/directory')).json()).data
+  const currentDirectory = (await (await context.request.get(origin + '/api/v1/comms/sms-administration/directory')).json()).data
   const currentNumber = currentDirectory.numbers.find((row) => row.id === 'fabd48a1-edf1-4c02-8d96-149f39809735')
-  assert.equal((await context.request.post(origin + '/api/sms/numbers/' + currentNumber.id + '/settings', {
+  assert.equal((await context.request.post(origin + '/api/v1/comms/sms-administration/numbers/' + currentNumber.id + '/settings', {
     data: { revision: currentNumber.revision, name: currentNumber.name, description: currentNumber.description,
       teamId: otherTeamId },
   })).status(), 200)
@@ -358,7 +358,7 @@ try {
   await open('/comms/conversations/' + smsConversationId)
   assert.equal(await page.getByRole('textbox', { name: 'Reply', exact: true }).count(), 0)
   await page.getByText('Conversation could not be loaded.', { exact: false }).waitFor()
-  assert.equal((await context.request.get(origin + '/api/comms/conversations/' + smsConversationId)).status(), 404)
+  assert.equal((await context.request.get(origin + '/api/v1/comms/conversations/' + smsConversationId)).status(), 404)
   await control({ teamId, role: 'member' })
   await open('/admin/phone-numbers')
   await page.getByText('Organisation administration access is required.', { exact: true }).waitFor()

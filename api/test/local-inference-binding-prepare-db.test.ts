@@ -110,7 +110,7 @@ const withRoutes = async (run: (input: {
   const prepare = (agentId: string, body: PrepareBody = {}) => app.inject({
     method: 'POST',
     payload: { hostId: f.host.id, manifestDigest: DIGEST, modelName: MODEL, ...body },
-    url: `/api/agents/${agentId}/local-inference/prepare`,
+    url: `/api/v1/inference/agents/${agentId}/local-inference/prepare`,
   })
   try {
     await run({ app, f, prepare, prisma, state })
@@ -143,8 +143,8 @@ dbTest('the owner prepares a model on their own computer and Save pins it, with 
 
     // The machine-side approval routes are gone.
     for (const url of [
-      `/api/local-inference/hosts/${f.host.id}/confirm`,
-      `/api/agents/${f.agent.id}/local-inference/confirm`,
+      `/api/v1/inference/local/hosts/${f.host.id}/confirm`,
+      `/api/v1/inference/agents/${f.agent.id}/local-inference/confirm`,
     ]) {
       const removed = await app.inject({ method: 'POST', payload: { challengeId: randomUUID(), signature: 'x'.repeat(16) }, url })
       assert.equal(removed.statusCode, 404, `${url}: ${removed.body}`)
@@ -206,7 +206,7 @@ dbTest('a model the computer does not currently report is refused', async () => 
 dbTest('a model whose computer reports no context asks its owner for it, then saves with it', async () => {
   await withRoutes(async ({ app, f, prepare, prisma, state }) => {
     const enter = (contextTokens: number, modelName = MODEL) => app.inject({ method: 'PUT',
-      payload: { contextTokens, modelName }, url: `/api/local-inference/hosts/${f.host.id}/model-context` })
+      payload: { contextTokens, modelName }, url: `/api/v1/inference/local/hosts/${f.host.id}/model-context` })
     // The provider reports this model's own limit: that is what a choice uses, and it cannot be overridden.
     const reported = await prepare(f.agent.id)
     const { bindingId } = reported.json().data as { bindingId: string }

@@ -34,7 +34,7 @@ import { personMessageBasisAdmission } from './message-search-basis.js'
  * A person's message search: the rooms it reaches, the threads in them the
  * person may read (the message thread rule, `resolveMessageThreadAdmission`),
  * and the one message generator (`@nessie/retrieval`) that searches them for
- * `GET /api/search` and for the in-channel search.
+ * `GET /api/v1/messaging/search` and for the in-channel search.
  *
  * A snippet list has nowhere to render a withheld placeholder, so a message
  * with a disclosure basis is a hit only when the thread read would show it to
@@ -129,7 +129,7 @@ export const personAuthorNames = (
   : undefined
 
 /**
- * Messages for `GET /api/search`. The reach is read when the kind is searched,
+ * Messages for `GET /api/v1/messaging/search`. The reach is read when the kind is searched,
  * not when the set is built, so a search that leaves messages out reads none.
  */
 export const createPersonMessageSearchGenerator = (
@@ -160,7 +160,7 @@ const parseDate = (value: string | undefined): Date | undefined => {
 }
 
 /**
- * The in-channel search's answer (`GET /api/channels/:channelId/messages/search`),
+ * The in-channel search's answer (`GET /api/v1/messaging/channels/:channelId/messages/search`),
  * through the shared generator with that room and the request's own narrowing.
  */
 export const searchMessages = async (

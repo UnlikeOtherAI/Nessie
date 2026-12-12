@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import {
   AccessCheckResultSchema,
@@ -19,7 +20,7 @@ import { accountViewer } from '../services/accounts/account-viewer.js'
 import type { RouteDeps } from './types.js'
 
 /**
- * `GET /api/accounts/:accountId/access-check?agentId=&context=direct|unattended|channel:<id>`
+ * `GET /api/v1/identity/accounts/:accountId/access-check?agentId=&context=direct|unattended|channel:<id>`
  *
  * Check access (plan §6.7, §10.13): the steps the runtime takes for one
  * agent, one account and one place it is asked from. A read: it opens no
@@ -58,7 +59,7 @@ export const registerAccessCheckRoutes = (
   deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireUserActor' | 'uoaAssuranceResolver'>,
   authorizeSystemAdmin: SystemAdminAuthority = liveSystemAdminAuthority,
 ): void => {
-  app.get('/api/accounts/access-check-capability', async (request, reply) => {
+  app.get('/api/v1/identity/accounts/access-check-capability', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     reply.header('Cache-Control', 'no-store')
@@ -70,7 +71,7 @@ export const registerAccessCheckRoutes = (
       return reply
     }
   })
-  app.get('/api/accounts/:accountId/access-check', async (request, reply) => {
+  app.get('/api/v1/identity/accounts/:accountId/access-check', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     reply.header('Cache-Control', 'no-store')
@@ -91,7 +92,7 @@ export const registerAccessCheckRoutes = (
       sendApiError(reply, 400, 'VALIDATION_ERROR', 'Name a context: direct, unattended or channel:<id>.', 'context')
       return reply
     }
-    const target = parseListedAccountId((request.params as { accountId: string }).accountId)
+    const target = parseListedAccountId(routeParams(request.params, 'accountId').accountId)
     if (!target) {
       sendApiError(reply, 404, NOT_FOUND.account[0], NOT_FOUND.account[1])
       return reply

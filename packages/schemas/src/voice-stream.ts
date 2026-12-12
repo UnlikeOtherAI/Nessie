@@ -4,7 +4,7 @@ import { VoiceCallEndingSchema, VoiceUsageSnapshotSchema } from './voice.js'
 
 /**
  * Authenticated app-to-Nessie WebSocket protocol during a direct-audio voice call
- * (`/api/voice/sessions/:sessionId/stream`).
+ * (`/api/v1/messaging/voice/sessions/:sessionId/stream`).
  *
  * Carries numbered, acknowledged transcript batches, GPT-Live client delegation
  * requests/results, Gemini tool calls/results, usage snapshots, and clean call

@@ -85,7 +85,7 @@ databaseTest('any catalogue app supports unlimited same-scope connections, label
 
   h.as('member')
   const connect = async (payload: Record<string, unknown>) => {
-    const res = await h.app.inject({ method: 'POST', url: `/api/apps/${slug}/connect`, payload })
+    const res = await h.app.inject({ method: 'POST', url: `/api/v1/integrations/apps/${slug}/connect`, payload })
     assert.equal(res.statusCode, 200, res.body)
     return res.json().data as { connectionId: string; status: string }
   }
@@ -99,14 +99,14 @@ databaseTest('any catalogue app supports unlimited same-scope connections, label
   for (const id of [first.connectionId, second.connectionId, third.connectionId]) {
     const saveKey = await h.app.inject({
       method: 'POST',
-      url: `/api/mcp/instances/${id}/secret`,
+      url: `/api/v1/integrations/mcp/instances/${id}/secret`,
       payload: { secret: `key-${id}`, shared: false },
     })
     assert.equal(saveKey.statusCode, 200, saveKey.body)
 
     const verify = await h.app.inject({
       method: 'POST',
-      url: `/api/app-connections/${id}/reconnect`,
+      url: `/api/v1/integrations/app-connections/${id}/reconnect`,
       payload: { verify: true },
     })
     assert.equal(verify.statusCode, 200, verify.body)
@@ -120,7 +120,7 @@ databaseTest('any catalogue app supports unlimited same-scope connections, label
   h.as('owner')
   const teamDirect = await h.app.inject({
     method: 'POST',
-    url: '/api/mcp/instances',
+    url: '/api/v1/integrations/mcp/instances',
     payload: {
       catalogEntryId: catalogId,
       scopeType: 'team',
@@ -131,7 +131,7 @@ databaseTest('any catalogue app supports unlimited same-scope connections, label
   assert.equal(teamDirect.statusCode, 201, teamDirect.body)
   const teamSecond = await h.app.inject({
     method: 'POST',
-    url: '/api/mcp/instances',
+    url: '/api/v1/integrations/mcp/instances',
     payload: {
       catalogEntryId: catalogId,
       scopeType: 'team',
@@ -142,7 +142,7 @@ databaseTest('any catalogue app supports unlimited same-scope connections, label
 
   // Before probing the direct team installs, the mixed state reports connecting across 5 accounts.
   h.as('member')
-  const pendingDetailRes = await h.app.inject({ method: 'GET', url: `/api/apps/${slug}` })
+  const pendingDetailRes = await h.app.inject({ method: 'GET', url: `/api/v1/integrations/apps/${slug}` })
   assert.equal(pendingDetailRes.statusCode, 200, pendingDetailRes.body)
   const pendingDetail = AppDetailRecordSchema.parse(pendingDetailRes.json().data)
   assert.equal(pendingDetail.connectionCount, 5)
@@ -153,13 +153,13 @@ databaseTest('any catalogue app supports unlimited same-scope connections, label
   for (const id of [(teamDirect.json().data as { id: string }).id, (teamSecond.json().data as { id: string }).id]) {
     const saveKey = await h.app.inject({
       method: 'POST',
-      url: `/api/mcp/instances/${id}/secret`,
+      url: `/api/v1/integrations/mcp/instances/${id}/secret`,
       payload: { secret: `team-key-${id}`, shared: true },
     })
     assert.equal(saveKey.statusCode, 200, saveKey.body)
     const verify = await h.app.inject({
       method: 'POST',
-      url: `/api/app-connections/${id}/reconnect`,
+      url: `/api/v1/integrations/app-connections/${id}/reconnect`,
       payload: { verify: true },
     })
     assert.equal(verify.statusCode, 200, verify.body)
@@ -168,7 +168,7 @@ databaseTest('any catalogue app supports unlimited same-scope connections, label
 
   // Detail endpoint reflects all 5 active accounts and disambiguates duplicate unlabeled user accounts.
   h.as('member')
-  const detailRes = await h.app.inject({ method: 'GET', url: `/api/apps/${slug}` })
+  const detailRes = await h.app.inject({ method: 'GET', url: `/api/v1/integrations/apps/${slug}` })
   assert.equal(detailRes.statusCode, 200, detailRes.body)
   const detail = AppDetailRecordSchema.parse(detailRes.json().data)
   assert.equal(detail.connectionCount, 5)
@@ -181,7 +181,7 @@ databaseTest('any catalogue app supports unlimited same-scope connections, label
   assert.equal(byId.get((teamDirect.json().data as { id: string }).id)?.displayName, 'Direct MCP · This team')
 
   // Connected accounts surface shows labels and ordinal disambiguation for duplicate personal apps.
-  const accountsRes = await h.app.inject({ method: 'GET', url: '/api/accounts' })
+  const accountsRes = await h.app.inject({ method: 'GET', url: '/api/v1/identity/accounts' })
   assert.equal(accountsRes.statusCode, 200, accountsRes.body)
   const accounts = AccountListResponseSchema.parse(accountsRes.json().data).accounts
   assert.equal(accounts.find((a) => a.id === `app:${first.connectionId}`)?.detail, 'Just you (1)')
@@ -192,7 +192,7 @@ databaseTest('any catalogue app supports unlimited same-scope connections, label
   h.as('member')
   const relabel = await h.app.inject({
     method: 'PUT',
-    url: `/api/app-connections/${second.connectionId}/audience`,
+    url: `/api/v1/integrations/app-connections/${second.connectionId}/audience`,
     payload: { scopeType: 'user', accountLabel: 'Personal Two' },
   })
   assert.equal(relabel.statusCode, 200, relabel.body)
@@ -201,14 +201,14 @@ databaseTest('any catalogue app supports unlimited same-scope connections, label
   h.as('owner')
   const ownerPersonal = await h.app.inject({
     method: 'POST',
-    url: `/api/apps/${slug}/connect`,
+    url: `/api/v1/integrations/apps/${slug}/connect`,
     payload: { scopeType: 'user', accountLabel: 'Temp' },
   })
   assert.equal(ownerPersonal.statusCode, 200, ownerPersonal.body)
   const ownerConnId = (ownerPersonal.json().data as { connectionId: string }).connectionId
   const moveIntoTeam = await h.app.inject({
     method: 'PUT',
-    url: `/api/app-connections/${ownerConnId}/audience`,
+    url: `/api/v1/integrations/app-connections/${ownerConnId}/audience`,
     payload: { scopeType: 'team', accountLabel: 'Direct MCP' },
   })
   assert.equal(moveIntoTeam.statusCode, 200, moveIntoTeam.body)

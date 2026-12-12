@@ -1,3 +1,4 @@
+import { requestRecord, routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 
 import {
@@ -76,13 +77,13 @@ export const registerChannelMemberRoutes = (app: FastifyInstance, deps: RouteDep
 
   // Adding somebody to a channel hands them its whole history, so the gate is
   // `canModifyChannel` — the same one rename and archive take.
-  app.post('/api/channels/:channelId/members', async (request, reply) => {
+  app.post('/api/v1/messaging/channels/:channelId/members', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     const body = parseInput(AddChannelMemberBodySchema, request.body, reply)
     if (!body) {
       return reply
@@ -102,14 +103,14 @@ export const registerChannelMemberRoutes = (app: FastifyInstance, deps: RouteDep
   // Asked before a send: which of the people a draft @mentions have not joined this
   // channel, and whether the author may add them. Read-only; the invite itself
   // is the member write above.
-  app.get('/api/channels/:channelId/mention-audience', async (request, reply) => {
+  app.get('/api/v1/messaging/channels/:channelId/mention-audience', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { channelId } = request.params as { channelId: string }
-    const raw = (request.query as { userIds?: unknown }).userIds
+    const { channelId } = routeParams(request.params, 'channelId')
+    const raw = requestRecord.parse(request.query).userIds
     const userIds = parseInput(
       ChannelMentionAudienceUserIdsSchema,
       typeof raw === 'string'
@@ -135,13 +136,13 @@ export const registerChannelMemberRoutes = (app: FastifyInstance, deps: RouteDep
 
   // Same gate as the add path, with one carve-out: a person may always remove
   // themselves from a channel they are in.
-  app.delete('/api/channels/:channelId/members/:userId', async (request, reply) => {
+  app.delete('/api/v1/messaging/channels/:channelId/members/:userId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { channelId, userId } = request.params as { channelId: string; userId: string }
+    const { channelId, userId } = routeParams(request.params, 'channelId', 'userId')
     const result = await removeMemberFromChannel(prisma, actorContext, { channelId, userId })
     if (result.kind !== 'changed') {
       sendChannelMemberRefusal(reply, result)

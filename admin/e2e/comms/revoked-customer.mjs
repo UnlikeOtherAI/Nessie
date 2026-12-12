@@ -35,7 +35,7 @@ const run = async () => {
     // The tab's activity socket, answered here: a contacts hint is what makes a
     // mounted page read again, as it does when someone else changes a client.
     let socket = null
-    await context.routeWebSocket('**/api/activity*', (connection) => {
+    await context.routeWebSocket('**/api/v1/messaging/activity*', (connection) => {
       socket = connection
       connection.onMessage((raw) => {
         const frame = JSON.parse(String(raw))
@@ -51,18 +51,18 @@ const run = async () => {
     }
     // The person page reads the CRM record itself and, should that fail, the
     // record's basic summary; a revocation refuses both.
-    const record = (path) => path.startsWith('/api/comms/crm-records/contacts/hubspot/')
+    const record = (path) => path.startsWith('/api/v1/comms/crm-records/contacts/hubspot/')
       && path.endsWith('/records/contact-12')
     await context.route('**/api/**', (route, request) => {
       const path = new URL(request.url()).pathname
-      if (denyDetail && (path.startsWith('/api/comms/customers/hubspot/') || record(path))) return denied(route)
-      if (denyContacts && path === '/api/comms/contacts') return denied(route)
+      if (denyDetail && (path.startsWith('/api/v1/comms/customers/hubspot/') || record(path))) return denied(route)
+      if (denyContacts && path === '/api/v1/comms/contacts') return denied(route)
       if (record(path)) return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: {
         schema: contactCrmSchema(fixture.ids.team),
         record: { id: 'contact-12', displayName: 'Casey Morgan', version: '1',
           values: { firstname: 'Casey Morgan' }, redactedKeys: [] },
       } }) })
-      if (path.startsWith('/api/comms/newsletter/records/')) return route.fulfill({
+      if (path.startsWith('/api/v1/comms/newsletter/records/')) return route.fulfill({
         contentType: 'application/json', body: JSON.stringify({ data: { recent: [], skipped: [] } }),
       })
       return fixture.respond(route, request)

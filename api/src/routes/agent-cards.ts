@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { z } from 'zod'
 import { registerChatCatalogRoutes } from './chat-catalogs.js'
 import { findWaitingCard } from '../services/agent-card-waiting.js'
@@ -41,7 +42,7 @@ export const registerAgentCardRoutes = (
 
   registerChatCatalogRoutes(app, requireActorContext)
 
-  app.get('/api/threads/:threadId/waiting-card', async (request, reply) => {
+  app.get('/api/v1/agents/threads/:threadId/waiting-card', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(waitingCardParams, request.params, reply, 'params')
@@ -56,11 +57,11 @@ export const registerAgentCardRoutes = (
     return createApiResponse(result)
   })
 
-  app.get("/api/agent-cards/:cardId", async (request, reply) => {
+  app.get("/api/v1/agents/agent-cards/:cardId", async (request, reply) => {
     const actorContext = requireActorContext(request, reply);
     if (!actorContext) return reply;
 
-    const { cardId } = request.params as { cardId: string };
+    const { cardId } = routeParams(request.params, 'cardId');
     const card = await loadReadableCard(prisma, {
       sourceActor: actorContext,
       cardId,
@@ -89,12 +90,12 @@ export const registerAgentCardRoutes = (
     return createApiResponse(presented);
   });
 
-  app.post("/api/agent-cards/:cardId/respond", async (request, reply) => {
+  app.post("/api/v1/agents/agent-cards/:cardId/respond", async (request, reply) => {
     const actorContext = requireActorContext(request, reply);
     if (!actorContext) return reply;
     const body = parseInput(AgentCardRespondBodySchema, request.body, reply);
     if (!body) return reply;
-    const { cardId } = request.params as { cardId: string };
+    const { cardId } = routeParams(request.params, 'cardId');
     const card = await loadReadableCard(prisma, {
       sourceActor: actorContext,
       cardId,

@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import {
   SPREADSHEET_IMPORT_LIMITS,
@@ -70,14 +71,14 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
   const { service, access } = context
   const { buildViewer, accessPageSpace, accessSpaceForPageCreate } = access
 
-  app.post('/api/knowledge-base/spaces/:spaceId/spreadsheets/import', async (request, reply) => {
+  app.post('/api/v1/knowledge/spaces/:spaceId/spreadsheets/import', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(ImportQuerySchema, request.query, reply, 'query')
     if (!query) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
+    const { spaceId } = routeParams(request.params, 'spaceId')
     const viewer = await buildViewer(actorContext)
     // Same rule as creating an empty one: the space's write grant, or an `edit`
     // share on the parent the workbook is being filed under.
@@ -141,14 +142,14 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
     }
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/convert-to-spreadsheet', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/convert-to-spreadsheet', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(ConvertBodySchema, request.body ?? {}, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const source = await access.provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!source) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -206,13 +207,13 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
     }
   })
 
-  app.get('/api/knowledge-base/pages/:pageId/spreadsheet/export', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/spreadsheet/export', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
     const query = parseInput(ExportQuerySchema, request.query, reply, 'query')
     if (!query) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const page = await access.provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page || page.kind !== 'spreadsheet') {
       return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Spreadsheet not found')

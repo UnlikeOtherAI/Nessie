@@ -12,7 +12,7 @@ import type { registerCrmProfileRoutes } from './crm-profiles.js'
 const Params = CrmAuthorityParamsSchema.extend({
   objectId: z.string().min(1).max(200), recordId: z.string().uuid(),
 })
-const BASE = '/api/comms/crm-profiles/:provider/:teamId/objects/:objectId/records/:recordId/journal'
+const BASE = '/api/v1/comms/crm-profiles/:provider/:teamId/objects/:objectId/records/:recordId/journal'
 export const registerCrmJournalRoutes = (app: FastifyInstance, deps: CrmProfileDeps,
   { actorFor, answer }: Parameters<typeof registerCrmProfileRoutes>[2]) => {
   const service = createCrmJournalService(deps)

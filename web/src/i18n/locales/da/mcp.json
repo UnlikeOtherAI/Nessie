@@ -7,7 +7,7 @@
     "heading": "Nessie står på begge sider af den",
     "intro": "Det er værd at være præcis om, for de to halvdele er nemme at forveksle, og de ligger på bevidst forskellige stier.",
     "items": [
-      "<strong>Udgående.</strong> Nessie er en MCP-<em>klient</em>. Du forbinder servere, en anden kører, og de værktøjer, de udstiller, bliver værktøjer, dine agenter kan bruge. Administrationsfladen er <code>/api/mcp/*</code>.",
+      "<strong>Udgående.</strong> Nessie er en MCP-<em>klient</em>. Du forbinder servere, en anden kører, og de værktøjer, de udstiller, bliver værktøjer, dine agenter kan bruge. Administrationsfladen er <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Indgående.</strong> Nessie er også en MCP-<em>server</em>. En agent, der kører et andet sted — Claude Code eller Codex på en udviklers maskine — kan kalde ind i dine tavler og dokumenter. Det endpoint er <code>POST /mcp</code>, bevidst uden for <code>/api</code>, så de to modsatte betydninger ikke står ét stisegment fra hinanden."
     ]
   },
@@ -37,8 +37,8 @@
         "En <strong>katalogpost</strong> er definitionen af en server — dens navn, dens transport, hvordan den godkender sig. Den skrives én gang og kan deles.",
         "En <strong>instans</strong> er den post installeret på ét omfang med de legitimationer, der når den. Du kan forbinde så mange instanser, du vil, for enhver app — på tværs af teams eller inden for den samme målgruppe."
       ],
-      "appStore": "Åbn <strong>Apps</strong> for at finde et opslag og administrere dets forbindelser. Operatører kan læse de underliggende poster og instanser på <code>/api/mcp/catalog</code> og <code>/api/mcp/instances</code>.",
-      "discovery": "Hvis en server endnu ikke er i kataloget, tager <code>POST /api/mcp/discover</code> en URL og læser tilbage, hvad serveren siger om sig selv, og <code>POST /api/mcp/library/import</code> henter en post fra det offentlige serverbibliotek. En forbindelse ved første kørsel kan også oprettes direkte fra en URL med <code>POST /api/apps/custom</code>."
+      "appStore": "Åbn <strong>Apps</strong> for at finde et opslag og administrere dets forbindelser. Operatører kan læse de underliggende poster og instanser på <code>/api/v1/integrations/mcp/catalog</code> og <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Hvis en server endnu ikke er i kataloget, tager <code>POST /api/v1/integrations/mcp/discover</code> en URL og læser tilbage, hvad serveren siger om sig selv, og <code>POST /api/v1/integrations/mcp/library/import</code> henter en post fra det offentlige serverbibliotek. En forbindelse ved første kørsel kan også oprettes direkte fra en URL med <code>POST /api/v1/integrations/apps/custom</code>."
     },
     "transports": {
       "heading": "Transporter",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Sådan godkender Nessie sig over for serveren",
       "methods": "En katalogpost erklærer en af fem metoder: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> eller <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> er header-injektion, og posten siger, hvilken header og hvilket præfiks — så <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> og <code>X-Auth-Token: Token …</code> er alle den samme metode, konfigureret forskelligt. Nøglen selv indsættes én gang med <code>POST /api/mcp/instances/:instanceId/secret</code> og kan aldrig læses igen; intet svar fra instansruterne bærer en legitimationsreference.",
-      "oauth": "<code>oauth2</code> findes i to former. En server med faste endpoints har dem i sin katalogpost. En server, der udgiver standardmetadata, kræver slet ingen opsætning: Nessie læser dokumenterne for beskyttet ressource og autorisationsserver og opretter selv en klient via dynamisk klientregistrering eller via det klient-ID-metadatadokument, den udgiver på sin egen well-known-sti. Uanset hvad er håndtrykket <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, efterfulgt af udbyderens redirect tilbage til <code>GET /api/mcp/oauth/callback</code>. State-tokenet kan kun bruges én gang, gemmes i databasen og er gyldigt i ti minutter, og PKCE bruges altid.",
+      "apiKey": "<code>api_key</code> er header-injektion, og posten siger, hvilken header og hvilket præfiks — så <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> og <code>X-Auth-Token: Token …</code> er alle den samme metode, konfigureret forskelligt. Nøglen selv indsættes én gang med <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> og kan aldrig læses igen; intet svar fra instansruterne bærer en legitimationsreference.",
+      "oauth": "<code>oauth2</code> findes i to former. En server med faste endpoints har dem i sin katalogpost. En server, der udgiver standardmetadata, kræver slet ingen opsætning: Nessie læser dokumenterne for beskyttet ressource og autorisationsserver og opretter selv en klient via dynamisk klientregistrering eller via det klient-ID-metadatadokument, den udgiver på sin egen well-known-sti. Uanset hvad er håndtrykket <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, efterfulgt af udbyderens redirect tilbage til <code>GET /api/mcp/oauth/callback</code>. State-tokenet kan kun bruges én gang, gemmes i databasen og er gyldigt i ti minutter, og PKCE bruges altid.",
       "personal": "Én regel overrasker folk: selv en organisationsejer kan ikke knytte et personligt eller OAuth-token til en anden. En delt legitimation er kun mulig for en API-nøgle-post, der er valideret som sådan; alt andet afvises. En legitimation, der tilhører en person, forbliver en legitimation, der tilhører den person."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Godkendelsesporte på værktøjskald",
-      "body": "Nogle værktøjskald stopper og venter på en person. Når et gør det, fejler kørslen ikke: kaldet fryses — værktøjsnavnet, en hash af dets argumenter og nok tilstand til at genoptage — og en godkendelsesanmodning vises i <code>/api/approvals</code>, for at nogen kan besvare den. Genoptagelse er idempotent, så en dobbelt godkendelse ikke kan køre kaldet to gange. Personen, der beslutter, ser et afgrænset resumé af det, der spørges om; de præcise argumenter og den oprindelige kørsel bliver på serveren.",
+      "body": "Nogle værktøjskald stopper og venter på en person. Når et gør det, fejler kørslen ikke: kaldet fryses — værktøjsnavnet, en hash af dets argumenter og nok tilstand til at genoptage — og en godkendelsesanmodning vises i <code>/api/v1/workflows/approvals</code>, for at nogen kan besvare den. Genoptagelse er idempotent, så en dobbelt godkendelse ikke kan køre kaldet to gange. Personen, der beslutter, ser et afgrænset resumé af det, der spørges om; de præcise argumenter og den oprindelige kørsel bliver på serveren.",
       "intro": "Der er to forskellige porte, og de konfigureres forskelligt.",
       "items": [
         "<strong>Strukturelle porte</strong> er en egenskab ved visse indbyggede værktøjer og kan ikke konfigureres. Afsendelse af mail fra en agents egen postkasse eller fra en forbundet, afsendelse af en Gmail-kladde, afbrydelse af en mailkonto, oprettelse, ændring eller annullering af en kalenderbegivenhed, og en browserhandling, der ville skrive til en side, browseren ikke er logget ind på, er alle styret sådan. De får et 24-timers vindue til at blive besvaret i stedet for de sædvanlige 30 minutter.",

@@ -30,9 +30,9 @@ struct RecordsScope {
   let team: String
   let object: String
   var identity: String { recordsSegment(provider) + "/" + recordsSegment(team) }
-  var profile: String { "/api/comms/crm-profiles/" + identity }
+  var profile: String { "/api/v1/comms/crm-profiles/" + identity }
   var base: String {
-    "/api/comms/crm-records/" + kind + "/" + identity
+    "/api/v1/comms/crm-records/" + kind + "/" + identity
       + (object.isEmpty ? "" : "/objects/" + recordsSegment(object))
   }
   func directory(_ id: String) -> String { "/comms/objects/" + identity + "/" + recordsSegment(id) }
@@ -139,7 +139,7 @@ private struct RecordsScreen: View {
         (fixed ? address[3] : address["team"]) == api.teamID else {
         throw ChatFailure(message: recordsText("detail.unavailable"))
       }
-      let authorities = try await api.get("/api/comms/crm-authorities")
+      let authorities = try await api.get("/api/v1/comms/crm-authorities")
       let row = authorities["authorities"].items.first {
         $0["teamId"].text == api.teamID && (!fixed || ($0["provider"].text == address[2] &&
           (address[3] == api.teamID || (family == "customers" && address[3] == $0["externalTeamId"].text))))
@@ -194,7 +194,7 @@ struct RecordsDirectory: View {
   @State private var schemas: [String: ChatValue] = [:]
 
   private var path: String {
-    recordsURL("/api/comms/crm-records/" + scope.kind, ["teamId":scope.team, "objectId":scope.object,
+    recordsURL("/api/v1/comms/crm-records/" + scope.kind, ["teamId":scope.team, "objectId":scope.object,
       "role":location ? "location" : "", "query":search, "recordState":state, "limit":String(paging.limit), "cursor":paging.cursor])
   }
   private var createScope: RecordsScope {

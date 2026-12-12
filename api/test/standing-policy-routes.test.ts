@@ -63,7 +63,7 @@ runDatabaseTest('the retired preparation endpoint cannot create a second machine
   registerExecutorRoutes(app, deps)
   t.after(() => app.close())
   const prepare = (payload: Record<string, unknown>) => app.inject({
-    method: 'POST', payload, url: `/api/triggers/${s.triggerId}/machine-access`,
+    method: 'POST', payload, url: `/api/v1/workflows/triggers/${s.triggerId}/machine-access`,
   })
 
   for (const userId of [s.colleagueId, s.authorId]) {
@@ -133,7 +133,7 @@ runDatabaseTest('historical policies and sessions retain scoped read access and 
     tickets: Array<{ machineLabel: string | null; status: string; title: string }>
     viewerIsAuthor: boolean
   }
-  const section = `/api/triggers/${s.triggerId}/machine-access`
+  const section = `/api/v1/workflows/triggers/${s.triggerId}/machine-access`
 
   // Before anything: not set up, for the author and an owner alike; a member who is neither sees nothing.
   assert.equal((await get<View>(section)).body.data.state, 'not_set_up')
@@ -161,7 +161,7 @@ runDatabaseTest('historical policies and sessions retain scoped read access and 
   const confirmed = await app.inject({
     method: 'POST',
     payload: { confirmationToken: prepared.data.confirmationToken, currentPassword: PASSWORD },
-    url: `/api/executor-access-changes/${prepared.data.accessChangeId}/confirm`,
+    url: `/api/v1/executors/executor-access-changes/${prepared.data.accessChangeId}/confirm`,
   })
   assert.equal(confirmed.statusCode, 200, confirmed.body)
   const trigger = await prisma.agentTrigger.findUniqueOrThrow({
@@ -198,7 +198,7 @@ runDatabaseTest('historical policies and sessions retain scoped read access and 
     policies: Array<{ activeTickets: number; authorName: string; holdingTicket?: unknown; trigger: { name: string } }>
   }
   const panel = await get<Panel>(
-    `/api/executors/${s.minis}/standing-policies`)
+    `/api/v1/workflows/executors/${s.minis}/standing-policies`)
   assert.deepEqual(panel.body.data.policies.map((row) => [row.trigger.name, row.authorName, row.activeTickets]),
     [['Pick up tickets', 'Ondrej', 1]])
   // Which ticket holds the machine (T5), named for a reader who can read its project.
@@ -206,7 +206,7 @@ runDatabaseTest('historical policies and sessions retain scoped read access and 
     projectId: trigger.scopeProjectId, status: 'active', taskId: task.id, title: 'Fix login redirect',
   })
   as(s.colleagueId)
-  assert.equal((await get(`/api/executors/${s.minis}/standing-policies`)).status, 404)
+  assert.equal((await get(`/api/v1/workflows/executors/${s.minis}/standing-policies`)).status, 404)
   as(s.authorId)
   const ownerKey = executorCodingSessionOwnerKey(s.minis, {
     actorUserId: s.authorId,
@@ -226,10 +226,10 @@ runDatabaseTest('historical policies and sessions retain scoped read access and 
     },
   })
   const sessions = await get<{ sessions: Array<{ ownerAgentName: string | null; ticketWork?: unknown }> }>(
-    `/api/executors/${s.minis}/coding-sessions`)
+    `/api/v1/executors/${s.minis}/coding-sessions`)
   assert.deepEqual(sessions.body.data.sessions, [], 'an unindexed report grants no coding-session metadata')
   const unindexedAccess = await get<{ localMcp: Array<{ available: boolean; server: string }> }>(
-    `/api/executors/${s.minis}/access`)
+    `/api/v1/executors/${s.minis}/access`)
   assert.deepEqual(unindexedAccess.body.data.localMcp.map(row => [row.server, row.available]),
     [['coding-sessions', true]], 'ordinary MCP availability survives an unindexed coding summary')
   await prisma.executorHostSession.create({ data: {
@@ -237,7 +237,7 @@ runDatabaseTest('historical policies and sessions retain scoped read access and 
     status: 'working', title: 'Fix login redirect', reportedAt: new Date(), requestedUntil: new Date(0),
   } })
   const indexed = await get<{ sessions: Array<{ ownerAgentName: string | null; ticketWork?: unknown }> }>(
-    `/api/executors/${s.minis}/coding-sessions`)
+    `/api/v1/executors/${s.minis}/coding-sessions`)
   assert.deepEqual(indexed.body.data.sessions.map((session) => [session.ownerAgentName, session.ticketWork]), [[
     'CTO',
     { authorName: 'Ondrej', ticket: { projectId: trigger.scopeProjectId, taskId: task.id, title: 'Fix login redirect' } },
@@ -245,10 +245,10 @@ runDatabaseTest('historical policies and sessions retain scoped read access and 
 
   // End: a stranger is told nothing; the author ends it, and the section says who.
   as(s.colleagueId)
-  const byColleague = await app.inject({ method: 'POST', url: `/api/standing-policies/${prepared.data.policyId}/end` })
+  const byColleague = await app.inject({ method: 'POST', url: `/api/v1/workflows/standing-policies/${prepared.data.policyId}/end` })
   assert.equal(byColleague.statusCode, 404)
   as(s.authorId)
-  const ended = await app.inject({ method: 'POST', url: `/api/standing-policies/${prepared.data.policyId}/end` })
+  const ended = await app.inject({ method: 'POST', url: `/api/v1/workflows/standing-policies/${prepared.data.policyId}/end` })
   assert.deepEqual([ended.statusCode, JSON.parse(ended.body).data], [200, { ended: true }])
   const after = await get<View>(section)
   assert.deepEqual([after.body.data.state, after.body.data.policy?.endedByName, after.body.data.tickets.length],

@@ -37,7 +37,7 @@ export const AlertsPage = () => {
   // page's "26–50 of 134" asks for it.
   const rows = usePagedList<UserAlertRecord>({ preferenceKey: 'alerts',
     params: { includeTotal: 'true', unread: unreadOnly ? 'true' : undefined },
-    path: '/api/alerts',
+    path: '/api/v1/messaging/alerts',
     queryKey: cacheKey,
   })
   const markRead = useMarkAlertsRead()

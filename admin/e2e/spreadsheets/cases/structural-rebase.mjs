@@ -86,7 +86,7 @@ export const run = async ({ browser, contextFor, seed }) => {
     await adaPage.getByText(/Insert \d+ row\(s\) above/).first().click()
     await until('Ada\'s insert to reach the server', async () => {
       const page_ = await call(
-        `/api/knowledge-base/pages/${page.id}/spreadsheet/ops?afterSeq=0`,
+        `/api/v1/knowledge/pages/${page.id}/spreadsheet/ops?afterSeq=0`,
         { token: seed.ownerToken },
       )
       return page_.batches.some((batch) => batch.structuralKind === 'insertRows')
@@ -104,7 +104,7 @@ export const run = async ({ browser, contextFor, seed }) => {
     // "where", which is exactly the question this case asks.
     const journal = await until('Bruno\'s rebased batch to land', async () => {
       const ops = await call(
-        `/api/knowledge-base/pages/${page.id}/spreadsheet/ops?afterSeq=0`,
+        `/api/v1/knowledge/pages/${page.id}/spreadsheet/ops?afterSeq=0`,
         { token: seed.ownerToken },
       )
       return ops.batches.length >= 3 ? ops.batches : null

@@ -36,7 +36,7 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
 
   registerSharedTicketComments(app, deps)
 
-  app.get('/api/shared-boards', async (request, reply) => {
+  app.get('/api/v1/tasks/shared-boards', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const viewer = await sharedBoardRecipient(deps, request, reply)
     if (!viewer) return reply.sent ? reply : createApiResponse([])
@@ -53,7 +53,7 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
   for (const method of ['GET', 'POST'] as const) {
     app.route({
       method,
-      url: '/api/shared-boards/:shareId',
+      url: '/api/v1/tasks/shared-boards/:shareId',
       handler: async (request, reply) => {
         const params = parseInput(paramsSchema, request.params, reply)
         if (!params) return reply

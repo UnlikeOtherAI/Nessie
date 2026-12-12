@@ -105,7 +105,7 @@ async function numberFixture(t: test.TestContext) {
     return response.json()
   }
   const numberId = f.number.id
-  const directory = async () => (await api(`/api/sms/teams/${f.team.id}`)).data.numbers[0]
+  const directory = async () => (await api(`/api/v1/comms/sms-administration/teams/${f.team.id}`)).data.numbers[0]
   const numberKey = { numberId, revision: 0, idempotencyKey: randomUUID() }
   const agent = { numberId, revision: 0, agentId: f.agents[0]!.id, mode: 'draft' }
   const callId = randomUUID()
@@ -176,7 +176,7 @@ test('number allocation revisions, inbox grants and agent changes agree with the
   assert.deepEqual(await invoke('sms_number_settings_set', {
     ...settings, unassign: true, revision: (await directory()).revision,
   }), { id: numberId })
-  const unallocated = (await api('/api/sms/directory')).data.numbers.find((row: { id: string }) => row.id === numberId)
+  const unallocated = (await api('/api/v1/comms/sms-administration/directory')).data.numbers.find((row: { id: string }) => row.id === numberId)
   assert.equal(unallocated.teamId, null)
   assert.deepEqual(await invoke('sms_number_settings_set', { ...settings, revision: unallocated.revision }), { id: numberId })
   const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId, endedAt: null } })
@@ -187,7 +187,7 @@ test('number allocation revisions, inbox grants and agent changes agree with the
   assert.equal((await f.prisma.commsEndpointGrant.findUniqueOrThrow({ where: { endpointId_userId: {
     endpointId: allocation.endpointId, userId: f.owner.id,
   } } })).role, 'manager')
-  assert.equal((await api(`/api/comms/endpoints/${allocation.endpointId}`)).data.canManage, true)
+  assert.equal((await api(`/api/v1/comms/endpoints/${allocation.endpointId}`)).data.canManage, true)
   assert.ok((await invoke('sms_number_agent_candidates_list')).agents.some(
     (candidate: { agentId: string }) => candidate.agentId === agent.agentId))
   assert.deepEqual(await invoke('sms_number_agent_set', { ...agent, revision: (await directory()).revision }), { id: numberId })
@@ -233,7 +233,7 @@ test('number routing and release replay the stored operation without a second pr
   assert.equal((await invoke('phone_call_end')).code, 'VOICE_CALL_NOT_FOUND')
   assert.equal((await invoke('phone_call_history_get')).code, 'VOICE_CALL_NOT_FOUND')
   assert.deepEqual(await invoke('phone_call_list'), { calls: [] })
-  assert.deepEqual(await invoke('phone_call_usage_get'), await api('/api/voice/telephone/usage'))
+  assert.deepEqual(await invoke('phone_call_usage_get'), await api('/api/v1/comms/voice/telephone/usage'))
   assert.equal((await invoke('phone_call_usage_get', {}, member)).code, 'FORBIDDEN')
 
   const releaseInput = { ...numberKey, revision: (await directory()).revision, idempotencyKey: randomUUID() }
@@ -248,7 +248,7 @@ test('number routing and release replay the stored operation without a second pr
     operationId: released.operationId, action: 'reconcile',
   }, other)).code, 'NOT_FOUND')
   assert.equal((await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: numberId } })).status, 'released')
-  assert.deepEqual((await api(`/api/sms/teams/${f.team.id}`)).data.numbers, [])
+  assert.deepEqual((await api(`/api/v1/comms/sms-administration/teams/${f.team.id}`)).data.numbers, [])
   assert.equal(f.transport.requests.filter(request => request.method === 'DELETE'
     && request.path.includes('/IncomingPhoneNumbers/')).length, 1)
 })

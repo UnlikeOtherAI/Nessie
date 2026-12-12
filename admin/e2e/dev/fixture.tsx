@@ -150,7 +150,7 @@ if (params.has('layout')) entrySearch.set('layout', params.get('layout')!)
 if (params.get('page') === 'watch' && params.has('detailSource')) entrySearch.set('source', params.get('detailSource')!)
 const listed = ALL.map((row) => row.sessionId === watched.sessionId ? watched : row)
 const viewedSession = (url: string) => {
-  const sessionId = url.split('/')[5]
+  const sessionId = url.split('/')[6]
   return listed.find(row => row.sessionId === sessionId) ?? (sessionId === STARTED_SESSION
     ? { ...watched, agent: 'codex', sessionId: STARTED_SESSION, title: 'Fix the failing pricing test' } : watched)
 }
@@ -281,7 +281,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
   const devWork = devAnswer(url, init)
   if (devWork !== undefined) return devWork
   if (url.includes('/actions')) {
-    const sessionId = url.split('/')[5] ?? ''
+    const sessionId = url.split('/')[6] ?? ''
     const body = init?.body ? JSON.parse(String(init.body)) as typeof fixture.delivered[number] & {
       answer?: { requestId: string; secret?: string }
     } : null
@@ -303,8 +303,8 @@ const answer = (url: string, init?: RequestInit): unknown => {
     }
     return { data: { id, state: delivery, code: delivery === 'failed' ? 'request_not_pending' : 'input_queued' } }
   }
-  // `/api/executor-sessions` is not `/api/executors`: check the longer one first.
-  if (url.startsWith('/api/executor-sessions/catalog')) {
+  // `/api/v1/executors/executor-sessions` is not `/api/v1/executors`: check the longer one first.
+  if (url.startsWith('/api/v1/executors/executor-sessions/catalog')) {
     fixture.listReads += 1
     const query = new URL(url, window.location.origin).searchParams
     const source = query.get('source') ?? 'all'
@@ -321,7 +321,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
         nextCursor: more ? `fixture-${application}` : null }
     }) } }
   }
-  if (url.startsWith('/api/executor-sessions')) {
+  if (url.startsWith('/api/v1/executors/executor-sessions')) {
     fixture.listReads += 1
     const rows = tasks()
     const more = params.get('pages') === '2' && !url.includes('cursor=')
@@ -368,7 +368,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
     if (fixture.monitorError) return new Response(JSON.stringify({ error: {
       code: 'FIXTURE_MONITOR_ERROR', message: 'Computer readings unavailable',
     } }), { status: fixture.monitorError, headers: { 'content-type': 'application/json' } })
-    const id = url.split('/')[3] ?? ''
+    const id = url.split('/')[4] ?? ''
     const source = (dashboard?.monitors ?? MONITORS)[id]
     const snapshot = source ? structuredClone(source) : null
     if (snapshot && id === THINKPAD && !dashboard) {
@@ -406,7 +406,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
       snapshot: params.get('readings') === 'none' ? null : snapshot } }
   }
   if (url.includes('/access')) return { data: { canManage: false, executorId: STUDIO } }
-  if (url.startsWith('/api/executors')) {
+  if (url.startsWith('/api/v1/executors')) {
     if (params.get('inventory') === 'unavailable') return new Response(JSON.stringify({
       error: { code: 'UNAVAILABLE', message: 'Fixture inventory is temporarily unavailable' },
     }), { status: 503, headers: { 'content-type': 'application/json' } })
@@ -420,9 +420,9 @@ const heldReads: (() => void)[] = []
 Object.assign(window, { releaseDevReads: () => { heldReads.splice(0).forEach(release => release()) } })
 let holdingReads = Boolean(loading)
 const holdRead = async (response: Promise<Response>, pathname: string): Promise<Response> => {
-  const matches = loading === 'inventory' ? pathname === '/api/executors'
-    : loading === 'github-ci-connection' ? pathname === '/api/dev/github-ci/connection'
-      : loading === 'github-ci-report' ? pathname === '/api/dev/github-ci/pull-requests'
+  const matches = loading === 'inventory' ? pathname === '/api/v1/executors'
+    : loading === 'github-ci-connection' ? pathname === '/api/v1/executors/dev/github-ci/connection'
+      : loading === 'github-ci-report' ? pathname === '/api/v1/executors/dev/github-ci/pull-requests'
         : pathname.endsWith('/monitor')
   if (holdingReads && matches) {
     await new Promise<void>(resolve => { heldReads.push(() => { holdingReads = false; resolve() }) })
@@ -436,12 +436,12 @@ window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   // match on the address alone rather than on whatever form it arrives in.
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const { pathname, search } = new URL(raw, window.location.origin)
-  if (params.get('liveMonitor') === '1' && (pathname === '/api/executors' || pathname.endsWith('/monitor'))) {
+  if (params.get('liveMonitor') === '1' && (pathname === '/api/v1/executors' || pathname.endsWith('/monitor'))) {
     return monitorFetch(input, init)
   }
   // The live computer's Capacity row is dressed from the real inventory.
-  if (params.get('liveMonitor') === '1' && pathname === '/api/dev/machines') {
-    return monitorFetch('/api/executors', { headers: init?.headers }).then(async (response) => {
+  if (params.get('liveMonitor') === '1' && pathname === '/api/v1/executors/dev/machines') {
+    return monitorFetch('/api/v1/executors', { headers: init?.headers }).then(async (response) => {
       const { data } = await response.json() as { data: { id: string; label: string; status: string }[] }
       return new Response(JSON.stringify({ data: { machines: machinesFor(data) } }),
         { headers: { 'content-type': 'application/json' }, status: 200 })
@@ -451,7 +451,7 @@ window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   const response = result instanceof Response ? result : new Response(JSON.stringify(result), {
     headers: { 'content-type': 'application/json' }, status: 200,
   })
-  return holdRead(computerCacheResponse(response, pathname === '/api/executors' && params.get('cache') === 'hold'), pathname)
+  return holdRead(computerCacheResponse(response, pathname === '/api/v1/executors' && params.get('cache') === 'hold'), pathname)
 }) as typeof window.fetch
 
 const noAction = () => undefined

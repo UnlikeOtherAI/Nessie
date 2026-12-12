@@ -51,7 +51,8 @@ try {
   await page.screenshot({ path: join(artifacts, 'actual-payment-before-purchase.png'), fullPage: true })
   assert.deepEqual(await evidence(), { purchases: 0, payments: 1 })
   // Registered before payment completes: with one team the assignment follows the purchase at once.
-  const saved = page.waitForResponse((response) => /\/api\/sms\/numbers\/[^/]+\/settings$/.test(response.url())
+  const saved = page.waitForResponse((response) =>
+    /\/api\/v1\/comms\/sms-administration\/numbers\/[^/]+\/settings$/.test(response.url())
     && response.request().method() === 'POST', { timeout: 120000 })
   assert.equal((await fetch(origin + '/api/__sms_fixture/paid', { method: 'POST', headers })).status, 200)
   // The open payment screen notices the confirmed payment and adds the number without another press.
@@ -66,7 +67,7 @@ try {
   await page.reload()
   assert.equal(await page.getByLabel('Assigned team', { exact: true }).count(), 0)
   await page.screenshot({ path: join(artifacts, 'actual-paid-team-assignment.png'), fullPage: true })
-  const team = await fetch(origin + '/api/sms/teams/' + metadata.teamId, { headers })
+  const team = await fetch(origin + '/api/v1/comms/sms-administration/teams/' + metadata.teamId, { headers })
   assert.equal(team.status, 200)
   assert.equal((await team.json()).data.numbers.find((row) => row.id === numberId).teamId, metadata.teamId)
   assert.deepEqual(await evidence(), { purchases: 1, payments: 1 })

@@ -75,7 +75,7 @@ export function AndroidChannelsInboxMenu({
 
   useEffect(() => {
     let alive = true
-    void api.get('/api/projects').then(raw => {
+    void api.get('/api/v1/tasks/projects').then(raw => {
       if (alive) setProjectsList(records(raw))
     }).catch(() => undefined)
     return () => { alive = false }

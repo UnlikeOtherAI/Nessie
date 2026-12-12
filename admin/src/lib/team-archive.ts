@@ -56,7 +56,7 @@ export const readArchiveReceipt = async (ticket: string) => {
  * The signed receipt alone grants no mutation authority, including on reload.
  */
 export const submitTeamArchive = async (pending: PendingTeamArchive, token: string): Promise<void> => {
-  const response = await fetch(`${getBaseUrl()}/api/teams/${encodeURIComponent(pending.teamId)}/archive`, {
+  const response = await fetch(`${getBaseUrl()}/api/v1/identity/teams/${encodeURIComponent(pending.teamId)}/archive`, {
     method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ ticket: pending.ticket }), cache: 'no-store', credentials: 'omit',
   })

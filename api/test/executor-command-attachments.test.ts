@@ -249,7 +249,7 @@ dbTest('a screenshot is never re-linked to a message nor discarded as a pending 
     harness.as(world.holderId)
     const posted = await app.inject({
       method: 'POST',
-      url: `/api/threads/${world.threadId}/messages`,
+      url: `/api/v1/messaging/threads/${world.threadId}/messages`,
       payload: { attachmentIds: [attachmentId], content: 'Look at this' },
     })
     assert.equal(posted.statusCode, 201, posted.body)

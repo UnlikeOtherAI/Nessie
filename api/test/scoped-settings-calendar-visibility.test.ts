@@ -43,7 +43,7 @@ for (const refusal of refusals) {
     registerScopedSettingsRoutes(app, { prisma, requireActorContext: () => actor, requireUserActor: () => true } as unknown as RouteDeps)
     try {
       const response = await app.inject({
-        method: 'PUT', url: `/api/settings/scoped/${CALENDAR_VISIBILITY_SETTING_KEY}`, payload: refusal.payload,
+        method: 'PUT', url: `/api/v1/workflows/settings/scoped/${CALENDAR_VISIBILITY_SETTING_KEY}`, payload: refusal.payload,
       })
       assert.equal(response.statusCode, 400)
       assert.equal(response.json().error.code, refusal.code)

@@ -144,7 +144,7 @@ test('expired-account recovery calls the existing row endpoint and never starts 
 
     assert.deepEqual(calls, [{
       body: {},
-      path: `/api/app-connections/${connection.id}/reconnect`,
+      path: `/api/v1/integrations/app-connections/${connection.id}/reconnect`,
     }])
   } finally {
     await act(async () => root.unmount())
@@ -214,13 +214,13 @@ test('ordinary key app shows account label and verifies saved key via reconnect 
     patch: async () => undefined,
     post: async (path: string, body: unknown) => {
       calls.push({ body, path })
-      if (path === `/api/apps/${keyApp.slug}/connect`) {
+      if (path === `/api/v1/integrations/apps/${keyApp.slug}/connect`) {
         return { connectionId: createdId, status: 'needs_secret' }
       }
-      if (path === `/api/mcp/instances/${createdId}/secret`) {
+      if (path === `/api/v1/integrations/mcp/instances/${createdId}/secret`) {
         return { ok: true }
       }
-      if (path === `/api/app-connections/${createdId}/reconnect`) {
+      if (path === `/api/v1/integrations/app-connections/${createdId}/reconnect`) {
         return { connectionId: createdId, status: 'connected' }
       }
       throw new Error(`Unexpected POST ${path}`)
@@ -264,7 +264,7 @@ test('ordinary key app shows account label and verifies saved key via reconnect 
 
     assert.deepEqual(calls[0], {
       body: { accountLabel: 'Billing', scopeType: 'user' },
-      path: `/api/apps/${keyApp.slug}/connect`,
+      path: `/api/v1/integrations/apps/${keyApp.slug}/connect`,
     })
 
     // Click the prompt button inside ConnectProgress to open AppSecretDialog.
@@ -284,9 +284,9 @@ test('ordinary key app shows account label and verifies saved key via reconnect 
     await settle()
 
     assert.deepEqual(calls, [
-      { body: { accountLabel: 'Billing', scopeType: 'user' }, path: `/api/apps/${keyApp.slug}/connect` },
-      { body: { secret: 'sk-billing-secret', shared: false }, path: `/api/mcp/instances/${createdId}/secret` },
-      { body: { verify: true }, path: `/api/app-connections/${createdId}/reconnect` },
+      { body: { accountLabel: 'Billing', scopeType: 'user' }, path: `/api/v1/integrations/apps/${keyApp.slug}/connect` },
+      { body: { secret: 'sk-billing-secret', shared: false }, path: `/api/v1/integrations/mcp/instances/${createdId}/secret` },
+      { body: { verify: true }, path: `/api/v1/integrations/app-connections/${createdId}/reconnect` },
     ])
   } finally {
     await act(async () => root.unmount())
@@ -347,7 +347,7 @@ test('AppAudienceDialog initializes and submits edited accountLabel', async () =
     assert.equal(closed, true)
     assert.deepEqual(puts, [{
       body: { accountLabel: 'Finance', scopeType: 'user' },
-      path: `/api/app-connections/${connection.id}/audience`,
+      path: `/api/v1/integrations/app-connections/${connection.id}/audience`,
     }])
   } finally {
     await act(async () => root.unmount())

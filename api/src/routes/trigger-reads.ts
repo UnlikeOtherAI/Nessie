@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { AgentDoneTriggerListQuerySchema, AgentDoneTriggerRecordSchema, AgentTriggerActivityRecordSchema,
   AgentTriggerListQuerySchema, AgentTriggerRecordSchema, PaginationParamsSchema,
@@ -42,7 +43,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
   }
   const AgentParams = z.object({ agentId: z.string().uuid() })
-  app.get('/api/agents/:agentId/managed-run-sources', async (request, reply) => {
+  app.get('/api/v1/workflows/agents/:agentId/managed-run-sources', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(AgentParams, request.params, reply, 'params')
@@ -50,7 +51,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     reply.header('Cache-Control', 'private, no-store')
     return createApiResponse(await createManagedRunSourceReader(deps, actor).forAgent(params.agentId))
   })
-  app.get('/api/agents/:agentId/triggers', async (request, reply) => {
+  app.get('/api/v1/workflows/agents/:agentId/triggers', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(AgentParams, request.params, reply, 'params')
@@ -62,7 +63,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     return createApiResponse(AgentTriggerRecordSchema.array().parse(
       await listAgentTriggers(deps.prisma, params.agentId, holder, query)))
   })
-  app.get('/api/agents/:agentId/triggers/done', async (request, reply) => {
+  app.get('/api/v1/workflows/agents/:agentId/triggers/done', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(AgentParams, request.params, reply, 'params')
@@ -74,7 +75,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     const page = await listDoneAgentTriggerRows(deps.prisma, params.agentId, holder, query)
     return createApiResponse(AgentDoneTriggerRecordSchema.array().parse(page.data), page.meta)
   })
-  app.get('/api/agents/:agentId/triggers/activity', async (request, reply) => {
+  app.get('/api/v1/workflows/agents/:agentId/triggers/activity', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(AgentParams, request.params, reply, 'params')
@@ -86,13 +87,13 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     return createApiResponse(AgentTriggerActivityRecordSchema.array().parse(
       await listAgentTriggerActivity(deps.prisma, params.agentId, holder, query)))
   })
-  app.get('/api/triggers/:triggerId', async (request, reply) => {
+  app.get('/api/v1/workflows/triggers/:triggerId', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { triggerId } = request.params as { triggerId: string }
+    const { triggerId } = routeParams(request.params, 'triggerId')
     const readable = await readableTrigger(actorContext, triggerId, reply)
     if (reply.sent) return reply
     if (!readable) {
@@ -103,10 +104,10 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     return createApiResponse(AgentTriggerRecordSchema.parse(readable.record))
   })
 
-  app.get('/api/triggers/:triggerId/history', async (request, reply) => {
+  app.get('/api/v1/workflows/triggers/:triggerId/history', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    const { triggerId } = request.params as { triggerId: string }
+    const { triggerId } = routeParams(request.params, 'triggerId')
     const readable = await readableTrigger(actor, triggerId, reply)
     if (reply.sent) return reply
     if (!readable) {

@@ -23,7 +23,7 @@ import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { customerCommsKeys } from './keys'
 import type { OutboxEmailSender } from './outbox-model'
 
-const ROOT = '/api/comms/outbox'
+const ROOT = '/api/v1/comms/outbox'
 const itemPath = (id: string) => `${ROOT}/items/${encodeURIComponent(id)}`
 const MOVING_POLL_MS = 4_000
 const POLL_MS = 30_000
@@ -36,7 +36,7 @@ export const useOutboxEmailSenders = (enabled: boolean) =>
   })
 
 export const useConversationSalesStage = (conversationId: string, streamId: string) => {
-  const path = `/api/comms/conversations/${encodeURIComponent(conversationId)}/lifecycle`
+  const path = `/api/v1/comms/conversations/${encodeURIComponent(conversationId)}/lifecycle`
   const query = useApiQuery({
     queryFn: async (api) => EditableSalesStageSchema.parse(await api.get(withQueryParams(path, { streamId }))),
     queryKey: customerCommsKeys.conversationLifecycle(conversationId, streamId),

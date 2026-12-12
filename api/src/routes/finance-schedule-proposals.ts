@@ -10,7 +10,7 @@ const empty = z.object({}).strict()
 /** Pending requests on one schedule; each is read and decided through the shared Finance proposal routes. */
 export function registerFinanceScheduleProposalRoutes(app: FastifyInstance, deps: RouteDeps) {
   const run = createFinanceNativeRouteBoundary(deps)
-  app.get('/api/finance/cash/schedules/:scheduleId/proposals', (request, reply) =>
+  app.get('/api/v1/finance/cash/schedules/:scheduleId/proposals', (request, reply) =>
     run(request, reply, false, async actor => {
       const params = parse(target, request.params, reply)
       if (!params || !parse(empty, request.query, reply)) return undefined

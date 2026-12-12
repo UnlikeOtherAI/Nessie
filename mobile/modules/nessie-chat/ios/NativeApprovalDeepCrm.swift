@@ -16,7 +16,7 @@ struct NativeDeepCrmApproval: View {
   @MainActor private func readStanding() async {
     unread = false
     do {
-      let products = try await env.api.get("/api/integrations/products")
+      let products = try await env.api.get("/api/v1/integrations/products")
       viewer = NativeDeepCrmViewer.read(products: products, userID: env.api.userID, teamID: env.api.teamID)
       unread = viewer == nil
     } catch {

@@ -1,3 +1,5 @@
+import { scalarQuery } from '../lib/request-input.js'
+import { CreateTeamInputSchema } from '../contracts/team.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { TeamDirectoryRecordSchema } from '@nessie/schemas'
@@ -25,11 +27,11 @@ export const registerTeamDirectoryRoutes = (
 ): void => {
   const { prisma, requireActorContext, requireOrgAdmin } = deps
   rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
-  app.get('/api/teams', { config: { billingRecovery: true } }, async (request, reply) => {
+  app.get('/api/v1/identity/teams', { config: { billingRecovery: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const query = request.query as { memberCounts?: string; projectId?: string }
+    const query = scalarQuery.parse(request.query)
     if (query.memberCounts !== undefined && query.memberCounts !== 'true') {
       sendApiError(reply, 400, 'INVALID_INPUT', 'memberCounts must be true when present')
       return reply
@@ -56,16 +58,12 @@ export const registerTeamDirectoryRoutes = (
     })))
   })
 
-  app.post('/api/teams', async (request, reply) => {
+  app.post('/api/v1/identity/teams', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const body = request.body as {
-      name?: string
-      organizationWide?: unknown
-      projectId?: string
-    } | undefined
+    const body = CreateTeamInputSchema.parse(request.body)
     if (body?.organizationWide !== undefined && typeof body.organizationWide !== 'boolean') {
       sendApiError(reply, 400, 'INVALID_INPUT', 'organizationWide must be a boolean')
       return reply

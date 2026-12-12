@@ -27,10 +27,10 @@ const navigationFixture = () => {
   const clients = createCommsFixtures()
   return { respond: (route, request) => {
     const path = new URL(request.url()).pathname
-    if (path === '/api/secrets' || path === '/api/knowledge-base/spaces') {
+    if (path === '/api/v1/workflows/secrets' || path === '/api/v1/knowledge/spaces') {
       return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
     }
-    if (path === '/api/knowledge-base/root') return route.fulfill({ json: { data: {
+    if (path === '/api/v1/knowledge/root') return route.fulfill({ json: { data: {
       myDocuments: { spaceId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', name: 'My documents',
         canWrite: true, canManageAccess: true, visibility: 'private', writeRestricted: false,
         ownerAgentId: null, projectId: '33333333-3333-4333-8333-333333333333', projectName: 'Launch',

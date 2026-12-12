@@ -68,7 +68,7 @@ const fixtureApiClient = {
   patch: async () => undefined,
   post: async (path: string, body: unknown) => {
     const state = readState()
-    if (path.startsWith('/api/agents/') && path.endsWith('/bindings')) {
+    if (path.startsWith('/api/v1/agents/') && path.endsWith('/bindings')) {
       state.agentBindingRequests.push({ path, body: body as Record<string, unknown> })
       const refusal = state.nextBindingRefusal
       state.nextBindingRefusal = undefined

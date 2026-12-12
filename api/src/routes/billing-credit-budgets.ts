@@ -55,7 +55,7 @@ export const registerBillingCreditBudgetRoutes = (
     }
   }
 
-  app.get('/api/billing/credit-budgets', async (request, reply) => {
+  app.get('/api/v1/billing-platform/billing/credit-budgets', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     try {
@@ -70,7 +70,7 @@ export const registerBillingCreditBudgetRoutes = (
     }
   })
 
-  app.put('/api/billing/credit-budgets', async (request, reply) => {
+  app.put('/api/v1/billing-platform/billing/credit-budgets', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const body = parseInput(BudgetBody, request.body, reply)
@@ -87,7 +87,7 @@ export const registerBillingCreditBudgetRoutes = (
     }
   })
 
-  app.delete('/api/billing/credit-budgets/:policyId', async (request, reply) => {
+  app.delete('/api/v1/billing-platform/billing/credit-budgets/:policyId', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(PolicyParams, request.params, reply, 'params')

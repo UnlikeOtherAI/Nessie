@@ -38,22 +38,22 @@ import { LocalInferenceBindingError } from '../services/local-inference-bindings
  * (docs/standards/paired-agents.md → "Agents").
  */
 export type McpAgentsRuntime = {
-  /** `POST /api/agents`'s function. */
+  /** `POST /api/v1/agents`'s function. */
   create: (actor: AuthorizedActionContext, body: CreateAgentBody) => ReturnType<typeof createAgentForPerson>
-  /** `PUT /api/agents/:agentId`'s function; null when the person cannot see such an agent. */
+  /** `PUT /api/v1/agents/:agentId`'s function; null when the person cannot see such an agent. */
   update: (actor: AuthorizedActionContext, agentId: string, body: UpdateAgentBody) =>
     ReturnType<typeof updateAgentForPerson>
   /** The agent's instructions and personality as this person may read them. */
   core: (actor: AuthorizedActionContext, agentId: string) => ReturnType<typeof readAgentCoreForPerson>
   /** What adding a ready-made sub-agent needs, as the Sub-agents tab's route builds it. */
   subAgentDeps: (actor: AuthorizedActionContext) => SubAgentTemplateDeps
-  /** `GET /api/agents/:agentId/package`'s function: the agent and its sub-agents as a package. */
+  /** `GET /api/v1/agents/:agentId/package`'s function: the agent and its sub-agents as a package. */
   exportPackage: (actor: AuthorizedActionContext, agentId: string) => Promise<ExportedAgentPackage>
-  /** `PATCH /api/mcp/tools/policy-targets/:agentId`'s function: explicit grants, all or nothing. */
+  /** `PATCH /api/v1/integrations/mcp/tools/policy-targets/:agentId`'s function: explicit grants, all or nothing. */
   setToolGrants: (actor: AuthorizedActionContext, agentId: string,
     entries: ReadonlyArray<{ toolRegistryEntryId: string; enabled: boolean }>) =>
     ReturnType<typeof setAgentExplicitToolGrantsAsPerson>
-  /** `PUT /api/accounts/computer:<id>/agents/<agentId>`'s sequence: assign a computer or take it away. */
+  /** `PUT /api/v1/identity/accounts/computer:<id>/agents/<agentId>`'s sequence: assign a computer or take it away. */
   setComputerAccess: (actor: AuthorizedActionContext,
     input: { agentId: string; executorId: string; state: 'allowed' | 'denied' }) => Promise<void>
   /** What the trigger routes read and write with. */

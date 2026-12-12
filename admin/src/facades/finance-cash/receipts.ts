@@ -8,11 +8,11 @@ import { useScopedFinanceRead } from '../finance-shared/read'
 import { cashPagePath, type CashText } from './presentation'
 
 export const cashReceiptPath = (id: string) => cashPagePath('receipts') + '/' + id
-export const cashReceiptOriginalPath = (id: string) => '/api/finance/cash/receipts/' + id + '/original'
+export const cashReceiptOriginalPath = (id: string) => '/api/v1/finance/cash/receipts/' + id + '/original'
 
 export const useCashReceipt = (id: string, page: number, enabled: boolean) => useScopedFinanceRead(
   ['cashReceipt', id, page],
-  `/api/finance/cash/receipts/${id}?page=${page}`,
+  `/api/v1/finance/cash/receipts/${id}?page=${page}`,
   FinanceCashReceiptDetailSchema,
   {
     enabled,
@@ -25,7 +25,7 @@ export const useCashReceipt = (id: string, page: number, enabled: boolean) => us
 export const useCashReceiptMatches = (source: FinanceCashReceiptMatchPage['source'], id: string, page: number) =>
   useScopedFinanceRead(
     ['cashReceiptMatches', source, id, page],
-    `/api/finance/cash/receipt-matches/${source}/${id}?page=${page}`,
+    `/api/v1/finance/cash/receipt-matches/${source}/${id}?page=${page}`,
     FinanceCashReceiptMatchPageSchema,
     {
       scopeError: 'Cash match scope mismatch',

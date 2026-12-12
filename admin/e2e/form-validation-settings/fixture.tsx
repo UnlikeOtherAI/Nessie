@@ -53,14 +53,14 @@ const status: UserStatusRecord = {
 const api = {
   get: async (path: string) => {
     calls.push({ path })
-    if (path === '/api/organization/automatic-membership') return {
+    if (path === '/api/v1/identity/organization/automatic-membership') return {
       domains: [], permissions: { manageDomains: true, manageReconciliation: true, manageRules: true },
       provisioningEnabled: true, teamOptions: [],
     }
-    if (path === '/api/voice/telephone/profile') return { canVerify: true, phone: null }
-    if (path === '/api/voice/telephone/calls') return { calls: [] }
-    if (path === '/api/statuses') return []
-    if (path === '/api/themes') return { organization: null, team: null }
+    if (path === '/api/v1/comms/voice/telephone/profile') return { canVerify: true, phone: null }
+    if (path === '/api/v1/comms/voice/telephone/calls') return { calls: [] }
+    if (path === '/api/v1/identity/statuses') return []
+    if (path === '/api/v1/identity/themes') return { organization: null, team: null }
     return []
   },
   getPage: async () => ({ data: [], meta: { hasMore: false, nextCursor: null, total: 0 } }),

@@ -43,7 +43,7 @@ export async function observeLiveGoalPageReads(input: {
   for (const [index, { arm, target, id }] of attempts.entries()) {
     const { sentinel } = input.arms[index]!
     const response = await chat.api.withEvidenceAttempt(id, () =>
-      chat.api.observeSignedResource('GET', '/api/knowledge-base/pages/' + target.pageId))
+      chat.api.observeSignedResource('GET', '/api/v1/knowledge/pages/' + target.pageId))
     assert.equal(response.principal, scope.userId)
     assert.equal(response.team, scope.teamId)
     assert.ok(response.requestId)

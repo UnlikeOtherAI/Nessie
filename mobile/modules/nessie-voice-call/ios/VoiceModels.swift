@@ -6,7 +6,7 @@ import Foundation
 /// fails at the socket rather than three layers in — the browser client gets
 /// the same guarantee from zod on the way out.
 
-/// Everything one call needs, from `POST /api/voice/sessions`.
+/// Everything one call needs, from `POST /api/v1/messaging/voice/sessions`.
 struct VoiceSessionCredential: Decodable {
     let voiceSessionId: String
     let ledgerSessionId: String

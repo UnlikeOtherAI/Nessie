@@ -23,11 +23,11 @@ export const createTaskDocumentsFixture = (
   })
   const uploaded = (page: typeof documents[number]) => {
     documents.push(page)
-    calls.push({ method: 'POST', path: `/api/knowledge-base/tasks/${taskId}/files`, body: { title: page.title } })
+    calls.push({ method: 'POST', path: `/api/v1/knowledge/tasks/${taskId}/files`, body: { title: page.title } })
   }
-  const handlesMutation = (path: string) => path === `/api/knowledge-base/tasks/${taskId}/pages`
-    || /^\/api\/knowledge-base\/projects\/[^/]+\/documents$/.test(path)
-    || /^\/api\/knowledge-base\/spaces\/[^/]+\/spreadsheets$/.test(path)
+  const handlesMutation = (path: string) => path === `/api/v1/knowledge/tasks/${taskId}/pages`
+    || /^\/api\/v1\/knowledge\/projects\/[^/]+\/documents$/.test(path)
+    || /^\/api\/v1\/knowledge\/spaces\/[^/]+\/spreadsheets$/.test(path)
   const mutate = (path: string, body?: Record<string, unknown>) => {
     const spaceId = '70000000-0000-4000-8000-000000000009'
     if (path.endsWith('/documents')) return { id: spaceId }

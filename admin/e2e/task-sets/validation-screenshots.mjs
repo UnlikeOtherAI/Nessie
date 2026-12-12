@@ -34,7 +34,7 @@ try {
     await page.getByRole('heading', { level: 1 }).waitFor()
     await page.getByLabel(/^Name/).waitFor()
     const taskSetWrites = () => page.evaluate(() => window.taskSetFixture.calls.filter(
-      (call) => call.method === 'POST' && call.path === '/api/task-sets',
+      (call) => call.method === 'POST' && call.path === '/api/v1/tasks/task-sets',
     ).length)
     const taskSetWritesBefore = await taskSetWrites()
     await page.getByRole('button', { name: 'Create task set', exact: true }).click()

@@ -12,7 +12,7 @@ export type PendingApprovalCount = { count: number }
 export const useApprovalRequests = (enabled = true) =>
   useApiQuery<ApprovalRequest[]>({
     enabled,
-    path: '/api/approvals?limit=50',
+    path: '/api/v1/workflows/approvals?limit=50',
     queryKey: approvalKeys.all,
   })
 
@@ -20,7 +20,7 @@ export const useApprovalRequest = (approvalId: string | undefined) =>
   useApiQuery<ApprovalRequest>({
     enabled: Boolean(approvalId),
     keepPrevious: true,
-    path: `/api/approvals/${approvalId}`,
+    path: `/api/v1/workflows/approvals/${approvalId}`,
     queryKey: approvalKeys.detail(approvalId),
     refetchInterval: (query) => (query.state.data?.documentPublicationOutcome === 'processing' ? 10_000 : false),
   })
@@ -42,11 +42,11 @@ const MAIL_SEND_TOOLS: readonly MailSendToolName[] = [
 ]
 
 const mailSendDraftPath = (toolName: MailSendToolName | undefined, approvalId: string | undefined) =>
-  toolName === 'gmail_draft_send' ? `/api/gmail/drafts/approvals/${approvalId}/draft`
-    : toolName === 'email_send' ? `/api/agent-email/approvals/${approvalId}/draft`
-      : toolName === 'email_subscribers_send' ? `/api/agent-email/approvals/${approvalId}/subscriber-email`
-        : toolName === 'clients_reply' ? `/api/comms/approvals/${approvalId}/draft`
-          : `/api/mailbox-connections/approvals/${approvalId}/draft`
+  toolName === 'gmail_draft_send' ? `/api/v1/comms/gmail/drafts/approvals/${approvalId}/draft`
+    : toolName === 'email_send' ? `/api/v1/comms/agent-email/approvals/${approvalId}/draft`
+      : toolName === 'email_subscribers_send' ? `/api/v1/comms/agent-email/approvals/${approvalId}/subscriber-email`
+        : toolName === 'clients_reply' ? `/api/v1/comms/approvals/${approvalId}/draft`
+          : `/api/v1/comms/mailbox-connections/approvals/${approvalId}/draft`
 
 export const useMailSendApprovalDraft = (
   toolName: MailSendToolName | undefined,
@@ -62,7 +62,7 @@ export const useMailSendApprovalDraft = (
 export const usePendingApprovalCount = (enabled = true) =>
   useApiQuery<PendingApprovalCount>({
     enabled,
-    path: '/api/approvals/pending/count',
+    path: '/api/v1/workflows/approvals/pending/count',
     queryKey: approvalKeys.pendingCount,
   })
 
@@ -70,7 +70,7 @@ export const useTicketPublicationDraft = (approvalId: string | undefined, enable
   useApiQuery({
     enabled: Boolean(approvalId && enabled),
     gcTime: 0,
-    path: `/api/approvals/${approvalId}/ticket-comment`,
+    path: `/api/v1/workflows/approvals/${approvalId}/ticket-comment`,
     queryKey: approvalKeys.ticketPublication(approvalId),
     retry: false,
     schema: TicketCommentPublicationPreviewSchema,
@@ -79,7 +79,7 @@ export const useTicketPublicationDraft = (approvalId: string | undefined, enable
 
 export const useResolveApproval = () =>
   useApiMutation<ApprovalRequest, ResolveApprovalBody & { id: string }>({
-    mutationFn: (api, { id, ...input }) => api.post(`/api/approvals/${id}/resolve`, input),
+    mutationFn: (api, { id, ...input }) => api.post(`/api/v1/workflows/approvals/${id}/resolve`, input),
     onError: (error, input, { queryClient }) => {
       if (!(error instanceof ApiClientError)) return
       const details = error.details

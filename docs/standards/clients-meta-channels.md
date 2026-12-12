@@ -160,7 +160,7 @@ spending the session.
   `typing_off` or `mark_seen` to the Page's `/messages` with the customer as
   recipient, on Messenger and Instagram alike; it carries no message, so
   there is nothing to claim, fence or reconcile, and nothing is retried.
-  **Typing** goes out only through `POST /api/comms/conversations/:id/typing`
+  **Typing** goes out only through `POST /api/v1/comms/conversations/:id/typing`
   (`{ streamId, typing }`, `services/comms/typing.ts`), a person's route with
   a reply's authority: the conversation's `canReply` (they hold it, with a
   responder or manager grant, on an endpoint that sends and an active Page
@@ -205,7 +205,7 @@ spending the session.
   does not report its own time for a send, so this is accepted.
 - **Telling the customer we read them.** When a person who may reply has
   the conversation open, the reader posts the newest customer message it
-  shows to `POST /api/comms/conversations/:id/seen`, and Nessie sends the
+  shows to `POST /api/v1/comms/conversations/:id/seen`, and Nessie sends the
   `mark_seen` sender action for that customer (`markCommsMetaSeen`, through
   the Graph client's one `senderAction`). The route takes the reply's own
   authority, as typing does: `permissions.canReply` (a handling grant and the
@@ -258,7 +258,7 @@ spending the session.
   or still unread after the last attempt — is marked `failed`. An outside
   send's echo waits two minutes first, so a racing Nessie send settles (and
   removes its duplicate) before any file is fetched for it.
-- **Retry.** `POST /api/comms/messages/:id/attachments/retry` turns `failed`
+- **Retry.** `POST /api/v1/comms/messages/:id/attachments/retry` turns `failed`
   entries back to `pending` and queues the job again, for a person who
   manages every channel the conversation is on
   (`permissions.canManage`); anyone who cannot read the conversation gets a
@@ -271,7 +271,7 @@ spending the session.
   (`isRelinkableAttachment`), and a run's `attachment_read` refuses it,
   because no basis it stamps describes a customer's file.
 - **Sending.** `CommsReplyInputSchema.attachmentIds` names the person's own
-  finished uploads (`POST /api/uploads`), at most
+  finished uploads (`POST /api/v1/knowledge/uploads`), at most
   `COMMS_REPLY_ATTACHMENT_LIMIT`, together under `MESSAGE_UPLOAD_MAX_BYTES`.
   The send claim links them to the new outbound row inside its transaction
   and refuses the claim (`ATTACHMENTS_UNAVAILABLE`) unless each is still the
@@ -320,7 +320,7 @@ list-only request; see [communication list scope](agent-communication-scope.md).
   under "Instructions for this channel, written by the team that runs it:" —
   trusted text, apart from the customer's words, which the run reads only
   through `clients_read`. The agent's Access tab lists every Clients channel
-  it is on in the selected team (`GET /api/agents/:agentId/clients-channels`),
+  it is on in the selected team (`GET /api/v1/comms/agents/:agentId/clients-channels`),
   each linking to the channel's page; the MCP tools
   `nessie_clients_channel_agents_list`, `nessie_clients_channel_agent_set`,
   `nessie_clients_channel_agent_remove` and `nessie_agent_clients_channels_list`
@@ -441,7 +441,7 @@ list-only request; see [communication list scope](agent-communication-scope.md).
 
 - **The doorway is Clients › Channels › Add channel**, a dialog offering
   Facebook & Instagram and a shared mailbox. Facebook & Instagram reads its
-  state from `GET /api/comms/meta/status`, fetched only while the dialog, a
+  state from `GET /api/v1/comms/meta/status`, fetched only while the dialog, a
   Meta channel's page or a Meta conversation's composer is open; with the
   server not configured the row is dimmed and says so.
 - **Connecting is a page, `/comms/accounts/connect?session=<id>`**
@@ -672,5 +672,5 @@ its Clients subscriptions are registered. Details:
 WhatsApp additionally needs `NESSIE_WHATSAPP_LOGIN_CONFIG_ID`, the app's
 Embedded Signup configuration, and the app's **WhatsApp Business Account**
 webhook object subscribed to `messages`. Without the configuration id,
-`/api/comms/whatsapp/status` reports `configured: false` and Add channel shows
+`/api/v1/comms/whatsapp/status` reports `configured: false` and Add channel shows
 WhatsApp as not available yet.

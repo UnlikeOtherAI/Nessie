@@ -34,7 +34,7 @@ dbTest('a human edits Checklist through REST without an agent and cross-team rou
       }),
       realtimeHub: { publishWs: async () => undefined },
     } as unknown as RouteDeps)
-    const url = `/api/tasks/${task.id}/checklist`
+    const url = `/api/v1/tasks/${task.id}/checklist`
     const created = await app.inject({ method: 'POST', url, payload: { title: 'Shipping', steps: [{ title: 'Verify' }] } })
     assert.equal(created.statusCode, 201, created.body)
     const key = created.json().data.steps[0].key as string

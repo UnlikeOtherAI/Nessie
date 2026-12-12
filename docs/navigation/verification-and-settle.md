@@ -20,7 +20,7 @@ What it does, per run:
 - signs in through the product's own doors — the one-time owner bootstrap on
   a fresh database, `GET /api/auth/dev-login` on a database that already has
   an owner — and seeds one organisation with its project and two channels
-  through `POST /api/channels`;
+  through `POST /api/v1/messaging/channels`;
 - drives Chromium (`playwright-core`, no `@playwright/test`) at 390×844,
   768×1024 and 1280×800.
 

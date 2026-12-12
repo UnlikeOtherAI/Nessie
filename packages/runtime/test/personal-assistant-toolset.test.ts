@@ -59,7 +59,7 @@ test('protected assistant tools stay denied until their own explicit grant', () 
 
 test('a registry row that is no callable tool is not the Personal Assistant’s', () => {
   // The API resolves `heldByPersonalAssistant` from this set for every row of
-  // `/api/tools`, which also carries capability grants and workflow-only steps.
+  // `/api/v1/integrations/tools`, which also carries capability grants and workflow-only steps.
   const callable = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
   for (const tool of SYSTEM_TOOL_DEFINITIONS.filter((candidate) => !callable.has(candidate.id))) {
     assert.equal(PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS.has(tool.id), false, tool.id)

@@ -40,7 +40,7 @@ test('only the approved exact inline screenshot is substituted; private and unap
   for (const body of [
     `![Other](/api/attachments/${id(20)})`, approved, `![Absolute](https://private.test${approved})`,
     `![Thumb](${approved}/thumbnail)`, '<img src="https://example.test/file.png">',
-    '![Remote](https://example.test/file.png)', 'Private /api/runs/private',
+    '![Remote](https://example.test/file.png)', 'Private /api/v1/agents/runs/private',
     'https://private.test/%2fapi%2fattachments%2ffile',
   ]) assert.throws(() => rewriteTicketPublicationBody(body, [file], target), body)
   assert.equal(rewriteTicketPublicationBody('Fixed the login error.', [file], target), 'Fixed the login error.')

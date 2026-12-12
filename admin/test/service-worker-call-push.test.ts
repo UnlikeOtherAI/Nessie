@@ -184,7 +184,7 @@ test('a warm owner accept opens only the authenticated acceptance doorway before
   assert.equal(click.closed(), true)
   assert.deepEqual(worker.activity, [
     'open:https://app.nessie.example/channels/channel-1?acceptCall=call-1',
-    'fetch:https://app.nessie.example/api/calls/call-1/respond',
+    'fetch:https://app.nessie.example/api/v1/messaging/calls/call-1/respond',
   ])
   await click.completion
   assert.equal(worker.activity.length, 2)

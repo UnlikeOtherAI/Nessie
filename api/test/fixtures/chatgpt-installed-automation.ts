@@ -26,7 +26,7 @@ export const createInstalledAutomationJourney = (server: InstalledChatgptServer,
       if (!threadId) throw new Error('Agent is outside this installed fixture')
       const thread = await server.prisma.thread.findUniqueOrThrow({ where: { id: threadId } })
       const trigger = z.object({ id }).parse(await server.ownerRequest({ method: 'POST',
-        url: `/api/agents/${input.agentId}/triggers`, payload: { type: 'scheduled', name: 'Private fixture schedule',
+        url: `/api/v1/workflows/agents/${input.agentId}/triggers`, payload: { type: 'scheduled', name: 'Private fixture schedule',
           targetChannelId: thread.channelId, targetThreadId: threadId, enabled: true,
           nextRunAt: '2099-01-01T00:00:00.000Z', config: { cron: '0 0 1 1 *', timezone: 'UTC',
             prompt: 'Answer the private fixture owner directly.' } } }))
@@ -78,7 +78,7 @@ export const createInstalledAutomationJourney = (server: InstalledChatgptServer,
       if (original) triggers.add(original.id)
     }
     if (!triggers.has(input.triggerId)) throw new Error('Automation is outside this installed fixture')
-    const url = `/api/triggers/${input.triggerId}`
+    const url = `/api/v1/workflows/triggers/${input.triggerId}`
     if (input.operation === 'automation-status') return PersonalAutomationAuthorizationStatusSchema.parse(
       await server.ownerRequest({ method: 'GET', url: `${url}/personal-inference-authorization` }))
     if (input.operation === 'automation-authorize') return z.object({ revision: z.number().int(),

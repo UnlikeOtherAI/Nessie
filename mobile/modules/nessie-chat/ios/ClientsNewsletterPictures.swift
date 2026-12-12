@@ -36,7 +36,7 @@ enum NewsletterPictures {
         data = try? await publicThumbnail(url, session:publicSession)
       } else if sent == .null, let page = pages.first(where: { $0.id == id }), let size = Int(page["sizeBytes"].text),
                 size <= 25 * 1024 * 1024, UUID(uuidString:page["latestVersion"].id) != nil {
-        let path = "/api/knowledge-base/pages/" + id + "/versions/" + page["latestVersion"].id + "/download"
+        let path = "/api/v1/knowledge/pages/" + id + "/versions/" + page["latestVersion"].id + "/download"
         if let bytes = try? await api.bytes(path), let source = CGImageSourceCreateWithData(bytes as CFData,nil) { data = thumbnail(source) }
       }
       if let data { pictures[id] = "data:image/jpeg;base64," + data.base64EncodedString(); used += data.count }
@@ -54,7 +54,7 @@ enum NewsletterPictures {
     var assets: [String:Any] = ["pictures":pictures,"stock":stocks]
     if usesLogo {
       let data: Data?
-      if sent == .null, let bytes = try? await api.bytes("/api/team/avatar"),
+      if sent == .null, let bytes = try? await api.bytes("/api/v1/identity/team/avatar"),
          let source = CGImageSourceCreateWithData(bytes as CFData,nil) {
         data = thumbnail(source, preserveAlpha:true)
       } else if sent != .null, let url = snapshotURL(sent["logoUrl"].text, api:api) {

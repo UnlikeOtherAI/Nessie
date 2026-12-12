@@ -27,7 +27,7 @@ const LocalPeopleRoster = lazyDoorway(() => import('./LocalPeopleRoster').then((
  * Which roster renders follows the organisation's binding, never the session:
  * a bound organisation's is the sign-in provider's (`MembersRosterPanel`), an
  * unbound install's is its own rows (`LocalPeopleRoster`). Both read the
- * people model (`GET /api/people`).
+ * people model (`GET /api/v1/identity/people`).
  */
 export const PeoplePage = () => {
   const { t } = useTranslation('operations')

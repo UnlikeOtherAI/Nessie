@@ -144,7 +144,7 @@ databaseTest('the first half of a 32-exchange history has the expected order and
   registerAgentCommunicationRoutes(app, {
     prisma, authSecret: suffix, requireActorContext: () => actor, requireUserActor: () => true,
   } as never)
-  const response = await app.inject({ method: 'GET', url: `/api/agents/${fixture.agentId}/communications?limit=16` })
+  const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${fixture.agentId}/communications?limit=16` })
   assert.equal(response.statusCode, 200, response.body)
   const envelope = createApiResponseSchema(AgentCommunicationPageSchema).parse(response.json())
   assert.equal(envelope.meta?.prevCursor, null)

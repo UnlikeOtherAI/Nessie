@@ -25,7 +25,7 @@ const Photo = ({ attachment, token }: { attachment: TaskAttachmentRecord; token:
 /**
  * An item's small sheet: its name, who it is for, a day and optional time, a
  * note and a photo, through the ticket writers the work dialog uses
- * (`PATCH /api/tasks/:id`, `/assign`, the one upload door). Remove asks first,
+ * (`PATCH /api/v1/tasks/:id`, `/assign`, the one upload door). Remove asks first,
  * in the same sheet, and archives the item, as a work ticket is put away.
  */
 export const ItemSheet = ({ item, onClose, people }: {

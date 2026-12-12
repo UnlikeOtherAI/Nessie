@@ -126,8 +126,8 @@ private final class CreatedConversationTarget {
   @MainActor private func load() async {
     do {
       async let identity = api.get("/api/auth/me")
-      async let users = api.get("/api/users")
-      async let roster = api.get("/api/agents?scope=all")
+      async let users = api.get("/api/v1/identity/users")
+      async let roster = api.get("/api/v1/agents?scope=all")
       let (meResult, usersResult, rosterResult) = try await (identity, users, roster)
       me = meResult
       people = usersResult.items
@@ -142,7 +142,7 @@ private final class CreatedConversationTarget {
 
   private func resolveConversation(creatingThreadForSingleAgent: Bool) async throws -> (channelID: String, threadID: String) {
     let room = try await api.get(
-      "/api/channels/conversations", "POST",
+      "/api/v1/messaging/channels/conversations", "POST",
       ["agentIds": Array(selectedAgents), "userIds": Array(selectedPeople)])
     guard UUID(uuidString: room.id) != nil else {
       throw ChatFailure(message: L("Could not start a conversation. Please try again."))
@@ -150,7 +150,7 @@ private final class CreatedConversationTarget {
     if creatingThreadForSingleAgent, selectedPeople.isEmpty, selectedAgents.count == 1,
       let agentID = selectedAgents.first
     {
-      if let conv = try? await api.get("/api/agents/" + agentID + "/conversations", "POST", ["channelId": room.id]),
+      if let conv = try? await api.get("/api/v1/agents/" + agentID + "/conversations", "POST", ["channelId": room.id]),
         UUID(uuidString: conv["conversation"].id) != nil
       {
         return (room.id, conv["conversation"].id)
@@ -236,7 +236,7 @@ private final class CreatedConversationTarget {
                 open("/channels/" + createdTarget.channelID + "/threads/" + threadID)
               } else {
                 Task {
-                  if let conv = try? await api.get("/api/threads/" + threadID + "/conversation"),
+                  if let conv = try? await api.get("/api/v1/agents/threads/" + threadID + "/conversation"),
                     !conv["channel"]["id"].text.isEmpty
                   {
                     open("/channels/" + conv["channel"]["id"].text + "/threads/" + threadID)

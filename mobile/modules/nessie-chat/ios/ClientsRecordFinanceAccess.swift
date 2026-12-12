@@ -91,7 +91,7 @@ struct ClientsFinanceRead {
   }
 
   func client(previousBinding: ChatValue?) async throws -> ClientsFinanceClient {
-    let capabilities = try await read("/api/finance/clients/capabilities")
+    let capabilities = try await read("/api/v1/finance/clients/capabilities")
     let binding = capabilities["binding"]
     let roles = capabilities["roles"].items.filter { $0["role"].text == record.role }
     guard capabilities["state"].text == "ready", selected(binding),
@@ -106,7 +106,7 @@ struct ClientsFinanceRead {
     let reference = ["organizationId": organization, "teamId": record.teamId, "provider": record.provider,
       "authorityBindingId": binding["authorityBindingId"].text, "nativeObjectId": record.objectId,
       "nativeRecordId": record.recordId]
-    let result = try await read(Self.query("/api/finance/clients/resolve", reference))
+    let result = try await read(Self.query("/api/v1/finance/clients/resolve", reference))
     let client = result["client"]
     let provenance = result["provenance"]
     guard result["binding"] == binding, client["reference"] == .object(reference.mapValues(ChatValue.string)),
@@ -134,7 +134,7 @@ struct ClientsFinanceRead {
   func permissions() async throws -> ClientsFinancePermissions {
     let draft: ChatValue?
     do {
-      let value = try await read("/api/finance/drafts/capabilities")
+      let value = try await read("/api/v1/finance/drafts/capabilities")
       guard selected(value), value["contractVersion"] == .number(1),
         ["create", "edit", "revoke"].allSatisfy({ if case .flag = value["actions"][$0] { return true }; return false })
       else { throw ClientsFinanceProblem.changed }
@@ -143,7 +143,7 @@ struct ClientsFinanceRead {
       // The native ledger and the draft list have independent entitlements.
       draft = nil
     }
-    let context = try await read("/api/finance/native/context")
+    let context = try await read("/api/v1/finance/native/context")
     guard selected(context), context["contractVersion"] == .number(1),
       context["effects"].text == "unavailable", context["customerAvailability"].text == "not_asserted",
       case .array(let actions) = context["admittedActions"], case .object(let fields) = context,

@@ -83,8 +83,8 @@ const peopleFixture = (createCommsFixtures) => {
       const url = new URL(request.url())
       const { pathname, searchParams } = url
       const method = request.method()
-      if (pathname === '/api/comms/contacts/counts') return json(route, { all: 10, unlinked: unlinked.length, suggestions: 0 })
-      if (pathname === '/api/comms/contacts' && method === 'GET') {
+      if (pathname === '/api/v1/comms/contacts/counts') return json(route, { all: 10, unlinked: unlinked.length, suggestions: 0 })
+      if (pathname === '/api/v1/comms/contacts' && method === 'GET') {
         const view = searchParams.get('view') ?? 'people'
         const q = (searchParams.get('q') ?? '').toLowerCase()
         const limit = Number(searchParams.get('limit') ?? 25)
@@ -98,16 +98,16 @@ const peopleFixture = (createCommsFixtures) => {
         return json(route, page(people.filter((row) => (!stage || row.stage === stage)
           && row.name.toLowerCase().includes(q)).map((row) => row.row), limit))
       }
-      if (pathname === '/api/comms/contact-suggestions') {
+      if (pathname === '/api/v1/comms/contact-suggestions') {
         const rows = searchParams.get('status') === 'dismissed' ? [] : [suggestion]
         return json(route, { rows, page: 1, pageCount: 1, total: rows.length })
       }
       // Create person: the new record, then each of the contact's addresses linked to it.
-      if (pathname.startsWith('/api/comms/crm-records/contacts/') && pathname.endsWith('/records') && method === 'POST') {
+      if (pathname.startsWith('/api/v1/comms/crm-records/contacts/') && pathname.endsWith('/records') && method === 'POST') {
         creates.push(request.postDataJSON())
         return json(route, { state: 'done', recordId: 'created-21' })
       }
-      if (pathname === `/api/comms/contacts/${base.ids.contact}` && method === 'GET') {
+      if (pathname === `/api/v1/comms/contacts/${base.ids.contact}` && method === 'GET') {
         const assigned = assignments.at(-1)?.target ?? null
         return json(route, { status: 'ready', contact: {
           ...unlinked[0], revision: 1 + assignments.length, canAct: true, suggestions: [], merges: [],
@@ -125,7 +125,7 @@ const peopleFixture = (createCommsFixtures) => {
           target: { ...body.target, status: 'ready', label: 'Casey Morgan' } })
       }
       // Where Create person lands: the new person's page, read here only as far as it asks.
-      if (pathname.endsWith('/created-21') && pathname.startsWith('/api/comms/crm-records/')) {
+      if (pathname.endsWith('/created-21') && pathname.startsWith('/api/v1/comms/crm-records/')) {
         return json(route, { schema: contactCrmSchema(base.ids.team, 'objects'),
           record: { id: 'created-21', displayName: 'Casey Morgan', version: '1', values: { firstname: 'Casey Morgan' },
             redactedKeys: [] } })

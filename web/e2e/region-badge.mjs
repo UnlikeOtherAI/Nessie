@@ -59,7 +59,7 @@ try {
       if (route.request().resourceType() === 'script') {
         return route.fulfill({ contentType: 'application/javascript', body: '' })
       }
-      if (url.pathname === '/api/homepage-region') {
+      if (url.pathname === '/api/v1/identity/homepage-region') {
         return route.fulfill({ status: fail ? 503 : 200, json: { data: { country, region } } })
       }
       return route.fulfill({ status: 200, json: { data: { teams: [] } } })

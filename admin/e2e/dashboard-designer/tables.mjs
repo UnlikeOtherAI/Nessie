@@ -36,12 +36,12 @@ try {
           const documents = await installDocumentFixtures(context, { readOnly: true })
           documents.documentFixture.listedPages.find((row) => row.id === htmlId).latestVersion.body
             = '<p>Weekly delivery evidence</p><div data-dashboard-embed-id="table-evidence"></div>'
-          await context.route('**/api/dashboard-embeds/table-evidence', (route) => route.fulfill({
+          await context.route('**/api/v1/integrations/dashboard-embeds/table-evidence', (route) => route.fulfill({
             json: { data: { visible: true, mode: 'live', projection: fixture.projection() } },
           }))
         } else {
           await context.route('**/api/**', fixture.respond)
-          await context.routeWebSocket('**/api/activity*', fixture.connect)
+          await context.routeWebSocket('**/api/v1/messaging/activity*', fixture.connect)
         }
         const page = await context.newPage()
         page.setDefaultTimeout(120_000)

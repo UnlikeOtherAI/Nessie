@@ -39,16 +39,16 @@ const teamId = '78000000-0000-4000-8000-000000000002'
 const userId = '78000000-0000-4000-8000-000000000003'
 activateTeamContent({ apiOrigin: location.origin, organizationId, teamId, userId })
 const api = { get: async (url: string) => {
-  if (url === '/api/themes') return { themes: [], organizationDefault: null, teamDefault: null,
+  if (url === '/api/v1/identity/themes') return { themes: [], organizationDefault: null, teamDefault: null,
     effectiveDefault: 'daylight', canManageOrganization: true, canManageTeam: true }
-  if (url === '/api/organizations/current') return { id: organizationId, name: 'Studio', theme: null,
+  if (url === '/api/v1/identity/organizations/current') return { id: organizationId, name: 'Studio', theme: null,
     administration: { status: 'allowed' } }
   if (url.endsWith('/archive/access')) return { visible: true, canArchive: true }
-  if (url === '/api/mcp/tools') return []
-  if (url === '/api/billing/capability') return { canManageBilling: true }
+  if (url === '/api/v1/integrations/mcp/tools') return []
+  if (url === '/api/v1/billing-platform/billing/capability') return { canManageBilling: true }
   throw new Error(`Unexpected fixture read: ${url}`)
 }, post: async (url: string, body: { requestId: string }) => {
-  if (url !== `/api/teams/${teamId}/archive/prepare`) throw new Error(`Unexpected fixture mutation: ${url}`)
+  if (url !== `/api/v1/identity/teams/${teamId}/archive/prepare`) throw new Error(`Unexpected fixture mutation: ${url}`)
   fixture.requestIds.push(body.requestId)
   return { ticket: 'fixture-receipt-ticket' }
 } } as unknown as ApiClient
@@ -78,7 +78,7 @@ if (integration) {
       id: fixture.requestIds[0], status: stopped ? 'ARCHIVED' : 'STOPPING_BILLING', access_stopped: true,
       billing_stopped: stopped, deletion_held: true, permanently_deleted: false,
     } } : { error: { code: 'ARCHIVE_NOT_CONFIRMED' } }), { status: archived ? 200 : 404 })
-    if (url.pathname === `/api/teams/${teamId}/archive`) {
+    if (url.pathname === `/api/v1/identity/teams/${teamId}/archive`) {
       fixture.calls += 1
       if (state === 'failed') return new Response('{}', { status: 403 })
       archived = true

@@ -7,9 +7,9 @@ export const mePath = '/finance/live/me'
 export const myPayslipsPath = mePath + '?tab=payslips'
 export const ownPayslipPath = (id: string) => mePath + '/payslips/' + encodeURIComponent(id)
 export const reviewPath = '/finance/live/cash/receipts?tab=review'
-export const ownApi = '/api/finance/me/receipts'
-export const reviewApi = '/api/finance/expense-review'
-export const payslipApi = '/api/finance/me/payslips'
+export const ownApi = '/api/v1/finance/me/receipts'
+export const reviewApi = '/api/v1/finance/expense-review'
+export const payslipApi = '/api/v1/finance/me/payslips'
 
 export function useEmployeeReceipts(staff: boolean, page: number, id?: string) {
   const base = staff ? reviewApi : ownApi

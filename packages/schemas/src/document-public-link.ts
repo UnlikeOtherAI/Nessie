@@ -78,9 +78,9 @@ export const DOCUMENT_PUBLIC_LINK_PATHS = {
 } as const
 
 export const DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS = {
-  page: (pageId: string) => `/api/knowledge-base/pages/${pageId}/public-link`,
-  email: (pageId: string) => `/api/knowledge-base/pages/${pageId}/public-link/email`,
-  list: '/api/knowledge-base/public-links',
+  page: (pageId: string) => `/api/v1/knowledge/pages/${pageId}/public-link`,
+  email: (pageId: string) => `/api/v1/knowledge/pages/${pageId}/public-link/email`,
+  list: '/api/v1/knowledge/public-links',
 } as const
 
 export const DOCUMENT_PUBLIC_LINKS_SETTING_KEY = 'documents.publicLinks'

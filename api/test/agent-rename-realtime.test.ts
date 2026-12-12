@@ -63,7 +63,7 @@ dbTest('all core metadata writers publish one exact committed row hint; no-op sa
     } as unknown as Parameters<typeof registerAgentConfigurationRoutes>[1],
     {} as Parameters<typeof registerAgentConfigurationRoutes>[2])
     try {
-      const save = () => app.inject({ method: 'PUT', url: `/api/agents/${agent.id}`, payload: { name: 'The Sales Guy' } })
+      const save = () => app.inject({ method: 'PUT', url: `/api/v1/agents/${agent.id}`, payload: { name: 'The Sales Guy' } })
       const renamed = await save()
       assert.equal(renamed.statusCode, 200, renamed.body)
       await barrier()

@@ -88,7 +88,7 @@ const agentsBrief = (): DeepWaterBriefView => {
     : brief
 }
 
-const RUNS = '/api/integrations/products/deep-water/research-runs'
+const RUNS = '/api/v1/integrations/products/deep-water/research-runs'
 /** The cursor a bounded read answers with when it found nothing the viewer may see. */
 const BOUND_CURSOR = 'read-bound-1'
 
@@ -142,12 +142,12 @@ export const createFixtureServer = (queryClient: QueryClient) => {
   const get = async (path: string): Promise<unknown> => {
     calls.push({ method: 'GET', path })
     const route = new URL(path, location.origin).pathname
-    if (route === '/api/integrations/products') return [product()]
-    if (route === '/api/users') {
+    if (route === '/api/v1/integrations/products') return [product()]
+    if (route === '/api/v1/identity/users') {
       return [{ displayName: 'Ondřej Rafaj', id: ME }, { displayName: 'Jana Nováková', id: JANA }]
     }
-    if (route === '/api/agents') return [{ id: PA_AGENT, name: 'Personal Assistant', role: 'Personal Assistant', channelIds: [], status: 'idle' }]
-    if (route === '/api/personal-assistant') return null
+    if (route === '/api/v1/agents') return [{ id: PA_AGENT, name: 'Personal Assistant', role: 'Personal Assistant', channelIds: [], status: 'idle' }]
+    if (route === '/api/v1/messaging/personal-assistant') return null
     const match = new RegExp(`^${RUNS}/([^/]+)(/brief|/artifacts/report)?$`).exec(route)
     if (match) {
       const [, id = '', tail] = match
@@ -284,7 +284,7 @@ export const createFixtureServer = (queryClient: QueryClient) => {
     const after = query.get('cursor')
     if (sparse && !after) {
       // The bounded read found only research this viewer may not see: an empty page, and more to come.
-      return { data: { items: [], meta: { hasMore: true, nextCursor: BOUND_CURSOR, prevCursor: null } } }
+      return { data: { items: [] }, meta: { hasMore: true, nextCursor: BOUND_CURSOR, prevCursor: null } }
     }
     const own = [...briefs.values()].filter((brief) => brief.status !== 'cancelled').map(toRun)
     const all = [...own, ...runs.values()]
@@ -292,7 +292,7 @@ export const createFixtureServer = (queryClient: QueryClient) => {
     const items = all.slice(start, start + limit)
     const hasMore = start + limit < all.length
     return {
-      data: { items, meta: { hasMore, nextCursor: hasMore ? items.at(-1)?.id ?? null : null, prevCursor: null } },
+      data: { items }, meta: { hasMore, nextCursor: hasMore ? items.at(-1)?.id ?? null : null, prevCursor: null },
     }
   }
 

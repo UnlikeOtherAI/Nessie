@@ -22,33 +22,33 @@ export const registerClientTaskRoutes = (app: FastifyInstance, deps: RouteDeps) 
       throw error
     }
   }
-  app.get('/api/comms/tasks', async (request, reply) => {
+  app.get('/api/v1/comms/tasks', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const query = parseInput(ClientTaskQuerySchema, request.query, reply, 'query')
     if (!actor || !query || !deps.requireUserActor(actor, reply)) return reply
     return answer(reply, () => service.list(actor, query))
   })
-  app.get('/api/comms/tasks/people', async (request, reply) => {
+  app.get('/api/v1/comms/tasks/people', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     return answer(reply, async () => (await service.people(actor)).map(person => ({ id: person.id,
       displayName: person.displayName })))
   })
-  app.get('/api/comms/tasks/:taskId', async (request, reply) => {
+  app.get('/api/v1/comms/tasks/:taskId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(Params, request.params, reply, 'params')
     if (!params) return reply
     return answer(reply, () => service.read(actor, params.taskId))
   })
-  app.post('/api/comms/tasks', async (request, reply) => {
+  app.post('/api/v1/comms/tasks', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const body = parseInput(ClientTaskCreateSchema, request.body, reply)
     if (!actor || !body || !deps.requireUserActor(actor, reply)
       || !requireMailMutationRequest(request, reply, deps)) return reply
     return answer(reply, () => service.create(actor, body, randomUUID(), taskEventOriginFor(request)))
   })
-  app.post('/api/comms/tasks/:taskId', async (request, reply) => {
+  app.post('/api/v1/comms/tasks/:taskId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const body = parseInput(ClientTaskChangeSchema, request.body, reply)
     if (!actor || !body || !deps.requireUserActor(actor, reply)

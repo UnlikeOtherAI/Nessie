@@ -18,7 +18,7 @@ import { registerFinanceGeneralLedgerStatementRoutes } from './finance-general-l
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import type { RouteDeps } from './types.js'
 
-const base = '/api/finance/general-ledger'
+const base = '/api/v1/finance/general-ledger'
 const empty = z.object({}).strict()
 const journalParams = z.object({ id: z.string().uuid() }).strict()
 const journalQuery = z.object({ throughSequence: GeneralLedgerSequenceSchema.optional() }).strict()

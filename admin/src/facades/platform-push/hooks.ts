@@ -14,7 +14,7 @@ import { platformPushKeys } from './keys'
 export const usePushStatus = (enabled = true) =>
   useApiQuery<PushStatusResponse>({
     enabled,
-    path: '/api/platform/push/status',
+    path: '/api/v1/billing-platform/platform/push/status',
     queryKey: platformPushKeys.status,
   })
 
@@ -32,7 +32,7 @@ export const useUploadApns = () => {
     invalidate: [platformPushKeys.status],
     mutationFn: (_api, { file, keyId, teamId, topic, environment }) =>
       putMultipart(
-        '/api/platform/push/apns',
+        '/api/v1/billing-platform/platform/push/apns',
         file,
         { teamId, topic, ...(keyId ? { keyId } : {}), ...(environment ? { environment } : {}) },
         token,
@@ -44,17 +44,17 @@ export const useUploadFcm = () => {
   const { token } = useAuthSession()
   return useApiMutation<PushCredentialResult, { file: File }>({
     invalidate: [platformPushKeys.status],
-    mutationFn: (_api, { file }) => putMultipart('/api/platform/push/fcm', file, {}, token),
+    mutationFn: (_api, { file }) => putMultipart('/api/v1/billing-platform/platform/push/fcm', file, {}, token),
   })
 }
 
 export const useTestPush = () =>
   useApiMutation<PushTestResult, { provider: PushProvider; locale: UiLanguage; deviceToken?: string }>({
-    mutationFn: (apiClient, input) => apiClient.post('/api/platform/push/test', input),
+    mutationFn: (apiClient, input) => apiClient.post('/api/v1/billing-platform/platform/push/test', input),
   })
 
 export const useDeletePushCredential = () =>
   useApiMutation<PushCredentialResult, PushProvider>({
     invalidate: [platformPushKeys.status],
-    mutationFn: (apiClient, provider) => apiClient.delete(`/api/platform/push/${provider}`),
+    mutationFn: (apiClient, provider) => apiClient.delete(`/api/v1/billing-platform/platform/push/${provider}`),
   })

@@ -57,7 +57,7 @@ team's GitHub app, never a computer.
 
 ## Work
 
-`GET /api/dev/work` (`DevWorkList`) lists tickets that have an
+`GET /api/v1/executors/dev/work` (`DevWorkList`) lists tickets that have an
 `AgentTicketWork` record or a T3 thread link, plus `other`: the reader's own
 native sessions that belong to no ticket. **In progress** and **Done** are the
 `view=open|done` tabs. Tickets in `needs_you` come first, then latest change,
@@ -101,7 +101,7 @@ sample keeps the last known session and marks the environment `signed_out` or
 
 ## A ticket's page
 
-`GET /api/dev/work/:taskId` (`DevWorkDetail`). The header offers **Open
+`GET /api/v1/executors/dev/work/:taskId` (`DevWorkDetail`). The header offers **Open
 ticket** (`ticketPath`) and **Open work conversation** (`threadPath`, only when
 the conversation's own read gate admits the reader). Then:
 
@@ -117,7 +117,7 @@ the conversation's own read gate admits the reader). Then:
 
 ## A T3 Code session's log
 
-`GET /api/dev/sessions/:sessionId/log` (`DevSessionLog`) serves T3 links only.
+`GET /api/v1/executors/dev/sessions/:sessionId/log` (`DevSessionLog`) serves T3 links only.
 It always reads T3, pages with `before`/`after`, and shows instructions, agent
 messages and tool steps with their status and output. Long entries are marked
 Shortened. Only items whose source is the linked thread enter the log; T3's
@@ -223,7 +223,7 @@ Agents start T3 Code threads with `dev_thread_start`, not this route (below).
 
 ## Machines
 
-`GET /api/dev/machines` (`DevMachinesResponse`, at most 200, no paging). A
+`GET /api/v1/executors/dev/machines` (`DevMachinesResponse`, at most 200, no paging). A
 machine is a paired computer (`Executor`); its Dev settings live on the same
 row. **Capacity** groups machines as **Team machines**, **Your computers** and
 **Shared with you**, each row with its coding sessions in use of the limit, its
@@ -239,7 +239,7 @@ team machines.
 ### What a machine is, when, and how many
 
 `DevMachineSettings`, edited on the machine's **Availability** tab
-(`DevMachineAvailability`) through `PUT /api/executors/:id/dev-settings`:
+(`DevMachineAvailability`) through `PUT /api/v1/executors/:id/dev-settings`:
 
 - `kind`: `personal` (its owner's work first) or `team` (kept for the team's
   work; tickets go there first). Existing machines are `personal`.
@@ -288,7 +288,7 @@ and the `dev_machines` capacity read all use these codes.
 
 ### Placement
 
-`GET|PUT /api/dev/placement/:taskId` (`DevPlacementView`). A person may say
+`GET|PUT /api/v1/executors/dev/placement/:taskId` (`DevPlacementView`). A person may say
 which platform a ticket needs, or choose one machine for it (**Run only on**); a
 chosen machine overrides the platform. Options list team machines first, then
 the viewer's own, then lent ones, eligible first, each with its reason. The pin
@@ -299,7 +299,7 @@ read-only. A pin makes every other machine answer `pinned_elsewhere`, never
 
 ### Pause all work
 
-`POST|DELETE /api/executors/:id/dev-pause`. **Pause all work** on the machine's
+`POST|DELETE /api/v1/executors/:id/dev-pause`. **Pause all work** on the machine's
 page offers For 1 hour, Until tomorrow at 08:00, and Until I resume it. A pause
 records who started it (shown by name, resolved live) and until when. The page
 says so in one sentence chosen whole, so each language can order it:
@@ -315,7 +315,7 @@ started itself (`dev_pause` with the session). Pausing a whole machine needs del
 grant: on the computer's page in Admin › Computers, the **Agents** tab has one
 switch per agent for using the computer, and each allowed agent has a second
 switch, **May pause all work**, which sends `manageDevWork` with the assignment
-(`PUT /api/executors/:executorId/agents`); removing the agent removes it ([S2 notes](../plans/2026-12-07-dev-on-t3/s2-notes.md#pause-and-grants)).
+(`PUT /api/v1/executors/:executorId/agents`); removing the agent removes it ([S2 notes](../plans/2026-12-07-dev-on-t3/s2-notes.md#pause-and-grants)).
 This is separate from Nessie Computer's own pause (`owner_paused`) and from
 Turn off for now (`turned_off`).
 
@@ -324,7 +324,7 @@ Turn off for now (`turned_off`).
 A developer connects T3 Code in Admin › Apps and connections (app `t3-code`):
 they enter their public T3 Connect host and approve the sign-in in T3 Code
 through the ordinary OAuth customer-host flow. T3's sign-in lasts 30 days. Dev's
-**T3 Code** section on Machines (`DevEnvironmentsSection`, `/api/dev/environments`)
+**T3 Code** section on Machines (`DevEnvironmentsSection`, `/api/v1/executors/dev/environments`)
 then lists the viewer's connected but unused instances (**Use for Dev**),
 registers one for the selected team, and lets its owner say which computer it
 **Runs on**, so that machine's hours, limit and pause apply to its threads. A

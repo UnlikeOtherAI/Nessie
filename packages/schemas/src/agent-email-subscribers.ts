@@ -16,7 +16,7 @@ export const AGENT_EMAIL_SUBSCRIPTION_UNAVAILABLE = ['email_unconfigured', 'not_
 export const AgentEmailSubscriptionUnavailableSchema = z.enum(AGENT_EMAIL_SUBSCRIPTION_UNAVAILABLE)
 export type AgentEmailSubscriptionUnavailable = z.infer<typeof AgentEmailSubscriptionUnavailableSchema>
 
-/** One person's switch for one agent: `GET|PUT /api/agents/:agentId/email-subscription`. */
+/** One person's switch for one agent: `GET|PUT /api/v1/comms/agents/:agentId/email-subscription`. */
 export const AgentEmailSubscriptionStateSchema = z.object({
   subscribed: z.boolean(),
   /** Null when the agent may send its emails; otherwise why the switch is off and cannot be turned on. */

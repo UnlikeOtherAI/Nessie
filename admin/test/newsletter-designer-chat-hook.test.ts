@@ -115,7 +115,7 @@ test('one answer\'s changes land on the canvas in order, and what it refused is 
       // The send carried the conversation, the email as the canvas held it, its two lines, the pictures and the
       // reader's language, which a design the designer uses is written in.
       assert.equal(posted.length, 1)
-      assert.match(posted[0]?.url ?? '', /\/api\/comms\/newsletter\/designer\/chat$/)
+      assert.match(posted[0]?.url ?? '', /\/api\/v1\/comms\/newsletter\/designer\/chat$/)
       assert.equal(posted[0]?.headers['Authorization'], 'Bearer session-token')
       assert.deepEqual(posted[0]?.body, {
         messages: [{ role: 'user', content: 'zkrať nadpis a přidej tlačítko na menu' }],

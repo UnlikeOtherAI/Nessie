@@ -50,8 +50,8 @@ const fixture = async (t: TestContext) => {
     requireActorContext: () => actor, isAgentAccessibleToActor: async (_actor, id) => id === agent.id })
   const body = { role: style.role, pageId: style.pageId, expectedPublishedVersionId: style.versionId }
   const restore = (payload = body) => app.inject({ method: 'POST',
-    url: `/api/agents/${agent.id}/core-documents/restore`, payload })
-  const read = () => app.inject({ url: `/api/agents/${agent.id}/docs` })
+    url: `/api/v1/agents/${agent.id}/core-documents/restore`, payload })
+  const read = () => app.inject({ url: `/api/v1/agents/${agent.id}/docs` })
   const editActor = { organizationId: f.org.id, teamId: f.team.id, userId: f.owner.id, sourceActor: f.actor }
   return { ...f, agent, files, provider, input, core, style, version, app, body, restore, read, editActor,
     setActor: (next: typeof actor) => { actor = next } }

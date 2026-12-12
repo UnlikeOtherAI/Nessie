@@ -189,7 +189,7 @@ const withApp = async (
       requireActorContext: () => actor,
     } as unknown as Parameters<typeof registerAdminOverviewRoutes>[1])
     await run(async () => {
-      const res = await app.inject({ method: 'GET', url: '/api/admin/overview' })
+      const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/admin/overview' })
       return { body: res.json() as { data: AdminOverviewResponse }, status: res.statusCode }
     }, prisma)
   } finally {

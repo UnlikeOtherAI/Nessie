@@ -44,7 +44,7 @@ export const AgentStoreNotPublishableReasonSchema = z.enum(AGENT_STORE_NOT_PUBLI
 export type AgentStoreNotPublishableReason = z.infer<typeof AgentStoreNotPublishableReasonSchema>
 
 /**
- * `GET /api/agents/:agentId/store` — an agent's whole relation to the store in
+ * `GET /api/v1/agents/:agentId/store` — an agent's whole relation to the store in
  * one read: whether this person may publish it and where that stands, and
  * where it came from when somebody added it from a listing. One read, because
  * the agent's page asks both questions every time it opens.
@@ -70,7 +70,7 @@ export const AgentStorePublicationSchema = z.object({
 })
 export type AgentStorePublication = z.infer<typeof AgentStorePublicationSchema>
 
-/** One row of the agent picker behind "Publish an agent" (`GET /api/agent-store/publishable-agents`). */
+/** One row of the agent picker behind "Publish an agent" (`GET /api/v1/agents/agent-store/publishable-agents`). */
 export const AgentStorePublishableAgentSchema = z.object({
   agentId: z.string().uuid(),
   name: NonEmptyStringSchema,
@@ -132,7 +132,7 @@ export const AgentStoreInventoryScheduleSchema = z.object({
   refusal: z.enum(AGENT_STORE_SCHEDULE_REFUSALS).nullable(),
 })
 
-/** `GET /api/agents/:agentId/store/inventory`. */
+/** `GET /api/v1/agents/:agentId/store/inventory`. */
 export const AgentStoreInventorySchema = z.object({
   /** What the listing form starts from: the agent's own words, or the listing's when one exists. */
   listing: z.object({
@@ -174,7 +174,7 @@ export const AgentStoreListingFieldsSchema = z.object({
 }).strict()
 export type AgentStoreListingFields = z.infer<typeof AgentStoreListingFieldsSchema>
 
-/** `POST /api/agents/:agentId/store/versions` — start preparing. Instructions always travel and are not named. */
+/** `POST /api/v1/agents/:agentId/store/versions` — start preparing. Instructions always travel and are not named. */
 export const AgentStoreDraftBodySchema = z.object({
   listing: AgentStoreListingFieldsSchema,
   audience: AgentStoreAudienceSchema,
@@ -241,7 +241,7 @@ export const AGENT_STORE_PREPARE_FAILURES = [
 export const AgentStorePrepareFailureSchema = z.enum(AGENT_STORE_PREPARE_FAILURES)
 export type AgentStorePrepareFailure = z.infer<typeof AgentStorePrepareFailureSchema>
 
-/** `GET /api/agent-store/versions/:versionId` — for the listing's managers. */
+/** `GET /api/v1/agents/agent-store/versions/:versionId` — for the listing's managers. */
 export const AgentStoreVersionDetailSchema = z.object({
   id: z.string().uuid(),
   number: z.number().int().positive(),
@@ -271,7 +271,7 @@ export const AgentStoreVersionDetailSchema = z.object({
 })
 export type AgentStoreVersionDetail = z.infer<typeof AgentStoreVersionDetailSchema>
 
-/** `GET /api/agent-store/versions/:versionId/items/:itemId` — one item, for its publisher. */
+/** `GET /api/v1/agents/agent-store/versions/:versionId/items/:itemId` — one item, for its publisher. */
 export const AgentStoreVersionItemDetailSchema = z.object({
   id: z.string().uuid(),
   preparedText: z.string(),
@@ -282,7 +282,7 @@ export const AgentStoreVersionItemDetailSchema = z.object({
 export type AgentStoreVersionItemDetail = z.infer<typeof AgentStoreVersionItemDetailSchema>
 
 /**
- * `PATCH /api/agent-store/versions/:versionId/items/:itemId`. Exactly one of:
+ * `PATCH /api/v1/agents/agent-store/versions/:versionId/items/:itemId`. Exactly one of:
  * a new prepared text (re-checked), a change of `included`, or `restart`
  * (rewrite again from the original, discarding edits).
  */
@@ -296,11 +296,11 @@ export const AgentStoreItemPatchSchema = z.object({
 )
 export type AgentStoreItemPatch = z.infer<typeof AgentStoreItemPatchSchema>
 
-/** `PUT /api/agent-store/versions/:versionId/findings/:findingId/decision`. */
+/** `PUT /api/v1/agents/agent-store/versions/:versionId/findings/:findingId/decision`. */
 export const AgentStoreFindingDecisionBodySchema = z.object({ keep: z.boolean() }).strict()
 export type AgentStoreFindingDecisionBody = z.infer<typeof AgentStoreFindingDecisionBodySchema>
 
-/** `PATCH /api/agent-store/versions/:versionId` — the listing's own words, its audience and byline. */
+/** `PATCH /api/v1/agents/agent-store/versions/:versionId` — the listing's own words, its audience and byline. */
 export const AgentStoreVersionPatchSchema = z.object({
   listing: AgentStoreListingFieldsSchema.optional(),
   audience: AgentStoreAudienceSchema.optional(),
@@ -308,20 +308,20 @@ export const AgentStoreVersionPatchSchema = z.object({
 }).strict()
 export type AgentStoreVersionPatch = z.infer<typeof AgentStoreVersionPatchSchema>
 
-/** `POST /api/agent-store/versions/:versionId/publish` — listed at once, or sent for review. */
+/** `POST /api/v1/agents/agent-store/versions/:versionId/publish` — listed at once, or sent for review. */
 export const AgentStorePublishResultSchema = z.object({
   status: z.enum(['published', 'in_review']),
   slug: NonEmptyStringSchema,
 })
 export type AgentStorePublishResult = z.infer<typeof AgentStorePublishResultSchema>
 
-/** `POST /api/agent-store/listings/:slug/remove` — a super-admin's reason, shown to the publisher. */
+/** `POST /api/v1/agents/agent-store/listings/:slug/remove` — a super-admin's reason, shown to the publisher. */
 export const AgentStoreRemoveBodySchema = z.object({
   reason: z.string().trim().min(1).max(AGENT_STORE_LIMITS.noteChars),
 }).strict()
 export type AgentStoreRemoveBody = z.infer<typeof AgentStoreRemoveBodySchema>
 
-/** One row of Yours (`GET /api/agent-store/mine`). */
+/** One row of Yours (`GET /api/v1/agents/agent-store/mine`). */
 export const AgentStoreMineRowSchema = z.object({
   slug: NonEmptyStringSchema,
   name: NonEmptyStringSchema,
@@ -375,7 +375,7 @@ export const AgentStoreSubmissionRowSchema = z.object({
 export type AgentStoreSubmissionRow = z.infer<typeof AgentStoreSubmissionRowSchema>
 
 /**
- * `GET /api/agent-store/review?status=waiting|decided` — a moderator's queue,
+ * `GET /api/v1/agents/agent-store/review?status=waiting|decided` — a moderator's queue,
  * bounded rather than paged: everything waiting, oldest first (at most 100),
  * or the 50 most recent decisions. `total` says when there is more than was
  * sent, so the screen can say so.
@@ -394,7 +394,7 @@ export const AgentStoreSubmissionItemSchema = AgentListingItemSummarySchema.exte
 export type AgentStoreSubmissionItem = z.infer<typeof AgentStoreSubmissionItemSchema>
 
 /**
- * `GET /api/agent-store/review/:versionId` — the listing as it will be seen,
+ * `GET /api/v1/agents/agent-store/review/:versionId` — the listing as it will be seen,
  * with who sent it. `listing` is a preview: its `installs`, `versions` and
  * `manage` are empty, and its `checks.reviewedAt` is null until approval.
  */
@@ -410,7 +410,7 @@ export const AgentStoreSubmissionDetailSchema = z.object({
 })
 export type AgentStoreSubmissionDetail = z.infer<typeof AgentStoreSubmissionDetailSchema>
 
-/** `GET /api/agent-store/review/:versionId/items/:itemId` — never the original text. */
+/** `GET /api/v1/agents/agent-store/review/:versionId/items/:itemId` — never the original text. */
 export const AgentStoreSubmissionItemDetailSchema = z.object({
   id: z.string().uuid(),
   text: z.string(),
@@ -418,7 +418,7 @@ export const AgentStoreSubmissionItemDetailSchema = z.object({
 })
 export type AgentStoreSubmissionItemDetail = z.infer<typeof AgentStoreSubmissionItemDetailSchema>
 
-/** `POST /api/agent-store/review/:versionId/decision`. */
+/** `POST /api/v1/agents/agent-store/review/:versionId/decision`. */
 export const AgentStoreReviewDecisionBodySchema = z.object({
   decision: AgentStoreReviewDecisionSchema,
   /** Required for `request_changes` and `reject`; the publisher is shown it. */

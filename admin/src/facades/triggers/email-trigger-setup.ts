@@ -11,7 +11,7 @@ export const useEmailTriggerSetupOptions = (agentId?: string, enabled = true) =>
     queryKey: agentKeys.emailTriggerOptions(agentId),
     enabled: enabled && Boolean(agentId),
     placeholderData: undefined,
-    queryFn: (client) => client.get(`/api/agents/${agentId}/email-trigger-options`, EmailTriggerSetupOptionsSchema),
+    queryFn: (client) => client.get(`/api/v1/workflows/agents/${agentId}/email-trigger-options`, EmailTriggerSetupOptionsSchema),
   })
 
 export const useClientsEmailTriggerSources = (agentId?: string, enabled = true) =>
@@ -19,13 +19,13 @@ export const useClientsEmailTriggerSources = (agentId?: string, enabled = true) 
     queryKey: agentKeys.triggerSources(agentId),
     enabled: enabled && Boolean(agentId),
     placeholderData: undefined,
-    queryFn: (client) => client.get(`/api/agents/${agentId}/trigger-sources`, ClientsEmailTriggerSourceSchema.array()),
+    queryFn: (client) => client.get(`/api/v1/workflows/agents/${agentId}/trigger-sources`, ClientsEmailTriggerSourceSchema.array()),
   })
 
 export const useConfigureEmailTrigger = () =>
   useApiMutation({
     mutationFn: (client, { agentId, ...input }: EmailTriggerSetup & { agentId: string }) =>
-      client.post(`/api/agents/${agentId}/email-trigger`, EmailTriggerSetupSchema.parse(input), undefined,
+      client.post(`/api/v1/workflows/agents/${agentId}/email-trigger`, EmailTriggerSetupSchema.parse(input), undefined,
         EmailTriggerSetupResultSchema),
     invalidate: [agentKeys.all, triggerKeys.all, accountKeys.all, dashboardKeys.all],
   })

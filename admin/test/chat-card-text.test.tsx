@@ -45,7 +45,7 @@ test('card text deduplicates visible rows and clears across message revisions an
     activateTeamContent(identity)
     await render({ ...message, content: 'Original reply.' }, true)
     assert.equal(calls.length, 1)
-    assert.equal(calls[0]?.path, `/api/threads/${message.threadId}/messages/${message.id}/card-text`)
+    assert.equal(calls[0]?.path, `/api/v1/messaging/threads/${message.threadId}/messages/${message.id}/card-text`)
     assert.match(JSON.stringify(calls[0]?.body), /^\{"locale":"en(?:-GB)?"\}$/)
     assert.match(container.textContent ?? '', /Original reply\./)
     const text = 'Demo delivery moved to Friday.\nNo action is needed.'

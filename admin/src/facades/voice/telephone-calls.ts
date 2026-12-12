@@ -38,7 +38,7 @@ export const useTelephoneCalls = (enabled: boolean) => {
   return useQuery({ enabled: enabled && content.key !== null,
     queryKey: voiceKeys.telephoneCalls(content.generation),
     queryFn: () => runInAdmittedTeamContent(content,
-      () => client.get('/api/voice/telephone/calls', Calls)),
+      () => client.get('/api/v1/comms/voice/telephone/calls', Calls)),
     refetchInterval: query => query.state.data?.calls.some(call =>
       !call.endedAt && !['completed', 'failed', 'busy', 'no-answer', 'canceled'].includes(call.status))
       ? 5_000 : false,
@@ -51,7 +51,7 @@ export const useTelephoneUsage = (month: string, enabled: boolean) => {
   return useQuery({ enabled: enabled && content.key !== null,
     queryKey: voiceKeys.telephoneUsage(content.generation, month),
     queryFn: () => runInAdmittedTeamContent(content,
-      () => client.get('/api/voice/telephone/usage?month=' + encodeURIComponent(month), Usage)),
+      () => client.get('/api/v1/comms/voice/telephone/usage?month=' + encodeURIComponent(month), Usage)),
     refetchInterval: query => query.state.data?.people.some(person => person.unsettledCalls > 0)
       ? 10_000 : false,
   })
@@ -63,7 +63,7 @@ export const useStartTelephoneCall = () => {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: (body: { numberId: string; to: string; idempotencyKey: string }) =>
-      client.post('/api/voice/telephone/calls', body, undefined, Created),
+      client.post('/api/v1/comms/voice/telephone/calls', body, undefined, Created),
     onSuccess: () => cache.invalidateQueries({ queryKey: voiceKeys.telephoneCalls(content.generation) }),
   })
 }
@@ -73,7 +73,7 @@ export const useEndTelephoneCall = () => {
   const content = useTeamContentContext()
   const cache = useQueryClient()
   return useMutation({
-    mutationFn: (callId: string) => client.post(`/api/voice/telephone/calls/${callId}/end`,
+    mutationFn: (callId: string) => client.post(`/api/v1/comms/voice/telephone/calls/${callId}/end`,
       {}, undefined, Ended),
     onSuccess: () => cache.invalidateQueries({ queryKey: voiceKeys.telephoneCalls(content.generation) }),
   })
@@ -85,7 +85,7 @@ export const useTelephoneCallHistory = (callId: string | null) => {
   return useQuery({ enabled: Boolean(callId && content.key),
     queryKey: voiceKeys.telephoneCallHistory(callId, content.generation),
     queryFn: () => runInAdmittedTeamContent(content,
-      () => client.get(`/api/voice/telephone/calls/${encodeURIComponent(callId!)}/history`, History)),
+      () => client.get(`/api/v1/comms/voice/telephone/calls/${encodeURIComponent(callId!)}/history`, History)),
   })
 }
 
@@ -95,7 +95,7 @@ export const useTransferTelephoneCall = () => {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: (body: { callId: string; to: string; idempotencyKey: string }) => client.post(
-      `/api/voice/telephone/calls/${encodeURIComponent(body.callId)}/transfer`,
+      `/api/v1/comms/voice/telephone/calls/${encodeURIComponent(body.callId)}/transfer`,
       { to: body.to, idempotencyKey: body.idempotencyKey }, undefined, Transfer),
     onSuccess: () => cache.invalidateQueries({ queryKey: voiceKeys.telephoneCalls(content.generation) }),
   })

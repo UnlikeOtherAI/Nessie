@@ -48,8 +48,8 @@ const minutesAgo = (minutes) => new Date(Date.now() - minutes * 60_000)
  * image model here), so the state is read back rather than taken from it.
  */
 export const assistantOf = async (token) => {
-  await call('/api/personal-assistant/bootstrap', { method: 'POST', token })
-  const state = (await call('/api/personal-assistant', { token })).json?.data
+  await call('/api/v1/messaging/personal-assistant/bootstrap', { method: 'POST', token })
+  const state = (await call('/api/v1/messaging/personal-assistant', { token })).json?.data
   assert.ok(state?.agent && state.channel && state.thread, `the assistant is set up: ${JSON.stringify(state).slice(0, 200)}`)
   return state
 }
@@ -63,13 +63,13 @@ const say = (prisma, threadId, lines) => Promise.all(lines.map(([from, content, 
 
 /** The family's two lists, found as the screens find them: To do is the default board, Shopping the other one. */
 export const familyLists = async (token) => {
-  const channels = (await call('/api/channels', { token })).json.data
+  const channels = (await call('/api/v1/messaging/channels', { token })).json.data
   // The family chat as `findTeamMainChat` finds it: the oldest public room that belongs to no other surface.
   const main = channels
     .filter((channel) => channel.type === 'standard' && channel.visibility === 'public' && !channel.systemChannelType
       && !channel.dashboardId && !channel.archivedAt)
     .sort((left, right) => Date.parse(left.createdAt) - Date.parse(right.createdAt))[0]
-  const boards = (await call(`/api/projects/${main.projectId}/boards`, { token })).json.data
+  const boards = (await call(`/api/v1/tasks/projects/${main.projectId}/boards`, { token })).json.data
   const list = Array.isArray(boards) ? boards : boards.boards
   return {
     familyChatId: main.id,
@@ -86,17 +86,17 @@ export const seedFamily = async ({ family, prisma }) => {
   const asParent = (path, init) => call(path, { ...init, token: family.token })
   const tom = await person(prisma, scope, 'Tom Carter')
   const jo = await person(prisma, scope, 'Jo Carter')
-  assert.equal((await asParent(`/api/people/${tom.id}/supervision`, { body: { supervised: true, ageBand: '10-12' }, method: 'PUT' })).status, 200)
+  assert.equal((await asParent(`/api/v1/identity/people/${tom.id}/supervision`, { body: { supervised: true, ageBand: '10-12' }, method: 'PUT' })).status, 200)
 
   await publishHelperSkills()
   const helpers = {}
   for (const key of ['basil', 'digit']) {
-    const hired = await asParent(`/api/recruits/${key}/hire`, { body: {}, method: 'POST' })
+    const hired = await asParent(`/api/v1/agents/recruits/${key}/hire`, { body: {}, method: 'POST' })
     helpers[key] = hired.json?.data?.agentId
     assert.ok(helpers[key], `${key} is hired: ${hired.status} ${JSON.stringify(hired.json)}`)
   }
-  assert.equal((await asParent(`/api/people/${tom.id}/allowed-agents`, { body: { agentIds: [helpers.digit] }, method: 'PUT' })).status, 200)
-  const rule = await asParent(`/api/people/${tom.id}/guidance`, { body: { text: 'Give hints, not answers.' }, method: 'POST' })
+  assert.equal((await asParent(`/api/v1/identity/people/${tom.id}/allowed-agents`, { body: { agentIds: [helpers.digit] }, method: 'PUT' })).status, 200)
+  const rule = await asParent(`/api/v1/identity/people/${tom.id}/guidance`, { body: { text: 'Give hints, not answers.' }, method: 'POST' })
   assert.ok(rule.status < 300, `the house rule is saved: ${rule.status}`)
 
   // Tom's own chat with Digit: a one-to-one conversation, as the server keys one.
@@ -123,7 +123,7 @@ export const seedFamily = async ({ family, prisma }) => {
   const parentNessie = await assistantOf(family.token)
   await say(prisma, parentNessie.thread.id, [[{ agentId: parentNessie.agent.id }, 'Good afternoon! How can I help?', 50]])
   // The parent's chat with Basil, with Basil's reply from this morning.
-  const basil = await asParent('/api/channels/conversations', { body: { agentIds: [helpers.basil] }, method: 'POST' })
+  const basil = await asParent('/api/v1/messaging/channels/conversations', { body: { agentIds: [helpers.basil] }, method: 'POST' })
   assert.ok(basil.status < 300, JSON.stringify(basil.json))
   await say(prisma, basil.json.data.defaultThreadId, [
     [{ userId: family.me.user.id }, 'Can you sort the weekly shop?', 40],
@@ -133,7 +133,7 @@ export const seedFamily = async ({ family, prisma }) => {
   // The lists: six things to buy (Home shows five), and three to-dos, one of them Tom's.
   const lists = await familyLists(family.token)
   for (const title of ['Milk', 'Eggs', 'Bananas', 'Apples', 'Bread', 'Butter']) {
-    const made = await asParent('/api/tasks', { body: { title, projectId: lists.projectId, boardId: lists.shopping.id }, method: 'POST' })
+    const made = await asParent('/api/v1/tasks', { body: { title, projectId: lists.projectId, boardId: lists.shopping.id }, method: 'POST' })
     assert.ok(made.status < 300, `${title}: ${made.status}`)
   }
   const today = new Date()
@@ -144,11 +144,11 @@ export const seedFamily = async ({ family, prisma }) => {
     ['Empty the dishwasher', { dueDate: at(0, 17, 30).toISOString() }],
     ['Pack football kit', { assigneeUserId: tom.id }],
   ]) {
-    const made = await asParent('/api/tasks', { body: { title, projectId: lists.projectId, boardId: lists.toDo.id, ...extra }, method: 'POST' })
+    const made = await asParent('/api/v1/tasks', { body: { title, projectId: lists.projectId, boardId: lists.toDo.id, ...extra }, method: 'POST' })
     assert.ok(made.status < 300, `${title}: ${JSON.stringify(made.json)}`)
   }
   // Tom chose violet: Lists draws him in it.
-  assert.equal((await call('/api/settings/scoped/person.colour', { body: { scope: 'user', value: 'violet', locked: false },
+  assert.equal((await call('/api/v1/workflows/settings/scoped/person.colour', { body: { scope: 'user', value: 'violet', locked: false },
     method: 'PUT', token: tom.token })).status, 200)
   return { basilChannelId: basil.json.data.id, digitRoomId: digitRoom.id, digitThreadId: digitThread.id, helpers, jo,
     lists, parentNessie, scope, tom, tomNessie }

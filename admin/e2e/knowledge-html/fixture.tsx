@@ -47,7 +47,7 @@ const Fixture = () => {
     </header>
     <div className="min-h-0 flex-1">
       {baseline || !open ? <pre className="m-6 max-h-[70vh] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[color:var(--sep)] bg-[color:var(--sb)] p-4 font-mono text-xs leading-relaxed text-[color:var(--tx)]">{sampleHtml}</pre> : <HtmlFileViewer
-        canWrite={!readOnly} downloadPath="/api/knowledge-base/pages/report/versions/html-version/download"
+        canWrite={!readOnly} downloadPath="/api/v1/knowledge/pages/report/versions/html-version/download"
         onClosePreview={() => setPreviewOpen(false)}
         // One sitting is one version, as the server folds a person's autosaves together.
         onSave={async (html, _base, seal) => {

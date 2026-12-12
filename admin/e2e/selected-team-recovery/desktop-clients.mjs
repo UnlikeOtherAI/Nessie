@@ -82,14 +82,14 @@ export const prepareDesktopClients = async (context, { startup = 'launch' } = {}
         + (target === externalB ? 'target-session' : 'source-session') + '; HttpOnly; Path=/' },
         json: { data: payload } })
     }
-    if (pathname === '/api/accounts') return json({ accounts: [] })
-    if (pathname === '/api/comms/overview/queue') return json({
+    if (pathname === '/api/v1/identity/accounts') return json({ accounts: [] })
+    if (pathname === '/api/v1/comms/overview/queue') return json({
       counts: { open: 0, assigned: 0, unassigned: 0 }, page: 1, pageCount: 1, rows: [],
     })
-    if (pathname === '/api/comms/overview/trend') return json({
+    if (pathname === '/api/v1/comms/overview/trend') return json({
       days: [], totals: { opened: 0, closed: 0 }, previous: { opened: 0, closed: 0 },
     })
-    if (pathname === '/api/comms/overview/team') {
+    if (pathname === '/api/v1/comms/overview/team') {
       assert([tokenA, tokenB].some(token => bearer === 'Bearer ' + token))
       clientsReads.push(team)
       return json({ members: [{ userId: ids.user, uoaSub: null, openAssigned: 1,

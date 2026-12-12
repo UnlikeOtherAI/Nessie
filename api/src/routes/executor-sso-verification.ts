@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
 import { ConfirmExecutorAccessChangeBodySchema } from '../contracts/executors.js'
@@ -27,7 +28,7 @@ export const sendExecutorSsoError = (reply: FastifyReply, error: unknown): boole
 }
 
 export const registerExecutorSsoVerificationRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.post('/api/executor-access-changes/:accessChangeId/verification', async (request, reply) => {
+  app.post('/api/v1/executors/executor-access-changes/:accessChangeId/verification', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
     const body = parseInput(
@@ -37,7 +38,7 @@ export const registerExecutorSsoVerificationRoutes = (app: FastifyInstance, deps
     if (!await guardAuthRequest(deps.rateLimiter, rateLimitForRules(deps.config.api.rateLimit, 'stepUpIp'),
       request, reply, { account: rateLimitForRules(deps.config.api.rateLimit, 'stepUpAccount'),
         accountIdentity: actorContext.actor.actorId, auditContext: actorContext })) return reply
-    const { accessChangeId } = request.params as { accessChangeId: string }
+    const { accessChangeId } = routeParams(request.params, 'accessChangeId')
     try {
       return createApiResponse(await executorSsoVerification(
         deps.prisma, actorContext, { ...body, accessChangeId },

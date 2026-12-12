@@ -87,7 +87,7 @@ export const writeMailboxSignatureSettings = async (
   return settings
 }
 
-/** GET/PUT /api/accounts/:accountId/signature — the same access rule as the account's mail-sync settings. */
+/** GET/PUT /api/v1/identity/accounts/:accountId/signature — the same access rule as the account's mail-sync settings. */
 export const mailConnectionSignatureSettings = async (
   prisma: PrismaClient, viewer: MailConnectionSettingsViewer, target: { id: string; kind: AccountKind },
   write?: UpdateMailboxSignatureSettingsBody, actor?: AuthorizedActionContext,

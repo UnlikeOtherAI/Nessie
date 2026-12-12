@@ -21,7 +21,7 @@ retryable through the existing delivery retry path.
 Ending work cancels its reminder. Historical parked records reject reminders
 until resumed; entering Review no longer parks new work. A board editor can
 cancel a pending reminder from the ticket through
-`DELETE /api/tasks/:taskId/work/reminders/:reminderId`. Cancellation records its
+`DELETE /api/v1/tasks/:taskId/work/reminders/:reminderId`. Cancellation records its
 author in the work thread and audit log. Ticket readers cannot cancel it.
 
 Outside ticket work, at most three of an agent's reminders wait at once in one

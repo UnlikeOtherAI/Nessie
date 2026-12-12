@@ -6,7 +6,7 @@ import { listSystemToolFeedback, readSystemToolFeedback } from '../services/syst
 import type { RouteDeps } from './types.js'
 
 export const registerSystemToolFeedbackRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/ops/tool-feedback', async (request, reply) => {
+  app.get('/api/v1/billing-platform/ops/tool-feedback', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !(await deps.requireSuperAdmin(actor, reply))) return reply
     const query = parseInput(SystemToolFeedbackQuerySchema, request.query ?? {}, reply, 'query')
@@ -15,7 +15,7 @@ export const registerSystemToolFeedbackRoutes = (app: FastifyInstance, deps: Rou
       await listSystemToolFeedback(deps.prisma, deps.sharedModelClient, actor, query),
     ))
   })
-  app.get('/api/ops/tool-feedback/:id', async (request, reply) => {
+  app.get('/api/v1/billing-platform/ops/tool-feedback/:id', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !(await deps.requireSuperAdmin(actor, reply))) return reply
     const params = parseInput(z.object({ id: z.string().uuid() }).strict(), request.params, reply, 'params')

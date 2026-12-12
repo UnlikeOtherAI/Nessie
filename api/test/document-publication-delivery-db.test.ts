@@ -518,7 +518,7 @@ dbTest('pressing a legacy card returns its terminal status and invalidates the o
     realtimeHub: { publishWs: async (_scopes: unknown, event: { data: { outcome: string } }) => {
       outcomes.push(event.data.outcome) } },
   } as unknown as RouteDeps)
-  const resolve = () => app.inject({ method: 'POST', url: `/api/approvals/${id}/resolve`, payload: { resolution: 'approved' } })
+  const resolve = () => app.inject({ method: 'POST', url: `/api/v1/workflows/approvals/${id}/resolve`, payload: { resolution: 'approved' } })
   const first = await resolve()
   assert.equal(first.statusCode, 409, first.body)
   assert.deepEqual(first.json().error.details, { status: 'expired', documentPublicationOutcome: 'review_required' })

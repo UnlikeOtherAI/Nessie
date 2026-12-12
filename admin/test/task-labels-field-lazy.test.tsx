@@ -72,7 +72,7 @@ test('the board\'s label list is read when the Labels field is entered, not when
   // Entered: the list is read once, and the other label is on offer.
   await act(async () => { input.dispatchEvent(new dom.window.FocusEvent('focusin', { bubbles: true })) })
   await act(async () => { await Promise.resolve() })
-  assert.deepEqual(reads, [`/api/projects/${projectId}/boards/${boardId}/labels`])
+  assert.deepEqual(reads, [`/api/v1/tasks/projects/${projectId}/boards/${boardId}/labels`])
 
   // Entering it again does not read it again.
   await act(async () => { input.dispatchEvent(new dom.window.FocusEvent('focusin', { bubbles: true })) })

@@ -13,7 +13,7 @@ import '../../src/styles.css'
  * The Agent Designer's proposal card, rendered by the real card component.
  *
  * The card is served by the ordinary viewer-scoped presenter, so the fixture
- * only has to answer `GET /api/agent-cards/:id` — everything else on screen is
+ * only has to answer `GET /api/v1/agents/agent-cards/:id` — everything else on screen is
  * the product's own renderer, which is the point: this proves the standard
  * shape reads correctly in the chat card, not that a bespoke component exists.
  *
@@ -245,7 +245,7 @@ const cards = new Map([
 const client = {
   delete: async () => ({ ok: true }),
   get: async (path: string) => {
-    const match = /^\/api\/agent-cards\/([^/]+)$/.exec(path)
+    const match = /^\/api\/v1\/agents\/agent-cards\/([^/]+)$/.exec(path)
     return (match ? cards.get(match[1] ?? '') : undefined) ?? null
   },
   patch: async () => ({ ok: true }),

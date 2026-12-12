@@ -41,7 +41,7 @@ struct ClientsCalendarConnections: View {
   }
   @MainActor private func load() async {
     do {
-      let result = try await api.get("/api/comms/providers")
+      let result = try await api.get("/api/v1/comms/providers")
       offered = result["providers"].items.filter {
         $0["available"].yes && ["google", "microsoft"].contains($0["provider"].text)
       }.map { $0["provider"].text }
@@ -63,7 +63,7 @@ struct ClientsCalendarConnections: View {
         var body: [String: Any] = ["capabilities": ["calendar.read"],
           "nativeReturn": ["app": family ? "family" : "nessie", "transport": "session", "state": state]]
         if let id { body["connectionId"] = id }
-        let result = try await api.get("/api/comms/connections/" + provider + "/start", "POST", body)
+        let result = try await api.get("/api/v1/comms/connections/" + provider + "/start", "POST", body)
         guard api.isActive, let url = URL(string: result["authorizeUrl"].text), url.scheme == "https" else {
           throw URLError(.badURL)
         }

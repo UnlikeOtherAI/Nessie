@@ -8,7 +8,7 @@ import type { ApiClient } from '../../lib/api-client'
 export const createExecutorSessionTransport = (
   api: Pick<ApiClient, 'get' | 'post'>, executorId: string, sessionId: string,
 ) => {
-  const base = `/api/executors/${encodeURIComponent(executorId)}/coding-sessions/${encodeURIComponent(sessionId)}`
+  const base = `/api/v1/executors/${encodeURIComponent(executorId)}/coding-sessions/${encodeURIComponent(sessionId)}`
   return {
     view: () => api.get(`${base}/view?conversation=1`, ExecutorSessionViewResponseSchema),
     transcript: (after: number) => api.get(`${base}/transcript?after=${after}`, ExecutorTranscriptPageSchema),

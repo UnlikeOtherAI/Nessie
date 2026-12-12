@@ -753,14 +753,14 @@ wrapper over `folder-sync-person.ts`, which decides who may do what:
 
 | Route | Who | Does |
 |---|---|---|
-| `GET /api/executors/:executorId/folder-sync` | owner; org owner or admin | `FolderSyncStatusResponse`; file names (conflicts, held deletes) for the owner only; `?conflictsCursor=` pages open and resolving rows, 50 at a time |
+| `GET /api/v1/executors/:executorId/folder-sync` | owner; org owner or admin | `FolderSyncStatusResponse`; file names (conflicts, held deletes) for the owner only; `?conflictsCursor=` pages open and resolving rows, 50 at a time |
 | `POST …/confirm` `{}` | owner, with the computer's team selected | `requested` → `live`, capturing the owner's `AuthorizedActionContext`; one press, nothing to choose (an older admin's `includeSensitive` is accepted and ignored) |
 | `POST …/pause`, `…/resume` | owner | `live` ⇄ `paused` |
 | `POST …/disable` | owner; org owner or admin | any but `disabled` → `disabled`; authority dropped, health cleared |
 | `POST …/reauthorize` | owner, team selected | re-captures authority; clears `needs_reauthorization` |
 | `POST …/held-deletes/confirm`, `…/held-deletes/restore` `{ batchId }` | owner | records the decision for that batch; `HELD_DELETES_CHANGED` when the batch moved on |
 | `POST …/conflicts/:conflictId/resolve` `{ resolution, expectedOccurredAt }` | owner | `dismiss` closes the row; `keep_mine`/`keep_nessie` mark it `resolving` for the daemon |
-| `GET /api/executors/folder-sync` | anyone | the caller's own computers with a sync in the selected team: name, status, open conflicts |
+| `GET /api/v1/executors/folder-sync` | anyone | the caller's own computers with a sync in the selected team: name, status, open conflicts |
 
 Anyone else, or a computer outside the selected team, gets `NOT_FOUND`; a
 non-owner who may see the computer gets `OWNER_ONLY` for owner actions; a

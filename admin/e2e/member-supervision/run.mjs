@@ -66,10 +66,10 @@ const seed = async (ownerToken) => {
     data: { archivedAt: new Date(), deletedAt: new Date() },
   })
   await prisma.teamMember.deleteMany({ where: { teamId, user: earlier } })
-  const created = await request('/api/users', { body: { ...child, role: 'member' }, method: 'POST', token: ownerToken })
+  const created = await request('/api/v1/identity/users', { body: { ...child, role: 'member' }, method: 'POST', token: ownerToken })
   // The team's Digit from an earlier run, or a new one.
   const agent = await prisma.agent.findFirst({ where: { organizationId, teamId, name: 'Digit', deletedAt: null },
-    select: { id: true } }) ?? await request('/api/agents', {
+    select: { id: true } }) ?? await request('/api/v1/agents', {
     body: { name: 'Digit', speakingStyle: 'Patient and encouraging.',
       systemPrompt: 'You help with maths by asking for the next step.' },
     method: 'POST', token: ownerToken,
@@ -235,7 +235,7 @@ try {
   }
 } finally {
   if (seeded && ownerToken) {
-    await request(`/api/people/${seeded.childId}/supervision`, {
+    await request(`/api/v1/identity/people/${seeded.childId}/supervision`, {
       body: { supervised: false }, method: 'PUT', token: ownerToken,
     }).catch((error) => console.error(`unmark failed: ${error.message}`))
   }

@@ -8,7 +8,7 @@
 //   Show more, never lists a room its reader is not in, and opens a message;
 // - a customer lists the tickets from the conversations of the contacts linked to
 //   the record (the DeepCRM record reads are stood in for by the crm-person
-//   fixture, which has no CRM to reach; `GET /api/related` is the real route).
+//   fixture, which has no CRM to reach; `GET /api/v1/messaging/related` is the real route).
 //
 // Screenshots go outside the checkout (RELATED_SWEEP_SHOTS_DIR) and are never committed.
 import assert from 'node:assert/strict'
@@ -59,25 +59,25 @@ try {
   const token = (await request('/api/auth/bootstrap', { body: { bootstrapToken, ...OWNER }, method: 'POST' })).token
   const me = await request('/api/auth/me', { token })
   const { organizationId, teamId } = me.context
-  const projects = await request('/api/projects', { token })
-  const project = projects[0] ?? await request('/api/projects', { body: { name: 'Related QA' }, method: 'POST', token })
+  const projects = await request('/api/v1/tasks/projects', { token })
+  const project = projects[0] ?? await request('/api/v1/tasks/projects', { body: { name: 'Related QA' }, method: 'POST', token })
   const projectId = project.id
   const owner = me.user.id
   const stamp = Date.now()
 
   // ── Seed ────────────────────────────────────────────────────────────────
   // Document with a wikilink page and a linking ticket.
-  const space = await request('/api/knowledge-base/spaces', { body: { name: `Related QA ${stamp}`, projectId },
+  const space = await request('/api/v1/knowledge/spaces', { body: { name: `Related QA ${stamp}`, projectId },
     method: 'POST', token })
-  const pagePath = `/api/knowledge-base/spaces/${space.id}/pages`
+  const pagePath = `/api/v1/knowledge/spaces/${space.id}/pages`
   const about = await request(pagePath, { body: { title: 'About', body: '<p>About this project.</p>' }, method: 'POST', token })
   await request(pagePath, { body: { title: 'Related note', body: `<p><a data-kb-page-id="${about.id}">About</a></p>` },
     method: 'POST', token })
-  const linking = await request('/api/tasks', { body: { title: `Refresh the About page ${stamp}`, projectId }, method: 'POST', token })
-  await request(`/api/knowledge-base/tasks/${linking.id}/links`, { body: { pageId: about.id }, method: 'POST', token })
+  const linking = await request('/api/v1/tasks', { body: { title: `Refresh the About page ${stamp}`, projectId }, method: 'POST', token })
+  await request(`/api/v1/knowledge/tasks/${linking.id}/links`, { body: { pageId: about.id }, method: 'POST', token })
 
   // A ticket presented in nine readable messages (the panel's page is eight) and in a room its reader is not in.
-  const presented = await request('/api/tasks', { body: { title: `Ship the plan ${stamp}`, projectId }, method: 'POST', token })
+  const presented = await request('/api/v1/tasks', { body: { title: `Ship the plan ${stamp}`, projectId }, method: 'POST', token })
   const room = await prisma.channel.create({ data: { label: `qa-${stamp}`, slug: `qa-${stamp}`, organizationId, projectId,
     teamId, type: 'standard', visibility: 'public' } })
   const thread = await prisma.thread.create({ data: { channelId: room.id, title: 'General' } })
@@ -113,7 +113,7 @@ try {
   await prisma.commsConversationStream.create({ data: { conversationId: conversation.id, streamId: stream.id } })
   const customerTickets = []
   for (const title of ['Replace the damaged chair', 'Send the updated invoice']) {
-    const ticket = await request('/api/tasks', { body: { title: `${title} ${stamp}`, projectId }, method: 'POST', token })
+    const ticket = await request('/api/v1/tasks', { body: { title: `${title} ${stamp}`, projectId }, method: 'POST', token })
     await prisma.commsConversationTicket.create({ data: { organizationId, conversationId: conversation.id,
       taskId: ticket.id, createdAt: new Date(stamp + customerTickets.length * 1000) } })
     customerTickets.push(ticket)
@@ -186,9 +186,9 @@ try {
     // The CRM and the session around it are the fixture's; the related read is the real route.
     await customerContext.route('**/api/**', async (route, incoming) => {
       const path = new URL(incoming.url()).pathname
-      if (path === '/api/related') return route.continue()
+      if (path === '/api/v1/messaging/related') return route.continue()
       // A read the CRM fixture predates: no personal settings are set.
-      if (path === '/api/settings/scoped') return route.fulfill({ contentType: 'application/json',
+      if (path === '/api/v1/workflows/settings/scoped') return route.fulfill({ contentType: 'application/json',
         body: JSON.stringify({ data: { settings: [] } }) })
       // Nor has the record a watch.
       if (path.endsWith('/watch')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: null }) })
@@ -227,7 +227,7 @@ try {
     check(`${name}: a customer lists the tickets from their linked conversations`)
 
     // ── An unreachable owner leaves the screen working ─────────────────────
-    await customerPage.route('**/api/related*', (route) => route.fulfill({ status: 500, contentType: 'application/json',
+    await customerPage.route('**/api/v1/messaging/related*', (route) => route.fulfill({ status: 500, contentType: 'application/json',
       body: JSON.stringify({ error: { code: 'INTERNAL', message: 'down' } }) }))
     await customerPage.reload()
     await customerPage.getByRole('heading', { name: 'Casey Morgan', exact: true }).waitFor()

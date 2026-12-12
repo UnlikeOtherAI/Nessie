@@ -58,14 +58,14 @@ const createFixture = (provider = 'hubspot', legacyMapping = false) => {
     async respond(route, request) {
       const url = new URL(request.url())
       const path = url.pathname
-      if (path === '/api/comms/crm-authorities' && !authorityEnabled) {
+      if (path === '/api/v1/comms/crm-authorities' && !authorityEnabled) {
         return crm.respond({ fulfill: (answer) => {
           const body = JSON.parse(answer.body)
           body.data.authorities = []
           return route.fulfill({ ...answer, body: JSON.stringify(body) })
         } }, request)
       }
-      if (legacyMapping && path.endsWith('/catalog') && path.startsWith('/api/comms/crm-profiles/')) {
+      if (legacyMapping && path.endsWith('/catalog') && path.startsWith('/api/v1/comms/crm-profiles/')) {
         return crm.respond({ fulfill: (answer) => {
           const body = JSON.parse(answer.body)
           body.data.mapping = null
@@ -74,7 +74,7 @@ const createFixture = (provider = 'hubspot', legacyMapping = false) => {
           return route.fulfill({ ...answer, body: JSON.stringify(body) })
         } }, request)
       }
-      if (path === `/api/comms/contacts/${crm.ids.contact}` && request.method() === 'GET') {
+      if (path === `/api/v1/comms/contacts/${crm.ids.contact}` && request.method() === 'GET') {
         return reply(route, { status: 'ready', contact: {
           id: crm.ids.contact, teamId: crm.ids.team, label: 'Casey Morgan', seed: crm.ids.contact,
           pictureUrl: null, providers: ['email', 'sms'], channels: identities().map((row) => ({
@@ -84,9 +84,9 @@ const createFixture = (provider = 'hubspot', legacyMapping = false) => {
           lastSeenAt: now, revision, canAct, suggestions: [], merges: [], identities: identities(),
         } })
       }
-      if (path.startsWith(`/api/comms/contacts/${crm.ids.contact}/identities/`)
+      if (path.startsWith(`/api/v1/comms/contacts/${crm.ids.contact}/identities/`)
         && path.endsWith('/assignment') && request.method() === 'PUT') {
-        const id = path.split('/')[6]
+        const id = path.split('/')[7]
         const body = request.postDataJSON()
         writes.push({ id, body })
         // As the service does: a write read at an older revision is refused, never applied.
@@ -104,7 +104,7 @@ const createFixture = (provider = 'hubspot', legacyMapping = false) => {
         revision += 1
         return reply(route, { contactId: crm.ids.contact, identityId: id, revision, target })
       }
-      if (path === '/api/comms/contact-assignments') {
+      if (path === '/api/v1/comms/contact-assignments') {
         const kind = url.searchParams.get('kind')
         const recordId = url.searchParams.get('recordId')
         return reply(route, { identities: identities().filter((row) =>
@@ -113,7 +113,7 @@ const createFixture = (provider = 'hubspot', legacyMapping = false) => {
           senderKey: row.senderKey, senderLabel: row.senderLabel,
         })) })
       }
-      if (path === '/api/comms/customers' && request.method() === 'GET') {
+      if (path === '/api/v1/comms/customers' && request.method() === 'GET') {
         const search = url.searchParams.get('query')?.toLowerCase() ?? ''
         const person = {
           key: { provider, orgId: 'portal-123', teamId: 'portal-123', recordId: 'record-1' },
@@ -125,7 +125,7 @@ const createFixture = (provider = 'hubspot', legacyMapping = false) => {
         scopes: [{ teamId: crm.ids.team, provider: 'hubspot', status: 'ready', nextCursor: null }],
         nextCursor: null })
       }
-      if (path === '/api/comms/crm-records/businesses'
+      if (path === '/api/v1/comms/crm-records/businesses'
         && !crm.records.businesses.displayName.toLowerCase()
           .includes((url.searchParams.get('query') ?? '').toLowerCase())) {
         return reply(route, { records: [], scopes: [], nextCursor: null })
@@ -146,7 +146,7 @@ const connectActivity = async (page) => {
   let socket
   let ready
   const connected = new Promise((resolve) => { ready = resolve })
-  await page.routeWebSocket('**/api/activity*', (connection) => {
+  await page.routeWebSocket('**/api/v1/messaging/activity*', (connection) => {
     socket = connection
     ready()
     connection.onMessage((raw) => {

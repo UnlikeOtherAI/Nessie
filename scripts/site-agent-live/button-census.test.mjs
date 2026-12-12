@@ -159,33 +159,33 @@ test('browser inventory uses painted modal and stacking-context order and fails 
 test('the live request guard allows reads and narrow session/page owners while blocking business writes', () => {
   const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
   const adminOrigin = 'https://app.nessie.works', apiOrigin = 'https://api.nessie.works'
-  for (const method of ['GET', 'HEAD', 'OPTIONS']) assert.equal(classifyButtonCensusRequest(method, '/api/admin/people', id), 'read')
+  for (const method of ['GET', 'HEAD', 'OPTIONS']) assert.equal(classifyButtonCensusRequest(method, '/api/v1/billing-platform/admin/people', id), 'read')
   for (const path of ['/api/auth/debug-login/redeem', '/api/auth/refresh']) {
     assert.equal(classifyButtonCensusRequest('POST', path, null, apiOrigin, adminOrigin, apiOrigin), 'auth_session')
   }
-  assert.equal(classifyButtonCensusRequest('POST', '/api/presence/heartbeat', null, apiOrigin, adminOrigin, apiOrigin),
+  assert.equal(classifyButtonCensusRequest('POST', '/api/v1/identity/presence/heartbeat', null, apiOrigin, adminOrigin, apiOrigin),
     'presence_heartbeat')
-  assert.equal(classifyButtonCensusRequest('POST', '/api/push-surfaces/heartbeat', null, apiOrigin, adminOrigin, apiOrigin),
+  assert.equal(classifyButtonCensusRequest('POST', '/api/v1/identity/push-surfaces/heartbeat', null, apiOrigin, adminOrigin, apiOrigin),
     'push_surface_heartbeat')
   assert.equal(classifyButtonCensusRequest('POST', `/api/site-agent/embed/${id}/page`, id, apiOrigin, adminOrigin, apiOrigin),
     'page_sync')
   for (const path of ['/api/site-agent/embed/' + id + '/chat', '/api/site-agent/embed/' + id + '/procedures',
-    '/api/auth/me/preferences', '/api/people/invite']) {
+    '/api/auth/me/preferences', '/api/v1/identity/people/invite']) {
     assert.equal(classifyButtonCensusRequest('POST', path, id), 'blocked_write', path)
   }
   assert.equal(classifyButtonCensusRequest('POST', '/login', id, 'https://app.nessie.works',
     'https://app.nessie.works'), 'blocked_write')
   assert.equal(classifyButtonCensusRequest('POST', '/api/auth/refresh', id, 'https://api.example.test',
     'https://app.nessie.works'), 'blocked_write')
-  for (const path of ['/api/auth/refresh', '/api/auth/debug-login/redeem', '/api/presence/heartbeat',
-    '/api/push-surfaces/heartbeat', `/api/site-agent/embed/${id}/page`]) {
+  for (const path of ['/api/auth/refresh', '/api/auth/debug-login/redeem', '/api/v1/identity/presence/heartbeat',
+    '/api/v1/identity/push-surfaces/heartbeat', `/api/site-agent/embed/${id}/page`]) {
     assert.equal(classifyButtonCensusRequest('POST', path, id, 'https://third-party.example', adminOrigin, apiOrigin),
       'blocked_write', path)
   }
   assert.equal(buttonCensusRequestDiagnostic('POST', `/api/site-agent/embed/${id}/page`, apiOrigin, adminOrigin, apiOrigin),
     'api:POST:site_agent')
-  assert.equal(buttonCensusRequestDiagnostic('POST', `/api/admin/records/${id}/refresh`, apiOrigin, adminOrigin, apiOrigin),
-    'api:POST:api_admin')
+  assert.equal(buttonCensusRequestDiagnostic('POST', `/api/v1/billing-platform/admin/records/${id}/refresh`, apiOrigin, adminOrigin, apiOrigin),
+    'api:POST:api_billing-platform')
   assert.equal(buttonCensusRequestDiagnostic('POST', `/api/${id}/secret`, 'https://third-party.example', adminOrigin, apiOrigin),
     'third_party:POST:api_other')
 })

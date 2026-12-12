@@ -30,7 +30,7 @@ export type UpdateSecretInput = SecretLoginFields & {
 export const useSecrets = (enabled = true) =>
   useApiQuery<SecretRecord[]>({
     enabled,
-    path: '/api/secrets',
+    path: '/api/v1/workflows/secrets',
     queryKey: secretKeys.all,
   })
 
@@ -38,24 +38,24 @@ export const useCreateSecret = () =>
   useApiMutation<SecretRecord, CreateSecretInput>({
     gcTime: 0,
     invalidate: [secretKeys.all],
-    mutationFn: (api, input) => api.post('/api/secrets', input),
+    mutationFn: (api, input) => api.post('/api/v1/workflows/secrets', input),
   })
 
 export const useRotateSecret = () =>
   useApiMutation<SecretRecord, { reference: string; value: string }>({
     gcTime: 0,
     invalidate: [secretKeys.all],
-    mutationFn: (api, { reference, value }) => api.post(`/api/secrets/${reference}/rotate`, { value }),
+    mutationFn: (api, { reference, value }) => api.post(`/api/v1/workflows/secrets/${reference}/rotate`, { value }),
   })
 
 export const useUpdateSecret = () =>
   useApiMutation<SecretRecord, UpdateSecretInput>({
     invalidate: [secretKeys.all],
-    mutationFn: (api, { reference, ...changes }) => api.patch(`/api/secrets/${reference}`, changes),
+    mutationFn: (api, { reference, ...changes }) => api.patch(`/api/v1/workflows/secrets/${reference}`, changes),
   })
 
 export const useRevokeSecret = () =>
   useApiMutation<SecretRecord, string>({
     invalidate: [secretKeys.all],
-    mutationFn: (api, reference) => api.post(`/api/secrets/${reference}/revoke`, {}),
+    mutationFn: (api, reference) => api.post(`/api/v1/workflows/secrets/${reference}/revoke`, {}),
   })

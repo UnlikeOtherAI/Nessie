@@ -57,7 +57,7 @@ const source = (agentId: string, blocked = false) => ({ source: 'clients_email' 
 export const emailTriggerGet = (url: URL, params: URLSearchParams, agentId: string): unknown => {
   const consent = emailReplyConsentGet(url)
   if (consent !== undefined) return consent
-  if (params.get('scenario') === 'email-consent' && url.pathname === '/api/projects') {
+  if (params.get('scenario') === 'email-consent' && url.pathname === '/api/v1/tasks/projects') {
     return [{ id: replyConsentProjectId, name: 'Project decisions' }]
   }
   if (params.get('scenario') === 'email-consent' && url.pathname.endsWith('/email-trigger-options')) {
@@ -66,7 +66,7 @@ export const emailTriggerGet = (url: URL, params: URLSearchParams, agentId: stri
     return { ...selected, accounts: [{ ...selected.accounts[0]!, account: source.account }],
       correspondents: [{ account: source.senderAccount, label: 'Deepwater · hello@deepwater.test' }] }
   }
-  if (savedWatch && url.pathname === `/api/triggers/${savedWatch.id}/email-replies`) return savedConsentView()
+  if (savedWatch && url.pathname === `/api/v1/workflows/triggers/${savedWatch.id}/email-replies`) return savedConsentView()
   if (url.pathname.endsWith('/mail-automation')) return mailAutomation(params)
   if (url.pathname.endsWith('/email-trigger-options')) return options(url.pathname.includes(PA_ID),
     params.has('inbox-conflict') && !handedOver, params.has('no-access'))
@@ -94,7 +94,7 @@ const savedConsentView = () => ({ canApprove: true, requests: savedConsent && sa
 
 /** The editor's Save on an automatic watch: the request, then the owner's approval of exactly it. */
 const savedConsentPost = (path: string, body: unknown, posted: Array<{ body: unknown; path: string }>) => {
-  if (!savedWatch || !path.startsWith(`/api/triggers/${savedWatch.id}/email-replies/`)) return undefined
+  if (!savedWatch || !path.startsWith(`/api/v1/workflows/triggers/${savedWatch.id}/email-replies/`)) return undefined
   posted.push({ path, body })
   if (path.endsWith('/request')) savedConsent = { state: 'pending', expiresAt: null }
   if (path.endsWith(`/${SAVED_CONSENT}/approve`)) savedConsent = { state: 'active', expiresAt: '2026-11-13T09:00:00.000Z' }
@@ -115,7 +115,7 @@ export const emailTriggerPost = (path: string, raw: unknown, params: URLSearchPa
   if (params.has('inbox-conflict') && !handedOver) {
     throw new ApiClientError('Inbox conflict', 'EMAIL_TRIGGER_INBOX_OVERRIDE', 409)
   }
-  const agentId = path.split('/')[3]!
+  const agentId = path.split('/')[5]!
   const clients = agentId !== PA_ID && input.replyBehavior !== 'review'
   const result = EmailTriggerSetupResultSchema.parse(clients
     ? { kind: 'clients', source: source(agentId), incomingMailActions: root }
@@ -145,7 +145,7 @@ export const emailTriggerPut = (path: string, body: unknown) => {
     handedOver = !Object.hasOwn(routing.folderActions, 'INBOX')
     return { ...mailAutomation(new URLSearchParams(location.search)), ...routing }
   }
-  if (path !== '/api/triggers/' + EMAIL_TRIGGER || !savedWatch || savedWatch.agentId === PA_ID) return undefined
+  if (path !== '/api/v1/workflows/triggers/' + EMAIL_TRIGGER || !savedWatch || savedWatch.agentId === PA_ID) return undefined
   if (new URLSearchParams(location.search).has('join-required')) {
     throw new ApiClientError('Join channel', 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED', 409)
   }

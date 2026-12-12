@@ -41,7 +41,7 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
       const url = new URL(request.url, `http://${request.headers.host}`)
       const path = url.pathname
       const record = { path, at: Date.now(), status: 200, bytes: 0, api: path.startsWith('/api/') }
-      if (path === '/api/agents') record.scope = url.searchParams.get('scope') ?? 'visible'
+      if (path === '/api/v1/agents') record.scope = url.searchParams.get('scope') ?? 'visible'
       requests.push(record)
       response.once('finish', () => { record.finishedAt = Date.now() })
       response.once('close', () => {
@@ -63,12 +63,12 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
         }
         const active = conversation(agents[0], 0)
         const readbacks = {
-          [`/api/threads/${active.id}/reminders`]: { reminders: [], nextCursor: null },
-          [`/api/threads/${active.id}/document-streams`]: { sessions: [] },
-          [`/api/threads/${active.id}/thinking`]: { runs: [] },
-          [`/api/agents/${agents[0].id}/conversations`]: [active],
-          '/api/executor-leases': [],
-          '/api/agents/retired-identities': [],
+          [`/api/v1/messaging/threads/${active.id}/reminders`]: { reminders: [], nextCursor: null },
+          [`/api/v1/messaging/threads/${active.id}/document-streams`]: { sessions: [] },
+          [`/api/v1/messaging/threads/${active.id}/thinking`]: { runs: [] },
+          [`/api/v1/agents/${agents[0].id}/conversations`]: [active],
+          '/api/v1/executors/executor-leases': [],
+          '/api/v1/agents/retired-identities': [],
         }
         if (Object.hasOwn(readbacks, path)) {
           response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
@@ -81,7 +81,7 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
             .end(JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Form not found' } }))
           return
         }
-        if (/^\/api\/agents\/[^/]+\/availability$/.test(path)) {
+        if (/^\/api\/v1\/agents\/[^/]+\/availability$/.test(path)) {
           const data = AgentAvailabilityProjectionSchema.parse({ availability: 'unknown', reason: 'unconfigured',
             revision: 0, serverTime: new Date().toISOString(),
             validUntil: new Date(Date.now() + 86_400_000).toISOString() })
@@ -89,11 +89,11 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
             .end(JSON.stringify({ data }))
           return
         }
-        if (path === '/api/brand/logo') { record.status = 204; response.writeHead(204).end(); return }
+        if (path === '/api/v1/identity/brand/logo') { record.status = 204; response.writeHead(204).end(); return }
         if (path === '/api/auth/session' && request.method === 'DELETE') {
           record.status = 204; response.writeHead(204).end(); return
         }
-        if (path === '/api/statuses') {
+        if (path === '/api/v1/identity/statuses') {
           response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
             .end(JSON.stringify({ data: [] }))
           return
@@ -228,7 +228,7 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
   // instead of turning the upgrade into an unhandled HTTP fixture request.
   const sockets = new Set()
   server.on('upgrade', (request, socket) => {
-    if (new URL(request.url, 'http://localhost').pathname !== '/api/activity') { socket.destroy(); return }
+    if (new URL(request.url, 'http://localhost').pathname !== '/api/v1/messaging/activity') { socket.destroy(); return }
     const accept = createHash('sha1').update(`${request.headers['sec-websocket-key']}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`)
       .digest('base64')
     socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`)

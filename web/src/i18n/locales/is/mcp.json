@@ -7,7 +7,7 @@
     "heading": "Nessie er beggja vegna þess",
     "intro": "Það er þess virði að vera nákvæmur um það, því helmingarnir tveir er auðvelt að rugla saman og þeir búa á vísvitandi ólíkum slóðum.",
     "items": [
-      "<strong>Út á við.</strong> Nessie er MCP-<em>biðlari</em>. Þú tengir þjóna sem einhver annar rekur, og verkfærin sem þeir bjóða verða verkfæri sem umboðsmenn þínir geta notað. Stjórnflöturinn er <code>/api/mcp/*</code>.",
+      "<strong>Út á við.</strong> Nessie er MCP-<em>biðlari</em>. Þú tengir þjóna sem einhver annar rekur, og verkfærin sem þeir bjóða verða verkfæri sem umboðsmenn þínir geta notað. Stjórnflöturinn er <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Inn á við.</strong> Nessie er líka MCP-<em>þjónn</em>. Umboðsmaður sem keyrir annars staðar — Claude Code eða Codex á tölvu forritara — getur kallað inn á borðin þín og skjöl. Sá endapunktur er <code>POST /mcp</code>, utan <code>/api</code> af ásetningi, þannig að tvær andstæðar merkingar eru ekki eitt slóðarhluti á milli."
     ]
   },
@@ -37,8 +37,8 @@
         "<strong>Vörulistafærsla</strong> er skilgreining þjónsins — heiti hans, flutningsleið hans, hvernig hann auðkennir sig. Hún er skrifuð einu sinni og má deila henni.",
         "<strong>Tilvik</strong> er sú færsla uppsett á einu umfangi, með skilríkjunum sem ná til hennar. Þú getur tengt eins mörg tilvik og þú þarft fyrir hvaða forrit sem er — milli teyma eða innan sama markhóps."
       ],
-      "appStore": "Opnaðu <strong>Apps</strong> til að finna færslu og stjórna tengingum hennar. Rekstraraðilar geta lesið undirliggjandi færslur og tilvik á <code>/api/mcp/catalog</code> og <code>/api/mcp/instances</code>.",
-      "discovery": "Ef þjónn er ekki í vörulistanum enn tekur <code>POST /api/mcp/discover</code> vefslóð og les til baka það sem þjónninn segir um sjálfan sig, og <code>POST /api/mcp/library/import</code> sækir færslu úr opna þjónasafninu. Tenging við fyrstu keyrslu er líka hægt að búa til beint úr vefslóð með <code>POST /api/apps/custom</code>."
+      "appStore": "Opnaðu <strong>Apps</strong> til að finna færslu og stjórna tengingum hennar. Rekstraraðilar geta lesið undirliggjandi færslur og tilvik á <code>/api/v1/integrations/mcp/catalog</code> og <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Ef þjónn er ekki í vörulistanum enn tekur <code>POST /api/v1/integrations/mcp/discover</code> vefslóð og les til baka það sem þjónninn segir um sjálfan sig, og <code>POST /api/v1/integrations/mcp/library/import</code> sækir færslu úr opna þjónasafninu. Tenging við fyrstu keyrslu er líka hægt að búa til beint úr vefslóð með <code>POST /api/v1/integrations/apps/custom</code>."
     },
     "transports": {
       "heading": "Flutningsleiðir",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Hvernig Nessie auðkennir sig gagnvart þjóninum",
       "methods": "Vörulistafærsla lýsir einni af fimm aðferðum: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> eða <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> er innspýting í haus, og færslan segir hvaða haus og hvaða forskeyti — þannig eru <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> og <code>X-Auth-Token: Token …</code> allt sama aðferðin stillt á mismunandi hátt. Lykillinn sjálfur er límdur inn einu sinni með <code>POST /api/mcp/instances/:instanceId/secret</code> og er aldrei lesanlegur aftur; ekkert svar frá tilviksleiðunum ber tilvísun í skilríki.",
-      "oauth": "<code>oauth2</code> kemur í tveimur formum. Þjónn með föstum endapunktum hefur þá í vörulistafærslunni sinni. Þjónn sem birtir staðlaðar lýsigögn þarf ekkert stillt: Nessie les skjölin um verndaða auðlind og heimildarþjóninn, og býr sjálft til biðlara með kraftmikilli biðlaraskráningu eða með auðkennismetagagnaskjalinu sem hann birtir á eigin þekkta slóð. Hvort sem er er handabandið <code>POST /api/mcp/instances/:instanceId/oauth/start</code> og síðan endurbeining veitandans aftur á <code>GET /api/mcp/oauth/callback</code>. Ástandsmerkið er notað einu sinni, geymt í gagnagrunninum og gilt í tíu mínútur, og PKCE er alltaf notað.",
+      "apiKey": "<code>api_key</code> er innspýting í haus, og færslan segir hvaða haus og hvaða forskeyti — þannig eru <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> og <code>X-Auth-Token: Token …</code> allt sama aðferðin stillt á mismunandi hátt. Lykillinn sjálfur er límdur inn einu sinni með <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> og er aldrei lesanlegur aftur; ekkert svar frá tilviksleiðunum ber tilvísun í skilríki.",
+      "oauth": "<code>oauth2</code> kemur í tveimur formum. Þjónn með föstum endapunktum hefur þá í vörulistafærslunni sinni. Þjónn sem birtir staðlaðar lýsigögn þarf ekkert stillt: Nessie les skjölin um verndaða auðlind og heimildarþjóninn, og býr sjálft til biðlara með kraftmikilli biðlaraskráningu eða með auðkennismetagagnaskjalinu sem hann birtir á eigin þekkta slóð. Hvort sem er er handabandið <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code> og síðan endurbeining veitandans aftur á <code>GET /api/mcp/oauth/callback</code>. Ástandsmerkið er notað einu sinni, geymt í gagnagrunninum og gilt í tíu mínútur, og PKCE er alltaf notað.",
       "personal": "Ein regla kemur fólki á óvart: jafnvel eigandi fyrirtækis getur ekki fest persónulegt eða OAuth-merki á einhvern annan. Sameiginlegt skilríki er aðeins mögulegt fyrir API-lykilfærslu sem hefur verið staðfest sem slík; allt annað er hafnað. Skilríki sem tilheyrir manneskju er áfram skilríki þeirrar manneskju."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Samþykkishlið á verkfærakköllum",
-      "body": "Sum verkfærakköll stöðvast og bíða eftir manneskju. Þegar það gerist mistekst keyrslan ekki: kallinu er fryst — heiti verkfærisins, samantekt á viðföngum þess og nóg ástand til að halda áfram — og samþykkisbeiðni birtist á <code>/api/approvals</code> fyrir einhvern til að svara. Áframhald er idempotent, þannig að tvítekið samþykki getur ekki keyrt kallið tvisvar. Sá sem ákveður sér afmarkaða samantekt á því sem er spurt um; nákvæmu viðföngin og upprunakeyrslan haldast þjónsmegin.",
+      "body": "Sum verkfærakköll stöðvast og bíða eftir manneskju. Þegar það gerist mistekst keyrslan ekki: kallinu er fryst — heiti verkfærisins, samantekt á viðföngum þess og nóg ástand til að halda áfram — og samþykkisbeiðni birtist á <code>/api/v1/workflows/approvals</code> fyrir einhvern til að svara. Áframhald er idempotent, þannig að tvítekið samþykki getur ekki keyrt kallið tvisvar. Sá sem ákveður sér afmarkaða samantekt á því sem er spurt um; nákvæmu viðföngin og upprunakeyrslan haldast þjónsmegin.",
       "intro": "Hliðin eru tvenns konar, og þær eru stilltar á ólíkan hátt.",
       "items": [
         "<strong>Byggingarhlið</strong> eru eiginleiki ákveðinna innbyggðra verkfæra og eru ekki stillanleg. Að senda póst úr eigin pósthólfi umboðsmanns eða úr tengdu pósthólfi, senda Gmail-drög, aftengja póstreikning, búa til, breyta eða hætta við dagatalsatburð, og vafraaðgerð sem myndi skrifa á vefsíðu sem vafrinn er ekki innskráður á, eru öll hliðuð þannig. Þau fá 24 klukkustunda glugga til að vera svarað í stað venjulegra 30 mínútna.",

@@ -30,7 +30,7 @@ async function checkEntries(t: TestContext, s: Awaited<ReturnType<typeof setupCh
       const room = await thread()
       const content = '„@PA“ je citát; mrkni pls na zmněny v doksu.'
       const message = label === 'mcp-text' ? await s.mcpSend(room.id, content)
-        : (await s.post(`/api/threads/${room.id}/messages`, { content })).message.id
+        : (await s.post(`/api/v1/messaging/threads/${room.id}/messages`, { content })).message.id
       let calls = 0
       const decision: DecisionModelClient = { evaluate: async input => {
         calls++
@@ -45,7 +45,7 @@ async function checkEntries(t: TestContext, s: Awaited<ReturnType<typeof setupCh
     })
     if (arm === 'deny') await t.test('selected human and withdrawn sender are never sent to engagement', async () => {
       const room = await thread()
-      const url = `/api/threads/${room.id}/messages`
+      const url = `/api/v1/messaging/threads/${room.id}/messages`
       let calls = 0
       const decision: DecisionModelClient = { evaluate: async () => { calls++; return {} } }
       const selected = await s.post(url, { content: '@Fixture PA member koukni pls.',
@@ -67,7 +67,7 @@ async function checkEntries(t: TestContext, s: Awaited<ReturnType<typeof setupCh
       assert.equal(await prisma.run.count({ where: { triggerMessageId: { in: [selected.message.id, message.id] } } }), 0)
     })
     await t.test('bound conversation creation', async () => {
-      const result = await s.post(`/api/agents/${ordinary.agentId}/conversations`, {
+      const result = await s.post(`/api/v1/agents/${ordinary.agentId}/conversations`, {
         channelId, message: 'Podívej se na stránky.', clientMessageId: randomUUID(),
       })
       await s.dispatch(result.message.id, [ordinary])
@@ -146,7 +146,7 @@ async function checkEntries(t: TestContext, s: Awaited<ReturnType<typeof setupCh
       agentId: ordinary.agentId, installationId: device.id, ledgerSessionId: randomUUID(), model: 'fixture',
       maxToolCalls: 4, maxDurationMs: 60_000, credentialExpiresAt: new Date(Date.now() + 60_000) } })
     await requireVoiceOccurrence(prisma, s.owner, call, true)
-    const { messageId } = await s.post(`/api/voice/sessions/${call.id}/pa-send`, { text: 'Pošli obě stránky.' })
+    const { messageId } = await s.post(`/api/v1/messaging/voice/sessions/${call.id}/pa-send`, { text: 'Pošli obě stránky.' })
     await s.dispatch(messageId, [ordinary])
     const run = await s.findRun(messageId)
     const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: run.triggerDeliveryId! } })

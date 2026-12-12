@@ -36,7 +36,7 @@ The API never attaches a request body to an event
 (`httpIntegration({ maxRequestBodySize: 'none' })`, `api/src/lib/sentry-options.ts`).
 The SDK's default attaches up to 10 kB of the body of the request an event was
 raised in, and the API reports every 4xx: a refused sign-in would have carried
-its password, a failed `POST /api/secrets` its value, and a wrong
+its password, a failed `POST /api/v1/workflows/secrets` its value, and a wrong
 sign-in-again before showing a secret the person's password. Method, route and
 status are what a report needs. `api/test/secret-reveal-error-reporting.test.ts`
 proves no envelope carries them; its `-control` sibling turns bodies back on and

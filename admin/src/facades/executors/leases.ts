@@ -70,7 +70,7 @@ export const useOwnExecutorLeases = (threadId?: string) => {
     placeholderData: undefined,
     queryKey: executorKeys.conversationLeases(threadId),
     queryFn: (apiClient) => apiClient.get(
-      withQueryParams('/api/executor-leases', { threadId }),
+      withQueryParams('/api/v1/executors/executor-leases', { threadId }),
       ExecutorConversationLeaseRecordSchema.array(),
     ),
     enabled: Boolean(threadId),
@@ -86,7 +86,7 @@ export const useExecutorMachineLeases = (executorId: string, enabled = true) =>
     placeholderData: undefined,
     queryKey: executorKeys.machineLeases(executorId),
     queryFn: (apiClient) => apiClient.get(
-      `/api/executors/${executorId}/leases`,
+      `/api/v1/executors/${executorId}/leases`,
       ExecutorMachineLeaseRecordSchema.array(),
     ),
   })
@@ -96,6 +96,6 @@ export const useEndExecutorLease = () =>
   useApiMutation({
     invalidate: [executorKeys.all],
     mutationFn: (apiClient, leaseId: string) => apiClient.post(
-      `/api/executor-leases/${leaseId}/end`, {}, undefined, ExecutorLeaseEndResponseSchema,
+      `/api/v1/executors/executor-leases/${leaseId}/end`, {}, undefined, ExecutorLeaseEndResponseSchema,
     ),
   })

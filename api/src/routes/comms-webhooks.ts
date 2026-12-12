@@ -1,3 +1,4 @@
+import { requestRecord } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { COMMS_WEBHOOK_PROCESS_TOPIC, type CommsProvider } from '@nessie/schemas'
 
@@ -33,7 +34,7 @@ const flattenHeaders = (request: FastifyRequest): Record<string, string> => {
 
 const flattenQuery = (request: FastifyRequest): Record<string, string> => {
   const query: Record<string, string> = {}
-  const raw = request.query as Record<string, unknown>
+  const raw = requestRecord.parse(request.query)
   for (const [key, value] of Object.entries(raw ?? {})) {
     if (typeof value === 'string') {
       query[key] = value

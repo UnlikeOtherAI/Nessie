@@ -125,7 +125,7 @@ export const registerModelSubscriptionRoutes = (
   })
 
   /** What this deployment can link, and whether linking works at all. */
-  app.get('/api/model-subscriptions/providers', async (request, reply) => {
+  app.get('/api/v1/inference/model-subscriptions/providers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     return createApiResponse({
@@ -143,7 +143,7 @@ export const registerModelSubscriptionRoutes = (
     })
   })
 
-  app.get('/api/model-subscriptions', async (request, reply) => {
+  app.get('/api/v1/inference/model-subscriptions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const rows = await listUserSubscriptions(coordinator(), {
@@ -161,7 +161,7 @@ export const registerModelSubscriptionRoutes = (
     }))))
   })
 
-  app.post('/api/model-subscriptions/:id/models/refresh', async (request, reply) => {
+  app.post('/api/v1/inference/model-subscriptions/:id/models/refresh', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(z.object({ id: z.string().uuid() }), request.params, reply)
@@ -180,7 +180,7 @@ export const registerModelSubscriptionRoutes = (
     }
   })
 
-  app.post('/api/model-subscriptions', async (request, reply) => {
+  app.post('/api/v1/inference/model-subscriptions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(LinkSubscriptionBodySchema, request.body, reply)
@@ -239,7 +239,7 @@ export const registerModelSubscriptionRoutes = (
       },
     )
 
-  app.post('/api/model-subscriptions/device/start', async (request, reply) => {
+  app.post('/api/v1/inference/model-subscriptions/device/start', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(DeviceStartBodySchema, request.body, reply)
@@ -260,7 +260,7 @@ export const registerModelSubscriptionRoutes = (
     }
   })
 
-  app.post('/api/model-subscriptions/device/poll', async (request, reply) => {
+  app.post('/api/v1/inference/model-subscriptions/device/poll', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(DeviceStateBodySchema, request.body, reply)
@@ -283,7 +283,7 @@ export const registerModelSubscriptionRoutes = (
   // The person has seen WHICH account signed in and says it is theirs. Until
   // this call the credential is parked and cannot be spent — which is what
   // stops a phished code attaching somebody else's account to this team.
-  app.post('/api/model-subscriptions/device/confirm', async (request, reply) => {
+  app.post('/api/v1/inference/model-subscriptions/device/confirm', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(DeviceStateBodySchema, request.body, reply)
@@ -309,7 +309,7 @@ export const registerModelSubscriptionRoutes = (
     }
   })
 
-  app.post('/api/model-subscriptions/device/cancel', async (request, reply) => {
+  app.post('/api/v1/inference/model-subscriptions/device/cancel', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(DeviceStateBodySchema, request.body, reply)
@@ -322,7 +322,7 @@ export const registerModelSubscriptionRoutes = (
     return reply.code(204).send()
   })
 
-  app.delete('/api/model-subscriptions/:id', async (request, reply) => {
+  app.delete('/api/v1/inference/model-subscriptions/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(

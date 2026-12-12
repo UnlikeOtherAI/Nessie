@@ -446,7 +446,7 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
     const reconciledOverMcp = await call<{ suggestion: CommsCrmSuggestion }>('nessie_clients_crm_suggestion_act',
       { action: 'reconcile', suggestionId: mcpReconcile.id, recordId: 'casey-1' })
     assert.equal(reconciledOverMcp.suggestion.status, 'created')
-    const readback = await fetch(`${url}/api/comms/conversations/${conversation.id}/crm-suggestions`)
+    const readback = await fetch(`${url}/api/v1/comms/conversations/${conversation.id}/crm-suggestions`)
     assert.equal(readback.status, 200)
     const { data } = await readback.json() as { data: { suggestions: CommsCrmSuggestion[] } }
     assert.equal(data.suggestions.find(item => item.id === mcpAdd.id)?.status, 'created')

@@ -49,7 +49,7 @@ runDatabaseTest('an attachment-only message is created and linked', async () => 
 
       const response = await app.inject({
         method: 'POST',
-        url: `/api/threads/${seed.threadId}/messages`,
+        url: `/api/v1/messaging/threads/${seed.threadId}/messages`,
         payload: { attachmentIds: [attachment.id] },
       })
 
@@ -68,7 +68,7 @@ runDatabaseTest('a message with neither text nor attachments is rejected', async
     async ({ app, seed }) => {
       const response = await app.inject({
         method: 'POST',
-        url: `/api/threads/${seed.threadId}/messages`,
+        url: `/api/v1/messaging/threads/${seed.threadId}/messages`,
         payload: { content: '   ' },
       })
 
@@ -83,7 +83,7 @@ runDatabaseTest('more than ten attachment ids is rejected', async () => {
     async ({ app, seed }) => {
       const response = await app.inject({
         method: 'POST',
-        url: `/api/threads/${seed.threadId}/messages`,
+        url: `/api/v1/messaging/threads/${seed.threadId}/messages`,
         payload: { content: 'many', attachmentIds: Array.from({ length: 11 }, attachmentId) },
       })
 
@@ -101,7 +101,7 @@ runDatabaseTest('linking skips an attachment uploaded by another member', async 
 
       const response = await app.inject({
         method: 'POST',
-        url: `/api/threads/${seed.threadId}/messages`,
+        url: `/api/v1/messaging/threads/${seed.threadId}/messages`,
         payload: {
           content: 'with files',
           attachmentIds: [mine.attachment.id, theirs.attachment.id],
@@ -150,7 +150,7 @@ runDatabaseTest('a linked attachment cannot be deleted', async () => {
       const { attachment } = await storeFile(fileService, seed, seed.senderId)
       const created = await app.inject({
         method: 'POST',
-        url: `/api/threads/${seed.threadId}/messages`,
+        url: `/api/v1/messaging/threads/${seed.threadId}/messages`,
         payload: { content: 'keep', attachmentIds: [attachment.id] },
       })
       assert.equal(created.statusCode, 201)

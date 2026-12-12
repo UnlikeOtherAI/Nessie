@@ -121,7 +121,7 @@ const makeApp = (options: {
 }
 
 const rename = (app: ReturnType<typeof makeApp>['app'], name = 'UnlikeOtherAI') =>
-  app.inject({ method: 'PATCH', url: '/api/organizations/current', payload: { name } })
+  app.inject({ method: 'PATCH', url: '/api/v1/identity/organizations/current', payload: { name } })
 
 test('renaming a UOA-bound organisation writes to UnlikeOtherAI first', async () => {
   await withUoaEnv(async () => {
@@ -233,8 +233,8 @@ test('the current-organisation response distinguishes UOA denial from an outage'
     })
 
     try {
-      const forbiddenResponse = await forbidden.app.inject({ method: 'GET', url: '/api/organizations/current' })
-      const unavailableResponse = await unavailable.app.inject({ method: 'GET', url: '/api/organizations/current' })
+      const forbiddenResponse = await forbidden.app.inject({ method: 'GET', url: '/api/v1/identity/organizations/current' })
+      const unavailableResponse = await unavailable.app.inject({ method: 'GET', url: '/api/v1/identity/organizations/current' })
 
       assert.equal(forbiddenResponse.statusCode, 200)
       assert.equal(forbiddenResponse.json().data.administration.status, 'forbidden')
@@ -253,7 +253,7 @@ test('a PATCH that changes no name still checks UOA administration but does not 
     const { app, calls, updates } = makeApp({ externalOrgId })
     const response = await app.inject({
       method: 'PATCH',
-      url: '/api/organizations/current',
+      url: '/api/v1/identity/organizations/current',
       payload: { stripImageMetadata: false },
     })
 

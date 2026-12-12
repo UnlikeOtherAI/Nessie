@@ -49,12 +49,12 @@ const main = async () => {
     admin = await startAdmin()
     const seed = await seedTeam(api)
     const suffix = Date.now().toString(36)
-    const space = await call('/api/knowledge-base/spaces', {
+    const space = await call('/api/v1/knowledge/spaces', {
       body: { name: `Document window ${suffix}`, projectId: seed.project.id },
       method: 'POST',
       token: seed.token,
     })
-    const document = await call(`/api/knowledge-base/spaces/${space.id}/pages`, {
+    const document = await call(`/api/v1/knowledge/spaces/${space.id}/pages`, {
       body: { body: `<p>${BODY}</p>`, kind: 'document', title: `Quarterly plan ${suffix}` },
       method: 'POST',
       token: seed.token,

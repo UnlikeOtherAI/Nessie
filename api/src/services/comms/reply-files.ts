@@ -5,7 +5,7 @@ import type { CommsReplyFile } from '@nessie/team-admin'
 
 /*
  * The files a person sends with a Clients reply (docs/plans/2026-09-28-comms/
- * inbox.md §5): their own finished uploads from `POST /api/uploads`, read
+ * inbox.md §5): their own finished uploads from `POST /api/v1/knowledge/uploads`, read
  * through the one FileService so the provider can be handed the bytes. Which
  * of them may still be sent is decided again inside the send claim, which
  * links each one to the reply; this only gathers them.

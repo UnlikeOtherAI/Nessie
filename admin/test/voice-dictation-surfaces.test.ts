@@ -35,7 +35,7 @@ test('dictation is fixed-format, segmented, bounded, cancellable and never auto-
   assert.match(control, /await import\(.\.\/voice-dictation-session.\)/u)
   assert.match(control, /dictation\.finish\(/u)
   assert.match(control, /session\.current\?\.cancel\(\)/u)
-  assert.match(control, /\/api\/voice\/transcriptions/u)
+  assert.match(control, /\/api\/v1\/messaging\/voice\/transcriptions/u)
   assert.match(control, /event\.key === 'Escape'/u)
   assert.match(control, /transcriptionAbort\.current\?\.abort\(\)/u)
   assert.match(control, /transcriptionGeneration\.current !== generation/u)

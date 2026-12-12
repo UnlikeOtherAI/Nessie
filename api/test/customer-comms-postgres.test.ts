@@ -72,11 +72,11 @@ databaseTest('an ordinary member enrolls only the verified Clients mailbox they 
     registerCustomerCommsEndpointRoutes(app, deps)
     registerCustomerCommsEndpointAgentRoutes(app, deps)
     try {
-      const list = await app.inject({ url: '/api/comms/endpoints' })
+      const list = await app.inject({ url: '/api/v1/comms/endpoints' })
       assert.equal(list.statusCode, 200, list.body)
       assert.deepEqual(list.json().data.availableMailboxes.map((mailbox: { id: string }) => mailbox.id), [own.id])
       const enroll = (mailboxConnectionId: string) =>
-        app.inject(mutation('POST', '/api/comms/endpoints', { mailboxConnectionId }))
+        app.inject(mutation('POST', '/api/v1/comms/endpoints', { mailboxConnectionId }))
       assert.equal((await enroll(other.id)).statusCode, 404)
       const created = await enroll(own.id)
       assert.equal(created.statusCode, 200, created.body)
@@ -90,7 +90,7 @@ databaseTest('an ordinary member enrolls only the verified Clients mailbox they 
       const agent = await prisma.agent.create({ data: {
         organizationId, teamId, name: 'Mail fixture agent', ownerUserId: memberId, visibility: 'team',
       } })
-      const agentsUrl = `/api/comms/endpoints/${id}/agents`
+      const agentsUrl = `/api/v1/comms/endpoints/${id}/agents`
       const assigned = await app.inject(mutation('PUT', `${agentsUrl}/${agent.id}`, { mode: 'draft' }))
       assert.equal(assigned.statusCode, 200, assigned.body)
       const configured = await app.inject({ url: agentsUrl })
@@ -99,7 +99,7 @@ databaseTest('an ordinary member enrolls only the verified Clients mailbox they 
       const scope = { organizationId, teamId, agentId: agent.id }
       assert.deepEqual(await listAgentClientChannels(prisma, scope), [])
       assert.equal((await listAgentClientChannels(prisma, { ...scope, boundEndpointId: id }))[0]?.endpointId, id)
-      const agentChannels = await app.inject({ url: `/api/agents/${agent.id}/clients-channels` })
+      const agentChannels = await app.inject({ url: `/api/v1/comms/agents/${agent.id}/clients-channels` })
       assert.equal(agentChannels.statusCode, 200, agentChannels.body)
       assert.equal(agentChannels.json().data.channels[0]?.endpointId, id)
       assert.deepEqual(await listAgentClientChannels(prisma, { ...scope, viewerUserId: outsiderId }), [])

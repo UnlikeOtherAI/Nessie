@@ -78,13 +78,13 @@ export function registerTeamSectionAccess(app: FastifyInstance, deps: RouteDeps,
     }
     sendApiError(reply, 404, 'TEAM_MEMBER_NOT_FOUND', 'This person is no longer a member of the selected team.')
   }
-  app.get('/api/team/section-access', async (request, reply) => {
+  app.get('/api/v1/identity/team/section-access', async (request, reply) => {
     const target = await readTarget(request, reply)
     if (!target) return reply
     reply.header('Cache-Control', 'private, no-store')
     return createApiResponse(await readTeamSectionPolicy(deps.prisma, target.teamId, target.subject))
   })
-  app.patch('/api/team/section-access', async (request, reply) => {
+  app.patch('/api/v1/identity/team/section-access', async (request, reply) => {
     const change = parseInput(changeSchema, request.body, reply)
     if (!change) return reply
     const target = await readTarget(request, reply)

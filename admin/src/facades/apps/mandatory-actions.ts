@@ -2,12 +2,12 @@ import { MandatoryAppSettingsSchema, PendingMandatoryActionSchema, type Mandator
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { appKeys } from './keys'
 
-const settingsPath = (id: string) => '/api/apps/' + encodeURIComponent(id) + '/mandatory-actions'
+const settingsPath = (id: string) => '/api/v1/integrations/apps/' + encodeURIComponent(id) + '/mandatory-actions'
 
 export function usePendingMandatoryActions() {
   return useApiQuery({
     queryKey: appKeys.mandatoryPending,
-    queryFn: (api) => api.get('/api/mandatory-actions', PendingMandatoryActionSchema.array()),
+    queryFn: (api) => api.get('/api/v1/integrations/mandatory-actions', PendingMandatoryActionSchema.array()),
     refetchOnMount: 'always',
     refetchOnWindowFocus: true,
   })

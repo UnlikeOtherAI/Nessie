@@ -115,9 +115,9 @@ for (const operation of ['capabilities', 'search', 'resolve', 'hidden', 'missing
       f.hooks.beforeProviderCall = async name => {
         if (once && name === tool) { once = false; entering.release(); await resume.promise }
       }
-      const url = operation === 'capabilities' ? '/api/finance/clients/capabilities'
-        : operation === 'search' ? '/api/finance/clients?role=business&authorityBindingId=' + reference.authorityBindingId
-          : '/api/finance/clients/resolve?' + new URLSearchParams(reference).toString()
+      const url = operation === 'capabilities' ? '/api/v1/finance/clients/capabilities'
+        : operation === 'search' ? '/api/v1/finance/clients?role=business&authorityBindingId=' + reference.authorityBindingId
+          : '/api/v1/finance/clients/resolve?' + new URLSearchParams(reference).toString()
       const pending = f.app.inject({ url })
       await entering.promise
       try { await withdraw(f) } finally { resume.release() }

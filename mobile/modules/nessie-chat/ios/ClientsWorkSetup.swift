@@ -38,7 +38,7 @@ struct WorkSetup: View {
             else { errorKey = "website.add.domainInvalid"; return }
             body["domain"] = normalized
           }
-          connect("/api/comms/website-chat", body: body, idKey: "endpointId", failure: "website.add.createError")
+          connect("/api/v1/comms/website-chat", body: body, idKey: "endpointId", failure: "website.add.createError")
         }.disabled(name.count > 80)
       }
       if mailboxes.isEmpty {
@@ -56,7 +56,7 @@ struct WorkSetup: View {
             ? workText("connections.emailAddresses.wizard.restrictedClientsLead", ["address":selected["address"].text])
             : workText("accounts.enrollConsequence")).font(.caption)
           Button(workText("accounts.enroll")) {
-            connect("/api/comms/endpoints", body: ["mailboxConnectionId":mailbox], idKey: "id", failure: "accounts.enrollError")
+            connect("/api/v1/comms/endpoints", body: ["mailboxConnectionId":mailbox], idKey: "id", failure: "accounts.enrollError")
           }
         }
       }

@@ -39,13 +39,13 @@ const origin = (request: FastifyRequest, actor: AuthorizedActionContext) => ({
  * Showing a secret's value to the person who may manage it
  * (docs/secret-management-spec.md → "Showing a secret").
  *
- * - `GET /api/secrets/reveal-verification`: how this session proves presence
+ * - `GET /api/v1/workflows/secrets/reveal-verification`: how this session proves presence
  *   and until when it already has.
- * - `POST /api/secrets/reveal-verification/challenge`: ask the sign-in service
+ * - `POST /api/v1/workflows/secrets/reveal-verification/challenge`: ask the sign-in service
  *   for a code (bound installs).
- * - `POST /api/secrets/reveal-verification`: the password or the code; on
+ * - `POST /api/v1/workflows/secrets/reveal-verification`: the password or the code; on
  *   success the session may show secrets for five minutes.
- * - `POST /api/secrets/:reference/reveal`: the value, once, `no-store`.
+ * - `POST /api/v1/workflows/secrets/:reference/reveal`: the value, once, `no-store`.
  *
  * The value is read from the vault into one local, audited, then sent. It is
  * never logged, put in an error, a URL, a realtime event or an audit row.
@@ -69,7 +69,7 @@ export const registerSecretRevealRoutes = (
       accountIdentity: presence.userId, auditContext: presence.actor,
     })
 
-  app.get('/api/secrets/reveal-verification', async (request, reply) => {
+  app.get('/api/v1/workflows/secrets/reveal-verification', async (request, reply) => {
     const presence = presenceOf(request, reply)
     if (!presence) return reply
     reply.header('cache-control', 'no-store')
@@ -77,7 +77,7 @@ export const registerSecretRevealRoutes = (
     return createApiResponse(SecretRevealVerificationStateSchema.parse(state))
   })
 
-  app.post('/api/secrets/reveal-verification/challenge', async (request, reply) => {
+  app.post('/api/v1/workflows/secrets/reveal-verification/challenge', async (request, reply) => {
     const presence = presenceOf(request, reply)
     if (!presence) return reply
     if (!await guardStepUp(request, reply, presence)) return reply
@@ -85,7 +85,7 @@ export const registerSecretRevealRoutes = (
     return createApiResponse(await startRevealChallenge(prisma, presence, uoa))
   })
 
-  app.post('/api/secrets/reveal-verification', async (request, reply) => {
+  app.post('/api/v1/workflows/secrets/reveal-verification', async (request, reply) => {
     const presence = presenceOf(request, reply)
     if (!presence) return reply
     const body = parseInput(VerifySecretRevealBodySchema, request.body, reply)
@@ -98,7 +98,7 @@ export const registerSecretRevealRoutes = (
     }))
   })
 
-  app.post('/api/secrets/:reference/reveal', async (request, reply) => {
+  app.post('/api/v1/workflows/secrets/:reference/reveal', async (request, reply) => {
     const presence = presenceOf(request, reply)
     if (!presence) return reply
     const params = parseInput(ReferenceParamsSchema, request.params, reply)

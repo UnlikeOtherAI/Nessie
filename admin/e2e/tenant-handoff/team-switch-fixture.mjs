@@ -228,17 +228,18 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
         if (scenario === 'tenant-switch-address-null') return json(route, { url: null })
         return json(route, { url: `${TARGET_ORIGIN}/unlikeotherai` })
       }
-      if (program && path === '/api/mcp/agent-access/authorization') {
+      if (program && path === '/api/v1/integrations/mcp/agent-access/authorization') {
         programReads.push({ target: headers.authorization === `Bearer ${TARGET_TOKEN}`, request: url.searchParams.get('request') })
         await hold('approval')
         return json(route, { clientName: 'Authenticator', requestedScopes: ['boards_read'], redirectHost: 'program.test',
           credentialExpiresAt: '2036-12-01T12:00:00Z' })
       }
-      if (program && path === '/api/mcp/agent-access/authorization/decide') {
+      if (program && path === '/api/v1/integrations/mcp/agent-access/authorization/decide') {
         decisions.push({ target: headers.authorization === `Bearer ${TARGET_TOKEN}`, ...request.postDataJSON() })
         return json(route, { remaining: [], redirectTo: 'https://program.test/complete' })
       }
-      if (headers.origin === TARGET_ORIGIN && /\/api\/(channels|projects|threads)(\/|$)/.test(path)
+      if (headers.origin === TARGET_ORIGIN
+        && /\/api\/v1\/(?:messaging\/(channels|threads)|tasks\/projects)(\/|$)/.test(path)
         && headers.authorization !== `Bearer ${TARGET_TOKEN}`) counters.wrongTeamReads++
       const product = headers.authorization === `Bearer ${TARGET_TOKEN}` ? targetProduct : sourceProduct
       const isTarget = product === targetProduct

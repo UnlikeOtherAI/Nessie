@@ -258,7 +258,7 @@ export const AppConnectionRequestSecretSchema = z.object({
 
 /**
  * A person's own API client for an app that needs one
- * (`POST /api/agent-app-connection-requests/:id/client`). The secret goes
+ * (`POST /api/v1/integrations/agent-app-connection-requests/:id/client`). The secret goes
  * from the masked form to the sealed store and nowhere else; the answer is
  * the same shape Begin gives, because saving the client starts the sign-in.
  */
@@ -274,7 +274,7 @@ export const AppConnectionRequestClientSchema = z.object({
 }).strict()
 export type AppConnectionRequestClient = z.infer<typeof AppConnectionRequestClientSchema>
 
-/** `POST /api/agent-app-connection-requests/:id/resource`: the organisation chosen. */
+/** `POST /api/v1/integrations/agent-app-connection-requests/:id/resource`: the organisation chosen. */
 export const AppConnectionRequestResourceSchema = z.object({
   resourceId: z.string().min(1).max(200),
 }).strict()

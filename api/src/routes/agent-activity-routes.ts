@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -32,7 +33,7 @@ export const registerAgentPrivateCountRoutes = (
   // This is intentionally a count-only owner surface. The Members tree needs
   // to signal dormant private automation without turning private agents into
   // an organization-browsable directory.
-  app.get('/api/agents/paused-private-count', async (request, reply) => {
+  app.get('/api/v1/agents/paused-private-count', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
@@ -50,13 +51,13 @@ export const registerAgentActivityRoutes = (
 ): void => {
   const { prisma, requireActorContext, isAgentAccessibleToActor, createAgentVisibilityScope } = deps
 
-  app.get('/api/agents/:agentId/status', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/status', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     const visibility = await createAgentVisibilityScope(actorContext)
     if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
@@ -72,10 +73,10 @@ export const registerAgentActivityRoutes = (
     return createApiResponse(status)
   })
 
-  app.get('/api/agents/:agentId/availability', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/availability', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     // A person's system-managed assistant is absent from the ordinary agent
     // predicate, but its own DM admits the same reader to its conversations.
     // Availability projects only this reader's selected-team inference grant.
@@ -102,13 +103,13 @@ export const registerAgentActivityRoutes = (
     }))
   })
 
-  app.get('/api/agents/:agentId/activity', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/activity', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     const visibility = await createAgentVisibilityScope(actorContext)
     if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
@@ -124,13 +125,13 @@ export const registerAgentActivityRoutes = (
     return createApiResponse(activity)
   })
 
-  app.get('/api/agents/:agentId/run-failures', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/run-failures', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     const visibility = await createAgentVisibilityScope(actorContext)
     if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
@@ -141,13 +142,13 @@ export const registerAgentActivityRoutes = (
     return createApiResponse(AgentRunFailuresResponseSchema.parse({ failures }))
   })
 
-  app.get('/api/agents/:agentId/messages', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/messages', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     const query = parseInput(AgentMessagesQuerySchema, request.query, reply, 'query')
     if (!query) return reply
     const visibility = await createAgentVisibilityScope(actorContext)
@@ -175,13 +176,13 @@ export const registerAgentActivityRoutes = (
     return createApiResponse(AgentMessagePageSchema.parse(page.data), page.meta)
   })
 
-  app.get('/api/agents/:agentId/children', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/children', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
@@ -196,13 +197,13 @@ export const registerAgentActivityRoutes = (
     )
   })
 
-  app.get('/api/agents/:agentId/runs/:runId/tools', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/runs/:runId/tools', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { agentId, runId } = request.params as { agentId: string; runId: string }
+    const { agentId, runId } = routeParams(request.params, 'agentId', 'runId')
     const visibility = await createAgentVisibilityScope(actorContext)
     if (!(await isAgentAccessibleToActor(actorContext, agentId))
       && !(await canReadTemporaryDelegationRun(prisma, actorContext, agentId, runId))) {

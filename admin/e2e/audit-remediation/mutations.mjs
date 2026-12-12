@@ -45,19 +45,19 @@ const objectServer = createServer((request, response) => {
 let signedOrigin = ''
 const server = createServer(async (request, response) => {
   const path = new URL(request.url, 'http://fixture').pathname
-  if (path === '/api/news') return json(response, { notificationsMuted: false, unreadCount: 1, articles: [{
+  if (path === '/api/v1/billing-platform/news') return json(response, { notificationsMuted: false, unreadCount: 1, articles: [{
     id: ID, title: 'Announcement video', body: 'An intended video embed', imageUrl: '/approved-picture.svg',
     youtubeUrl: 'https://www.youtube.com/watch?v=fixture', youtubeId: 'fixture', publicationVersion: 1,
     publishedAt: now, createdAt: now, updatedAt: now,
   }] })
-  if (path === '/api/news/read') {
+  if (path === '/api/v1/billing-platform/news/read') {
     assert.equal(request.method, 'POST')
     assert.deepEqual(await readBody(request), { throughVersion: 1 })
     newsReads += 1
     return json(response, { readThrough: 1 })
   }
-  if (path === '/api/projects' && request.method === 'GET') return json(response, [project])
-  if (path === `/api/projects/${ID}` && request.method === 'PATCH') {
+  if (path === '/api/v1/tasks/projects' && request.method === 'GET') return json(response, [project])
+  if (path === `/api/v1/tasks/projects/${ID}` && request.method === 'PATCH') {
     const patch = await readBody(request); state.writes.push(patch); project = { ...project, ...patch }
     return json(response, project)
   }
@@ -186,7 +186,7 @@ try {
     }
     await page.waitForTimeout(250); assert.deepEqual(remote, [])
     assert.deepEqual([...apiReads].sort(), [
-      '/api/projects', '/api/attachments/10000000-0000-4000-8000-000000000002',
+      '/api/v1/tasks/projects', '/api/attachments/10000000-0000-4000-8000-000000000002',
     ].sort(), 'exactly the existing task-list projects read and authenticated image read; no other API reads')
     await page.screenshot({ path: resolve(output, `${width}-markdown-image-policy.png`), fullPage: true })
     await context.close()

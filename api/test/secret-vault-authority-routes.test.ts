@@ -56,7 +56,7 @@ dbTest('existing Secrets HTTP doors create/list/rotate/revoke and grant metadata
   const app = Fastify()
   t.after(() => app.close())
   registerSecretRoutes(app, { prisma: f.prisma, requireActorContext: () => actor } as unknown as RouteDeps, f.transport)
-  const created = await app.inject({ method: 'POST', url: '/api/secrets', payload: {
+  const created = await app.inject({ method: 'POST', url: '/api/v1/workflows/secrets', payload: {
     name: 'HTTP_KEY', value, scopeType: 'personal',
   } })
   assert.equal(created.statusCode, 201, created.body)
@@ -64,17 +64,17 @@ dbTest('existing Secrets HTTP doors create/list/rotate/revoke and grant metadata
   const saved = await f.prisma.secret.findUniqueOrThrow({ where: { reference } })
   assert.equal(saved.ownerUoaSubject, f.user.uoaSub)
   assert.equal(saved.scopeId, f.user.id, 'the namespace UUID never changes to a subject string')
-  const listed = await app.inject({ method: 'GET', url: '/api/secrets' })
+  const listed = await app.inject({ method: 'GET', url: '/api/v1/workflows/secrets' })
   assert.equal(listed.statusCode, 200, listed.body)
   assert.equal(listed.headers['cache-control'], 'no-store')
   assert.equal(listed.json().data.length, 1)
-  const grant = await app.inject({ method: 'POST', url: `/api/secrets/${reference}/grants`, payload: {
+  const grant = await app.inject({ method: 'POST', url: `/api/v1/workflows/secrets/${reference}/grants`, payload: {
     principalType: 'user', principalId: f.recipient.id, permissions: ['manage'],
   } })
   assert.equal(grant.statusCode, 200, grant.body)
   assert.equal(grant.json().data.principalUoaSubject, f.recipient.uoaSub)
-  const rotated = await app.inject({ method: 'POST', url: `/api/secrets/${reference}/rotate`, payload: { value } })
-  const revoked = await app.inject({ method: 'POST', url: `/api/secrets/${reference}/revoke` })
+  const rotated = await app.inject({ method: 'POST', url: `/api/v1/workflows/secrets/${reference}/rotate`, payload: { value } })
+  const revoked = await app.inject({ method: 'POST', url: `/api/v1/workflows/secrets/${reference}/revoke` })
   assert.equal(rotated.statusCode, 200, rotated.body)
   assert.equal(revoked.statusCode, 200, revoked.body)
   assert.equal(revoked.json().data.status, 'revoked')
@@ -100,13 +100,13 @@ dbTest('HTTP admin cannot rotate private metadata; foreign-team targets and nonh
   const app = Fastify()
   t.after(() => app.close())
   registerSecretRoutes(app, { prisma: f.prisma, requireActorContext: () => actor } as unknown as RouteDeps, f.transport)
-  const denied = await app.inject({ method: 'POST', url: `/api/secrets/${privateSecret.reference}/rotate`, payload: { value } })
+  const denied = await app.inject({ method: 'POST', url: `/api/v1/workflows/secrets/${privateSecret.reference}/rotate`, payload: { value } })
   assert.equal(denied.statusCode, 403, denied.body)
-  const foreign = await app.inject({ method: 'POST', url: '/api/secrets', payload: {
+  const foreign = await app.inject({ method: 'POST', url: '/api/v1/workflows/secrets', payload: {
     name: 'FOREIGN', value, scopeType: 'team', scopeId: f.sibling.id,
   } })
   assert.equal(foreign.statusCode, 403, foreign.body)
-  const agentGrant = await app.inject({ method: 'POST', url: `/api/secrets/${privateSecret.reference}/grants`, payload: {
+  const agentGrant = await app.inject({ method: 'POST', url: `/api/v1/workflows/secrets/${privateSecret.reference}/grants`, payload: {
     principalType: 'agent', principalId: randomUUID(), permissions: ['reveal'],
   } })
   assert.equal(agentGrant.statusCode, 400)
@@ -126,7 +126,7 @@ dbTest('a role removed during a save rolls back the vault candidate and never co
   const app = Fastify()
   t.after(() => app.close())
   registerSecretRoutes(app, { prisma: f.prisma, requireActorContext: () => actor } as unknown as RouteDeps, f.transport)
-  const response = await app.inject({ method: 'POST', url: '/api/secrets', payload: {
+  const response = await app.inject({ method: 'POST', url: '/api/v1/workflows/secrets', payload: {
     name: 'RACING_ROLE', value, scopeType: 'team', scopeId: f.team.id,
   } })
   assert.equal(response.statusCode, 403, response.body)
@@ -203,7 +203,7 @@ for (const change of ['subject', 'team', 'organization', 'custody', 'project', '
     registerSecretRoutes(app, {
       prisma: f.prisma, requireActorContext: () => actor,
     } as unknown as RouteDeps, f.transport)
-    const response = await app.inject({ method: 'POST', url: '/api/secrets', payload: {
+    const response = await app.inject({ method: 'POST', url: '/api/v1/workflows/secrets', payload: {
       name: 'RACE_KEY', value, scopeType: change === 'project' ? 'project' : 'personal',
       ...(change === 'project' ? { scopeId: f.secondProject.id } : {}),
     } })

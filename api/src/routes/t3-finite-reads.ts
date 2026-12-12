@@ -13,7 +13,7 @@ import type { RouteDeps } from './types.js'
  * MCP uses its separate actor constructor over the same canonical broker.
  */
 export function registerT3FiniteReadRoutes(app: FastifyInstance, deps: RouteDeps): void {
-  app.post('/api/executors/:executorId/t3/finite-reads', { bodyLimit: 131_072 }, async (request, reply) => {
+  app.post('/api/v1/executors/:executorId/t3/finite-reads', { bodyLimit: 131_072 }, async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -24,7 +24,7 @@ export function registerT3FiniteReadRoutes(app: FastifyInstance, deps: RouteDeps
     if (!params) return reply
     const body = parseInput(T3FiniteReadBodySchema, request.body, reply)
     if (!body) return reply
-    if (Object.keys(request.query as Record<string, unknown>).length) {
+    if (Object.keys(requestRecord.parse(request.query)).length) {
       return sendApiError(reply, 400, 'T3_FINITE_READ_INPUT_INVALID', 'Session read queries are not supported.')
     }
     const operation = executorT3ToolOperations().find(candidate => candidate.method === body.method

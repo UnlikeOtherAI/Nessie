@@ -127,16 +127,16 @@ export const installDocumentFixtures = async (
     const path = new URL(request.url()).pathname
     const json = (data, paging) => route.fulfill({ status: 200, contentType: 'application/json',
       body: JSON.stringify({ data, ...(paging ? { meta: paging } : {}) }) })
-    if (includeArchive && path === `/api/knowledge-base/pages/${archiveId}/versions/${archiveId}/archive`) {
+    if (includeArchive && path === `/api/v1/knowledge/pages/${archiveId}/versions/${archiveId}/archive`) {
       return json({ tooLarge: false, entries: [
         { name: 'Photos/', size: 0, compressedSize: 0, isDirectory: true, isText: false },
         { name: 'Photos/notes.txt', size: 5, compressedSize: 5, isDirectory: false, isText: true },
       ] })
     }
-    if (includeArchive && path === `/api/knowledge-base/pages/${archiveId}/versions/${archiveId}/archive/entry`) {
+    if (includeArchive && path === `/api/v1/knowledge/pages/${archiveId}/versions/${archiveId}/archive/entry`) {
       return json({ text: 'hello', truncated: false })
     }
-    if (includeArchive && path === `/api/knowledge-base/pages/${archiveId}/versions/${archiveId}/unarchive`
+    if (includeArchive && path === `/api/v1/knowledge/pages/${archiveId}/versions/${archiveId}/unarchive`
       && request.method() === 'POST') {
       if (listedPages.some((entry) => entry.id === extractedFolderId)) {
         return route.fulfill({ status: 409, contentType: 'application/json',
@@ -147,9 +147,9 @@ export const installDocumentFixtures = async (
       return route.fulfill({ status: 201, contentType: 'application/json',
         body: JSON.stringify({ data: { folderId: extractedFolderId, title: 'Photos' } }) })
     }
-    if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
+    if (path === '/api/v1/identity/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
-    if (path === '/api/knowledge-base/root') return json({
+    if (path === '/api/v1/knowledge/root') return json({
       myDocuments: personalSpace, projects: projectDocuments ? [{
         projectId, projectName: 'Hotel operations', space: visibleSpace,
       }] : [],
@@ -157,38 +157,38 @@ export const installDocumentFixtures = async (
       agentHomes: [agentSpace],
       agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: includeShared ? 1 : 0,
     })
-    if (includeShared && path === '/api/knowledge-base/shared-with-me') return json([sharedRow], { ...meta, total: 1 })
-    if (includeShared && path === `/api/knowledge-base/directory/pages/${sharedDocId}`) {
+    if (includeShared && path === '/api/v1/knowledge/shared-with-me') return json([sharedRow], { ...meta, total: 1 })
+    if (includeShared && path === `/api/v1/knowledge/directory/pages/${sharedDocId}`) {
       return json({ page: documentListing([sharedDoc])[0], home: sharedHome, listInSpace: false, shared: sharedRow })
     }
-    if (includeShared && path === `/api/knowledge-base/pages/${sharedDocId}`) return json(sharedDoc)
-    if (path === '/api/knowledge-base/spaces') {
+    if (includeShared && path === `/api/v1/knowledge/pages/${sharedDocId}`) return json(sharedDoc)
+    if (path === '/api/v1/knowledge/spaces') {
       const listed = new URL(request.url()).searchParams.has('projectId')
         ? [visibleSpace] : [visibleSpace, ...scopedSpaces.slice(1)]
       return json(listed, { ...meta, total: listed.length })
     }
-    if (path === '/api/knowledge-base/my-docs') return json({ spaceId: personalSpace.id })
-    if (path === `/api/knowledge-base/projects/${projectId}/documents`) return json(visibleSpace)
+    if (path === '/api/v1/knowledge/my-docs') return json({ spaceId: personalSpace.id })
+    if (path === `/api/v1/knowledge/projects/${projectId}/documents`) return json(visibleSpace)
     const foundSpace = [visibleSpace, personalSpace, ...scopedSpaces.slice(1)]
-      .find((entry) => path === `/api/knowledge-base/spaces/${entry.id}`)
+      .find((entry) => path === `/api/v1/knowledge/spaces/${entry.id}`)
     if (foundSpace) return json(foundSpace)
-    if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) return json(listedPages)
-    if (path === `/api/knowledge-base/spaces/${otherSpaceId}/pages`) return json([otherPage])
-    if (path === `/api/knowledge-base/spaces/${agentSpaceId}/pages`) return json([agentPage])
-    if (path === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return json(documentListing(listedPages))
-    if (path === `/api/knowledge-base/spaces/${otherSpaceId}/page-summaries`) return json(documentListing([otherPage]))
-    if (path === `/api/knowledge-base/spaces/${agentSpaceId}/page-summaries`) return json(documentListing([agentPage]))
-    if (path === '/api/knowledge-base/storage-usage') return json({ usedBytes: '1000', limitBytes: null })
-    const exact = [...listedPages, otherPage, agentPage].find(entry => path === `/api/knowledge-base/directory/pages/${entry.id}`)
+    if (path === `/api/v1/knowledge/spaces/${spaceId}/pages`) return json(listedPages)
+    if (path === `/api/v1/knowledge/spaces/${otherSpaceId}/pages`) return json([otherPage])
+    if (path === `/api/v1/knowledge/spaces/${agentSpaceId}/pages`) return json([agentPage])
+    if (path === `/api/v1/knowledge/spaces/${spaceId}/page-summaries`) return json(documentListing(listedPages))
+    if (path === `/api/v1/knowledge/spaces/${otherSpaceId}/page-summaries`) return json(documentListing([otherPage]))
+    if (path === `/api/v1/knowledge/spaces/${agentSpaceId}/page-summaries`) return json(documentListing([agentPage]))
+    if (path === '/api/v1/knowledge/storage-usage') return json({ usedBytes: '1000', limitBytes: null })
+    const exact = [...listedPages, otherPage, agentPage].find(entry => path === `/api/v1/knowledge/directory/pages/${entry.id}`)
     if (exact) {
       const homeSpace = scopedSpaces.find(entry => entry.id === exact.spaceId)
       return json({ page: documentListing([exact])[0], listInSpace: true, shared: null,
         home: { spaceId: exact.spaceId, spaceName: homeSpace.name, rootKind: 'personal', projectId,
           projectName: null, ownerAgentId: homeSpace.ownerAgentId, parentPath: [] } })
     }
-    const found = [...listedPages, otherPage, agentPage].find((entry) => path === `/api/knowledge-base/pages/${entry.id}`)
+    const found = [...listedPages, otherPage, agentPage].find((entry) => path === `/api/v1/knowledge/pages/${entry.id}`)
     if (found) return json(found)
-    const lane = /^\/api\/knowledge-base\/pages\/([^/]+)\/(live|presence)$/.exec(path)
+    const lane = /^\/api\/v1\/knowledge\/pages\/([^/]+)\/(live|presence)$/.exec(path)
     if (lane && [...listedPages, otherPage, agentPage, ...(includeShared ? [sharedDoc] : [])]
       .some(entry => entry.id === lane[1] && entry.kind !== 'file')) {
       if (lane[2] === 'live' && request.method() === 'GET') {
@@ -197,17 +197,17 @@ export const installDocumentFixtures = async (
       if (lane[2] === 'presence' && request.method() === 'DELETE') return json({ left: true })
       if (lane[2] === 'presence' && request.method() === 'POST') return json({ published: true })
     }
-    if (path === '/api/dashboards' && request.method() === 'GET') return json([], meta)
-    if (path === '/api/executors/folder-sync' && request.method() === 'GET') return json({ computers: [] })
+    if (path === '/api/v1/integrations/dashboards' && request.method() === 'GET') return json([], meta)
+    if (path === '/api/v1/executors/folder-sync' && request.method() === 'GET') return json({ computers: [] })
     if (path.endsWith('/document-triggers')) return json({
       projectId, viewerCanCreateTriggers: false, reviews: [],
     })
-    if (path.startsWith('/api/knowledge-base/') && /annotations|attachments|backlinks|triggers/.test(path)) return json([])
-    if (path === '/api/projects') return json([{ id: projectId, name: 'Hotel operations',
+    if (path.startsWith('/api/v1/knowledge/') && /annotations|attachments|backlinks|triggers/.test(path)) return json([])
+    if (path === '/api/v1/tasks/projects') return json([{ id: projectId, name: 'Hotel operations',
       organizationId: ids.organization, avatarEmoji: null, avatarAttachmentId: null,
       memberCount: 1, teamId: ids.team, viewerCanManage: true, visibility: 'public', createdAt: stamp, updatedAt: stamp }], meta)
-    if (path === `/api/projects/${projectId}/boards`) return json([])
-    if (path === `/api/agents/${agentId}/docs`) return json({ space: { ...agentSpace, canRead: true } })
+    if (path === `/api/v1/tasks/projects/${projectId}/boards`) return json([])
+    if (path === `/api/v1/agents/${agentId}/docs`) return json({ space: { ...agentSpace, canRead: true } })
     return shell.respond(route, request)
   })
   return { ...shell, documentFixture: Object.assign(documentFixture, { visibleSpace }) }

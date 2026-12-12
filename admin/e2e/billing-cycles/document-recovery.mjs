@@ -8,8 +8,8 @@ const copy = JSON.parse(await readFile(copyUrl, 'utf8'))
 
 export const verifyDocumentRecovery = async (page, { kind, proofDir, label, ready }) => {
   const words = copy[kind]
-  const capability = (url) => url.pathname === '/api/billing/capability'
-  const financialList = (url) => url.pathname === `/api/billing/${kind}`
+  const capability = (url) => url.pathname === '/api/v1/billing-platform/billing/capability'
+  const financialList = (url) => url.pathname === `/api/v1/billing-platform/billing/${kind}`
   let fail = true
   const unavailable = (route) => route.fulfill({ status: 503, json: {
     error: { code: 'UOA_BILLING_UPSTREAM_REJECTED', message: 'Billing is temporarily unavailable.' },

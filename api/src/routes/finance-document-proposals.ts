@@ -14,14 +14,14 @@ const evidenceQuery = z.object({ documentId: FinanceNativeIdSchema, kind: z.enum
 export function registerFinanceDocumentProposalRoutes(app: FastifyInstance, deps: RouteDeps) {
   const run = createFinanceNativeRouteBoundary(deps)
   const services = documentProposals()
-  app.get('/api/finance/native/document-proposals', (request, reply) => run(request, reply, false, async actor => {
+  app.get('/api/v1/finance/native/document-proposals', (request, reply) => run(request, reply, false, async actor => {
     const input = parse(query, request.query, reply)
     if (!input) return undefined
     return services[input.stage].list(deps.prisma, actor, {
       path: ['intent', 'review', 'subjectId'], equals: input.subjectId.toLowerCase(),
     })
   }))
-  app.get('/api/finance/native/document-evidence-proposals', (request, reply) => run(request, reply, false, async actor => {
+  app.get('/api/v1/finance/native/document-evidence-proposals', (request, reply) => run(request, reply, false, async actor => {
     const input = parse(evidenceQuery, request.query, reply)
     if (!input) return undefined
     const evidence = legalProposalServices(input.kind)

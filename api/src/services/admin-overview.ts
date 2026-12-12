@@ -27,7 +27,7 @@ import {
 } from './uoa-org-roster.js'
 
 /**
- * Admin › Overview's read (`GET /api/admin/overview`): only what needs a
+ * Admin › Overview's read (`GET /api/v1/billing-platform/admin/overview`): only what needs a
  * decision, each item under the gate of the page it opens, so an item is never
  * shown to somebody that page would refuse:
  *

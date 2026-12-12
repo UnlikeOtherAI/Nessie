@@ -876,7 +876,7 @@ struct NativeMailThreadView: View {
     let acc = encodedSegment(store.accountRef.accountID)
     let th = encodedSegment(store.threadID)
     let msg = encodedSegment(message.id)
-    var base = "/api/mail/accounts/\(src)/\(acc)/threads/\(th)/messages/\(msg)/attachments/\(attachment.index)"
+    var base = "/api/v1/comms/mail/accounts/\(src)/\(acc)/threads/\(th)/messages/\(msg)/attachments/\(attachment.index)"
     if let folder = store.folder, !folder.isEmpty,
        let q = folder.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+?#"))) {
       base += "?folder=" + q
@@ -939,7 +939,7 @@ struct NativeMailThreadView: View {
     let th = encodedSegment(store.threadID)
     let msg = encodedSegment(message.id)
     var zipPath = message.downloadZipPath
-      ?? "/api/mail/accounts/\(src)/\(acc)/threads/\(th)/messages/\(msg)/attachments.zip"
+      ?? "/api/v1/comms/mail/accounts/\(src)/\(acc)/threads/\(th)/messages/\(msg)/attachments.zip"
     if message.downloadZipPath == nil, let folder = store.folder, !folder.isEmpty,
        let q = folder.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+?#"))) {
       zipPath += "?folder=" + q

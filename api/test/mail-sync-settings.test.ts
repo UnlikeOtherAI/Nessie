@@ -9,7 +9,7 @@ databaseTest('poll settings honor private owner, selected team managers, validat
   const prisma = new PrismaClient()
   const h = await createAccountsHarness(prisma)
   t.after(async () => { await h.close(); await prisma.$disconnect() })
-  const url = (kind: string, id: string) => `/api/accounts/${kind}:${id}/mail-sync`
+  const url = (kind: string, id: string) => `/api/v1/identity/accounts/${kind}:${id}/mail-sync`
   const write = (address: string, minutes: unknown) => h.app.inject({ method: 'PUT', url: address,
     payload: { pollIntervalMinutes: minutes } })
   h.as('member')

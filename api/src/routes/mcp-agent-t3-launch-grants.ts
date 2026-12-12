@@ -6,7 +6,7 @@ import { resolvePublicOrigin } from '../lib/public-origin.js'
 import { sendT3EnvironmentError } from './t3-environment-directory.js'
 import type { RouteDeps } from './types.js'
 
-const path = '/api/mcp/agent-access/credentials/:credentialId/t3-launch-grants'
+const path = '/api/v1/integrations/mcp/agent-access/credentials/:credentialId/t3-launch-grants'
 const credential = z.object({ credentialId: z.string().uuid() }).strict()
 const revocation = credential.extend({ grantId: z.string().uuid() })
 const approval = z.object({ routeKey: z.string().uuid(), environmentId: z.string().min(1).max(1024),

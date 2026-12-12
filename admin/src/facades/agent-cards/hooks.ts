@@ -17,7 +17,7 @@ export const useWaitingCard = (
 ) =>
   useApiQuery<{ card: WaitingCardRef | null }>({
     enabled: Boolean(userId && teamId),
-    path: withQueryParams(`/api/threads/${threadId}/waiting-card`, { channelId, rootMessageId }),
+    path: withQueryParams(`/api/v1/agents/threads/${threadId}/waiting-card`, { channelId, rootMessageId }),
     placeholderData: undefined,
     queryKey: agentCardKeys.waiting(threadId, channelId, rootMessageId, userId, teamId),
     refetchInterval: (query) => (query.state.data?.card ? 30_000 : false),
@@ -32,7 +32,7 @@ export const useAgentCard = (cardId: string | undefined) =>
     placeholderData: undefined,
     queryFn: async (apiClient) => {
       try {
-        return await apiClient.get<AgentCardPresenter>(`/api/agent-cards/${cardId}`)
+        return await apiClient.get<AgentCardPresenter>(`/api/v1/agents/agent-cards/${cardId}`)
       } catch (error) {
         if (error instanceof ApiClientError && [401, 403, 404, 410].includes(error.status)) return null
         throw error
@@ -69,7 +69,7 @@ export const useRespondToAgentCard = () =>
       threadKeys.messages(input.threadId),
     ],
     mutationFn: (apiClient, input) =>
-      apiClient.post<AgentCardRespondResult>(`/api/agent-cards/${input.cardId}/respond`, {
+      apiClient.post<AgentCardRespondResult>(`/api/v1/agents/agent-cards/${input.cardId}/respond`, {
         actionKey: input.actionKey,
         ...(input.values ? { values: input.values } : {}),
         ...(input.ownAnswers && Object.keys(input.ownAnswers).length > 0 ? { ownAnswers: input.ownAnswers } : {}),

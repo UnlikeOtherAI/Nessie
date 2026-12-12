@@ -36,7 +36,7 @@ export const registerBillingCycleRoutes = (app: FastifyInstance, deps: RouteDeps
     }
   }
 
-  app.get('/api/billing/cycles', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.get('/api/v1/billing-platform/billing/cycles', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const query = parseInput(CycleCursorQuerySchema, request.query, reply, 'query')
@@ -53,7 +53,7 @@ export const registerBillingCycleRoutes = (app: FastifyInstance, deps: RouteDeps
     }
   })
 
-  app.get('/api/billing/cycles/detail', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.get('/api/v1/billing-platform/billing/cycles/detail', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const query = parseInput(CycleDetailQuerySchema, request.query, reply, 'query')
@@ -71,7 +71,7 @@ export const registerBillingCycleRoutes = (app: FastifyInstance, deps: RouteDeps
     }
   })
 
-  app.post('/api/billing/cycles/download', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.post('/api/v1/billing-platform/billing/cycles/download', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     if (!parseInput(EmptyBodySchema, request.query, reply, 'query')) return reply

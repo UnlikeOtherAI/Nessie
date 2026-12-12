@@ -291,7 +291,7 @@ private struct SearchResultsCard: View {
   }
 }
 
-/// Started-work acknowledgement rendered natively from `/api/tasks?ids=` and `/api/tasks/:id/work`.
+/// Started-work acknowledgement rendered natively from `/api/v1/tasks?ids=` and `/api/v1/tasks/:id/work`.
 private struct TicketWorkStartedCard: View {
   @EnvironmentObject private var palette: ChatPalette
   let card: ChatCardContext
@@ -325,8 +325,8 @@ private struct TicketWorkStartedCard: View {
     }
     failed = false
     do {
-      async let listed = card.api.get("/api/tasks?ids=" + taskID)
-      async let work = card.api.get("/api/tasks/" + taskID + "/work")
+      async let listed = card.api.get("/api/v1/tasks?ids=" + taskID)
+      async let work = card.api.get("/api/v1/tasks/" + taskID + "/work")
       let (tasksResult, workResult) = try await (listed, work)
       try Task.checkCancellation()
       task = tasksResult.items.first { $0.id == taskID }

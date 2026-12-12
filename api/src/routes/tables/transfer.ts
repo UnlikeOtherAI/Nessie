@@ -17,7 +17,7 @@ import { failTable, parseTableInput } from './respond.js'
 
 /**
  * Tables › import and export (docs/plans/2026-11-17-team-databases/access-and-agents.md → "API").
- * Every route starts as the other `/api/tables` routes do (`context.ts`):
+ * Every route starts as the other `/api/v1/tables` routes do (`context.ts`):
  * Tables are on, a signed-in member, their selected team and their viewer.
  * A preview stores nothing and creates no database; starting an import is a
  * person's, from a permitted browser origin. Refusals take the one table
@@ -37,7 +37,7 @@ export const registerTableTransferRoutes = (
     mayReadDocuments: async (actor) => (await checkPolicy(deps.prisma, actor, 'knowledge_page', 'read')).allowed,
   })
 
-  app.post('/api/tables/imports/preview', async (request, reply) => {
+  app.post('/api/v1/tables/imports/preview', async (request, reply) => {
     const call = await calls.reader(request, reply)
     const body = call && parseTableInput(TableImportSourceRequestSchema, request.body, reply)
     if (!call || !body) return reply
@@ -51,7 +51,7 @@ export const registerTableTransferRoutes = (
     } catch (error) { return failTable(reply, error) }
   })
 
-  app.post('/api/tables/imports', async (request, reply) => {
+  app.post('/api/v1/tables/imports', async (request, reply) => {
     const call = await calls.mutator(request, reply)
     const body = call && parseTableInput(TableImportStartRequestSchema, request.body, reply)
     if (!call || !body) return reply
@@ -72,7 +72,7 @@ export const registerTableTransferRoutes = (
     } catch (error) { return failTable(reply, error) }
   })
 
-  app.get('/api/tables/imports/:importId', async (request, reply) => {
+  app.get('/api/v1/tables/imports/:importId', async (request, reply) => {
     const call = await calls.reader(request, reply)
     const params = call && parseTableInput(ImportParams, request.params, reply)
     if (!call || !params) return reply
@@ -82,7 +82,7 @@ export const registerTableTransferRoutes = (
     } catch (error) { return failTable(reply, error) }
   })
 
-  app.post('/api/tables/:tableId/export', async (request, reply) => {
+  app.post('/api/v1/tables/:tableId/export', async (request, reply) => {
     const call = await calls.reader(request, reply)
     const params = call && parseTableInput(TableParams, request.params, reply)
     const body = params && parseTableInput(TableExportRequestSchema, request.body, reply)

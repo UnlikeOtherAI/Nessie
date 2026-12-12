@@ -85,7 +85,7 @@ const describedByApp = (pkg: AgentPackage): boolean => {
     && agentPackageLead(builtIn).name === agentPackageLead(pkg).name
 }
 
-/** `GET /api/agents/:agentId/specialists/templates`. */
+/** `GET /api/v1/agents/:agentId/specialists/templates`. */
 export const listSubAgentTemplates = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
@@ -166,7 +166,7 @@ const makeAndConnect = async (
   return { agentId: installed.lead.id, created: true, graph: connected.graph, name: installed.lead.name }
 }
 
-/** `POST /api/agents/:agentId/specialists/templates/:key`. */
+/** `POST /api/v1/agents/:agentId/specialists/templates/:key`. */
 export const addSubAgentTemplate = async (
   prisma: PrismaClient,
   deps: SubAgentTemplateDeps,

@@ -19,7 +19,7 @@ const Profile = z.object({ phone: z.object({ number: z.string().nullable(), pend
   verifiedAt: z.string().nullable(), visibility: z.enum(['private', 'team']) }).nullable() }).strict()
 const Read = Profile.extend({ canVerify: z.boolean() }).strict()
 const Challenge = z.object({ challengeId: z.string().uuid(), expiresAt: z.string() }).strict()
-const path = '/api/voice/telephone/profile'
+const path = '/api/v1/comms/voice/telephone/profile'
 const parseTelephoneChallenge = parseHashParam('telephoneChallenge')
 class CodeSendAfterSaveError extends Error {}
 

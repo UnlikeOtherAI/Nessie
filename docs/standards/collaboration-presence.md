@@ -6,7 +6,7 @@ decisions are in
 [the plan](../plans/2026-11-03-collaboration-presence/overview.md), the wire in
 [its contract](../plans/2026-11-03-collaboration-presence/contract.md).
 
-Not `/api/presence`: that is a person's online / away state
+Not `/api/v1/identity/presence`: that is a person's online / away state
 (`api/src/services/presence.ts`). This layer is *collaboration* presence
 everywhere — `collab.*` events, `CollabPresence*` schemas,
 `collaboration-presence.ts` files — so the two never share a symbol.

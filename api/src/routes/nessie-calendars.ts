@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   NessieCalendarCreateSchema, NessieCalendarEventSchema, NessieCalendarListSchema, NessieCalendarRenameSchema,
@@ -34,7 +35,7 @@ const Id = z.string().uuid()
  * a project's and a person's own, and the events on them. The Calendar page
  * calls these; the paired-agent tools (`nessie_calendar_*`) call the same
  * functions (`api/src/services/nessie-calendars.ts`). The events themselves
- * are read with the team's week (`GET /api/calendar/team-week`).
+ * are read with the team's week (`GET /api/v1/comms/calendar/team-week`).
  */
 export const registerNessieCalendarRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma } = deps
@@ -56,7 +57,7 @@ export const registerNessieCalendarRoutes = (app: FastifyInstance, deps: RouteDe
     return null
   }
 
-  app.get('/api/calendars', async (request, reply) => {
+  app.get('/api/v1/comms/calendars', async (request, reply) => {
     const actorContext = person(request, reply)
     if (!actorContext) return reply
     const outcome = await listCalendarsForPerson(prisma, actorContext)
@@ -65,7 +66,7 @@ export const registerNessieCalendarRoutes = (app: FastifyInstance, deps: RouteDe
     return createApiResponse(NessieCalendarListSchema.parse(outcome.value))
   })
 
-  app.post('/api/calendars', async (request, reply) => {
+  app.post('/api/v1/comms/calendars', async (request, reply) => {
     const actorContext = person(request, reply)
     if (!actorContext) return reply
     const input = parseInput(NessieCalendarCreateSchema, request.body ?? {}, reply)
@@ -76,10 +77,10 @@ export const registerNessieCalendarRoutes = (app: FastifyInstance, deps: RouteDe
     return createApiResponse(outcome.value)
   })
 
-  app.patch('/api/calendars/:calendarId', async (request, reply) => {
+  app.patch('/api/v1/comms/calendars/:calendarId', async (request, reply) => {
     const actorContext = person(request, reply)
     if (!actorContext) return reply
-    const calendarId = idOf(reply, (request.params as { calendarId?: string }).calendarId)
+    const calendarId = idOf(reply, routeParams(request.params).calendarId)
     if (!calendarId) return reply
     const input = parseInput(NessieCalendarRenameSchema, request.body ?? {}, reply)
     if (!input) return reply
@@ -87,19 +88,19 @@ export const registerNessieCalendarRoutes = (app: FastifyInstance, deps: RouteDe
     return answered(reply, outcome) ? createApiResponse(outcome.value) : reply
   })
 
-  app.delete('/api/calendars/:calendarId', async (request, reply) => {
+  app.delete('/api/v1/comms/calendars/:calendarId', async (request, reply) => {
     const actorContext = person(request, reply)
     if (!actorContext) return reply
-    const calendarId = idOf(reply, (request.params as { calendarId?: string }).calendarId)
+    const calendarId = idOf(reply, routeParams(request.params).calendarId)
     if (!calendarId) return reply
     const outcome = await removeCalendarForPerson(prisma, actorContext, calendarId)
     return answered(reply, outcome) ? createApiResponse(outcome.value) : reply
   })
 
-  app.post('/api/calendars/:calendarId/events', async (request, reply) => {
+  app.post('/api/v1/comms/calendars/:calendarId/events', async (request, reply) => {
     const actorContext = person(request, reply)
     if (!actorContext) return reply
-    const calendarId = idOf(reply, (request.params as { calendarId?: string }).calendarId)
+    const calendarId = idOf(reply, routeParams(request.params).calendarId)
     if (!calendarId) return reply
     const input = parseInput(NessieEventWriteSchema, request.body ?? {}, reply)
     if (!input) return reply
@@ -109,10 +110,10 @@ export const registerNessieCalendarRoutes = (app: FastifyInstance, deps: RouteDe
     return createApiResponse(NessieCalendarEventSchema.parse(outcome.value))
   })
 
-  app.put('/api/calendars/events/:eventId', async (request, reply) => {
+  app.put('/api/v1/comms/calendars/events/:eventId', async (request, reply) => {
     const actorContext = person(request, reply)
     if (!actorContext) return reply
-    const eventId = idOf(reply, (request.params as { eventId?: string }).eventId)
+    const eventId = idOf(reply, routeParams(request.params).eventId)
     if (!eventId) return reply
     const input = parseInput(NessieEventWriteSchema, request.body ?? {}, reply)
     if (!input) return reply
@@ -120,10 +121,10 @@ export const registerNessieCalendarRoutes = (app: FastifyInstance, deps: RouteDe
     return answered(reply, outcome) ? createApiResponse(NessieCalendarEventSchema.parse(outcome.value)) : reply
   })
 
-  app.delete('/api/calendars/events/:eventId', async (request, reply) => {
+  app.delete('/api/v1/comms/calendars/events/:eventId', async (request, reply) => {
     const actorContext = person(request, reply)
     if (!actorContext) return reply
-    const eventId = idOf(reply, (request.params as { eventId?: string }).eventId)
+    const eventId = idOf(reply, routeParams(request.params).eventId)
     if (!eventId) return reply
     const outcome = await removeEventForPerson(prisma, actorContext, eventId)
     return answered(reply, outcome) ? createApiResponse(outcome.value) : reply

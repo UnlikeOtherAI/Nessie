@@ -31,7 +31,7 @@ const deleteFixtureUser = async (userId) => {
  * Rule zero for the project directory: a plain organisation member who is not
  * in a project reaches "Browse all projects" from the Projects sidebar and sees
  * that project's name, description and members — and nothing to open or change.
- * The page is fed by `GET /api/projects/directory`, whose limited row carries no
+ * The page is fed by `GET /api/v1/tasks/projects/directory`, whose limited row carries no
  * other field; this case proves the doorway and the rendering.
  */
 export const exerciseProjectDirectory = async ({
@@ -44,11 +44,11 @@ export const exerciseProjectDirectory = async ({
   token,
 }) => {
   const description = `Directory description ${runId}`
-  await api(`/api/projects/${project.id}`, { body: { description }, method: 'PATCH', token })
+  await api(`/api/v1/tasks/projects/${project.id}`, { body: { description }, method: 'PATCH', token })
 
   const password = `directory-${runId}-password`
   const email = `project-directory-${runId}@example.test`
-  const user = await api('/api/users', {
+  const user = await api('/api/v1/identity/users', {
     body: { displayName: `Project outsider ${runId}`, email, password, role: 'member' },
     method: 'POST',
     token,
@@ -56,7 +56,7 @@ export const exerciseProjectDirectory = async ({
   let context
   try {
     const session = await api('/api/auth/session', { body: { email, password }, method: 'POST' })
-    const entries = await api('/api/projects/directory', { token: session.token })
+    const entries = await api('/api/v1/tasks/projects/directory', { token: session.token })
     const entry = entries.find((row) => row.id === project.id)
     assert.ok(entry, 'an outsider finds the project in the directory')
     // The closed set an outsider may see. `visibility` belongs in it: a

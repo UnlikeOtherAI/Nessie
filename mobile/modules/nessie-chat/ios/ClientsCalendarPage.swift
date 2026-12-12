@@ -181,9 +181,9 @@ struct ClientsCalendarPage: View {
     let request = address.request
     problem = nil
     do {
-      async let directory = api.get("/api/calendars")
+      async let directory = api.get("/api/v1/comms/calendars")
       async let read = api.get(request)
-      async let settings = api.get("/api/settings/scoped?scope=user&keys=person.workingHours")
+      async let settings = api.get("/api/v1/workflows/settings/scoped?scope=user&keys=person.workingHours")
       let (result, list) = try await (read, directory)
       let hours = try? await settings
       try Task.checkCancellation()

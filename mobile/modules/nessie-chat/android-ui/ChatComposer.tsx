@@ -71,7 +71,7 @@ export function ChatComposer({
     report('')
     try {
       const payload = messagePayload(current, key, rootId)
-      await api.request(`/api/threads/${threadId}/messages`, 'POST', payload)
+      await api.request(`/api/v1/messaging/threads/${threadId}/messages`, 'POST', payload)
       update(previous => {
         if (!previous.sending) return previous
         if (previous.messageKey === key) {

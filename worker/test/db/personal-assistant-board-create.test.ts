@@ -10,7 +10,7 @@ import { runDatabaseTest } from './support.js'
 /**
  * The Personal Assistant holds `ticket_board_create` like every builtin
  * (docs/standards/personal-assistant-tools.md), and makes a board as
- * `POST /api/projects/:projectId/boards` does: in the project it names, for a
+ * `POST /api/v1/tasks/projects/:projectId/boards` does: in the project it names, for a
  * person who may change that project. It used to be refused as "not an
  * ordinary agent", which left the assistant unable to make a board at all.
  */

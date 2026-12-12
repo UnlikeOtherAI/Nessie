@@ -54,14 +54,14 @@ export const registerSiteAgentRoutes = (app: FastifyInstance, deps: RouteDeps): 
     throw error
   }
 
-  app.get('/api/site-agents', async (request, reply) => {
+  app.get('/api/v1/comms/site-agents', async (request, reply) => {
     const actor = admin(request, reply)
     if (!actor) return reply
     try { return createApiResponse((await listSiteAgentInstallations(prisma, actor)).map(display)) }
     catch (error) { return failed(reply, error) }
   })
 
-  app.post('/api/site-agents', async (request, reply) => {
+  app.post('/api/v1/comms/site-agents', async (request, reply) => {
     const actor = admin(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const input = parseInput(Create, request.body, reply)
@@ -73,7 +73,7 @@ export const registerSiteAgentRoutes = (app: FastifyInstance, deps: RouteDeps): 
     catch (error) { return failed(reply, error) }
   })
 
-  app.get('/api/site-agents/:installationId', async (request, reply) => {
+  app.get('/api/v1/comms/site-agents/:installationId', async (request, reply) => {
     const actor = admin(request, reply)
     if (!actor) return reply
     const params = parseInput(Params, request.params, reply, 'params')
@@ -85,7 +85,7 @@ export const registerSiteAgentRoutes = (app: FastifyInstance, deps: RouteDeps): 
     } catch (error) { return failed(reply, error) }
   })
 
-  app.patch('/api/site-agents/:installationId', async (request, reply) => {
+  app.patch('/api/v1/comms/site-agents/:installationId', async (request, reply) => {
     const actor = admin(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(Params, request.params, reply, 'params')
@@ -98,7 +98,7 @@ export const registerSiteAgentRoutes = (app: FastifyInstance, deps: RouteDeps): 
     } catch (error) { return failed(reply, error) }
   })
 
-  app.delete('/api/site-agents/:installationId', async (request, reply) => {
+  app.delete('/api/v1/comms/site-agents/:installationId', async (request, reply) => {
     const actor = admin(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(Params, request.params, reply, 'params')

@@ -8,7 +8,7 @@ import type { RouteDeps } from './types.js'
 
 export const registerBillingFundingActions = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
-  app.post('/api/billing/credits/top-ups/:offerId', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.post('/api/v1/billing-platform/billing/credits/top-ups/:offerId', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const locale = parseBillingLocale(request, reply)
@@ -35,7 +35,7 @@ export const registerBillingFundingActions = (app: FastifyInstance, deps: RouteD
   })
 
   app.post(
-    '/api/billing/credits/auto-top-up/options/:optionId/setup',
+    '/api/v1/billing-platform/billing/credits/auto-top-up/options/:optionId/setup',
     { config: { sessionAuthority: 'billing' } },
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
@@ -65,7 +65,7 @@ export const registerBillingFundingActions = (app: FastifyInstance, deps: RouteD
   )
 
   app.post(
-    '/api/billing/credits/auto-top-up/options/:optionId/select',
+    '/api/v1/billing-platform/billing/credits/auto-top-up/options/:optionId/select',
     { config: { sessionAuthority: 'billing' } },
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
@@ -95,7 +95,7 @@ export const registerBillingFundingActions = (app: FastifyInstance, deps: RouteD
     },
   )
 
-  app.post('/api/billing/credits/auto-top-up/disable', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.post('/api/v1/billing-platform/billing/credits/auto-top-up/disable', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const locale = parseBillingLocale(request, reply)
@@ -116,7 +116,7 @@ export const registerBillingFundingActions = (app: FastifyInstance, deps: RouteD
     }
   })
 
-  app.post('/api/billing/credits/auto-top-up/recover', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+  app.post('/api/v1/billing-platform/billing/credits/auto-top-up/recover', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const locale = parseBillingLocale(request, reply)

@@ -154,7 +154,7 @@ struct ClientsCalendarEventEditor: View {
       var seen = Set<String>()
       for _ in 0..<50 {
         var path = URLComponents()
-        path.path = "/api/team/members"
+        path.path = "/api/v1/identity/team/members"
         path.queryItems = [.init(name: "status", value: "ACTIVE"), .init(name: "limit", value: "100")]
         if let cursor { path.queryItems?.append(.init(name: "cursor", value: cursor)) }
         let page = try await api.page(path.string!)
@@ -168,7 +168,7 @@ struct ClientsCalendarEventEditor: View {
       }
     } catch {
       guard api.isActive && !Task.isCancelled else { return }
-      if let users = try? await api.get("/api/users") {
+      if let users = try? await api.get("/api/v1/identity/users") {
         for person in users.items where !person["email"].text.isEmpty { result[person.id] = person["email"].text }
       }
     }
@@ -189,7 +189,7 @@ struct ClientsCalendarEventEditor: View {
         var invited: Int?
         if draft.meeting {
           body["guests"] = guests
-          invited = try await api.get("/api/calendar/meetings", "POST", body)["invited"].count
+          invited = try await api.get("/api/v1/comms/calendar/meetings", "POST", body)["invited"].count
         } else {
           body["allDay"] = allDay
           body["everyone"] = !personal && everyone
@@ -197,9 +197,9 @@ struct ClientsCalendarEventEditor: View {
           body["attendees"] = personal || everyone ? [] : attendees.sorted()
           if !notes.isEmpty { body["notes"] = notes }
           if existing {
-            try await api.get("/api/calendars/events/" + draft.event.id, removing ? "DELETE" : "PUT", removing ? nil : body)
+            try await api.get("/api/v1/comms/calendars/events/" + draft.event.id, removing ? "DELETE" : "PUT", removing ? nil : body)
           } else {
-            try await api.get("/api/calendars/" + calendarID + "/events", "POST", body)
+            try await api.get("/api/v1/comms/calendars/" + calendarID + "/events", "POST", body)
           }
         }
         guard api.isActive else { return }

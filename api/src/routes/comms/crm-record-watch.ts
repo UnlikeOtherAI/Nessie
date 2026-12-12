@@ -7,7 +7,7 @@ import type { CrmProfileDeps } from '../../services/comms/crm-records/access.js'
 import type { registerCrmProfileRoutes } from './crm-profiles.js'
 
 const Params = CrmAuthorityParamsSchema.extend({ recordId: z.string().uuid() }).strict()
-const BASE = '/api/comms/crm-profiles/:provider/:teamId/records/:recordId/watch'
+const BASE = '/api/v1/comms/crm-profiles/:provider/:teamId/records/:recordId/watch'
 export const registerCrmRecordWatchRoutes = (app: FastifyInstance, deps: CrmProfileDeps,
   handlers: Parameters<typeof registerCrmProfileRoutes>[2]) => {
   const service = createCrmRecordWatchService(deps)

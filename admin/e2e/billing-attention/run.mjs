@@ -54,7 +54,7 @@ try {
   await context.route('**/api/**', async (route) => {
     const url = new URL(route.request().url())
     const json = (data) => route.fulfill({ json: { data } })
-    if (url.pathname === '/api/billing/capability') {
+    if (url.pathname === '/api/v1/billing-platform/billing/capability') {
       return json({ canManageBilling: false, canReadTeamUsage: false, canReadStatement: false, scope: {
         organisationId: credits.subject.organisation_id,
         teamId: credits.subject.team_id,
@@ -62,15 +62,15 @@ try {
         userId: credits.subject.user_id,
       } })
     }
-    if (url.pathname === '/api/billing/credits' && route.request().method() === 'GET') {
+    if (url.pathname === '/api/v1/billing-platform/billing/credits' && route.request().method() === 'GET') {
       assert.equal(url.searchParams.get('locale'), 'cs')
       return json(credits)
     }
-    if (url.pathname === '/api/billing/credits/funding-request' && route.request().method() === 'POST') {
+    if (url.pathname === '/api/v1/billing-platform/billing/credits/funding-request' && route.request().method() === 'POST') {
       fundingRequests.push({ locale: url.searchParams.get('locale'), body: route.request().postDataJSON() })
       return json({ delivered })
     }
-    if (url.pathname.startsWith('/api/billing/')) {
+    if (url.pathname.startsWith('/api/v1/billing-platform/billing/')) {
       return route.fulfill({ status: 503, json: { error: { code: 'TEST_ONLY' } } })
     }
     return baseline.respond(route)

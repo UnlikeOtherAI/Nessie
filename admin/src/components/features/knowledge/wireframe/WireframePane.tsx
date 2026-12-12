@@ -190,7 +190,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
             onSelect: () => setChatOpen(true), priority: 0 }] : []),
           { id: 'wireframe-download', label: t('wireframe.download'), icon: 'download', priority: 1, onSelect: () => {
             setActionError(false)
-            void downloadAuthedPath(`/api/knowledge-base/pages/${page.id}/package/download`,
+            void downloadAuthedPath(`/api/v1/knowledge/pages/${page.id}/package/download`,
               `${documentDisplayName(page.title, page.kind)}.zip`, token).catch(() => setActionError(true))
           } },
         ]}>

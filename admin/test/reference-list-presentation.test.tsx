@@ -71,7 +71,7 @@ for (const mode of Object.keys(cases) as (keyof typeof cases)[]) test(cases[mode
     await React.act(async () => sixth.click())
     await settle()
     assert.match(document.querySelector('[role="dialog"]')?.textContent ?? '', /Private contents/)
-    assert.ok(reads.includes('/api/messages/message/reference-list?item=' + sixthRow.id))
+    assert.ok(reads.includes('/api/v1/messaging/messages/message/reference-list?item=' + sixthRow.id))
     const { generation } = readTeamContentContext()
     const changePage = (id: string) => refreshReferenceLists(client, generation, {
       type: 'event', event: 'directory.updated', ts: new Date().toISOString(), data: { kind: 'knowledge-page', id, spaceId },
@@ -83,7 +83,7 @@ for (const mode of Object.keys(cases) as (keyof typeof cases)[]) test(cases[mode
       if (mode === 'upstream') {
         await React.act(async () => t.mock.timers.tick(30_000))
         await settle()
-        assert.deepEqual(reads.slice(before), ['/api/messages/message/reference-list?item=' + sixthRow.id])
+        assert.deepEqual(reads.slice(before), ['/api/v1/messaging/messages/message/reference-list?item=' + sixthRow.id])
       }
       revoked = true
       await React.act(async () => {

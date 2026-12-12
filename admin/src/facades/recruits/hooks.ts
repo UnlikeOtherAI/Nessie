@@ -11,7 +11,7 @@ import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 
 export const useNessieRecruits = () =>
   useApiQuery<NessieRecruitsResponse>({
-    path: '/api/recruits',
+    path: '/api/v1/agents/recruits',
     queryKey: recruitKeys.list,
   })
 
@@ -21,7 +21,7 @@ export const useHireNessieRecruit = () =>
     invalidate: [recruitKeys.all, agentKeys.all],
     mutationFn: (api, input) =>
       api.post(
-        `/api/recruits/${encodeURIComponent(input.key)}/hire`,
+        `/api/v1/agents/recruits/${encodeURIComponent(input.key)}/hire`,
         input.access?.length ? { access: input.access } : {},
       ),
   })
@@ -29,7 +29,7 @@ export const useHireNessieRecruit = () =>
 export const useNessieRecruitSetup = (agentId: string | undefined) =>
   useApiQuery<NessieRecruitSetup>({
     enabled: Boolean(agentId),
-    path: `/api/recruits/agents/${encodeURIComponent(agentId ?? '')}/setup`,
+    path: `/api/v1/agents/recruits/agents/${encodeURIComponent(agentId ?? '')}/setup`,
     queryKey: recruitKeys.setup(agentId),
   })
 
@@ -37,7 +37,7 @@ export const useSetNessieRecruitAccess = (agentId: string) =>
   useApiMutation<NessieRecruitSetup, { access: NessieRecruitAccess; enabled: boolean }>({
     mutationFn: (api, input) =>
       api.put(
-        `/api/recruits/agents/${encodeURIComponent(agentId)}/access/${encodeURIComponent(input.access)}`,
+        `/api/v1/agents/recruits/agents/${encodeURIComponent(agentId)}/access/${encodeURIComponent(input.access)}`,
         { enabled: input.enabled },
       ),
     onSuccess: async (setup, _vars, { queryClient }) => {

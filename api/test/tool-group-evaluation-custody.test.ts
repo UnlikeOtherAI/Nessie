@@ -45,7 +45,7 @@ test('model-route composition retains the owning resolver for a modern original 
   app.addHook('preHandler', async request => { request.authenticatedWith = 'session' })
   registerInferenceModelCatalogRoutes(app, { ...f.deps, authorize: preparedAuthorize,
     requireActorContext: () => f.actor, requireOrgAdmin: () => true })
-  const get = () => app.inject({ method: 'GET', url: '/api/inference/tool-group-evaluations/manifest' })
+  const get = () => app.inject({ method: 'GET', url: '/api/v1/inference/tool-group-evaluations/manifest' })
   assert.equal((await get()).statusCode, 200)
   assert.equal(custodyReads, 1)
   for (const invalid of [null, { ...valid, expiresAt: new Date(0) }, { ...valid, teamId: randomUUID() },
@@ -67,7 +67,7 @@ test('a missing prepared instance authorizer fails closed instead of using a leg
   app.addHook('preHandler', async request => { request.authenticatedWith = 'session' })
   registerInferenceModelCatalogRoutes(app, { ...f.deps, authorize: undefined as never,
     requireActorContext: () => f.actor, requireOrgAdmin: () => true })
-  const response = await app.inject({ method: 'GET', url: '/api/inference/tool-group-evaluations/manifest' })
+  const response = await app.inject({ method: 'GET', url: '/api/v1/inference/tool-group-evaluations/manifest' })
   assert.equal(response.statusCode, 503)
   assert.equal(response.json().error.code, 'EVALUATION_AUTHORITY_UNAVAILABLE')
   assert.equal(f.calls.length, 0)

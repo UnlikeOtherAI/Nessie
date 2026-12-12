@@ -22,12 +22,12 @@ import NessieVoiceCall
 
     let tokenResponse: ChatValue
     do {
-      tokenResponse = try await api.get("/api/voice/device-token", "POST", ["installationId": installationID])
+      tokenResponse = try await api.get("/api/v1/messaging/voice/device-token", "POST", ["installationId": installationID])
     } catch let failure as ChatFailure where shouldRecoverInstallation(failure) {
       UserDefaults.standard.removeObject(forKey: key)
       installationID = try await registerInstallation(api: api)
       UserDefaults.standard.set(installationID, forKey: key)
-      tokenResponse = try await api.get("/api/voice/device-token", "POST", ["installationId": installationID])
+      tokenResponse = try await api.get("/api/v1/messaging/voice/device-token", "POST", ["installationId": installationID])
     }
 
     let token = tokenResponse["token"].text
@@ -73,7 +73,7 @@ import NessieVoiceCall
   private static func registerInstallation(api: ChatAPI) async throws -> String {
     let rawLabel = UIDevice.current.model.trimmingCharacters(in: .whitespacesAndNewlines)
     let label = String((rawLabel.isEmpty ? "iPhone" : rawLabel).prefix(120))
-    let record = try await api.get("/api/voice/installations", "POST", [
+    let record = try await api.get("/api/v1/messaging/voice/installations", "POST", [
       "platform": "ios",
       "label": label,
     ])

@@ -35,7 +35,7 @@ export type AgentStoreListFilters = {
 }
 
 const listingsPath = (filters: AgentStoreListFilters): string =>
-  withQueryParams('/api/agent-store/listings', {
+  withQueryParams('/api/v1/agents/agent-store/listings', {
     query: filters.query,
     category: filters.category,
     audience: filters.audience !== 'all' ? filters.audience : undefined,
@@ -95,7 +95,7 @@ export const useAgentListingItems = (slug: string | undefined, enabled = true) =
   useApiQuery<AgentListingItemsResponse>({
     enabled: enabled && Boolean(slug),
     keepPrevious: true,
-    path: `/api/agent-store/listings/${encodeURIComponent(slug ?? '')}/items`,
+    path: `/api/v1/agents/agent-store/listings/${encodeURIComponent(slug ?? '')}/items`,
     queryKey: agentStoreKeys.items(slug),
   })
 
@@ -104,7 +104,7 @@ export const useAgentListingItemText = (slug: string | undefined, itemId: string
   useApiQuery<AgentListingItemText>({
     enabled: Boolean(slug) && Boolean(itemId),
     keepPrevious: true,
-    path: `/api/agent-store/listings/${encodeURIComponent(slug ?? '')}/items/${encodeURIComponent(itemId ?? '')}`,
+    path: `/api/v1/agents/agent-store/listings/${encodeURIComponent(slug ?? '')}/items/${encodeURIComponent(itemId ?? '')}`,
     queryKey: agentStoreKeys.itemText(slug, itemId),
     staleTime: Number.POSITIVE_INFINITY,
   })
@@ -113,7 +113,7 @@ export const useAgentInstallPlan = (slug: string | undefined, enabled: boolean) 
   useApiQuery<AgentInstallPlan>({
     enabled: enabled && Boolean(slug),
     keepPrevious: true,
-    path: `/api/agent-store/listings/${encodeURIComponent(slug ?? '')}/install-plan`,
+    path: `/api/v1/agents/agent-store/listings/${encodeURIComponent(slug ?? '')}/install-plan`,
     queryKey: agentStoreKeys.installPlan(slug),
   })
 
@@ -122,7 +122,7 @@ export const useInstallAgentListing = (slug: string) =>
     waitForInvalidation: true,
     invalidate: [agentStoreKeys.all, agentKeys.all],
     mutationFn: (api, body: AgentInstallRequest) =>
-      api.post<AgentInstallResult>(`/api/agent-store/listings/${encodeURIComponent(slug)}/install`, body),
+      api.post<AgentInstallResult>(`/api/v1/agents/agent-store/listings/${encodeURIComponent(slug)}/install`, body),
   })
 
 /** Files the learned memories that were not loaded when the agent was added. */
@@ -131,5 +131,5 @@ export const useLoadLearnedMemories = (agentId: string) =>
     waitForInvalidation: true,
     invalidate: [agentStoreKeys.publication(agentId)],
     mutationFn: (api) =>
-      api.post<AgentStoreOrigin>(`/api/agents/${encodeURIComponent(agentId)}/store/load-learned`, {}),
+      api.post<AgentStoreOrigin>(`/api/v1/agents/${encodeURIComponent(agentId)}/store/load-learned`, {}),
   })

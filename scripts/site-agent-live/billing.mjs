@@ -44,8 +44,8 @@ export const projectCustomerBilling = (capability, credits, previousScope) => {
 export const readCustomerBillingThroughUi = async (page, origin, previousScope) => {
   const responseFor = (path) => page.waitForResponse((response) => new URL(response.url()).pathname === path
     && response.request().method() === 'GET').catch(() => null)
-  const capability = responseFor('/api/billing/capability')
-  const credits = responseFor('/api/billing/credits')
+  const capability = responseFor('/api/v1/billing-platform/billing/capability')
+  const credits = responseFor('/api/v1/billing-platform/billing/credits')
   await page.goto(`${origin}/admin/billing`, { waitUntil: 'domcontentloaded' })
   const [capabilityResponse, creditsResponse] = await Promise.all([capability, credits])
   if (capabilityResponse?.status() !== 200 || creditsResponse?.status() !== 200) fail('BILLING_READ_REFUSED')

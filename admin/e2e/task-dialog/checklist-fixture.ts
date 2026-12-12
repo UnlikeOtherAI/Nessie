@@ -4,7 +4,7 @@ import type { TaskChecklistRecord } from '@nessie/schemas'
 export const createChecklistFixture = (taskId: string) => {
   let checklist: TaskChecklistRecord | null = null
   let count = 0
-  const path = `/api/tasks/${taskId}/checklist`
+  const path = `/api/v1/tasks/${taskId}/checklist`
   return {
     handles: (route: string) => route === path,
     get: () => checklist,

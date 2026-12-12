@@ -52,7 +52,7 @@ template's own name and summary otherwise (`listing`).
 
 A recruit names the interface it is offered in, `work` or `family` (the
 team's interface: [the family build contract](../plans/2026-11-17-family-teams/build.md#how-family-is-represented)).
-`GET /api/recruits` lists only the recruits of the selected team's interface
+`GET /api/v1/agents/recruits` lists only the recruits of the selected team's interface
 (`nessieRecruitsOfferedIn`, the team read through `readTeamInterface`), and a
 hire of a recruit offered in another interface is `404 RECRUIT_NOT_FOUND`
 before anything else is checked, as for a key that does not exist. Work teams can hire the Sales Director or the [Advertising Agent](../testing/advertising-agent.md). Each summary carries `offeredTo` and `minimumAge` for the store to
@@ -69,7 +69,7 @@ any agent is renamed; the key still identifies it.
 ## Hiring
 
 `hireNessieRecruit` (`recruits/hire.ts`) is the one function behind
-`POST /api/recruits/:key/hire`.
+`POST /api/v1/agents/recruits/:key/hire`.
 
 - **Authority** is an Agent Store install's: `mayCreateAgentsInSelectedTeam`,
   a person's session in a real team. The team is the session's
@@ -175,20 +175,20 @@ unchanged.
 
 - **"Who may grant" is the hand path's rule** (`NESSIE_RECRUIT_ACCESS_GRANTER`).
   An explicit-grant tool is an organisation owner's or admin's, as the
-  protected switch's route (`PATCH /api/mcp/tools/…/policy-targets/…`)
+  protected switch's route (`PATCH /api/v1/integrations/mcp/tools/…/policy-targets/…`)
   requires; a lent board tool is anyone's whom `assertAgentEditAuthority` lets
   edit the agent, as the Access tab's switch requires.
-- **Shown before the hire.** `GET /api/recruits` gives each recruit its
+- **Shown before the hire.** `GET /api/v1/agents/recruits` gives each recruit its
   `access`, with `canGrant`: whether this reader's hire would grant it (the
   hirer owns the new agent, so whoever may hire may grant `lists`).
-- **Granted with the press, as the person.** `POST /api/recruits/:key/hire`
+- **Granted with the press, as the person.** `POST /api/v1/agents/recruits/:key/hire`
   takes `{ access: [...] }`, what the person saw and confirmed. After the
   hire the route calls `grantConfirmedRecruitAccess`
   (`api/src/services/nessie-recruit-access.ts`) for each one: the recruit
   must declare it and the person must be allowed it, or it is left for its
   setup row; a refusal never undoes the hire. The hire itself
   (`hireNessieRecruit`) still grants nothing.
-- **Given later or taken away** with `PUT /api/recruits/agents/:agentId/access/:access`
+- **Given later or taken away** with `PUT /api/v1/agents/recruits/agents/:agentId/access/:access`
   `{ enabled }`, which answers the new setup list. `setNessieRecruitAccess`
   checks the same rule and writes through the writer the hand path uses:
   `setAgentExplicitToolAccessEntries` for an explicit grant (registering the
@@ -228,7 +228,7 @@ unchanged.
   agent link or Hire button and explains how to request access; the response
   sets `hireAccessRequired: true` and withholds `hiredAgentId`.
   The shelf has loading and error-with-retry states.
-  `GET /api/recruits` answers, per recruit, `available`, whether the team has
+  `GET /api/v1/agents/recruits` answers, per recruit, `available`, whether the team has
   it, whether the reader may hire, and `skillReview` for a superuser.
 - **Search**: the store's search covers the recruits too: a query that their
   name or job contains ("sales") shows the card above the published results,
@@ -244,7 +244,7 @@ unchanged.
   as a candidate there) with "The Sales Director is hired. Give it a role on
   this channel."
 - **Setup**: the hired agent's About page shows **Getting started**
-  (`RecruitSetupList`), read from `GET /api/recruits/agents/:agentId/setup`.
+  (`RecruitSetupList`), read from `GET /api/v1/agents/recruits/agents/:agentId/setup`.
   An access row has a switch for a reader who may give or take it, saved on
   press.
 - **Access before the hire**: the shelf lists a recruit's access under its

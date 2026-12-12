@@ -6,7 +6,7 @@ import { FinanceCashError } from '../services/finance-cash/values.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import type { RouteDeps } from './types.js'
 
-const path = '/api/finance/cash/operations'
+const path = '/api/v1/finance/cash/operations'
 const empty = z.object({}).strict()
 const paramsSchema = z.object({ key: FinanceCashRecoveryKeySchema }).strict()
 

@@ -9,7 +9,7 @@ import { readExportBytes, saveDownloadBlob } from '../../lib/uploads'
 import { buildQueryString, withQueryParams } from '../../lib/url'
 import { useScopedFinanceRead } from '../finance-shared/read'
 
-const base = '/api/finance/cash/reports'
+const base = '/api/v1/finance/cash/reports'
 
 export const useCashHome = (enabled: boolean) => useScopedFinanceRead(
   ['cash', 'home'], base + '/home', FinanceCashHomeSchema, { enabled, scopeError: 'Cash home scope mismatch' },

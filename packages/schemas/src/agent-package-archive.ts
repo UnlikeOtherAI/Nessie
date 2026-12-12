@@ -113,7 +113,7 @@ export const AgentPackageExportLeftOutSchema = z.object({
 }).strict()
 export type AgentPackageExportLeftOut = z.infer<typeof AgentPackageExportLeftOutSchema>
 
-/** `GET /api/agents/:agentId/package/summary`: what a download would hold, and what would stay behind. */
+/** `GET /api/v1/agents/:agentId/package/summary`: what a download would hold, and what would stay behind. */
 export const AgentPackageExportSummarySchema = z.object({
   key: z.string(),
   fileName: z.string(),

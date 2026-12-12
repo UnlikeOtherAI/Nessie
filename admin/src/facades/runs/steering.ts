@@ -7,7 +7,7 @@ import type { RunThinkingLog } from '../threads/thinking'
 
 export type RunSteeringDropReason = 'finished' | 'stopped' | 'paused' | 'suspended'
 
-// `POST /api/runs/:runId/steer`'s answer, and each of the viewer's own inputs on
+// `POST /api/v1/agents/runs/:runId/steer`'s answer, and each of the viewer's own inputs on
 // the thinking bootstrap and the full log. `waiting` until the run reads it;
 // `taken` once it has — `chunkId` names the `message` chunk standing where it was
 // read; `dropped`, with the reason, when the run ended first.

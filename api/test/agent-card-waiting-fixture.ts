@@ -248,11 +248,11 @@ export const sendMessage = (app: FastifyInstance, seed: WaitingCardSeed, content
   app.inject({
     method: 'POST',
     payload: { content, ...(rootMessageId ? { rootMessageId } : {}) },
-    url: `/api/threads/${seed.thread.id}/messages`,
+    url: `/api/v1/messaging/threads/${seed.thread.id}/messages`,
   })
 
 export const press = (app: FastifyInstance, seed: WaitingCardSeed, body: Record<string, unknown>) =>
-  app.inject({ method: 'POST', payload: body, url: `/api/agent-cards/${seed.card.id}/respond` })
+  app.inject({ method: 'POST', payload: body, url: `/api/v1/agents/agent-cards/${seed.card.id}/respond` })
 
 /** The idempotency keys of this conversation's queued jobs, by what they start. */
 export const queuedKeys = async (prisma: PrismaClient, seed: WaitingCardSeed): Promise<string[]> =>

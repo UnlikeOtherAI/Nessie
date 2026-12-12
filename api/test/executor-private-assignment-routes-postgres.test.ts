@@ -33,7 +33,7 @@ test('the real People API creates, reads and revokes a UOA-only grant through th
   } as unknown as RouteDeps
   registerApiErrorHandler(app)
   registerExecutorSharingRoutes(app, deps)
-  const url = `/api/executors/${f.executorId}/sharing`
+  const url = `/api/v1/executors/${f.executorId}/sharing`
   const set = (userId: string, role: 'use' | 'admin' | null) => app.inject({ method: 'PUT', url,
     payload: { teamId: f.teamId, change: { kind: 'person', userId, role } } })
   try {

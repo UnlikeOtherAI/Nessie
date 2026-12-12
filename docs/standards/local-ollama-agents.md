@@ -136,7 +136,7 @@ re-pins anything.
   server reports its served window, bounded by the model's training context; a personal plan reports its plan's. Never a
   provider- or protocol-wide maximum. When the provider reports nothing, the
   computer's owner enters the context once for that model on that computer
-  (`PUT /api/local-inference/hosts/:hostId/model-context`,
+  (`PUT /api/v1/inference/local/hosts/:hostId/model-context`,
   `local_inference_model_contexts`), from the field under the model in the
   agent's Settings → Model; until then Save refuses with `CONTEXT_REQUIRED`
   rather than guessing. A reported context always wins over an entered one.
@@ -146,7 +146,7 @@ re-pins anything.
   OpenAI-compatible transports both deliver admitted inline image bytes.
 - **There is no machine-side approval.** Picking a model on one's own paired
   computer and pressing **Save** pins it. Owner-host-only is enforced on the
-  server, twice: `POST /api/agents/:agentId/local-inference/prepare` creates
+  server, twice: `POST /api/v1/inference/agents/:agentId/local-inference/prepare` creates
   an inactive `pending` binding only when the authenticated caller is the
   host's custodian *and* the agent's owner (on a built-in, the person whose
   private choice it is), the host is not revoked or paused, the setting allows

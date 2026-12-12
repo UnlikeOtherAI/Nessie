@@ -39,7 +39,7 @@ export const useSmsNumberPayment = (operationId: string, active = true, { prepar
   const api = useApiClient()
   const cache = useQueryClient()
   const context = useTeamContentContext()
-  const path = '/api/sms/operations/' + encodeURIComponent(operationId)
+  const path = '/api/v1/comms/sms-administration/operations/' + encodeURIComponent(operationId)
   const queryKey = smsKeys.payment(context.generation, operationId)
   // `staleTime`: a payment the purchase itself answered is shown as it came, not read again at once.
   const query = useQuery({ queryKey, enabled: active, retry: false, refetchOnWindowFocus: false, staleTime: 4000,

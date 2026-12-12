@@ -8,7 +8,7 @@ import type { RouteDeps } from './types.js'
 
 export function registerFinanceDebtAdjustmentProposalRoutes(app: FastifyInstance, deps: RouteDeps) {
   const run = createFinanceNativeRouteBoundary(deps)
-  app.get('/api/finance/native/debt-adjustments/proposals', (request, reply) => run(request, reply, false, async actor => {
+  app.get('/api/v1/finance/native/debt-adjustments/proposals', (request, reply) => run(request, reply, false, async actor => {
     const query = parse(FinanceDebtProposalTargetSchema, request.query, reply)
     if (!query) return undefined
     const { ledgerId, documentId, documentKind } = query

@@ -113,7 +113,7 @@ runDatabaseTest('a plain member creates a project and a channel in it; team_crea
   })
 
   // Any organisation member creates a project in a team they are in, and is its
-  // only member (`createProjectForUser`, the same function `POST /api/projects`
+  // only member (`createProjectForUser`, the same function `POST /api/v1/tasks/projects`
   // calls).
   const projectResult = await runProjectCreateTool(context, { name: 'Marketing', teamId: team.teamId })
   const memberProjectId = idFromLink(projectResult.outputPreview, 'projects')
@@ -138,7 +138,7 @@ runDatabaseTest('a plain member creates a project and a channel in it; team_crea
     teamsBefore,
   )
 
-  // `channel_create` mirrors `POST /api/channels`: standing in the team, and —
+  // `channel_create` mirrors `POST /api/v1/messaging/channels`: standing in the team, and —
   // because adding a room changes the project — membership of the project
   // (`canModifyProject`). The member's own new project satisfies both.
   const channelResult = await runChannelCreateTool(context, {

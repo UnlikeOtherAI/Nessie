@@ -34,7 +34,7 @@ try {
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
     page.on('response', (response) => {
       if (response.status() === 409
-        && new URL(response.url()).pathname === '/api/voice/telephone/profile/verify') {
+        && new URL(response.url()).pathname === '/api/v1/comms/voice/telephone/profile/verify') {
         rejectedCodes.push(response.url())
       }
     })
@@ -63,7 +63,7 @@ try {
       await page.reload()
       await page.getByRole('button', { name: 'Verify my number', exact: true }).click()
     } else {
-      const start = await page.request.post(origin + '/api/voice/telephone/profile/start', {
+      const start = await page.request.post(origin + '/api/v1/comms/voice/telephone/profile/start', {
         data: { number: '+447700900999' },
       })
       assert.equal(start.status(), 200)

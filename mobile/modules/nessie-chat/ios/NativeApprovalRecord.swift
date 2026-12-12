@@ -20,7 +20,7 @@ struct NativeRecordApproval: View {
 
   @MainActor private func read(_ context: NativeRecordContext) async {
     do {
-      let records = try await env.api.get("/api/comms/conversations/" + context.conversationID + "/records")
+      let records = try await env.api.get("/api/v1/comms/conversations/" + context.conversationID + "/records")
       guard let entry = NativeRecordEntry.find(in: records, context: context) else {
         phase = .unavailable
         return

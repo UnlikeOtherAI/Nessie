@@ -39,7 +39,7 @@ export const registerMailboxSharing = (app: FastifyInstance, deps: RouteDeps) =>
       throw error
     }
   }
-  app.get('/api/mailbox-shares/:kind/:id', async (request, reply) => {
+  app.get('/api/v1/comms/mailbox-shares/:kind/:id', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     const params = parseInput(Id.extend({ kind: z.enum(['google', 'mailbox']) }), request.params, reply, 'params')
@@ -47,7 +47,7 @@ export const registerMailboxSharing = (app: FastifyInstance, deps: RouteDeps) =>
     return run(reply, () => params.kind === 'google'
       ? reviewGoogleMailboxShare(deps.prisma, actor, params.id) : reviewImapMailboxShare(deps.prisma, actor, params.id))
   })
-  app.post('/api/mailbox-shares/google/:id', async (request, reply) => {
+  app.post('/api/v1/comms/mailbox-shares/google/:id', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(Id, request.params, reply, 'params')
@@ -58,7 +58,7 @@ export const registerMailboxSharing = (app: FastifyInstance, deps: RouteDeps) =>
     return run(reply, () => shareGoogleMailbox(deps.prisma, actor, params.id, reviewed))
   })
 
-  app.get('/api/mailbox-shares', async (request, reply) => {
+  app.get('/api/v1/comms/mailbox-shares', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     const teamId = selectedTeamIdOf(actor.tenant)
@@ -77,7 +77,7 @@ export const registerMailboxSharing = (app: FastifyInstance, deps: RouteDeps) =>
       ...(row.ownerUserId === actor.actor.actorId ? { sourceId: row.sourceId, sourceKind: row.sourceKind } : {}),
     })) })
   })
-  app.post('/api/mailbox-shares', async (request, reply) => {
+  app.post('/api/v1/comms/mailbox-shares', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const body = parseInput(Stage, request.body, reply)
@@ -85,7 +85,7 @@ export const registerMailboxSharing = (app: FastifyInstance, deps: RouteDeps) =>
     return run(reply, () => stageMailboxShare(deps, actor, { id: body.id, kind: body.kind }, body.password))
   })
   for (const action of ['verify', 'approve', 'cancel'] as const) {
-    app.post(`/api/mailbox-shares/:id/${action}`, async (request, reply) => {
+    app.post(`/api/v1/comms/mailbox-shares/:id/${action}`, async (request, reply) => {
       const actor = actorFor(request, reply)
       if (!actor || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
       const params = parseInput(Id, request.params, reply)

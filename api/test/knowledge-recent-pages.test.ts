@@ -160,7 +160,7 @@ test('recent pages never leak a space the caller cannot read', async () => {
   const { app } = makeApp()
   const response = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/recent-pages?projectId=${projectId}`,
+    url: `/api/v1/knowledge/recent-pages?projectId=${projectId}`,
   })
 
   assert.equal(response.statusCode, 200)
@@ -176,7 +176,7 @@ test('recent pages hide even the project-visible space from a non-member', async
   const { app } = makeApp({ projectMemberships: [] })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/recent-pages?projectId=${projectId}`,
+    url: `/api/v1/knowledge/recent-pages?projectId=${projectId}`,
   })
 
   assert.equal(response.statusCode, 200)
@@ -188,7 +188,7 @@ test('recent pages forward the authenticated org, the asked project, and the lim
   const { app, calls } = makeApp()
   const response = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/recent-pages?projectId=${projectId}&limit=100&organizationId=${foreignProjectId}`,
+    url: `/api/v1/knowledge/recent-pages?projectId=${projectId}&limit=100&organizationId=${foreignProjectId}`,
   })
 
   assert.equal(response.statusCode, 200)
@@ -205,7 +205,7 @@ test('recent pages 404 an inaccessible project instead of returning an empty lis
   const { app, calls } = makeApp({ projectAccessible: false })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/recent-pages?projectId=${foreignProjectId}`,
+    url: `/api/v1/knowledge/recent-pages?projectId=${foreignProjectId}`,
   })
 
   assert.equal(response.statusCode, 404)
@@ -218,7 +218,7 @@ test('recent pages require a projectId', async () => {
   const { app, calls } = makeApp()
   const response = await app.inject({
     method: 'GET',
-    url: '/api/knowledge-base/recent-pages',
+    url: '/api/v1/knowledge/recent-pages',
   })
 
   assert.equal(response.statusCode, 400)

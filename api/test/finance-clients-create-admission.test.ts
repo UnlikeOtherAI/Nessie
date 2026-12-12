@@ -9,7 +9,7 @@ import type { RouteDeps } from '../src/routes/types.js'
 
 const id = '00000000-0000-4000-8000-000000000001'
 const query = { role: 'business', authorityBindingId: id, nativeObjectId: id }
-const path = '/api/finance/clients/create-admission?' + new URLSearchParams(query).toString()
+const path = '/api/v1/finance/clients/create-admission?' + new URLSearchParams(query).toString()
 const result = { binding: { organizationId: id, teamId: id, provider: 'deepcrm', authorityBindingId: id,
   authorityId: id, namespaceId: id }, principalId: id, role: 'business', nativeObjectId: id,
   objectType: 'company', schemaVersion: 'fingerprint', nativeSchemaVersion: 1, create: 'allowed',
@@ -39,7 +39,7 @@ test('HTTP admission keeps strict input, original-human admission and no-store d
   assert.equal(response.headers['cache-control'], 'private, no-store')
   for (const extra of ['&teamId=' + id, '&organizationId=' + id, '&principalId=' + id, '&canConfigure=true'])
     assert.equal((await app.inject({ url: path + extra })).statusCode, 400)
-  assert.equal((await app.inject({ url: '/api/finance/clients/create-admission?role=business' })).statusCode, 400)
+  assert.equal((await app.inject({ url: '/api/v1/finance/clients/create-admission?role=business' })).statusCode, 400)
   assert.equal(calls, 1)
   human = false
   assert.equal((await app.inject({ url: path })).statusCode, 403)
@@ -47,6 +47,6 @@ test('HTTP admission keeps strict input, original-human admission and no-store d
   const unsupported = await app.inject({ url: path })
   assert.equal(unsupported.statusCode, 409)
   assert.deepEqual(unsupported.json().error.details, { state: 'unsupported' })
-  assert.equal((await app.inject({ method: 'POST', url: '/api/finance/clients/create-admission',
+  assert.equal((await app.inject({ method: 'POST', url: '/api/v1/finance/clients/create-admission',
     payload: { values: { name: 'No write' } } })).statusCode, 404)
 })

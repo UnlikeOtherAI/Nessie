@@ -22,8 +22,8 @@ import type { RouteDeps } from './types.js'
 /**
  * App Store read surface (`docs/plans/2026-08-29-apps-catalogue/`).
  *
- * `/api/apps` is a projection of `McpCatalogEntry`, not a second view of
- * `/api/mcp/catalog`. The connector surface answers "how is this server
+ * `/api/v1/integrations/apps` is a projection of `McpCatalogEntry`, not a second view of
+ * `/api/v1/integrations/mcp/catalog`. The connector surface answers "how is this server
  * configured" for whoever governs the catalog; this one answers "which apps can
  * I connect, and which have I connected already" for any active member. That
  * difference in audience is what decides the payload: every member of the
@@ -37,7 +37,7 @@ import type { RouteDeps } from './types.js'
  * worker's assistant tools can answer the same questions from the same rows.
  * These handlers validate input and pick a status code; nothing else.
  *
- * **`GET /api/apps` is bounded and always has been counted separately.** The
+ * **`GET /api/v1/integrations/apps` is bounded and always has been counted separately.** The
  * registry puts thousands of apps in this catalogue, so the response body is a
  * slice — the featured strip plus a shelf per category, one category's page, or
  * a search's top results — while `totalCount`, `installedCount`, and every
@@ -45,7 +45,7 @@ import type { RouteDeps } from './types.js'
  * needs more of one category asks for the next page; it never infers a total
  * from what it was handed.
  *
- * **`GET /api/apps?locked=true` is the one whole read**, and a narrower
+ * **`GET /api/v1/integrations/apps?locked=true` is the one whole read**, and a narrower
  * audience: every app locked for the caller's organisation, by the instance
  * administrator or by the organisation itself, for Company connections'
  * Locked apps — so it answers that page's owners and admins, not every member.
@@ -87,7 +87,7 @@ const AppIconParamsSchema = z.object({
 export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireOrgAdmin, fileService } = deps
 
-  app.get('/api/apps', async (request, reply) => {
+  app.get('/api/v1/integrations/apps', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -133,7 +133,7 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
     return createApiResponse(result)
   })
 
-  app.get('/api/apps/categories', async (request, reply) => {
+  app.get('/api/v1/integrations/apps/categories', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -141,7 +141,7 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
     return createApiResponse({ categories })
   })
 
-  app.get('/api/apps/:slug', async (request, reply) => {
+  app.get('/api/v1/integrations/apps/:slug', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -178,7 +178,7 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
    * through `FileService.openStream`). A dangling reference (its org deleted, the
    * cascade took the bytes) simply 404s and the client falls back to a monogram.
    */
-  app.get('/api/apps/:id/icon', async (request, reply) => {
+  app.get('/api/v1/integrations/apps/:id/icon', async (request, reply) => {
     const startedAt = Date.now()
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply

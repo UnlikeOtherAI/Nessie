@@ -18,7 +18,7 @@ const respond = async <T>(reply: FastifyReply, read: () => Promise<T>) => {
 }
 
 export const registerClientsSmsRoutes = (app: FastifyInstance, deps: RouteDeps) => {
-  app.get('/api/comms/sms/numbers', async (request, reply) => {
+  app.get('/api/v1/comms/sms/numbers', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -26,7 +26,7 @@ export const registerClientsSmsRoutes = (app: FastifyInstance, deps: RouteDeps) 
     if (!input) return reply
     return respond(reply, () => listClientsSmsNumbers(deps, actor, input.audience))
   })
-  app.post('/api/comms/sms/share', async (request, reply) => {
+  app.post('/api/v1/comms/sms/share', async (request, reply) => {
     if (!requireMailMutationRequest(request, reply, deps)) return reply
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -35,7 +35,7 @@ export const registerClientsSmsRoutes = (app: FastifyInstance, deps: RouteDeps) 
     if (!input) return reply
     return respond(reply, () => shareSmsNumber(deps, actor, input))
   })
-  app.post('/api/comms/sms/connect', async (request, reply) => {
+  app.post('/api/v1/comms/sms/connect', async (request, reply) => {
     if (!requireMailMutationRequest(request, reply, deps)) return reply
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -43,7 +43,7 @@ export const registerClientsSmsRoutes = (app: FastifyInstance, deps: RouteDeps) 
     if (!input) return reply
     return respond(reply, () => connectClientsSmsNumber(deps, actor, input))
   })
-  app.get('/api/comms/sms/numbers/:id/messages', async (request, reply) => {
+  app.get('/api/v1/comms/sms/numbers/:id/messages', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply

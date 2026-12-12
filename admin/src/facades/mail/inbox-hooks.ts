@@ -92,7 +92,7 @@ export type UnifiedMailThreadsQueryInput = {
 }
 
 const mailAccountUrl = ({ accountId, source }: MailAddress, suffix: string): string =>
-  `/api/mail/accounts/${source}/${encodeURIComponent(accountId)}${suffix}`
+  `/api/v1/comms/mail/accounts/${source}/${encodeURIComponent(accountId)}${suffix}`
 
 const parseFrame = <T>(
   frame: { data?: string },
@@ -145,7 +145,7 @@ export const useConnectedMailSummary = (enabled = true) => {
   return useApiQuery<ConnectedMailAccountSummaryResponse>({
     enabled,
     queryFn: async (api) =>
-      ConnectedMailAccountSummaryResponseSchema.parse(await api.get('/api/mail/accounts/summary')),
+      ConnectedMailAccountSummaryResponseSchema.parse(await api.get('/api/v1/comms/mail/accounts/summary')),
     queryKey: connectedMailKeys.summary(),
     refetchOnWindowFocus: true,
     staleTime: 15_000,
@@ -161,7 +161,7 @@ export const useConnectedMailFolders = (
     queryFn: async (api) => {
       if (!address) throw new Error(i18n.t('mailErrors.chooseMailbox', { ns: 'mailConnections' }))
       return ConnectedMailFoldersResponseSchema.parse(
-        await api.get(`/api/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/folders`),
+        await api.get(`/api/v1/comms/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/folders`),
       ).folders
     },
     queryKey: connectedMailKeys.folders(address?.source ?? 'gmail', address?.accountId ?? ''),
@@ -198,7 +198,7 @@ export const useConnectedMailUnifiedThreads = (input: UnifiedMailThreadsQueryInp
     queryFn: async (api) =>
       ConnectedMailUnifiedPageSchema.parse(
         await api.get(
-          withQueryParams('/api/mail/inbox/threads', {
+          withQueryParams('/api/v1/comms/mail/inbox/threads', {
             pageSize: normalized.pageSize,
             cursor: normalized.cursor,
             query: normalized.query,
@@ -354,7 +354,7 @@ export const useMailSendAction = (actionId: string | undefined) =>
     enabled: Boolean(actionId),
     queryFn: (api) => {
       if (!actionId) throw new Error(i18n.t('mailErrors.chooseSendAction', { ns: 'mailConnections' }))
-      return api.get<MailSendActionRecord>(`/api/mail/send-actions/${encodeURIComponent(actionId)}`)
+      return api.get<MailSendActionRecord>(`/api/v1/comms/mail/send-actions/${encodeURIComponent(actionId)}`)
     },
     queryKey: connectedMailKeys.sendActionById(actionId),
     refetchInterval: (query) => (query.state.data && LIVE_SEND_STATES.has(query.state.data.state) ? 1_500 : false),
@@ -370,7 +370,7 @@ export const useUndoMailSendAction = () =>
       ...(address ? [connectedMailKeys.threadLists(address)] : []),
     ],
     mutationFn: (api, { actionId }) =>
-      api.post<{ actionId?: string; state: string }>(`/api/mail/send-actions/${encodeURIComponent(actionId)}/undo`, {}),
+      api.post<{ actionId?: string; state: string }>(`/api/v1/comms/mail/send-actions/${encodeURIComponent(actionId)}/undo`, {}),
   })
 
 export const useSaveMailAttachmentToDocs = () =>

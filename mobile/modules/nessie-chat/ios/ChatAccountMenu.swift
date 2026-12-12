@@ -21,8 +21,8 @@ struct ChatAccountMenu: View {
   @MainActor private func read() async {
     do {
       async let me = api.get("/api/auth/me")
-      async let presenceList = api.get("/api/presence")
-      async let list = api.get("/api/statuses")
+      async let presenceList = api.get("/api/v1/identity/presence")
+      async let list = api.get("/api/v1/identity/statuses")
       let data = try await (me, presenceList, list)
       user = data.0["user"]
       statuses = data.2.items
@@ -121,7 +121,7 @@ struct ChatAccountMenu: View {
                     defer { savingPresence = false }
                     do {
                       try await api.get(
-                        "/api/presence/me", "PUT",
+                        "/api/v1/identity/presence/me", "PUT",
                         ["state": state == "auto" ? NSNull() as Any : state as Any])
                       await read()
                     } catch { self.error = error.localizedDescription }
@@ -139,9 +139,9 @@ struct ChatAccountMenu: View {
               Task {
                 do {
                   if status["activeNow"].yes {
-                    try await api.get("/api/statuses/active", "DELETE")
+                    try await api.get("/api/v1/identity/statuses/active", "DELETE")
                   } else {
-                    try await api.get("/api/statuses/" + status.id + "/activate", "POST", [:])
+                    try await api.get("/api/v1/identity/statuses/" + status.id + "/activate", "POST", [:])
                   }
                   await read()
                 } catch { self.error = error.localizedDescription }

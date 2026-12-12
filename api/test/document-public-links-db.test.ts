@@ -125,7 +125,7 @@ const makeFixture = async (t: TestContext) => {
     },
   })
   const policy = (scope: 'organization' | 'team' | 'user', value: string, locked = false, userId = adminId) =>
-    app.inject({ method: 'PUT', url: '/api/settings/scoped/' + DOCUMENT_PUBLIC_LINKS_SETTING_KEY,
+    app.inject({ method: 'PUT', url: '/api/v1/workflows/settings/scoped/' + DOCUMENT_PUBLIC_LINKS_SETTING_KEY,
       headers: { origin, 'x-fixture-user': userId },
       payload: { scope, value, locked, ...(scope === 'team' ? { teamId: team.id } : {}) } })
   return { prisma, app, deps, organizationId, teamId: team.id, siblingId: sibling.id, ownerId, memberId, adminId,

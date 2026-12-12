@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 export const verifyEvaluationFeedback = async ({ page, origin, artifacts, control }) => {
   const id = 'b4360372-a950-4de6-8d08-f0e2763777d6'
-  const read = async () => (await (await page.request.get(origin + '/api/sms/directory')).json()).data
+  const read = async () => (await (await page.request.get(origin + '/api/v1/comms/sms-administration/directory')).json()).data
     .applications.find((row) => row.id === id)
   for (const width of [390, 1280]) {
     await control({ reset: true, scenario: 'evaluation-feedback' })

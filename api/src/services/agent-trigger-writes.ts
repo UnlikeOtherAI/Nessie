@@ -25,8 +25,8 @@ import { createAgentTrigger } from './triggers.js'
 
 /*
  * Creating, changing and deleting an agent's trigger as the person asking: the
- * functions behind `POST /api/agents/:agentId/triggers`, `PUT` and `DELETE
- * /api/triggers/:triggerId`, and the MCP trigger tools
+ * functions behind `POST /api/v1/workflows/agents/:agentId/triggers`, `PUT` and `DELETE
+ * /api/v1/workflows/triggers/:triggerId`, and the MCP trigger tools
  * (docs/standards/paired-agents.md → "Agents"). Each refusal is thrown as an
  * `AgentTriggerWriteError` carrying the status, code and words the route
  * answers with, so both doors refuse alike.
@@ -115,7 +115,7 @@ export const createAgentTriggerAsPerson = async (
     throw new AgentTriggerWriteError(403, 'FORBIDDEN', 'User actor required')
   }
 
-  // Shared with `POST /api/triggers/:id/reauthorize`, which must capture the
+  // Shared with `POST /api/v1/workflows/triggers/:id/reauthorize`, which must capture the
   // identity exactly as creation does — a second copy would be free to drift,
   // and drift here means schedules that authenticate differently depending on
   // which door they came through.

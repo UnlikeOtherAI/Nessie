@@ -29,7 +29,7 @@ export const useAgentCommunications = (agentId?: string, options: {
       if (pageParam) params.set('cursor', pageParam)
       if (search) params.set('q', search)
       return api.getPage<AgentCommunicationPage>(
-        `/api/agents/${encodeURIComponent(agentId ?? '')}/communications?${params}`, AgentCommunicationPageSchema,
+        `/api/v1/agents/${encodeURIComponent(agentId ?? '')}/communications?${params}`, AgentCommunicationPageSchema,
       )
     },
     getNextPageParam: (page: ApiResponse<AgentCommunicationPage>) =>
@@ -45,7 +45,7 @@ export const useAgentCommunication = (agentId?: string, communicationId?: string
     enabled: Boolean(agentId && communicationId),
     queryKey: agentKeys.communication(agentId, communicationId),
     queryFn: () => api.get(
-      `/api/agents/${encodeURIComponent(agentId ?? '')}/communications/${encodeURIComponent(communicationId ?? '')}`,
+      `/api/v1/agents/${encodeURIComponent(agentId ?? '')}/communications/${encodeURIComponent(communicationId ?? '')}`,
       AgentCommunicationDetailSchema,
     ),
     refetchInterval: 15_000,

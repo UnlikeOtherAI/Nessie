@@ -7,7 +7,7 @@ const at = (path, method = 'GET') => response =>
 
 export async function compareTickets(page, card, { listed, tickets }, { token, threadId }) {
   const [first, second, other] = listed
-  const messages = `/api/threads/${threadId}/messages`
+  const messages = `/api/v1/messaging/threads/${threadId}/messages`
   const sends = []
   page.on('request', request => {
     if (request.method() === 'POST' && new URL(request.url()).pathname === messages) sends.push(request.postDataJSON())
@@ -25,7 +25,7 @@ export async function compareTickets(page, card, { listed, tickets }, { token, t
   assert.equal(await card.getByRole('listitem').count(), 2)
 
   const priority = card.getByRole('combobox', { name: 'Priority for ' + first.title, exact: true })
-  const path = `/api/tasks/${first.id}/priority`
+  const path = `/api/v1/tasks/${first.id}/priority`
   await priority.selectOption('urgent')
   // Hold only the first outgoing Save. Both writes and the refetch reach the API.
   const release = Promise.withResolvers()
@@ -64,7 +64,7 @@ export async function compareTickets(page, card, { listed, tickets }, { token, t
     expectedRevision: newer.updatedAt, expectedPriority: 'low', priority: 'urgent',
   })
   assert.equal(saved.status(), 200)
-  const [persisted] = await call('/api/tasks?ids=' + first.id, { token })
+  const [persisted] = await call('/api/v1/tasks?ids=' + first.id, { token })
   assert.equal(persisted.priority, 'urgent')
 
   assert.deepEqual(sends, [], 'selection, reload and priority changes must not post to chat')
@@ -86,7 +86,7 @@ export async function compareTickets(page, card, { listed, tickets }, { token, t
 
 export async function openDocuments(page, card, { pages, documents, revoke }, token) {
   const chat = page.url()
-  const path = `/api/messages/${documents.id}/reference-list`
+  const path = `/api/v1/messaging/messages/${documents.id}/reference-list`
   const last = pages.at(-1)
   const sixth = pages[5]
   const openLast = card.getByRole('button', { name: last.title, exact: true })

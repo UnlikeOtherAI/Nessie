@@ -20,7 +20,7 @@ enum CompanionPlans {
 
   // MARK: Research
 
-  static let researchRuns = "/api/integrations/products/deep-water/research-runs/"
+  static let researchRuns = "/api/v1/integrations/products/deep-water/research-runs/"
 
   /// The run a Research card (`metadata.researchRunRef`) or a DeepWater notice (`metadata.deepWaterNotice`)
   /// names. A notice only has actions while it says a result, a blocked delivery or a failure.

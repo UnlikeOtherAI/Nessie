@@ -19,12 +19,12 @@ import { hubSpotSyncKeys } from './keys'
 export const syncErrorCode = (error: unknown): string =>
   error instanceof ApiClientError ? (error.code ?? 'UNAVAILABLE') : 'UNAVAILABLE'
 
-const path = (team: string) => `/api/hubspot-sync/${encodeURIComponent(team)}`
+const path = (team: string) => `/api/v1/comms/hubspot-sync/${encodeURIComponent(team)}`
 
 export const useHubSpotSyncSettings = (viewer: string) =>
   useApiQuery({
     enabled: Boolean(viewer),
-    path: '/api/hubspot-sync',
+    path: '/api/v1/comms/hubspot-sync',
     queryKey: hubSpotSyncKeys.settings(viewer),
     refetchInterval: (query) =>
       query.state.data?.teams.some((team) => team.run && ['scanning', 'applying'].includes(team.run.state)) ? 2000 : false,

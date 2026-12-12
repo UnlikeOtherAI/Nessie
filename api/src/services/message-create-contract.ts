@@ -90,7 +90,7 @@ export type CreateThreadMessageInput = {
   agentMentions?: AgentMention[]
   /**
    * Set only by a route whose request is a signed-in person's composer send
-   * (`POST /api/threads/:threadId/messages` and a conversation's opening
+   * (`POST /api/v1/messaging/threads/:threadId/messages` and a conversation's opening
    * line). Stamped as `metadata.authorship`, the allowlist marker an
    * executor conversation lease carries on; a voice hand-off is written by
    * the voice model's tool call and leaves it unset.

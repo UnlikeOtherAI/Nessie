@@ -270,7 +270,7 @@ const isFinancePrivateAttachment = async (prisma: PrismaClient, attachmentId: st
  * Whether an attachment may be linked somewhere new — a logo, an avatar, a
  * feedback item. Every such surface serves the file on its own authority,
  * and the organisation logo does so to anyone at all through
- * `/api/brand/logo`. Executor and browser tool images are readable only by
+ * `/api/v1/identity/brand/logo`. Executor and browser tool images are readable only by
  * whoever may read their run, so they are never re-linked: a new link would
  * publish a private room's screenshot past that. A Clients message's file is its
  * conversation's — a customer's photo is the team's to read, not to publish —

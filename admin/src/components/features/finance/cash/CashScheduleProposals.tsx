@@ -16,7 +16,7 @@ export function CashScheduleProposals({ scheduleId, proposalId, revision, canPos
   const open = useOpenRoute()
   const proposals = useFinanceProposalReview({
     key: ['schedule-proposals', scheduleId],
-    listPath: `/api/finance/cash/schedules/${scheduleId}/proposals`,
+    listPath: `/api/v1/finance/cash/schedules/${scheduleId}/proposals`,
     proposalId, schema: FinanceCashScheduleProposalSchema,
     matches: row => row.review.scheduleId === scheduleId,
     onCompleted: onDecided,

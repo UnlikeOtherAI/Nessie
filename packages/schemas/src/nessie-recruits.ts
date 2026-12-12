@@ -187,7 +187,7 @@ export const NessieRecruitSetupSchema = z.object({
 export type NessieRecruitSetup = z.infer<typeof NessieRecruitSetupSchema>
 
 /**
- * `POST /api/recruits/:key/hire`. `access` is what the person saw listed and
+ * `POST /api/v1/agents/recruits/:key/hire`. `access` is what the person saw listed and
  * confirmed: each one the recruit declares and they may grant is granted with
  * the hire; the rest are left for somebody who may. Absent grants nothing.
  */
@@ -196,7 +196,7 @@ export const NessieRecruitHireRequestSchema = z.object({
 }).strict()
 export type NessieRecruitHireRequest = z.infer<typeof NessieRecruitHireRequestSchema>
 
-/** `PUT /api/recruits/agents/:agentId/access/:access`: give an access later, or take it away. */
+/** `PUT /api/v1/agents/recruits/agents/:agentId/access/:access`: give an access later, or take it away. */
 export const NessieRecruitAccessUpdateSchema = z.object({ enabled: z.boolean() }).strict()
 export type NessieRecruitAccessUpdate = z.infer<typeof NessieRecruitAccessUpdateSchema>
 

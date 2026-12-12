@@ -70,7 +70,7 @@ export function registerFinanceProposalRoutes(app: FastifyInstance, deps: RouteD
   association: () => AssociationProposalPort = () => createFinanceNativeReviewedServices(deps).association) {
   const run = createFinanceNativeRouteBoundary(deps)
   registerFinanceDebtAdjustmentProposalRoutes(app, deps)
-  const path = '/api/finance/proposals/:proposalId'
+  const path = '/api/v1/finance/proposals/:proposalId'
   app.get(path, (request, reply) => run(request, reply, false, async actor => {
     const target = parse(params, request.params, reply)
     if (!target || !parse(empty, request.query, reply)) return undefined
@@ -88,14 +88,14 @@ export function registerFinanceProposalRoutes(app: FastifyInstance, deps: RouteD
       verifyFinanceProposalOrigin(deps, actor), body.declaration)
   }))
   const list = z.object({ ledgerId: FinanceNativeIdSchema }).strict()
-  app.get('/api/finance/native/settlements/proposals', (request, reply) => run(request, reply, false, async actor => {
+  app.get('/api/v1/finance/native/settlements/proposals', (request, reply) => run(request, reply, false, async actor => {
     const query = parse(list, request.query, reply)
     if (!query) return undefined
     return settlementRecordingProposals().list(deps.prisma, actor, {
       path: ['intent', 'command', 'ledgerId'], equals: query.ledgerId,
     })
   }))
-  app.get('/api/finance/native/allocations/proposals', (request, reply) => run(request, reply, false, async actor => {
+  app.get('/api/v1/finance/native/allocations/proposals', (request, reply) => run(request, reply, false, async actor => {
     const query = parse(list, request.query, reply)
     if (!query) return undefined
     const rows = await Promise.all(Object.values(applicationProposals).map(service => service.list(deps.prisma, actor, {

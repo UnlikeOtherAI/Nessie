@@ -31,7 +31,7 @@ export const registerCommsContactSuggestionRoutes = (
   const { prisma } = deps
   const { contacts } = helpers
 
-  app.get('/api/comms/contact-suggestions', async (request, reply) => {
+  app.get('/api/v1/comms/contact-suggestions', async (request, reply) => {
     const actor = helpers.actorFor(request, reply)
     const query = actor && parseInput(CommsContactSuggestionListQuerySchema, request.query, reply, 'query')
     if (!actor || !query) return reply
@@ -63,6 +63,6 @@ export const registerCommsContactSuggestionRoutes = (
     }
   }
 
-  app.post('/api/comms/contact-suggestions/:id/dismiss', answer('dismissed'))
-  app.post('/api/comms/contact-suggestions/:id/reopen', answer('open'))
+  app.post('/api/v1/comms/contact-suggestions/:id/dismiss', answer('dismissed'))
+  app.post('/api/v1/comms/contact-suggestions/:id/reopen', answer('open'))
 }

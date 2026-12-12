@@ -36,7 +36,7 @@ test('46 selected fictional snippets reconcile using the saved reply import rout
   const response = { created: 46, updated: 0, unchanged: 0 }
   const api = {
     post: async (path: string, body: unknown) => {
-      assert.equal(path, '/api/knowledge-base/spaces/team-space/saved-reply-import')
+      assert.equal(path, '/api/v1/knowledge/spaces/team-space/saved-reply-import')
       assert.deepEqual(body, { exportJson: raw })
       return response
     },

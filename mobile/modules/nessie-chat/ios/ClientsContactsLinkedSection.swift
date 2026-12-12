@@ -66,7 +66,7 @@ struct ContactsLinkedSection: View {
     Task {
       defer { busy = false }
       do {
-        let base = "/api/comms/contacts/" + contactsID(contact.id)
+        let base = "/api/v1/comms/contacts/" + contactsID(contact.id)
         if unlink { try await api.get(base + "/record-link", "DELETE", ["unlink":true]) }
         else { try await api.get(base + "/identities/" + contactsID(identity.id) + "/split","POST",["split":true]) }
         refresh()
@@ -86,7 +86,7 @@ struct ContactsMarketing: View {
   @State private var reason = ""
   @State private var busy = false
   @State private var error = ""
-  var base: String { "/api/comms/newsletter/records/" + contactsID(id) }
+  var base: String { "/api/v1/comms/newsletter/records/" + contactsID(id) }
   var consent: ChatValue { data["consent"] }
   var body: some View {
     Group {
@@ -136,7 +136,7 @@ struct ContactsMarketing: View {
     error = ""; data = .null; batches = []
     do {
       data = try await api.get(base)
-      batches = try await api.get(contactsURL("/api/comms/outreach/batches", ["recordId":id]))["rows"].items
+      batches = try await api.get(contactsURL("/api/v1/comms/outreach/batches", ["recordId":id]))["rows"].items
     } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
   }
   func mutate(_ action: String) {
@@ -144,7 +144,7 @@ struct ContactsMarketing: View {
     Task {
       defer { busy = false }
       do {
-        if action == "undo" { try await api.get("/api/comms/newsletter/suppressions/" + contactsID(suppression.id), "DELETE", ["delete":true]) }
+        if action == "undo" { try await api.get("/api/v1/comms/newsletter/suppressions/" + contactsID(suppression.id), "DELETE", ["delete":true]) }
         else {
           var body = ["state":state(action)]
           if action == "confirm" { body["reason"] = reason.trimmingCharacters(in: .whitespacesAndNewlines) }

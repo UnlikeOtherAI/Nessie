@@ -78,43 +78,43 @@ export const menuSavedReadFixture = () => {
       pending.push(path); await barrier
     }
     const json = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/favorites') return json(favorites)
-    if (path === `/api/dm/${sidebar.personId}` && route.request().method() === 'POST') {
+    if (path === '/api/v1/messaging/favorites') return json(favorites)
+    if (path === `/api/v1/messaging/dm/${sidebar.personId}` && route.request().method() === 'POST') {
       return json(ChannelRecordSchema.parse(navigationChannels.find((channel) => channel.id === sidebar.personDmId)))
     }
-    if (path === '/api/users' && userStatus !== 200) return route.fulfill({ status: userStatus,
+    if (path === '/api/v1/identity/users' && userStatus !== 200) return route.fulfill({ status: userStatus,
       json: { error: { code: 'FORBIDDEN', message: 'Directory access refused' } } })
     for (const channel of navigationChannels) {
-      if (path === `/api/channels/${channel.id}`) return json(ChannelDirectoryEntrySchema.parse({
+      if (path === `/api/v1/messaging/channels/${channel.id}`) return json(ChannelDirectoryEntrySchema.parse({
         access: 'full', channel, viewerIsMember: true,
       }))
-      if (path === `/api/channels/${channel.id}/call`) return json(null)
-      if (path === `/api/threads/${channel.defaultThreadId}/reminders`) return json(
+      if (path === `/api/v1/messaging/channels/${channel.id}/call`) return json(null)
+      if (path === `/api/v1/messaging/threads/${channel.defaultThreadId}/reminders`) return json(
         ConversationReminderListSchema.parse({ reminders: [], nextCursor: null }))
-      if (path === `/api/threads/${channel.defaultThreadId}/document-streams`) return json(
+      if (path === `/api/v1/messaging/threads/${channel.defaultThreadId}/document-streams`) return json(
         DocumentStreamListResponseSchema.parse({ sessions: [] }))
-      if (path === `/api/threads/${channel.defaultThreadId}/thinking`) return json({ runs: [] })
+      if (path === `/api/v1/messaging/threads/${channel.defaultThreadId}/thinking`) return json({ runs: [] })
     }
-    if (path === '/api/messages/11111111-1111-4111-8111-000000000030/attachments'
-      || path === '/api/messages/11111111-1111-4111-8111-000000000031/attachments') return json([])
+    if (path === '/api/v1/knowledge/messages/11111111-1111-4111-8111-000000000030/attachments'
+      || path === '/api/v1/knowledge/messages/11111111-1111-4111-8111-000000000031/attachments') return json([])
     if (path === '/api/auth/accounts') return json({ accounts: [] })
-    if (path === '/api/announcements/banner') return json(null)
-    if (path === '/api/presence') return json({ users: [] })
-    if (path === '/api/themes') return json(ThemeSettingsSchema.parse({
+    if (path === '/api/v1/billing-platform/announcements/banner') return json(null)
+    if (path === '/api/v1/identity/presence') return json({ users: [] })
+    if (path === '/api/v1/identity/themes') return json(ThemeSettingsSchema.parse({
       themes: [], organizationDefault: null, teamDefault: null, effectiveDefault: 'system',
       canManageOrganization: false, canManageTeam: false,
     }))
-    if (path === '/api/billing/capability') return json(UoaBillingCapabilitySchema.parse({
+    if (path === '/api/v1/billing-platform/billing/capability') return json(UoaBillingCapabilitySchema.parse({
       canManageBilling: false, canReadTeamUsage: false, canReadStatement: false,
       scope: { organisationId: ids.org, teamId: ids.team, userId: user ?? ids.user, tokenVersion: 0 },
     }))
-    if (['/api/alerts', '/api/integrations/products', '/api/tasks', '/api/dashboards',
-      '/api/knowledge-base/recent-pages', `/api/projects/${ids.project}/sources`,
-      `/api/projects/${ids.project}/fields`, `/api/knowledge-base/tasks/${task.id}/pages`,
-      `/api/projects/${ids.project}/boards/${board.id}/labels`].includes(path)) return json([])
-    if (path === `/api/projects/${ids.project}/boards/${board.id}/types`) return json({ types: [] })
-    if (path === `/api/tasks/${task.id}/attachments`) return json(TaskAttachmentListSchema.parse({ attachments: [] }))
-    const summary = /^\/api\/agents\/([^/]+)\/conversation-summaries$/u.exec(path)
+    if (['/api/v1/messaging/alerts', '/api/v1/integrations/products', '/api/v1/tasks', '/api/v1/integrations/dashboards',
+      '/api/v1/knowledge/recent-pages', `/api/v1/tasks/projects/${ids.project}/sources`,
+      `/api/v1/tasks/projects/${ids.project}/fields`, `/api/v1/knowledge/tasks/${task.id}/pages`,
+      `/api/v1/tasks/projects/${ids.project}/boards/${board.id}/labels`].includes(path)) return json([])
+    if (path === `/api/v1/tasks/projects/${ids.project}/boards/${board.id}/types`) return json({ types: [] })
+    if (path === `/api/v1/tasks/${task.id}/attachments`) return json(TaskAttachmentListSchema.parse({ attachments: [] }))
+    const summary = /^\/api\/v1\/agents\/([^/]+)\/conversation-summaries$/u.exec(path)
     if (summary) {
       const agent = agents.find((row) => row.id === summary[1])
       const offset = Number(url.searchParams.get('cursor') ?? 0)
@@ -127,9 +127,9 @@ export const menuSavedReadFixture = () => {
         hasMore: offset + limit < 20, nextCursor: offset + limit < 20 ? String(offset + limit) : null, prevCursor: null,
       } } })
     }
-    if (path === '/api/projects') return json(projects)
-    if (path === '/api/channels') return json(navigationChannels)
-    if (path === '/api/projects/directory') {
+    if (path === '/api/v1/tasks/projects') return json(projects)
+    if (path === '/api/v1/messaging/channels') return json(navigationChannels)
+    if (path === '/api/v1/tasks/projects/directory') {
       directoryRequests.push(Object.fromEntries(url.searchParams))
       if (status !== 200) return route.fulfill({ status, json: { error: { code: 'READ_FAILED', message: 'Try again' } } })
       const limit = Number(url.searchParams.get('limit') ?? 25)
@@ -152,13 +152,13 @@ export const menuSavedReadFixture = () => {
         json: { error: { code: 'READ_FAILED', message: 'Try again' } } })
       return json({ tasks: [currentTask()], truncated: false, epics: [epic] })
     }
-    if (path === `/api/tasks/${task.id}/transition` && route.request().method() === 'POST') {
+    if (path === `/api/v1/tasks/${task.id}/transition` && route.request().method() === 'POST') {
       pending.push(path)
       if (transitionBarrier) await transitionBarrier
       return route.fulfill({ status: 503,
         json: { error: { code: 'TRANSITION_REJECTED', message: 'Transition rejected' } } })
     }
-    if (path === `/api/tasks/${task.id}` && route.request().method() === 'PATCH') {
+    if (path === `/api/v1/tasks/${task.id}` && route.request().method() === 'PATCH') {
       const patch = route.request().postDataJSON()
       if (Object.keys(patch).length !== 1 || typeof patch.title !== 'string') {
         unexpected.push(`PATCH ${path} unsupported payload`)
@@ -169,19 +169,19 @@ export const menuSavedReadFixture = () => {
       detailRevision += 1
       return json(currentTask())
     }
-    if (path === `/api/tasks/${task.id}` && route.request().method() === 'GET') return json({ ...currentTask(),
+    if (path === `/api/v1/tasks/${task.id}` && route.request().method() === 'GET') return json({ ...currentTask(),
       boardPlacement: { boardId: board.id, columnId: board.columns[0].id, position: 0 }, parent: null, progress: null })
-    if (path === `/api/tasks/${task.id}/work`) return json(TaskTicketWorkRecordSchema.parse({
+    if (path === `/api/v1/tasks/${task.id}/work`) return json(TaskTicketWorkRecordSchema.parse({
       records: [], lastSkip: null, history: [], viewerCanEditBoard: true,
     }))
-    if (path === `/api/tasks/${task.id}/comments`) return json(TaskCommentListSchema.parse({
+    if (path === `/api/v1/tasks/${task.id}/comments`) return json(TaskCommentListSchema.parse({
       comments: [], nextCursor: null, total: 0,
     }))
-    if (path === `/api/tasks/${epic.id}`) return json({ ...currentTask(), ...epic,
+    if (path === `/api/v1/tasks/${epic.id}`) return json({ ...currentTask(), ...epic,
       parentTaskId: null, parent: null,
       boardPlacement: { boardId: board.id, columnId: board.columns[0].id, position: 0 } })
-    if (path === `/api/projects/${ids.project}/members`) return json([])
-    if (path === '/api/tasks/assignees') return json([])
+    if (path === `/api/v1/tasks/projects/${ids.project}/members`) return json([])
+    if (path === '/api/v1/tasks/assignees') return json([])
     return source.respond(route)
   }
   return {

@@ -206,8 +206,8 @@ an address of `{baseUrl}`), so one mechanism serves every app
   shared default, a person's override on a shared connection) holds its own
   envelope, and a key submitted without its fields is refused, so one
   person's credential is never sent to another person's destination;
-- the API route (`POST /api/mcp/instances/:id/secret`), the chat card's key
-  form (`POST /api/agent-app-connection-requests/:id/secret`) and the
+- the API route (`POST /api/v1/integrations/mcp/instances/:id/secret`), the chat card's key
+  form (`POST /api/v1/integrations/agent-app-connection-requests/:id/secret`) and the
   connection-card handoff all carry `connectionFields`.
 
 The admin renders the declared fields with one component,

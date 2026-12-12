@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Ātruma ierobežojumi",
     "window": "Ierobežojumi darbojas fiksētos logos un tiek piemēroti pirms pieprasījuma satura pat nolasīšanas. Noraidīts pieprasījums ir <code>429</code> ar kodu <code>RATE_LIMITED</code> un galveni <code>Retry-After</code> sekundēs.",
-    "buckets": "Lielākā daļa grozu ir atslēgti pēc klienta IP; tie, kas ir jutīgi pret akreditācijas datnēm — pieteikšanās, atjaunošana, paroles atkārtota pārbaude, MCP akreditācijas datņu ieraksti —, papildus glabā skaitītāju katram kontam un noraida, kad <em>jebkurš</em> no tiem tiek sasniegts, tāpēc gan viena adrese, kas mēģina pieteikties daudzos kontos, gan viens konts, kuram uzbrūk no daudzām adresēm, ietriecas sienā. Pieteikšanās pēc noklusējuma ir 10 mēģinājumi uz IP un 5 uz e-pasta adresi desmit minūtēs; ziņas publicēšana pēc noklusējuma ir 60 minūtē; ieraksti <code>/api/agents</code> ceļā — 60 minūtē. Katru slieksni var konfigurēt katrā izvietojumā, tāpēc uztveriet šos kā piegādātos noklusējumus, nevis līgumu. Veselības pārbaudes un reāllaika straumes ir atbrīvotas."
+    "buckets": "Lielākā daļa grozu ir atslēgti pēc klienta IP; tie, kas ir jutīgi pret akreditācijas datnēm — pieteikšanās, atjaunošana, paroles atkārtota pārbaude, MCP akreditācijas datņu ieraksti —, papildus glabā skaitītāju katram kontam un noraida, kad <em>jebkurš</em> no tiem tiek sasniegts, tāpēc gan viena adrese, kas mēģina pieteikties daudzos kontos, gan viens konts, kuram uzbrūk no daudzām adresēm, ietriecas sienā. Pieteikšanās pēc noklusējuma ir 10 mēģinājumi uz IP un 5 uz e-pasta adresi desmit minūtēs; ziņas publicēšana pēc noklusējuma ir 60 minūtē; ieraksti <code>/api/v1/agents</code> ceļā — 60 minūtē. Katru slieksni var konfigurēt katrā izvietojumā, tāpēc uztveriet šos kā piegādātos noklusējumus, nevis līgumu. Veselības pārbaudes un reāllaika straumes ir atbrīvotas."
   },
   "realtime": {
     "heading": "Reāllaiks",
     "intro": "Saraksta aptaujāšana ir nepareizs veids, kā sekot sarunai. Tā vietā ir trīs straumēšanas galapunkti:",
-    "events": "<code>GET /api/events/stream</code> — servera nosūtītie notikumi visam, ko parakstījusies persona var redzēt.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — servera nosūtītie notikumi vienam pavedienam. Tas ievēro <code>Last-Event-ID</code>, tāpēc atkārtota savienošanās turpina, nevis sāk no jauna.",
-    "activity": "<code>GET /api/activity</code> — WebSocket, kas pārnes aktivitātes plūsmu.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — servera nosūtītie notikumi visam, ko parakstījusies persona var redzēt.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — servera nosūtītie notikumi vienam pavedienam. Tas ievēro <code>Last-Event-ID</code>, tāpēc atkārtota savienošanās turpina, nevis sāk no jauna.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — WebSocket, kas pārnes aktivitātes plūsmu.",
     "token": "Pārlūkprogrammas nevar iestatīt galvenes WebSocket rokasspiedienā, tāpēc WebSocket maršruts pieņem piekļuves pilnvaru arī kā vaicājuma parametru <code>?token=</code>. Tā ir vienīgā vieta, kur pilnvarai ir jāatrodas URL; visi citi maršruti to pieņem galvenē."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Ziņai nepieciešams vai nu <code>content</code> saturs, vai vismaz viens augšupielādēts pielikums. Nosūtiet <code>Idempotency-Key</code>, un atkārtoti nosūtīts pieprasījums atrisinās uz ziņu, ko radīja pirmais mēģinājums, nevis ievietos otru kopiju.",
       "created": "Jauna ziņa ir <code>201</code>:",
       "replay": "Tā paša idempotences atslēgas atkārtojums atbild ar <code>200</code> un sākotnējo ziņu un tukšu <code>pendingAgentInvites</code>, jo pirmais mēģinājums jau veica brīdināšanu un nosūtīšanu, ko masīvs apraksta.",
-      "refusals": "Divi noraidījumi šajā maršrutā ir vērts apstrādāt skaidri. Saturs, kas pārsniedz tērzēšanas garuma ierobežojumu, ir <code>413 MESSAGE_TOO_LARGE</code>, un pareizā atbilde ir augšupielādēt tekstu kā failu. Saturs, kas strukturāli izskatās pēc akreditācijas datnes, ir <code>422 SECRET_INTERCEPTED</code> — serveris noraida pirms ziņas saglabāšanas, nosūtīšanas vai reģistrēšanas, un akreditācijas datne pieder <code>/api/secrets</code>."
+      "refusals": "Divi noraidījumi šajā maršrutā ir vērts apstrādāt skaidri. Saturs, kas pārsniedz tērzēšanas garuma ierobežojumu, ir <code>413 MESSAGE_TOO_LARGE</code>, un pareizā atbilde ir augšupielādēt tekstu kā failu. Saturs, kas strukturāli izskatās pēc akreditācijas datnes, ir <code>422 SECRET_INTERCEPTED</code> — serveris noraida pirms ziņas saglabāšanas, nosūtīšanas vai reģistrēšanas, un akreditācijas datne pieder <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

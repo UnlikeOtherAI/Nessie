@@ -13,7 +13,7 @@ import {
   resolveInsightId,
 } from '@nessie/team-admin'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RequestWithRawBody } from '../lib/server-context.js'
 import {
   ExternalAgentSyncError,
@@ -30,9 +30,9 @@ import type { RouteDeps } from './types.js'
 /**
  * External-agent history hydration + proactive-insight delivery (DeepSignal
  * integration plan §6). Three surfaces:
- *   - `POST /api/channels/:channelId/external-sync` — pull DeepSignal history
+ *   - `POST /api/v1/integrations/channels/:channelId/external-sync` — pull DeepSignal history
  *     into the channel (member-gated).
- *   - `PUT  /api/integrations/products/:productSlug/webhook-secret` — org admin
+ *   - `PUT  /api/v1/integrations/products/:productSlug/webhook-secret` — org admin
  *     sets the per-org inbound-webhook signing secret.
  *   - `POST /api/integrations/deepsignal/events` — unauthenticated, HMAC-verified
  *     receiver for `insight.surfaced`. It verifies, decides whether the event
@@ -78,7 +78,7 @@ export const registerExternalAgentRoutes = (app: FastifyInstance, deps: RouteDep
   const secretResolver = createMcpSecretResolver(prisma, encryptionKeyRing)
 
   // ─── History hydration ────────────────────────────────────────────────────
-  app.post('/api/channels/:channelId/external-sync', async (request, reply) => {
+  app.post('/api/v1/integrations/channels/:channelId/external-sync', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -135,7 +135,7 @@ export const registerExternalAgentRoutes = (app: FastifyInstance, deps: RouteDep
   })
 
   // ─── Per-org webhook signing secret (admin/owner) ─────────────────────────
-  app.put('/api/integrations/products/:productSlug/webhook-secret', async (request, reply) => {
+  app.put('/api/v1/integrations/products/:productSlug/webhook-secret', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -162,7 +162,7 @@ export const registerExternalAgentRoutes = (app: FastifyInstance, deps: RouteDep
       }
       throw error
     }
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
   // ─── Unauthenticated insight webhook receiver ─────────────────────────────

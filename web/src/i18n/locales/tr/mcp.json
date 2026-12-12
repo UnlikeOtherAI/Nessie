@@ -7,7 +7,7 @@
     "heading": "Nessie bunun iki tarafında da durur",
     "intro": "Bunu kesin olarak belirtmekte fayda var, çünkü iki yarı kolayca karıştırılır ve bilerek farklı yollarda yaşarlar.",
     "items": [
-      "<strong>Dışa doğru.</strong> Nessie bir MCP <em>istemcisidir</em>. Başkasının çalıştırdığı sunucuları bağlarsınız ve onların sunduğu araçlar, ajanlarınızın kullanabileceği araçlar olur. Yönetim yüzeyi <code>/api/mcp/*</code>’tır.",
+      "<strong>Dışa doğru.</strong> Nessie bir MCP <em>istemcisidir</em>. Başkasının çalıştırdığı sunucuları bağlarsınız ve onların sunduğu araçlar, ajanlarınızın kullanabileceği araçlar olur. Yönetim yüzeyi <code>/api/v1/integrations/mcp/*</code>’tır.",
       "<strong>İçeri doğru.</strong> Nessie aynı zamanda bir MCP <em>sunucusudur</em>. Başka bir yerde çalışan bir ajan — bir geliştiricinin makinesindeki Claude Code ya da Codex — panolarınızı ve belgelerinizi çağırabilir. Bu uç nokta <code>POST /mcp</code>’tir ve bilerek <code>/api</code>’nin dışındadır; böylece iki zıt anlam tek bir yol bölümü uzaklığında kalmaz."
     ]
   },
@@ -37,8 +37,8 @@
         "Bir <strong>katalog girdisi</strong>, bir sunucunun tanımıdır — adı, aktarımı, nasıl kimlik doğruladığı. Bir kez yazılır ve paylaşılabilir.",
         "Bir <strong>örnek</strong>, o girdinin tek bir kapsamda kurulmuş hâlidir; ona ulaşan kimlik bilgileriyle birlikte. Herhangi bir uygulama için istediğiniz kadar örnek bağlayabilirsiniz — farklı takımlarda veya aynı hedef kitle içinde."
       ],
-      "appStore": "Açın <strong>Apps</strong> içiçinde find bir listing ve yönet its connections. Operators ebilir read underlying entries ve instances at <code>/api/mcp/catalog</code> ve <code>/api/mcp/instances</code>.",
-      "discovery": "Bir sunucu henüz katalogda değilse, <code>POST /api/mcp/discover</code> bir URL alır ve sunucunun kendisi hakkında söylediklerini geri okur; <code>POST /api/mcp/library/import</code> ise herkese açık sunucu kütüphanesinden bir girdi çeker. İlk çalıştırmadaki bir bağlantı, <code>POST /api/apps/custom</code> ile doğrudan bir URL’den de oluşturulabilir."
+      "appStore": "Açın <strong>Apps</strong> içiçinde find bir listing ve yönet its connections. Operators ebilir read underlying entries ve instances at <code>/api/v1/integrations/mcp/catalog</code> ve <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Bir sunucu henüz katalogda değilse, <code>POST /api/v1/integrations/mcp/discover</code> bir URL alır ve sunucunun kendisi hakkında söylediklerini geri okur; <code>POST /api/v1/integrations/mcp/library/import</code> ise herkese açık sunucu kütüphanesinden bir girdi çeker. İlk çalıştırmadaki bir bağlantı, <code>POST /api/v1/integrations/apps/custom</code> ile doğrudan bir URL’den de oluşturulabilir."
     },
     "transports": {
       "heading": "Aktarımlar",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Nessie sunucuya nasıl kimlik doğrular",
       "methods": "Bir katalog girdisi beş yöntemden birini bildirir: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> ya da <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> bir başlık enjeksiyonudur ve girdi hangi başlığın ve hangi önekin kullanılacağını söyler — yani <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> ve <code>X-Auth-Token: Token …</code> hepsi farklı yapılandırılmış aynı yöntemdir. Anahtarın kendisi <code>POST /api/mcp/instances/:instanceId/secret</code> ile bir kez yapıştırılır ve bir daha asla okunamaz; örnek rotalarından hiçbir yanıt bir kimlik bilgisi başvurusu taşımaz.",
-      "oauth": "<code>oauth2</code> iki biçimde gelir. Sabit uç noktaları olan bir sunucunun bunları katalog girdisinde vardır. Standart meta veri yayımlayan bir sunucu için hiçbir şey yapılandırılmaz: Nessie korunan kaynak ve yetkilendirme sunucusu belgelerini okur ve dinamik istemci kaydıyla ya da kendi well-known yolunda yayımladığı istemci kimliği meta veri belgesiyle kendisine bir istemci üretir. Her iki durumda da el sıkışma <code>POST /api/mcp/instances/:instanceId/oauth/start</code> ve ardından sağlayıcının <code>GET /api/mcp/oauth/callback</code>’a geri yönlendirmesidir. Durum belirteci tek kullanımlıktır, veritabanında tutulur ve on dakika geçerlidir; PKCE her zaman kullanılır.",
+      "apiKey": "<code>api_key</code> bir başlık enjeksiyonudur ve girdi hangi başlığın ve hangi önekin kullanılacağını söyler — yani <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> ve <code>X-Auth-Token: Token …</code> hepsi farklı yapılandırılmış aynı yöntemdir. Anahtarın kendisi <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> ile bir kez yapıştırılır ve bir daha asla okunamaz; örnek rotalarından hiçbir yanıt bir kimlik bilgisi başvurusu taşımaz.",
+      "oauth": "<code>oauth2</code> iki biçimde gelir. Sabit uç noktaları olan bir sunucunun bunları katalog girdisinde vardır. Standart meta veri yayımlayan bir sunucu için hiçbir şey yapılandırılmaz: Nessie korunan kaynak ve yetkilendirme sunucusu belgelerini okur ve dinamik istemci kaydıyla ya da kendi well-known yolunda yayımladığı istemci kimliği meta veri belgesiyle kendisine bir istemci üretir. Her iki durumda da el sıkışma <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code> ve ardından sağlayıcının <code>GET /api/mcp/oauth/callback</code>’a geri yönlendirmesidir. Durum belirteci tek kullanımlıktır, veritabanında tutulur ve on dakika geçerlidir; PKCE her zaman kullanılır.",
       "personal": "Bir kural insanları şaşırtır: bir kuruluş sahibi bile kişisel ya da OAuth belirtecini başka birine ekleyemez. Paylaşılan bir kimlik bilgisi yalnızca öyle doğrulanmış bir API anahtarı girdisi için mümkündür; diğer her şey reddedilir. Bir kişiye ait bir kimlik bilgisi, o kişiye ait bir kimlik bilgisi olarak kalır."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Araç çağrılarında onay kapıları",
-      "body": "Bazı araç çağrıları durur ve bir kişiyi bekler. Bu olduğunda çalıştırma başarısız olmaz: çağrı dondurulur — araç adı, argümanlarının bir özeti ve devam etmek için yeterli durum — ve bir onay isteği, birinin yanıtlaması için <code>/api/approvals</code>’ta belirir. Devam etmek idempotenttir; bu nedenle yinelenen bir onay çağrıyı iki kez çalıştıramaz. Karar veren kişi, ne istendiğinin sınırlı bir özetini görür; tam argümanlar ve kaynak çalıştırma sunucu tarafında kalır.",
+      "body": "Bazı araç çağrıları durur ve bir kişiyi bekler. Bu olduğunda çalıştırma başarısız olmaz: çağrı dondurulur — araç adı, argümanlarının bir özeti ve devam etmek için yeterli durum — ve bir onay isteği, birinin yanıtlaması için <code>/api/v1/workflows/approvals</code>’ta belirir. Devam etmek idempotenttir; bu nedenle yinelenen bir onay çağrıyı iki kez çalıştıramaz. Karar veren kişi, ne istendiğinin sınırlı bir özetini görür; tam argümanlar ve kaynak çalıştırma sunucu tarafında kalır.",
       "intro": "İki ayrı kapı vardır ve farklı yapılandırılırlar.",
       "items": [
         "<strong>Yapısal kapılar</strong>, belirli yerleşik araçların bir özelliğidir ve yapılandırılamaz. Bir ajanın kendi posta kutusundan ya da bağlı bir posta kutusundan e-posta göndermek, bir Gmail taslağı göndermek, bir posta hesabının bağlantısını kesmek, bir takvim etkinliği oluşturmak, değiştirmek ya da iptal etmek ve tarayıcının oturum açmadığı bir siteye yazacak bir tarayıcı eylemi, bu şekilde kapılanır. Olağan 30 dakika yerine yanıtlanması için 24 saatlik bir pencere alırlar.",

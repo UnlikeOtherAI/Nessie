@@ -37,13 +37,13 @@ test('overlapping signed resource reads retain their own identity and attempt', 
     },
   })
   await api.prepareEvidenceActors([s.authorId])
-  const privateUrl = '/api/knowledge-base/pages/' + s.restrictedPage.id
+  const privateUrl = '/api/v1/knowledge/pages/' + s.restrictedPage.id
   const [shared, withdrawn, control, collection] = await Promise.all([
     api.withEvidenceAttempt('owner-shared', () => api.observeRead(s.sharedPage.id)),
     api.withEvidenceAttempt('owner-withdrawn', () => api.observeRead(s.restrictedPage.id)),
     api.withEvidenceAttempt('author-control', () => api.observeRecipient(privateUrl, s.authorId)),
     api.withEvidenceAttempt('author-collection', () =>
-      api.observeSignedResource('GET', '/api/knowledge-base/spaces/' + s.privateSpaceId + '/pages',
+      api.observeSignedResource('GET', '/api/v1/knowledge/spaces/' + s.privateSpaceId + '/pages',
         undefined, s.authorId)),
   ])
   assert.deepEqual([shared.status, withdrawn.status, control.status, collection.status], [200, 403, 200, 200])

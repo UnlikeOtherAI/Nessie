@@ -58,7 +58,7 @@ const asPerson = async <T>(
 /**
  * The person's Calendars list: their own provider accounts in this team and
  * the calendars kept in Nessie they may read, without events.
- * `GET /api/calendars`'s function.
+ * `GET /api/v1/comms/calendars`'s function.
  */
 export const listCalendarsForPerson = (
   prisma: PrismaClient, actorContext: AuthorizedActionContext,

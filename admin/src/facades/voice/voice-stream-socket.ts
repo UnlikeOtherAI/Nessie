@@ -33,7 +33,7 @@ export const redactVoiceUrlSecrets = (value: string): string =>
     .replace(/([?&](?:access_token|token|key)=)[^&\s]+/gi, '$1[redacted]')
     .replace(/(bearer\s+)[^\s]+/gi, '$1[redacted]')
 
-/** Resolves the WebSocket URL for `/api/voice/sessions/:id/stream` (keeping tokens out of errors). */
+/** Resolves the WebSocket URL for `/api/v1/messaging/voice/sessions/:id/stream` (keeping tokens out of errors). */
 export const resolveVoiceStreamUrl = (streamPath: string, token?: string | null): string => {
   const baseUrl = getBaseUrl()
   const origin = baseUrl || window.location.origin

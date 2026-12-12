@@ -30,7 +30,7 @@ const installWorld = async (context, { projectDocuments = false } = {}) => {
   )
   const deletes = []
   const moves = []
-  await context.route('**/api/knowledge-base/pages/*', async route => {
+  await context.route('**/api/v1/knowledge/pages/*', async route => {
     if (route.request().method() !== 'DELETE') return route.fallback()
     const id = new URL(route.request().url()).pathname.split('/').at(-1)
     deletes.push(id)
@@ -47,7 +47,7 @@ const installWorld = async (context, { projectDocuments = false } = {}) => {
     for (let index = pages.length - 1; index >= 0; index--) if (doomed.has(pages[index].id)) pages.splice(index, 1)
     await route.fulfill({ json: { data: { ...removed, status: 'archived' } } })
   })
-  await context.route('**/api/knowledge-base/pages/*/move', async route => {
+  await context.route('**/api/v1/knowledge/pages/*/move', async route => {
     const id = new URL(route.request().url()).pathname.split('/').at(-2)
     const body = route.request().postDataJSON()
     moves.push({ id, parentPageId: body.parentPageId })
@@ -57,7 +57,7 @@ const installWorld = async (context, { projectDocuments = false } = {}) => {
     await route.fulfill({ json: { data: page } })
   })
   // Get Info's walk: everything under the folder, as the server counts it.
-  await context.route('**/api/knowledge-base/pages/*/info', async route => {
+  await context.route('**/api/v1/knowledge/pages/*/info', async route => {
     const id = new URL(route.request().url()).pathname.split('/').at(-2)
     const counts = { folders: 0, documents: 0, files: 0, spreadsheets: 0 }
     const walk = (parent) => {

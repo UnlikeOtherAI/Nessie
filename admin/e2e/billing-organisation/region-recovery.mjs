@@ -25,10 +25,10 @@ export const verifyRegionRecovery = async ({ browser, device, width, output, cre
     await context.route('**/api/**', async route => {
       const request = route.request(), path = new URL(request.url()).pathname
       const json = data => route.fulfill({ json: { data } })
-      if (path === '/api/billing/capability') return json({ canManageBilling: true,
+      if (path === '/api/v1/billing-platform/billing/capability') return json({ canManageBilling: true,
         canReadTeamUsage: false, canReadStatement: true,
         scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
-      if (path === '/api/billing/region') {
+      if (path === '/api/v1/billing-platform/billing/region') {
         if (request.method() === 'POST') {
           choices.push(request.postDataJSON())
           assert.deepEqual(request.postDataJSON(), { region: 'US' })
@@ -37,14 +37,14 @@ export const verifyRegionRecovery = async ({ browser, device, width, output, cre
         return json({ region: chosen ? 'US' : null, currency: chosen ? 'USD' : null, can_set: !chosen,
           suggested_region: null, suggested_currency: null, suggested_from: null })
       }
-      if (path === '/api/billing/overview') {
+      if (path === '/api/v1/billing-platform/billing/overview') {
         overviewReads++
         const data = organisationOverview({ credits, statement, subject })
         if (!chosen) data.sections.funding = { state: 'pending_reconciliation', code: 'BILLING_REGION_REQUIRED',
           message: 'Choose the organisation billing region to continue.' }
         return json(data)
       }
-      if (path === '/api/billing/recurring-addons') {
+      if (path === '/api/v1/billing-platform/billing/recurring-addons') {
         addonReads++
         return json(organisationAddons(subject, 'sandbox', 'region-displayed-context', true).recurring_addons)
       }

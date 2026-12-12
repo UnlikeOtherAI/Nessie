@@ -28,7 +28,7 @@ try {
       } } })
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: [] }) })
     })
-    await context.route('**/api/knowledge-base/pages/*/versions/*/download', route => {
+    await context.route('**/api/v1/knowledge/pages/*/versions/*/download', route => {
       assert.equal(route.request().headers().authorization, 'Bearer attachment-viewer-fixture')
       return route.fulfill(refuseDownload ? { status: 503, body: 'Unavailable' } : {
         contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

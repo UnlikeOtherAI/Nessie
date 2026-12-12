@@ -155,6 +155,8 @@ test('resolveAffectedApiComponents targets single components, coupled paths, doc
   const globalInputs = [
     'api/src/server.ts',
     'api/src/register-api-routes.ts',
+    'api/src/sections/registry.ts',
+    'api/src/contracts/api-sections.ts',
     'api/src/routes/types.ts',
     'api/src/db/index.ts',
     'api/src/lib/public-origin.ts',

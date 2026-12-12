@@ -2,13 +2,13 @@ import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
 import { ListThreadActivityQuerySchema, ThreadActivityResponseSchema } from '../contracts/thread-activity.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { publishBulkRead } from './publish-bulk-read.js'
 import { listThreadActivity, markThreadActivityRead, ThreadActivityReadChangedError } from '../services/thread-activity.js'
 import type { RouteDeps } from './types.js'
 
 export const registerThreadActivityRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/threads/activity', async (request, reply) => {
+  app.get('/api/v1/messaging/threads/activity', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!deps.requireUserActor(actorContext, reply)) return reply
@@ -37,7 +37,7 @@ export const registerThreadActivityRoutes = (app: FastifyInstance, deps: RouteDe
     }
   })
 
-  app.post('/api/threads/activity/read', async (request, reply) => {
+  app.post('/api/v1/messaging/threads/activity/read', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
 
@@ -49,6 +49,6 @@ export const registerThreadActivityRoutes = (app: FastifyInstance, deps: RouteDe
       userId: actorContext.actor.actorId,
     })
     await publishBulkRead(deps, actorContext, changed)
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 }

@@ -20,7 +20,7 @@ import '../../src/providers/notifications.css'
 
 /**
  * The Tables screens over mock data: the real pages and dialogs, fed by a
- * stubbed `fetch` in the `/api/tables` wire shapes (./mock-api.ts).
+ * stubbed `fetch` in the `/api/v1/tables` wire shapes (./mock-api.ts).
  *
  * Switches, all in the query string:
  *   page=list|table|deleted|import|row  which screen (default list)

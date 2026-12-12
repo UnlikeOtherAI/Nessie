@@ -92,14 +92,14 @@
   "rateLimits": {
     "heading": "Užklausų ribos",
     "window": "Ribos taikomos fiksuotame laiko lange ir įvykdomos dar prieš skaitant užklausos turinį. Atmesta užklausa yra <code>429</code> su kodu <code>RATE_LIMITED</code> ir <code>Retry-After</code> antraštė sekundėmis.",
-    "buckets": "Dauguma krepšių susieti su kliento IP adresu; į kredencialams jautrius — prisijungimą, atnaujinimą, slaptažodžio patvirtinimą iš naujo, MCP įgaliojimų rašymą — taip pat įeina skaitiklis kiekvienai paskyrai, ir užklausa atmetama, kai suveikia <em>bet kuris</em>, todėl vienas adresas, pliekiantis daugelį paskyrų, ir viena paskyra, puolama iš daugelio adresų, susiduria su siena. Prisijungimas pagal numatytuosius nustatymus leidžia 10 bandymų iš IP ir 5 iš el. pašto adreso per dešimt minučių; žinutės siuntimas — 60 per minutę; rašymas keliuose <code>/api/agents</code> — 60 per minutę. Kiekvieną ribą galima konfigūruoti pagal diegimą, todėl šiuos numatytuosius nustatymus laikykite tik išsiųstais, o ne sutartimi. Sveikatos patikros ir realaus laiko srautai neapribojami."
+    "buckets": "Dauguma krepšių susieti su kliento IP adresu; į kredencialams jautrius — prisijungimą, atnaujinimą, slaptažodžio patvirtinimą iš naujo, MCP įgaliojimų rašymą — taip pat įeina skaitiklis kiekvienai paskyrai, ir užklausa atmetama, kai suveikia <em>bet kuris</em>, todėl vienas adresas, pliekiantis daugelį paskyrų, ir viena paskyra, puolama iš daugelio adresų, susiduria su siena. Prisijungimas pagal numatytuosius nustatymus leidžia 10 bandymų iš IP ir 5 iš el. pašto adreso per dešimt minučių; žinutės siuntimas — 60 per minutę; rašymas keliuose <code>/api/v1/agents</code> — 60 per minutę. Kiekvieną ribą galima konfigūruoti pagal diegimą, todėl šiuos numatytuosius nustatymus laikykite tik išsiųstais, o ne sutartimi. Sveikatos patikros ir realaus laiko srautai neapribojami."
   },
   "realtime": {
     "heading": "Realus laikas",
     "intro": "Sąrašo apklausa — neteisingas būdas sekti pokalbį. Vietoj jos yra trys srautų galiniai taškai:",
-    "events": "<code>GET /api/events/stream</code> — serverio siunčiami įvykiai visam, ką prisijungęs asmuo gali matyti.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — serverio siunčiami įvykiai vienai gijai. Jis gerbia <code>Last-Event-ID</code>, todėl prisijungimas iš naujo tęsiasi, o ne pradedamas iš naujo.",
-    "activity": "<code>GET /api/activity</code> — WebSocket, perduodantis veiklos srautą.",
+    "events": "<code>GET /api/v1/messaging/events/stream</code> — serverio siunčiami įvykiai visam, ką prisijungęs asmuo gali matyti.",
+    "thread": "<code>GET /api/v1/messaging/threads/:threadId/stream</code> — serverio siunčiami įvykiai vienai gijai. Jis gerbia <code>Last-Event-ID</code>, todėl prisijungimas iš naujo tęsiasi, o ne pradedamas iš naujo.",
+    "activity": "<code>GET /api/v1/messaging/activity</code> — WebSocket, perduodantis veiklos srautą.",
     "token": "Naršyklės negali nustatyti antraščių WebSocket rankos paspaudime, todėl WebSocket maršrutas taip pat priima prieigos žetoną kaip <code>?token=</code> užklausos parametrą. Tai vienintelė vieta, kur žetonas priklauso URL; visi kiti maršrutai jį ima iš antraštės."
   },
   "families": {
@@ -207,7 +207,7 @@
       "intro": "Žinutei reikia arba kažkokio <code>content</code>, arba bent vieno įkelto priedo. Pateikite <code>Idempotency-Key</code>, ir pakartota užklausa išsisprendžia į žinutę, kurią sukūrė pirmasis bandymas, o ne skelbia antrą kopiją.",
       "created": "Nauja žinutė yra <code>201</code>:",
       "replay": "Pakartotinis tokio paties idempotencijos rakto kvietimas atsako <code>200</code> su pradine žinute ir tuščiu <code>pendingAgentInvites</code>, nes pirmasis bandymas jau atliko įspėjimą ir siuntimą, kuriuos aprašo masyvas.",
-      "refusals": "Verta aiškiai tvarkyti du šio maršruto atmetimus. Turinys, viršijantis pokalbio ilgio ribą, yra <code>413 MESSAGE_TOO_LARGE</code>, ir tinkamas atsakas — įkelti tekstą kaip failą. Turinys, struktūriškai panašus į kredencialą, yra <code>422 SECRET_INTERCEPTED</code> — serveris atmeta prieš tai, kai žinutė išsaugoma, siunčiama ar įrašoma į žurnalą, o kredencialas priklauso <code>/api/secrets</code>."
+      "refusals": "Verta aiškiai tvarkyti du šio maršruto atmetimus. Turinys, viršijantis pokalbio ilgio ribą, yra <code>413 MESSAGE_TOO_LARGE</code>, ir tinkamas atsakas — įkelti tekstą kaip failą. Turinys, struktūriškai panašus į kredencialą, yra <code>422 SECRET_INTERCEPTED</code> — serveris atmeta prieš tai, kai žinutė išsaugoma, siunčiama ar įrašoma į žurnalą, o kredencialas priklauso <code>/api/v1/workflows/secrets</code>."
     }
   }
 }

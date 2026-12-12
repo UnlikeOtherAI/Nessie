@@ -22,7 +22,7 @@ assert.ok(requestedWidth === 50 || requestedWidth === 90)
 const spaceCount = requestedWidth === 90 ? 6 : 5
 const compareSerial = process.env.NESSIE_PERMISSION_PAGE_COMPARE_SERIAL === '1'
 const widths = compareSerial ? [1, requestedWidth] : [requestedWidth]
-const route = '/api/knowledge-base/pages/:pageId'
+const route = '/api/v1/knowledge/pages/:pageId'
 const digest = (value: string) => createHash('sha256').update(value).digest('hex')
 const revision = () => execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 
@@ -174,7 +174,7 @@ test('check signed document permissions in a concurrent batch', { timeout: 180_0
     const token = credentials.get(item.userId)
     assert.ok(token)
     const headers = { authorization: 'Bearer ' + token, ...(attempt ? { 'x-permissions-attempt': attempt } : {}) }
-    const response = await fetch(address + '/api/knowledge-base/pages/' + item.pageId, { headers })
+    const response = await fetch(address + '/api/v1/knowledge/pages/' + item.pageId, { headers })
     const body = await response.text()
     const json = JSON.parse(body)
     const observedBody = json.data?.latestVersion?.body

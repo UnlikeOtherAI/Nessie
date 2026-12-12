@@ -112,7 +112,7 @@ struct NewsletterEditor: View {
               UUID(uuidString: folder["pageId"].text) != nil, UUID(uuidString: folder["spaceId"].text) != nil else {
           throw ChatFailure(message: newsletterText("native.pictureLimit"))
         }
-        let path = "/api/knowledge-base/spaces/" + folder["spaceId"].text + "/files?parentPageId=" + folder["pageId"].text
+        let path = "/api/v1/knowledge/spaces/" + folder["spaceId"].text + "/files?parentPageId=" + folder["pageId"].text
         _ = try await store.api.upload(Data(contentsOf: url, options: .mappedIfSafe), name: url.lastPathComponent, mime: mime, path: path)
         await store.refresh()
       }

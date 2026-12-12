@@ -18,7 +18,7 @@ export const useCustomAppTransport = (appId: string, enabled: boolean) =>
     placeholderData: undefined,
     queryFn: async (api) => {
       const entry = CatalogTransportSchema.parse(
-        await api.get<unknown>(`/api/mcp/catalog/${encodeURIComponent(appId)}`),
+        await api.get<unknown>(`/api/v1/integrations/mcp/catalog/${encodeURIComponent(appId)}`),
       )
       return { transport: entry.defaultTransportConfig.transport, url: entry.defaultTransportConfig.url }
     },
@@ -29,5 +29,5 @@ export const useCorrectCustomAppTransport = () =>
   useApiMutation({
     invalidate: [APPS_QUERY_KEY],
     mutationFn: (api, { appId, transport }: { appId: string; transport: 'http' | 'sse' }) =>
-      api.patch<unknown>(`/api/mcp/catalog/${encodeURIComponent(appId)}/transport`, { transport }),
+      api.patch<unknown>(`/api/v1/integrations/mcp/catalog/${encodeURIComponent(appId)}/transport`, { transport }),
   })

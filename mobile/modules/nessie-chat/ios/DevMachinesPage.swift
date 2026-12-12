@@ -17,7 +17,7 @@ struct DevMachinesPage: View {
   var body: some View {
     List {
       DevRead(
-        api: api, path: "/api/dev/machines", loadingKey: "machines.loading", errorKey: "machines.loadError",
+        api: api, path: "/api/v1/executors/dev/machines", loadingKey: "machines.loading", errorKey: "machines.loadError",
         revision: revision
       ) { data in
         let machines = data["machines"].items
@@ -105,7 +105,7 @@ private struct DevEnvironmentsSection: View {
     let own = machines.filter { $0["viewer"]["owns"].yes }
     Section {
       DevRead(
-        api: api, path: "/api/dev/environments", loadingKey: "t3.loading", errorKey: "t3.loadError",
+        api: api, path: "/api/v1/executors/dev/environments", loadingKey: "t3.loading", errorKey: "t3.loadError",
         revision: revision, every: { _ in nil }
       ) { data in
         let rows = data["environments"].items
@@ -114,7 +114,7 @@ private struct DevEnvironmentsSection: View {
           VStack(alignment: .leading, spacing: 8) {
             Text(devText("t3.unregistered", ["name": app["label"].text])).fixedSize(horizontal: false, vertical: true)
             Button(devText("t3.useForDev")) {
-              write("/api/dev/environments", "POST", ["instanceId": app["instanceId"].text, "machineId": NSNull()])
+              write("/api/v1/executors/dev/environments", "POST", ["instanceId": app["instanceId"].text, "machineId": NSNull()])
             }
             .buttonStyle(.bordered).disabled(pending)
           }
@@ -150,7 +150,7 @@ private struct DevEnvironmentsSection: View {
       if row["viewerOwns"].yes {
         Picker(devText("t3.columns.runsOn"), selection: Binding(
           get: { row["machineId"].text },
-          set: { write("/api/dev/environments/" + ClientsLink.segment(row.id), "PATCH", ["machineId": $0.isEmpty ? NSNull() : $0]) }
+          set: { write("/api/v1/executors/dev/environments/" + ClientsLink.segment(row.id), "PATCH", ["machineId": $0.isEmpty ? NSNull() : $0]) }
         )) {
           Text(devText("t3.notSet")).tag("")
           ForEach(own, id: \.self) { Text($0["label"].text).tag($0.id) }

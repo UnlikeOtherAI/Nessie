@@ -35,18 +35,18 @@ dbTest('the authenticated Browser interface binds readiness to the requesting do
   })
   t.after(() => app.close())
   const query = '?threadId=' + f.thread.id + '&clientId=' + clientId
-  const list = await app.inject({ method: 'GET', url: '/api/kelpie/presentations' + query })
+  const list = await app.inject({ method: 'GET', url: '/api/v1/integrations/kelpie/presentations' + query })
   assert.equal(list.statusCode, 200)
   assert.equal(list.headers['cache-control'], 'private, no-store')
   assert.deepEqual(list.json().data.requests.map((r: { id: string }) => r.id), [call.id])
   const wrongClient = await app.inject({ method: 'GET',
-    url: '/api/kelpie/presentations?threadId=' + f.thread.id + '&clientId=' + randomUUID() })
+    url: '/api/v1/integrations/kelpie/presentations?threadId=' + f.thread.id + '&clientId=' + randomUUID() })
   assert.deepEqual(wrongClient.json().data.requests, [])
-  const ack = (body: Record<string, unknown>) => app.inject({ method: 'POST', url: '/api/kelpie/presentations/' + call.id + query, payload: body })
+  const ack = (body: Record<string, unknown>) => app.inject({ method: 'POST', url: '/api/v1/integrations/kelpie/presentations/' + call.id + query, payload: body })
   assert.equal((await ack({ clientId: randomUUID(), status: 'failed' })).statusCode, 409)
   assert.equal((await ack({ clientId, status: 'ready', installationId: randomUUID() })).json().data.acknowledged, false)
   await claimKelpieConnection(f.prisma, f.owner, { ...f.hello, capabilities: ['browser.control.v1'] })
   assert.equal((await ack({ clientId, status: 'ready', installationId: f.hello.installationId })).json().data.acknowledged, true)
   actor = { ...actor, tenant: { ...actor.tenant, teamId: randomUUID() as typeof actor.tenant.teamId } }
-  assert.equal((await app.inject({ method: 'GET', url: '/api/kelpie/presentations' + query })).statusCode, 404)
+  assert.equal((await app.inject({ method: 'GET', url: '/api/v1/integrations/kelpie/presentations' + query })).statusCode, 404)
 })

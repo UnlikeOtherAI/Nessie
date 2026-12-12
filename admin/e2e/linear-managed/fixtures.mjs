@@ -72,18 +72,18 @@ export const createManagedFixtures = ({
       body: JSON.stringify({ error: { code, message: 'Internal provider details must stay private.' } }) })
     calls.push({ path, method, body: method === 'PUT' || method === 'POST' ? request.postDataJSON() : null })
     if (path === '/api/auth/accounts') return json({ accounts: [] })
-    if (path === '/api/billing/capability') return json({ canManageBilling: false })
-    if (path === `/api/projects/${ids.project}/boards/${ids.localBoard}/types`) return json([])
-    if (path === '/api/projects') return json([project(ids.project, 'General team work'), project(extra.dev, 'Development')])
-    if (path === `/api/projects/${extra.dev}/members`) return json([])
-    if (path === `/api/projects/${extra.dev}/boards`) return json([{ ...board, projectId: extra.dev },
+    if (path === '/api/v1/billing-platform/billing/capability') return json({ canManageBilling: false })
+    if (path === `/api/v1/tasks/projects/${ids.project}/boards/${ids.localBoard}/types`) return json([])
+    if (path === '/api/v1/tasks/projects') return json([project(ids.project, 'General team work'), project(extra.dev, 'Development')])
+    if (path === `/api/v1/tasks/projects/${extra.dev}/members`) return json([])
+    if (path === `/api/v1/tasks/projects/${extra.dev}/boards`) return json([{ ...board, projectId: extra.dev },
       { ...nativeBoard, projectId: extra.dev }, { ...board, id: extra.all, projectId: extra.dev, name: 'Everything visible' }])
-    if (path === `/api/projects/${ids.project}/boards`) return json([nativeBoard, board,
+    if (path === `/api/v1/tasks/projects/${ids.project}/boards`) return json([nativeBoard, board,
       { ...board, id: extra.fallback, name: 'Unprojected work' }, { ...board, id: extra.history, name: 'Old release history' }])
-    if (path === `/api/projects/${ids.project}/sources`) return json([{ ...base.detail, managedBoards: true,
+    if (path === `/api/v1/tasks/projects/${ids.project}/sources`) return json([{ ...base.detail, managedBoards: true,
       connectionOwnerUserId: owner ? ids.user : ids.watcher }])
-    if (path === `/api/projects/${ids.project}/sources/${ids.source}`) return json({ ...base.detail, managedBoards: true })
-    if (path === `/api/projects/${ids.project}/sources/${ids.source}/linear-boards`) {
+    if (path === `/api/v1/tasks/projects/${ids.project}/sources/${ids.source}`) return json({ ...base.detail, managedBoards: true })
+    if (path === `/api/v1/tasks/projects/${ids.project}/sources/${ids.source}/linear-boards`) {
       if (method === 'GET') {
         if (loading) { await waiting; loading = false }
         if (failed) return error('LINEAR_SETUP_UNAVAILABLE', 503)
@@ -98,19 +98,19 @@ export const createManagedFixtures = ({
           externalProjectName: entry.name, archived: entry.externalProjectId === 'old' })) }
       return json(configuration)
     }
-    if (path === `/api/projects/${ids.project}/boards/${ids.board}/tasks`) return json({ tasks: [task], epics: [], truncated: false })
-    if (path === `/api/tasks/${extra.task}/move`) { task.columnId = request.postDataJSON().columnId; return json(task) }
-    if (path === `/api/tasks/${extra.task}`) return json({ ...task,
+    if (path === `/api/v1/tasks/projects/${ids.project}/boards/${ids.board}/tasks`) return json({ tasks: [task], epics: [], truncated: false })
+    if (path === `/api/v1/tasks/${extra.task}/move`) { task.columnId = request.postDataJSON().columnId; return json(task) }
+    if (path === `/api/v1/tasks/${extra.task}`) return json({ ...task,
       boardPlacement: { boardId: ids.board, columnId: task.columnId, position: 0 } })
-    if (path === `/api/tasks/${extra.task}/work`) return json({ records: [], lastSkip: null, viewerCanEditBoard: true })
-    if (path === `/api/knowledge-base/tasks/${extra.task}/pages`) return json([])
-    if (path === `/api/tasks/${extra.task}/comments`) return json({ comments: [], nextCursor: null })
-    if (path === `/api/tasks/${extra.task}/attachments`) return json({ attachments: [], removed: [] })
-    if (path === `/api/tasks/${extra.task}/epic`) return json(null)
-    if (path === `/api/tasks/${extra.task}/events`) return json({ events: [], nextCursor: null })
-    if (path === `/api/projects/${ids.project}/boards/${ids.board}/types`
-      || path === `/api/projects/${ids.project}/boards/${ids.board}/labels`
-      || path === `/api/projects/${ids.project}/labels` || path === `/api/tasks/${extra.task}/links`) return json([])
+    if (path === `/api/v1/tasks/${extra.task}/work`) return json({ records: [], lastSkip: null, viewerCanEditBoard: true })
+    if (path === `/api/v1/knowledge/tasks/${extra.task}/pages`) return json([])
+    if (path === `/api/v1/tasks/${extra.task}/comments`) return json({ comments: [], nextCursor: null })
+    if (path === `/api/v1/tasks/${extra.task}/attachments`) return json({ attachments: [], removed: [] })
+    if (path === `/api/v1/tasks/${extra.task}/epic`) return json(null)
+    if (path === `/api/v1/tasks/${extra.task}/events`) return json({ events: [], nextCursor: null })
+    if (path === `/api/v1/tasks/projects/${ids.project}/boards/${ids.board}/types`
+      || path === `/api/v1/tasks/projects/${ids.project}/boards/${ids.board}/labels`
+      || path === `/api/v1/tasks/projects/${ids.project}/labels` || path === `/api/v1/tasks/${extra.task}/links`) return json([])
     return base.respond(route, request)
   }
   return { respond, calls, task, base, release: hold, recover: () => { failed = false },

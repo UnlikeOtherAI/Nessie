@@ -15,7 +15,7 @@ runDatabaseTest('comment routes: any reader comments, only the author edits or d
     await h.close()
     await prisma.$disconnect()
   })
-  const base = `/api/tasks/${h.ids.taskId}/comments`
+  const base = `/api/v1/tasks/${h.ids.taskId}/comments`
   const file = await h.upload(h.ids.memberId)
 
   const created = await h.app.inject({
@@ -59,7 +59,7 @@ runDatabaseTest('comment routes: any reader comments, only the author edits or d
   assert.equal(h.published.filter((event) => event.event === 'task.activity').length, 3)
 
   assert.equal((await h.app.inject({ method: 'GET', url: `${base}?cursor=nope` })).statusCode, 400)
-  assert.equal((await h.app.inject({ method: 'GET', url: '/api/tasks/not-a-uuid/comments' })).statusCode, 404)
+  assert.equal((await h.app.inject({ method: 'GET', url: '/api/v1/tasks/not-a-uuid/comments' })).statusCode, 404)
 })
 
 runDatabaseTest('only the authenticated requester can hold ticket work waiting for a computer', async t => {
@@ -77,7 +77,7 @@ runDatabaseTest('only the authenticated requester can hold ticket work waiting f
   const thread = await prisma.thread.create({ data: { channelId: room.id, agentId: agent.id } })
   const work = await prisma.agentTicketWork.create({ data: { taskId, projectId, organizationId, agentId: agent.id,
     threadId: thread.id, status: 'waiting_machine', startedByUserId: memberId } })
-  const hold = () => h.app.inject({ method: 'POST', url: '/api/tasks/' + taskId + '/comments',
+  const hold = () => h.app.inject({ method: 'POST', url: '/api/v1/tasks/' + taskId + '/comments',
     payload: { body: 'Hold merge' } })
   h.as(secondMemberId)
   assert.equal((await hold()).statusCode, 409)

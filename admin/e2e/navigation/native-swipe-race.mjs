@@ -28,7 +28,7 @@ try {
       }
       const fixture = { respond: (route, request) => {
         const path = new URL(request.url()).pathname
-        if (path === '/api/channels') return route.fulfill({ json: { data: [channel] } })
+        if (path === '/api/v1/messaging/channels') return route.fulfill({ json: { data: [channel] } })
         return clients.respond(route, request)
       } }
       const { context, page } = await createCommsPage(browser, fixture, 390, 844, true)

@@ -33,7 +33,7 @@ import {
  * "Calendar").
  */
 export type McpCalendarRuntime = {
-  /** `GET /api/calendar/team-week`'s function. */
+  /** `GET /api/v1/comms/calendar/team-week`'s function. */
   week: (actor: AuthorizedActionContext, query: { from: string; to: string; people: readonly string[] | null }) =>
     ReturnType<typeof readTeamWeekForPerson>
   /** The person's own working hours, time off and what the team sees of their calendar. */
@@ -47,9 +47,9 @@ export type McpCalendarRuntime = {
   removeTimeOff: (actor: AuthorizedActionContext, id: string) => ReturnType<typeof removeOwnTimeOff>
   setSharing: (actor: AuthorizedActionContext, sharing: CalendarVisibility) =>
     ReturnType<typeof setOwnCalendarSharing>
-  /** `POST /api/calendar/meetings`'s function. */
+  /** `POST /api/v1/comms/calendar/meetings`'s function. */
   schedule: (actor: AuthorizedActionContext, meeting: MeetingCreate) => ReturnType<typeof scheduleMeetingForPerson>
-  /** Calendars kept in Nessie: the `/api/calendars` routes' functions. */
+  /** Calendars kept in Nessie: the `/api/v1/comms/calendars` routes' functions. */
   calendars: {
     list: (actor: AuthorizedActionContext) => ReturnType<typeof listCalendarsForPerson>
     create: (actor: AuthorizedActionContext, input: NessieCalendarCreate) => ReturnType<typeof createCalendarForPerson>

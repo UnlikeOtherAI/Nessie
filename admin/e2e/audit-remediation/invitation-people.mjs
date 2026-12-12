@@ -55,7 +55,7 @@ try {
       await page.addInitScript(() => {
         const original = window.fetch.bind(window)
         window.fetch = async (input, options) => {
-          if (String(input).includes('/api/events/stream')) return new Response(new ReadableStream({ start(controller) {
+          if (String(input).includes('/api/v1/messaging/events/stream')) return new Response(new ReadableStream({ start(controller) {
             options?.signal?.addEventListener('abort', () => { try { controller.close() } catch { /* already closed */ } })
           } }), { headers: { 'content-type': 'text/event-stream' } })
           return original(input, options)
@@ -63,12 +63,12 @@ try {
       })
       await context.route('**/api/**', async (route) => {
         const request = route.request(), path = new URL(request.url()).pathname
-        if (request.method() === 'GET' && path === '/api/alerts') {
+        if (request.method() === 'GET' && path === '/api/v1/messaging/alerts') {
           if (refusal) return route.fulfill({ status: refusal,
             json: { error: { code: 'UNAVAILABLE', message: 'Invitation read unavailable' } } })
           return route.fulfill({ json: { data: accepted ? [] : [alert(missing, read, mode === 'unnamed-team')] } })
         }
-        if (request.method() === 'GET' && path === '/api/alerts/summary') {
+        if (request.method() === 'GET' && path === '/api/v1/messaging/alerts/summary') {
           return route.fulfill({ json: { data: { unreadCount: read || accepted ? 0 : 1,
             assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 } } } })
         }
@@ -81,11 +81,11 @@ try {
           context: { organizationId: '10000000-0000-4000-8000-000000000001',
             projectId: '10000000-0000-4000-8000-000000000001', teamId: '10000000-0000-4000-8000-000000000001' },
         } } })
-        if (request.method() === 'POST' && path === '/api/alerts/read') {
+        if (request.method() === 'POST' && path === '/api/v1/messaging/alerts/read') {
           writes.push({ path, body: request.postDataJSON() }); read = true
           return route.fulfill({ json: { data: { read: 1, unreadCount: 0 } } })
         }
-        if (request.method() === 'POST' && path === `/api/team/invitations/${TARGET.inviteId}/accept`) {
+        if (request.method() === 'POST' && path === `/api/v1/identity/team/invitations/${TARGET.inviteId}/accept`) {
           writes.push({ path, body: request.postDataJSON() }); accepted = true
           return route.fulfill({ json: { data: { ok: true,
             organizationId: TARGET.organizationId, teamId: TARGET.teamId } } })
@@ -142,8 +142,8 @@ try {
       await page.getByRole('status', { name: 'Current path' }).getByText('/channels', { exact: true }).waitFor()
       const acceptedTarget = await page.getByRole('status', { name: 'Accepted target' }).innerText()
       assert.deepEqual(JSON.parse(acceptedTarget), { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
-      assert.deepEqual(writes, [{ path: '/api/alerts/read', body: { ids: [ALERT] } },
-        { path: `/api/team/invitations/${TARGET.inviteId}/accept`,
+      assert.deepEqual(writes, [{ path: '/api/v1/messaging/alerts/read', body: { ids: [ALERT] } },
+        { path: `/api/v1/identity/team/invitations/${TARGET.inviteId}/accept`,
           body: { organizationId: TARGET.organizationId, teamId: TARGET.teamId } }])
       assert.deepEqual(addressReads, [TARGET.teamId])
       assert.deepEqual(unexpected, []); assert.deepEqual(errors, [])

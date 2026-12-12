@@ -1,3 +1,4 @@
+import { scalarQuery } from '../lib/request-input.js'
 import { PaginationParamsSchema } from '@nessie/schemas'
 /**
  * Dashboard HTTP surface.
@@ -41,17 +42,17 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
   const { contextFor, dashboardForWidget, applyAndPublish, sendDashboardError } = context
   const { prisma } = deps
 
-  app.get('/api/dashboards', async (request, reply) => {
+  app.get('/api/v1/integrations/dashboards', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
-    const query = request.query as { projectId?: string }
+    const query = scalarQuery.parse(request.query)
     const dashboards = await listDashboardsForActor(context, {
       ...(query.projectId ? { projectId: query.projectId } : {}),
     })
     return createApiResponse(dashboards)
   })
 
-  app.post('/api/dashboards', async (request, reply) => {
+  app.post('/api/v1/integrations/dashboards', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const body = parseInput(CreateDashboardBodySchema, request.body, reply, 'body')
@@ -64,7 +65,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     }
   })
 
-  app.get('/api/dashboards/:id', async (request, reply) => {
+  app.get('/api/v1/integrations/dashboards/:id', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -82,7 +83,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     }
   })
 
-  app.post('/api/dashboards/:id/conversation', async (request, reply) => {
+  app.post('/api/v1/integrations/dashboards/:id/conversation', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -95,7 +96,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     }
   })
 
-  app.delete('/api/dashboards/:id', async (request, reply) => {
+  app.delete('/api/v1/integrations/dashboards/:id', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -109,7 +110,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     }
   })
 
-  app.get('/api/dashboards/:id/triggers', async (request, reply) => {
+  app.get('/api/v1/integrations/dashboards/:id/triggers', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -122,7 +123,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     }
   })
 
-  app.put('/api/dashboards/:id/layout', async (request, reply) => {
+  app.put('/api/v1/integrations/dashboards/:id/layout', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -156,7 +157,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
 
   // Leaving edit mode: the arrangement its autosaves wrote becomes a sealed
   // version, and the next drag starts another.
-  app.post('/api/dashboards/:id/versions', async (request, reply) => {
+  app.post('/api/v1/integrations/dashboards/:id/versions', async (request, reply) => {
     const context = await contextFor(request, reply as never)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -169,7 +170,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     }
   })
 
-  app.get('/api/dashboards/:id/source-notes', async (request, reply) => {
+  app.get('/api/v1/integrations/dashboards/:id/source-notes', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -185,7 +186,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
   // The canonical mutation contract. Clients retry the same mutation id after
   // reconnect; stale or out-of-order revisions receive a visible 409 and make
   // no partial change. Legacy UI routes below are thin adapters onto this path.
-  app.post('/api/dashboards/:id/deltas', async (request, reply) => {
+  app.post('/api/v1/integrations/dashboards/:id/deltas', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -203,7 +204,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     }
   })
 
-  app.post('/api/dashboards/:id/widgets', async (request, reply) => {
+  app.post('/api/v1/integrations/dashboards/:id/widgets', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -226,7 +227,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     }
   })
 
-  app.put('/api/dashboard-widgets/:id', async (request, reply) => {
+  app.put('/api/v1/integrations/dashboard-widgets/:id', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -247,7 +248,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     }
   })
 
-  app.delete('/api/dashboard-widgets/:id', async (request, reply) => {
+  app.delete('/api/v1/integrations/dashboard-widgets/:id', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -268,7 +269,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     }
   })
 
-  app.put('/api/dashboard-widgets/:id/lock', async (request, reply) => {
+  app.put('/api/v1/integrations/dashboard-widgets/:id/lock', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -291,12 +292,12 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     }
   })
 
-  app.get('/api/dashboard-widgets/:id/data', async (request, reply) => {
+  app.get('/api/v1/integrations/dashboard-widgets/:id/data', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
-    const query = request.query as { compact?: string }
+    const query = scalarQuery.parse(request.query)
     try {
       const projection = await loadWidgetProjection(
         context,
@@ -316,7 +317,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     }
   })
 
-  app.post('/api/dashboard-widgets/:id/refresh', async (request, reply) => {
+  app.post('/api/v1/integrations/dashboard-widgets/:id/refresh', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
@@ -364,7 +365,7 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
   registerDashboardSourcesRoutes(app, deps, context)
   registerDashboardSharingRoutes(app, deps, context)
 
-  app.get('/api/dashboards/:id/versions', async (request, reply) => {
+  app.get('/api/v1/integrations/dashboards/:id/versions', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')

@@ -80,15 +80,15 @@ const get = async (path: string): Promise<unknown> => {
   const deletion = deletionRead(url.pathname, params.get('zip'))
   if (deletion !== undefined) return deletion
   switch (url.pathname) {
-    case '/api/agents/retired-identities': return state.deleted || params.get('retired') === '1' ? [AGENT_ID] : []
-    case '/api/agents/models':
+    case '/api/v1/agents/retired-identities': return state.deleted || params.get('retired') === '1' ? [AGENT_ID] : []
+    case '/api/v1/agents/models':
       if (url.searchParams.get('scope') === 'private_create') return params.get('personal') ? [personalModel] : []
       if (url.searchParams.has('agentId') && params.get('personal')) return [personalModel]
       if (params.get('catalogue') === 'unavailable') throw new Error('The ordinary model catalogue is unavailable.')
       return [...modelOptions(), ...(state.funding.current ? [state.funding.current] : [])]
-    case '/api/local-inference/hosts': return { hosts: params.get('personal') ? [personalHost] : [], meta: { total: 1 } }
-    case `/api/agents/${AGENT_ID}/model-funding`: return state.funding
-    case '/api/voice/telephone/models': return {
+    case '/api/v1/inference/local/hosts': return { hosts: params.get('personal') ? [personalHost] : [] }
+    case `/api/v1/agents/${AGENT_ID}/model-funding`: return state.funding
+    case '/api/v1/agents/voice/telephone/models': return {
       protocolVersion: '2',
       models: [{ provider: 'openai', model: 'gpt-realtime',
         voices: ['marin', 'alloy'].map(voice => ({ provider: 'openai', voice })),
@@ -97,13 +97,13 @@ const get = async (path: string): Promise<unknown> => {
       unavailable: [{ provider: 'gemini', reason: 'final_usage_evidence_unverified' },
         { provider: 'inception', reason: 'metered_speech_pipeline_unavailable' }],
     }
-    case `/api/agents/${AGENT_ID}/telephone-voice`: return state.telephoneVoice
-    case '/api/inference/tiers': return tierOffers(levels)
-    case '/api/settings/scoped': return { settings: [] }
-    case '/api/tools': return tools
-    case '/api/mcp/tools': return []
+    case `/api/v1/agents/${AGENT_ID}/telephone-voice`: return state.telephoneVoice
+    case '/api/v1/inference/tiers': return tierOffers(levels)
+    case '/api/v1/workflows/settings/scoped': return { settings: [] }
+    case '/api/v1/integrations/tools': return tools
+    case '/api/v1/integrations/mcp/tools': return []
     case '/api/auth/me': return me()
-    case '/api/organizations/current': return {
+    case '/api/v1/identity/organizations/current': return {
       administration: { status: 'allowed' },
       id: ORG,
       logoAttachmentId: null,
@@ -112,27 +112,27 @@ const get = async (path: string): Promise<unknown> => {
       role: 'owner',
       stripImageMetadata: false,
     }
-    case `/api/agents/${AGENT_ID}`: return state.agent
-    case `/api/agents/${AGENT_ID}/status`: return null
-    case `/api/agents/${AGENT_ID}/mailbox`: return null
-    case `/api/agents/${AGENT_ID}/triggers`: return []
-    case `/api/agents/${AGENT_ID}/run-failures`: return { failures: [] }
-    case `/api/agents/${AGENT_ID}/availability`: return null
-    case `/api/agents/${AGENT_ID}/docs`:
+    case `/api/v1/agents/${AGENT_ID}`: return state.agent
+    case `/api/v1/agents/${AGENT_ID}/status`: return null
+    case `/api/v1/comms/agents/${AGENT_ID}/mailbox`: return null
+    case `/api/v1/workflows/agents/${AGENT_ID}/triggers`: return []
+    case `/api/v1/agents/${AGENT_ID}/run-failures`: return { failures: [] }
+    case `/api/v1/agents/${AGENT_ID}/availability`: return null
+    case `/api/v1/agents/${AGENT_ID}/docs`:
       if (params.get('instructions') === 'refused') throw new Error('The instructions could not be read.')
       return { documents: [], coreDocuments: [] }
-    case `/api/agents/${AGENT_ID}/store`: return null
-    case '/api/users': return []
-    case '/api/channels': return []
-    case '/api/projects': return []
+    case `/api/v1/agents/${AGENT_ID}/store`: return null
+    case '/api/v1/identity/users': return []
+    case '/api/v1/messaging/channels': return []
+    case '/api/v1/tasks/projects': return []
     // The credit refusal's way to billing: this person manages it.
-    case '/api/billing/capability': return {
+    case '/api/v1/billing-platform/billing/capability': return {
       canManageBilling: true,
       canReadTeamUsage: false, canReadStatement: true,
       scope: { organisationId: ORG, teamId: TEAM, tokenVersion: 1, userId: USER },
     }
     // The shell's own reads, which these screens do not draw from.
-    case '/api/agents': {
+    case '/api/v1/agents': {
       if (state.deleted) return []
       if (params.get('scenario') !== 'list') return []
       const tab = url.searchParams.get('listTab') ?? 'shared'
@@ -144,8 +144,8 @@ const get = async (path: string): Promise<unknown> => {
       }
       return [listedAgent]
     }
-    case '/api/site-agents': return []
-    case '/api/personal-assistant': return null
+    case '/api/v1/comms/site-agents': return []
+    case '/api/v1/messaging/personal-assistant': return null
     default:
       if (url.pathname.includes('/deep-crm/')) return { teams: [] }
       state.unanswered.push(`GET ${path}`)
@@ -155,7 +155,7 @@ const get = async (path: string): Promise<unknown> => {
 
 const write = (method: string) => async (path: string, body: unknown): Promise<unknown> => {
   state.writes.push({ body, method, path })
-  if (path.startsWith(`/api/agents/${AGENT_ID}/model-funding`)) {
+  if (path.startsWith(`/api/v1/agents/${AGENT_ID}/model-funding`)) {
     const request = body as { expectedVersion: string | null; selection: unknown }
     if (request.selection !== null || request.expectedVersion !== state.funding.version) {
       throw new Error('The fixture refused an invalid funding revocation.')
@@ -163,7 +163,7 @@ const write = (method: string) => async (path: string, body: unknown): Promise<u
     state.funding = { ...state.funding, current: null, version: null, canRevoke: false }
     return state.funding
   }
-  if (path === `/api/agents/${AGENT_ID}/telephone-voice`) {
+  if (path === `/api/v1/agents/${AGENT_ID}/telephone-voice`) {
     state.telephoneVoice = body as typeof state.telephoneVoice
     return state.telephoneVoice
   }
@@ -171,12 +171,12 @@ const write = (method: string) => async (path: string, body: unknown): Promise<u
     state.preferences = { ...state.preferences, ...(body as Record<string, unknown>) }
     return me()
   }
-  if (path === `/api/agents/${AGENT_ID}`) {
+  if (path === `/api/v1/agents/${AGENT_ID}`) {
     if (params.get('refuse') === 'web') throw new Error('The fixture refused this write.')
     state.agent = { ...state.agent, ...(body as object) }
     return state.agent
   }
-  if (path === '/api/agents') return { ...state.agent, ...(body as object), id: AGENT_ID }
+  if (path === '/api/v1/agents') return { ...state.agent, ...(body as object), id: AGENT_ID }
   return { ok: true }
 }
 
@@ -268,14 +268,14 @@ export const installSession = ({ preserveStorage = false }: { preserveStorage?: 
       state.preferences = { ...state.preferences, ...body }
       return Response.json({ data: me() })
     }
-    if (params.get('navigation') === '1' && path.startsWith('/api/threads/') && path.endsWith('/thinking')) {
+    if (params.get('navigation') === '1' && path.startsWith('/api/v1/messaging/threads/') && path.endsWith('/thinking')) {
       return Response.json({ data: { runs: [] } })
     }
-    if (path === '/api/events/stream' || (params.get('navigation') === '1'
-      && path.startsWith('/api/threads/') && path.endsWith('/stream'))) {
+    if (path === '/api/v1/messaging/events/stream' || (params.get('navigation') === '1'
+      && path.startsWith('/api/v1/messaging/threads/') && path.endsWith('/stream'))) {
       return new Response(new ReadableStream<Uint8Array>(), { headers: { 'content-type': 'text/event-stream' } })
     }
-    if (path === '/api/designer/chat') {
+    if (path === '/api/v1/agents/designer/chat') {
       state.designerRequests.push(JSON.parse(String(init?.body ?? '{}')))
       if (params.get('designer') === 'no-credits') {
         return Response.json({ error: { code: 'CREDITS_EXHAUSTED' } }, { status: 402 })

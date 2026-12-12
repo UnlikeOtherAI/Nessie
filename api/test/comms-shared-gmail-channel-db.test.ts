@@ -65,7 +65,7 @@ dbTest('a shared Gmail says when it needs its owner again; Disconnect unbinds th
       const disconnect = async (userId: string, roles: string[]) => {
         const app = metaApp()
         registerCustomerCommsEndpointLifecycleRoutes(app, metaRouteDeps(fixture, userId, roles))
-        const response = await app.inject(mutation('POST', `/api/comms/endpoints/${endpointId}/disconnect`,
+        const response = await app.inject(mutation('POST', `/api/v1/comms/endpoints/${endpointId}/disconnect`,
           { confirm: true }))
         await app.close()
         return response.statusCode

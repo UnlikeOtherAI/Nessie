@@ -261,7 +261,7 @@ test('reads chronological HTML and text, suppresses active and remote content, a
     endsAt: '2026-11-21T10:00:00.000Z', location: 'Suite 1, Prague',
     organizer: 'boss@example.test', status: 'accepted', attendeeStatus: 'accepted', method: 'REQUEST',
   })
-  const downloadBase = '/api/mail/accounts/microsoft/account/threads/' + encodeURIComponent(threadId)
+  const downloadBase = '/api/v1/comms/mail/accounts/microsoft/account/threads/' + encodeURIComponent(threadId)
     + '/messages/new%2B%2F%3D/attachments'
   assert.equal(message.downloadZipPath, downloadBase + '.zip')
   assert.deepEqual(message.attachments.map(({ index, filename, downloadPath, contentId }) =>

@@ -80,14 +80,14 @@ databaseTest('Outbox Send now shares a team document, and a scheduled copy refus
       method: 'POST', url, headers: { origin }, payload,
     })
     const check = async (state: 'willShare' | 'shared') => {
-      const res = await post('/api/email-media/check', { body: message.body })
+      const res = await post('/api/v1/comms/email-media/check', { body: message.body })
       assert.equal(res.statusCode, 200, res.body)
       assert.deepEqual(res.json().data, { documents: [{ pageId: page.id, title: page.title, state }], refusals: [] })
     }
     try {
       await check('willShare')
       assert.equal(await prisma.documentPublicLink.count({ where: { pageId: page.id } }), 0)
-      const sent = await post(`/api/comms/outbox/items/${sendNow!.id}/send`, { expectedRevision: 0, message })
+      const sent = await post(`/api/v1/comms/outbox/items/${sendNow!.id}/send`, { expectedRevision: 0, message })
       assert.equal(sent.statusCode, 200, sent.body)
       assert.equal(sent.json().data.status, 'sent')
       const link = await prisma.documentPublicLink.findFirstOrThrow({ where: { pageId: page.id, revokedAt: null } })
@@ -100,7 +100,7 @@ databaseTest('Outbox Send now shares a team document, and a scheduled copy refus
       await check('shared')
 
       const sendAt = new Date(Date.now() + 60_000)
-      const scheduled = await post(`/api/comms/outbox/items/${sendLater!.id}/schedule`, {
+      const scheduled = await post(`/api/v1/comms/outbox/items/${sendLater!.id}/schedule`, {
         expectedRevision: 0, message, sendAt: sendAt.toISOString(),
       })
       assert.equal(scheduled.statusCode, 200, scheduled.body)

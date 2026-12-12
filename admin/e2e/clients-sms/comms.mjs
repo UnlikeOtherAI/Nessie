@@ -42,7 +42,7 @@ export const createClientsFixture = (smsApi) => {
     const canSend = accessible && number?.teamId === teamId && number.status === 'active'
     const refuse = () => route.fulfill({ status: 404, contentType: 'application/json',
       body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Conversation unavailable.' } }) })
-    if (path === '/api/comms/email/conversations' && request.method() === 'POST') {
+    if (path === '/api/v1/comms/email/conversations' && request.method() === 'POST') {
       if (!accessible) return refuse()
       startedEmails.push(JSON.parse(request.postData() ?? '{}'))
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: {
@@ -51,7 +51,7 @@ export const createClientsFixture = (smsApi) => {
     }
     // A first text: the mock knows one customer's number, whose conversation it opens, and refuses a number
     // written without its country code as the server does.
-    if (path === '/api/comms/sms/conversations' && request.method() === 'POST') {
+    if (path === '/api/v1/comms/sms/conversations' && request.method() === 'POST') {
       const body = JSON.parse(request.postData() ?? '{}')
       startedTexts.push(body)
       const json = (status, payload) => route.fulfill({ status, contentType: 'application/json',
@@ -85,11 +85,11 @@ export const createClientsFixture = (smsApi) => {
       }
       return route.fulfill({ ...answer, body: JSON.stringify(response) })
     }
-    if (!accessible && path.startsWith('/api/comms/')) {
-      if (!['/api/comms/endpoints', '/api/comms/conversations', '/api/comms/conversations/counts'].includes(path)) return refuse()
+    if (!accessible && path.startsWith('/api/v1/comms/')) {
+      if (!['/api/v1/comms/endpoints', '/api/v1/comms/conversations', '/api/v1/comms/conversations/counts'].includes(path)) return refuse()
     }
     const answer = await capture(base, request)
-    if (request.method() === 'GET' && ['/api/comms/endpoints', '/api/comms/conversations'].includes(path)) {
+    if (request.method() === 'GET' && ['/api/v1/comms/endpoints', '/api/v1/comms/conversations'].includes(path)) {
       const response = JSON.parse(answer.body)
       const extra = replace(JSON.parse((await capture(sms, request)).body).data)
       if (!accessible) {
@@ -116,7 +116,7 @@ export const createClientsFixture = (smsApi) => {
       }
       return route.fulfill({ ...answer, body: JSON.stringify(response) })
     }
-    if (path === '/api/comms/conversations/counts') {
+    if (path === '/api/v1/comms/conversations/counts') {
       const response = JSON.parse(answer.body)
       response.data = accessible
         ? { ...response.data, all: response.data.all + 1, unassigned: response.data.unassigned + 1 }

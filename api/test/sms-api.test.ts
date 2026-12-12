@@ -14,63 +14,63 @@ test('real auth and SMS routes expose provider management while UOA quotes are u
   try {
     const owner = { authorization: `Bearer ${fixture.ownerToken}` }
     const member = { authorization: `Bearer ${fixture.memberToken}` }
-    const status = await fixture.app.inject({ url: '/api/sms/status', headers: owner })
+    const status = await fixture.app.inject({ url: '/api/v1/comms/sms-administration/status', headers: owner })
     assert.equal(status.statusCode, 200)
     assert.deepEqual(SmsStatusSchema.parse(status.json().data), { configured: true, quotation: 'unavailable',
       hostedIdentity: 'unavailable', geoPermissionManagement: 'console' })
-    assert.equal((await fixture.app.inject({ url: '/api/sms/status' })).statusCode, 401)
-    assert.equal((await fixture.app.inject({ url: '/api/sms/directory', headers: member })).statusCode, 403)
-    const choicesUrl = '/api/sms/countries/CZ/choices'
+    assert.equal((await fixture.app.inject({ url: '/api/v1/comms/sms-administration/status' })).statusCode, 401)
+    assert.equal((await fixture.app.inject({ url: '/api/v1/comms/sms-administration/directory', headers: member })).statusCode, 403)
+    const choicesUrl = '/api/v1/comms/sms-administration/countries/CZ/choices'
     assert.equal((await fixture.app.inject({ url: choicesUrl, headers: member })).statusCode, 403)
-    assert.equal((await fixture.app.inject({ url: '/api/sms/countries/cz/choices', headers: owner })).statusCode, 400)
+    assert.equal((await fixture.app.inject({ url: '/api/v1/comms/sms-administration/countries/cz/choices', headers: owner })).statusCode, 400)
     const choices = await fixture.app.inject({ url: choicesUrl, headers: owner })
     assert.equal(choices.statusCode, 200)
     assert.deepEqual(SmsCountryChoicesSchema.parse(choices.json().data), { country: 'CZ', incomplete: true, types: [
       { numberType: 'mobile', addressPolicy: 'unknown', sms: true, voice: false },
       { numberType: 'national', addressPolicy: 'unknown', sms: false, voice: true },
     ] })
-    const directory = SmsDirectorySchema.parse((await fixture.app.inject({ url: '/api/sms/directory', headers: owner })).json().data)
+    const directory = SmsDirectorySchema.parse((await fixture.app.inject({ url: '/api/v1/comms/sms-administration/directory', headers: owner })).json().data)
     assert.equal(directory.numbers[0]?.agentName, null)
     assert.equal(directory.applications[0]?.verification.state, 'not-required')
-    const team = await fixture.app.inject({ url: `/api/sms/teams/${fixture.team.id}`, headers: member })
+    const team = await fixture.app.inject({ url: `/api/v1/comms/sms-administration/teams/${fixture.team.id}`, headers: member })
     assert.equal(team.statusCode, 200)
     const teamData = SmsDirectorySchema.parse(team.json().data)
     assert.equal(teamData.businesses.length, 0)
     assert.equal(teamData.applications.length, 0)
     assert.equal(teamData.numbers[0]?.canManage, false)
     const inventory = await fixture.app.inject({
-      url: `/api/sms/applications/${fixture.application.id}/inventory?allowCalls=false`, headers: owner,
+      url: `/api/v1/comms/sms-administration/applications/${fixture.application.id}/inventory?allowCalls=false`, headers: owner,
     })
     const quote = SmsInventorySchema.parse(inventory.json().data)
     assert.equal(quote.monthlyQuote, null)
     assert.equal(quote.quotation, 'unavailable')
     assert.equal(quote.numbers[0]?.mobile, true)
     assert.equal(fixture.transport.requests.some((row) => row.path.includes('/Pricing') || row.path.includes('/Countries/GB')), false)
-    const register = await fixture.app.inject({ url: '/api/sms/registers/CZ/00006947', headers: owner })
+    const register = await fixture.app.inject({ url: '/api/v1/comms/sms-administration/registers/CZ/00006947', headers: owner })
     assert.equal(register.statusCode, 200, register.body)
     assert.equal(SmsRegisterLookupSchema.parse(register.json().data).match?.legalName, 'Ministerstvo financí')
-    const unknown = await fixture.app.inject({ url: '/api/sms/registers/CZ/12345678', headers: owner })
+    const unknown = await fixture.app.inject({ url: '/api/v1/comms/sms-administration/registers/CZ/12345678', headers: owner })
     assert.deepEqual(unknown.json().data, { match: null })
-    assert.equal((await fixture.app.inject({ url: '/api/sms/registers/CZ/00006947', headers: member })).statusCode, 403,
+    assert.equal((await fixture.app.inject({ url: '/api/v1/comms/sms-administration/registers/CZ/00006947', headers: member })).statusCode, 403,
       'Only somebody who may apply for a number may ask a register')
-    assert.equal((await fixture.app.inject({ url: '/api/sms/registers/cz/1', headers: owner })).statusCode, 400)
+    assert.equal((await fixture.app.inject({ url: '/api/v1/comms/sms-administration/registers/cz/1', headers: owner })).statusCode, 400)
     const mutationHeaders = { ...owner, origin: 'http://localhost:5455' }
     const allocated = await fixture.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: fixture.number.id } })
-    const accessPath = `/api/sms/endpoints/${allocated.endpointId}/inbox-access`
+    const accessPath = `/api/v1/comms/sms-administration/endpoints/${allocated.endpointId}/inbox-access`
     assert.equal((await fixture.app.inject({ method: 'POST', url: accessPath,
       headers: mutationHeaders, payload: {} })).statusCode, 200, 'An existing owner grant is an idempotent setup step')
     assert.equal((await fixture.app.inject({ method: 'POST', url: accessPath,
       headers: { ...member, origin: 'http://localhost:5455' }, payload: {} })).statusCode, 403,
     'A member cannot use the number creator repair')
-    const routing = await fixture.app.inject({ method: 'POST', url: `/api/sms/numbers/${fixture.number.id}/routing`,
+    const routing = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/numbers/${fixture.number.id}/routing`,
       headers: mutationHeaders, payload: { revision: 0, idempotencyKey: randomUUID() } })
     assert.equal(routing.statusCode, 200, routing.body)
     assert.equal(routing.json().data.state, 'succeeded')
     assert.equal((await fixture.prisma.smsNumber.findUniqueOrThrow({ where: { id: fixture.number.id } })).status, 'active')
-    const pause = await fixture.app.inject({ method: 'POST', url: `/api/sms/numbers/${fixture.number.id}/pause`,
+    const pause = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/numbers/${fixture.number.id}/pause`,
       headers: mutationHeaders, payload: { revision: 1, paused: true } })
     assert.equal(pause.statusCode, 200, pause.body)
-    const messaging = await fixture.app.inject({ method: 'POST', url: `/api/sms/numbers/${fixture.number.id}/messaging`,
+    const messaging = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/numbers/${fixture.number.id}/messaging`,
       headers: mutationHeaders, payload: { revision: 2, idempotencyKey: randomUUID(),
         smartEncoding: true, validityPeriod: 3600 } })
     assert.equal(messaging.statusCode, 200, messaging.body)
@@ -80,7 +80,7 @@ test('real auth and SMS routes expose provider management while UOA quotes are u
     await fixture.prisma.organizationMember.update({ where: { organizationId_userId: {
       organizationId: fixture.organization.id, userId: fixture.owner.id,
     } }, data: { role: 'member' } })
-    assert.equal((await fixture.app.inject({ url: '/api/sms/directory', headers: owner })).statusCode, 403,
+    assert.equal((await fixture.app.inject({ url: '/api/v1/comms/sms-administration/directory', headers: owner })).statusCode, 403,
       'An existing owner token cannot preserve revoked management authority')
   } finally { await fixture.close() }
 })
@@ -89,19 +89,19 @@ test('new business starts a legal draft; partial draft differs from validated co
   const fixture = await createSmsApiFixture()
   try {
     const headers = { authorization: `Bearer ${fixture.ownerToken}`, origin: 'http://localhost:5455' }
-    const created = await fixture.app.inject({ method: 'POST', url: '/api/sms/applications', headers,
+    const created = await fixture.app.inject({ method: 'POST', url: '/api/v1/comms/sms-administration/applications', headers,
       payload: { country: 'GB', newBusiness: true } })
     assert.equal(created.statusCode, 200, created.body)
     const id = created.json().data.id
-    const partial = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/draft`, headers,
+    const partial = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${id}/draft`, headers,
       payload: { revision: 0, fields: { business_name: '' }, documentIds: [], registeredCountry: 'GB' } })
     assert.equal(partial.statusCode, 200, partial.body)
-    const invalid = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/save`, headers,
+    const invalid = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${id}/save`, headers,
       payload: { revision: 1, fields: { business_name: '' }, documentIds: [] } })
     assert.equal(invalid.statusCode, 400, invalid.body)
     const invalidAddressKey = randomUUID()
     const beforeAddressRequests = fixture.transport.requests.length
-    const invalidAddress = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/addresses`, headers,
+    const invalidAddress = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${id}/addresses`, headers,
       payload: { idempotencyKey: invalidAddressKey, customerName: 'Legal example', street: '1 Example Street',
         city: 'London', region: '', postalCode: 'SW1A 1AA', country: 'GB' } })
     assert.equal(invalidAddress.statusCode, 400, invalidAddress.body)
@@ -109,15 +109,15 @@ test('new business starts a legal draft; partial draft differs from validated co
     assert.equal(fixture.transport.requests.length, beforeAddressRequests, 'Invalid addresses never dispatch')
     assert.equal(await fixture.prisma.smsOperation.count({ where: { key: invalidAddressKey } }), 0,
       'Invalid addresses never claim an idempotent operation')
-    const address = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/addresses`, headers,
+    const address = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${id}/addresses`, headers,
       payload: { idempotencyKey: randomUUID(), customerName: 'Legal example', street: '1 Example Street',
         city: 'London', region: 'London', postalCode: 'SW1A 1AA', country: 'GB' } })
     assert.equal(address.statusCode, 200, address.body)
-    const document = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/documents`, headers,
+    const document = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${id}/documents`, headers,
       payload: { revision: 1, name: 'Registered address', kind: 'address',
         attributes: { address_sids: [address.json().data.id] } } })
     assert.equal(document.statusCode, 200, document.body)
-    const valid = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/save`, headers,
+    const valid = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${id}/save`, headers,
       payload: { revision: 2, fields: { business_name: 'Legal example' }, documentIds: [document.json().data.id] } })
     assert.equal(valid.statusCode, 200, valid.body)
     const application = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id },
@@ -125,18 +125,18 @@ test('new business starts a legal draft; partial draft differs from validated co
     // The registered country is the business's own fact, kept beside its answers for later applications.
     assert.deepEqual(application.business.details, { business_name: 'Legal example', country: 'GB' })
     fixture.transport.controls.loseNext = 'end-user'
-    const submit = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/submit`, headers,
+    const submit = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${id}/submit`, headers,
       payload: { revision: 3, idempotencyKey: randomUUID(), contactEmail: 'legal@example.test' } })
     assert.equal(submit.statusCode, 200, submit.body)
     assert.equal(submit.json().data.state, 'uncertain')
     const recovered = await fixture.app.inject({ method: 'POST',
-      url: `/api/sms/operations/${submit.json().data.operationId}/reconcile`, headers, payload: {} })
+      url: `/api/v1/comms/sms-administration/operations/${submit.json().data.operationId}/reconcile`, headers, payload: {} })
     assert.equal(recovered.statusCode, 200, recovered.body)
     assert.equal(recovered.json().data.state, 'succeeded')
     assert.equal(fixture.transport.requests.filter((row) => row.method === 'POST'
       && row.path.endsWith('/EndUsers')).length, 1, 'Lost response must not create another legal end user')
     assert.equal((await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id } })).status, 'pending')
-    const directory = SmsDirectorySchema.parse((await fixture.app.inject({ url: '/api/sms/directory', headers }))
+    const directory = SmsDirectorySchema.parse((await fixture.app.inject({ url: '/api/v1/comms/sms-administration/directory', headers }))
       .json().data)
     const publicBusiness = directory.businesses.find((row) => row.id === application.businessId)!
     const publicDocument = publicBusiness.documents.find((row) => row.id === document.json().data.id)
@@ -151,15 +151,15 @@ test('new business starts a legal draft; partial draft differs from validated co
       'Provider attributes remain unchanged in durable storage')
     assert.equal(directory.applications.find((row) => row.id === id)?.operation, null,
       'A successful recovered submission hides its obsolete uncertain state')
-    const cz = await fixture.app.inject({ method: 'POST', url: '/api/sms/applications', headers,
+    const cz = await fixture.app.inject({ method: 'POST', url: '/api/v1/comms/sms-administration/applications', headers,
       payload: { country: 'CZ', businessId: application.businessId } })
     assert.equal(cz.statusCode, 200, cz.body)
     const czId = cz.json().data.id
-    const continuation = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/save`, headers,
+    const continuation = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${czId}/save`, headers,
       payload: { revision: 0, fields: { business_name: 'Legal example' }, documentIds: [document.json().data.id] } })
     assert.equal(continuation.statusCode, 200, continuation.body)
     fixture.transport.controls.compliant = false
-    const noncompliant = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/submit`, headers,
+    const noncompliant = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${czId}/submit`, headers,
       payload: { revision: 1, idempotencyKey: randomUUID(), contactEmail: 'legal@example.test' } })
     assert.equal(noncompliant.statusCode, 200, noncompliant.body)
     assert.equal(noncompliant.json().data.state, 'failed')
@@ -175,30 +175,30 @@ test('new business starts a legal draft; partial draft differs from validated co
       { key: 'address_sids', message: 'Choose the accepted business address.' },
     ] } })
     const writesBeforeRefresh = fixture.transport.requests.filter((row) => row.method === 'POST').length
-    const feedbackRefresh = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/refresh`,
+    const feedbackRefresh = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${czId}/refresh`,
       headers, payload: {} })
     assert.equal(feedbackRefresh.statusCode, 200, feedbackRefresh.body)
     const recoveredFeedback = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
     assert.deepEqual(recoveredFeedback.issues, rejected.issues, 'Reopening recovers the saved evaluation scope')
     assert.equal(fixture.transport.requests.filter((row) => row.method === 'POST').length, writesBeforeRefresh,
       'Recovering feedback reads the evaluation without submitting or evaluating again')
-    const sameDraft = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/draft`, headers,
+    const sameDraft = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${czId}/draft`, headers,
       payload: { revision: recoveredFeedback.revision, fields: recoveredFeedback.fields,
         documentIds: recoveredFeedback.documentIds, contactEmail: 'updated@example.test' } })
     assert.equal(sameDraft.statusCode, 200, sameDraft.body)
     const unchanged = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
     assert.deepEqual(unchanged.issues, rejected.issues, 'Contact and no-op saves retain applicable feedback')
-    const corrected = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/draft`, headers,
+    const corrected = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${czId}/draft`, headers,
       payload: { revision: unchanged.revision, fields: { business_name: 'Corrected legal example' },
         documentIds: unchanged.documentIds } })
     assert.equal(corrected.statusCode, 200, corrected.body)
     const correctedDraft = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
     assert.deepEqual(correctedDraft.issues, [], 'An earlier evaluation never describes changed evidence')
-    await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/refresh`, headers, payload: {} })
+    await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${czId}/refresh`, headers, payload: {} })
     const afterRefresh = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
     assert.deepEqual(afterRefresh.issues, [], 'Checking the old bundle cannot restore obsolete draft errors')
     // Cancelling a draft deletes its provider bundle; the business can then apply again for the country.
-    const cancelDraft = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/cancel`,
+    const cancelDraft = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${czId}/cancel`,
       headers, payload: { revision: afterRefresh.revision } })
     assert.equal(cancelDraft.statusCode, 200, cancelDraft.body)
     const cancelledDraft = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
@@ -206,24 +206,24 @@ test('new business starts a legal draft; partial draft differs from validated co
     assert.ok(cancelledDraft.cancelledAt)
     assert.equal(fixture.transport.requests.filter((row) => row.method === 'DELETE'
       && row.path.endsWith('/Bundles/' + rejected.bundleSid)).length, rejected.bundleSid ? 1 : 0)
-    const again = await fixture.app.inject({ method: 'POST', url: '/api/sms/applications', headers,
+    const again = await fixture.app.inject({ method: 'POST', url: '/api/v1/comms/sms-administration/applications', headers,
       payload: { country: 'CZ', businessId: application.businessId } })
     assert.equal(again.statusCode, 200, again.body)
     assert.notEqual(again.json().data.id, czId, 'A new application replaces the cancelled one, which stays as history')
     // A bundle under review can be neither deleted nor withdrawn: the cancellation is Nessie's alone.
     const pending = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id } })
     const deletes = fixture.transport.requests.filter((row) => row.method === 'DELETE').length
-    const cancelPending = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/cancel`,
+    const cancelPending = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${id}/cancel`,
       headers, payload: { revision: pending.revision } })
     assert.equal(cancelPending.statusCode, 200, cancelPending.body)
     assert.equal(fixture.transport.requests.filter((row) => row.method === 'DELETE').length, deletes)
-    const refreshed = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/refresh`,
+    const refreshed = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${id}/refresh`,
       headers, payload: {} })
     assert.equal(refreshed.statusCode, 200, refreshed.body)
     assert.equal((await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id } })).status, 'cancelled',
       'A later provider decision is no longer applied')
     // An approval a number still uses is never cancelled.
-    const used = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${fixture.application.id}/cancel`,
+    const used = await fixture.app.inject({ method: 'POST', url: `/api/v1/comms/sms-administration/applications/${fixture.application.id}/cancel`,
       headers, payload: { revision: fixture.application.revision } })
     assert.equal(used.statusCode, 409, used.body)
     assert.equal(used.json().error.code, 'APPLICATION_IN_USE')
@@ -295,7 +295,7 @@ test('overlapping responsible-agent replacements admit one revision and clear at
     }, { timeout: 20000 })
     await acquired
     const headers = { authorization: `Bearer ${fixture.ownerToken}`, origin: 'http://localhost:5455' }
-    const url = `/api/sms/teams/${fixture.team.id}/numbers/${fixture.number.id}`
+    const url = `/api/v1/comms/sms-administration/teams/${fixture.team.id}/numbers/${fixture.number.id}`
     const pending = fixture.agents.map((agent) => fixture.app.inject({ method: 'POST', url, headers,
       payload: { revision: 0, agentId: agent.id, mode: 'on_request' } }))
     const started = Date.now()

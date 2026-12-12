@@ -29,7 +29,7 @@ try {
   const activityReady = new Promise(resolve => { subscribed = resolve })
   let appearanceEvents = 0
   page.on('websocket', socket => {
-    if (new URL(socket.url()).pathname !== '/api/activity') return
+    if (new URL(socket.url()).pathname !== '/api/v1/messaging/activity') return
     socket.on('framereceived', ({ payload }) => {
       const message = JSON.parse(payload.toString())
       if (message.type === 'subscribed') subscribed()

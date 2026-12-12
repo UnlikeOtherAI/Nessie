@@ -51,23 +51,23 @@ export const mountNativeSummary = async (client = false, receipt = false) => {
     calls.push(path)
     if (state.denied) throw new ApiClientError('Denied', 'FORBIDDEN', 403)
     let result: unknown
-    if (settlement && path === '/api/finance/native/context') result = {
+    if (settlement && path === '/api/v1/finance/native/context') result = {
       ...summaryContext(state.ledger), organizationId: settlement.issuer.organizationId,
       teamId: settlement.issuer.teamId, ledger: { id: settlement.ledgerId },
       admittedActions: [{ resourceType: 'finance_settlement', action: 'view' }],
     }
-    else if (settlement && path === '/api/finance/native/settlements/capabilities') result = {
+    else if (settlement && path === '/api/v1/finance/native/settlements/capabilities') result = {
       organizationId: settlement.issuer.organizationId, teamId: settlement.issuer.teamId,
       ledgerId: settlement.ledgerId, actions: [],
     }
-    else if (settlement && path.startsWith('/api/finance/native/settlements/' + settlement.settlement.id)) {
+    else if (settlement && path.startsWith('/api/v1/finance/native/settlements/' + settlement.settlement.id)) {
       result = await settlement.adapter.getSettlement({ settlementId: settlement.settlement.id,
         snapshot: { ledgerId: settlement.ledgerId } })
-    } else if (settlement && path === '/api/finance/native/allocations/query') {
+    } else if (settlement && path === '/api/v1/finance/native/allocations/query') {
       result = await settlement.adapter.getSourceCapacity({ snapshot: { ledgerId: settlement.ledgerId },
         source: { kind: 'settlement', settlementId: settlement.settlement.id } })
-    } else if (path === '/api/finance/native/context') result = summaryContext(state.ledger)
-    else if (path === '/api/finance/native/invoices/query') result = { ...summaryInventory(state.empty ? [] : [summaryDocument()]),
+    } else if (path === '/api/v1/finance/native/context') result = summaryContext(state.ledger)
+    else if (path === '/api/v1/finance/native/invoices/query') result = { ...summaryInventory(state.empty ? [] : [summaryDocument()]),
       filter: client ? { basis: 'reviewed_association', client: summaryClient } : null }
     else if (path.includes('/balance?')) {
       if (state.failBalance) throw new ApiClientError('Denied', 'FORBIDDEN', 403)

@@ -133,7 +133,7 @@ const InactiveAssignmentRuleSchema = z.object({
 })
 export type InactiveAssignmentRule = z.infer<typeof InactiveAssignmentRuleSchema>
 
-/** `GET /api/tasks/:taskId/work`. */
+/** `GET /api/v1/tasks/:taskId/work`. */
 export const TaskTicketWorkRecordSchema = z.object({
   /** The newest record of each trigger, live ones first. */
   records: z.array(TicketWorkChipRecordSchema),
@@ -147,7 +147,7 @@ export const TaskTicketWorkRecordSchema = z.object({
   history: z.array(TicketWorkHistoryEntrySchema),
   /**
    * Whether the viewer can edit the ticket's board: who may cancel a pending
-   * reminder (`DELETE /api/tasks/:taskId/work/reminders/:reminderId` asks the
+   * reminder (`DELETE /api/v1/tasks/:taskId/work/reminders/:reminderId` asks the
    * same rule).
    */
   viewerCanEditBoard: z.boolean(),
@@ -194,7 +194,7 @@ export const TicketWorkPickupColumnSchema = z.object({
 })
 export type TicketWorkPickupColumn = z.infer<typeof TicketWorkPickupColumnSchema>
 
-/** `GET /api/projects/:projectId/boards/:boardId/ticket-work`. */
+/** `GET /api/v1/tasks/projects/:projectId/boards/:boardId/ticket-work`. */
 export const BoardTicketWorkRecordSchema = z.object({
   /** Every column an enabled, active ticket trigger starts work from. */
   pickups: z.array(TicketWorkPickupColumnSchema),
@@ -245,7 +245,7 @@ export const ticketWorkThreadMessageOutcome = (input: {
 }
 
 /**
- * `GET /api/threads/:threadId/ticket-work`: whether a thread is a ticket's
+ * `GET /api/v1/tasks/threads/:threadId/ticket-work`: whether a thread is a ticket's
  * work thread, and whether the viewer may write in it. Null data means an
  * ordinary thread.
  */

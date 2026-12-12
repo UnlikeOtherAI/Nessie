@@ -23,7 +23,7 @@ try {
       liveUpdates: true, projectDocuments: true,
     })
     const sockets = new Set()
-    await context.routeWebSocket('**/api/activity*', socket => {
+    await context.routeWebSocket('**/api/v1/messaging/activity*', socket => {
       sockets.add(socket)
       socket.onClose(() => sockets.delete(socket))
       socket.onMessage(raw => {
@@ -45,7 +45,7 @@ try {
     const shared = page => ({ ...virtual(page), access: 'view', sharedAt: page.createdAt,
       sharedByUserId: page.createdBy })
     for (const path of ['latest','shared-with-me','recent-pages']) {
-      await context.route(`**/api/knowledge-base/${path}*`, route => {
+      await context.route(`**/api/v1/knowledge/${path}*`, route => {
         const page = state.listedPages.find(item => item.id === plainId)
         const row = path === 'shared-with-me' ? shared(page) : path === 'latest' ? virtual(page)
           : { id: page.id, spaceId, spaceName: state.visibleSpace.name, title: page.title,
@@ -53,7 +53,7 @@ try {
         return route.fulfill({ json: { data: [row], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
       })
     }
-    await context.route('**/api/knowledge-base/pages/*/info', route => {
+    await context.route('**/api/v1/knowledge/pages/*/info', route => {
       const page = state.listedPages.find(item => new URL(route.request().url()).pathname.endsWith(`${item.id}/info`))
       return route.fulfill({ json: { data: { id: page.id, title: page.title, target: 'page', kind: page.kind,
         mime: null, sizeBytes: '64', storageBytes: '64', retainedVersions: 1, truncated: false,
@@ -62,7 +62,7 @@ try {
         createdAt: page.createdAt, updatedAt: page.updatedAt, home: home(page),
         access: { mode: 'project', projectId, projectName: 'Hotel operations', memberCount: 1 }, taskId: null } } })
     })
-    await context.route('**/api/knowledge-base/directory/**' , async route => {
+    await context.route('**/api/v1/knowledge/directory/**' , async route => {
       const path = new URL(route.request().url()).pathname
       reads.push(path)
       if (state.refusedPageId && path.endsWith(`/pages/${state.refusedPageId}`)) {

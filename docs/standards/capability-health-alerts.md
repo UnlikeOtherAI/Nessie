@@ -18,7 +18,7 @@ file is the rule**.
   from the repeating-apology failure the unattended-run path deliberately avoids
   (`worker/src/run/execute/failure.ts`): an unattended run posts nothing to chat
   for good reason, so the signal has to be a durable alert instead. Recovery is
-  **explicit** — `POST /api/triggers/:id/reauthorize` re-captures a live
+  **explicit** — `POST /api/v1/workflows/triggers/:id/reauthorize` re-captures a live
   identity, sharing `captureScheduledLaunchOrigin` with the create route. Never
   auto-heal at login: signing in proves the same person is present, not that
   they intend a dormant automation to resume, and an epoch may have rotated
@@ -58,14 +58,14 @@ restated there:
   Every trigger doorway uses `triggerUrl` and its `#trigger-<id>` consumed
   anchor, so a bell click selects the failed trigger and exposes its recovery
   controls rather than opening an unselected list.
-- `POST /api/triggers/:id/reauthorize` requires the original team for
+- `POST /api/v1/workflows/triggers/:id/reauthorize` requires the original team for
   team-wide authorisation. An organisation owner or admin can explicitly take
   over the authorisation there. A team-wide schedule's runs continue using
   the agent's access. Private triggers remain their owner's to reauthorise.
   Use reauthorisation for a saved authority that no longer verifies.
 - **Nothing about a trigger's provenance leaves the server.** The record
   presenter strips `launchOrigin` / `createdByUserId` / `createdViaTool`, the
-  webhook intake secret is never on the record (`POST /api/triggers/:id/webhook-secret`
+  webhook intake secret is never on the record (`POST /api/v1/workflows/triggers/:id/webhook-secret`
   returns a new one once), and caller-supplied
   dedupe keys are namespaced by the route's own server-decided source — the
   scheduler's keys are predictable, and a caller could otherwise pre-create a
@@ -115,7 +115,7 @@ restated there:
   schema), as well as push-off, focus mode and quiet hours.
 
 - **Admin › Overview is the standing doorway beside the bell** (`/admin/overview`,
-  `GET /api/admin/overview`). An alert fires once per transition; the Overview
+  `GET /api/v1/billing-platform/admin/overview`). An alert fires once per transition; the Overview
   counts what is *still* broken whenever an administrator looks: schedules in
   `error` or `needs_reauthorization` (the owner's, as the trigger list — one
   opens its own page), tickets held because the computers a trigger's standing
@@ -173,7 +173,7 @@ team; a family sees the same row.
 - **The reason is kept** on the connection: `comms_connections.health_reason`
   and `health_revision`; a mailbox keeps its status (`needs_reauthorization`)
   and its reason in words, and gains `health_revision`. The connection list
-  (`GET /api/comms/connections`) carries `healthReason`, so Settings ›
+  (`GET /api/v1/comms/connections`) carries `healthReason`, so Settings ›
   Connected accounts › Email shows "Allow calendar" beside an account whose
   calendar was refused, as it does for one connected without it.
 - **One conditional UPDATE is the claim.** `recordCommsConnectionHealth`

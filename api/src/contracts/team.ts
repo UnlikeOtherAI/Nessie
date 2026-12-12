@@ -35,7 +35,7 @@ export {
 export const SelectableVisibilitySchema = z.enum(['public', 'protected'])
 export type SelectableVisibility = z.infer<typeof SelectableVisibilitySchema>
 
-// sp-channels: body for PATCH /api/channels/:channelId
+// sp-channels: body for PATCH /api/v1/messaging/channels/:channelId
 export const UpdateChannelBodySchema = z
   .object({
     label: NonEmptyStringSchema.optional(),
@@ -89,7 +89,7 @@ export const CreateChannelBodySchema = z.object({
 })
 
 /**
- * `POST /api/projects`. Named rather than inline so the route, the tests and
+ * `POST /api/v1/tasks/projects`. Named rather than inline so the route, the tests and
  * the admin agree on one shape — the inline `z.object({ name, teamId })` it
  * replaces could not carry `visibility` without being re-spelled per caller.
  */
@@ -121,7 +121,7 @@ export const AddChannelMemberBodySchema = z.object({
   userId: UserIdSchema,
 })
 
-// `GET /api/channels/:channelId/mention-audience?userIds=a,b` — which of the
+// `GET /api/v1/messaging/channels/:channelId/mention-audience?userIds=a,b` — which of the
 // people a draft @mentions cannot read the channel, asked before sending.
 export const MAX_MENTION_AUDIENCE_USER_IDS = 50
 
@@ -154,3 +154,14 @@ export const StartChannelConversationBodySchema = z
 export type StartChannelConversationBody = z.infer<
   typeof StartChannelConversationBodySchema
 >
+
+export const MembershipInputSchema = z.object({
+  userId: z.string().optional(),
+  role: z.string().optional(),
+}).nullish()
+
+export const CreateTeamInputSchema = z.object({
+  name: z.string().optional(),
+  projectId: z.string().optional(),
+  organizationWide: z.unknown(),
+}).nullish()

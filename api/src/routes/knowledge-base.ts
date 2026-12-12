@@ -1,4 +1,5 @@
 import { documentPublicationPolicy } from '../services/knowledge-document-policy.js'
+import { routeParams } from '../lib/request-input.js'
 import { randomUUID } from 'node:crypto'
 import type { FastifyInstance } from 'fastify';
 import { KnowledgePageRevisionConflictError, purgeArchiveFileCleanups, canWriteSpace, coreDocumentFilename, isAgentCoreDocumentPage, restoreSpreadsheetVersion, type KnowledgePageRecord } from '@nessie/knowledge';
@@ -61,14 +62,14 @@ export const registerKnowledgeBaseRoutes = (
     return ownSpreadsheetContext
   }
 
-  app.patch('/api/knowledge-base/pages/:pageId', { bodyLimit: 10 * 1024 * 1024 }, async (request, reply) => {
+  app.patch('/api/v1/knowledge/pages/:pageId', { bodyLimit: 10 * 1024 * 1024 }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(UpdateKnowledgePageBodySchema, request.body, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const existingPage = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!existingPage) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -155,12 +156,12 @@ export const registerKnowledgeBaseRoutes = (
     return createApiResponse(attachPageEnvelope(await projectPageParent(page, space, viewer), decision))
   })
 
-  app.delete('/api/knowledge-base/pages/:pageId', async (request, reply) => {
+  app.delete('/api/v1/knowledge/pages/:pageId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const existingPage = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!existingPage) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -201,7 +202,7 @@ export const registerKnowledgeBaseRoutes = (
     return createApiResponse(attachPageEnvelope(page, decision))
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/publish', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/publish', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // Agents draft; only a human may publish. Agents request publication via
@@ -217,7 +218,7 @@ export const registerKnowledgeBaseRoutes = (
     }
     const body = parseInput(PublishKnowledgePageBodySchema, request.body ?? {}, reply)
     if (!body) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const existingPage = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!existingPage) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -262,14 +263,14 @@ export const registerKnowledgeBaseRoutes = (
     return createApiResponse(attachPageEnvelope(page, decision))
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/move', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/move', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(MoveKnowledgePageBodySchema, request.body, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const existingPage = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!existingPage) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -315,14 +316,14 @@ export const registerKnowledgeBaseRoutes = (
     return createApiResponse(attachPageEnvelope(page, decision))
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/versions/:versionId/restore', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/versions/:versionId/restore', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(RestoreKnowledgePageVersionBodySchema, request.body, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { pageId, versionId } = request.params as { pageId: string; versionId: string }
+    const { pageId, versionId } = routeParams(request.params, 'pageId', 'versionId')
     const existingPage = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!existingPage) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)

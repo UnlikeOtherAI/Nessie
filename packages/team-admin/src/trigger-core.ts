@@ -88,7 +88,7 @@ const redactTriggerConfig = (value: unknown): Record<string, unknown> => {
  * Who is being handed this record.
  *
  * The webhook intake key is a bearer credential. It is never placed on the
- * record. `POST /api/triggers/:id/webhook-secret` returns a new one once.
+ * record. `POST /api/v1/workflows/triggers/:id/webhook-secret` returns a new one once.
  */
 export type TriggerRecordAudience = Record<string, never>
 

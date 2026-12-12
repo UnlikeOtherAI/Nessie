@@ -23,21 +23,21 @@ const ensureNamed = async (token, path, names, create) => {
 export const seedLoadingTeam = async (apiServer) => {
   const seed = await seedTeam(apiServer)
   const { token } = seed
-  await ensureNamed(token, '/api/agents', AGENTS, (name) => call('/api/agents', {
+  await ensureNamed(token, '/api/v1/agents', AGENTS, (name) => call('/api/v1/agents', {
     body: { name, systemPrompt: `${name} for the loading-stability suite.` },
     method: 'POST',
     token,
   }))
-  await ensureNamed(token, '/api/projects', PROJECTS, (name) => call('/api/projects', {
+  await ensureNamed(token, '/api/v1/tasks/projects', PROJECTS, (name) => call('/api/v1/tasks/projects', {
     body: { name, teamId: seed.team.id },
     method: 'POST',
     token,
   }))
-  const tasks = await call(`/api/tasks?projectId=${seed.project.id}`, { token }).catch(() => [])
+  const tasks = await call(`/api/v1/tasks?projectId=${seed.project.id}`, { token }).catch(() => [])
   const titles = new Set((Array.isArray(tasks) ? tasks : tasks?.items ?? []).map((task) => task.title))
   for (const title of TICKETS) {
     if (!titles.has(title)) {
-      await call('/api/tasks', { body: { projectId: seed.project.id, title }, method: 'POST', token })
+      await call('/api/v1/tasks', { body: { projectId: seed.project.id, title }, method: 'POST', token })
     }
   }
   await seedKnowledgeNavigation(token, seed.project.id)

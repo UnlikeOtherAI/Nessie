@@ -118,8 +118,8 @@ class NessieChatModule : Module() {
                                     val cleanPath = path.substringBefore('?')
                                     val allowCrossOrigin = (kind == "download" && cleanPath.startsWith("/api/attachments/")) ||
                                         (kind == "avatar" && (cleanPath.startsWith("/api/attachments/") ||
-                                            (cleanPath.startsWith("/api/users/") && cleanPath.endsWith("/avatar")) ||
-                                            (cleanPath.startsWith("/api/team/members/") && cleanPath.endsWith("/avatar"))))
+                                            (cleanPath.startsWith("/api/v1/identity/users/") && cleanPath.endsWith("/avatar")) ||
+                                            (cleanPath.startsWith("/api/v1/identity/team/members/") && cleanPath.endsWith("/avatar"))))
                                     require(allowCrossOrigin && url.isHttps)
                                     Request.Builder().url(url)
                                 }
@@ -140,7 +140,7 @@ class NessieChatModule : Module() {
                         val body = requireNotNull(result.body)
                         val value = when (kind) {
                             "stream" -> {
-                                if (path == "/api/events/stream") {
+                                if (path == "/api/v1/messaging/events/stream") {
                                     sendEvent("onChatStream", mapOf("owner" to owner, "id" to id, "event" to "connected",
                                         "cursor" to "", "data" to "{}"))
                                 }

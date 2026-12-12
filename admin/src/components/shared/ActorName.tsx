@@ -18,7 +18,7 @@ import { useUsers } from '../../facades/users/hooks'
  *
  * Two hazards this is written around:
  *
- * - `GET /api/agents` deliberately omits system-managed agents, so an
+ * - `GET /api/v1/agents` deliberately omits system-managed agents, so an
  *   `agentMap` built from it leaves the Personal Assistant — the agent almost
  *   every person talks to — unnamed. Agents resolve through
  *   {@link useAgentIdentityLookup}, the directory that exists for exactly that

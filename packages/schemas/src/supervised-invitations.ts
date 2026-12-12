@@ -42,7 +42,7 @@ export const parseSupervisedInvitations = (value: unknown): Map<string, Supervis
   return parsed.success ? new Map(Object.entries(parsed.data.invitations)) : new Map()
 }
 
-/** `POST /api/team/invitations`: UOA's invitation, plus the optional supervision Nessie keeps. */
+/** `POST /api/v1/identity/team/invitations`: UOA's invitation, plus the optional supervision Nessie keeps. */
 export const CreateTeamInvitationBodySchema = CreateMemberInvitationRequestSchema.extend({
   supervision: z.object({ ageBand: SupervisionAgeBandSchema.nullable().optional() }).strict().optional(),
 })

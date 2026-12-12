@@ -66,7 +66,7 @@ export type FamilyViewer = { parent: boolean; supervised: boolean; keepsSafe?: b
 
 /**
  * The facts the gate reads about the person looking. `keepsSafe` is not in
- * `/api/auth/me`: the caller reads it from `GET /api/projects` (the parents'
+ * `/api/auth/me`: the caller reads it from `GET /api/v1/tasks/projects` (the parents'
  * project is listed to a non-parent only when they are its member) and passes
  * it in; absent, it is false.
  */

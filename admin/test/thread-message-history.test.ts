@@ -73,7 +73,7 @@ test('the history fetch retains cursors and addresses a reply root safely', asyn
 
   assert.equal(await fetchThreadMessages(apiClient, 'thread/unsafe', 'cursor|1', 'root 1'), response)
   assert.deepEqual(calls, [
-    '/api/threads/thread%2Funsafe/messages?before=cursor%7C1&rootMessageId=root+1',
+    '/api/v1/messaging/threads/thread%2Funsafe/messages?before=cursor%7C1&rootMessageId=root+1',
   ])
 })
 

@@ -13,7 +13,7 @@ const REFUSALS = {
 } as const
 
 /**
- * `GET /api/calendar/team-week?from&to&people`: the selected team's shared
+ * `GET /api/v1/comms/calendar/team-week?from&to&people`: the selected team's shared
  * view of a range of days, for any team. The family Calendar and the Calendar
  * page both draw it; `nessie_calendar_get` answers a paired agent from the
  * same function. docs/standards/team-calendar.md.
@@ -23,7 +23,7 @@ export const registerTeamCalendarRoutes = (
   deps: RouteDeps,
   options: { fetch?: TeamCalendarWeekDeps['fetch'] } = {},
 ): void => {
-  app.get('/api/calendar/team-week', async (request, reply) => {
+  app.get('/api/v1/comms/calendar/team-week', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!deps.requireUserActor(actorContext, reply)) return reply

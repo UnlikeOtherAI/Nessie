@@ -105,26 +105,26 @@ export const registerAgentMemoryRoutes = (app: FastifyInstance, deps: AgentMemor
     return { actor, ...parsed }
   }
 
-  app.get('/api/memory/connection', async (request, reply) => {
+  app.get('/api/v1/agents/memory/connection', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     return createApiResponse(memoryConnectionStatus(memories, actor))
   })
 
-  app.post('/api/memory/connection/check', async (request, reply) => {
+  app.post('/api/v1/agents/memory/connection/check', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     return createApiResponse(await checkMemoryConnection(memories, actor))
   })
 
-  app.get('/api/agents/:agentId/memory', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/memory', async (request, reply) => {
     const scope = await withAgent(request, reply, agentParams)
     if (!scope) return reply
     try { return createApiResponse(await readAgentMemorySettings(memories, scope.actor, scope.agentId)) }
     catch (failure) { return sendFailure(reply, failure) }
   })
 
-  app.put('/api/agents/:agentId/memory', async (request, reply) => {
+  app.put('/api/v1/agents/:agentId/memory', async (request, reply) => {
     const scope = await withAgent(request, reply, agentParams)
     const body = scope ? parseInput(AgentMemorySettingsBodySchema, request.body, reply) : null
     if (!scope || !body) return reply
@@ -132,7 +132,7 @@ export const registerAgentMemoryRoutes = (app: FastifyInstance, deps: AgentMemor
     catch (failure) { return sendFailure(reply, failure) }
   })
 
-  app.get('/api/agents/:agentId/memories', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/memories', async (request, reply) => {
     const scope = await withAgent(request, reply, agentParams)
     const query = scope ? parseInput(AgentMemoryListQuerySchema, request.query, reply, 'query') : null
     if (!scope || !query) return reply
@@ -152,14 +152,14 @@ export const registerAgentMemoryRoutes = (app: FastifyInstance, deps: AgentMemor
     catch (failure) { return sendFailure(reply, failure) }
   })
 
-  app.get('/api/agents/:agentId/memories/:revisionId', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/memories/:revisionId', async (request, reply) => {
     const scope = await withAgent(request, reply, revisionParams)
     if (!scope?.revisionId) return reply
     try { return createApiResponse(await readAgentMemory(memories, scope.actor, scope.agentId, scope.revisionId)) }
     catch (failure) { return sendFailure(reply, failure) }
   })
 
-  app.post('/api/agents/:agentId/memories/:revisionId/revisions', async (request, reply) => {
+  app.post('/api/v1/agents/:agentId/memories/:revisionId/revisions', async (request, reply) => {
     const scope = await withAgent(request, reply, revisionParams)
     const body = scope ? parseInput(AgentMemoryEditBodySchema, request.body, reply) : null
     if (!scope?.revisionId || !body) return reply
@@ -168,14 +168,14 @@ export const registerAgentMemoryRoutes = (app: FastifyInstance, deps: AgentMemor
     } catch (failure) { return sendFailure(reply, failure) }
   })
 
-  app.post('/api/agents/:agentId/memories/:revisionId/forget', async (request, reply) => {
+  app.post('/api/v1/agents/:agentId/memories/:revisionId/forget', async (request, reply) => {
     const scope = await withAgent(request, reply, revisionParams)
     if (!scope?.revisionId) return reply
     try { return createApiResponse(await forgetAgentMemory(memories, scope.actor, scope.agentId, scope.revisionId)) }
     catch (failure) { return sendFailure(reply, failure) }
   })
 
-  app.put('/api/agents/:agentId/memories/:revisionId/reliable', async (request, reply) => {
+  app.put('/api/v1/agents/:agentId/memories/:revisionId/reliable', async (request, reply) => {
     const scope = await withAgent(request, reply, revisionParams)
     const body = scope ? parseInput(z.object({ reliable: z.boolean() }).strict(), request.body, reply) : null
     if (!scope?.revisionId || !body) return reply

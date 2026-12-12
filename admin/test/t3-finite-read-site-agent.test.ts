@@ -60,7 +60,7 @@ test('registered read uses the real facade and original encoded inputs, IDs and 
     assert.equal(result.status, 'observed')
     assert.equal(result.source, 't3')
     assert.deepEqual(result.result, projected)
-    assert.equal(calls[0]!.url, `${origin}/api/executors/${executorId}/t3/finite-reads`)
+    assert.equal(calls[0]!.url, `${origin}/api/v1/executors/${executorId}/t3/finite-reads`)
     assert.deepEqual(JSON.parse(String(calls[0]!.init?.body)), { environmentId, method, input: input.input })
     assert.equal(calls[0]!.init?.method, 'POST')
     assert.equal(calls[0]!.init?.signal?.aborted, false)

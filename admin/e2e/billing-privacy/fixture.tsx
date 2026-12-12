@@ -45,8 +45,8 @@ const billingActionCalls: string[] = []
 Object.assign(window, { __billingActionCalls: billingActionCalls })
 const client = {
   get: async (path: string) => {
-    if (new URL(path, 'https://fixture.invalid').pathname === '/api/billing/statement') return statement
-    if (path === '/api/billing/capability') {
+    if (new URL(path, 'https://fixture.invalid').pathname === '/api/v1/billing-platform/billing/statement') return statement
+    if (path === '/api/v1/billing-platform/billing/capability') {
       return { canManageBilling: true, canReadTeamUsage: false, canReadStatement: true, scope }
     }
     throw new Error(`Unexpected billing fixture request: ${path}`)

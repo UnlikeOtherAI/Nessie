@@ -49,7 +49,7 @@ dbTest('a new form starts in its language with its own consent-required list and
   const list = await f.prisma.commsContactList.findUniqueOrThrow({ where: { id: form.listId! } })
   assert.equal(list.name, 'Napište nám')
   assert.equal(list.consentRequired, true)
-  const lists = CommsContactListsResponseSchema.parse((await f.get('/api/comms/contact-lists')).json().data)
+  const lists = CommsContactListsResponseSchema.parse((await f.get('/api/v1/comms/contact-lists')).json().data)
   assert.equal(lists.lists.find((row) => row.id === list.id)?.consentRequired, true)
   const audit = await f.prisma.auditLog.findMany({ where: { action: 'comms.contact_form.created', resourceId: form.id } })
   assert.equal(audit.length, 1)
@@ -65,7 +65,7 @@ dbTest('a form fills only a list that requires consent: its own or another conta
   const refused = await f.send('POST', CONTACT_FORM_ROUTES.forms, { language: 'en-GB', listId: imported.id, name: 'Shop' })
   assert.equal(refused.statusCode, 409)
   assert.equal(refused.json().error.code, 'CONTACT_FORM_LIST_NOT_CONSENTED')
-  const lists = CommsContactListsResponseSchema.parse((await f.get('/api/comms/contact-lists')).json().data)
+  const lists = CommsContactListsResponseSchema.parse((await f.get('/api/v1/comms/contact-lists')).json().data)
   assert.equal(lists.lists.find((row) => row.id === imported.id)?.consentRequired, false)
 
   const first = await f.contact.form()

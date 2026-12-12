@@ -6,7 +6,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { assertAgentEditAuthority } from '@nessie/team-admin'
 
 import { PrepareLocalInferenceBindingBodySchema } from '../contracts/local-inference.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   LocalInferenceBindingError,
   prepareLocalInferenceBinding,
@@ -76,7 +76,7 @@ export const registerLocalInferenceBindingRoutes = (
       : { kind: 'denied' } : undefined)
   }
 
-  app.post('/api/agents/:agentId/local-inference/prepare', async (request, reply) => {
+  app.post('/api/v1/inference/agents/:agentId/local-inference/prepare', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const params = parseInput(AgentIdParamsSchema, request.params, reply, 'params')
@@ -112,7 +112,7 @@ export const registerLocalInferenceBindingRoutes = (
   })
 
   // The owner fills in a model's context window when the computer's provider reports none.
-  app.put('/api/local-inference/hosts/:hostId/model-context', async (request, reply) => {
+  app.put('/api/v1/inference/local/hosts/:hostId/model-context', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const params = parseInput(HostIdParamsSchema, request.params, reply, 'params')
@@ -126,11 +126,11 @@ export const registerLocalInferenceBindingRoutes = (
       sendApiError(reply, error.code === 'NOT_FOUND' ? 404 : 409, error.code, error.message)
       return reply
     }
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
   for (const action of ['pause', 'resume', 'revoke'] as const) {
-    app.post(`/api/local-inference/hosts/:hostId/${action}`, async (request, reply) => {
+    app.post(`/api/v1/inference/local/hosts/:hostId/${action}`, async (request, reply) => {
       const actor = requireActorContext(request, reply)
       if (!actor || !requireUserActor(actor, reply)) return reply
       const params = parseInput(HostIdParamsSchema, request.params, reply, 'params')
@@ -141,7 +141,7 @@ export const registerLocalInferenceBindingRoutes = (
           hostId: params.hostId, organizationId: actor.tenant.organizationId,
         }))
         if (!updated) { sendApiError(reply, 404, 'NOT_FOUND', 'Local host not found.'); return reply }
-        return createApiResponse({ ok: true })
+        return acknowledge()
       }
       const where = {
         custodianUserId: actor.actor.actorId,
@@ -160,7 +160,7 @@ export const registerLocalInferenceBindingRoutes = (
           data: { reason: 'host_revoked', status: 'revoked' },
         })
       }
-      return createApiResponse({ ok: true })
+      return acknowledge()
     })
   }
 }

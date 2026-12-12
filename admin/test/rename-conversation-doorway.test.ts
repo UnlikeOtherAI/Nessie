@@ -19,7 +19,7 @@ import { CHAT_TOOL_ACTION_PRIORITY } from '../src/components/features/channels/t
 import { partitionPageHeaderActions } from '../src/components/shared/responsive-page-header-layout'
 
 /**
- * Rule zero for renaming a conversation: `PATCH /api/threads/:threadId` and
+ * Rule zero for renaming a conversation: `PATCH /api/v1/agents/threads/:threadId` and
  * `useRenameThread` both shipped, and no control in the admin reached either —
  * a title you could only change by starting a different conversation. These
  * pin the doorway's rule (who is offered it, and where it is offered from) and

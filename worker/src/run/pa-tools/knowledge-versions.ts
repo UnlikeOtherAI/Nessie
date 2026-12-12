@@ -19,7 +19,7 @@ import { canReadPageVersions } from './knowledge.js'
  * have no way to name a version.
  *
  * It lists through the same function as
- * `GET /api/knowledge-base/pages/:pageId/versions` (`readableKnowledgePageVersions`
+ * `GET /api/v1/knowledge/pages/:pageId/versions` (`readableKnowledgePageVersions`
  * in `@nessie/knowledge`), behind that route's two rules: the page is admitted
  * by its space or by a person-to-person share, and history is whole-page
  * metadata, so every retained version must be readable. A reader of the

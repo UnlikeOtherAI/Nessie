@@ -39,7 +39,7 @@ file is the rule**.
   rows. A private agent is created atomically with its exact owner-only
   `agent:{org}:{owner}:{agent}` home DM, and the worker refuses any run outside
   that home or the agent's own trigger thread before inference. Addressing it
-  from New message (`POST /api/channels/conversations`) opens that home, for
+  from New message (`POST /api/v1/messaging/channels/conversations`) opens that home, for
   its live owner alone and at member level (`resolvePrivateAgentConversation`,
   after the DM-homed system agents), and its record carries `dmAddressable` so
   the address book offers it to that owner; named with anybody else it is
@@ -58,7 +58,7 @@ file is the rule**.
   favourite that could not exist. Deactivating its
   owner pauses only its triggers and records one aggregate audit transition;
   the administrative Members surface receives the count through
-  `GET /api/agents/paused-private-count` and never private rows or names;
+  `GET /api/v1/agents/paused-private-count` and never private rows or names;
   team agents keep running, no private detail is widened, and reactivation
   never resumes automation implicitly.
   Run lifecycle actions are a derived-access rule on the same predicate rather
@@ -83,7 +83,7 @@ file is the rule**.
   member could edit any agent — not even the private one they own. It never
   surfaced because the people editing were org owners. `canEditAgent` /
   `assertAgentFieldAuthority` (`@nessie/team-admin`
-  `agent-edit-authority.ts`) replace `requireOrgAdmin` at `PUT /api/agents/:id` and
+  `agent-edit-authority.ts`) replace `requireOrgAdmin` at `PUT /api/v1/agents/:id` and
   both avatar routes, and are the one rule chat tools consume too, so routes and
   the Agent Designer cannot disagree. They decide ownership and the admin arm,
   never the team: every agent write first finds the agent inside the selected
@@ -132,7 +132,7 @@ file is the rule**.
   `docs/plans/2026-09-02-agent-designer-global-agent.md` → "Edit authority".
 
 - **Deleting an agent is a soft delete, and the revocation is the point.**
-  `DELETE /api/agents/:agentId` and the assistant's `agent_delete` share
+  `DELETE /api/v1/agents/:agentId` and the assistant's `agent_delete` share
   `deleteAgent`, which finds the agent inside the caller's selected team first:
   another team's agent is a 404 exactly like a missing id, for an organisation
   owner or admin and for its own steward, and nothing is revoked. Then it takes

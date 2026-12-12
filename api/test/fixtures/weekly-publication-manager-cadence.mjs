@@ -50,7 +50,7 @@ export async function seedManagerCadence(db, { changeDestination = false } = {})
 }
 
 export function managerWorkflow({ t, db, f, sql, client, humanAuthority }) {
-  const task = '/api/triggers/' + f.triggerId
+  const task = '/api/v1/workflows/triggers/' + f.triggerId
   const permission = task + '/weekly-projection'
   const request = async (method, path, body) => {
     const response = await client.request(method, path, body, { userId: f.scheduleManager })
@@ -106,7 +106,7 @@ export async function checkManagerCadence(context) {
   const [originalPost] = await observer.publicationCommits(f.threadId)
   assert.equal(first.status, 'delivered')
   assert.deepEqual(first.result, { projectionGrantId: grant.id, messageId: originalPost.id })
-  const posts = '/api/threads/' + f.threadId + '/messages'
+  const posts = '/api/v1/messaging/threads/' + f.threadId + '/messages'
   const contents = async () => (await request('GET', posts)).map(({ id, content }) => ({ id, content }))
   const retained = { id: originalPost.id, content: '1' }
   assert.deepEqual(await contents(), [retained])

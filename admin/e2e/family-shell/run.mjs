@@ -70,7 +70,7 @@ try {
     // ordinary member's project list never holds a protected project they are
     // not in, which is what keeps the Safe off their rail.
     if (as === 'member') {
-      await context.route((url) => url.pathname === '/api/projects', async (route) => {
+      await context.route((url) => url.pathname === '/api/v1/tasks/projects', async (route) => {
         if (route.request().method() !== 'GET') return route.fallback()
         const response = await route.fetch()
         const json = await response.json()

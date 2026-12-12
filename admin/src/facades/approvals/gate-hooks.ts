@@ -27,7 +27,7 @@ export const useGrantFromApproval = () => {
       boundary?: string
     }) =>
       apiClient.post<{ id: string; expiresAt: string | null }>(
-        '/api/gmail/send-grants/from-approval',
+        '/api/v1/comms/gmail/send-grants/from-approval',
         input,
       ),
     onSuccess: () => {

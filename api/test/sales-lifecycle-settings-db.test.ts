@@ -22,7 +22,7 @@ databaseTest('sales stages keep team settings, contact authority and relationshi
     allowedCorsOrigins: new Set([ORIGIN]), config: { mode: 'local' },
   } as unknown as RouteDeps)
   const patch = (url: string, payload: object) => app.inject({ method: 'PATCH', url, payload, headers: { origin: ORIGIN } })
-  const rules = '/api/comms/outbox/lifecycle'
+  const rules = '/api/v1/comms/outbox/lifecycle'
   const stages = [...DEFAULT_SALES_STAGES]
   assert.deepEqual((await app.inject(rules)).json().data, { stages, version: 0, retired: {}, canManage: false })
   assert.equal((await patch(rules, { version: 0, stages })).statusCode, 403)
@@ -30,7 +30,7 @@ databaseTest('sales stages keep team settings, contact authority and relationshi
   const heard = await seed.hear(seed.endpoints.mail, { provider: 'email', from: 'customer@example.test' })
   const stream = await prisma.commsStream.findFirstOrThrow({ where: { identityId: heard.id },
     include: { salesRelationship: true } })
-  const url = `/api/comms/conversations/${heard.conversationId}/lifecycle`
+  const url = `/api/v1/comms/conversations/${heard.conversationId}/lifecycle`
   const correction = { streamId: stream.id, expectedGeneration: stream.salesRelationship!.generation, stage: 'prospect' }
   const readAssignment = () => app.inject(url + '?streamId=' + stream.id)
   assert.equal((await readAssignment()).json().data?.generation, correction.expectedGeneration)
@@ -56,7 +56,7 @@ databaseTest('sales stages keep team settings, contact authority and relationshi
   const stable = await seed.hear(seed.endpoints.mail, { provider: 'email', from: 'buyer@example.test' })
   const stableStream = await prisma.commsStream.findFirstOrThrow({ where: { identityId: stable.id },
     include: { salesRelationship: true } })
-  assert.equal((await patch(`/api/comms/conversations/${stable.conversationId}/lifecycle`, {
+  assert.equal((await patch(`/api/v1/comms/conversations/${stable.conversationId}/lifecycle`, {
     streamId: stableStream.id, expectedGeneration: stableStream.salesRelationship!.generation, stage: 'prospect',
   })).statusCode, 200)
   const remaining = stages.filter(stage => stage.key !== 'prospect')

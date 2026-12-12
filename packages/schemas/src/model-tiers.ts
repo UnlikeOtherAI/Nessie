@@ -198,7 +198,7 @@ export const InstallationModelTiersValueSchema = z.object({
 })
 export type InstallationModelTiersValue = z.infer<typeof InstallationModelTiersValueSchema>
 
-/** `GET` / `PUT /api/inference/model-tiers/installation` — instance operator only. */
+/** `GET` / `PUT /api/v1/inference/model-tiers/installation` — instance operator only. */
 export const InstallationModelTiersSettingsSchema = z.object({
   /** null until the operator has saved a setup. */
   value: InstallationModelTiersValueSchema.nullable(),

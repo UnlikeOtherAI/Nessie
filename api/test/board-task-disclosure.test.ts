@@ -150,7 +150,7 @@ runDatabaseTest('the board task list withholds a run-derived task the viewer may
 
   const response = await app.inject({
     method: 'GET',
-    url: `/api/projects/${s.projectId}/boards/${s.boardId}/tasks`,
+    url: `/api/v1/tasks/projects/${s.projectId}/boards/${s.boardId}/tasks`,
   })
   assert.equal(response.statusCode, 200, response.body)
   const titles = (JSON.parse(response.body).data.tasks as { title: string }[])
@@ -179,13 +179,13 @@ runDatabaseTest('a team member opens public board tickets without joining the pr
     requireUserActor: () => true } as unknown as RouteDeps
   registerBoardRoutes(app, deps)
   registerTaskRoutes(app, deps)
-  const boardUrl = `/api/projects/${s.projectId}/boards/${s.boardId}/tasks`
+  const boardUrl = `/api/v1/tasks/projects/${s.projectId}/boards/${s.boardId}/tasks`
   const response = await app.inject({ url: boardUrl })
   assert.equal(response.statusCode, 200, response.body)
   const cards = response.json().data.tasks as { id: string; title: string; viewerCanEdit: boolean }[]
   assert.deepEqual(cards.map(card => card.title).sort(), ['Human board ticket', 'Public board ticket'])
   assert(cards.every(card => !card.viewerCanEdit))
-  const url = `/api/tasks/${cards.find(card => card.title === 'Human board ticket')!.id}`
+  const url = `/api/v1/tasks/${cards.find(card => card.title === 'Human board ticket')!.id}`
   const detail = await app.inject({ url })
   assert.equal(detail.statusCode, 200, detail.body)
   assert.equal(detail.json().data.viewerCanEdit, false)

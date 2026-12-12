@@ -72,10 +72,10 @@ app loads, its predecessor's accounts/tools are not offered as its own.
 | `ClientsServiceRequestInputSchema` | `clients_service_request` arguments |
 | `CommsServiceResultSchema` | `done` · `not_possible` · `needs_person`, summary ≤ 500, reference ≤ 120 |
 | `CLIENTS_SERVICE_START_JOB`, `ClientsServiceStartJobSchema` | `clients-service-start` job: `requestId`, `startedBy` (`grant` or `approval`), `approverUserId` exactly when approved |
-| `CommsEndpointServiceInputSchema` | `PUT /api/comms/endpoints/:id/services/:serviceId` body; `approval` defaults from `effect` (`act` → `ask`, `read` → `automatic`) |
-| `CommsEndpointServicePauseInputSchema` | `PUT /api/comms/endpoints/:id/services/:serviceId/pause` body |
-| `CommsEndpointServiceRemoveInputSchema` | `DELETE /api/comms/endpoints/:id/services/:serviceId` body, `{ remove: true }` |
-| `CommsEndpointServicesSchema` | `GET /api/comms/endpoints/:id/services`: rows with `authorized`, `originsWithoutTeamSignIn`, `todayCount`, `lastFailure` |
+| `CommsEndpointServiceInputSchema` | `PUT /api/v1/comms/endpoints/:id/services/:serviceId` body; `approval` defaults from `effect` (`act` → `ask`, `read` → `automatic`) |
+| `CommsEndpointServicePauseInputSchema` | `PUT /api/v1/comms/endpoints/:id/services/:serviceId/pause` body |
+| `CommsEndpointServiceRemoveInputSchema` | `DELETE /api/v1/comms/endpoints/:id/services/:serviceId` body, `{ remove: true }` |
+| `CommsEndpointServicesSchema` | `GET /api/v1/comms/endpoints/:id/services`: rows with `authorized`, `originsWithoutTeamSignIn`, `todayCount`, `lastFailure` |
 | `APPROVAL_ACTIONS.clientsServiceRun` | `clients.service.run`; Approve starts the service run |
 
 ## Writer, routes and authority
@@ -86,10 +86,10 @@ beside it in `comms-endpoint-service-records.ts`.
 
 | Route | Writer |
 | --- | --- |
-| `GET /api/comms/endpoints/:id/services` | `listCommsEndpointServices` |
-| `PUT /api/comms/endpoints/:id/services/:serviceId` | `setCommsEndpointService` (create with this id, or replace) |
-| `PUT /api/comms/endpoints/:id/services/:serviceId/pause` | `setCommsEndpointServicePaused` (`{ paused }`) |
-| `DELETE /api/comms/endpoints/:id/services/:serviceId` | `deleteCommsEndpointService` (`{ remove: true }`) |
+| `GET /api/v1/comms/endpoints/:id/services` | `listCommsEndpointServices` |
+| `PUT /api/v1/comms/endpoints/:id/services/:serviceId` | `setCommsEndpointService` (create with this id, or replace) |
+| `PUT /api/v1/comms/endpoints/:id/services/:serviceId/pause` | `setCommsEndpointServicePaused` (`{ paused }`) |
+| `DELETE /api/v1/comms/endpoints/:id/services/:serviceId` | `deleteCommsEndpointService` (`{ remove: true }`) |
 
 - **Who.** `findCommsServiceEndpoint`: the channel is in the caller's selected
   team, and the caller holds its `manager` grant or is an organisation owner
@@ -332,7 +332,7 @@ a new connection or permission card from the confined run.
 - **One form, one dialog shell.** `ServiceDialog.tsx` on the shared `Dialog`:
   name, steps, the customer's details (`ServiceFieldsEditor.tsx`), what it
   may use (`ServiceCapabilityEditor.tsx`: team browser origins; a connected
-  app's account and tools from `GET /api/apps` and `/api/apps/:slug`; one of
+  app's account and tools from `GET /api/v1/integrations/apps` and `/api/v1/integrations/apps/:slug`; one of
   the person's Google accounts and a calendar), what it does, who it is for,
   approval, and the limits behind a `Disclosure`. Adding has an Add button;
   editing saves each valid change through `useAutosave` with one
@@ -344,7 +344,7 @@ a new connection or permission card from the confined run.
   chat "For the customer writing" is disabled, because visitors are
   anonymous. The form's rules are `service-draft.ts`; the shared input schema
   is still checked before anything is sent.
-- **Inbox doorway.** `GET /api/comms/conversations/:id/service-requests`
+- **Inbox doorway.** `GET /api/v1/comms/conversations/:id/service-requests`
   (`api/src/routes/comms/conversation-service-requests.ts`) returns
   `CommsConversationServiceRequestsSchema`: the newest `service_request`
   activity per request, with the service's name, the customer message it

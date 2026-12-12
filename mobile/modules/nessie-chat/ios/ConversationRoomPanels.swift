@@ -46,12 +46,12 @@ struct ConversationAutomationsPanel: View {
   @MainActor private func load() async {
     do {
       let list = try await api.get(
-        "/api/workflow-installations?channelId=" + channelID + "&limit=100").items
-      let templates = (try? await api.get("/api/workflows?limit=100").items) ?? []
+        "/api/v1/workflows/workflow-installations?channelId=" + channelID + "&limit=100").items
+      let templates = (try? await api.get("/api/v1/workflows?limit=100").items) ?? []
       names = Dictionary(templates.map { ($0.id, $0.label) }, uniquingKeysWith: { first, _ in first })
       installations = list
       for installation in list {
-        if let runs = try? await api.get("/api/workflow-installations/" + installation.id + "/runs"),
+        if let runs = try? await api.get("/api/v1/workflows/workflow-installations/" + installation.id + "/runs"),
           let first = runs.items.first
         {
           lastRuns[installation.id] = first
@@ -93,7 +93,7 @@ struct ConversationAutomationsPanel: View {
           HStack(spacing: 16) {
             Button(L("Run now")) {
               change(installation, message: String(format: L("%@ is running."), name)) {
-                try await api.get("/api/workflow-installations/" + installation.id + "/run", "POST", [:])
+                try await api.get("/api/v1/workflows/workflow-installations/" + installation.id + "/run", "POST", [:])
               }
             }.disabled(installation["status"].text != "active")
             if canPause {
@@ -104,7 +104,7 @@ struct ConversationAutomationsPanel: View {
                   message: String(format: L(paused ? "%@ is active again." : "%@ is paused."), name)
                 ) {
                   try await api.get(
-                    "/api/workflow-installations/" + installation.id, "PATCH",
+                    "/api/v1/workflows/workflow-installations/" + installation.id, "PATCH",
                     ["status": paused ? "active" : "paused"])
                 }
               }

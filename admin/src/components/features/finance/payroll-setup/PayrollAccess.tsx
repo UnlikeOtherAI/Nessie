@@ -12,7 +12,7 @@ import { Select } from '../../../shared/FormControls'
 import { Section } from '../../../shared/PageBody'
 import { FinanceReadState } from '../FinanceReadState'
 
-const path = '/api/finance/access/payroll'
+const path = '/api/v1/finance/access/payroll'
 type Assignment = { roles: PayrollRole[]; departmentIds: string[] | null }
 
 export function PayrollAccess() {

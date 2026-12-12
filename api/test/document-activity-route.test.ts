@@ -12,7 +12,7 @@ import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
- * `GET /api/knowledge-base/pages/:pageId/activity` over HTTP
+ * `GET /api/v1/knowledge/pages/:pageId/activity` over HTTP
  * (docs/standards/history-reads.md): the document's Activity group reads the
  * page the shared function builds, through the version list's own gate. The
  * team boundary is asked in both directions — for the organisation owner with
@@ -85,7 +85,7 @@ runDatabaseTest('a document’s history route keeps the team boundary in both di
   } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
   t.after(() => app.close())
   const get = (actor: string, pageId: string, suffix = '') => app.inject({
-    method: 'GET', url: `/api/knowledge-base/pages/${pageId}/activity${suffix}`,
+    method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/activity${suffix}`,
     headers: { 'x-document-activity-actor': actor },
   })
 
@@ -160,7 +160,7 @@ runDatabaseTest('a document’s history route pages on its own cursor and refuse
     requireActorContext: () => current,
   } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
   t.after(() => app.close())
-  const url = `/api/knowledge-base/pages/${pageId}/activity`
+  const url = `/api/v1/knowledge/pages/${pageId}/activity`
 
   // Not the shape of a cursor: the contract refuses it. The shape of one that names no moment: the read does.
   const bad = await app.inject({ method: 'GET', url: `${url}?before=garbage` })

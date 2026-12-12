@@ -38,7 +38,7 @@ const dbTest = dbAvailable ? test : test.skip
 const bootstrapOf = async (fixture: SpreadsheetRouteFixture, actor: 'owner' | 'member', pageId: string) => {
   const response = await fixture.request(actor, {
     method: 'GET',
-    url: `/api/knowledge-base/pages/${pageId}/spreadsheet`,
+    url: `/api/v1/knowledge/pages/${pageId}/spreadsheet`,
   })
   assert.equal(response.statusCode, 200)
   return (response.json() as { data: { headSeq: number; snapshot: { bytes: string } } }).data
@@ -76,14 +76,14 @@ dbTest('a lying summary from a reader is refused by access, before it is read', 
     // the page being invisible.
     const readable = await fixture.request('reader', {
       method: 'GET',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet`,
     })
     assert.equal(readable.statusCode, 200)
 
     const client = createEmptyWorkbook('Sheet1')
     const refused = await fixture.request('reader', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/ops`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/ops`,
       payload: {
         clientOpId: randomUUID(),
         baseSeq: 0,
@@ -117,7 +117,7 @@ dbTest('a lying summary from a writer reaches no further than an honest one', as
       const client = loadWorkbook(Buffer.from(bootstrap.snapshot.bytes, 'base64'))
       const response = await fixture.request('owner', {
         method: 'POST',
-        url: `/api/knowledge-base/pages/${pageId}/spreadsheet/ops`,
+        url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/ops`,
         payload: {
           clientOpId: randomUUID(),
           baseSeq: bootstrap.headSeq,
@@ -164,7 +164,7 @@ dbTest('a lying summary from a writer reaches no further than an honest one', as
     // previous batch's summary claimed about it.
     const stillRefused = await fixture.request('outsider', {
       method: 'GET',
-      url: `/api/knowledge-base/pages/${lyingPage}/spreadsheet`,
+      url: `/api/v1/knowledge/pages/${lyingPage}/spreadsheet`,
     })
     assert.equal(stillRefused.statusCode, 403)
   } finally {
@@ -184,7 +184,7 @@ dbTest('a false structuralKind: null costs the next crossing client one rebase',
     // A real structural edit, reported as an ordinary cell change.
     const lied = await fixture.request('owner', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/ops`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/ops`,
       payload: {
         clientOpId: randomUUID(),
         baseSeq: 0,
@@ -197,7 +197,7 @@ dbTest('a false structuralKind: null costs the next crossing client one rebase',
     // The crossing client is therefore *not* refused — that is the whole cost.
     const crossing = await fixture.request('member', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/ops`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/ops`,
       payload: {
         clientOpId: randomUUID(),
         baseSeq: 0,

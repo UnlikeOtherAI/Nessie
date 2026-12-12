@@ -20,7 +20,7 @@ import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { triggerKeys } from '../triggers/keys'
 import { accountKeys } from './keys'
 
-const path = (accountId: string): string => `/api/accounts/${encodeURIComponent(accountId)}`
+const path = (accountId: string): string => `/api/v1/identity/accounts/${encodeURIComponent(accountId)}`
 
 export const ORGANISATION_ACCOUNTS = 'organisation'
 export const teamAccountsScope = (teamId: string): string => `team:${teamId}`
@@ -28,7 +28,7 @@ export const teamAccountsScope = (teamId: string): string => `team:${teamId}`
 export const useAccessCheckCapability = () =>
   useApiQuery({
     placeholderData: undefined,
-    queryFn: (api) => api.get('/api/accounts/access-check-capability', z.object({ allowed: z.boolean() })),
+    queryFn: (api) => api.get('/api/v1/identity/accounts/access-check-capability', z.object({ allowed: z.boolean() })),
     queryKey: accountKeys.diagnosticCapability,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
@@ -39,7 +39,7 @@ export const useAccessCheckCapability = () =>
 export const useAccounts = (scope: string, enabled = true) =>
   useApiQuery({
     enabled,
-    queryFn: (api) => api.get(withQueryParams('/api/accounts', { scope }), AccountListResponseSchema),
+    queryFn: (api) => api.get(withQueryParams('/api/v1/identity/accounts', { scope }), AccountListResponseSchema),
     queryKey: accountKeys.list(scope),
   })
 
@@ -63,7 +63,7 @@ export const useAgentAccountGrants = (agentId: string | null) =>
   useApiQuery({
     enabled: Boolean(agentId),
     placeholderData: undefined,
-    queryFn: (api) => api.get(`/api/accounts/for-agent/${encodeURIComponent(agentId ?? '')}`, AgentAccountGrantsSchema),
+    queryFn: (api) => api.get(`/api/v1/identity/accounts/for-agent/${encodeURIComponent(agentId ?? '')}`, AgentAccountGrantsSchema),
     queryKey: accountKeys.forAgent(agentId ?? 'none'),
   })
 

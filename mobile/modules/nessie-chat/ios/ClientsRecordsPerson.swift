@@ -95,7 +95,7 @@ struct RecordsPerson: View {
       try Task.checkCancellation()
       timeline = timelinePage["items"].items; next = timelinePage["nextCursor"].text
       if overview {
-        tasks = try await api.get(recordsURL("/api/comms/tasks",reference.merging(["assignee":"all","state":"open","limit":"3"]) { _,v in v }))["items"].items
+        tasks = try await api.get(recordsURL("/api/v1/comms/tasks",reference.merging(["assignee":"all","state":"open","limit":"3"]) { _,v in v }))["items"].items
         let context = try await api.get(base + "/context?limit=20")
         links = context["items"].items; nextLinks = context["nextCursor"].text
       }

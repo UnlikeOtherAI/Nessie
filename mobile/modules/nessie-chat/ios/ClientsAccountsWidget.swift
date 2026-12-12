@@ -10,7 +10,7 @@ struct AccountsWidget: View {
   @State private var rotate = false
   @State private var remove = false
   @State private var latest: ChatValue?
-  private var path: String { "/api/comms/website-chat/" + endpoint.id }
+  private var path: String { "/api/v1/comms/website-chat/" + endpoint.id }
 
   private func patch(_ widget: ChatValue, _ fields: [String: Any]) {
     action.run {

@@ -17,7 +17,7 @@ export const verifyNativePull = async browser => {
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
     page.on('request', request => { const path = new URL(request.url()).pathname
-      if (path.startsWith('/api/knowledge-base/')) reads.push(path) })
+      if (path.startsWith('/api/v1/knowledge/')) reads.push(path) })
     try {
       await page.goto(`${ADMIN_URL}/knowledge-base?view=columns`, { timeout: 120_000 })
       const current = page.locator('[data-phone-navigation-layer="current"]')
@@ -36,7 +36,7 @@ export const verifyNativePull = async browser => {
       assert.equal(await current.locator('[data-phone-navigation-refresh]').getAttribute('data-armed'), 'true')
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
       await current.getByTitle(fixture.otherSpace.name, { exact: true }).waitFor()
-      assert(reads.slice(before).includes('/api/knowledge-base/root'))
+      assert(reads.slice(before).includes('/api/v1/knowledge/root'))
       assert.equal(await shared.count(), 0)
       fixture.otherSpace.name = 'Renamed while app was backgrounded'
       await page.evaluate(() => window.dispatchEvent(new CustomEvent('nessie:native-app-foreground', { detail: true })))

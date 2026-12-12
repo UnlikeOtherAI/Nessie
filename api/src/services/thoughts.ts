@@ -40,7 +40,7 @@ export const createThoughtService = (deps: ThoughtServiceDeps) => ({
   search: (input: Parameters<typeof searchAndLogThoughts>[0]) =>
     searchAndLogThoughts(input, deps.searchConfig),
 
-  /** Memories in `GET /api/search`: the same ranking and admission as `search`, read-only. */
+  /** Memories in `GET /api/v1/messaging/search`: the same ranking and admission as `search`, read-only. */
   searchGenerator: (reader: MemorySearchReader) => createMemorySearchGenerator(deps.searchConfig.pool, reader),
 
   verifyAccess: async (input: VerifyThoughtAccessInput) => {
@@ -158,7 +158,7 @@ export const createThoughtService = (deps: ThoughtServiceDeps) => ({
 })
 
 /**
- * Memories in `GET /api/search` for a signed-in person: offered when the
+ * Memories in `GET /api/v1/messaging/search` for a signed-in person: offered when the
  * memory service is set up, for the same audience the Thoughts API reads for
  * (the person, or the room they search from).
  */

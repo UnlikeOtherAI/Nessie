@@ -54,12 +54,12 @@ databaseTest('a customer question retains the document source and refuses an unt
     assert.ok(gate.externalSources.some(scope => scope.scopeType === 'project' && scope.scopeId === f.project.id))
     await assert.rejects(runClientsReplyTool(context, { replyToken: await receipt(context), text: 'Unverified answer' }),
       /Wait for the colleague/)
-    const presented = await f.app.inject({ method: 'GET', url: `/api/agent-cards/${cardId}` })
+    const presented = await f.app.inject({ method: 'GET', url: `/api/v1/agents/agent-cards/${cardId}` })
     assert.equal(presented.statusCode, 200, presented.body)
     assert.equal(JSON.parse(presented.body).data.clientsQuestion, true)
     assert.equal(await prisma.commsEndpointGrant.count({ where: { endpointId: f.endpointId, userId: f.staff.id } }), 0,
       'the intentional answer does not require or grant broad Clients conversation access')
-    const noOrigin = await f.app.inject({ method: 'POST', url: `/api/agent-cards/${cardId}/respond`,
+    const noOrigin = await f.app.inject({ method: 'POST', url: `/api/v1/agents/agent-cards/${cardId}/respond`,
       payload: { actionKey: 'share_answer', values: { answer: 'Untrusted submission' } } })
     assert.equal(noOrigin.statusCode, 403)
   })
@@ -235,7 +235,7 @@ databaseTest('the signed-in mailbox manager sets the exact project target throug
   await withQuestion(async f => {
     Object.assign(f.actor.actor, { actorId: f.memberId, roles: ['owner'] })
     const save = () => f.app.inject({ method: 'PUT',
-      url: `/api/comms/endpoints/${f.endpointId}/agents/${f.agentId}`, headers: { origin },
+      url: `/api/v1/comms/endpoints/${f.endpointId}/agents/${f.agentId}`, headers: { origin },
       payload: { mode: 'draft', questionChannelId: f.channel.id } })
     const saved = await save()
     assert.equal(saved.statusCode, 200, saved.body)

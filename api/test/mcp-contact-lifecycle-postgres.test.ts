@@ -126,7 +126,7 @@ dbTest('paired HTTP tools apply the People routes’ authority, revisions and re
     return JSON.parse(JSON.parse(event.slice(6)).result.content[0].text)
   }
   const read = async (path: string) => {
-    const response = await api.get(`/api/comms/${path}`)
+    const response = await api.get(`/api/v1/comms/${path}`)
     assert.equal(response.statusCode, 200, response.body)
     return response.json().data
   }

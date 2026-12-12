@@ -21,7 +21,7 @@ export const registerThreadCardTextRoute = (
 ): void => {
   const { prisma } = deps
   let explain: ReturnType<typeof createMessageCardText> | undefined
-  app.post('/api/threads/:threadId/messages/:messageId/card-text', { bodyLimit: 256 }, async (request, reply) => {
+  app.post('/api/v1/messaging/threads/:threadId/messages/:messageId/card-text', { bodyLimit: 256 }, async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply

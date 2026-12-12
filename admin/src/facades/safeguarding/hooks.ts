@@ -14,12 +14,12 @@ export const useIsSafeguardingReviewer = (): boolean => {
   return me?.user.superAdmin === true && me.user.safeguardingReviewer === true
 }
 
-const casePath = (caseId: string): string => `/api/safeguarding/cases/${encodeURIComponent(caseId)}`
+const casePath = (caseId: string): string => `/api/v1/identity/safeguarding/cases/${encodeURIComponent(caseId)}`
 
 export const useSafeguardingCases = (status: SafeguardingCaseStatus, enabled: boolean) =>
   useApiQuery<SafeguardingCaseList>({
     enabled,
-    path: `/api/safeguarding/cases?status=${status}`,
+    path: `/api/v1/identity/safeguarding/cases?status=${status}`,
     queryKey: safeguardingKeys.list(status),
   })
 

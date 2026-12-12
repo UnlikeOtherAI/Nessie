@@ -18,7 +18,7 @@ import { emitAuditEvent } from './audit.js'
 
 /*
  * Changing an agent as the person asking: the one function behind
- * `PUT /api/agents/:agentId` and the MCP `nessie_agent_update` tool
+ * `PUT /api/v1/agents/:agentId` and the MCP `nessie_agent_update` tool
  * (docs/standards/paired-agents.md). Null means the person cannot see such an
  * agent. Refusals are thrown as the typed errors the checks raise; each caller
  * maps them to its own answer.

@@ -26,7 +26,7 @@ const MAILBOX_AND_ACCOUNTS = [
 ] as const
 
 export const fetchMailboxConnections = (apiClient: ApiClient): Promise<MailboxConnectionList> =>
-  apiClient.get('/api/mailbox-connections')
+  apiClient.get('/api/v1/comms/mailbox-connections')
 
 export const useMailboxConnections = () =>
   useApiQuery<MailboxConnectionList>({
@@ -54,7 +54,7 @@ export type ConnectMailboxInput = {
 export const useConnectMailbox = () =>
   useApiMutation({
     invalidate: MAILBOX_AND_ACCOUNTS,
-    mutationFn: (api, input: ConnectMailboxInput) => api.post<MailboxConnectionRecord>('/api/mailbox-connections', input),
+    mutationFn: (api, input: ConnectMailboxInput) => api.post<MailboxConnectionRecord>('/api/v1/comms/mailbox-connections', input),
     onError: () => undefined,
   })
 
@@ -73,7 +73,7 @@ export const mailboxDiscoveryRequest = ({ email, scope, teamId }: DiscoverMailbo
 export const useDiscoverMailbox = () =>
   useApiMutation({
     mutationFn: (api, input: DiscoverMailboxInput) =>
-      api.post<MailboxDiscoveryResult>('/api/mailbox-connections/discover', mailboxDiscoveryRequest(input)),
+      api.post<MailboxDiscoveryResult>('/api/v1/comms/mailbox-connections/discover', mailboxDiscoveryRequest(input)),
   })
 
 export const useTestMailboxConnection = () =>
@@ -84,20 +84,20 @@ export const useTestMailboxConnection = () =>
         ok: boolean
         detail: string
         failureCode?: 'CREDENTIAL_REJECTED' | 'INVALID_CERTIFICATE' | 'SERVER_UNAVAILABLE' | 'TEST_FAILED'
-      }>(`/api/mailbox-connections/${connectionId}/test`, {}),
+      }>(`/api/v1/comms/mailbox-connections/${connectionId}/test`, {}),
   })
 
 export const useAdoptClientsMailbox = () =>
   useApiMutation({
     invalidate: MAILBOX_AND_ACCOUNTS,
     mutationFn: (api, connectionId: string) =>
-      api.post<MailboxConnectionRecord>(`/api/mailbox-connections/${connectionId}/adopt`, {}),
+      api.post<MailboxConnectionRecord>(`/api/v1/comms/mailbox-connections/${connectionId}/adopt`, {}),
     onError: () => undefined,
   })
 
 export const useEditableMailbox = (connectionId: string) =>
   useApiQuery<EditableMailboxConnection>({
-    path: `/api/mailbox-connections/${connectionId}`,
+    path: `/api/v1/comms/mailbox-connections/${connectionId}`,
     queryKey: mailboxConnectionKeys.editable(connectionId),
     staleTime: 0,
   })
@@ -118,7 +118,7 @@ export type UpdateMailboxInput = {
 export const useUpdateMailbox = () =>
   useApiMutation({
     mutationFn: (api, { connectionId, ...changes }: UpdateMailboxInput) =>
-      api.patch<MailboxConnectionRecord>(`/api/mailbox-connections/${connectionId}`, changes),
+      api.patch<MailboxConnectionRecord>(`/api/v1/comms/mailbox-connections/${connectionId}`, changes),
     invalidate: (connection) => [
       mailboxConnectionKeys.editable(connection.id),
       ...MAILBOX_AND_ACCOUNTS,
@@ -130,20 +130,20 @@ export const useUpdateMailbox = () =>
 export const useDisconnectMailbox = () =>
   useApiMutation({
     invalidate: MAILBOX_AND_ACCOUNTS,
-    mutationFn: (api, connectionId: string) => api.delete<void>(`/api/mailbox-connections/${connectionId}`),
+    mutationFn: (api, connectionId: string) => api.delete<void>(`/api/v1/comms/mailbox-connections/${connectionId}`),
   })
 
 export const useSetMailboxAgentAccess = () =>
   useApiMutation({
     invalidate: [mailboxConnectionKeys.list, accountKeys.all],
     mutationFn: (api, input: { connectionId: string; agentId: string; allowed: boolean }) =>
-      api.post<MailboxConnectionRecord>(`/api/mailbox-connections/${input.connectionId}/agent-access`, {
+      api.post<MailboxConnectionRecord>(`/api/v1/comms/mailbox-connections/${input.connectionId}/agent-access`, {
         agentId: input.agentId,
         allowed: input.allowed,
       }),
   })
 
-const transferBase = (gmail?: boolean) => (gmail ? '/api/comms/google' : '/api/mailbox-connections')
+const transferBase = (gmail?: boolean) => (gmail ? '/api/v1/comms/google' : '/api/v1/comms/mailbox-connections')
 
 export const usePrivateMailboxRecipients = (connectionId: string, enabled: boolean, gmail = false) =>
   useApiQuery({
@@ -187,7 +187,7 @@ const transferList = z.object({
 
 export const useGmailTransfers = () =>
   useApiQuery({
-    queryFn: (api) => api.get('/api/comms/google/transfers', transferList),
+    queryFn: (api) => api.get('/api/v1/comms/google/transfers', transferList),
     queryKey: mailboxConnectionKeys.transfers,
     staleTime: 0,
   })
@@ -196,5 +196,5 @@ export const useCancelGmailTransfer = () =>
   useApiMutation({
     waitForInvalidation: true,
     invalidate: [mailboxConnectionKeys.transfers],
-    mutationFn: (api, id: string) => api.post(`/api/comms/google/transfers/${id}/cancel`, {}),
+    mutationFn: (api, id: string) => api.post(`/api/v1/comms/google/transfers/${id}/cancel`, {}),
   })

@@ -71,7 +71,7 @@ export function AndroidMailComposeSheet({
 
   useEffect(() => {
     let alive = true
-    void api.get('/api/users').then(raw => {
+    void api.get('/api/v1/identity/users').then(raw => {
       if (!alive) return
       const users = records(raw).flatMap(u => {
         const email = text(u.email).trim().toLowerCase()
@@ -138,7 +138,7 @@ export function AndroidMailComposeSheet({
     currentDraftId: string,
     key: string,
   ): Promise<{ id: string; contentFingerprint: string }> => {
-    const base = `/api/mail/accounts/${encodeURIComponent(account.source)}/${encodeURIComponent(account.id)}/drafts`
+    const base = `/api/v1/comms/mail/accounts/${encodeURIComponent(account.source)}/${encodeURIComponent(account.id)}/drafts`
     const payload = buildComposeBody()
     const raw = currentDraftId
       ? await api.request(`${base}/${encodeURIComponent(currentDraftId)}`, 'PATCH', payload)
@@ -197,7 +197,7 @@ export function AndroidMailComposeSheet({
     const activeKey = idempotencyKey || newMailIdempotencyKey()
     if (activeKey !== idempotencyKey) setIdempotencyKey(activeKey)
     try {
-      const sendUrl = `/api/mail/accounts/${encodeURIComponent(activeAccount.source)}`
+      const sendUrl = `/api/v1/comms/mail/accounts/${encodeURIComponent(activeAccount.source)}`
         + `/${encodeURIComponent(activeAccount.id)}/send`
       let resRaw: unknown
       let finalDraftId = draftId

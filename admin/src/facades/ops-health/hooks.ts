@@ -10,7 +10,7 @@ export const opsHealthQueryOptions = (api: ApiClient, permitted: boolean) => ({
   queryKey: opsHealthKeys.all,
   queryFn: () => {
     if (!permitted) throw new ApiClientError('Access denied', 'FORBIDDEN', 403)
-    return api.get('/api/ops/health', OpsHealthResponseSchema)
+    return api.get('/api/v1/billing-platform/ops/health', OpsHealthResponseSchema)
   },
   enabled: permitted,
   refetchInterval: 10_000,

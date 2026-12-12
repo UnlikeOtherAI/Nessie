@@ -16,7 +16,7 @@ import { Prisma } from '@prisma/client'
 //   fail the step at its deadline however well the agent did the work;
 // - the step records the run working it and is `running`. A workflow step's
 //   `startedAt` and deadline are the engine's, set when it wrote the mail; a
-//   step still `pending` (mail sent straight through `POST /api/mailbox`) gets
+//   step still `pending` (mail sent straight through `POST /api/v1/comms/mailbox`) gets
 //   them now.
 //
 // A pended delivery can wait a long time, so its workflow or plan may have

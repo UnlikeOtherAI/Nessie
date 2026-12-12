@@ -37,7 +37,7 @@ import { requireOrganizationAdministrator } from './organization-roster-access.j
 import type { RouteDeps } from './types.js'
 
 /**
- * `GET /api/people[?team=<id>]` — the people read model behind Admin › People
+ * `GET /api/v1/identity/people[?team=<id>]` — the people read model behind Admin › People
  * (plan §10.4): the organisation's roster with each person's teams and role,
  * or one team's roster with each person's role in it.
  *
@@ -216,7 +216,7 @@ export const registerPeopleRoutes = (
     }, page.meta)
   }
 
-  app.get('/api/people', async (request, reply) => {
+  app.get('/api/v1/identity/people', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(PeopleQuerySchema, request.query ?? {}, reply, 'query')

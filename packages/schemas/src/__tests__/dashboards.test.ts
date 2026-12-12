@@ -61,7 +61,7 @@ test('rejects an authored colour — tone is the only colour affordance', () => 
 test('there is no actions/href slot at all, so a javascript: URL cannot be expressed', () => {
   const parsed = WidgetDefinitionSchema.safeParse({
     ...timeseries,
-    actions: [{ label: 'go', href: "javascript:fetch('/api/admin')" }],
+    actions: [{ label: 'go', href: "javascript:fetch('/api/v1/billing-platform/admin')" }],
   })
   assert.equal(parsed.success, false)
 })

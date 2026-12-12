@@ -129,7 +129,7 @@ const sidebarNewConversation = (page, agentName) =>
  */
 const nextStartAnswer = (page, agentId) => page.waitForResponse(
   (response) => response.request().method() === 'POST'
-    && new URL(response.url()).pathname === `/api/agents/${agentId}/conversations`,
+    && new URL(response.url()).pathname === `/api/v1/agents/${agentId}/conversations`,
   { timeout: 30_000 },
 ).then((response) => response.json()).then((payload) => payload?.data ?? null)
 
@@ -247,7 +247,7 @@ const settledAgentStripPresentation = async (page, agents) => {
  * `h1:visible` is enough only because the header's measuring copy is
  * `visibility: hidden`; the *last* one is required because a phone retains the
  * layer being left underneath the layer arriving. The title itself lands with
- * `GET /api/threads/:id/conversation`, not with the navigation, so this waits
+ * `GET /api/v1/agents/threads/:id/conversation`, not with the navigation, so this waits
  * for it rather than reading once and calling it a verdict.
  */
 const expectTopHeading = async (page, expected, message) => {
@@ -264,7 +264,7 @@ const expectTopHeading = async (page, expected, message) => {
 /**
  * Send the first thing said in a conversation and read the send's own answer.
  *
- * The claim is the 201 body, not the screen: `POST /api/threads/:id/messages`
+ * The claim is the 201 body, not the screen: `POST /api/v1/messaging/threads/:id/messages`
  * reports `conversationTitle` on exactly the send that named a still-unnamed
  * conversation, and a client reading it must not have to guess. The listener is
  * armed before the composer is touched, because the request is in flight before
@@ -273,7 +273,7 @@ const expectTopHeading = async (page, expected, message) => {
 const sendNamingMessage = async (page, threadId, text) => {
   const created = page.waitForResponse(
     (response) => response.request().method() === 'POST'
-      && response.url().endsWith(`/api/threads/${threadId}/messages`),
+      && response.url().endsWith(`/api/v1/messaging/threads/${threadId}/messages`),
     { timeout: 90_000 },
   )
   await sendMessage(page, text)
@@ -293,13 +293,13 @@ const sendNamingMessage = async (page, threadId, text) => {
 const sendFirstMessage = async (page, text) => {
   const created = page.waitForResponse(
     (response) => response.request().method() === 'POST'
-      && /^\/api\/threads\/[0-9a-f-]{36}\/messages$/u.test(new URL(response.url()).pathname),
+      && /^\/api\/v1\/messaging\/threads\/[0-9a-f-]{36}\/messages$/u.test(new URL(response.url()).pathname),
     { timeout: 90_000 },
   )
   await sendMessage(page, text)
   const response = await created
   assert.equal(response.status(), 201, `the first message was accepted (${text})`)
-  const threadId = new URL(response.url()).pathname.split('/')[3]
+  const threadId = new URL(response.url()).pathname.split('/')[5]
   await page.waitForURL((url) => url.pathname.endsWith(`/threads/${threadId}`), { timeout: 30_000 })
   const payload = await response.json()
   return { threadId, title: payload?.data?.conversationTitle ?? null }
@@ -516,14 +516,14 @@ const main = async () => {
     }
     const exerciseCommunications = async () => {
       const seeded = await seedCommunicationHistory(pipeline.prisma, fixture)
-      const listed = await apiOk(`/api/agents/${fixture.agent.id}/communications`, ownerToken)
+      const listed = await apiOk(`/api/v1/agents/${fixture.agent.id}/communications`, ownerToken)
       assert.equal(listed.items.filter((row) => row.title === seeded.exchanges[0].title).length, 2)
-      const forbiddenPath = `/api/agents/${fixture.agent.id}/communications/${encodeURIComponent(seeded.exchanges[0].id)}`
+      const forbiddenPath = `/api/v1/agents/${fixture.agent.id}/communications/${encodeURIComponent(seeded.exchanges[0].id)}`
       const forbidden = await api(forbiddenPath, outsiderToken)
       assert.ok([403, 404].includes(forbidden.status), 'outsider cannot read the private exchange')
       assert.ok(!forbidden.body.includes(seeded.exchanges[0].brief))
       assert.ok(!forbidden.body.includes(seeded.exchanges[0].correspondent))
-      const outsiderList = await apiOk(`/api/agents/${fixture.agent.id}/communications`, outsiderToken)
+      const outsiderList = await apiOk(`/api/v1/agents/${fixture.agent.id}/communications`, outsiderToken)
       assert.equal(outsiderList.items.length, 0, 'hidden correspondents and previews stay out of the list')
       await exerciseAgentCommunicationHistory({
         fixture, gallery, goto, setNavigationStyle, screenshots: SCREENSHOTS, ...seeded,
@@ -551,7 +551,7 @@ const main = async () => {
     for (const page of [desktop, gallery.pages.phone]) {
       const listed = page.waitForResponse((response) => {
         const url = new URL(response.url())
-        return url.pathname === `/api/agents/${fixture.agent.id}/conversations`
+        return url.pathname === `/api/v1/agents/${fixture.agent.id}/conversations`
           && url.searchParams.get('channelId') === fixture.dmRoom.id
           && url.searchParams.get('limit') === '30'
       }, { timeout: 60_000 })
@@ -598,7 +598,7 @@ const main = async () => {
     // agent entitlement refuses, so its own list must still find it here.
     const assistantListed = desktop.waitForResponse((response) => {
       const url = new URL(response.url())
-      return url.pathname === `/api/agents/${fixture.assistant.agentId}/conversation-summaries`
+      return url.pathname === `/api/v1/agents/${fixture.assistant.agentId}/conversation-summaries`
         && url.searchParams.get('channelId') === fixture.assistant.channelId
         && url.searchParams.get('limit') === '15'
     }, { timeout: 60_000 })
@@ -747,7 +747,7 @@ const main = async () => {
 
 
     // The same door, refusing the thread that may not be renamed.
-    const generalRename = await api(`/api/threads/${fixture.privateThread.id}`, ownerToken, {
+    const generalRename = await api(`/api/v1/agents/threads/${fixture.privateThread.id}`, ownerToken, {
       body: JSON.stringify({ title: 'Not allowed' }), method: 'PATCH',
     })
     assert.equal(generalRename.status, 400, 'a room’s own thread takes the room’s name')
@@ -793,7 +793,7 @@ const main = async () => {
         'a conversation opened after its first message is named by it')
     }
 
-    // Every message of the thread, replies included. `GET /api/threads/:id/messages`
+    // Every message of the thread, replies included. `GET /api/v1/messaging/threads/:id/messages`
     // returns the top-level feed and summarises a reply thread as a count, and
     // where an answer lands depends on the room: under the opening message in a
     // shared room, in the main chat of a one-on-one one
@@ -908,7 +908,7 @@ const main = async () => {
     })
 
     // ---- rename -----------------------------------------------------------
-    // The doorway, not the endpoint. `PATCH /api/threads/:id` has always taken
+    // The doorway, not the endpoint. `PATCH /api/v1/agents/threads/:id` has always taken
     // a rename and `useRenameThread` has always been wired to it; until the
     // header action existed there was nothing a person could press that reached
     // either, which is exactly what Rule zero calls unfinished. So the case
@@ -940,11 +940,11 @@ const main = async () => {
       '[data-testid="agent-conversation-row"]',
     )].some((row) => row.textContent?.includes(needle)), RENAMED_TITLE, { timeout: 30_000 })
     await desktop.screenshot({ path: resolve(SCREENSHOTS, 'rename', 'desktop-renamed.png') })
-    const renamed = await apiOk(`/api/threads/${alphaThreadId}/conversation`, ownerToken)
+    const renamed = await apiOk(`/api/v1/agents/threads/${alphaThreadId}/conversation`, ownerToken)
     assert.equal(renamed.title, RENAMED_TITLE, 'and so does the record behind it')
     // The rule is the server's, not the header's: a reader who cannot see the
     // conversation cannot rename it either, however the request is made.
-    const outsiderRename = await api(`/api/threads/${alphaThreadId}`, outsiderToken, {
+    const outsiderRename = await api(`/api/v1/agents/threads/${alphaThreadId}`, outsiderToken, {
       body: JSON.stringify({ title: 'Not yours' }), method: 'PATCH',
     })
     assert.ok([403, 404].includes(outsiderRename.status),
@@ -1018,7 +1018,7 @@ const main = async () => {
     // X is bound to the public room, and what B gets is that room and nothing
     // else: a conversation's audience is its own room's.
     const outsiderList = await apiOk(
-      `/api/agents/${fixture.agent.id}/conversations`, outsiderToken,
+      `/api/v1/agents/${fixture.agent.id}/conversations`, outsiderToken,
     )
     assert.equal(outsiderList.length, 1,
       `B sees only the room B is in: ${JSON.stringify(outsiderList.map((row) => row.title))}`)
@@ -1027,14 +1027,14 @@ const main = async () => {
     // An agent B may not see at all is not confirmed to exist. A's Personal
     // Assistant is that agent: system-managed, and bound only to A's own DM.
     const outsiderAssistant = await api(
-      `/api/agents/${fixture.assistant.agentId}/conversations`, outsiderToken,
+      `/api/v1/agents/${fixture.assistant.agentId}/conversations`, outsiderToken,
     )
     assert.equal(outsiderAssistant.status, 404,
       'another person’s assistant is not confirmed to exist')
     assert.equal(outsiderAssistant.payload?.error?.code, 'AGENT_NOT_FOUND',
       'the refusal is the ordinary not-found, not a forbidden')
     for (const threadId of [alphaThreadId, betaThreadId]) {
-      const read = await api(`/api/threads/${threadId}/conversation`, outsiderToken)
+      const read = await api(`/api/v1/agents/threads/${threadId}/conversation`, outsiderToken)
       assert.equal(read.status, 404, 'a conversation in a private room reads as absent')
       assert.equal(read.payload?.error?.code, 'THREAD_NOT_FOUND', 'in the same words as every thread read')
       assert.equal(read.body.includes(RENAMED_TITLE) || read.body.includes(BETA_QUESTION), false,
@@ -1042,14 +1042,14 @@ const main = async () => {
     }
     // A person-started conversation previews its newest message, which is the
     // control for the delegated path the card case reads.
-    const started2 = await apiOk(`/api/threads/${alphaThreadId}/conversation`, ownerToken)
+    const started2 = await apiOk(`/api/v1/agents/threads/${alphaThreadId}/conversation`, ownerToken)
     assert.equal(started2.lastMessagePreview, `Echo: ${ALPHA_QUESTION}`,
       'a person-started conversation previews its newest message')
     assert.equal(started2.lastRunOutcome, 'completed', 'and carries how its last run ended')
     assert.equal(started2.activeRun, null, 'with nothing still in flight')
 
     const ownerConversations = await apiOk(
-      `/api/agents/${fixture.agent.id}/conversations`, ownerToken,
+      `/api/v1/agents/${fixture.agent.id}/conversations`, ownerToken,
     )
     assert.equal(ownerConversations.length, 5,
       'the member sees both conversations and all three rooms the agent works in')
@@ -1058,7 +1058,7 @@ const main = async () => {
       'the three General rows arrive through the binding arm of the list rule',
     )
     for (const threadId of [alphaThreadId, betaThreadId]) {
-      const record = await apiOk(`/api/threads/${threadId}/conversation`, ownerToken)
+      const record = await apiOk(`/api/v1/agents/threads/${threadId}/conversation`, ownerToken)
       assert.equal(record.id, threadId, 'the member reads the record behind the card')
       assert.equal(record.agentId, fixture.agent.id, 'the record names the agent it is with')
     }
@@ -1140,7 +1140,7 @@ const main = async () => {
       await composer(page).waitFor({ timeout: 60_000 })
       if (viewport !== 'phone') {
         // The rail here is derived from the room's *bindings*, so it lands with
-        // `GET /api/agents` rather than with the channel: a rendered composer
+        // `GET /api/v1/agents` rather than with the channel: a rendered composer
         // does not mean the rail has been decided. Reading it without this wait
         // passed on the dev server and failed against the built bundle.
         const labels = page.locator('aside[aria-label="Agent tools"] .admin-rail-btn-label')
@@ -1268,7 +1268,7 @@ const main = async () => {
     // Visibility is the room's, not the starter's: B never touched this
     // conversation and is not its starter, and B is in the room.
     const outsiderStrip = await apiOk(
-      `/api/agents/${fixture.secondAgent.id}/conversations`, outsiderToken,
+      `/api/v1/agents/${fixture.secondAgent.id}/conversations`, outsiderToken,
     )
     const outsiderStripRow = outsiderStrip.find((record) => record.id === stripThreadId)
     assert.ok(outsiderStripRow,

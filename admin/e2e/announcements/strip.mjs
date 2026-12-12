@@ -54,7 +54,7 @@ try {
         }, name)
       }
       await context.route('**/api/**', (route, request) => {
-        if (new URL(request.url()).pathname === '/api/announcements/banner') {
+        if (new URL(request.url()).pathname === '/api/v1/billing-platform/announcements/banner') {
           return route.fulfill({
             body: JSON.stringify({ data: {
               active: true, linkUrl, revision, text: 'Scheduled maintenance',

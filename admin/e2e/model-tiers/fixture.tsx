@@ -71,18 +71,18 @@ Object.assign(window, { __modelTiersFixture: fixture })
 
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
-  if (url.pathname === '/api/inference/tier-plan') return fixture.plan
-  if (url.pathname === '/api/inference/residency') {
+  if (url.pathname === '/api/v1/inference/tier-plan') return fixture.plan
+  if (url.pathname === '/api/v1/inference/residency') {
     if (fixture.seed.viewer === 'member') throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
     return residencyNow()
   }
-  if (url.pathname === '/api/inference/tiers') return offersFor(fixture.seed, viewerAdmin)
-  if (url.pathname === '/api/organizations/current') {
+  if (url.pathname === '/api/v1/inference/tiers') return offersFor(fixture.seed, viewerAdmin)
+  if (url.pathname === '/api/v1/identity/organizations/current') {
     return { administration: { status: organisationMember ? 'forbidden' : 'allowed' }, id: TEAM_ID, name: 'Kilo Mayo' }
   }
-  if (url.pathname === '/api/settings/scoped') return { settings: [] }
-  if (url.pathname === '/api/teams') return [{ id: TEAM_ID, name: 'Studio' }]
-  if (url.pathname === '/api/users') {
+  if (url.pathname === '/api/v1/workflows/settings/scoped') return { settings: [] }
+  if (url.pathname === '/api/v1/identity/teams') return [{ id: TEAM_ID, name: 'Studio' }]
+  if (url.pathname === '/api/v1/identity/users') {
     return [
       { displayName: 'Olivia Owner', email: 'olivia@example.test', id: '70000000-0000-4000-8000-000000000005', role: 'owner' },
       { displayName: 'Mia Member', email: 'mia@example.test', id: USER_ID, role: 'member' },
@@ -93,7 +93,7 @@ const get = async (path: string): Promise<unknown> => {
 
 const put = async (path: string, body: unknown): Promise<unknown> => {
   fixture.writes.push({ body, path })
-  if (path === '/api/inference/tier-plan') {
+  if (path === '/api/v1/inference/tier-plan') {
     const value = (body as WriteModelTierPlanBody).value ?? SAVED_PLAN
     fixture.plan = {
       ...fixture.plan,
@@ -103,18 +103,18 @@ const put = async (path: string, body: unknown): Promise<unknown> => {
     }
     return fixture.plan
   }
-  if (path === '/api/inference/residency') {
+  if (path === '/api/v1/inference/residency') {
     const write = body as WriteModelResidencyBody
     fixture.seed = write.scope === 'team'
       ? { ...fixture.seed, team: write.value }
       : { ...fixture.seed, organisation: write.value }
     return residencyNow()
   }
-  if (path === '/api/inference/residency/required') {
+  if (path === '/api/v1/inference/residency/required') {
     fixture.seed = { ...fixture.seed, required: (body as WriteModelResidencyRequiredBody).required }
     return residencyNow()
   }
-  if (path === '/api/inference/level-access') {
+  if (path === '/api/v1/inference/level-access') {
     const write = body as WriteModelLevelAccessBody
     const key = write.scope === 'team' ? 'teamAccess' : 'organisationAccess'
     const next = { ...fixture.seed[key] }
@@ -243,7 +243,7 @@ const PlanScenario = () => {
           total: found.length,
         }}
         initialHelpOpen={false}
-        onSave={(value) => put('/api/inference/tier-plan', { value })
+        onSave={(value) => put('/api/v1/inference/tier-plan', { value })
           .then((next) => setSettings(next as ModelTierPlanSettings))}
         onTabChange={setTab}
         settings={settings}

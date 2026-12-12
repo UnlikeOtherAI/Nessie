@@ -53,13 +53,13 @@ export async function checkDictationLaunchers(browser, origin, output) {
       else if (pathname === '/api/auth/accounts') data = { accounts: [] }
       else if (pathname === '/api/hosts/resolve') data = { kind: null, signInOrigin: origin }
       else if (pathname === '/api/auth/providers') data = []
-      else if (pathname === '/api/alerts/summary') data = {
+      else if (pathname === '/api/v1/messaging/alerts/summary') data = {
         assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0,
       }
-      else if (pathname === '/api/news') data = { articles: [], notificationsMuted: false, unreadCount: 0 }
-      else if (pathname === '/api/threads/activity') data = { hasMore: false, items: [], unreadTotal: 0 }
-      else if (pathname === '/api/organizations/current' || pathname === '/api/personal-assistant'
-        || pathname === '/api/announcements/banner') data = null
+      else if (pathname === '/api/v1/billing-platform/news') data = { articles: [], notificationsMuted: false, unreadCount: 0 }
+      else if (pathname === '/api/v1/messaging/threads/activity') data = { hasMore: false, items: [], unreadTotal: 0 }
+      else if (pathname === '/api/v1/identity/organizations/current' || pathname === '/api/v1/messaging/personal-assistant'
+        || pathname === '/api/v1/billing-platform/announcements/banner') data = null
       await route.fulfill({ json: { data } })
     })
     const page = await context.newPage()
@@ -67,7 +67,7 @@ export async function checkDictationLaunchers(browser, origin, output) {
     page.setDefaultNavigationTimeout(120_000)
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
-    await page.routeWebSocket('**/api/activity*', socket => socket.onMessage(() => {}))
+    await page.routeWebSocket('**/api/v1/messaging/activity*', socket => socket.onMessage(() => {}))
     await page.goto(`${origin}/e2e/debug-login/fixture.html?rail=1`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('button', { name: 'Account menu', exact: true }).click()
     const launcher = page.getByRole('button', { name: 'Nessie Dictation', exact: true })

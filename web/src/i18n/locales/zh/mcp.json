@@ -7,7 +7,7 @@
     "heading": "Nessie 位于协议的两端",
     "intro": "有必要说得准确一些，因为这两个方向很容易混淆，而且它们刻意位于不同的路径上。",
     "items": [
-      "<strong>出站。</strong>Nessie 是 MCP <em>客户端</em>。你连接由他人运行的服务器，它们所暴露的工具便成为你的智能体可以使用的工具。管理接口为 <code>/api/mcp/*</code>。",
+      "<strong>出站。</strong>Nessie 是 MCP <em>客户端</em>。你连接由他人运行的服务器，它们所暴露的工具便成为你的智能体可以使用的工具。管理接口为 <code>/api/v1/integrations/mcp/*</code>。",
       "<strong>入站。</strong>Nessie 同时也是 MCP <em>服务器</em>。在其他地方运行的智能体——例如开发者电脑上的 Claude Code 或 Codex——可以调用你的看板和文档。该端点为 <code>POST /mcp</code>，刻意置于 <code>/api</code> 之外，使两个截然相反的含义不会只相差一个路径段。"
     ]
   },
@@ -37,8 +37,8 @@
         "<strong>目录条目</strong>是服务器的定义——其名称、传输方式以及身份验证方式。它只需编写一次，并且可以共享。",
         "<strong>实例</strong>是该条目在某一范围内的安装，并带有可访问它的凭据。你可以为任意应用连接所需数量的实例——无论跨团队还是在同一受众范围内。"
       ],
-      "appStore": "打开 <strong>Apps</strong> 查找列表并管理连接。操作员可以在 <code>/api/mcp/catalog</code> 和 <code>/api/mcp/instances</code> 读取底层条目和实例。",
-      "discovery": "如果某个服务器尚未出现在目录中，<code>POST /api/mcp/discover</code> 接受一个 URL，并返回该服务器对自身的描述；<code>POST /api/mcp/library/import</code> 则从公共服务器库中拉取一个条目。首次运行的连接还可以通过 <code>POST /api/apps/custom</code> 直接从一个 URL 创建。"
+      "appStore": "打开 <strong>Apps</strong> 查找列表并管理连接。操作员可以在 <code>/api/v1/integrations/mcp/catalog</code> 和 <code>/api/v1/integrations/mcp/instances</code> 读取底层条目和实例。",
+      "discovery": "如果某个服务器尚未出现在目录中，<code>POST /api/v1/integrations/mcp/discover</code> 接受一个 URL，并返回该服务器对自身的描述；<code>POST /api/v1/integrations/mcp/library/import</code> 则从公共服务器库中拉取一个条目。首次运行的连接还可以通过 <code>POST /api/v1/integrations/apps/custom</code> 直接从一个 URL 创建。"
     },
     "transports": {
       "heading": "传输方式",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Nessie 如何向服务器进行身份验证",
       "methods": "一个目录条目会声明五种方式之一：<code>none</code>、<code>api_key</code>、<code>bearer</code>、<code>basic</code> 或 <code>oauth2</code>。",
-      "apiKey": "<code>api_key</code> 是请求头注入，该条目会指明使用哪个请求头以及哪种前缀——因此 <code>Authorization: Bearer …</code>、<code>X-API-Key: …</code> 和 <code>X-Auth-Token: Token …</code> 都是同一种方式，只是配置不同。密钥本身通过 <code>POST /api/mcp/instances/:instanceId/secret</code> 粘贴一次，之后永远无法再次读取；实例路由的任何响应都不会包含凭据引用。",
-      "oauth": "<code>oauth2</code> 有两种形式。具有固定端点的服务器，会将其端点写在目录条目中。发布了标准元数据的服务器则完全无需配置：Nessie 会读取受保护资源和授权服务器文档，并通过动态客户端注册，或通过其在自身 well-known 路径下发布的客户端 ID 元数据文档，为自己创建一个客户端。无论哪种方式，握手流程都是 <code>POST /api/mcp/instances/:instanceId/oauth/start</code>，随后由提供方重定向回 <code>GET /api/mcp/oauth/callback</code>。state 令牌只能使用一次，保存在数据库中，有效期为十分钟，并且始终使用 PKCE。",
+      "apiKey": "<code>api_key</code> 是请求头注入，该条目会指明使用哪个请求头以及哪种前缀——因此 <code>Authorization: Bearer …</code>、<code>X-API-Key: …</code> 和 <code>X-Auth-Token: Token …</code> 都是同一种方式，只是配置不同。密钥本身通过 <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> 粘贴一次，之后永远无法再次读取；实例路由的任何响应都不会包含凭据引用。",
+      "oauth": "<code>oauth2</code> 有两种形式。具有固定端点的服务器，会将其端点写在目录条目中。发布了标准元数据的服务器则完全无需配置：Nessie 会读取受保护资源和授权服务器文档，并通过动态客户端注册，或通过其在自身 well-known 路径下发布的客户端 ID 元数据文档，为自己创建一个客户端。无论哪种方式，握手流程都是 <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>，随后由提供方重定向回 <code>GET /api/mcp/oauth/callback</code>。state 令牌只能使用一次，保存在数据库中，有效期为十分钟，并且始终使用 PKCE。",
       "personal": "有一条规则会令人感到意外：即使是组织所有者，也无法将个人令牌或 OAuth 令牌附加到他人身上。只有经过验证为有效的 API 密钥条目才可能使用共享凭据；其他任何情况都会被拒绝。属于某人的凭据，始终只属于该人。"
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "工具调用的审批闸门",
-      "body": "某些工具调用会停下来等待人工处理。当发生这种情况时，运行并不会失败：该调用会被冻结——包括工具名称、其参数的哈希值，以及恢复所需的足够状态——并且一个审批请求会出现在 <code>/api/approvals</code> 中，供某人作答。恢复操作是幂等的，因此重复的审批不会使调用被执行两次。做出决定的人会看到所请求事项的有界摘要；确切的参数和发起运行则保留在服务器端。",
+      "body": "某些工具调用会停下来等待人工处理。当发生这种情况时，运行并不会失败：该调用会被冻结——包括工具名称、其参数的哈希值，以及恢复所需的足够状态——并且一个审批请求会出现在 <code>/api/v1/workflows/approvals</code> 中，供某人作答。恢复操作是幂等的，因此重复的审批不会使调用被执行两次。做出决定的人会看到所请求事项的有界摘要；确切的参数和发起运行则保留在服务器端。",
       "intro": "有两种不同的闸门，它们的配置方式各不相同。",
       "items": [
         "<strong>结构性闸门</strong>是某些内置工具的固有属性，无法配置。从智能体自己的邮箱或已连接邮箱发送邮件、发送 Gmail 草稿、断开邮件账户、创建、更改或取消日历事件，以及可能写入浏览器未登录网站的浏览器操作，都以这种方式进行门控。它们获得 24 小时的答复时间窗口，而不是通常的 30 分钟。",

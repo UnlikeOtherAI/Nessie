@@ -132,7 +132,7 @@ struct CreateTicketFromMailSheet: View {
     loading = true
     defer { loading = false }
     do {
-      projects = try await api.get("/api/projects").items
+      projects = try await api.get("/api/v1/tasks/projects").items
       if selectedProjectID.isEmpty, let first = projects.first {
         selectedProjectID = first.id
       }
@@ -162,7 +162,7 @@ struct CreateTicketFromMailSheet: View {
     if confirmShared { body["confirmSharedProject"] = true }
 
     do {
-      let res = try await api.get("/api/mail/accounts/\(src)/\(acc)/threads/\(th)/create-ticket", "POST", body)
+      let res = try await api.get("/api/v1/comms/mail/accounts/\(src)/\(acc)/threads/\(th)/create-ticket", "POST", body)
       onCreated(res["title"].text.isEmpty ? trimmedTitle : res["title"].text)
       dismiss()
     } catch let failure as ChatFailure where failure.status == 409 && failure.code == "CONFIRM_SHARED_PROJECT_REQUIRED" {
@@ -282,7 +282,7 @@ struct SendToFinanceSheet: View {
     if confirmShared { body["confirmSharedFinance"] = true }
 
     do {
-      let res = try await api.get("/api/mail/accounts/\(src)/\(acc)/threads/\(th)/send-to-finance", "POST", body)
+      let res = try await api.get("/api/v1/comms/mail/accounts/\(src)/\(acc)/threads/\(th)/send-to-finance", "POST", body)
       onSent(res["path"].text)
       dismiss()
     } catch let failure as ChatFailure where failure.status == 409 && failure.code == "CONFIRM_SHARED_FINANCE_REQUIRED" {
@@ -440,7 +440,7 @@ struct ShareMailInChannelSheet: View {
     loading = true
     defer { loading = false }
     do {
-      channels = try await api.get("/api/channels").items.filter { $0["systemChannelType"].text != "client_channel" }
+      channels = try await api.get("/api/v1/messaging/channels").items.filter { $0["systemChannelType"].text != "client_channel" }
       if selectedChannelID.isEmpty, let first = channels.first {
         selectedChannelID = first.id
       }
@@ -468,7 +468,7 @@ struct ShareMailInChannelSheet: View {
     if confirmShared { body["confirmSharedChannel"] = true }
 
     do {
-      let res = try await api.get("/api/mail/accounts/\(src)/\(acc)/threads/\(th)/share-channel", "POST", body)
+      let res = try await api.get("/api/v1/comms/mail/accounts/\(src)/\(acc)/threads/\(th)/share-channel", "POST", body)
       onShared(res["path"].text)
       dismiss()
     } catch let failure as ChatFailure where failure.status == 409 && failure.code == "CONFIRM_SHARED_CHANNEL_REQUIRED" {
@@ -622,8 +622,8 @@ struct AskMailAgentSheet: View {
     loading = true
     defer { loading = false }
     do {
-      async let pa = try? api.get("/api/personal-assistant")
-      async let roster = api.get("/api/agents")
+      async let pa = try? api.get("/api/v1/messaging/personal-assistant")
+      async let roster = api.get("/api/v1/agents")
       let (paVal, rosterVal) = try await (pa, roster)
       if let paVal, !paVal["agent"].id.isEmpty {
         personalAssistantAgent = paVal["agent"]
@@ -655,14 +655,14 @@ struct AskMailAgentSheet: View {
         if !personalAssistantChannelID.isEmpty {
           channelID = personalAssistantChannelID
         } else {
-          let boot = try await api.get("/api/personal-assistant/bootstrap", "POST", [:])
+          let boot = try await api.get("/api/v1/messaging/personal-assistant/bootstrap", "POST", [:])
           channelID = boot["channel"]["id"].text
         }
       } else if let agent = agents.first(where: { $0.id == selectedAgentID }),
                 let existing = agent["channelIds"].items.first?.text, !existing.isEmpty {
         channelID = existing
       } else {
-        let conv = try await api.get("/api/channels/conversations", "POST", [
+        let conv = try await api.get("/api/v1/messaging/channels/conversations", "POST", [
           "agentIds": [selectedAgentID],
           "userIds": [] as [String],
         ])
@@ -672,7 +672,7 @@ struct AskMailAgentSheet: View {
         error = L("Conversation unavailable")
         return
       }
-      let created = try await api.get("/api/agents/\(selectedAgentID)/conversations", "POST", [
+      let created = try await api.get("/api/v1/agents/\(selectedAgentID)/conversations", "POST", [
         "channelId": channelID,
         "message": messageText,
         "clientMessageId": UUID().uuidString,

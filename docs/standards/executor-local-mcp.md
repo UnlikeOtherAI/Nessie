@@ -247,14 +247,14 @@ component (`admin/src/components/shared/ToolScreenshots.tsx`) in both:
   the worker's thought recorder names that `ToolCall` on the line once the
   call ends (`run_thinking_chunks.tool_call_id`, paired by the provider's call
   id; a call id two calls in flight share links neither). The full thought log
-  (`GET /api/threads/:threadId/runs/:runId/thinking`) carries each named
+  (`GET /api/v1/messaging/threads/:threadId/runs/:runId/thinking`) carries each named
   line's refs; a live line never does, so the dialog always reads the full
   log, and reads it again each time another line is known to have returned —
   something followed it, or the run stopped streaming.
 - **The agent page's tool execution log** (`ToolExecutionLog` in the Activity
   tab's "Tool log (technical)" fold, the home): the same thumbnails on the call's card, from
-  `ToolCallEntry.attachments` (`/api/agents/:agentId/activity` and
-  `/api/agents/:agentId/runs/:runId/tools`).
+  `ToolCallEntry.attachments` (`/api/v1/agents/:agentId/activity` and
+  `/api/v1/agents/:agentId/runs/:runId/tools`).
 
 Both carry refs, never bytes — `{attachmentId, mimeType, byteLength,
 filename, hasThumbnail}` (`ToolCallAttachmentSchema`), joined ToolCall →
@@ -682,7 +682,7 @@ that acts as the machine's own user, and these rules follow from that:
 - **The executor page lists them, and only the pairing owner closes one.**
   Under the bridge's status in Local apps (`ExecutorCodingSessions`), the
   people who manage the machine see each open session from that report,
-  through `GET /api/executors/:executorId/coding-sessions`, which adds what
+  through `GET /api/v1/executors/:executorId/coding-sessions`, which adds what
   the report cannot say: the agent driving it — the owner key derived again
   for the pairing owner's own bindings, and the agent named only when the
   reader could see it — and whether a close is already on its way. Close is

@@ -168,7 +168,7 @@ struct ClientsCalendarAddress {
   }
   var request: String {
     var query = URLComponents()
-    query.path = "/api/calendar/team-week"
+    query.path = "/api/v1/comms/calendar/team-week"
     query.queryItems = [.init(name: "from", value: range.lowerBound.ISO8601Format()),
                         .init(name: "to", value: range.upperBound.ISO8601Format())]
     if !people.isEmpty { query.queryItems?.append(.init(name: "people", value: people.joined(separator: ","))) }

@@ -7,7 +7,7 @@ import { z } from 'zod'
 import i18n from '../../../i18n/i18n'
 import { claimError } from '../../../lib/claimed-errors'
 
-// A refusal from `/api/tables` arrives in the API's one error envelope: the
+// A refusal from `/api/v1/tables` arrives in the API's one error envelope: the
 // refusal's `code` is the envelope's code and its other parts (`path`,
 // `count`, `examples`, `alternatives`) ride in `details`. The interface never
 // shows the server's `message`; each code has its own sentence in `tables.json`.

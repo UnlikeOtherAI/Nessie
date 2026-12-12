@@ -72,7 +72,7 @@ test('uncertain create is read by CallSid, while end changes only the admitted c
 
 test('voice webhook setup changes only voice fields and can clear its own route', async () => {
   const sid = `PN${'e'.repeat(32)}`
-  const smsUrl = 'https://api.nessie.works/api/comms/sms/inbound'
+  const smsUrl = 'https://api.nessie.works/api/v1/comms/sms/inbound'
   const voiceUrl = 'https://api.nessie.works/api/voice/telephone/incoming'
   let activeUrl: string | null = null
   const context = provider(async (address, init) => {

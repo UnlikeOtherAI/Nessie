@@ -21,12 +21,12 @@ const makeAssistant = (prisma: PrismaClient, h: AccountsHarness, overrides: obje
     visibility: 'team', ...overrides,
   } })
 const grants = async (h: AccountsHarness, connectionId: string) => {
-  const reply = await h.app.inject({ method: 'GET', url: `/api/accounts/mailbox:${connectionId}/agents` })
+  const reply = await h.app.inject({ method: 'GET', url: `/api/v1/identity/accounts/mailbox:${connectionId}/agents` })
   assert.equal(reply.statusCode, 200, reply.body)
   return AccountAgentGrantsSchema.parse(JSON.parse(reply.body).data)
 }
 const allow = (h: AccountsHarness, connectionId: string, agentId: string, allowed: boolean) =>
-  h.app.inject({ method: 'PUT', url: `/api/accounts/mailbox:${connectionId}/agents/${agentId}`, payload: { allowed } })
+  h.app.inject({ method: 'PUT', url: `/api/v1/identity/accounts/mailbox:${connectionId}/agents/${agentId}`, payload: { allowed } })
 
 // A private mailbox is one account wherever it was connected: its owner's
 // assistant starts allowed on it, and the owner alone can switch that off.
@@ -84,7 +84,7 @@ databaseTest('the owner can allow and revoke their assistant on the existing acc
     where: { connectionId_agentId: { connectionId: h.ids.mailboxPersonal, agentId: assistant.id } },
   })
   assert.equal(row.grantedByUserId, h.ids.users.member)
-  const detail = await h.app.inject({ method: 'GET', url: `/api/accounts/mailbox:${h.ids.mailboxPersonal}` })
+  const detail = await h.app.inject({ method: 'GET', url: `/api/v1/identity/accounts/mailbox:${h.ids.mailboxPersonal}` })
   assert.deepEqual(AccountDetailSchema.parse(JSON.parse(detail.body).data).usedIn.agents,
     [{ id: assistant.id, name: 'Personal Assistant', reason: 'may_use' }],
     'Used in names the private owner’s assistant beside its existing access switch')

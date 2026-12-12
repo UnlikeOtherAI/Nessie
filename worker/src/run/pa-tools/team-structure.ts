@@ -19,13 +19,13 @@ import { formatBoardStructureLines, formatProjectMarkdownLink, formatSection } f
 /**
  * Projects and the teams inside them — the containers a channel needs.
  *
- * `project_create` mirrors `POST /api/projects`, which any active member may
+ * `project_create` mirrors `POST /api/v1/tasks/projects`, which any active member may
  * call: `createProjectForUser` itself refuses a team the person is not in
  * (unless they are an organisation owner or admin). `team_create` mirrors
- * `POST /api/teams`, which is `requireOrgAdmin`, so it is an organisation-owner
+ * `POST /api/v1/identity/teams`, which is `requireOrgAdmin`, so it is an organisation-owner
  * action refused in words (naming who can do it) for anybody else rather than
  * hidden. Role comes from the live `OrganizationMember` row at call time, never
- * the run's enqueue-time snapshot. `project_list` mirrors `GET /api/projects`,
+ * the run's enqueue-time snapshot. `project_list` mirrors `GET /api/v1/tasks/projects`,
  * which any active member may call.
  *
  * Each calls the very same `@nessie/team-admin` function its route calls,
@@ -65,7 +65,7 @@ const ProjectListInputSchema = z.object({
  * Anybody else reached these projects through their own membership, so the
  * scope is stamped and they satisfy it.
  *
- * Team names are deliberately not stamped: `GET /api/teams` narrows teams by
+ * Team names are deliberately not stamped: `GET /api/v1/identity/teams` narrows teams by
  * organisation only, so a team's existence and name are organisation-level
  * material for every member.
  */
@@ -95,7 +95,7 @@ export const runProjectListTool = async (
     userId: member.userId,
   })
   // Teams are narrowed to the projects this person can already read, which is
-  // strictly narrower than `GET /api/teams`'s own organisation scope.
+  // strictly narrower than `GET /api/v1/identity/teams`'s own organisation scope.
   const teams = await listTeamsForOrganization(context.prisma, {
     organizationId: member.organizationId,
     projectIds: projects.map((project) => project.id),

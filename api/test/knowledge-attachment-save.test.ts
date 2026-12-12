@@ -75,7 +75,7 @@ dbTest('chat save copies original bytes into the selected folder and leaves the 
   const result = JSON.parse(saved).data
   assert.equal(result.spaceId, f.space.id)
   assert.equal(result.path, `/knowledge-base/spaces/${f.space.id}?pageId=${result.pageId}`)
-  const pageUrl = `${origin}/api/knowledge-base/pages/${result.pageId}`
+  const pageUrl = `${origin}/api/v1/knowledge/pages/${result.pageId}`
   const readback = await fetch(pageUrl)
   assert.equal(readback.status, 200)
   const page = JSON.parse(await readback.text()).data

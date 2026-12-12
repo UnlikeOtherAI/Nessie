@@ -32,7 +32,7 @@ export const useBillingRegion = ({ enabled = true }: { enabled?: boolean } = {})
   return useQuery<BillingRegionViewV1>({
     enabled: enabled && scope !== undefined,
     queryKey: billingRegionKey(scope),
-    queryFn: () => api.get('/api/billing/region'),
+    queryFn: () => api.get('/api/v1/billing-platform/billing/region'),
     retry: false, staleTime: 0,
   })
 }
@@ -47,7 +47,7 @@ export const BILLING_ORGANIZATION_CREATED_PATH = `/admin/billing?${BILLING_REGIO
 
 /** Choose the session organisation's region through the relay; UOA decides who may. */
 export const postBillingRegion = (api: Pick<ApiClient, 'post'>, region: BillingRegionV1) =>
-  api.post<BillingRegionViewV1>('/api/billing/region', { region })
+  api.post<BillingRegionViewV1>('/api/v1/billing-platform/billing/region', { region })
 
 type QueryFacts = { isPending: boolean; isError: boolean; fetchStatus: 'fetching' | 'paused' | 'idle' }
 

@@ -16,7 +16,7 @@ import { registerTeamCalendarRoutes } from '../src/routes/team-calendar.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
- * The team's week (`GET /api/calendar/team-week`) against Postgres, with each
+ * The team's week (`GET /api/v1/comms/calendar/team-week`) against Postgres, with each
  * provider answered by a recorded fetch: three teammates who share everything,
  * only busy and nothing; a teammate from another team; a calendar that cannot
  * be read; a stored choice that does not parse; and a choice changed between
@@ -187,7 +187,7 @@ dbTest('the team week shows each member as far as they choose, and nothing acros
     } as unknown as RouteDeps, { fetch: recordingFetch(calls, failing) })
     const read = async (people?: string) => {
       const response = await app.inject({ method: 'GET',
-        url: `/api/calendar/team-week?from=${FROM}&to=${TO}${people === undefined ? '' : `&people=${people}`}` })
+        url: `/api/v1/comms/calendar/team-week?from=${FROM}&to=${TO}${people === undefined ? '' : `&people=${people}`}` })
       return { status: response.statusCode, body: response.json() as { data: TeamCalendarWeek } & { error?: { code: string } } }
     }
     const byName = (week: TeamCalendarWeek) => new Map(week.people.map((person) => [person.displayName, person]))

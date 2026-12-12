@@ -49,14 +49,14 @@ copied roots to the ticket, including queued copies. The transfer rechecks the
 ticket's project under a row lock. Provenance restrictions still apply; copying
 cannot release material the destination is forbidden to receive.
 
-`POST /api/knowledge-base/tasks/:taskId/pages` accepts `kind: document | spreadsheet`
+`POST /api/v1/knowledge/tasks/:taskId/pages` accepts `kind: document | spreadsheet`
 (default `document`), and creates either at the project Documents root.
 Ticket copy destinations carry `taskId` with `parentPageId: null`; the transfer
 accepts that binding only for copies into the ticket project’s canonical Documents space.
 
 The same links are read from the document: an open document lists the tickets
 that link it under **Linked tickets**, drawn by the shared `RelatedPanel` (group
-`document.tickets`, `GET /api/related`) and not by a panel of its own. Each row
+`document.tickets`, `GET /api/v1/messaging/related`) and not by a panel of its own. Each row
 opens the ticket on its board through `useOpenRoute`, so Back returns to the
 document. `readDocumentLinkedTicketRows` in the ticket–document owner applies
 every rule above in this direction: the person must read the page as the ticket
@@ -77,8 +77,8 @@ list ("Linked from"). The focused gate is `test:related`
 (`api/test/task-document-links-tickets.test.ts` and the Related suites); see
 [the Related sweep](../plans/2026-12-09-nessie-ontology/step3-related-sweep.md).
 
-REST: `GET/POST /api/knowledge-base/tasks/:taskId/links` and
-`DELETE /api/knowledge-base/tasks/:taskId/links/:pageId`. These routes use the
+REST: `GET/POST /api/v1/knowledge/tasks/:taskId/links` and
+`DELETE /api/v1/knowledge/tasks/:taskId/links/:pageId`. These routes use the
 normal ticket disclosure gate, knowledge policy and shared service. Writes also
 require project modification access; read-only Knowledge access is sufficient
 because linking does not edit the source. Audit events record the link change and the
@@ -202,12 +202,12 @@ reads say who made the change and how the call was authenticated.
 
 ## Files: one upload door, several link doors
 
-- **Bytes enter only through `POST /api/uploads`** (25 MiB, secret scan,
+- **Bytes enter only through `POST /api/v1/knowledge/uploads`** (25 MiB, secret scan,
   thumbnail job, readable by the uploader alone until linked) and leave only
   through `FileService.delete` — the [file-storage](file-storage.md)
   chokepoint. There is no ticket multipart route. Tickets **link** uploads:
-  `POST /api/tasks` and `PATCH /api/tasks/:taskId` (`attachmentIds`),
-  `POST /api/tasks/:taskId/attachments`, and `POST /api/tasks/:taskId/comments`
+  `POST /api/v1/tasks` and `PATCH /api/v1/tasks/:taskId` (`attachmentIds`),
+  `POST /api/v1/tasks/:taskId/attachments`, and `POST /api/v1/tasks/:taskId/comments`
   (which sets `taskCommentId` too). All four go through `linkUploadsToTask`,
   which links **only the actor's own still-unlinked uploads** (no `messageId`,
   `knowledgePageId`, `emailMessageId`, `taskId` or `taskCommentId`) and
@@ -233,7 +233,7 @@ reads say who made the change and how the call was authenticated.
   they lose the ticket. Comment files carry `taskId` too, so the one arm covers
   them. `DELETE /api/attachments/:id` (discard my unused upload) keeps refusing
   a linked file; a ticket's file is removed through
-  `DELETE /api/tasks/:taskId/attachments/:attachmentId` (optional `reason` in
+  `DELETE /api/v1/tasks/:taskId/attachments/:attachmentId` (optional `reason` in
   the body), the door that marks, audits and publishes.
 - **Removing a file is a mark, not a delete, and anyone who can see the
   ticket may do it** (`removeTaskAttachment`). The row keeps its bytes and
@@ -279,7 +279,7 @@ reads say who made the change and how the call was authenticated.
 - The comment composer's **Attach** menu offers Upload file as document and
   Upload file as attachment. Documents use the existing task Knowledge upload
   route and appear in Documents immediately, with progress and explicit retry
-  after failure. Attachments use the existing staged `/api/uploads` path and
+  after failure. Attachments use the existing staged `/api/v1/knowledge/uploads` path and
   link to the comment only after a successful Post. Failed posts keep the text
   and files; a failed upload blocks Post until removed or uploaded again.
   Completed staged file metadata and comment edits use the existing scoped
@@ -480,10 +480,10 @@ reads say who made the change and how the call was authenticated.
   `packages/team-admin/src/ticket-search-match.ts` holds the admission (the
   viewer's projects, a live project, not archived unless a list asks, and the
   search-safe rule for a run-derived ticket) inside each arm's own query, in
-  the `simple` configuration, which assumes no language. `GET /api/search`
+  the `simple` configuration, which assumes no language. `GET /api/v1/messaging/search`
   ranks it (`ticket-search-generator.ts`, with the meaning arm in `hybrid`);
   `searchProjectTasks` narrows its filters and keyset pages to every match it
-  admits, so `ticket_search`, `nessie_task_search`, `GET /api/tasks/search`
+  admits, so `ticket_search`, `nessie_task_search`, `GET /api/v1/tasks/search`
   and the pickers find the same set. A passage quotes the comment, or names the
   custom field it matched in; a ticket that fails the search-safe rule is not
   matched at all, so none of its comments is ever a passage.
@@ -509,7 +509,7 @@ once, and edits preserve omitted completion/results. Removing a step or
 checklist removes only its task-owned rows. `checklist_updated` history stamps
 `by`, origin and action and never starts agent work.
 
-REST GET/POST/PATCH `/api/tasks/:taskId/checklist` use `createTaskActivityGate`.
+REST GET/POST/PATCH `/api/v1/tasks/:taskId/checklist` use `createTaskActivityGate`.
 Paired MCP exposes `nessie_task_checklist_read` under `boards_read` and
 `nessie_task_checklist_write` under `boards_write`, rechecking the same ticket
 read and service gates. Worker Checklist operations keep their existing ids,
@@ -570,7 +570,7 @@ Agents read the same count in `ticket_read` and `ticket_list` lines.
 
 Doors, all over the one writer:
 
-- REST `GET` and `PATCH /api/tasks/:taskId/evals`, behind
+- REST `GET` and `PATCH /api/v1/tasks/:taskId/evals`, behind
   `createTaskActivityGate`. `GET` reads with `readTaskEvals`, because the gate
   is the ticket's own read policy: whoever may read the ticket (a public
   project's other members included) reads its evals. The `PATCH` body is one

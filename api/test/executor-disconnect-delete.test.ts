@@ -12,21 +12,21 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 /** Prepares a lifecycle change and confirms it the way the admin does: token only, no password. */
 const applyLifecycle = async (app: FastifyInstance, executorId: string, action: 'revoke' | 'remove') => {
   const prepared = await app.inject({
-    method: 'POST', url: '/api/executor-access-changes',
+    method: 'POST', url: '/api/v1/executors/executor-access-changes',
     payload: { executorId, change: { kind: 'lifecycle', action } },
   })
   assert.equal(prepared.statusCode, 200, prepared.body)
   const { accessChangeId, confirmationToken, requiresFreshVerification } = prepared.json().data
   assert.equal(requiresFreshVerification, false, `${action} must not ask for a fresh identity check`)
   const confirmed = await app.inject({
-    method: 'POST', url: `/api/executor-access-changes/${accessChangeId}/confirm`,
+    method: 'POST', url: `/api/v1/executors/executor-access-changes/${accessChangeId}/confirm`,
     payload: { confirmationToken },
   })
   assert.equal(confirmed.statusCode, 200, confirmed.body)
 }
 
 const listedIds = async (app: FastifyInstance): Promise<string[]> => {
-  const listed = await app.inject({ method: 'GET', url: '/api/executors' })
+  const listed = await app.inject({ method: 'GET', url: '/api/v1/executors' })
   assert.equal(listed.statusCode, 200, listed.body)
   return (listed.json().data as { id: string }[]).map((executor) => executor.id)
 }
@@ -72,11 +72,11 @@ dbTest('an account without a password disconnects an executor, then deletes it f
     assert.equal(removed.status, 'revoked')
     assert.ok(removed.removedAt, 'the row is kept for history and marked removed')
     assert.deepEqual(await listedIds(app), [pendingId])
-    for (const url of [`/api/executors/${pairedId}`, `/api/executors/${pairedId}/access`]) {
+    for (const url of [`/api/v1/executors/${pairedId}`, `/api/v1/executors/${pairedId}/access`]) {
       assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404, url)
     }
     const again = await app.inject({
-      method: 'POST', url: '/api/executor-access-changes',
+      method: 'POST', url: '/api/v1/executors/executor-access-changes',
       payload: { executorId: pairedId, change: { kind: 'lifecycle', action: 'remove' } },
     })
     assert.equal(again.statusCode, 404, 'a deleted executor accepts no further change')

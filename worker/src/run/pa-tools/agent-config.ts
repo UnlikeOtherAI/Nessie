@@ -201,7 +201,7 @@ export const runAgentUpdateTool = async (
     )
   }
 
-  // The resulting choice, validated exactly as `PUT /api/agents/:agentId`
+  // The resulting choice, validated exactly as `PUT /api/v1/agents/:agentId`
   // validates it: a tier the team is offered, or a person's own model.
   let modelSubscriptionId: string | null | undefined
   if (patch.model !== undefined || patch.provider !== undefined || patch.modelSubscriptionId !== undefined

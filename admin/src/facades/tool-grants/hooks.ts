@@ -81,7 +81,7 @@ export const useMcpToolRegistry = (filters: ToolRegistryFilters = {}, enabled = 
     : null
   return useApiQuery<McpToolRegistryRecord[]>({
     enabled: enabled && scope !== null,
-    path: withQueryParams('/api/mcp/tools', filters),
+    path: withQueryParams('/api/v1/integrations/mcp/tools', filters),
     queryKey: scope ? mcpToolRegistryKey(scope, enabled, filters) : [...mcpKeys.tools, 'signed-out'],
   })
 }
@@ -92,7 +92,7 @@ export const useAgentToolPolicyTargets = (enabled = true) => {
   const scope = me ? { isOrganizationAdmin, organizationId: me.context.organizationId, userId: me.user.id } : null
   return useApiQuery<AgentToolPolicyTarget[]>({
     enabled: enabled && scope !== null,
-    path: '/api/mcp/tools/policy-targets',
+    path: '/api/v1/integrations/mcp/tools/policy-targets',
     queryKey: scope ? toolPolicyTargetsKey(scope) : [...toolPolicyTargetsKeyPrefix, 'signed-out'],
   })
 }
@@ -117,7 +117,7 @@ export const useSetAgentToolPolicyEntry = () =>
     toolRegistryEntryId: string
   }>({
     mutationFn: (api, input) =>
-      api.patch(`/api/mcp/tools/${input.toolRegistryEntryId}/policy-targets/${input.agentId}`, { enabled: input.enabled }),
+      api.patch(`/api/v1/integrations/mcp/tools/${input.toolRegistryEntryId}/policy-targets/${input.agentId}`, { enabled: input.enabled }),
     onSuccess: (_target, input, { queryClient }) => {
       if (input.invalidate !== false) invalidateAgentToolPolicy(queryClient, input.agentId)
     },
@@ -126,7 +126,7 @@ export const useSetAgentToolPolicyEntry = () =>
 export const useSetAgentToolPolicyEntries = () =>
   useApiMutation<AgentToolPolicyTarget, SetAgentToolPolicyEntriesRequest & { agentId: string; invalidate?: boolean }>({
     mutationFn: (api, input) =>
-      api.patch(`/api/mcp/tools/policy-targets/${input.agentId}`, { entries: input.entries }),
+      api.patch(`/api/v1/integrations/mcp/tools/policy-targets/${input.agentId}`, { entries: input.entries }),
     onSuccess: (_target, input, { queryClient }) => {
       if (input.invalidate !== false) invalidateAgentToolPolicy(queryClient, input.agentId)
     },
@@ -135,5 +135,5 @@ export const useSetAgentToolPolicyEntries = () =>
 export const useSetToolRegistryStatus = () =>
   useApiMutation<SetToolRegistryStatusResponse, SetToolRegistryStatusRequest>({
     invalidate: [mcpKeys.tools],
-    mutationFn: (api, input) => api.post('/api/mcp/tools/status', input),
+    mutationFn: (api, input) => api.post('/api/v1/integrations/mcp/tools/status', input),
   })

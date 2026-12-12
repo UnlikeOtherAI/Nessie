@@ -58,7 +58,7 @@ export const useDraftEditor = (id: string) => {
     // A receipt establishes an old outcome. Only a fresh detail establishes current content.
     if (!guard()) return
     if (action === 'delete') { setState('gone'); return }
-    const current = FinanceDraftRecordSchema.parse(await api.get('/api/finance/drafts/' + id))
+    const current = FinanceDraftRecordSchema.parse(await api.get('/api/v1/finance/drafts/' + id))
     if (!guard()) return
     if (current.id !== id || current.organizationId !== admission.organizationId || current.teamId !== admission.teamId)
       throw new Error('Finance scope mismatch')
@@ -106,7 +106,7 @@ export const useDraftEditor = (id: string) => {
       if (!guard()) return
       const original = attempt
       const receipt = FinanceDraftReceiptReadbackSchema.parse(await runInTeamContent(context, () =>
-        api.get('/api/finance/drafts/receipts/' + original.body.key))).receipt
+        api.get('/api/v1/finance/drafts/receipts/' + original.body.key))).receipt
       if (!guard()) return
       if (receipt) {
         if (receipt.key !== attempt.body.key || receipt.draftId !== id) throw new Error('Receipt mismatch')
@@ -119,8 +119,8 @@ export const useDraftEditor = (id: string) => {
       if (!canWrite || !guard()) { setState('writeDenied'); return }
       setState('saving')
       const result = FinanceDraftMutationResultSchema.parse(await runInTeamContent(context, () =>
-        original.method === 'put' ? api.put('/api/finance/drafts/' + id, original.body)
-          : api.delete('/api/finance/drafts/' + id, original.body)))
+        original.method === 'put' ? api.put('/api/v1/finance/drafts/' + id, original.body)
+          : api.delete('/api/v1/finance/drafts/' + id, original.body)))
       if (!guard()) return
       if (result.receipt.key !== attempt.body.key || result.receipt.draftId !== id) throw new Error('Receipt mismatch')
       await settle(attempt, result.receipt.revision, result.receipt.action, guard)

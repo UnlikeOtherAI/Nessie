@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 
 export function createNewsletterDraft() {
-  const home = '/api/comms/newsletter/campaigns'
+  const home = '/api/v1/comms/newsletter/campaigns'
   const id = 'c0000000-0000-4000-8000-000000000003'
   const path = home + '/' + id
   const at = '2026-11-04T10:30:00.000Z'

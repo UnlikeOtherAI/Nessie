@@ -89,7 +89,7 @@ const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
 /** The Settings tab over the stored agent, so a write that lands redraws it as the page would. */
 const SettingsScenario = () => {
   const agent = useQuery({
-    queryFn: () => client.get<AgentRecord>(`/api/agents/${AGENT_ID}`),
+    queryFn: () => client.get<AgentRecord>(`/api/v1/agents/${AGENT_ID}`),
     // Under the agents' family root, so the update's own invalidation reaches it.
     queryKey: [...agentKeys.all, 'agent-setup-fixture', AGENT_ID],
   })

@@ -82,7 +82,7 @@ const TEAM = '10000000-0000-4000-8000-000000000002'
 const ME = '20000000-0000-4000-8000-000000000001'
 const RUN_DONE = '50000000-0000-4000-8000-000000000003'
 const RUN_SUMMARY = '50000000-0000-4000-8000-000000000004'
-const RUNS = '/api/integrations/products/deep-water/research-runs'
+const RUNS = '/api/v1/integrations/products/deep-water/research-runs'
 
 /** The session, with the role the page asked for (`?owner=1`, `?admin=1`); a member otherwise. */
 const me = (pageUrl) => {
@@ -160,7 +160,7 @@ try {
       await ordinary.getByTestId('research-brief-new').getByRole('button', { name: 'Plan with DeepWater' }).click()
       await ordinary.getByTestId('research-brief-new').getByRole('alert').waitFor()
       const held = await ordinary.evaluate(() => window.__research.calls.find(call =>
-        call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs').body)
+        call.method === 'POST' && call.path === '/api/v1/integrations/products/deep-water/research-runs').body)
       await snap(ordinary, `ordinary-${width}-held.png`)
       await ordinary.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
       await ordinary.close()
@@ -182,7 +182,7 @@ try {
       await agent.getByTestId('research-brief-new').getByRole('button', { name: 'Plan with DeepWater' }).click()
       await agent.getByTestId('research-brief-replying').waitFor()
       const resumed = await agent.evaluate(() => window.__research.calls.filter(call =>
-        call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs').at(-1).body)
+        call.method === 'POST' && call.path === '/api/v1/integrations/products/deep-water/research-runs').at(-1).body)
       assert.equal(resumed.actionId, held.actionId, 'the ordinary pending creation keeps its own key')
       await snap(agent, `ordinary-${width}-resumed.png`)
       await context.close()

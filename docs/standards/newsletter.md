@@ -609,7 +609,7 @@ explicitly grant `clients_send`.
 
 The designer beside the canvas is the Agent Designer's chat panel and loop
 with seven tools that edit the email open in the browser
-(`POST /api/comms/newsletter/designer/chat`, `NEWSLETTER_DESIGNER_TOOLS`):
+(`POST /api/v1/comms/newsletter/designer/chat`, `NEWSLETTER_DESIGNER_TOOLS`):
 `email_set`, `email_insert_block`, `email_update_block`,
 `email_move_block`, `email_remove_block`, `email_set_style` and
 `email_set_subject`, and two of the design store's
@@ -747,7 +747,7 @@ member of the team may write, schedule and send to the team's lists, through
 a mailbox they may send from. Refusals carry a `NEWSLETTER_*` code
 (`NEWSLETTER_ERROR_CODES`) the admin maps to its own sentence.
 
-Routes, all under `/api/comms/newsletter` (`routes/comms/newsletter*.ts`),
+Routes, all under `/api/v1/comms/newsletter` (`routes/comms/newsletter*.ts`),
 each the `@nessie/team-admin` function of the same job: `GET` and `POST
 /campaigns`; `GET`, `PATCH` and `DELETE /campaigns/:id`; `PUT …/content`;
 `POST …/duplicate`, `…/audience`, `…/send`, `…/schedule`, `…/unschedule`,

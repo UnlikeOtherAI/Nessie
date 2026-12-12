@@ -27,7 +27,7 @@ export const isWebSearchConfigured = (
   && ledgerIdentity !== null
 
 /**
- * The search behind `POST /api/web-search`. The caller has already been
+ * The search behind `POST /api/v1/integrations/web-search`. The caller has already been
  * authorized and budget-checked; this only runs the search and shapes the card
  * the same way the tool does, so a page fetched by a click and a page fetched
  * by an agent are the same object.

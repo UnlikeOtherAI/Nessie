@@ -116,8 +116,8 @@ struct ReachQueue: View {
     do {
       var filter = scope.query
       if more { filter["cursor"] = cursor }
-      async let list = api.get(reachURL("/api/comms/outbox/items", filter))
-      async let counts = api.get(reachURL("/api/comms/outbox/summary", ["mine": criteria["mine"] ?? ""]))
+      async let list = api.get(reachURL("/api/v1/comms/outbox/items", filter))
+      async let counts = api.get(reachURL("/api/v1/comms/outbox/summary", ["mine": criteria["mine"] ?? ""]))
       let (page, info) = try await (list, counts)
       guard request == read, !Task.isCancelled, ClientsGrant(api) == scope.grant, api.isActive else { return }
       let next = page["items"].items

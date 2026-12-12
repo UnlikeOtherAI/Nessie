@@ -24,7 +24,7 @@ try {
       const writes = []
       let gate
       const success = (route, data) => route.fulfill({ json: { data } })
-      await page.route('**/api/settings/scoped**', async (route) => {
+      await page.route('**/api/v1/workflows/settings/scoped**', async (route) => {
         const request = route.request()
         const url = new URL(request.url())
         if (url.pathname.endsWith('/' + key) && request.method() === 'PUT') {
@@ -40,7 +40,7 @@ try {
         return success(route, { settings: [{ key, value: true, canEdit: true,
           lockedAtScope: null, lockedHere: false, setAtScope: 'organization' }] })
       })
-      await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+      await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
       await page.goto(ADMIN_URL + '/admin/models', { waitUntil: 'commit' })
       page.setDefaultTimeout(180_000)
       const settings = page.getByRole('list', { name: 'Settings', exact: true })

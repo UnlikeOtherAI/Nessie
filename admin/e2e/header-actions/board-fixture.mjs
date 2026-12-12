@@ -13,8 +13,8 @@ export const createBoardHeaderFixture = ({ types = true, managed = false } = {})
     respond: async (route, request = route.request()) => {
       const path = new URL(request.url()).pathname
       const json = data => route.fulfill({ json: { data } })
-      if (path === `/api/projects/${ids.project}/boards`) return json([current])
-      if (path === `/api/projects/${ids.project}/boards/${ids.board}/types`) return json({ types: types ? [type] : [] })
+      if (path === `/api/v1/tasks/projects/${ids.project}/boards`) return json([current])
+      if (path === `/api/v1/tasks/projects/${ids.project}/boards/${ids.board}/types`) return json({ types: types ? [type] : [] })
       return fallback.respond(route)
     },
   }

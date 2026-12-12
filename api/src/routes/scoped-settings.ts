@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 
@@ -53,22 +54,22 @@ import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
  */
 const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
   // A level must name a model the scope may use, read from the live catalogue.
-  [MODEL_TIERS_SETTING_KEY, 'PUT /api/inference/model-tiers/settings'],
+  [MODEL_TIERS_SETTING_KEY, 'PUT /api/v1/inference/model-tiers/settings'],
   // A place must be one this installation has models for, a team's only while
   // its organisation's switch is off, and the switch locks both keys at once.
-  [MODEL_RESIDENCY_SETTING_KEY, 'PUT /api/inference/residency'],
+  [MODEL_RESIDENCY_SETTING_KEY, 'PUT /api/v1/inference/residency'],
   // A team may only make a level stricter, and one level must stay open.
-  [MODEL_LEVEL_ACCESS_SETTING_KEY, 'PUT /api/inference/level-access'],
-  [THEME_CATALOG_KEY, '/api/themes'],
+  [MODEL_LEVEL_ACCESS_SETTING_KEY, 'PUT /api/v1/inference/level-access'],
+  [THEME_CATALOG_KEY, '/api/v1/identity/themes'],
   // A team admin marks one member, never themselves or another admin, and the
   // change is audited (docs/standards/member-supervision.md).
-  [MEMBER_SUPERVISION_SETTING_KEY, 'PUT /api/people/:userId/supervision'],
+  [MEMBER_SUPERVISION_SETTING_KEY, 'PUT /api/v1/identity/people/:userId/supervision'],
   // A team admin's invitation sent as supervised, applied when the person joins.
-  [SUPERVISED_INVITATIONS_SETTING_KEY, 'POST /api/team/invitations'],
+  [SUPERVISED_INVITATIONS_SETTING_KEY, 'POST /api/v1/identity/team/invitations'],
   // Guidance, agent hours and allowed agents: a team admin for an ordinary
   // member, audited (docs/standards/member-agent-rules.md).
-  [MEMBER_AGENT_RULES_SETTING_KEY, '/api/people/:userId/guidance, …/agent-hours and …/allowed-agents'],
-  [SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY, '/api/supervision/guidance'],
+  [MEMBER_AGENT_RULES_SETTING_KEY, '/api/v1/identity/people/:userId/guidance, …/agent-hours and …/allowed-agents'],
+  [SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY, '/api/v1/identity/supervision/guidance'],
 ])
 
 /**
@@ -222,27 +223,27 @@ export const registerScopedSettingsRoutes = (
     return false
   }
 
-  app.get('/api/settings/scoped', async (request, reply) => {
+  app.get('/api/v1/workflows/settings/scoped', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const query = request.query as { keys?: string; scope?: string; teamId?: string; userId?: string }
+    const query = scalarQuery.parse(request.query)
     const keys = (query.keys ?? '').split(',').map((key) => key.trim()).filter(Boolean)
     if (keys.includes(THEME_CATALOG_KEY)) {
-      sendApiError(reply, 403, 'RESERVED_SETTING', 'Read themes through /api/themes.')
+      sendApiError(reply, 403, 'RESERVED_SETTING', 'Read themes through /api/v1/identity/themes.')
       return reply
     }
     if (keys.includes(MEMBER_SUPERVISION_SETTING_KEY) || keys.includes(SUPERVISED_INVITATIONS_SETTING_KEY)) {
       // Its value names every team that supervises the person; each team's
       // answer is read through People, one team at a time.
-      sendApiError(reply, 403, 'RESERVED_SETTING', "Read a member's supervision through /api/people.")
+      sendApiError(reply, 403, 'RESERVED_SETTING', "Read a member's supervision through /api/v1/identity/people.")
       return reply
     }
     if (keys.includes(MEMBER_AGENT_RULES_SETTING_KEY) || keys.includes(SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY)) {
       // The guidance text is for the agents and the team's admins; the member
       // it is for must never read it, so it is read only through People.
-      sendApiError(reply, 403, 'RESERVED_SETTING', "Read a member's agent rules through /api/people.")
+      sendApiError(reply, 403, 'RESERVED_SETTING', "Read a member's agent rules through /api/v1/identity/people.")
       return reply
     }
     const scope = (query.scope ?? 'user') as SettingScope
@@ -297,12 +298,12 @@ export const registerScopedSettingsRoutes = (
     return createApiResponse(ResolvedSettingListSchema.parse(result))
   })
 
-  app.put('/api/settings/scoped/:key', async (request, reply) => {
+  app.put('/api/v1/workflows/settings/scoped/:key', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { key } = request.params as { key: string }
+    const { key } = routeParams(request.params, 'key')
     if (key === TEAM_INTERFACE_SETTING_KEY) {
       // Fixed when the team is created; no route changes it afterwards.
       sendApiError(reply, 400, 'SETTING_KEY_RESERVED', "A team's interface is set when the team is created.")

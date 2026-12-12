@@ -259,7 +259,7 @@ dbTest('a PA presence is a viewer-relative participant projection, never an agen
       'Owner – PA',
     )
 
-    // Every /api/agents/:id detail route maps this gate to AGENT_NOT_FOUND
+    // Every /api/v1/agents/:id detail route maps this gate to AGENT_NOT_FOUND
     // (404), keeping the singleton's AgentRecord out of a channel peer's UI.
     const peerContext = {
       actionContext: { requestId: `pa-ui-${organizationId}` },

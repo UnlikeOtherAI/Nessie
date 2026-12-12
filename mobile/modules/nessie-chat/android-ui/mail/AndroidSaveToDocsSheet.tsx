@@ -39,7 +39,7 @@ export function AndroidSaveToDocsSheet({
     setLoading(true)
     setProblem(undefined)
     try {
-      const data = await api.get('/api/knowledge-base/spaces?includePersonal=true')
+      const data = await api.get('/api/v1/knowledge/spaces?includePersonal=true')
       const list = records(data)
       setSpaces(list)
       if (list.length > 0 && !selectedSpaceId) {
@@ -63,7 +63,7 @@ export function AndroidSaveToDocsSheet({
     }
     let alive = true
     setParentPageId('')
-    void api.get(`/api/knowledge-base/spaces/${encodeURIComponent(selectedSpaceId)}/page-summaries`)
+    void api.get(`/api/v1/knowledge/spaces/${encodeURIComponent(selectedSpaceId)}/page-summaries`)
       .then(raw => {
         if (!alive) return
         setPages(records(raw).filter(item => text(item.kind) !== 'file'))
@@ -94,7 +94,7 @@ export function AndroidSaveToDocsSheet({
     setProblem(undefined)
     try {
       for (const item of attachments) {
-        const path = `/api/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
+        const path = `/api/v1/comms/mail/accounts/${encodeURIComponent(source)}/${encodeURIComponent(accountId)}`
           + `/threads/${encodeURIComponent(threadId)}/messages/${encodeURIComponent(messageId)}`
           + `/attachments/${item.index}/save-to-docs`
         await api.request(path, 'POST', {

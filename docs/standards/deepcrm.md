@@ -108,7 +108,7 @@ through the shared selected-team reader, never copied into local team rows.
 Historical HubSpot authority IDs are
 never reinterpreted as DeepCRM IDs; their record links require a reviewed migration.
 
-`GET /api/comms/crm-authorities` and the integrated products read prepare a
+`GET /api/v1/comms/crm-authorities` and the integrated products read prepare a
 missing connection through `automaticallyConnectDeepCrm`. The first eligible
 owner/admin session prepares DeepCRM's standard schema and projects its own
 `tools/list`, with that person as the sync identity. On the Clients read it also
@@ -124,7 +124,7 @@ correct the fields; a mapping error never turns the settings read into a dead en
 
 Clients → CRM settings is the home for advanced field mappings and connection
 repair. It contains no provider picker, service token or CRM onboarding.
-`PUT /api/comms/crm-authorities/:teamId` accepts only DeepCRM mappings, still
+`PUT /api/v1/comms/crm-authorities/:teamId` accepts only DeepCRM mappings, still
 requires a human administrator and CSRF admission, and refuses changes while
 record/list links refer to the authority. Preparing a mapping probes the schema
 and tool list before its transactional write. There is no independent enable
@@ -140,7 +140,7 @@ between CRM stores. HubSpot is only an agent connector; see [HubSpot](../hubspot
 ## The sync identity, the sweep and its health
 
 - **Sync reads as a person, never anonymously.** Enable and Refresh read as the
-  live presser; Sync as me (`POST /api/integrations/products/deep-crm/sync`
+  live presser; Sync as me (`POST /api/v1/integrations/products/deep-crm/sync`
   with `{ adoptIdentity: true }`) also makes the presser the **sync
   identity** — the captured UOA identity the sweep signs as. The route needs a
   team context and a team whose CRM is DeepCRM (`409 DEEP_CRM_NOT_TEAM_CRM`), a
@@ -248,7 +248,7 @@ between CRM stores. HubSpot is only an agent connector; see [HubSpot](../hubspot
   with `toolPolicy[rowId] = true` **and** a fingerprinted `ToolGrant`, written by
   an organisation owner through `setAgentToolPolicyForRegistryEntry` (one row)
   or `setAgentToolPoliciesForRegistryEntries` (the batch,
-  `PATCH /api/mcp/tools/policy-targets/:agentId`, 1–100 distinct entries, all or
+  `PATCH /api/v1/integrations/mcp/tools/policy-targets/:agentId`, 1–100 distinct entries, all or
   nothing, the product locks by slug then the agent lock, audited once as
   `agent.tool_policy.batch_set`; a standard row in the batch is
   `400 TOOL_EXPLICIT_POLICY_NOT_SUPPORTED` naming it, a row the sweep removed
@@ -257,7 +257,7 @@ between CRM stores. HubSpot is only an agent connector; see [HubSpot](../hubspot
   reading — all, none, or mixed — and the picker draws mixed rather than
   rounding it.
 - **The member-safe read decides what is drawn.**
-  `GET /api/integrations/products/deep-crm/agent-tools?agentId=` is readable by
+  `GET /api/v1/integrations/products/deep-crm/agent-tools?agentId=` is readable by
   anyone who may see the agent, assembled field by field from narrow selects so
   no endpoint, credential reference or transport config has a field to leak
   through, and lists one section per team whose managed instance the viewer may
@@ -282,7 +282,7 @@ between CRM stores. HubSpot is only an agent connector; see [HubSpot](../hubspot
   the Clients link, members are told who can). The app page's hero offers
   Refresh tools / Sync as me; its About tab lists DeepCRM's groups in DeepCRM's
   order with how many tools each holds and how many wait for a grant, from
-  `GET /api/integrations/products/deep-crm/tool-groups` (the session team's
+  `GET /api/v1/integrations/products/deep-crm/tool-groups` (the session team's
   rows with no agent; `team: null` until its tools have been read), and counts
   no account — the team's managed instance is nobody's account. Its Agents tab
   is the app-wide list, one partial-aware switch per agent over the team

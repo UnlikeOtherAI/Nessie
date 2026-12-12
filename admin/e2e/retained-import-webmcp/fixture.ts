@@ -10,7 +10,7 @@ const previous = window.fetch
 window.fetch = async (input, init) => {
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const url = new URL(raw, location.origin)
-  if (!url.pathname.startsWith('/api/retained-t3-import/')) return previous(input, init)
+  if (!url.pathname.startsWith('/api/v1/executors/retained-t3-import/')) return previous(input, init)
   const path = url.pathname + url.search
   try {
     const method = init?.method ?? 'GET'

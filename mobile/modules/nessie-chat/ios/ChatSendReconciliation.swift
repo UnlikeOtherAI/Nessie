@@ -84,7 +84,7 @@ enum ChatSendReconciliation {
   }
 }
 
-/// What a ticket's work thread says about writing in it, read from `GET /api/threads/:id/ticket-work`
+/// What a ticket's work thread says about writing in it, read from `GET /api/v1/tasks/threads/:id/ticket-work`
 /// (docs/standards/ticket-work.md → "The work thread"). Someone who cannot edit the ticket's board gets no
 /// message box; a board editor whose message would wake nobody keeps it and is told first.
 struct ChatTicketWorkGate: Equatable {

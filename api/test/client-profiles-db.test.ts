@@ -327,7 +327,7 @@ dbTest(
       actorFor: () => actor,
       answer: async (reply, action) => reply.send({ data: await action() }),
     })
-    const path = `/api/comms/crm-profiles/hubspot/${team.id}/objects/${mapping.objects.business}/records/child/relations`
+    const path = `/api/v1/comms/crm-profiles/hubspot/${team.id}/objects/${mapping.objects.business}/records/child/relations`
     const related = await app.inject({
       method: 'GET',
       url:

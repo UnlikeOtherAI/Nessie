@@ -38,7 +38,7 @@ export const registerCommsCrmMessageSuggestionRoutes = (
     if (sendCustomerProviderError(reply, error)) return reply
     throw error
   }
-  app.get('/api/comms/conversations/:id/crm-suggestions', async (request, reply) => {
+  app.get('/api/v1/comms/conversations/:id/crm-suggestions', async (request, reply) => {
     const actor = actorFor(request, reply, false)
     const params = parseInput(ConversationParams, request.params, reply, 'params')
     if (!actor || !params) return reply
@@ -46,7 +46,7 @@ export const registerCommsCrmMessageSuggestionRoutes = (
       return createApiResponse(await readCrmMessageSuggestions(service, actor, params.id))
     } catch (error) { return handleError(reply, error) }
   })
-  app.post('/api/comms/conversations/:id/crm-suggestions/retry', async (request, reply) => {
+  app.post('/api/v1/comms/conversations/:id/crm-suggestions/retry', async (request, reply) => {
     const actor = actorFor(request, reply, true)
     const params = parseInput(ConversationParams, request.params, reply, 'params')
     const body = parseInput(CommsCrmSuggestionRetryInputSchema, request.body ?? {}, reply)
@@ -56,7 +56,7 @@ export const registerCommsCrmMessageSuggestionRoutes = (
     } catch (error) { return handleError(reply, error) }
   })
 
-  app.post('/api/comms/crm-suggestions/:id/decision', async (request, reply) => {
+  app.post('/api/v1/comms/crm-suggestions/:id/decision', async (request, reply) => {
     const actor = actorFor(request, reply, true)
     const params = parseInput(SuggestionParams, request.params, reply, 'params')
     const body = parseInput(CommsCrmSuggestionDecisionInputSchema, request.body, reply)
@@ -67,7 +67,7 @@ export const registerCommsCrmMessageSuggestionRoutes = (
     } catch (error) { return handleError(reply, error) }
   })
 
-  app.post('/api/comms/crm-suggestions/:id/confirm', async (request, reply) => {
+  app.post('/api/v1/comms/crm-suggestions/:id/confirm', async (request, reply) => {
     const actor = actorFor(request, reply, true)
     const params = parseInput(SuggestionParams, request.params, reply, 'params')
     const body = parseInput(CommsCrmSuggestionConfirmInputSchema, request.body, reply)
@@ -78,7 +78,7 @@ export const registerCommsCrmMessageSuggestionRoutes = (
     } catch (error) { return handleError(reply, error) }
   })
 
-  app.post('/api/comms/crm-suggestions/:id/reconcile', async (request, reply) => {
+  app.post('/api/v1/comms/crm-suggestions/:id/reconcile', async (request, reply) => {
     const actor = actorFor(request, reply, true)
     const params = parseInput(SuggestionParams, request.params, reply, 'params')
     const body = parseInput(CommsCrmSuggestionReconcileInputSchema, request.body, reply)

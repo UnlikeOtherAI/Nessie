@@ -31,7 +31,7 @@ the sweep runs. Reallowing an offline installation does not clear that request;
 housekeeping resolves the waiter with a cancelled outcome and no successful page
 result. Cancellation never claims to undo external effects already performed.
 
-`GET /api/kelpie/jobs?threadId=<uuid>` lists at most20 recent summaries for the
+`GET /api/v1/integrations/kelpie/jobs?threadId=<uuid>` lists at most20 recent summaries for the
 requester in the selected team, additionally gated by current run disclosure.
 Summaries contain status, operation, device/thread references and timestamps, without
 decrypted page content, results or credentials. The optional thread filter is explicit.
@@ -200,7 +200,7 @@ supplies replacement authority.
 
 ## Embedded native hosts
 
-The complete SDK is pinned at vendor/kelpie. POST /api/kelpie/session derives an
+The complete SDK is pinned at vendor/kelpie. POST /api/v1/integrations/kelpie/session derives an
 original-proof-bound, short-lived UOA access grant for the containing native host.
 Only the scoped access grant enters native memory; Nessie retains encrypted refresh
 and assurance custody. Account grants and gateway tickets have distinct signed
@@ -248,7 +248,7 @@ with no local browser.
 Older native clients use the random document identifier to open the browser
 in the sending conversation. Both identifiers are routing references.
 The server persists only product references on `kelpie_presentations`, owned by
-the durable tool call. GET `/api/kelpie/presentations` reads pending requests
+the durable tool call. GET `/api/v1/integrations/kelpie/presentations` reads pending requests
 for the current requester/team/conversation/document; POST to its request ID
 acknowledges failure or a matching ready installation. Run cancellation, pause,
 expiry, tool denial, team or document replacement refuse stale work. The

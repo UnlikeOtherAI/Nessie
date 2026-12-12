@@ -148,7 +148,7 @@ test('the review reads people after a cursor and saves the choice as source rows
   await api.choose(batch.id, { includedOrdinals: [2, 5], listId: null })
   await api.prepare(batch.id)
   await api.continueReading(batch.id)
-  const root = `/api/comms/customer-imports/${batch.id}`
+  const root = `/api/v1/comms/customer-imports/${batch.id}`
   assert.deepEqual(requests, [
     { method: 'GET', path: `${root}/people?afterOrdinal=1001` },
     { body: { includedOrdinals: [2, 5], listId: null }, method: 'PUT', path: `${root}/choice` },

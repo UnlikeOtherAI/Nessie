@@ -107,7 +107,7 @@ dbTest('before rollout, CRM stage metadata starts while independent assignee enr
   const stages = new Promise<void>((resolve) => { stageStarted = resolve })
   await withInbox(async ({ seed, get }) => {
     const heard = await seed.hear(seed.endpoints.mail, { provider: 'email', from: 'parallel@example.test' })
-    const response = await get('/api/comms/conversations?view=all')
+    const response = await get('/api/v1/comms/conversations?view=all')
     assert.equal(response.status, 200, JSON.stringify(response.body))
     assert.ok(response.body.data.conversations.some((row) => row.id === heard.conversationId))
   }, {
@@ -141,11 +141,11 @@ dbTest('a row counts the customer messages this person has not read, and opening
     await message(ada.conversationId, 'note', new Date(start + 4_000))
     await message(ada.conversationId, 'inbound', new Date(start + 5_000), { providerDeletedAt: new Date() })
 
-    const unread = async () => rowsOf((await get('/api/comms/conversations?view=all')).body).get(ada.conversationId)
+    const unread = async () => rowsOf((await get('/api/v1/comms/conversations?view=all')).body).get(ada.conversationId)
     assert.equal((await unread())?.unreadCount, 3, 'never opened: every customer message, not a note, reply or unsent one')
     assert.equal((await unread())?.unreadCount, 3, 'reading the list reads no conversation')
 
-    const opened = await get(`/api/comms/conversations/${ada.conversationId}`)
+    const opened = await get(`/api/v1/comms/conversations/${ada.conversationId}`)
     assert.equal(opened.status, 200, JSON.stringify(opened.body))
     assert.equal(opened.body.data.conversation.unreadCount, 0, 'the open conversation answers read')
     assert.equal((await unread())?.unreadCount, 0, 'and its row says so')
@@ -163,7 +163,7 @@ dbTest('a row counts the customer messages this person has not read, and opening
       where: { conversationId_userId: { conversationId: ada.conversationId, userId: seed.manager.id } },
       data: { lastReadAt: ahead },
     })
-    await get(`/api/comms/conversations/${ada.conversationId}`)
+    await get(`/api/v1/comms/conversations/${ada.conversationId}`)
     const marker = await prisma.commsConversationRead.findUniqueOrThrow({
       where: { conversationId_userId: { conversationId: ada.conversationId, userId: seed.manager.id } },
     })
@@ -186,7 +186,7 @@ dbTest('before rollout, a row carries its contact’s CRM stage and nothing with
     await seed.link(cy.contactId, authority.id, 'hs-cy')
     await seed.link(di.contactId, authority.id, 'hs-di')
 
-    const listed = await get('/api/comms/conversations?view=all')
+    const listed = await get('/api/v1/comms/conversations?view=all')
     assert.equal(listed.status, 200, JSON.stringify(listed.body))
     const rows = rowsOf(listed.body)
     assert.deepEqual(rows.get(ada.conversationId)?.lifecycle, { key: 'customer', label: 'Customer' })
@@ -196,7 +196,7 @@ dbTest('before rollout, a row carries its contact’s CRM stage and nothing with
     const gets = crm.calls.filter((call) => call.method === 'get').length
     assert.equal(gets, 3, 'each linked record is read once for the page')
 
-    const opened = await get(`/api/comms/conversations/${ada.conversationId}`)
+    const opened = await get(`/api/v1/comms/conversations/${ada.conversationId}`)
     assert.deepEqual(opened.body.data.conversation.lifecycle, { key: 'customer', label: 'Customer' })
   }, { legacyCrmStages: true })
 })
@@ -210,11 +210,11 @@ dbTest('a new team sees its sales stage in both the Inbox row and the open conve
     const { key, label, color, mark } = DEFAULT_SALES_STAGES.find(stage => stage.key === 'uncontacted')!
     const expected = { key, label, color, mark }
     for (const filter of ['', '&lifecycle=uncontacted']) {
-      const listed = await get('/api/comms/conversations?view=all' + filter)
+      const listed = await get('/api/v1/comms/conversations?view=all' + filter)
       assert.equal(listed.status, 200)
       assert.deepEqual(rowsOf(listed.body).get(ada.conversationId)?.lifecycle, expected)
     }
-    const opened = await get(`/api/comms/conversations/${ada.conversationId}`)
+    const opened = await get(`/api/v1/comms/conversations/${ada.conversationId}`)
     assert.equal(opened.status, 200)
     assert.deepEqual(opened.body.data.conversation.lifecycle, expected)
   }, { onStages: () => assert.fail('A team using sales stages should not need CRM stage metadata') })
@@ -240,7 +240,7 @@ dbTest('a stage narrows the Inbox inside the team, and its menu count is the row
     assert.equal(again.contactId, ada.contactId, 'one address, one contact')
 
     const ids = async (query: string) => {
-      const response = await get(`/api/comms/conversations?view=all&state=open${query}`)
+      const response = await get(`/api/v1/comms/conversations?view=all&state=open${query}`)
       assert.equal(response.status, 200, JSON.stringify(response.body))
       return response.body.data.conversations.map((row) => row.id).sort()
     }
@@ -250,7 +250,7 @@ dbTest('a stage narrows the Inbox inside the team, and its menu count is the row
     assert.ok(!(await ids('')).includes(elsewhere.conversationId))
     assert.ok((await ids('')).includes(cy.conversationId), 'without a stage nothing is narrowed')
 
-    const counted = await get('/api/comms/conversations/stage-counts')
+    const counted = await get('/api/v1/comms/conversations/stage-counts')
     assert.equal(counted.status, 200, JSON.stringify(counted.body))
     assert.equal(counted.body.data.state, 'ready')
     assert.deepEqual(
@@ -264,9 +264,9 @@ dbTest('a stage narrows the Inbox inside the team, and its menu count is the row
     const fresh = await seed.hear(seed.endpoints.mail, { provider: 'email', from: 'eve@example.test' })
     crm.records.set('hs-eve', crmRecord('hubspot', 'hs-eve', { displayName: 'Eve', lifecycle: 'lead' }))
     await seed.link(fresh.contactId, authority.id, 'hs-eve')
-    const refused = await get('/api/comms/conversations?view=all&stage=lead')
+    const refused = await get('/api/v1/comms/conversations?view=all&stage=lead')
     assert.equal(refused.status, 503, 'a stage the CRM could not read is not an empty stage')
     assert.equal(refused.body.error.code, 'CRM_UNAVAILABLE')
-    assert.deepEqual((await get('/api/comms/conversations/stage-counts')).body.data, { state: 'unavailable' })
+    assert.deepEqual((await get('/api/v1/comms/conversations/stage-counts')).body.data, { state: 'unavailable' })
   })
 })

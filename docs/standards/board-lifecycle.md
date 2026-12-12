@@ -90,11 +90,11 @@ writes from other entry points. An archived source stays paused and read-only ev
 sync completes or a stale client attempts to resume it. The source strip
 includes sources owned by the board even before they have tickets.
 
-The API accepts POST /api/projects/:projectId/boards/:boardId/remove with a
+The API accepts POST /api/v1/tasks/projects/:projectId/boards/:boardId/remove with a
 discriminated delete (requiring confirmed: true), archive, or move body.
 The former implicit DELETE route is removed. All writes retain the project
 modifier gate; all reads retain project entitlement and ticket disclosure
-filtering. GET /api/projects/:projectId/boards?archived=true is the archive
+filtering. GET /api/v1/tasks/projects/:projectId/boards?archived=true is the archive
 directory. Removal records the disposition and ticket count in the audit
 transaction.
 

@@ -121,17 +121,17 @@ Object.assign(window, {
 const apiClient = {
   delete: async () => undefined,
   get: async (path: string) => {
-    if (path === '/api/billing/capability') return {
+    if (path === '/api/v1/billing-platform/billing/capability') return {
       canManageBilling: true, canReadTeamUsage: false, canReadStatement: true,
       scope: { userId: currentUser.id, organisationId: channel.organizationId,
         teamId: channel.teamId, tokenVersion: 7 },
     }
-    if (path === '/api/users') return [currentUser, recipient]
-    if (path === '/api/agents?scope=all') return []
+    if (path === '/api/v1/identity/users') return [currentUser, recipient]
+    if (path === '/api/v1/agents?scope=all') return []
     return []
   },
   getPage: async (path: string) => {
-    const threadId = path.split('/')[3]
+    const threadId = path.split('/')[5]
     const snapshot = { data: Object.values(readState().acceptedMessages)
       .filter((message) => message.threadId === threadId), meta: { hasMore: false, nextCursor: null } }
     if (!historyHeld) return snapshot
@@ -140,7 +140,7 @@ const apiClient = {
   patch: async () => undefined,
   post: async (path: string, body: unknown) => {
     const state = readState()
-    if (path === '/api/channels/conversations') {
+    if (path === '/api/v1/messaging/channels/conversations') {
       const input = body as { agentIds?: string[]; userIds?: string[] }
       const request = {
         agentIds: [...(input.agentIds ?? [])].sort(),
@@ -165,7 +165,7 @@ const apiClient = {
       const message: ThreadMessageRecord = {
         content: String(requestBody.content), id: `accepted-${state.acceptedCount + 1}`,
         createdAt: new Date().toISOString(), role: 'user', userId: currentUser.id,
-        threadId: path.split('/')[3]!, rootMessageId: null, reactions: [], attachmentCount: 0,
+        threadId: path.split('/')[5]!, rootMessageId: null, reactions: [], attachmentCount: 0,
       }
       state.acceptedMessages[key] = message
       state.acceptedCount += 1

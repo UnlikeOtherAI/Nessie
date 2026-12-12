@@ -24,9 +24,9 @@ const StartParamsSchema = ExecutorParamsSchema.extend({ id: z.string().uuid() })
  */
 export const registerExecutorSessionStartRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { encryptionKeyRing: encryption, prisma, requireActorContext, requireUserActor } = deps
-  const base = '/api/executors/:executorId/coding-sessions/starts'
+  const base = '/api/v1/executors/:executorId/coding-sessions/starts'
 
-  app.get('/api/executors/:executorId/coding-sessions/start-options', async (request, reply) => {
+  app.get('/api/v1/executors/:executorId/coding-sessions/start-options', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const params = parseInput(ExecutorParamsSchema, request.params, reply)

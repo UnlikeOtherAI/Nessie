@@ -62,7 +62,7 @@ struct ContactsRecordEditor: View {
       selectedList = listID
       let source = RecordsScope(kind:"contacts", provider:authority["provider"].text, team:authority["teamId"].text, object:"")
       catalog = try await api.get(source.profile + "/catalog")
-      if contact == .null { lists = try await api.get("/api/comms/contact-lists")["lists"].items }
+      if contact == .null { lists = try await api.get("/api/v1/comms/contact-lists")["lists"].items }
       schema = try await api.get(source.base + "/schema")
     } catch { self.error = error.localizedDescription }
   }
@@ -75,13 +75,13 @@ struct ContactsRecordEditor: View {
         do { try await assignAddresses(created) } catch { close("/comms/customers/" + contactsID(contact.id) + "?link=1"); return }
       }
       if !selectedList.isEmpty {
-        try await api.get("/api/comms/contact-lists/" + contactsID(selectedList) + "/members","POST",["recordIds":[created]])
+        try await api.get("/api/v1/comms/contact-lists/" + contactsID(selectedList) + "/members","POST",["recordIds":[created]])
       }
       close("/comms/customers/" + [scope.provider,scope.team,created].map(contactsID).joined(separator:"/"))
     } catch { self.error = error.localizedDescription }
   }
   func assignAddresses(_ id: String) async throws {
-    let path = "/api/comms/contacts/" + contactsID(contact.id)
+    let path = "/api/v1/comms/contacts/" + contactsID(contact.id)
     for _ in 0..<50 {
       let fresh = try await api.get(path)
       if fresh["status"].text == "merged" { return }
@@ -123,7 +123,7 @@ struct ContactsDestinationList: View {
         Task {
           defer { busy = false }
           do {
-            let row = try await api.get("/api/comms/contact-lists","POST",["name":name.trimmingCharacters(in:.whitespacesAndNewlines)])
+            let row = try await api.get("/api/v1/comms/contact-lists","POST",["name":name.trimmingCharacters(in:.whitespacesAndNewlines)])
             added.append(row); selected = row.id
           } catch { self.error = error.localizedDescription }
         }

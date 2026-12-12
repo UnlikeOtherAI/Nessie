@@ -85,19 +85,19 @@ test('the whole flow leaves the value and the password in no log line and no rea
   const app = revealApp(prisma, world, { realtimeHub: hub, logger: { ...createApiLoggerOptions(), level: 'trace',
     stream: { write: (line: string) => { lines.push(line) } } } })
   const value = `obviously-fake-${randomUUID()}`
-  const created = await app.as(world.owner).inject({ method: 'POST', url: '/api/secrets', payload: {
+  const created = await app.as(world.owner).inject({ method: 'POST', url: '/api/v1/workflows/secrets', payload: {
     name: 'LEAK_PROBE', scopeId: world.parentsProjectId, scopeType: 'project', userName: 'probe', value,
   } })
   const reference = String(json(created).data?.reference)
-  await app.as(world.owner).inject({ method: 'POST', url: `/api/secrets/${reference}/reveal`, payload: {} })
-  await app.as(world.owner).inject({ method: 'POST', url: '/api/secrets/reveal-verification',
+  await app.as(world.owner).inject({ method: 'POST', url: `/api/v1/workflows/secrets/${reference}/reveal`, payload: {} })
+  await app.as(world.owner).inject({ method: 'POST', url: '/api/v1/workflows/secrets/reveal-verification',
     payload: { currentPassword: 'wrong-password-probe' } })
-  await app.as(world.owner).inject({ method: 'POST', url: '/api/secrets/reveal-verification',
+  await app.as(world.owner).inject({ method: 'POST', url: '/api/v1/workflows/secrets/reveal-verification',
     payload: { currentPassword: PASSWORD } })
-  const shown = await app.as(world.owner).inject({ method: 'POST', url: `/api/secrets/${reference}/reveal`, payload: {} })
+  const shown = await app.as(world.owner).inject({ method: 'POST', url: `/api/v1/workflows/secrets/${reference}/reveal`, payload: {} })
   assert.equal(json(shown).data?.value, value)
-  await app.as(world.member).inject({ method: 'POST', url: `/api/secrets/${reference}/reveal`, payload: {} })
-  await app.as(world.owner).inject({ method: 'PATCH', url: `/api/secrets/${reference}`, payload: { note: 'edited' } })
+  await app.as(world.member).inject({ method: 'POST', url: `/api/v1/workflows/secrets/${reference}/reveal`, payload: {} })
+  await app.as(world.owner).inject({ method: 'PATCH', url: `/api/v1/workflows/secrets/${reference}`, payload: { note: 'edited' } })
   await app.app.close()
   assert.ok(lines.length > 0, 'the logger did log the requests')
   for (const secret of [value, PASSWORD, 'wrong-password-probe']) {

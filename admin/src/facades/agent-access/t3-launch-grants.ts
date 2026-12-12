@@ -13,7 +13,7 @@ type Approval = { routeKey: string; environmentId: string; agentId: string }
 export function useProgramT3LaunchGrants(credentialId: string, teamId: string | undefined) {
   const api = useApiClient()
   const cache = useQueryClient()
-  const path = `/api/mcp/agent-access/credentials/${encodeURIComponent(credentialId)}/t3-launch-grants`
+  const path = `/api/v1/integrations/mcp/agent-access/credentials/${encodeURIComponent(credentialId)}/t3-launch-grants`
   const queryKey = agentAccessKeys.credentialT3LaunchGrants(credentialId, teamId)
   const refresh = () => cache.invalidateQueries({ queryKey })
   const choices = useQuery({ queryKey, enabled: Boolean(teamId), queryFn: () => api.get<Choices>(path) })

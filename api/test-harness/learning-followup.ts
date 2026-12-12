@@ -24,7 +24,7 @@ export const postLearningFollowup = async (prisma: PrismaClient, scope: SeedScop
       messageMemoryCaptureConfig: null, realtimeHub: { publishWs: async () => undefined },
       buildChannelRealtimeScopes: () => [], personDisplays: createLivePersonDisplayResolver(),
     } as unknown as RouteDeps)
-    const response = await app.inject({ method: 'POST', url: `/api/threads/${threadId}/messages`,
+    const response = await app.inject({ method: 'POST', url: `/api/v1/messaging/threads/${threadId}/messages`,
       payload: { content, agentMentions: [{ agentId: scope.agentId, type: 'agent' }] } })
     if (response.statusCode !== 201) {
       const { error } = response.json<{ error?: { code?: string } }>()

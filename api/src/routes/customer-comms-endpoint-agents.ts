@@ -51,7 +51,7 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
     return actor && requireUserActor(actor, reply) ? actor : null
   }
 
-  app.get('/api/comms/endpoints/:id/activity/threads', async (request, reply) => {
+  app.get('/api/v1/comms/endpoints/:id/activity/threads', async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = actor && parseInput(IdParamsSchema, request.params, reply, 'params')
     const query = params && parseInput(PaginationParamsSchema, request.query, reply, 'query')
@@ -61,7 +61,7 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
     return createApiResponse(CommsActivityHistorySchema.parse(history.data), history.meta)
   })
 
-  app.get('/api/comms/endpoints/:id/activity', async (request, reply) => {
+  app.get('/api/v1/comms/endpoints/:id/activity', async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = actor && parseInput(IdParamsSchema, request.params, reply, 'params')
     const query = params && parseInput(z.object({ thread: z.string().uuid().optional() }).strict(),
@@ -72,7 +72,7 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
     return createApiResponse(CommsAccountActivitySchema.parse(activity))
   })
 
-  app.get('/api/comms/endpoints/:id/agents', async (request, reply) => {
+  app.get('/api/v1/comms/endpoints/:id/agents', async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = actor && parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!actor || !params) return reply
@@ -83,7 +83,7 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
     }
   })
 
-  app.get('/api/comms/endpoints/:id/agent-candidates', async (request, reply) => {
+  app.get('/api/v1/comms/endpoints/:id/agent-candidates', async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = actor && parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!actor || !params) return reply
@@ -94,7 +94,7 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
     }
   })
 
-  app.put('/api/comms/endpoints/:id/agents/:agentId', async (request, reply) => {
+  app.put('/api/v1/comms/endpoints/:id/agents/:agentId', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -108,7 +108,7 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
     }
   })
 
-  app.delete('/api/comms/endpoints/:id/agents/:agentId', async (request, reply) => {
+  app.delete('/api/v1/comms/endpoints/:id/agents/:agentId', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
@@ -123,7 +123,7 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
   })
 
   // The agent's page: every Clients channel it is on in the selected team.
-  app.get('/api/agents/:agentId/clients-channels', async (request, reply) => {
+  app.get('/api/v1/comms/agents/:agentId/clients-channels', async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = actor && parseInput(AgentIdParamsSchema, request.params, reply, 'params')
     if (!actor || !params) return reply

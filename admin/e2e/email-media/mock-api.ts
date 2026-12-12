@@ -145,17 +145,17 @@ export const installEmailMediaApi = (state: string | null) => {
     const path = url.pathname
     const method = (init?.method ?? 'GET').toUpperCase()
     try {
-      if (path === '/api/email-media/check' && method === 'POST') {
+      if (path === '/api/v1/comms/email-media/check' && method === 'POST') {
         const { body } = parse(EmailMediaCheckRequestSchema, JSON.parse(String(init?.body)), 'A media check')
         if (state === 'checking') await new Promise((resolve) => setTimeout(resolve, 3_000))
         return json(check(body))
       }
-      if (path === '/api/email-media/link-preview' && method === 'POST') {
+      if (path === '/api/v1/comms/email-media/link-preview' && method === 'POST') {
         const request = parse(EmailLinkPreviewRequestSchema, JSON.parse(String(init?.body)), 'A video preview')
         return request.url.endsWith('/no-picture') ? json({ code: 'NOT_FOUND', message: 'No usable image' }, 404)
           : json(EmailLinkPreviewSchema.parse({ attachmentId: thumbs.preview, title: 'Meet our brewers' }))
       }
-      if (path === '/api/uploads' && method === 'POST') {
+      if (path === '/api/v1/knowledge/uploads' && method === 'POST') {
         const file = init?.body instanceof FormData ? init.body.get('file') : null
         if (!(file instanceof File) || !EMAIL_PICTURE_MIMES.some((mime) => mime === file.type)
           || file.size > EMAIL_MEDIA_LIMITS.pictureSourceBytes) throw new Error('An upload must contain a supported picture')
@@ -171,14 +171,14 @@ export const installEmailMediaApi = (state: string | null) => {
         const blob = await files.get(attachmentId)
         return blob ? new Response(blob) : json({ code: 'NOT_FOUND', message: 'File is missing' }, 404)
       }
-      if (path === '/api/knowledge-base/spaces') return json([KnowledgeSpaceResponseSchema.parse(space)])
-      if (path === '/api/knowledge-base/root') return json(KnowledgeRootSchema.parse({
+      if (path === '/api/v1/knowledge/spaces') return json([KnowledgeSpaceResponseSchema.parse(space)])
+      if (path === '/api/v1/knowledge/root') return json(KnowledgeRootSchema.parse({
         myDocuments: { ...space, spaceId, projectName: null }, projects: [], agentHomes: [], agentHomesTruncated: false,
         shared: [], sharedTruncated: false, sharedWithMeCount: 0,
       }))
-      if (path === '/api/knowledge-base/shared-with-me') return json([])
-      if (path === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return json(KnowledgePageSummarySchema.array().parse(pages))
-      const row = pages.find((entry) => path === `/api/knowledge-base/pages/${entry.id}/info`)
+      if (path === '/api/v1/knowledge/shared-with-me') return json([])
+      if (path === `/api/v1/knowledge/spaces/${spaceId}/page-summaries`) return json(KnowledgePageSummarySchema.array().parse(pages))
+      const row = pages.find((entry) => path === `/api/v1/knowledge/pages/${entry.id}/info`)
       if (row && documentState(row.id) === 'unavailable') return json({ code: 'NOT_FOUND', message: 'File is missing' }, 404)
       if (row) return json(KnowledgeItemInfoSchema.parse({
         ...row, home, target: 'page', storageBytes: row.sizeBytes, retainedVersions: 0, truncated: false, taskId: null,

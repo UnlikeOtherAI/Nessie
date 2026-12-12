@@ -14,7 +14,7 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
     createAgentVisibilityScope,
   } = deps
 
-  app.get('/api/activity', { websocket: true }, (socket, request) => {
+  app.get('/api/v1/messaging/activity', { websocket: true }, (socket, request) => {
     const actorContext = request.actorContext
     if (!actorContext) {
       socket.close(4001, 'Authentication required')

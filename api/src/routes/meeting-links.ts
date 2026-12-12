@@ -23,7 +23,7 @@ export const registerMeetingLinkRoutes = (
 
   // Deliberately machine-only in Slice 1. The in-product call flow and the
   // mirrored personal-assistant tool are the planned doorways in later slices.
-  app.post('/api/meetings/links', async (request, reply) => {
+  app.post('/api/v1/messaging/meetings/links', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply

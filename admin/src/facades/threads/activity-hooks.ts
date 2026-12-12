@@ -36,7 +36,7 @@ export const useThreadActivityPage = (unreadOnly: boolean) =>
     backward: 'trail',
     items: (data) => data.items,
     params: { unread: unreadOnly ? 'true' : undefined },
-    path: '/api/threads/activity',
+    path: '/api/v1/messaging/threads/activity',
     preferenceKey: 'inbox-threads',
     queryKey: threadKeys.activity(unreadOnly),
     refetchInterval: 15_000,
@@ -94,7 +94,7 @@ export const useThreadActivity = ({ unreadOnly = false }: { unreadOnly?: boolean
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) =>
       apiClient.get(
-        withQueryParams('/api/threads/activity', {
+        withQueryParams('/api/v1/messaging/threads/activity', {
           cursor: typeof pageParam === 'string' ? pageParam : undefined,
           unread: unreadOnly ? 'true' : undefined,
         }),

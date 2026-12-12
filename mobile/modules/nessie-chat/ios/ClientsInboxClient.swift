@@ -29,7 +29,7 @@ struct ClientsInboxClient: View {
   private var streams: [ChatValue] { conversation["streams"].items }
   private var eligible: [ChatValue] { streams.filter { ["email", "sms"].contains($0["provider"].text) } }
   private var stream: ChatValue { eligible.first { $0.id == selected } ?? eligible.first ?? .null }
-  private var stagePath: String { "/api/comms/conversations/" + inboxSegment(conversation.id) + "/lifecycle" }
+  private var stagePath: String { "/api/v1/comms/conversations/" + inboxSegment(conversation.id) + "/lifecycle" }
   private var home: String { "/comms/customers/" + inboxSegment(summary.id) }
 
   var body: some View {
@@ -119,7 +119,7 @@ struct ClientsInboxClient: View {
           Button(inboxText(suggestion["kind"].text == "merge" ? "crm.suggestions.notSame" : "crm.suggestions.notThem")) {
             Task {
               do {
-                try await api.get("/api/comms/contact-suggestions/" + inboxSegment(suggestion.id) + "/dismiss", "POST", ["dismiss": true])
+                try await api.get("/api/v1/comms/contact-suggestions/" + inboxSegment(suggestion.id) + "/dismiss", "POST", ["dismiss": true])
                 await readContact()
               } catch { self.error = error.localizedDescription }
             }
@@ -168,10 +168,10 @@ struct ClientsInboxClient: View {
     guard !summary.id.isEmpty else { return }
     let scope = grant
     do {
-      let latest = try await api.get("/api/comms/contacts/" + inboxSegment(summary.id))
+      let latest = try await api.get("/api/v1/comms/contacts/" + inboxSegment(summary.id))
       guard !Task.isCancelled, grant == scope, api.isActive else { return }
       guard latest["contact"]["teamId"].text == api.teamID else { detail = .null; authority = .null; return }
-      let response = try await api.get("/api/comms/crm-authorities")
+      let response = try await api.get("/api/v1/comms/crm-authorities")
       guard !Task.isCancelled, grant == scope, api.isActive else { return }
       detail = latest
       contactGrant = scope

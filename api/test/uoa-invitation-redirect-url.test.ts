@@ -36,7 +36,7 @@ test('a team-scope invitation carries the registered return address on create an
     try {
       const created = await app.inject({
         method: 'POST',
-        url: '/api/team/invitations',
+        url: '/api/v1/identity/team/invitations',
         payload: { email: 'invitee@acme.test', teamRole: 'member' },
       })
       assert.equal(created.statusCode, 200)
@@ -48,7 +48,7 @@ test('a team-scope invitation carries the registered return address on create an
 
       const resent = await app.inject({
         method: 'POST',
-        url: '/api/team/invitations/invite-1/resend',
+        url: '/api/v1/identity/team/invitations/invite-1/resend',
       })
       assert.equal(resent.statusCode, 200)
       assert.equal(
@@ -74,7 +74,7 @@ test('an organisation-scope invitation carries the same return address, and the 
     try {
       const created = await app.inject({
         method: 'POST',
-        url: '/api/organization/member-invitations',
+        url: '/api/v1/identity/organization/member-invitations',
         payload: { email: 'invitee@acme.test', name: 'Invitee', teamId: 'team_product' },
       })
       assert.equal(created.statusCode, 200)
@@ -92,7 +92,7 @@ test('an organisation-scope invitation carries the same return address, and the 
 
       const resent = await app.inject({
         method: 'POST',
-        url: '/api/organization/member-invitations/invite-1/resend',
+        url: '/api/v1/identity/organization/member-invitations/invite-1/resend',
         payload: { teamId: 'team_product' },
       })
       assert.equal(resent.statusCode, 200)

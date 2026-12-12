@@ -30,6 +30,6 @@ export const useUploadTeamAvatar = () => {
 /** Owners/admins clear it; UOA falls back to the team icon or a generated image. */
 export const useRemoveTeamAvatar = () =>
   useApiMutation<{ ok: boolean }>({
-    mutationFn: (apiClient) => apiClient.delete<{ ok: boolean }>('/api/team/avatar'),
+    mutationFn: (apiClient) => apiClient.delete<{ ok: boolean }>('/api/v1/identity/team/avatar'),
     onSuccess: (_data, _vars, { queryClient }) => bumpAvatarRevision(queryClient),
   })

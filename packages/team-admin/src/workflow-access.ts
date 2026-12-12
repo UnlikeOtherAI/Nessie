@@ -99,7 +99,7 @@ export const canActorStartWorkflowRun = async (
   return canActInChannel(prisma, actorContext, installation.channelId)
 }
 
-/** Read gate for an individual run, matching GET /api/workflow-runs/:id. */
+/** Read gate for an individual run, matching GET /api/v1/workflows/workflow-runs/:id. */
 export const canActorReadWorkflowRun = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,

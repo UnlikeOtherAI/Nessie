@@ -30,7 +30,7 @@ export const KnowledgeDocumentPicker = ({
   const [sharedRoot, setSharedRoot] = useState<string>()
   const spaceId = chosenSpaceId ?? selectedSpaceId ?? ''
   const spaces = usePagedList<KnowledgeSpaceRecord>({ preferenceKey: 'knowledge-document-picker',
-    path: '/api/knowledge-base/spaces', queryKey: knowledgeKeys.spaces,
+    path: '/api/v1/knowledge/spaces', queryKey: knowledgeKeys.spaces,
     paramPrefix: `${mode}-spaces-`,
     params: mode === 'any' ? { includePersonal: 'true' } : undefined,
   })

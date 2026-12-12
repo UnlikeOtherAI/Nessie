@@ -16,7 +16,7 @@ export function BankMatchProposals({
   const { t, i18n: { language } } = useTranslation('finance')
   const proposals = useFinanceProposalReview({
     key: ['bank-match-proposals', lineId, accountId],
-    listPath: `/api/finance/cash/bank-lines/${lineId}/proposals`,
+    listPath: `/api/v1/finance/cash/bank-lines/${lineId}/proposals`,
     proposalId, schema: FinanceCashBankMatchProposalSchema,
     matches: row => row.review.lineId === lineId && row.review.accountId === accountId,
     onCompleted,

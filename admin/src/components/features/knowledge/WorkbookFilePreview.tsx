@@ -120,7 +120,7 @@ export const useWorkbookFilePreview = (pageId?: string, versionId?: string, opti
             if (!data || !pageId || !versionId) return
             setDownloadError(false)
             setDownloadPending(true)
-            void downloadAuthedPath(`/api/knowledge-base/pages/${pageId}/versions/${versionId}/workbook-progress/download?sheet=${encodeURIComponent(data.sheet)}`,
+            void downloadAuthedPath(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/workbook-progress/download?sheet=${encodeURIComponent(data.sheet)}`,
               `${options?.page.title.replace(/\.xlsx$/i, '') ?? 'Workbook'}-research-progress.xlsx`, token)
               .catch(() => setDownloadError(true)).finally(() => setDownloadPending(false))
           }} type="button">{t(downloadPending ? 'workbook.preparingCopy' : 'workbook.downloadProgress')}</button>

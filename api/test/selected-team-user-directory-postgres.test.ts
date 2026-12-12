@@ -43,7 +43,7 @@ dbTest('New message lists local teammates and their selected-team channels for o
       for (const role of ['owner', 'member'] as const) {
         actor = { ...actor, tenant: { organizationId: org.id, teamId: selected.id },
           actor: { actorType: 'user', actorId: role === 'owner' ? owner : member, roles: [role] } }
-        const response = await app.inject({ method: 'GET', url: '/api/users' })
+        const response = await app.inject({ method: 'GET', url: '/api/v1/identity/users' })
         assert.equal(response.statusCode, 200, response.body)
         const { data } = createApiResponseSchema(UserRecordSchema.array()).parse(response.json())
         assert.deepEqual(data.map(user => user.id).sort(), [owner, member, selected.colleague].sort())

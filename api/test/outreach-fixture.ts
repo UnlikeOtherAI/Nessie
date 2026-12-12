@@ -36,7 +36,7 @@ import { CrmRecordError, type CrmRecordProvider } from '../src/services/comms/cr
  * that is counted, so nothing leaves the process.
  */
 
-export const ROOT = '/api/comms/outreach'
+export const ROOT = '/api/v1/comms/outreach'
 
 /** "[cs] Ahoj {{first_name}}": the language and the text, fields kept, so a test can see both. */
 export const fakeTranslator = (calls: Array<{ sourceText: string; targetLanguage: string }>): OutreachTranslatePort =>

@@ -98,13 +98,13 @@ actor NessieVoiceApi {
             body["threadId"] = threadId
         }
         return try await post(
-            path: "/api/voice/sessions",
+            path: "/api/v1/messaging/voice/sessions",
             body: body
         )
     }
 
     func rotateSession(_ voiceSessionId: String) async throws -> VoiceSessionRotation {
-        try await post(path: "/api/voice/sessions/\(voiceSessionId)/rotate", body: [:])
+        try await post(path: "/api/v1/messaging/voice/sessions/\(voiceSessionId)/rotate", body: [:])
     }
 
     func reportUsage(_ report: VoiceUsageEnvelope) async throws {
@@ -114,7 +114,7 @@ actor NessieVoiceApi {
         if report.complete { body["complete"] = true }
         struct Acknowledgement: Decodable { let acceptedSequence: Int; let complete: Bool }
         let ack: Acknowledgement = try await post(
-            path: "/api/voice/sessions/\(report.voiceSessionId)/usage", body: body)
+            path: "/api/v1/messaging/voice/sessions/\(report.voiceSessionId)/usage", body: body)
         guard ack.acceptedSequence == report.sequence, !report.complete || ack.complete else {
             throw NessieVoiceApiError.malformedResponse
         }
@@ -127,7 +127,7 @@ actor NessieVoiceApi {
         args: [String: Any]
     ) async throws -> VoiceToolCallResult {
         try await post(
-            path: "/api/voice/sessions/\(voiceSessionId)/tool-call",
+            path: "/api/v1/messaging/voice/sessions/\(voiceSessionId)/tool-call",
             body: ["providerCallId": providerCallId, "name": name, "args": args]
         )
     }
@@ -146,7 +146,7 @@ actor NessieVoiceApi {
         // travels as the idempotency key so a retry is one message, one run and
         // one unit of the call's tool budget — not three.
         try await post(
-            path: "/api/voice/sessions/\(voiceSessionId)/pa-send",
+            path: "/api/v1/messaging/voice/sessions/\(voiceSessionId)/pa-send",
             body: ["text": text],
             idempotencyKey: providerCallId
         )
@@ -160,7 +160,7 @@ actor NessieVoiceApi {
             withAllowedCharacters: .urlQueryAllowed
         ) ?? messageId
         return try await get(
-            path: "/api/voice/sessions/\(voiceSessionId)/replies?after=\(escaped)"
+            path: "/api/v1/messaging/voice/sessions/\(voiceSessionId)/replies?after=\(escaped)"
         )
     }
 
@@ -172,13 +172,13 @@ actor NessieVoiceApi {
         let encoded = try JSONEncoder().encode(lines)
         let payload = try JSONSerialization.jsonObject(with: encoded)
         _ = try await postRaw(
-            path: "/api/voice/sessions/\(voiceSessionId)/transcript",
+            path: "/api/v1/messaging/voice/sessions/\(voiceSessionId)/transcript",
             body: ["lines": payload, "durationMs": durationMs]
         )
     }
 
     func endSession(_ voiceSessionId: String) async throws {
-        _ = try await postRaw(path: "/api/voice/sessions/\(voiceSessionId)/end", body: [:])
+        _ = try await postRaw(path: "/api/v1/messaging/voice/sessions/\(voiceSessionId)/end", body: [:])
     }
 
     // MARK: - The device credential
@@ -198,7 +198,7 @@ actor NessieVoiceApi {
         if let refreshTask { return try await refreshTask.value }
         let task = Task { () throws -> VoiceDeviceCredential in
             let response: VoiceDeviceTokenResponse = try await send(
-                request: try request(method: "POST", path: "/api/voice/device-token/refresh", body: [:])
+                request: try request(method: "POST", path: "/api/v1/messaging/voice/device-token/refresh", body: [:])
             )
             let renewed = VoiceDeviceCredential(
                 token: response.token,

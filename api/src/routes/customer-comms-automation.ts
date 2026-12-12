@@ -13,7 +13,7 @@ const ResumeInputSchema = z.object({ expectedRevision: z.number().int().positive
 export const registerCustomerCommsAutomationRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
-  app.post('/api/comms/conversations/:id/automation/resume', async (request, reply) => {
+  app.post('/api/v1/comms/conversations/:id/automation/resume', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply

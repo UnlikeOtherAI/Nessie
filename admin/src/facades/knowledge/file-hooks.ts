@@ -22,10 +22,10 @@ export type StorageUsage = { usedBytes: string; limitBytes: string | null }
 export type StorageScopeType = 'organization' | 'project' | 'team' | 'space' | 'uploader'
 
 export const versionDownloadPath = (pageId: string, versionId: string): string =>
-  `/api/knowledge-base/pages/${pageId}/versions/${versionId}/download`
+  `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/download`
 
 export const kbAttachmentDownloadPath = (attachmentId: string): string =>
-  `/api/knowledge-base/attachments/${attachmentId}/download`
+  `/api/v1/knowledge/attachments/${attachmentId}/download`
 
 type UploadVars = {
   baseVersionId?: string
@@ -40,7 +40,7 @@ export const useUploadFileNode = (spaceId?: string, parentPageId?: string | null
   return useApiMutation({
     mutationFn: (_api, { file, onProgress }: UploadVars) =>
       uploadFileWithProgress<KnowledgePageRecord>(
-        withQueryParams(`/api/knowledge-base/spaces/${spaceId}/files`, { parentPageId }),
+        withQueryParams(`/api/v1/knowledge/spaces/${spaceId}/files`, { parentPageId }),
         file,
         token,
         onProgress,
@@ -57,7 +57,7 @@ export const useUploadFileVersion = (pageId?: string, spaceId?: string) => {
   return useApiMutation({
     mutationFn: (_api, { baseVersionId, file, onProgress, version }: UploadVars) =>
       uploadFileWithProgress<KnowledgeVersionRecord>(
-        `/api/knowledge-base/pages/${pageId}/file-version`,
+        `/api/v1/knowledge/pages/${pageId}/file-version`,
         file,
         token,
         onProgress,
@@ -93,14 +93,14 @@ export type ArchiveListing = { entries: ArchiveEntry[]; tooLarge: boolean }
 export const useArchiveEntries = (pageId?: string, versionId?: string) =>
   useApiQuery<ArchiveListing>({
     enabled: Boolean(pageId && versionId),
-    path: `/api/knowledge-base/pages/${pageId}/versions/${versionId}/archive`,
+    path: `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/archive`,
     queryKey: knowledgeKeys.archive(pageId, versionId),
   })
 
 export const useArchiveEntryText = (pageId?: string, versionId?: string, path?: string | null) =>
   useApiQuery<{ text: string; truncated: boolean }>({
     enabled: Boolean(pageId && versionId && path),
-    path: withQueryParams(`/api/knowledge-base/pages/${pageId}/versions/${versionId}/archive/entry`, {
+    path: withQueryParams(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/archive/entry`, {
       path: path ?? '',
     }),
     queryKey: knowledgeKeys.archiveEntry(pageId, versionId, path),
@@ -111,7 +111,7 @@ export const useUnarchive = () => {
   return useApiMutation({
     mutationFn: (api, { pageId, versionId }: { pageId: string; versionId: string; spaceId: string }) =>
       api.post<{ folderId: string; title: string }>(
-        `/api/knowledge-base/pages/${pageId}/versions/${versionId}/unarchive`,
+        `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/unarchive`,
         {},
       ),
     onSuccess: (result, input, { queryClient }) => {
@@ -124,7 +124,7 @@ export const usePageAttachments = (pageId?: string) =>
   useApiQuery<AttachmentRecord[]>({
     enabled: Boolean(pageId),
     keepPrevious: true,
-    queryFn: (api) => api.get(`/api/knowledge-base/pages/${pageId}/attachments`, AttachmentRecordSchema.array()),
+    queryFn: (api) => api.get(`/api/v1/knowledge/pages/${pageId}/attachments`, AttachmentRecordSchema.array()),
     queryKey: knowledgeKeys.attachments(pageId),
   })
 
@@ -134,7 +134,7 @@ export const useUploadPageAttachment = (pageId?: string) => {
     invalidate: [knowledgeKeys.attachments(pageId)],
     mutationFn: (_api, { file, onProgress }: UploadVars) =>
       uploadFileWithProgress<AttachmentRecord>(
-        `/api/knowledge-base/pages/${pageId}/attachments`,
+        `/api/v1/knowledge/pages/${pageId}/attachments`,
         file,
         token,
         onProgress,
@@ -147,13 +147,13 @@ export const useUploadPageAttachment = (pageId?: string) => {
 export const useDeleteAttachment = (pageId?: string) =>
   useApiMutation({
     invalidate: [knowledgeKeys.attachments(pageId)],
-    mutationFn: (api, attachmentId: string) => api.delete(`/api/knowledge-base/attachments/${attachmentId}`),
+    mutationFn: (api, attachmentId: string) => api.delete(`/api/v1/knowledge/attachments/${attachmentId}`),
   })
 
 export const useStorageUsage = (scopeType: StorageScopeType = 'organization', scopeId?: string) =>
   useApiQuery<StorageUsage>({
     keepPrevious: true,
-    path: withQueryParams('/api/knowledge-base/storage-usage', { scopeType, scopeId }),
+    path: withQueryParams('/api/v1/knowledge/storage-usage', { scopeType, scopeId }),
     queryKey: knowledgeKeys.storageUsage(scopeType, scopeId),
   })
 
@@ -201,12 +201,12 @@ export const useUploadDriver = (
       createFolder: async ({ parentPageId, spaceId, title }) =>
         refreshPage(
           await apiClient.post<KnowledgePageRecord>(
-            `/api/knowledge-base/spaces/${spaceId}/pages`,
+            `/api/v1/knowledge/spaces/${spaceId}/pages`,
             { kind: 'folder', metadata: { folder: true }, parentPageId, title },
           ),
         ),
       deletePage: async (pageId) => {
-        refreshPage(await apiClient.delete<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}`))
+        refreshPage(await apiClient.delete<KnowledgePageRecord>(`/api/v1/knowledge/pages/${pageId}`))
       },
       invalidateSpace: () => {
         void queryClient.invalidateQueries({ queryKey: knowledgeKeys.storageUsage('organization') })
@@ -217,7 +217,7 @@ export const useUploadDriver = (
           const upload = startFileUpload<KnowledgePageRecord>({
             file,
             onProgress,
-            path: withQueryParams(`/api/knowledge-base/spaces/${spaceId}/packages/import`, params),
+            path: withQueryParams(`/api/v1/knowledge/spaces/${spaceId}/packages/import`, params),
             token,
           })
           return { ...upload, result: upload.result.then(refreshPage) }
@@ -227,7 +227,7 @@ export const useUploadDriver = (
           const upload = startFileUpload<SpreadsheetImportResult>({
             file,
             onProgress,
-            path: withQueryParams(`/api/knowledge-base/spaces/${spaceId}/spreadsheets/import`, { parentPageId }),
+            path: withQueryParams(`/api/v1/knowledge/spaces/${spaceId}/spreadsheets/import`, { parentPageId }),
             token,
           })
           return {
@@ -242,7 +242,7 @@ export const useUploadDriver = (
         const upload = startFileUpload<KnowledgePageRecord>({
           file,
           onProgress,
-          path: withQueryParams(`/api/knowledge-base/spaces/${spaceId}/files`, params),
+          path: withQueryParams(`/api/v1/knowledge/spaces/${spaceId}/files`, params),
           token,
         })
         return { ...upload, result: upload.result.then(refreshPage) }

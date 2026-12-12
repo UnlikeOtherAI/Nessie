@@ -64,37 +64,37 @@ const credentialScopes = ['boards_read', 'clients_read', 'mail_read']
 const client = {
   get: async (path: string) => {
     calls.push({ method: 'GET', path })
-    if (path === '/api/mcp/agent-access/authorization/in-progress') {
+    if (path === '/api/v1/integrations/mcp/agent-access/authorization/in-progress') {
       if (expired) await resumeReady
       return { requestId: expired || inFurtherTeam ? oauthRequest : null }
     }
-    if (path === '/api/mcp/agent-access/credentials') return { credentials: [credential(credentialScopes)] }
-    if (path === '/api/mcp/agent-access/org-credentials') {
+    if (path === '/api/v1/integrations/mcp/agent-access/credentials') return { credentials: [credential(credentialScopes)] }
+    if (path === '/api/v1/integrations/mcp/agent-access/org-credentials') {
       return { discoveryComplete: !params.has('incomplete'), credentials: [{ ...credential(credentialScopes), user: { displayName: 'Dana Novak', id: id(9) } }] }
     }
     if (path === '/api/auth/sessions') return []
-    if (path === '/api/organizations/current') return { id: ORG, name: 'Northwind', administration: { status: 'allowed' } }
-    if (path.startsWith('/api/mcp/agent-access/pending?')) {
+    if (path === '/api/v1/identity/organizations/current') return { id: ORG, name: 'Northwind', administration: { status: 'allowed' } }
+    if (path.startsWith('/api/v1/integrations/mcp/agent-access/pending?')) {
       if (new URLSearchParams(path.split('?')[1]).get('code') !== 'MAIL2345') {
         throw new ApiClientError('Invalid code', 'PAIRING_CODE_INVALID', 404)
       }
       return { clientName: 'Codex', credentialExpiresAt: '2027-02-20T10:00:00Z',
         requestedScopes: ['boards_read', 'clients_read', 'mail_read'], teamAvatarConsent }
     }
-    if (path.startsWith('/api/mcp/agent-access/authorization?')) {
+    if (path.startsWith('/api/v1/integrations/mcp/agent-access/authorization?')) {
       if (expired) throw new ApiClientError('Expired request', 'AUTHORIZATION_REQUEST_INVALID', 404)
       return { clientName: 'Claude', credentialExpiresAt: '2027-02-20T10:00:00Z', lastsWhileUsed: true,
         redirectHost: 'claude.ai', requestedScopes: ['boards_read', 'clients_read', 'mail_read'], teamAvatarConsent,
         ...(inFurtherTeam ? { progress: { homeTeamRefs: [SALES], mailRead: true,
           recorded: [{ id: SALES, name: 'Sales' }], remaining: [{ organizationRef: ORG, teamRef: SUPPORT }] } } : {}) }
     }
-    if (path === '/api/mcp/agent-access/mailboxes') return choices(inFurtherTeam || params.has('addTeam') ? SUPPORT : SALES)
-    if (path === `/api/mcp/agent-access/credentials/${CREDENTIAL}/mailboxes`) {
+    if (path === '/api/v1/integrations/mcp/agent-access/mailboxes') return choices(inFurtherTeam || params.has('addTeam') ? SUPPORT : SALES)
+    if (path === `/api/v1/integrations/mcp/agent-access/credentials/${CREDENTIAL}/mailboxes`) {
       const granted = params.has('addTeam') ? choices(SUPPORT).filter(row => supportMailboxes.includes(row.selectionToken))
         : choices(SALES)
       return granted.map(({ selectionToken: _token, ...mailbox }) => mailbox)
     }
-    if (path === '/api/mail/accounts') return [
+    if (path === '/api/v1/comms/mail/accounts') return [
       { address: 'dana@northwind.example', canCompose: true, canRead: true, canSend: true, id: id(11),
         label: 'Work', scope: 'personal', source: 'gmail', status: 'active' },
     ]
@@ -102,21 +102,21 @@ const client = {
   },
   post: async (path: string, body: Record<string, unknown>) => {
     calls.push({ body, method: 'POST', path })
-    if (path === `/api/mcp/agent-access/credentials/${CREDENTIAL}/teams`) {
+    if (path === `/api/v1/integrations/mcp/agent-access/credentials/${CREDENTIAL}/teams`) {
       if (Array.isArray(body.mailboxSelections)) supportMailboxes = body.mailboxSelections.filter((value): value is string => typeof value === 'string')
       if (body.mode === 'all') allTeams = true
       if (body.mode === 'current') selectedTeams.push({ id: SUPPORT, name: 'Support desk' })
       return { updated: true }
     }
     const back = '/e2e/mail-programs/index.html?surface=returned'
-    if (path === '/api/mcp/agent-access/decide') return { approved: body.approve }
-    if (path === '/api/mcp/agent-access/authorization/decide') {
+    if (path === '/api/v1/integrations/mcp/agent-access/decide') return { approved: body.approve }
+    if (path === '/api/v1/integrations/mcp/agent-access/authorization/decide') {
       // Persist across the OAuth callback navigation so the journey can inspect what Allow sent.
       sessionStorage.setItem('mailProgramsDecision', JSON.stringify(body))
       return { approved: true, redirectTo: back, remaining: [] }
     }
-    if (path === '/api/mcp/agent-access/authorization/teams') return { remaining: [] }
-    if (path === '/api/mcp/agent-access/authorization/finish') return { approved: true, redirectTo: back, remaining: [] }
+    if (path === '/api/v1/integrations/mcp/agent-access/authorization/teams') return { remaining: [] }
+    if (path === '/api/v1/integrations/mcp/agent-access/authorization/finish') return { approved: true, redirectTo: back, remaining: [] }
     throw new Error(`Unhandled POST ${path}`)
   },
 } as unknown as ApiClient

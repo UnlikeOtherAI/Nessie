@@ -16,7 +16,7 @@ import { registerProjectRoutes } from '../src/routes/projects.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
- * A project's visibility, changed through the real `PATCH /api/projects/:id`
+ * A project's visibility, changed through the real `PATCH /api/v1/tasks/projects/:id`
  * — the control Project › Settings › General puts on screen (admin overhaul
  * plan §10.7; the route always accepted it and no screen offered it).
  *
@@ -154,7 +154,7 @@ const withApp = async (run: (app: App, prisma: PrismaClient) => Promise<void>) =
 }
 
 const createProject = async (app: App): Promise<string> => {
-  const created = await call(app, memberUserId, 'POST', '/api/projects', { name: `Visibility ${suite}`, teamId })
+  const created = await call(app, memberUserId, 'POST', '/api/v1/tasks/projects', { name: `Visibility ${suite}`, teamId })
   assert.equal(created.statusCode, 201, created.body)
   return (created.json() as { data: { id: string } }).data.id
 }
@@ -167,26 +167,26 @@ dbTest('a project member makes the project protected, and an outsider then reads
     const projectId = await createProject(app)
     assert.equal(await storedVisibility(prisma, projectId), 'public')
 
-    const changed = await call(app, memberUserId, 'PATCH', `/api/projects/${projectId}`, { visibility: 'protected' })
+    const changed = await call(app, memberUserId, 'PATCH', `/api/v1/tasks/projects/${projectId}`, { visibility: 'protected' })
     assert.equal(changed.statusCode, 200, changed.body)
     assert.equal((changed.json() as { data: { visibility: string } }).data.visibility, 'protected')
     assert.equal(await storedVisibility(prisma, projectId), 'protected')
 
     // The list Settings › General reads its current value from says so too.
-    const listed = await call(app, memberUserId, 'GET', '/api/projects')
+    const listed = await call(app, memberUserId, 'GET', '/api/v1/tasks/projects')
     const entry = (listed.json() as { data: { id: string; visibility: string }[] }).data
       .find((project) => project.id === projectId)
     assert.equal(entry?.visibility, 'protected')
 
     // Somebody outside the project now gets the limited card, not the project.
-    const outside = await call(app, outsiderUserId, 'GET', `/api/projects/${projectId}`)
+    const outside = await call(app, outsiderUserId, 'GET', `/api/v1/tasks/projects/${projectId}`)
     assert.equal(outside.statusCode, 200, outside.body)
     assert.equal((outside.json() as { data: { access: string } }).data.access, 'limited')
 
-    const reopened = await call(app, memberUserId, 'PATCH', `/api/projects/${projectId}`, { visibility: 'public' })
+    const reopened = await call(app, memberUserId, 'PATCH', `/api/v1/tasks/projects/${projectId}`, { visibility: 'public' })
     assert.equal(reopened.statusCode, 200, reopened.body)
     assert.equal(await storedVisibility(prisma, projectId), 'public')
-    const readable = await call(app, outsiderUserId, 'GET', `/api/projects/${projectId}`)
+    const readable = await call(app, outsiderUserId, 'GET', `/api/v1/tasks/projects/${projectId}`)
     assert.equal((readable.json() as { data: { access: string } }).data.access, 'full')
   })
 })
@@ -194,7 +194,7 @@ dbTest('a project member makes the project protected, and an outsider then reads
 dbTest('an organisation admin outside the project may change its visibility', async () => {
   await withApp(async (app, prisma) => {
     const projectId = await createProject(app)
-    const changed = await call(app, orgAdminUserId, 'PATCH', `/api/projects/${projectId}`, { visibility: 'protected' })
+    const changed = await call(app, orgAdminUserId, 'PATCH', `/api/v1/tasks/projects/${projectId}`, { visibility: 'protected' })
     assert.equal(changed.statusCode, 200, changed.body)
     assert.equal(await storedVisibility(prisma, projectId), 'protected')
   })
@@ -203,7 +203,7 @@ dbTest('an organisation admin outside the project may change its visibility', as
 dbTest('somebody outside the project cannot change its visibility, and learns nothing from the refusal', async () => {
   await withApp(async (app, prisma) => {
     const projectId = await createProject(app)
-    const refused = await call(app, outsiderUserId, 'PATCH', `/api/projects/${projectId}`, { visibility: 'protected' })
+    const refused = await call(app, outsiderUserId, 'PATCH', `/api/v1/tasks/projects/${projectId}`, { visibility: 'protected' })
     assert.equal(refused.statusCode, 404, refused.body)
     assert.equal((refused.json() as { error: { code: string } }).error.code, 'PROJECT_NOT_FOUND')
     assert.equal(await storedVisibility(prisma, projectId), 'public')
@@ -213,7 +213,7 @@ dbTest('somebody outside the project cannot change its visibility, and learns no
 dbTest('private is not a visibility a person chooses for a project', async () => {
   await withApp(async (app, prisma) => {
     const projectId = await createProject(app)
-    const refused = await call(app, memberUserId, 'PATCH', `/api/projects/${projectId}`, { visibility: 'private' })
+    const refused = await call(app, memberUserId, 'PATCH', `/api/v1/tasks/projects/${projectId}`, { visibility: 'private' })
     assert.equal(refused.statusCode, 400, refused.body)
     assert.equal(await storedVisibility(prisma, projectId), 'public')
   })

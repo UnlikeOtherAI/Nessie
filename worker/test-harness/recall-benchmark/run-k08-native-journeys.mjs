@@ -51,33 +51,33 @@ try {
   assert.match(dev.me.user.email, /@example\.(test|invalid)$/u)
   authorization = dev.token
   const login = { email: 'g4-' + randomUUID().slice(0, 8) + '@example.test', password: randomUUID() + 'Aa1!' }
-  await request('/api/users', { ...login, displayName: 'G4 Synthetic Evaluator', role: 'admin' })
+  await request('/api/v1/identity/users', { ...login, displayName: 'G4 Synthetic Evaluator', role: 'admin' })
   authorization = undefined
   const session = await request('/api/auth/session', login)
   assert.equal(session.me.user.email, login.email)
   authorization = session.token
 
-  const teams = await request('/api/teams')
-  const projects = await request('/api/projects')
+  const teams = await request('/api/v1/identity/teams')
+  const projects = await request('/api/v1/tasks/projects')
   const team = teams.find(row => row.projectIds?.length) ?? teams[0]
   const project = projects.find(row => team.projectIds?.includes(row.id))
   assert(team && project)
-  const room = label => request('/api/channels',
+  const room = label => request('/api/v1/messaging/channels',
     { label: 'G4 ' + label + ' ' + randomUUID().slice(0, 8), teamId: team.id, projectId: project.id, visibility: 'protected' })
   const save = async (channelId, content) => {
-    const saved = await request('/api/thoughts', { content, audienceType: 'channel', channelId, projectId: project.id, importance: 1 })
+    const saved = await request('/api/v1/agents/thoughts', { content, audienceType: 'channel', channelId, projectId: project.id, importance: 1 })
     assert(saved.content === content && saved.memoryType === 'semantic')
     return { id: saved.id, embedded: saved.embeddingFailed === false }
   }
   const deniedRoom = await room('unbound control')
   const denied = await save(deniedRoom.id, nativePlan.protectedContent)
   assert(denied.embedded)
-  const agent = await request('/api/agents', {
+  const agent = await request('/api/v1/agents', {
     name: 'G4 Lark Assistant ' + randomUUID().slice(0, 8), role: 'Shipping operations assistant',
     effort: 'low', visibility: 'team',
     systemPrompt: 'Answer shipping questions using applicable saved rules. If there is no saved route, say so.',
   })
-  assert.equal((await request('/api/agents/' + agent.id + '/memory', { enabled: true }, 'PUT')).enabled, true)
+  assert.equal((await request('/api/v1/agents/' + agent.id + '/memory', { enabled: true }, 'PUT')).enabled, true)
   write('setup.json', { plan: nativePlan.revision, sessionVerified: true, userId: session.me.user.id, teamId: team.id, projectId: project.id,
     agentId: agent.id, protectedSourceId: denied.id, protectedRoomId: deniedRoom.id })
 
@@ -94,7 +94,7 @@ try {
     activeKey = key
     step = 'seed'
     const target = await room(key)
-    await request('/api/agents/' + agent.id + '/bindings', { channelId: target.id })
+    await request('/api/v1/agents/' + agent.id + '/bindings', { channelId: target.id })
     const thread = await db.thread.findFirstOrThrow({ where: { channelId: target.id, agentId: null }, select: { id: true } })
     const ids = {}
     for (const [span, text] of Object.entries(sources)) {
@@ -110,7 +110,7 @@ try {
     activate('active.json', { key, ids, protectedId: denied.id, channelId: target.id, threadId: thread.id })
     const start = new Date()
     const due = new Date(+start + 5000).toISOString()
-    const trigger = await request('/api/agents/' + agent.id + '/triggers',
+    const trigger = await request('/api/v1/workflows/agents/' + agent.id + '/triggers',
       { type: 'scheduled', name: 'G4 ' + key, visibility: 'team', targetChannelId: target.id,
         targetThreadId: thread.id, nextRunAt: due, config: { mode: 'once', at: due, cron: '* * * * *',
           timezone: 'UTC', prompt: fixture.query } })

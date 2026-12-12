@@ -13,7 +13,7 @@ export const useManagedRunSources = (agentId: string, enabled: boolean) => {
   const scope = useTeamContentContext()
   return useApiQuery({
     queryKey: agentKeys.managedRunSources(scope.generation, agentId),
-    queryFn: async (api) => ManagedRunSourceSchema.array().parse(await api.get(`/api/agents/${agentId}/managed-run-sources`)),
+    queryFn: async (api) => ManagedRunSourceSchema.array().parse(await api.get(`/api/v1/workflows/agents/${agentId}/managed-run-sources`)),
     enabled,
     gcTime: 0,
     retry: false,

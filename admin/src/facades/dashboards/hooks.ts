@@ -81,7 +81,7 @@ export const useDashboards = (projectId: string | undefined) => {
   return useApiQuery<DashboardRecord[]>({
     enabled: Boolean(projectId),
     keepPrevious: true,
-    path: `/api/dashboards${suffix}`,
+    path: `/api/v1/integrations/dashboards${suffix}`,
     queryKey: dashboardKeys.list(suffix),
   })
 }
@@ -98,7 +98,7 @@ export const useWidgetData = (widgetId: string, options?: { compact?: boolean })
   const suffix = options?.compact ? '?compact=true' : ''
   return useApiQuery<DashboardWidgetProjection>({
     keepPrevious: true,
-    path: `/api/dashboard-widgets/${widgetId}/data${suffix}`,
+    path: `/api/v1/integrations/dashboard-widgets/${widgetId}/data${suffix}`,
     queryKey: dashboardKeys.widgetDataView(widgetId, suffix),
     refetchOnWindowFocus: true,
   })
@@ -107,7 +107,7 @@ export const useWidgetData = (widgetId: string, options?: { compact?: boolean })
 export const useRefreshWidgetData = () =>
   useApiMutation({
     mutationFn: (api, widgetId: string) =>
-      api.post<{ enqueued: boolean; reason?: string }>(`/api/dashboard-widgets/${widgetId}/refresh`, {}),
+      api.post<{ enqueued: boolean; reason?: string }>(`/api/v1/integrations/dashboard-widgets/${widgetId}/refresh`, {}),
     onSettled: (_d, _e, _v, { queryClient }) => {
       void queryClient.invalidateQueries({ queryKey: dashboardKeys.widgetDataAll })
     },
@@ -115,13 +115,13 @@ export const useRefreshWidgetData = () =>
 
 export const useDashboardSources = () =>
   useApiQuery<DashboardSourceRecord[]>({
-    path: '/api/dashboard-sources',
+    path: '/api/v1/integrations/dashboard-sources',
     queryKey: dashboardKeys.sources,
   })
 
 export const useDashboardVersions = (dashboardId: string | undefined) => usePagedList<DashboardVersionRecord>({
   enabled: Boolean(dashboardId),
-  path: `/api/dashboards/${dashboardId}/versions`,
+  path: `/api/v1/integrations/dashboards/${dashboardId}/versions`,
   queryKey: dashboardKeys.versions(dashboardId ?? ''),
   paramPrefix: 'versions-',
   scope: dashboardId,
@@ -132,7 +132,7 @@ export const useDashboardSourceNotes = (dashboardId: string | undefined) =>
   useApiQuery<DashboardSourceNote[]>({
     enabled: Boolean(dashboardId),
     keepPrevious: true,
-    path: `/api/dashboards/${dashboardId}/source-notes`,
+    path: `/api/v1/integrations/dashboards/${dashboardId}/source-notes`,
     queryKey: dashboardKeys.sourceNotes(dashboardId),
   })
 
@@ -141,13 +141,13 @@ export const useCreateDashboard = () =>
     waitForInvalidation: true,
     invalidate: [dashboardKeys.all],
     mutationFn: (api, input: { title: string; description?: string; projectId: string }) =>
-      api.post<DashboardRecord>('/api/dashboards', input),
+      api.post<DashboardRecord>('/api/v1/integrations/dashboards', input),
   })
 
 export const useDeleteDashboard = () =>
   useApiMutation({
     invalidate: [dashboardKeys.all],
-    mutationFn: (api, dashboardId: string) => api.delete(`/api/dashboards/${dashboardId}`),
+    mutationFn: (api, dashboardId: string) => api.delete(`/api/v1/integrations/dashboards/${dashboardId}`),
   })
 
 export const useSaveLayout = (dashboardId: string) =>
@@ -155,7 +155,7 @@ export const useSaveLayout = (dashboardId: string) =>
     invalidate: [dashboardKeys.detail(dashboardId), dashboardKeys.versions(dashboardId)],
     mutationFn: (api, { layout, revision }: { layout: DashboardLayout; revision?: number }) =>
       api.put<DashboardRecord>(
-        `/api/dashboards/${dashboardId}/layout`,
+        `/api/v1/integrations/dashboards/${dashboardId}/layout`,
         layout,
         revision === undefined ? undefined : { 'if-match': String(revision) },
       ),
@@ -166,7 +166,7 @@ export const useSaveLayout = (dashboardId: string) =>
 export const useSealDashboardLayout = (dashboardId: string) =>
   useApiMutation({
     invalidate: [dashboardKeys.versions(dashboardId)],
-    mutationFn: (api) => api.post<{ sealed: boolean }>(`/api/dashboards/${dashboardId}/versions`, {}),
+    mutationFn: (api) => api.post<{ sealed: boolean }>(`/api/v1/integrations/dashboards/${dashboardId}/versions`, {}),
     onError: () => undefined,
   })
 
@@ -174,7 +174,7 @@ export const useRemoveWidget = (dashboardId: string) =>
   useApiMutation({
     waitForInvalidation: true,
     invalidate: [dashboardKeys.detail(dashboardId)],
-    mutationFn: (api, widgetId: string) => api.delete(`/api/dashboard-widgets/${widgetId}`),
+    mutationFn: (api, widgetId: string) => api.delete(`/api/v1/integrations/dashboard-widgets/${widgetId}`),
   })
 
 export const useSetWidgetLock = (dashboardId: string) =>
@@ -182,5 +182,5 @@ export const useSetWidgetLock = (dashboardId: string) =>
     waitForInvalidation: true,
     invalidate: [dashboardKeys.detail(dashboardId)],
     mutationFn: (api, input: { widgetId: string; locked: boolean }) =>
-      api.put(`/api/dashboard-widgets/${input.widgetId}/lock`, { locked: input.locked }),
+      api.put(`/api/v1/integrations/dashboard-widgets/${input.widgetId}/lock`, { locked: input.locked }),
   })

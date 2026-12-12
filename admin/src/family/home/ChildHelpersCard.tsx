@@ -16,8 +16,8 @@ import { childHelperDoors, type HomeHelper } from './home-model'
 /**
  * A child's Home starts with their helpers: the ones a parent let them use
  * that they can open — a chat they already have with the helper, or one the
- * server lets them start (`GET /api/agents` lists a supervised member only
- * allowed helpers, and `POST /api/channels/conversations` only addressable
+ * server lets them start (`GET /api/v1/agents` lists a supervised member only
+ * allowed helpers, and `POST /api/v1/messaging/channels/conversations` only addressable
  * ones) — and their own Nessie last, each opening its chat.
  */
 export const ChildHelpersCard = ({ chats, failed, helpers, loading, onRetry }: {

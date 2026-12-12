@@ -6,7 +6,7 @@ import { siteAgentKeys } from './keys'
 export type SiteAgentHostIdentity = { enabled: boolean; revision?: number;
   health?: 'ready' | 'disabled' | 'reauthorization_required' | 'unavailable';
   publicKey: Record<string, string>; externalTenantRef: string }
-const path = (id: string) => `/api/site-agents/${encodeURIComponent(id)}/host-identity`
+const path = (id: string) => `/api/v1/comms/site-agents/${encodeURIComponent(id)}/host-identity`
 export const useSiteAgentHostIdentity = (id: string) => {
   const api = useApiClient()
   return useQuery({ queryKey: siteAgentKeys.hostIdentity(id),

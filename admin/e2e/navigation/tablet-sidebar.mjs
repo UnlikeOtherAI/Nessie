@@ -40,7 +40,7 @@ try {
           if (nativeToolbar) {
             assert.equal(await rail.getByRole('button', { name: 'Account menu', exact: true }).count(), 0)
             await page.waitForFunction(() => typeof window.__nessieScreenBarAction === 'function')
-            const statuses = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/statuses')
+            const statuses = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/v1/identity/statuses')
             await page.evaluate(() => window.__nessieScreenBarAction('shell', 'account'))
             await statuses
             await page.getByRole('button', { name: 'Sign out', exact: true }).waitFor()

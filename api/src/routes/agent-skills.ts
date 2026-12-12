@@ -29,19 +29,19 @@ export const registerAgentSkillRoutes = (app: FastifyInstance, deps: Deps): void
       throw error
     }
   }
-  app.get('/api/agents/:agentId/skills', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/skills', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply), params = parseInput(Params, request.params, reply, 'params')
     if (!actor || !params) return reply
     return attempt(reply, async () => createApiResponse(await getAgentSkillPolicy(deps.prisma, actor, params.agentId)))
   })
-  app.put('/api/agents/:agentId/skills', async (request, reply) => {
+  app.put('/api/v1/agents/:agentId/skills', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply), params = parseInput(Params, request.params, reply, 'params')
     const body = parseInput(AgentSkillPolicyWriteSchema, request.body, reply)
     if (!actor || !params || !body) return reply
     return attempt(reply, async () => createApiResponse(await saveAgentSkillPolicy(deps.prisma, actor,
       params.agentId, body)))
   })
-  app.get('/api/agents/:agentId/skills/catalogue', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/skills/catalogue', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply), params = parseInput(Params, request.params, reply, 'params')
     const query = parseInput(PlatformSkillCatalogueQuerySchema, request.query, reply, 'query')
     if (!actor || !params || !query) return reply
@@ -51,7 +51,7 @@ export const registerAgentSkillRoutes = (app: FastifyInstance, deps: Deps): void
       return createApiResponse(result.data, result.meta)
     })
   })
-  app.get('/api/agents/:agentId/skills/categories', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/skills/categories', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply), params = parseInput(Params, request.params, reply, 'params')
     const query = parseInput(PlatformSkillListQuerySchema, request.query, reply, 'query')
     if (!actor || !params || !query) return reply
@@ -61,7 +61,7 @@ export const registerAgentSkillRoutes = (app: FastifyInstance, deps: Deps): void
       return createApiResponse(result.data, result.meta)
     })
   })
-  app.get('/api/agents/:agentId/skills/catalogue/:skillId', async (request, reply) => {
+  app.get('/api/v1/agents/:agentId/skills/catalogue/:skillId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply), params = parseInput(ReaderParams, request.params,
       reply, 'params')
     const query = parseInput(ReaderQuery, request.query, reply, 'query')

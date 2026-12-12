@@ -22,7 +22,7 @@ const refuse = (reply: Parameters<typeof sendApiError>[0], code: TaskEvalsError[
 /** Ticket evals (docs/standards/ticket-activity.md → "Ticket evals"): one read, one change at a time. */
 export const registerTaskEvalRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const gate = createTaskActivityGate(deps)
-  app.get('/api/tasks/:taskId/evals', async (request, reply) => {
+  app.get('/api/v1/tasks/:taskId/evals', async (request, reply) => {
     const params = parseInput(Params, request.params, reply)
     if (!params) return reply
     // The gate is the ticket's own read policy, so anyone who may read the
@@ -31,7 +31,7 @@ export const registerTaskEvalRoutes = (app: FastifyInstance, deps: RouteDeps): v
     if (!access) return reply
     return createApiResponse(TaskEvalsRecordSchema.parse(await readTaskEvals(deps.prisma, params.taskId)))
   })
-  app.patch('/api/tasks/:taskId/evals', async (request, reply) => {
+  app.patch('/api/v1/tasks/:taskId/evals', async (request, reply) => {
     const params = parseInput(Params, request.params, reply)
     const change = parseInput(EditTaskEvalsBodySchema, request.body, reply)
     if (!params || !change) return reply

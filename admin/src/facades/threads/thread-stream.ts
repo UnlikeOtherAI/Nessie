@@ -103,7 +103,7 @@ export const useThreadStream = (threadId?: string): StreamState => {
       const frames = new Map<string, CardPreviewFrame>()
       bootstrapFrames = frames
       try {
-        const response = await fetch(`${baseUrl}/api/threads/${threadId}/thinking`, {
+        const response = await fetch(`${baseUrl}/api/v1/messaging/threads/${threadId}/thinking`, {
           headers: { authorization: `Bearer ${token}` },
           signal,
         })
@@ -328,7 +328,7 @@ export const useThreadStream = (threadId?: string): StreamState => {
           headers['Last-Event-ID'] = lastEventId
         }
 
-        const response = await fetch(`${baseUrl}/api/threads/${threadId}/stream`, {
+        const response = await fetch(`${baseUrl}/api/v1/messaging/threads/${threadId}/stream`, {
           headers,
           signal: controller.signal,
         })

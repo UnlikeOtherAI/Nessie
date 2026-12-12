@@ -20,7 +20,7 @@ const clearFieldError = (errors: Record<string, string>, field: string): Record<
  * Add member on an install with no sign-in provider: the install is the
  * authority for its own people, so its owner creates an account with a
  * password here — there is no invitation to send. The new person joins the
- * team the owner is working in, as `POST /api/users` places them.
+ * team the owner is working in, as `POST /api/v1/identity/users` places them.
  */
 export const LocalAddMemberDialog = ({ onClose, open }: { onClose: () => void; open: boolean }) => {
   const { t } = useTranslation('settings')

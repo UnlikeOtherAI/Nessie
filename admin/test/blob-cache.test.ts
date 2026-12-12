@@ -116,7 +116,7 @@ test('clearing revokes everything — the bytes belonged to the session that end
 
 test('mounts that miss at once share one read until it settles', async () => {
   clearBlobCache()
-  const key = blobCacheKey('/api/users/u-1/avatar')
+  const key = blobCacheKey('/api/v1/identity/users/u-1/avatar')
   let reads = 0
   let finish: (blob: Blob) => void = () => undefined
   const read = () => {
@@ -139,7 +139,7 @@ test('mounts that miss at once share one read until it settles', async () => {
 
 test('a failed read is shared, then forgotten so the next miss retries', async () => {
   clearBlobCache()
-  const key = blobCacheKey('/api/users/u-2/avatar')
+  const key = blobCacheKey('/api/v1/identity/users/u-2/avatar')
   let reads = 0
   const read = () => {
     reads += 1

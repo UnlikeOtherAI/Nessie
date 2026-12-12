@@ -52,7 +52,7 @@ export const useAlerts = (options?: { limit?: number; unreadOnly?: boolean }) =>
   const limit = options?.limit ?? 50
   const unreadOnly = options?.unreadOnly ?? false
   return useApiQuery<AlertsListResponse>({
-    path: withQueryParams('/api/alerts', { limit, unread: unreadOnly }),
+    path: withQueryParams('/api/v1/messaging/alerts', { limit, unread: unreadOnly }),
     queryKey: alertKeys.list(limit, unreadOnly),
     refetchInterval: ATTENTION_REFRESH_MS,
   })
@@ -70,7 +70,7 @@ export const useMarkAlertsRead = () =>
       },
     ) =>
       api.post<MarkAlertsReadResponse>(
-        '/api/alerts/read',
+        '/api/v1/messaging/alerts/read',
         input.all ? { all: true } : input.surface ? { surface: input.surface } : { ids: input.ids ?? [] },
       ),
   })

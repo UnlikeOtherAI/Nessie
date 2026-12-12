@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -80,11 +81,11 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     return channel ? call : null
   }
 
-  app.post('/api/channels/:channelId/call', async (request, reply) => {
+  app.post('/api/v1/messaging/channels/:channelId/call', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     const body = parseInput(StartCallBodySchema, request.body ?? {}, reply)
     if (!actorContext || !body) return reply
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     try {
       const channel = await getChannelIfMember(actorContext.actor.actorId, actorContext.tenant.organizationId,
         channelId, selectedTeamIdOf(actorContext.tenant))
@@ -122,13 +123,13 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
   })
 
   const registerInviteTransition = (
-    path: '/api/calls/:callId/accept' | '/api/calls/:callId/decline',
+    path: '/api/v1/messaging/calls/:callId/accept' | '/api/v1/messaging/calls/:callId/decline',
     transition: typeof acceptCallInvite | typeof declineCallInvite,
   ): void => {
     app.post(path, async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext || !parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
-      const { callId } = request.params as { callId: string }
+      const { callId } = routeParams(request.params, 'callId')
       const current = await requireMemberCall(
         actorContext.actor.actorId, actorContext.tenant.organizationId, callId, selectedTeamIdOf(actorContext.tenant))
       if (!current) {
@@ -156,16 +157,16 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       }
     })
   }
-  registerInviteTransition('/api/calls/:callId/accept', acceptCallInvite)
-  registerInviteTransition('/api/calls/:callId/decline', declineCallInvite)
+  registerInviteTransition('/api/v1/messaging/calls/:callId/accept', acceptCallInvite)
+  registerInviteTransition('/api/v1/messaging/calls/:callId/decline', declineCallInvite)
 
   // This is intentionally the only unauthenticated call route. The encrypted
   // Web Push payload carries its signed, expiring, single-use action token;
   // service workers cannot send the SPA's bearer token or refresh cookie.
-  app.post('/api/calls/:callId/respond', async (request, reply) => {
+  app.post('/api/v1/messaging/calls/:callId/respond', async (request, reply) => {
     const body = parseInput(RespondToCallBodySchema, request.body ?? {}, reply)
     if (!body) return reply
-    const { callId } = request.params as { callId: string }
+    const { callId } = routeParams(request.params, 'callId')
     const claims = verifyCallActionToken(body.token, authSecret)
     if (!claims || claims.callId !== callId) {
       sendApiError(reply, 401, 'CALL_RESPONSE_TOKEN_INVALID', 'Invalid call response token')
@@ -186,10 +187,10 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
   })
 
-  app.post('/api/calls/:callId/cancel', async (request, reply) => {
+  app.post('/api/v1/messaging/calls/:callId/cancel', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
-    const { callId } = request.params as { callId: string }
+    const { callId } = routeParams(request.params, 'callId')
     const current = await requireMemberCall(
       actorContext.actor.actorId, actorContext.tenant.organizationId, callId, selectedTeamIdOf(actorContext.tenant))
     if (!current) {
@@ -214,10 +215,10 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
   })
 
-  app.delete('/api/channels/:channelId/call', async (request, reply) => {
+  app.delete('/api/v1/messaging/channels/:channelId/call', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     if (!(await getChannelIfMember(
       actorContext.actor.actorId, actorContext.tenant.organizationId, channelId, selectedTeamIdOf(actorContext.tenant),
     ))) {
@@ -248,10 +249,10 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
   })
 
-  app.get('/api/channels/:channelId/call', async (request, reply) => {
+  app.get('/api/v1/messaging/channels/:channelId/call', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     if (!(await getVisibleChannel(
       actorContext.actor.actorId, actorContext.tenant.organizationId, channelId, selectedTeamIdOf(actorContext.tenant),
       actorContext,

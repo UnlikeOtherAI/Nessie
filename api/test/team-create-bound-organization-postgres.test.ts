@@ -10,11 +10,11 @@ import {
 
 /**
  * Two doors created a team and only one of them told UOA (2026-09-05 API
- * review, FO2-3). `POST /api/teams` and the `team_create` agent tool both call
+ * review, FO2-3). `POST /api/v1/identity/teams` and the `team_create` agent tool both call
  * `createTeamForUser`, which wrote a purely local `Team` — a level of the org
  * hierarchy UOA has never heard of, inside an organisation UOA owns, with a
  * `TeamMember` row nothing upstream authorized. It now refuses there and names
- * `POST /api/teams/teams`, and still writes in an unbound organisation.
+ * `POST /api/v1/identity/teams/teams`, and still writes in an unbound organisation.
  *
  * Database-backed because the refusal is decided by a column on a row the
  * function reads for itself.
@@ -70,7 +70,7 @@ dbTest('a UOA-bound organisation refuses the local team door', async () => {
       }),
       (error: unknown) => {
         assert.ok(error instanceof UoaBoundOrganizationError)
-        assert.equal(error.relayRoute, 'POST /api/teams/teams')
+        assert.equal(error.relayRoute, 'POST /api/v1/identity/teams/teams')
         return true
       },
     )

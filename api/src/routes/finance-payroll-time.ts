@@ -19,8 +19,8 @@ import type { RouteDeps } from './types.js'
 export function registerPayrollTimeRoutes(app: FastifyInstance, deps: RouteDeps) {
   const staff = createFinanceNativeRouteBoundary(deps),
     own = employeeBoundary(deps)
-  const me = '/api/finance/me/time',
-    path = '/api/finance/payroll/time',
+  const me = '/api/v1/finance/me/time',
+    path = '/api/v1/finance/payroll/time',
     empty = z.object({}).strict()
   const managers = [
     payrollRules.peopleView,

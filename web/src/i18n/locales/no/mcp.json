@@ -7,7 +7,7 @@
     "heading": "Nessie står på begge sider av den",
     "intro": "Det er verdt å være presis om dette, fordi de to halvdelene er lette å forveksle, og de ligger på bevisst forskjellige stier.",
     "items": [
-      "<strong>Utgående.</strong> Nessie er en MCP-<em>klient</em>. Du kobler til servere som noen andre kjører, og verktøyene de eksponerer, blir verktøy agentene dine kan bruke. Administrasjonsflaten er <code>/api/mcp/*</code>.",
+      "<strong>Utgående.</strong> Nessie er en MCP-<em>klient</em>. Du kobler til servere som noen andre kjører, og verktøyene de eksponerer, blir verktøy agentene dine kan bruke. Administrasjonsflaten er <code>/api/v1/integrations/mcp/*</code>.",
       "<strong>Innkommende.</strong> Nessie er også en MCP-<em>server</em>. En agent som kjører et annet sted – Claude Code eller Codex på en utviklers maskin – kan kalle inn til tavlene og dokumentene dine. Det endepunktet er <code>POST /mcp</code>, utenfor <code>/api</code> med vilje, slik at de to motsatte betydningene ikke er ett banesegment fra hverandre."
     ]
   },
@@ -37,8 +37,8 @@
         "En <strong>katalogoppføring</strong> er definisjonen av en server – navnet, transporten, hvordan den autentiserer. Den skrives én gang og kan deles.",
         "En <strong>instans</strong> er den oppføringen installert i ett omfang, med legitimasjonen som når den. Du kan koble til så mange instanser du trenger for hvilken som helst app — på tvers av team eller innenfor samme målgruppe."
       ],
-      "appStore": "Åpne <strong>Apper</strong> for å finne en oppføring og administrere tilkoblingene. Operatører kan lese de underliggende oppføringene og instansene på <code>/api/mcp/catalog</code> og <code>/api/mcp/instances</code>.",
-      "discovery": "Hvis en server ikke er i katalogen ennå, tar <code>POST /api/mcp/discover</code> en URL og leser tilbake det serveren sier om seg selv, og <code>POST /api/mcp/library/import</code> henter en oppføring fra det offentlige serverbiblioteket. En tilkobling ved første oppstart kan også opprettes direkte fra en URL med <code>POST /api/apps/custom</code>."
+      "appStore": "Åpne <strong>Apper</strong> for å finne en oppføring og administrere tilkoblingene. Operatører kan lese de underliggende oppføringene og instansene på <code>/api/v1/integrations/mcp/catalog</code> og <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Hvis en server ikke er i katalogen ennå, tar <code>POST /api/v1/integrations/mcp/discover</code> en URL og leser tilbake det serveren sier om seg selv, og <code>POST /api/v1/integrations/mcp/library/import</code> henter en oppføring fra det offentlige serverbiblioteket. En tilkobling ved første oppstart kan også opprettes direkte fra en URL med <code>POST /api/v1/integrations/apps/custom</code>."
     },
     "transports": {
       "heading": "Transporter",
@@ -48,8 +48,8 @@
     "authentication": {
       "heading": "Hvordan Nessie autentiserer mot serveren",
       "methods": "En katalogoppføring erklærer én av fem metoder: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> eller <code>oauth2</code>.",
-      "apiKey": "<code>api_key</code> er injeksjon av en header, og oppføringen sier hvilken header og hvilket prefiks – så <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> og <code>X-Auth-Token: Token …</code> er alle den samme metoden konfigurert ulikt. Selve nøkkelen limes inn én gang med <code>POST /api/mcp/instances/:instanceId/secret</code>, og kan aldri leses igjen; ingen svar fra instansrutene bærer en legitimasjonsreferanse.",
-      "oauth": "<code>oauth2</code> finnes i to former. En server med faste endepunkter har dem i katalogoppføringen. En server som publiserer standardmetadata, trenger ingenting konfigurert i det hele tatt: Nessie leser dokumentene for beskyttet ressurs og autorisasjonsserver, og skaffer seg selv en klient gjennom dynamisk klientregistrering eller gjennom klient-ID-metadokumentet den publiserer på sin egen well-known-sti. Uansett er håndtrykket <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, etterfulgt av leverandørens omdirigering tilbake til <code>GET /api/mcp/oauth/callback</code>. Tilstandstokenet brukes én gang, lagres i databasen og gjelder i ti minutter, og PKCE brukes alltid.",
+      "apiKey": "<code>api_key</code> er injeksjon av en header, og oppføringen sier hvilken header og hvilket prefiks – så <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> og <code>X-Auth-Token: Token …</code> er alle den samme metoden konfigurert ulikt. Selve nøkkelen limes inn én gang med <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code>, og kan aldri leses igjen; ingen svar fra instansrutene bærer en legitimasjonsreferanse.",
+      "oauth": "<code>oauth2</code> finnes i to former. En server med faste endepunkter har dem i katalogoppføringen. En server som publiserer standardmetadata, trenger ingenting konfigurert i det hele tatt: Nessie leser dokumentene for beskyttet ressurs og autorisasjonsserver, og skaffer seg selv en klient gjennom dynamisk klientregistrering eller gjennom klient-ID-metadokumentet den publiserer på sin egen well-known-sti. Uansett er håndtrykket <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, etterfulgt av leverandørens omdirigering tilbake til <code>GET /api/mcp/oauth/callback</code>. Tilstandstokenet brukes én gang, lagres i databasen og gjelder i ti minutter, og PKCE brukes alltid.",
       "personal": "En regel overrasker folk: selv en eier i organisasjonen kan ikke knytte en personlig token eller OAuth-token til noen andre. En delt legitimasjon er bare mulig for en API-nøkkel-oppføring som er validert som en slik; alt annet avvises. En legitimasjon som tilhører en person, forblir en legitimasjon som tilhører den personen."
     },
     "credentials": {
@@ -75,7 +75,7 @@
     },
     "approvals": {
       "heading": "Godkjenningsporter for verktøykall",
-      "body": "Noen verktøykall stopper og venter på en person. Når ett gjør det, feiler ikke kjøringen: kallet fryses – verktøynavnet, en hash av argumentene og nok tilstand til å gjenoppta – og en godkjenningsforespørsel vises i <code>/api/approvals</code> for noen å svare på. Å gjenoppta er idempotent, så en duplisert godkjenning kan ikke kjøre kallet to ganger. Personen som avgjør, ser et avgrenset sammendrag av det som spørres om; de nøyaktige argumentene og den opprinnelige kjøringen holdes på serveren.",
+      "body": "Noen verktøykall stopper og venter på en person. Når ett gjør det, feiler ikke kjøringen: kallet fryses – verktøynavnet, en hash av argumentene og nok tilstand til å gjenoppta – og en godkjenningsforespørsel vises i <code>/api/v1/workflows/approvals</code> for noen å svare på. Å gjenoppta er idempotent, så en duplisert godkjenning kan ikke kjøre kallet to ganger. Personen som avgjør, ser et avgrenset sammendrag av det som spørres om; de nøyaktige argumentene og den opprinnelige kjøringen holdes på serveren.",
       "intro": "Det finnes to ulike porter, og de konfigureres ulikt.",
       "items": [
         "<strong>Strukturelle porter</strong> er en egenskap ved visse innebygde verktøy og kan ikke konfigureres. Å sende e-post fra en agents egen postboks eller en tilkoblet, å sende et Gmail-utkast, å koble fra en postkonto, å opprette, endre eller avbryte en kalenderhendelse, og en nettleserhandling som ville skrive til et nettsted nettleseren ikke er innlogget på, er alle portet på denne måten. De får et 24-timers vindu til å besvares, i stedet for de vanlige 30 minuttene.",

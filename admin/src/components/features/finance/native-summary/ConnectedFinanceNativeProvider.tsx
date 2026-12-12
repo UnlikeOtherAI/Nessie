@@ -20,8 +20,8 @@ export const ConnectedFinanceNativeProvider = ({ children }: { children: ReactNo
   const readToken = useOptionalAuthSession()?.readCurrentToken
   const bindings = useMemo(() => {
     const gateway = createFinanceNativeIssuerGateway(api, async ledgerId => z.array(FinanceNativeSeriesSchema).max(100)
-      .parse(await api.get('/api/finance/native/series?' + new URLSearchParams({ ledgerId }))))
-    const adapter = createFinanceNativeSettlementApiAdapter(api, undefined, () => api.get('/api/finance/native/settlements/capabilities'))
+      .parse(await api.get('/api/v1/finance/native/series?' + new URLSearchParams({ ledgerId }))))
+    const adapter = createFinanceNativeSettlementApiAdapter(api, undefined, () => api.get('/api/v1/finance/native/settlements/capabilities'))
     const documents = createFinanceNativeDocumentsHttpReader(api)
     const actions = createConnectedFinanceNativeActionGateway(api, gateway, documents)
     const ports: FinanceNativeIntegrationPorts = { issuer: { gateway }, issueGateway: actions, creditGateway: actions,
@@ -41,7 +41,7 @@ export const ConnectedFinanceNativeProvider = ({ children }: { children: ReactNo
         if (canUse()) await downloadArtifact({ ledgerId, kind, artifact, filename: document.number + '.' + format,
           token: readToken?.() ?? null, context, canUse })
       } },
-      schedule: input => api.post('/api/finance/native/schedule/query', input),
+      schedule: input => api.post('/api/v1/finance/native/schedule/query', input),
       settlementInventory: ({ filter }) => ({ filter }),
       settlementPage: ({ settlementId }) => ({ source: { kind: 'settlement', settlementId } }),
     }

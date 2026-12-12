@@ -35,7 +35,7 @@ export function AndroidAgentCard({ session, cardId, message, palette, ...present
   const [query, setQuery] = useState<Query>({ kind: 'loading' })
   const revision = useRef(0)
   const { id, threadId } = message
-  const path = '/api/agent-cards/' + cardId
+  const path = '/api/v1/agents/agent-cards/' + cardId
   const read = useCallback(async () => {
     const current = ++revision.current
     try {

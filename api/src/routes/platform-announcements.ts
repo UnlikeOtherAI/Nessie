@@ -118,13 +118,13 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return version
   }
 
-  app.get('/api/announcements/banner', async (request, reply) => {
+  app.get('/api/v1/billing-platform/announcements/banner', async (request, reply) => {
     if (!reader(request, reply)) return reply
     const banner = await prisma.platformBanner.findUnique({ where: { id: 'current' } })
     return createApiResponse(banner?.active ? banner : null)
   })
 
-  app.get('/api/news', async (request, reply) => {
+  app.get('/api/v1/billing-platform/news', async (request, reply) => {
     const userId = reader(request, reply)
     if (!userId) return reply
     const [articles, state] = await Promise.all([
@@ -161,7 +161,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return reply.send(Buffer.from(article.image.bytes))
   })
 
-  app.post('/api/news/read', async (request, reply) => {
+  app.post('/api/v1/billing-platform/news/read', async (request, reply) => {
     const userId = reader(request, reply)
     if (!userId) return reply
     const body = parseInput(ReadInput, request.body, reply)
@@ -184,7 +184,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return createApiResponse({ readThrough })
   })
 
-  app.patch('/api/news/preferences', async (request, reply) => {
+  app.patch('/api/v1/billing-platform/news/preferences', async (request, reply) => {
     const userId = reader(request, reply)
     if (!userId) return reply
     const body = parseInput(PreferencesInput, request.body, reply)
@@ -197,7 +197,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return createApiResponse({ notificationsMuted: state.notificationsMuted })
   })
 
-  app.get('/api/platform/announcements', async (request, reply) => {
+  app.get('/api/v1/billing-platform/platform/announcements', async (request, reply) => {
     if (!(await operator(request, reply))) return reply
     const [banner, articles] = await Promise.all([
       prisma.platformBanner.findUnique({ where: { id: 'current' } }),
@@ -208,7 +208,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return createApiResponse({ banner, articles: articles.map(articleForWire) })
   })
 
-  app.put('/api/platform/announcements/banner', async (request, reply) => {
+  app.put('/api/v1/billing-platform/platform/announcements/banner', async (request, reply) => {
     if (!(await operator(request, reply))) return reply
     const body = parseInput(BannerInput, request.body, reply)
     if (!body) return reply
@@ -220,7 +220,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return createApiResponse(banner)
   })
 
-  app.post('/api/platform/announcements/news', async (request, reply) => {
+  app.post('/api/v1/billing-platform/platform/announcements/news', async (request, reply) => {
     if (!(await operator(request, reply))) return reply
     const body = parseInput(ArticleInput, request.body, reply)
     if (!body) return reply
@@ -237,7 +237,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return reply.code(201).send(createApiResponse(articleForWire(article)))
   })
 
-  app.post('/api/platform/announcements/news/:id/image', async (request, reply) => {
+  app.post('/api/v1/billing-platform/platform/announcements/news/:id/image', async (request, reply) => {
     if (!(await operator(request, reply))) return reply
     const params = parseInput(ArticleParams, request.params, reply, 'params')
     if (!params) return reply
@@ -266,7 +266,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return createApiResponse({ imageUrl })
   })
 
-  app.put('/api/platform/announcements/news/:id', async (request, reply) => {
+  app.put('/api/v1/billing-platform/platform/announcements/news/:id', async (request, reply) => {
     if (!(await operator(request, reply))) return reply
     const params = parseInput(ArticleParams, request.params, reply, 'params')
     const body = parseInput(ArticleInput, request.body, reply)
@@ -288,7 +288,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return createApiResponse(articleForWire(article))
   })
 
-  app.delete('/api/platform/announcements/news/:id', async (request, reply) => {
+  app.delete('/api/v1/billing-platform/platform/announcements/news/:id', async (request, reply) => {
     if (!(await operator(request, reply))) return reply
     const params = parseInput(ArticleParams, request.params, reply, 'params')
     if (!params) return reply

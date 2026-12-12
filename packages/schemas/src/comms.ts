@@ -144,7 +144,7 @@ export type CommsWebhookProcessJobPayload = z.infer<
 >
 
 // ── HTTP contract (Individual Communications Connector) ──────────────────────
-// Shared request/response shapes for the authenticated `/api/comms/*` surface.
+// Shared request/response shapes for the authenticated `/api/v1/comms/*` surface.
 // Credential material is NEVER part of any response schema.
 
 export const CommsConnectionStatusSchema = z.enum([
@@ -267,7 +267,7 @@ export const NativeCommsReturnSchema = z.object({
 export type NativeCommsReturn = z.infer<typeof NativeCommsReturnSchema>
 
 /**
- * Optional body for `POST /api/comms/connections/:provider/start`. An empty
+ * Optional body for `POST /api/v1/comms/connections/:provider/start`. An empty
  * body keeps the pre-catalog behaviour: the provider's default capability set.
  */
 export const CommsConnectionStartRequestSchema = z.object({

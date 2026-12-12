@@ -20,7 +20,7 @@ try {
       const fixture = ssoFixture({ delay: 2500 })
       const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'sso-owner' })
       const { page } = await context.newPage()
-      await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+      await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
       await page.goto(`${ADMIN_URL}/admin/security?tab=sso`, { waitUntil: 'domcontentloaded' })
       await page.getByText('Checking single sign-on…', { exact: true }).waitFor()
       await page.screenshot({ path: resolve(output, `${name}-loading.png`) })
@@ -36,7 +36,7 @@ try {
         fail: state === 'unavailable', failManagement: state === 'reauth' ? 'reauth' : state === 'open-error' })
       const context = await openViewportContext(browser, { name, route: fixture.respond, token: `sso-${role}` })
       const { page, errors } = await context.newPage()
-      await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+      await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
       await page.goto(`${ADMIN_URL}/admin/security?tab=sso`, { waitUntil: 'domcontentloaded' })
       if (state === 'unavailable') {
         await page.getByText('Single sign-on status is unavailable.', { exact: false }).waitFor()

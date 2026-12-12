@@ -53,15 +53,15 @@ const installApi = async (context, world) => context.route('**/api/**', async (r
     world.claims.push(body)
     return respond({ executorId, pairingId, status: 'confirmed' })
   }
-  if (path === `/api/executors/${executorId}`) return respond({
+  if (path === `/api/v1/executors/${executorId}`) return respond({
     authorizationRevision: 1, createdAt: stamp, id: executorId, label: 'MINIS', profiles: ['workspace_sandbox'],
     scope: { kind: 'private', organizationId }, status: world.status, updatedAt: stamp,
   })
-  if (world.reused && path === `/api/executors/${retainedExecutorId}`) return respond({
+  if (world.reused && path === `/api/v1/executors/${retainedExecutorId}`) return respond({
     authorizationRevision: 7, createdAt: stamp, id: retainedExecutorId, label: 'MINIS', profiles: ['workspace_sandbox'],
     scope: { kind: 'private', organizationId }, status: 'online', updatedAt: stamp,
   })
-  if (path === `/api/executors/${connectedId}/access`) return respond({
+  if (path === `/api/v1/executors/${connectedId}/access`) return respond({
     canManage: true, executorId: connectedId,
     effectiveAccess: { organizationRole: 'member', privateAssignment: 'admin', projectRole: null },
     descriptorRevisions: [{
@@ -69,9 +69,9 @@ const installApi = async (context, world) => context.route('**/api/**', async (r
       profiles: ['workspace_sandbox'], reviewStatus: 'active', revision: 1, workspaceFolders: ['nessie', 'shared'],
     }],
   })
-  if ([executorId, connectedId].some(id => path === `/api/executors/${id}/sharing`)) {
+  if ([executorId, connectedId].some(id => path === `/api/v1/executors/${id}/sharing`)) {
     if (request.method() === 'PUT') {
-      assert.equal(path, `/api/executors/${connectedId}/sharing`, 'sharing follows the resolved connection')
+      assert.equal(path, `/api/v1/executors/${connectedId}/sharing`, 'sharing follows the resolved connection')
       world.shares.push(body)
       return respond({ success: true })
     }
@@ -82,7 +82,7 @@ const installApi = async (context, world) => context.route('**/api/**', async (r
       availableProjects: [],
     })
   }
-  if (path === '/api/users') return respond([viewerId, marekId].map((id, index) => ({
+  if (path === '/api/v1/identity/users') return respond([viewerId, marekId].map((id, index) => ({
     channelIds: [], createdAt: stamp, displayName: index ? 'Marek Novák' : 'Ondrej Rafaj',
     email: index ? 'marek@example.com' : 'ondrej@example.com', id, role: 'member', updatedAt: stamp,
   })))

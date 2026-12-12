@@ -97,7 +97,7 @@ ends affected use; sharing and its audit event commit together.
 
 ## Human assignment authority
 
-The Computers **People** tab and its `GET/PUT /api/executors/:id/sharing`
+The Computers **People** tab and its `GET/PUT /api/v1/executors/:id/sharing`
 doorway own human whole-computer grants. Pairing and the assistant's prepared
 private-assignment tool use the same product writer. Organisation Owner/Admin
 roles grant no private-computer bypass; a computer administrator remains
@@ -189,8 +189,8 @@ for administrators, standing ticket access and recent work.
 A grant to use or manage an executor does not grant access to someone else's
 conversation or terminal contents. Existing session-sharing rules still apply.
 
-Both legacy management reads, `GET /api/executors/:executorId/coding-sessions`
-and the `localMcp` report in `GET /api/executors/:executorId/access`, admit
+Both legacy management reads, `GET /api/v1/executors/:executorId/coding-sessions`
+and the `localMcp` report in `GET /api/v1/executors/:executorId/access`, admit
 coding metadata through `sessionAccessWhere` in one batch. An exact session id
 and owner key must match an admitted canonical index row. Unindexed legacy
 summaries and changed owner keys fail closed, including for the pairing owner;
@@ -208,15 +208,15 @@ are distinct from the removed machine-permission review.
 
 ## Contracts and migration
 
-`GET /api/executors/:executorId/sharing?teamId=` reads the sharing list and its
+`GET /api/v1/executors/:executorId/sharing?teamId=` reads the sharing list and its
 eligible people/projects. `PUT` on the same path takes `{teamId, change}`;
 `change.kind` is `person`, `project` or `team`. `PUT
-/api/executors/:executorId/agents` takes `{agentId, state}` and applies it directly.
-`GET /api/executors?projectId=` is the explicit project inventory filter. Every
+/api/v1/executors/:executorId/agents` takes `{agentId, state}` and applies it directly.
+`GET /api/v1/executors?projectId=` is the explicit project inventory filter. Every
 list read (`?index=1`, the plain list and the project filter) adds
 `viewerAccess`: `owner`, `person` (with the owner's id and name), `team`, or
 `project` (each shared project, its name null when the reader may not open it).
-`PATCH /api/executors/:executorId` takes `{label}` from someone who manages the
+`PATCH /api/v1/executors/:executorId` takes `{label}` from someone who manages the
 machine and audits the rename.
 
 The migration converts old project scopes into project shares and resolves old
@@ -235,7 +235,7 @@ The headless executor-detail evaluation covers the direct UI.
 
 ### Sessions index paging
 
-`GET /api/executor-sessions` accepts the shared cursor, direction and limit
+`GET /api/v1/executors/executor-sessions` accepts the shared cursor, direction and limit
 parameters plus an optional executorId. Its response contains the selected
 rows and standard total/next/previous metadata. Count and page queries apply
 the same existing session-access predicate and machine filter. Deterministic ordering

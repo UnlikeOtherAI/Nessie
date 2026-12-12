@@ -75,8 +75,7 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
       return
     }
 
-    // Path and query params reach Prisma unvalidated in most route files
-    // (`request.params as { … }` casts), so a caller-typed id lands on a
+    // Some identifiers accept opaque strings at the HTTP boundary. If one lands on a
     // `@db.Uuid` column raw and Postgres rejects the cast: Prisma rethrows
     // that as P2023. That is a client typo, not a server fault — the same
     // trap `gmail-drafts.ts` used to guard per-route — so it answers 400.

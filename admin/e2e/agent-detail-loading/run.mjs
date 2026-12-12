@@ -39,10 +39,10 @@ try {
       await model.waitFor()
       assert.ok((await model.inputValue()).includes('Fixture model'), 'the effective model is visible')
       const requests = await page.evaluate(() => window.__todoFixture.requests)
-      assert.equal(requests.filter(request => request === `GET /api/agents/${agentId}`).length, 1,
+      assert.equal(requests.filter(request => request === `GET /api/v1/agents/${agentId}`).length, 1,
         'the preload and destination share one detail read')
       assert.ok(!requests.some(request => request.endsWith('/status')), 'opening settings makes no activity request')
-      assert.ok(!requests.some(request => request === 'GET /api/agents?scope=all'),
+      assert.ok(!requests.some(request => request === 'GET /api/v1/agents?scope=all'),
         'the detail does not fetch the complete catalogue')
       await page.locator('.page-arrival[data-arrival="revealed"]').waitFor()
       await page.evaluate(() => Promise.all(document.getAnimations()
@@ -72,9 +72,9 @@ try {
     await page.getByText('Agents could not be loaded.', { exact: false }).waitFor()
     await page.getByTestId('agent-tab-about').waitFor({ timeout: 30_000 })
     const requests = await page.evaluate(() => window.__todoFixture.requests)
-    assert.equal(requests.filter(request => request === `GET /api/agents/${agentId}`).length, 2)
+    assert.equal(requests.filter(request => request === `GET /api/v1/agents/${agentId}`).length, 2)
     assert.ok(!requests.some(request => request.includes('/model-tiers?')))
-    assert.ok(!requests.some(request => request.includes('/api/tools')))
+    assert.ok(!requests.some(request => request.includes('/api/v1/integrations/tools')))
     await page.goto(`${ADMIN_URL}/admin/agents/${agentId}?tab=settings&detail=missing`)
     await page.getByText('This agent could not be found.', { exact: false }).waitFor()
     assert.equal(await page.getByTestId('agent-tab-about').count(), 0,

@@ -97,7 +97,7 @@ const seedDatabase = async (t: TestContext) => {
 databaseTest('the export is the caller organisation’s trail as CSV, with a header row', async (t) => {
   const { app, visible, legacy, foreign } = await seedDatabase(t)
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/export' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/export' })
   assert.equal(res.statusCode, 200)
   assert.match(String(res.headers['content-type']), /^text\/csv; charset=utf-8/)
   assert.match(String(res.headers['content-disposition']), /^attachment; filename="audit-log-\d{4}-\d{2}-\d{2}\.csv"$/)
@@ -122,7 +122,7 @@ databaseTest('the export is the caller organisation’s trail as CSV, with a hea
 databaseTest('the export applies the list’s filters', async (t) => {
   const { app } = await seedDatabase(t)
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/export?outcome=denied' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/export?outcome=denied' })
   assert.equal(res.statusCode, 200)
   const [, ...rows] = csvLines(res.body)
   assert.equal(rows.length, 1)
@@ -132,7 +132,7 @@ databaseTest('the export applies the list’s filters', async (t) => {
 databaseTest('a cell a spreadsheet would run is written as text', async (t) => {
   const { app } = await seedDatabase(t)
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/export?outcome=denied' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/export?outcome=denied' })
   assert.ok(res.body.includes('"\'=HYPERLINK(""https://evil.test"",""click"")"'))
 })
 
@@ -168,26 +168,26 @@ databaseTest('team audit list, detail, summary and CSV hide private trigger rows
 
   const visible = [sharedLegacy, promotedTeam, archivedTeam, archivedDeletion, sentryLegacy]
   const hidden = [ownedLegacy, ownedFormerlyTeam, promotedLegacy, transition, archivedUnknown]
-  const list = await app.inject('/api/audit-log?resourceType=agent_trigger')
+  const list = await app.inject('/api/v1/workflows/audit-log?resourceType=agent_trigger')
   assert.equal(list.statusCode, 200)
   const page = list.json() as { data: Array<{ id: string }>; meta: { total: number } }
   assert.equal(page.meta.total, visible.length)
   assert.deepEqual(new Set(page.data.map(row => row.id)), new Set(visible.map(row => row.id)))
-  const firstPage = (await app.inject('/api/audit-log?resourceType=agent_trigger&limit=2')).json()
-  const nextPage = (await app.inject(`/api/audit-log?resourceType=agent_trigger&limit=2&cursor=${
+  const firstPage = (await app.inject('/api/v1/workflows/audit-log?resourceType=agent_trigger&limit=2')).json()
+  const nextPage = (await app.inject(`/api/v1/workflows/audit-log?resourceType=agent_trigger&limit=2&cursor=${
     encodeURIComponent(firstPage.meta.nextCursor)}`)).json()
   assert.deepEqual([...firstPage.data, ...nextPage.data].map(row => row.id), page.data.slice(0, 4).map(row => row.id))
-  const summary = await app.inject('/api/audit-log/summary?groupBy=resourceType')
+  const summary = await app.inject('/api/v1/workflows/audit-log/summary?groupBy=resourceType')
   assert.deepEqual(summary.json().data.entries, [{ key: 'agent_trigger', count: visible.length }])
 
-  const csv = await app.inject('/api/audit-log/export?resourceType=agent_trigger')
+  const csv = await app.inject('/api/v1/workflows/audit-log/export?resourceType=agent_trigger')
   assert.equal(csv.statusCode, 200)
   for (const entry of visible) {
-    assert.equal((await app.inject(`/api/audit-log/${entry.id}`)).statusCode, 200)
+    assert.equal((await app.inject(`/api/v1/workflows/audit-log/${entry.id}`)).statusCode, 200)
     assert.ok(csv.body.includes(entry.id))
   }
   for (const entry of hidden) {
-    assert.equal((await app.inject(`/api/audit-log/${entry.id}`)).statusCode, 404)
+    assert.equal((await app.inject(`/api/v1/workflows/audit-log/${entry.id}`)).statusCode, 404)
     assert.equal(csv.body.includes(entry.id), false)
   }
   const chain = await verifyAuditChain(prisma, organizationId)
@@ -202,7 +202,7 @@ test('taking an export is recorded, with the filters it was taken with', async (
   seed(store)
   const app = makeApp(registerAuditLogRoutes, store, localOwner())
 
-  await app.inject({ method: 'GET', url: '/api/audit-log/export?outcome=denied&action=channel.deleted' })
+  await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/export?outcome=denied&action=channel.deleted' })
   const client = store.client as unknown as {
     auditLog: { findMany: (args: unknown) => Promise<Array<Record<string, unknown>>> }
   }
@@ -228,7 +228,7 @@ test('owners and admins may export the trail; members and viewers may not', asyn
   })
   const app = makeApp(registerAuditLogRoutes, store, admin)
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/export' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/export' })
   assert.equal(res.statusCode, role === 'owner' || role === 'admin' ? 200 : 403)
   await app.close()
   }
@@ -239,7 +239,7 @@ test('an unreadable date is the caller’s error, not a 500', async () => {
   seed(store)
   const app = makeApp(registerAuditLogRoutes, store, localOwner())
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/export?from=banana' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/export?from=banana' })
   assert.equal(res.statusCode, 400)
   await app.close()
 })
@@ -252,7 +252,7 @@ test('verify counts the entries it could not check, in the caller’s organisati
   ])
   const app = makeApp(registerAuditLogRoutes, store, localOwner())
 
-  const res = await app.inject({ method: 'GET', url: '/api/audit-log/verify' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/audit-log/verify' })
   assert.equal(res.statusCode, 200)
   const body = res.json() as { data: { unchainedCount: number } }
   assert.equal(body.data.unchainedCount, 1)

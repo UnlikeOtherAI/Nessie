@@ -13,7 +13,7 @@ import { registerWebSearchRoutes } from '../src/routes/web-search.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
- * `POST /api/web-search` is the only door a person searches the web through,
+ * `POST /api/v1/integrations/web-search` is the only door a person searches the web through,
  * so what these tests pin is who the search is signed as and what happens on a
  * deployment that has no Ledger: a card's pager must never turn into an
  * unattributed call or a silent 500.
@@ -105,7 +105,7 @@ test('a page is fetched through Ledger and answered as a card', async () => {
     try {
       const response = await harness.app.inject({
         method: 'POST',
-        url: '/api/web-search',
+        url: '/api/v1/integrations/web-search',
         payload: { query: 'loch ness', page: 3, count: 5 },
       })
 
@@ -139,7 +139,7 @@ test('a deployment with no Ledger says so instead of failing obscurely', async (
     try {
       const response = await harness.app.inject({
         method: 'POST',
-        url: '/api/web-search',
+        url: '/api/v1/integrations/web-search',
         payload: { query: 'loch ness' },
       })
 
@@ -190,7 +190,7 @@ test('a paged question admits exactly the displayed row with no additional Ledge
       }
     })
     const fetchPage = (page: number, query = posted.query, navigationReceipt?: string) => harness.app.inject({
-      method: 'POST', url: '/api/web-search', payload: { page, query, count: posted.count, source: { ...source, navigationReceipt } },
+      method: 'POST', url: '/api/v1/integrations/web-search', payload: { page, query, count: posted.count, source: { ...source, navigationReceipt } },
     })
     try {
       threadReadable = false
@@ -248,7 +248,7 @@ test('a paged question admits exactly the displayed row with no additional Ledge
       assert.equal((await fetchPage(1, related.query)).statusCode, 409)
       const relatedPage = WebSearchResponseSchema.parse((await fetchPage(1, related.query, related.receipt)).json())
       const refreshEvidence = { result: relatedPage.results[0]!, receipt: relatedPage.pageReceipts!.results[0]! }
-      const refresh = (query = related.query) => harness.app.inject({ method: 'POST', url: '/api/web-search',
+      const refresh = (query = related.query) => harness.app.inject({ method: 'POST', url: '/api/v1/integrations/web-search',
         payload: { count: posted.count, page: relatedPage.page, query, source: { ...source, refreshEvidence } } })
       t.mock.timers.tick(15 * 60 * 1000)
       const expired = await ask()
@@ -293,7 +293,7 @@ test('an empty query is refused before anything is spent', async () => {
     try {
       const response = await harness.app.inject({
         method: 'POST',
-        url: '/api/web-search',
+        url: '/api/v1/integrations/web-search',
         payload: { query: '   ' },
       })
 

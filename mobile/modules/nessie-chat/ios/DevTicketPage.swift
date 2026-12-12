@@ -14,7 +14,7 @@ struct DevTicketPage: View {
   var body: some View {
     List {
       DevRead(
-        api: api, path: "/api/dev/work/" + ClientsLink.segment(taskID), loadingKey: "ticket.loading",
+        api: api, path: "/api/v1/executors/dev/work/" + ClientsLink.segment(taskID), loadingKey: "ticket.loading",
         errorKey: "ticket.loadError", revision: revision
       ) { data in
         DevTicketStanding(data: data)
@@ -213,7 +213,7 @@ struct DevPlacementSection: View {
   @State private var pending = false
   @State private var failed = false
 
-  private var path: String { "/api/dev/placement/" + ClientsLink.segment(taskID) }
+  private var path: String { "/api/v1/executors/dev/placement/" + ClientsLink.segment(taskID) }
 
   var body: some View {
     DevRead(

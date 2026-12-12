@@ -34,7 +34,7 @@ databaseTest('email source routes pass the actual requester and recheck live adm
     role: 'manager', grantedByUserId: h.ids.users.admin } })
   await prisma.commsEndpointAgentAccess.create({ data: { endpointId: endpoint.id, agentId: h.ids.agentShared,
     organizationId: h.ids.organizationId, grantedByUserId: h.ids.users.admin, mode: 'draft' } })
-  const url = '/api/agents/' + h.ids.agentShared + '/trigger-sources'
+  const url = '/api/v1/workflows/agents/' + h.ids.agentShared + '/trigger-sources'
   const allowed = await h.app.inject({ method: 'GET', url })
   assert.equal(allowed.statusCode, 200, allowed.body)
   const rows = allowed.json().data
@@ -42,7 +42,7 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   assert.equal(rows[0].endpointId, endpoint.id)
   assert.equal(rows[0].receivesInbox, false, 'read-only source is never presented as receiving customer wakes')
   assert.equal(Object.hasOwn(rows[0], 'triggerId'), false)
-  const choices = await h.app.inject({ method: 'GET', url: '/api/agents/' + h.ids.agentShared + '/email-trigger-options' })
+  const choices = await h.app.inject({ method: 'GET', url: '/api/v1/workflows/agents/' + h.ids.agentShared + '/email-trigger-options' })
   assert.equal(choices.statusCode, 200, choices.body)
   assert.ok(choices.json().data.accounts.every((row: { incomingMailActions: unknown }) => row.incomingMailActions))
   await prisma.organizationMember.update({ where: { organizationId_userId: {
@@ -59,7 +59,7 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   await prisma.mailboxConnection.update({ where: { id: h.ids.mailboxPersonal }, data: { status: 'active' } })
   await prisma.mailboxConnectionAgentAccess.create({ data: { connectionId: h.ids.mailboxPersonal, agentId: pa.id,
     organizationId: h.ids.organizationId, grantedByUserId: h.ids.users.member } })
-  const created = await h.app.inject({ method: 'POST', url: '/api/agents/' + pa.id + '/email-trigger', payload: {
+  const created = await h.app.inject({ method: 'POST', url: '/api/v1/workflows/agents/' + pa.id + '/email-trigger', payload: {
     account: { kind: 'mailbox', id: h.ids.mailboxPersonal }, name: 'Private canonical review',
     instructions: 'Read these decisions and ask before sharing anything.', replyBehavior: 'review',
     targetChannelId: home.channelId, targetThreadId: child.id,
@@ -75,37 +75,37 @@ databaseTest('email source routes pass the actual requester and recheck live adm
     config: { events: ['comms.email.received'], filter: { connectionId: h.ids.mailboxPersonal, source: 'mailbox' },
       prompt: 'Preserve this notification.' } }, { authorUserId: h.ids.users.member, launchOrigin: launchOrigin as never })
   assert.ok(trigger)
-  const owned = await h.app.inject({ method: 'GET', url: '/api/agents/' + pa.id + '/triggers' })
+  const owned = await h.app.inject({ method: 'GET', url: '/api/v1/workflows/agents/' + pa.id + '/triggers' })
   assert.equal(owned.statusCode, 200, owned.body)
   assert.equal(owned.json().data.length, 2)
   assert.ok(owned.json().data.every((row: { targetThreadId: string }) => row.targetThreadId === child.id),
     'a member reads their own private PA destination')
-  const detail = await h.app.inject({ method: 'GET', url: '/api/triggers/' + trigger.id })
+  const detail = await h.app.inject({ method: 'GET', url: '/api/v1/workflows/triggers/' + trigger.id })
   assert.equal(detail.statusCode, 200, detail.body)
   assert.equal(detail.json().data.config.emailSource, undefined, 'legacy read never adopts stamped sending authority')
-  const history = await h.app.inject({ method: 'GET', url: '/api/triggers/' + trigger.id + '/history' })
+  const history = await h.app.inject({ method: 'GET', url: '/api/v1/workflows/triggers/' + trigger.id + '/history' })
   assert.equal(history.statusCode, 200, history.body)
   assert.deepEqual(history.json().data, [])
-  const activity = await h.app.inject({ method: 'GET', url: '/api/agents/' + pa.id + '/triggers/activity' })
+  const activity = await h.app.inject({ method: 'GET', url: '/api/v1/workflows/agents/' + pa.id + '/triggers/activity' })
   assert.equal(activity.statusCode, 200, activity.body)
   for (const suffix of ['', '/history', '/email-replies']) {
-    const ownCanonical = await h.app.inject({ method: 'GET', url: '/api/triggers/' + canonical.id + suffix })
+    const ownCanonical = await h.app.inject({ method: 'GET', url: '/api/v1/workflows/triggers/' + canonical.id + suffix })
     assert.equal(ownCanonical.statusCode, 200, ownCanonical.body)
   }
   h.as('other')
   await prisma.teamMember.create({ data: { teamId: h.ids.team, userId: h.ids.users.other } })
-  const foreign = await h.app.inject({ method: 'GET', url: '/api/triggers/' + trigger.id })
+  const foreign = await h.app.inject({ method: 'GET', url: '/api/v1/workflows/triggers/' + trigger.id })
   assert.equal(foreign.statusCode, 404, 'another current team member cannot read this private watch')
-  const foreignHistory = await h.app.inject({ method: 'GET', url: '/api/triggers/' + trigger.id + '/history' })
+  const foreignHistory = await h.app.inject({ method: 'GET', url: '/api/v1/workflows/triggers/' + trigger.id + '/history' })
   assert.equal(foreignHistory.statusCode, 404)
   for (const suffix of ['', '/history', '/email-replies']) {
-    const foreignCanonical = await h.app.inject({ method: 'GET', url: '/api/triggers/' + canonical.id + suffix })
+    const foreignCanonical = await h.app.inject({ method: 'GET', url: '/api/v1/workflows/triggers/' + canonical.id + suffix })
     assert.equal(foreignCanonical.statusCode, 404, 'another owner cannot read the source-stamped private watch')
   }
-  const foreignList = await h.app.inject({ method: 'GET', url: '/api/agents/' + pa.id + '/triggers' })
+  const foreignList = await h.app.inject({ method: 'GET', url: '/api/v1/workflows/agents/' + pa.id + '/triggers' })
   assert.equal(foreignList.statusCode, 200, foreignList.body)
   assert.deepEqual(foreignList.json().data, [])
-  const foreignActivity = await h.app.inject({ method: 'GET', url: '/api/agents/' + pa.id + '/triggers/activity' })
+  const foreignActivity = await h.app.inject({ method: 'GET', url: '/api/v1/workflows/agents/' + pa.id + '/triggers/activity' })
   assert.equal(foreignActivity.statusCode, 200, foreignActivity.body)
   assert.deepEqual(foreignActivity.json().data, [])
 })

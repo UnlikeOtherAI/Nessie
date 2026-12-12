@@ -161,8 +161,8 @@ export const chatCatalogDefinition = {
   catalogId: CHAT_CATALOG_ID,
   title: 'Nessie conversation cards',
   description: 'Resolve /source against the enclosing viewer-projected thread message. '
-    + 'GET /api/threads/{threadId}/messages includes visible TicketWorkEvent system rows. '
-    + 'GET /api/threads/{threadId}/messages/{messageId} serves non-system messages only.',
+    + 'GET /api/v1/messaging/threads/{threadId}/messages includes visible TicketWorkEvent system rows. '
+    + 'GET /api/v1/messaging/threads/{threadId}/messages/{messageId} serves non-system messages only.',
   metadata: { extensions: { nessie_catalogs: catalogDiscovery } },
   components,
   $defs: catalogDefinitions(components),

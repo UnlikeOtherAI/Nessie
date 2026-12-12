@@ -22,7 +22,7 @@ export const TEAM_DIRECTORY_INVALIDATION = { queryKey: teamKeys.all, exact: true
 export const useProjects = (enabled = true) =>
   useApiQuery<ProjectRecord[]>({
     enabled,
-    queryFn: (api) => api.get('/api/projects', ProjectRecordSchema.array()),
+    queryFn: (api) => api.get('/api/v1/tasks/projects', ProjectRecordSchema.array()),
     queryKey: projectKeys.all,
     refetchOnWindowFocus: true,
     staleTime: 60_000,
@@ -36,14 +36,14 @@ export const useIsProjectArchived = (projectId: string | null | undefined): bool
 export const useProjectDirectory = () => usePagedList<ProjectDirectoryDisplayEntry>({
   preferenceKey: 'projects',
   queryKey: projectKeys.directory,
-  path: '/api/projects/directory',
+  path: '/api/v1/tasks/projects/directory',
   schema: ProjectDirectoryEntrySchema.array(),
 })
 
 export const useProjectMembers = (projectId: string | null) =>
   useApiQuery<ProjectMemberRecord[]>({
     enabled: Boolean(projectId),
-    path: `/api/projects/${projectId}/members`,
+    path: `/api/v1/tasks/projects/${projectId}/members`,
     queryKey: projectKeys.members(projectId),
     refetchOnMount: 'always',
     refetchOnWindowFocus: 'always',
@@ -51,7 +51,7 @@ export const useProjectMembers = (projectId: string | null) =>
 
 export const useTeams = () =>
   useApiQuery<TeamRecord[]>({
-    queryFn: (api) => api.get('/api/teams', TeamDirectoryRecordSchema.array()),
+    queryFn: (api) => api.get('/api/v1/identity/teams', TeamDirectoryRecordSchema.array()),
     queryKey: teamKeys.all,
     refetchOnWindowFocus: true,
     staleTime: 60_000,
@@ -69,7 +69,7 @@ export const useTeamMemberCounts = () => {
   const apiClient = useApiClient()
   return useQuery({
     queryKey: teamKeys.memberCounts,
-    queryFn: () => apiClient.get('/api/teams?memberCounts=true', TeamDirectoryRecordSchema.array()),
+    queryFn: () => apiClient.get('/api/v1/identity/teams?memberCounts=true', TeamDirectoryRecordSchema.array()),
     select: (teams) => new Map(teams.map((team) => [team.id as string, team.memberCount])),
     staleTime: 60_000,
   })
@@ -79,7 +79,7 @@ export const useRenameTeam = () =>
   useApiMutation({
     mutationFn: (api, { name, slug, teamId }: { name: string; slug?: string; teamId: string }) =>
       api.patch<{ id: string; name: string; slug?: string }>(
-        `/api/teams/${teamId}`,
+        `/api/v1/identity/teams/${teamId}`,
         { name, ...(slug === undefined ? {} : { slug }) },
       ),
     onSuccess: (_d, _v, { queryClient }) => {
@@ -91,7 +91,7 @@ export const useCreateProject = () => {
   const apiClient = useApiClient()
   return useApiMutation({
     mutationFn: (api, input: { name: string; teamId: string; visibility?: 'protected' | 'public' }) =>
-      api.post<ProjectRecord>('/api/projects', input, undefined, ProjectRecordSchema),
+      api.post<ProjectRecord>('/api/v1/tasks/projects', input, undefined, ProjectRecordSchema),
     onSuccess: (project, _v, { queryClient }) =>
       refreshDirectoryRecord(queryClient, apiClient, { kind: 'project', id: project.id }).catch(() => undefined),
   })
@@ -100,7 +100,7 @@ export const useCreateProject = () => {
 export const useCreateTeam = () =>
   useApiMutation({
     mutationFn: (api, input: { name: string; projectId: string }) =>
-      api.post('/api/teams', input, undefined, TeamDirectoryRecordSchema),
+      api.post('/api/v1/identity/teams', input, undefined, TeamDirectoryRecordSchema),
     onSuccess: (_d, _v, { queryClient }) => {
       void queryClient.invalidateQueries(TEAM_DIRECTORY_INVALIDATION)
     },
@@ -111,7 +111,7 @@ export const useUpdateTeamCallProvider = () =>
   useApiMutation({
     mutationFn: (api, input: { callProvider: TeamRecord['callProvider']; teamId: string }) =>
       api.patch<Pick<TeamRecord, 'callProvider' | 'id'>>(
-        `/api/teams/${input.teamId}/settings`,
+        `/api/v1/identity/teams/${input.teamId}/settings`,
         { callProvider: input.callProvider },
       ),
     onSuccess: (updated, _v, { queryClient }) => {
@@ -137,7 +137,7 @@ export const useUpdateProject = () => {
       },
     ) =>
       api.patch<ProjectRecord>(
-        `/api/projects/${projectId}`,
+        `/api/v1/tasks/projects/${projectId}`,
         Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)),
         undefined,
         ProjectRecordSchema,
@@ -150,13 +150,13 @@ export const useUpdateProject = () => {
 export const useDeleteProject = () =>
   useApiMutation({
     invalidate: [projectKeys.all, channelKeys.all],
-    mutationFn: (api, projectId: string) => api.delete<{ ok: true }>(`/api/projects/${projectId}`),
+    mutationFn: (api, projectId: string) => api.delete<{ ok: true }>(`/api/v1/tasks/projects/${projectId}`),
   })
 
 export const useAddProjectMember = () =>
   useApiMutation({
     mutationFn: (api, input: { projectId: string; userId: string; role?: string }) =>
-      api.post<{ ok: true }>(`/api/projects/${input.projectId}/members`, {
+      api.post<{ ok: true }>(`/api/v1/tasks/projects/${input.projectId}/members`, {
         userId: input.userId,
         role: input.role,
       }),
@@ -166,7 +166,7 @@ export const useAddProjectMember = () =>
 export const useRemoveProjectMember = () =>
   useApiMutation({
     mutationFn: (api, input: { projectId: string; userId: string }) =>
-      api.delete<{ ok: true }>(`/api/projects/${input.projectId}/members/${input.userId}`),
+      api.delete<{ ok: true }>(`/api/v1/tasks/projects/${input.projectId}/members/${input.userId}`),
     invalidate: (_d, input) => [projectKeys.all, projectKeys.members(input.projectId)],
   })
 
@@ -174,7 +174,7 @@ export const useSetProjectArchived = () =>
   useApiMutation({
     mutationFn: (api, { projectId, archived }: { projectId: string; archived: boolean }) =>
       api.post<ProjectRecord>(
-        `/api/projects/${projectId}/${archived ? 'archive' : 'restore'}`,
+        `/api/v1/tasks/projects/${projectId}/${archived ? 'archive' : 'restore'}`,
         {},
         undefined,
         ProjectRecordSchema,

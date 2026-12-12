@@ -28,7 +28,7 @@ const ListQuery = z.object({
   direction: z.literal('forward').optional(),
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(25) }).strict()
 const FieldParams = CrmScopeParamsSchema.extend({ fieldKey: z.string().min(1).max(200) })
-const BASE = '/api/comms/crm-records/:kind/:provider/:teamId'
+const BASE = '/api/v1/comms/crm-records/:kind/:provider/:teamId'
 
 export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDeps,
   service = createCrmRecordService({ prisma: deps.prisma,
@@ -57,7 +57,7 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
   registerCrmProfileRoutes(app, { prisma: deps.prisma,
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
     deepCrm: deepCrmConnectionFor(deps), encryptionKeyRing: deps.encryptionKeyRing }, { actorFor, answer })
-  app.get('/api/comms/crm-records/:kind', async (request, reply) => {
+  app.get('/api/v1/comms/crm-records/:kind', async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = parseInput(ListParams, request.params, reply, 'params')
     const query = parseInput(ListQuery, request.query, reply, 'query')

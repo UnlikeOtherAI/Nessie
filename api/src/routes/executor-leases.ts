@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyBaseLogger } from 'fastify'
 import {
   endExecutorConversationLease,
@@ -47,7 +48,7 @@ export const notifyExecutorLeaseChanges = async (
 export const registerExecutorLeaseRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
-  app.get('/api/executor-leases', async (request, reply) => {
+  app.get('/api/v1/executors/executor-leases', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const query = parseInput(ExecutorLeaseListQuerySchema, request.query, reply, 'query')
@@ -56,10 +57,10 @@ export const registerExecutorLeaseRoutes = (app: FastifyInstance, deps: RouteDep
     return createApiResponse(ExecutorConversationLeaseRecordSchema.array().parse(leases))
   })
 
-  app.post('/api/executor-leases/:leaseId/end', async (request, reply) => {
+  app.post('/api/v1/executors/executor-leases/:leaseId/end', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
-    const leaseId = UuidSchema.safeParse((request.params as { leaseId?: string }).leaseId)
+    const leaseId = UuidSchema.safeParse(routeParams(request.params).leaseId)
     if (!leaseId.success) {
       sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Executor lease not found.')
       return reply
@@ -77,10 +78,10 @@ export const registerExecutorLeaseRoutes = (app: FastifyInstance, deps: RouteDep
     }
   })
 
-  app.get('/api/executors/:executorId/leases', async (request, reply) => {
+  app.get('/api/v1/executors/:executorId/leases', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
-    const executorId = UuidSchema.safeParse((request.params as { executorId?: string }).executorId)
+    const executorId = UuidSchema.safeParse(routeParams(request.params).executorId)
     if (!executorId.success) {
       sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Executor not found')
       return reply

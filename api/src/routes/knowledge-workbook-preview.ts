@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { WorkbookPreviewQuerySchema } from '@nessie/schemas'
 import { readWorkbookPreview, TaskSetSourceError, TASK_SET_SOURCE_LIMITS } from '@nessie/knowledge'
@@ -9,13 +10,13 @@ import { applyWorkbookRowProgress, createWorkbookProgressAccess } from './knowle
 export const registerKnowledgeWorkbookPreviewRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
   const progress = createWorkbookProgressAccess(deps)
   const { provider, buildViewer, accessPageSpace, canReadVersion } = createKnowledgeAccess(deps)
-  app.get('/api/knowledge-base/pages/:pageId/versions/:versionId/workbook', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/versions/:versionId/workbook', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     if (!await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'read')) return reply
     const query = parseInput(WorkbookPreviewQuerySchema, request.query, reply, 'query')
     if (!query) return reply
-    const { pageId, versionId } = request.params as { pageId: string; versionId: string }
+    const { pageId, versionId } = routeParams(request.params, 'pageId', 'versionId')
     const organizationId = actor.tenant.organizationId
     const page = await provider.getPage(organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')

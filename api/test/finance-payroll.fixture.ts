@@ -13,7 +13,7 @@ import { registerPayrollRoutes } from '../src/routes/finance-payroll.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { admitLocalFinanceHuman, createFinanceHumanAuthority } from './finance-authority.fixture.js'
 
-export const base = '/api/finance/payroll'
+export const base = '/api/v1/finance/payroll'
 const sourceReference = 'Payroll provider statement 24'
 export const lines = [{ kind: 'earning', label: 'Base pay', amount: '9007199254740993.15' },
   { kind: 'deduction', label: 'Withholding', amount: '0.10' }, { kind: 'employerLiability', label: 'Insurance',

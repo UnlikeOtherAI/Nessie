@@ -76,12 +76,12 @@ const crm = async (browser, width) => {
     if (pathname === '/api/auth/me' && switchedAccount) {
       return respondAsAccount(fixture, route, request, fixture.ids.colleague)
     }
-    if (pathname === '/api/comms/crm-authorities') return json(route, {
+    if (pathname === '/api/v1/comms/crm-authorities') return json(route, {
       catalogEntryId: fixture.ids.endpoint, deepCrmAvailable: true,
       teams: [team(fixture.ids.otherTeam, 'Other team'), ...(activeAvailable ? [team(fixture.ids.team, 'Active team')] : [])],
       authorities: [authority(fixture.ids.otherTeam, 'deepcrm'), authority(fixture.ids.team, 'hubspot')],
     })
-    if (pathname.startsWith('/api/comms/crm-authorities/') && request.method() === 'PUT') {
+    if (pathname.startsWith('/api/v1/comms/crm-authorities/') && request.method() === 'PUT') {
       saves.push({ pathname, body: request.postDataJSON() })
       return json(route, { teamId: fixture.ids.team, provider: 'hubspot' })
     }
@@ -106,7 +106,7 @@ const crm = async (browser, width) => {
     await save.click()
     await h.page.getByRole('status').filter({ hasText: 'CRM choice saved.' }).waitFor()
     assert.equal(saves.length, 1)
-    assert.equal(saves[0].pathname, `/api/comms/crm-authorities/${fixture.ids.team}`)
+    assert.equal(saves[0].pathname, `/api/v1/comms/crm-authorities/${fixture.ids.team}`)
     await shot(h.page, `crm-active-${width}`)
     canConfigure = false
     await h.page.reload()
@@ -163,13 +163,13 @@ const mailbox = async (browser, width) => {
   const discovery = []
   const h = await newPage(browser, async (route, request) => {
     const { pathname } = new URL(request.url())
-    if (pathname === '/api/teams') return json(route, [
+    if (pathname === '/api/v1/identity/teams') return json(route, [
       { id: active, name: 'Active team', viewerIsMember: true },
       { id: selected, name: 'Managed team', viewerIsMember: true },
     ])
-    if (pathname === '/api/accounts') return json(route, { accounts: [] })
-    if (pathname === '/api/settings/scoped') return json(route, { settings: [] })
-    if (pathname === '/api/mailbox-connections/discover') discovery.push(request.postDataJSON())
+    if (pathname === '/api/v1/identity/accounts') return json(route, { accounts: [] })
+    if (pathname === '/api/v1/workflows/settings/scoped') return json(route, { settings: [] })
+    if (pathname === '/api/v1/comms/mailbox-connections/discover') discovery.push(request.postDataJSON())
     return fixture.respond(route, request)
   }, width)
   try {
@@ -205,12 +205,12 @@ const chatMailbox = async (browser, width) => {
     if (pathname === '/api/auth/me' && switchedAccount) {
       return respondAsAccount(shell, route, request, '66666666-6666-4666-8666-666666666667')
     }
-    if (pathname === `/api/threads/${shell.ids.thread}/messages`) return json(route, [{
+    if (pathname === `/api/v1/messaging/threads/${shell.ids.thread}/messages`) return json(route, [{
       content: 'Connect the shared mailbox for this team.', createdAt: '2026-09-30T00:00:00.000Z',
       id: '88888888-8888-4888-8888-888888888888', role: 'assistant', threadId: shell.ids.thread,
       metadata: { card: { kind: 'email_account_connect', scope: 'team' } },
     }])
-    if (pathname.startsWith('/api/mailbox-connections') || pathname === '/api/comms/providers') {
+    if (pathname.startsWith('/api/v1/comms/mailbox-connections') || pathname === '/api/v1/comms/providers') {
       if (pathname.endsWith('/discover')) discoveries.push(request.postDataJSON())
       return mailboxFixture.respond(route, request)
     }

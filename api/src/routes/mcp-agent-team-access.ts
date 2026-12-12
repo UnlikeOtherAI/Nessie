@@ -16,7 +16,7 @@ const Update = z.object({ mode: z.enum(['current', 'all']), teamId: z.string().u
 
 /** Expand only your own active program, from a human session in the team being granted. */
 export const registerMcpTeamAccessRoutes = (app: FastifyInstance, deps: RouteDeps) => {
-  app.post<{ Params: { credentialId: string } }>('/api/mcp/agent-access/credentials/:credentialId/teams', async (request, reply) => {
+  app.post<{ Params: { credentialId: string } }>('/api/v1/integrations/mcp/agent-access/credentials/:credentialId/teams', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const body = parseInput(Update, request.body, reply)

@@ -48,17 +48,17 @@ test('a person named only by UOA subject resolves through the roster relay', () 
   // both endpoints serve the one picture UOA holds for that person.
   assert.equal(
     uoaAvatarPath({ uoaSub: 'usr_ada' }),
-    '/api/team/members/usr_ada/avatar',
+    '/api/v1/identity/team/members/usr_ada/avatar',
   )
   assert.equal(
     uoaAvatarPath({ userId: 'user-1', uoaSub: 'usr_ada' }),
-    '/api/users/user-1/avatar',
+    '/api/v1/identity/users/user-1/avatar',
   )
   assert.equal(uoaAvatarPath({}), null)
   // Subjects are opaque UOA strings, so the path segment is escaped.
   assert.equal(
     uoaAvatarPath({ uoaSub: 'usr/ada?x' }),
-    '/api/team/members/usr%2Fada%3Fx/avatar',
+    '/api/v1/identity/team/members/usr%2Fada%3Fx/avatar',
   )
 })
 

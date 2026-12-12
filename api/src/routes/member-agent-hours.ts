@@ -25,9 +25,9 @@ import type { RouteDeps } from './types.js'
  * Agent hours and the agents a member may use
  * (docs/standards/member-agent-rules.md), for one member of the selected team:
  *
- * - `GET|PUT /api/people/:userId/agent-hours`: when the member's agents
+ * - `GET|PUT /api/v1/identity/people/:userId/agent-hours`: when the member's agents
  *   answer; `hours: null` is always.
- * - `GET|PUT /api/people/:userId/allowed-agents`: the agents a supervised
+ * - `GET|PUT /api/v1/identity/people/:userId/allowed-agents`: the agents a supervised
  *   member may use; empty is every agent. A list is kept when supervision is
  *   turned off and applies again when it is turned back on.
  *
@@ -55,7 +55,7 @@ export const registerMemberAgentHoursRoutes = (
     organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant), userId,
   })
 
-  app.get('/api/people/:userId/agent-hours', async (request, reply) => {
+  app.get('/api/v1/identity/people/:userId/agent-hours', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(UserParams, request.params, reply)
@@ -68,7 +68,7 @@ export const registerMemberAgentHoursRoutes = (
     return createApiResponse(MemberAgentHoursSchema.parse({ userId: params.userId, hours: rules.hours, ...readable }))
   })
 
-  app.put('/api/people/:userId/agent-hours', async (request, reply) => {
+  app.put('/api/v1/identity/people/:userId/agent-hours', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(UserParams, request.params, reply)
@@ -85,7 +85,7 @@ export const registerMemberAgentHoursRoutes = (
     return createApiResponse(MemberAgentHoursSchema.parse({ userId: params.userId, hours }))
   })
 
-  app.get('/api/people/:userId/allowed-agents', async (request, reply) => {
+  app.get('/api/v1/identity/people/:userId/allowed-agents', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(UserParams, request.params, reply)
@@ -103,7 +103,7 @@ export const registerMemberAgentHoursRoutes = (
     }))
   })
 
-  app.put('/api/people/:userId/allowed-agents', async (request, reply) => {
+  app.put('/api/v1/identity/people/:userId/allowed-agents', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(UserParams, request.params, reply)

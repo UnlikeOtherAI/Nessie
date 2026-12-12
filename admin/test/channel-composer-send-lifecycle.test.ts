@@ -47,7 +47,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
   const restoreDom = installDom(dom)
   const previousFetch = globalThis.fetch
   globalThis.fetch = async (input, init) => {
-    if (String(input).endsWith('/api/uploads')) {
+    if (String(input).endsWith('/api/v1/knowledge/uploads')) {
       return new Response(JSON.stringify({
         data: {
           createdAt: '2026-10-04T00:00:00.000Z',
@@ -93,7 +93,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
     const calls: Array<{ body: unknown; response: Deferred<unknown> }> = []
     const apiClient = {
       delete: async () => undefined,
-      get: async (path: string) => path === '/api/billing/capability'
+      get: async (path: string) => path === '/api/v1/billing-platform/billing/capability'
         ? { scope: { organisationId: 'org', teamId: 'team', tokenVersion: 1, userId: 'user' } }
         : [],
       patch: async () => undefined,

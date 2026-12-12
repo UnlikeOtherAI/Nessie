@@ -19,7 +19,7 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
     page.on('request', (request) => {
-      if (request.method() === 'POST' && request.url().includes('/api/projects/')) writes.push(request.url())
+      if (request.method() === 'POST' && request.url().includes('/api/v1/tasks/projects/')) writes.push(request.url())
     })
     await page.goto(`${ADMIN_URL}/e2e/project-usability/board-create-validation.html`)
     const dialog = page.getByRole('dialog', { name: 'New board' })

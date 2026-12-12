@@ -18,7 +18,7 @@ export const ThreadRecordSchema = z.object({
 })
 
 /**
- * `GET /api/personal-assistant`: the reader's assistant and its DM. Shared
+ * `GET /api/v1/messaging/personal-assistant`: the reader's assistant and its DM. Shared
  * because the admin validates the copy it saves for its next start against it
  * (`read-cache-policy.ts`) — the sidebar's Personal Assistant row and its
  * conversations hang off this agent.

@@ -72,7 +72,7 @@ databaseTest('member agent rules: who may write them, and that the member never 
     await prisma.$disconnect()
   })
   const { actors, users, rooms } = fixture
-  const guidanceOf = (userId: string) => `/api/people/${userId}/guidance`
+  const guidanceOf = (userId: string) => `/api/v1/identity/people/${userId}/guidance`
   await supervise(prisma, fixture, users.child)
 
   await t.test('an admin adds guidance for an ordinary member, kept as written, audited without its text', async () => {
@@ -99,12 +99,12 @@ databaseTest('member agent rules: who may write them, and that the member never 
     const own = await call(prisma, actors.child, 'GET', guidanceOf(users.child))
     assert.equal(own.status, 403)
     assert.ok(!own.raw.includes('nápovědy'))
-    const notice = await call(prisma, actors.child, 'GET', `/api/channels/${rooms.childWithAgent.channelId}/supervision`)
+    const notice = await call(prisma, actors.child, 'GET', `/api/v1/identity/channels/${rooms.childWithAgent.channelId}/supervision`)
     assert.equal(notice.status, 200)
     assert.equal(ChannelSupervisionSchema.parse(notice.body.data).guidanceForYou, true)
     assert.ok(!notice.raw.includes('nápovědy') && !notice.raw.includes('diets'))
     // The sibling has no guidance of their own in the same group.
-    const sibling = await call(prisma, actors.sibling, 'GET', `/api/channels/${rooms.group.channelId}/supervision`)
+    const sibling = await call(prisma, actors.sibling, 'GET', `/api/v1/identity/channels/${rooms.group.channelId}/supervision`)
     assert.equal(ChannelSupervisionSchema.parse(sibling.body.data).guidanceForYou, false)
   })
 
@@ -125,9 +125,9 @@ databaseTest('member agent rules: who may write them, and that the member never 
     assert.equal(otherAdmin.body.error?.code, 'MEMBER_RULES_REFUSED')
     assert.match(otherAdmin.raw, /owner's or admin's agents/u)
     // Hours and allowed agents answer the same.
-    assert.equal((await call(prisma, actors.member, 'PUT', `/api/people/${users.child}/agent-hours`, { hours })).status, 403)
-    assert.equal((await call(prisma, actors.admin, 'PUT', `/api/people/${users.admin}/agent-hours`, { hours })).status, 403)
-    assert.equal((await call(prisma, actors.member, 'PUT', `/api/people/${users.child}/allowed-agents`,
+    assert.equal((await call(prisma, actors.member, 'PUT', `/api/v1/identity/people/${users.child}/agent-hours`, { hours })).status, 403)
+    assert.equal((await call(prisma, actors.admin, 'PUT', `/api/v1/identity/people/${users.admin}/agent-hours`, { hours })).status, 403)
+    assert.equal((await call(prisma, actors.member, 'PUT', `/api/v1/identity/people/${users.child}/allowed-agents`,
       { agentIds: [fixture.agentId] })).status, 403)
   })
 
@@ -152,23 +152,23 @@ databaseTest('member agent rules: who may write them, and that the member never 
   })
 
   await t.test('the lines for every supervised member are the team admins\' alone', async () => {
-    const added = await call(prisma, actors.admin, 'POST', '/api/supervision/guidance', { text: 'Keine Süßigkeiten.' })
+    const added = await call(prisma, actors.admin, 'POST', '/api/v1/identity/supervision/guidance', { text: 'Keine Süßigkeiten.' })
     assert.equal(added.status, 201)
-    assert.equal((await call(prisma, actors.member, 'POST', '/api/supervision/guidance', { text: 'x' })).status, 403)
-    assert.equal((await call(prisma, actors.child, 'GET', '/api/supervision/guidance')).status, 403)
+    assert.equal((await call(prisma, actors.member, 'POST', '/api/v1/identity/supervision/guidance', { text: 'x' })).status, 403)
+    assert.equal((await call(prisma, actors.child, 'GET', '/api/v1/identity/supervision/guidance')).status, 403)
     // It reaches the supervised member's room and not the unsupervised one's.
     const asUnsupervised = { ...actors.member, actor: { ...actors.member.actor, actorId: users.unsupervised } }
     const unsupervised = await call(prisma, asUnsupervised,
-      'GET', `/api/channels/${rooms.unsupervisedWithAgent.channelId}/supervision`)
+      'GET', `/api/v1/identity/channels/${rooms.unsupervisedWithAgent.channelId}/supervision`)
     assert.equal(ChannelSupervisionSchema.parse(unsupervised.body.data).guidanceForYou, false)
   })
 
   await t.test('hours are set, refused when empty, and cleared', async () => {
-    const set = await call(prisma, actors.admin, 'PUT', `/api/people/${users.child}/agent-hours`, { hours })
+    const set = await call(prisma, actors.admin, 'PUT', `/api/v1/identity/people/${users.child}/agent-hours`, { hours })
     assert.deepEqual(MemberAgentHoursSchema.parse(set.body.data).hours, hours)
-    assert.equal((await call(prisma, actors.admin, 'PUT', `/api/people/${users.child}/agent-hours`,
+    assert.equal((await call(prisma, actors.admin, 'PUT', `/api/v1/identity/people/${users.child}/agent-hours`,
       { hours: { ...hours, end: '07:00' } })).status, 400)
-    const cleared = await call(prisma, actors.admin, 'PUT', `/api/people/${users.child}/agent-hours`, { hours: null })
+    const cleared = await call(prisma, actors.admin, 'PUT', `/api/v1/identity/people/${users.child}/agent-hours`, { hours: null })
     assert.equal(MemberAgentHoursSchema.parse(cleared.body.data).hours, null)
     const audit = await prisma.auditLog.count({ where: { organizationId: fixture.organizationId,
       action: 'member.agent_hours.updated', resourceId: users.child } })
@@ -187,9 +187,9 @@ databaseTest('member agent rules: who may write them, and that the member never 
       fixture.teamOneId, false, true)).map((agent) => agent.id)
 
     assert.ok((await listFor(users.child)).includes(other.id), 'every agent before a list is set')
-    assert.equal((await call(prisma, actors.admin, 'PUT', `/api/people/${users.unsupervised}/allowed-agents`,
+    assert.equal((await call(prisma, actors.admin, 'PUT', `/api/v1/identity/people/${users.unsupervised}/allowed-agents`,
       { agentIds: [fixture.agentId] })).body.error?.code, 'MEMBER_NOT_SUPERVISED')
-    const set = await call(prisma, actors.admin, 'PUT', `/api/people/${users.child}/allowed-agents`,
+    const set = await call(prisma, actors.admin, 'PUT', `/api/v1/identity/people/${users.child}/allowed-agents`,
       { agentIds: [fixture.agentId] })
     assert.deepEqual(MemberAllowedAgentsSchema.parse(set.body.data).agentIds, [fixture.agentId])
 
@@ -212,7 +212,7 @@ databaseTest('member agent rules: who may write them, and that the member never 
     await supervise(prisma, fixture, users.child)
     assert.ok(!(await listFor(users.child)).includes(other.id))
 
-    const cleared = await call(prisma, actors.admin, 'PUT', `/api/people/${users.child}/allowed-agents`, { agentIds: [] })
+    const cleared = await call(prisma, actors.admin, 'PUT', `/api/v1/identity/people/${users.child}/allowed-agents`, { agentIds: [] })
     assert.deepEqual(MemberAllowedAgentsSchema.parse(cleared.body.data).agentIds, [])
     assert.ok((await listFor(users.child)).includes(other.id))
   })

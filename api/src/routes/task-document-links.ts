@@ -27,7 +27,7 @@ export const registerTaskDocumentLinkRoutes = (app: FastifyInstance, deps: Knowl
   }
 
   for (const method of ['GET', 'POST', 'DELETE'] as const) {
-    app.route({ method, url: `/api/knowledge-base/tasks/:taskId/links${method === 'DELETE' ? '/:pageId' : ''}`,
+    app.route({ method, url: `/api/v1/knowledge/tasks/:taskId/links${method === 'DELETE' ? '/:pageId' : ''}`,
       handler: async (request, reply) => {
         const params = parseInput(method === 'DELETE' ? RemoveTaskDocumentLinkParamsSchema
           : TaskDocumentLinkParamsSchema, request.params, reply, 'params')

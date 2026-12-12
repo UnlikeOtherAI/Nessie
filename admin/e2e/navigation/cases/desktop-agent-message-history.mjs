@@ -22,7 +22,7 @@ export const desktopAgentMessageHistory = {
 
     const nextResponse = page.waitForResponse((candidate) => {
       const url = new URL(candidate.url())
-      return url.pathname === `/api/agents/${agents.first.id}/messages`
+      return url.pathname === `/api/v1/agents/${agents.first.id}/messages`
         && url.searchParams.get('direction') === 'forward'
         && url.searchParams.has('cursor')
         && candidate.ok()
@@ -39,7 +39,7 @@ export const desktopAgentMessageHistory = {
 
     const secondResponse = page.waitForResponse((candidate) => {
       const url = new URL(candidate.url())
-      return url.pathname === `/api/agents/${agents.second.id}/messages` && candidate.ok()
+      return url.pathname === `/api/v1/agents/${agents.second.id}/messages` && candidate.ok()
     })
     await pushPath(page, `/admin/agents/${agents.second.id}${firstSearch}`)
     await openMessageDetails(page)

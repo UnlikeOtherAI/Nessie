@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { createMcpSecretResolver, DevT3Error, devT3Connection, linkedThreadLog } from '@nessie/mcp-manage'
 import { DevWorkListQuerySchema, DevWorkListSchema, DevWorkDetailSchema, DevSessionLogQuerySchema,
@@ -12,7 +13,7 @@ import type { RouteDeps } from './types.js'
 export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
   const { requireActorContext, requireUserActor, prisma, taskVisibilityFor } = deps
   const resolver = createMcpSecretResolver(prisma, deps.encryptionKeyRing)
-  app.get('/api/dev/work', async (request, reply) => {
+  app.get('/api/v1/executors/dev/work', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const query = DevWorkListQuerySchema.safeParse(request.query)
@@ -25,19 +26,19 @@ export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
       return sendApiError(reply, 400, 'INVALID_INPUT', 'Invalid work cursor.')
     }
   })
-  app.get('/api/dev/work/:taskId', async (request, reply) => {
+  app.get('/api/v1/executors/dev/work/:taskId', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
     const detail = isUuid(taskId) && await readDevDetail(prisma, resolver, actor,
       await taskVisibilityFor(actor), taskId)
     if (!detail) return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket work not found.')
     return createApiResponse(DevWorkDetailSchema.parse(detail))
   })
-  app.get('/api/dev/sessions/:sessionId/log', async (request, reply) => {
+  app.get('/api/v1/executors/dev/sessions/:sessionId/log', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
     const query = DevSessionLogQuerySchema.safeParse(request.query)
     if (!query.success) return sendApiError(reply, 400, 'INVALID_INPUT', 'Invalid log query.')
     const organizationId = actor.tenant.organizationId

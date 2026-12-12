@@ -40,12 +40,12 @@ export const registerKelpiePresentationRoutes = (app: FastifyInstance, deps: Rou
       sendApiError(reply, error.statusCode, error.code, error.message); return reply
     }
   }
-  app.get('/api/kelpie/presentations', async (request, reply) => respond(reply, async () => {
+  app.get('/api/v1/integrations/kelpie/presentations', async (request, reply) => respond(reply, async () => {
     const scope = await scopeFor(request, reply)
     if (!scope) return undefined
     return { requests: await pendingKelpiePresentations(deps.prisma, scope) }
   }))
-  app.post('/api/kelpie/presentations/:id', async (request, reply) => respond(reply, async () => {
+  app.post('/api/v1/integrations/kelpie/presentations/:id', async (request, reply) => respond(reply, async () => {
     const id = parseInput(z.object({ id: z.string().uuid() }), request.params, reply)?.id
     const body = parseInput(KelpiePresentationResultSchema, request.body, reply)
     if (!id || !body) return undefined

@@ -60,7 +60,7 @@ databaseTest('the actual Apps connect retry verifies Odoo and releases its waiti
     oauthSecretStore: secretStore, secretResolver: { resolve: async ref => secrets.get(ref) ?? null },
   } as unknown as AppsConnectDeps)
   const connect = (payload: Record<string, unknown> = { scopeType: 'user' }) =>
-    app.inject({ method: 'POST', url: `/api/apps/${slug}/connect`, payload })
+    app.inject({ method: 'POST', url: `/api/v1/integrations/apps/${slug}/connect`, payload })
   const waiting = await connect({ connectionId: instance.id, scopeType: 'user' })
   assert.equal(waiting.statusCode, 200, waiting.body)
   assert.deepEqual(waiting.json().data, { status: 'needs_secret', connectionId: instance.id })
@@ -81,7 +81,7 @@ databaseTest('the actual Apps connect retry verifies Odoo and releases its waiti
   })
   const verified = await app.inject({
     method: 'POST',
-    url: `/api/app-connections/${instance.id}/reconnect`,
+    url: `/api/v1/integrations/app-connections/${instance.id}/reconnect`,
     payload: { verify: true },
   })
   assert.equal(verified.statusCode, 200, verified.body)

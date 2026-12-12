@@ -141,7 +141,7 @@ struct NativeClientsReplyApproval: View {
       return
     }
     do {
-      let read = try await env.api.get("/api/comms/endpoints")
+      let read = try await env.api.get("/api/v1/comms/endpoints")
       let match = read["endpoints"].items.first { NativeApprovalModel.sameID($0["id"].text, endpoint) }
       if let kind = match?["provider"].text, !kind.isEmpty { provider = kind } else { failed = true }
     } catch {

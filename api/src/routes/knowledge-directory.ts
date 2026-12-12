@@ -13,7 +13,7 @@ export const registerKnowledgeDirectoryRoutes = (
   const { prisma, requireActorContext } = deps
   const { buildViewer, accessSpace, accessPageSpace, buildDisclosureViewer, pageShareAllows } = access
   const paramsSchema = z.object({ id: z.string().uuid() })
-  app.get('/api/knowledge-base/directory/spaces/:id', async (request, reply) => {
+  app.get('/api/v1/knowledge/directory/spaces/:id', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(paramsSchema, request.params, reply, 'params')
@@ -40,7 +40,7 @@ export const registerKnowledgeDirectoryRoutes = (
         } : {}),
         updatedAt: space.updatedAt } }))
   })
-  app.get('/api/knowledge-base/directory/pages/:id', async (request, reply) => {
+  app.get('/api/v1/knowledge/directory/pages/:id', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(paramsSchema, request.params, reply, 'params')

@@ -38,11 +38,11 @@ const iterations: unknown[] = []
 const client = {
   getPage: async (path: string) => {
     calls.push(path)
-    if (path.startsWith('/api/knowledge-base/spaces')) return { data: [
+    if (path.startsWith('/api/v1/knowledge/spaces')) return { data: [
       { id: id(501), name: 'Foreign space', teamId: id(903), canWrite: false },
       { id: id(502), name: 'Selected space', teamId: id(902), canWrite: true },
     ], meta: { nextCursor: null } }
-    if (!path.startsWith('/api/policy/rules')) throw new Error(`Unhandled ${path}`)
+    if (!path.startsWith('/api/v1/workflows/policy/rules')) throw new Error(`Unhandled ${path}`)
     const query = new URLSearchParams(path.split('?')[1]); const limit = Number(query.get('limit') ?? 25)
     const cursor = Number(query.get('cursor') ?? 0)
     const offset = query.get('direction') === 'backward' ? Math.max(0, cursor - limit) : cursor
@@ -52,55 +52,55 @@ const client = {
   },
   get: async (path: string) => {
     calls.push(path)
-    if (path === '/api/projects') return [{ id: id(801), name: 'Fixture project', teamId: id(902), archivedAt: null }]
-    if (path === '/api/platform/announcements') return { banner: null, articles: [...articles] }
-    if (path === '/api/teams') return [{ id: id(903), name: 'Foreign first', projectId: id(800) },
+    if (path === '/api/v1/tasks/projects') return [{ id: id(801), name: 'Fixture project', teamId: id(902), archivedAt: null }]
+    if (path === '/api/v1/billing-platform/platform/announcements') return { banner: null, articles: [...articles] }
+    if (path === '/api/v1/identity/teams') return [{ id: id(903), name: 'Foreign first', projectId: id(800) },
       { id: id(902), name: 'Selected team', projectId: id(801) }]
-    if (path === `/api/projects/${id(801)}/iterations`) return [...iterations]
-    if (path === `/api/tasks?project=${id(801)}`) return []
+    if (path === `/api/v1/tasks/projects/${id(801)}/iterations`) return [...iterations]
+    if (path === `/api/v1/tasks?project=${id(801)}`) return []
     if (path === '/api/auth/sessions') return sessions
-    if (path === '/api/mcp/agent-access/authorization/in-progress') return null
-    if (path.startsWith('/api/mcp/agent-access/pending?')) {
+    if (path === '/api/v1/integrations/mcp/agent-access/authorization/in-progress') return null
+    if (path.startsWith('/api/v1/integrations/mcp/agent-access/pending?')) {
       const code = new URLSearchParams(path.split('?')[1]).get('code')
       if (code !== 'WXYZ2345') throw new ApiClientError('Invalid code', 'PAIRING_CODE_INVALID', 404)
       return { clientName: 'Fixture pairing program', credentialExpiresAt: '2027-01-01T10:00:00Z',
         requestedScopes: ['boards_read', 'boards_write', 'documents_read', 'documents_write'] }
     }
-    if (path === '/api/mcp/agent-access/credentials') return { credentials: [] }
+    if (path === '/api/v1/integrations/mcp/agent-access/credentials') return { credentials: [] }
     throw new Error(`Unhandled ${path}`)
   },
   postPage: async (path: string, body: { spaceId: string; cursor?: string }) => {
     calls.push({ path, body })
-    if (path !== '/api/knowledge-base/search' || body.spaceId !== id(502)) throw new Error('Wrong selected team scope')
+    if (path !== '/api/v1/knowledge/search' || body.spaceId !== id(502)) throw new Error('Wrong selected team scope')
     return { data: [{ page: { id: id(body.cursor ? 602 : 601), title: body.cursor ? 'More selected reply' : 'Selected reply',
       kind: 'document', spaceId: id(502), status: 'draft', summary: 'Reusable response' }, snippet: '' }],
     meta: { nextCursor: body.cursor ? null : 'more' } }
   },
   post: async (path: string, body: Record<string, unknown>) => {
     calls.push({ path, body })
-    if (path === '/api/apps/custom') {
+    if (path === '/api/v1/integrations/apps/custom') {
       throw new ApiClientError('Invalid request payload', 'VALIDATION_ERROR', 400,
         { fieldErrors: { url: ['Invalid URL'] } })
     }
     if (failed) throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
-    if (path === '/api/mcp/agent-access/decide') return { approved: body.approve }
-    if (path === '/api/policy/rules') {
+    if (path === '/api/v1/integrations/mcp/agent-access/decide') return { approved: body.approve }
+    if (path === '/api/v1/workflows/policy/rules') {
       const row = { ...rules[1]!, ...body, id: id(100) }; rules.unshift(row as typeof rules[number]); return row
     }
-    if (path === '/api/platform/announcements/news') {
+    if (path === '/api/v1/billing-platform/platform/announcements/news') {
       const row = { ...articles[0]!, ...body, id: id(100) }
       articles.unshift(row as typeof articles[number]); return row
     }
-    if (path === `/api/projects/${id(801)}/iterations`) {
+    if (path === `/api/v1/tasks/projects/${id(801)}/iterations`) {
       const row = { id: id(700), projectId: id(801), ...body, goal: null, status: 'planned',
         startDate: null, endDate: null, capacity: null, position: 0, completedAt: null,
         taskCount: 0, pointsTotal: 0, pointsDone: 0 }; iterations.push(row); return row
     }
-    if (path === `/api/knowledge-base/spaces/${id(502)}/pages`) return {
+    if (path === `/api/v1/knowledge/spaces/${id(502)}/pages`) return {
       id: id(610), spaceId: id(502), title: body.title,
       latestVersion: { id: id(611), body: body.body },
     }
-    if (path === `/api/knowledge-base/pages/${id(610)}/publish`) {
+    if (path === `/api/v1/knowledge/pages/${id(610)}/publish`) {
       if (body.expectedVersionId !== id(611)) throw new Error('Publish must pin the owner-written version')
       return { id: id(610), spaceId: id(502), status: 'published', latestVersion: { id: id(611) } }
     }
@@ -110,10 +110,10 @@ const client = {
   // The banner and an existing article save as they change, each write the whole record.
   put: async (path: string, body: Record<string, unknown>) => {
     calls.push({ path, body })
-    if (path === '/api/platform/announcements/banner') {
+    if (path === '/api/v1/billing-platform/platform/announcements/banner') {
       return { id: id(950), active: false, linkUrl: null, text: '', ...body, revision: '1', updatedAt: stamp }
     }
-    const article = articles.find((row) => path === `/api/platform/announcements/news/${row.id}`)
+    const article = articles.find((row) => path === `/api/v1/billing-platform/platform/announcements/news/${row.id}`)
     if (article) return Object.assign(article, body, { publishedAt: body.published ? stamp : null })
     throw new Error(`Unhandled ${path}`)
   },

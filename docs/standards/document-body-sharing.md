@@ -27,11 +27,11 @@ proofs are prepared before locks and consumed without network fallback under the
 page/dispatch locks. Native local installs retain current local membership checks.
 No copied identity or durable UOA membership is introduced.
 
-The review API is `GET /api/knowledge-base/pages/:pageId/project-body-disclosure`.
+The review API is `GET /api/v1/knowledge/pages/:pageId/project-body-disclosure`.
 Its response names the exact body, version, project and body/basis hashes. `POST`
 to that same route accepts only versionId, projectId, contentHash and basisHash.
 A stale or different publication/body/basis is refused. Revocation uses the
-existing owner-only `DELETE /api/disclosure-grants/:grantId` lifecycle and the
+existing owner-only `DELETE /api/v1/workflows/disclosure-grants/:grantId` lifecycle and the
 same dialog's **Stop sharing** action.
 
 Every use rechecks the live grant, publisher's current source access, project

@@ -12,7 +12,7 @@ export const useKnowledgeItemRead = (pathname: string, listedSpaceIds: string[])
   const pageId = target && !listedSpaceIds.includes(target.spaceId) ? target.pageId : undefined
   const query = useQuery({
     queryKey: knowledgeKeys.itemAccess(pageId),
-    queryFn: () => api.get(`/api/knowledge-base/directory/pages/${pageId}`, KnowledgeDirectoryPageSchema),
+    queryFn: () => api.get(`/api/v1/knowledge/directory/pages/${pageId}`, KnowledgeDirectoryPageSchema),
     enabled: Boolean(pageId),
     staleTime: 0,
   })

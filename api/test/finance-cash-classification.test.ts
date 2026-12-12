@@ -71,7 +71,7 @@ async function classificationWorld(t: test.TestContext) {
 
 dbTest('cash labels are scoped and idempotent, and the original entry records its category', async t => {
   const { db, user, actor, other, app, openAccount, writeLabel } = await classificationWorld(t)
-  const labelsPath = '/api/finance/cash/labels'
+  const labelsPath = '/api/v1/finance/cash/labels'
   const initial = await app.inject({ url: labelsPath })
   assert.equal(initial.statusCode, 200)
   assert.equal(initial.headers['cache-control'], 'private, no-store')
@@ -120,7 +120,7 @@ dbTest('cash classification keeps team scope, archived references and immutable 
   await assert.rejects(classify({ ...valid, tagIds: [foreignTag] }), { code: 'not_found' })
   await assert.rejects(classify({ ...valid, splits: [{ categoryId: paper, amount: '-89' }] }), { code: 'invalid' })
   const receipt = randomUUID()
-  const path = '/api/finance/cash/transactions/' + entryId + '/classification'
+  const path = '/api/v1/finance/cash/transactions/' + entryId + '/classification'
   const send = () => app.inject({ url: path, method: 'POST', headers: { origin }, payload: { key: receipt, command: valid } })
   const accepted = await send()
   assert.equal(accepted.statusCode, 200, accepted.body)

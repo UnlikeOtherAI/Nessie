@@ -20,7 +20,7 @@ import { taskActorFromContext } from './task-labels.js'
 import { taskReadableBy, taskViewerOf } from './tasks.js'
 
 /**
- * What `GET /api/related` reads for a signed-in person
+ * What `GET /api/v1/messaging/related` reads for a signed-in person
  * (docs/plans/2026-12-09-nessie-ontology/step3-related-sweep.md): each seed
  * kind's own admission and each group's owner reader. The service in
  * `@nessie/retrieval` knows no kind and no link; every rule below is the

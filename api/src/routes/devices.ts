@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import {
   DeviceTokenRecordSchema,
@@ -19,11 +20,11 @@ import type { RouteDeps } from './types.js'
 export const registerDeviceRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
 
-  // POST /api/devices — register or refresh a native device token. A token is
+  // POST /api/v1/messaging/devices — register or refresh a native device token. A token is
   // one physical installation. A cross-account transfer requires its retained
   // proof or its pre-registered recovery key, then atomically moves it without
   // leaking old alerts.
-  app.post('/api/devices', async (request, reply) => {
+  app.post('/api/v1/messaging/devices', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -62,16 +63,16 @@ export const registerDeviceRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     )
   })
 
-  // DELETE /api/devices/:token — unregister the caller's own token. The record
+  // DELETE /api/v1/messaging/devices/:token — unregister the caller's own token. The record
   // becomes a non-deliverable tombstone instead of being deleted: preserving a
   // generation newer than this session rejects any request already in flight.
-  app.delete('/api/devices/:token', async (request, reply) => {
+  app.delete('/api/v1/messaging/devices/:token', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { token } = request.params as { token: string }
+    const { token } = routeParams(request.params, 'token')
     if (!token) {
       sendApiError(reply, 400, 'VALIDATION_ERROR', 'Token is required', 'token')
       return reply

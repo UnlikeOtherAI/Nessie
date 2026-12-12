@@ -30,7 +30,7 @@ export const useClientsSmsNumbers = (audience: Audience, enabled = true) => {
   const { me } = useAuthSession()
   return useApiQuery({
     enabled: enabled && Boolean(me?.user.id && me.context.teamId),
-    queryFn: (api) => api.get(`/api/comms/sms/numbers?audience=${audience}`, z.array(number)),
+    queryFn: (api) => api.get(`/api/v1/comms/sms/numbers?audience=${audience}`, z.array(number)),
     queryKey: customerCommsKeys.smsNumbers(me?.user.id, me?.context.teamId, audience),
   })
 }
@@ -40,7 +40,7 @@ export const useClientsSmsConnection = () =>
     waitForInvalidation: true,
     invalidate: [customerCommsKeys.all],
     mutationFn: async (api, choice: { audience: Audience; id: string; revision: number }) =>
-      z.object({ endpointId: z.string().uuid() }).parse(await api.post('/api/comms/sms/connect', choice)),
+      z.object({ endpointId: z.string().uuid() }).parse(await api.post('/api/v1/comms/sms/connect', choice)),
   })
 
 export const usePersonalSmsThreads = (endpointId: string) => {
@@ -52,7 +52,7 @@ export const usePersonalSmsThreads = (endpointId: string) => {
     initialPageParam: null as z.infer<typeof cursor> | null,
     queryFn: ({ pageParam }) =>
       api.get(
-        withQueryParams(`/api/comms/sms/numbers/${encodeURIComponent(endpointId)}/messages`, pageParam ?? undefined),
+        withQueryParams(`/api/v1/comms/sms/numbers/${encodeURIComponent(endpointId)}/messages`, pageParam ?? undefined),
         threads,
       ),
     getNextPageParam: (page) => page.next,
