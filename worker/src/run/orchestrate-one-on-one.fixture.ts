@@ -239,7 +239,11 @@ export const roomFixture = (options: {
       thread: {
         findUnique: async () => ({
           metadata: options.threadMetadata, _count: { ticketWork: 0 },
-          channel: { systemChannelType: options.channel.systemChannelType ?? null, dashboardId: null, agentMailbox: null },
+          channel: {
+            systemChannelType: options.channel.systemChannelType ?? null,
+            dashboardId: null,
+            agentMailbox: null,
+          },
         }),
         findFirst: async () => ({ id: THREAD_ID }),
       },
