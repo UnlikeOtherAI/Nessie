@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { MailboxEndpoints } from '@nessie/agent-mail'
 
 import {
@@ -6,6 +6,8 @@ import {
   type MailboxConnectionRow,
 } from './mailbox-connection-endpoints.js'
 import { mailboxConnectionFailureMessage } from './mailbox-connections.js'
+import { mailboxPersonalAssistantWhere } from './mailbox-agent-access.js'
+import { markMailboxNeedsReauthorizationWithHealth } from './connection-health.js'
 
 /**
  * Which connected mailbox a run may touch, and as whom.
@@ -58,14 +60,24 @@ export type ReachableMailbox = {
  * from the wrong address is not recoverable.
  */
 export const listReachableMailboxes = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; agentId: string; effectiveUserId: string | null },
+  prisma: PrismaClient | Prisma.TransactionClient,
+  input: { organizationId: string; agentId: string; effectiveUserId: string | null; teamId?: string | null },
 ): Promise<ReachableMailbox[]> => {
+  const agent = await prisma.agent.findFirst({
+    where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null,
+      OR: [{ systemManaged: false }, ...(input.effectiveUserId
+        ? [mailboxPersonalAssistantWhere(input.effectiveUserId)] : [])] },
+    select: { systemManaged: true },
+  })
+  if (!agent) return []
   const rows = await prisma.mailboxConnection.findMany({
     orderBy: { createdAt: 'asc' },
     where: {
-      agentAccess: { some: { agentId: input.agentId } },
+      agentAccess: { some: { agentId: input.agentId,
+        ...(agent.systemManaged ? { grantedByUserId: input.effectiveUserId } : {}) } },
       organizationId: input.organizationId,
+      clientsOnly: false,
+      ...(agent.systemManaged ? { ownerUserId: input.effectiveUserId, teamId: null } : {}),
       // A disabled or reauthorization-pending mailbox is deliberately absent
       // rather than present-and-failing: the tool says there is no mailbox, and
       // the connector card is where the remedy lives.
@@ -84,7 +96,7 @@ export const listReachableMailboxes = async (
       })
       continue
     }
-    if (!connection.teamId) continue
+    if (!connection.teamId || (input.teamId !== undefined && connection.teamId !== input.teamId)) continue
     reachable.push({
       basis: { scopeId: connection.teamId, scopeType: 'team' },
       connection,
@@ -102,12 +114,13 @@ export const listReachableMailboxes = async (
  * refusal names the connections so the model can pass an id and carry on.
  */
 export const resolveMailboxForToolCall = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: {
     organizationId: string
     agentId: string
     effectiveUserId: string | null
     connectionId?: string | null
+    teamId?: string | null
   },
 ): Promise<ReachableMailbox> => {
   const reachable = await listReachableMailboxes(prisma, input)
@@ -166,12 +179,12 @@ export const openMailboxEndpoints = async (
 export const markMailboxNeedsReauthorization = async (
   prisma: PrismaClient,
   connectionId: string,
+  capturedOwner?: { ownerUserId: string | null; ownershipRevision: number },
 ): Promise<void> => {
-  await prisma.mailboxConnection.updateMany({
-    data: {
-      status: 'needs_reauthorization',
-      statusReason: mailboxConnectionFailureMessage('credential_rejected'),
-    },
-    where: { id: connectionId, status: 'active' },
+  // The one transition that also tells a personal mailbox's owner, once.
+  await markMailboxNeedsReauthorizationWithHealth(prisma, {
+    connectionId,
+    statusReason: mailboxConnectionFailureMessage('credential_rejected'),
+    ...(capturedOwner ? { capturedOwner } : {}),
   })
 }

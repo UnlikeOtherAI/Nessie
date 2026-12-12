@@ -1,17 +1,11 @@
-use std::ffi::OsStr;
+use std::{collections::BTreeMap, ffi::OsStr};
 
 use tauri::utils::config::Color;
-use tauri::{Theme, WebviewWindow};
+use tauri::{Manager, Theme, WebviewWindow};
 
 /// The desktop frame the admin paints is decided by the shell, never by a user
 /// agent string, so the platform is published before any other init script runs.
-const DESKTOP_INIT_SCRIPT: &str = concat!(
-    include_str!("desktop_notifications_init.js"),
-    // Both files end in an IIFE. A semicolon prevents the second one from
-    // being parsed as a call on the first one's undefined return value.
-    "\n;\n",
-    include_str!("desktop_build_freshness_init.js")
-);
+const DESKTOP_INIT_SCRIPT: &str = include_str!("desktop_notifications_init.js");
 
 /// Windows has no dock badge; its taskbar button carries a small overlay icon.
 #[cfg(windows)]
@@ -39,12 +33,15 @@ pub fn desktop_platform() -> &'static str {
 
 /// The platform literal is injected as JSON so the value can never terminate the
 /// assignment it sits in, whatever a future platform name looks like.
-pub fn desktop_init_script(platform: &str) -> String {
+pub fn desktop_init_script(platform: &str, admin_origin: &str) -> String {
     let literal = serde_json::to_string(platform)
         .expect("a platform literal must serialize as a JSON string");
     format!(
-        "window.__nessieDesktopPlatform = {literal};\nwindow.__nessieDirectUpdater = {};\n{DESKTOP_INIT_SCRIPT}",
+        "window.__nessieLocalDictation = true;\nwindow.__nessieNativeDictationControls = true;\nwindow.__nessieDesktopPlatform = {literal};\nwindow.__nessieNativeAdminOrigin = {};\nwindow.__nessieDirectUpdater = {};\nwindow.__nessieAppStore = {};\n{DESKTOP_INIT_SCRIPT}",
+        serde_json::to_string(admin_origin.trim_end_matches('/'))
+            .expect("the admin origin must serialize"),
         cfg!(feature = "direct-updater"),
+        cfg!(feature = "app-store"),
     )
 }
 
@@ -131,11 +128,25 @@ pub fn window_theme(scheme: &str) -> Option<Theme> {
 /// Best-effort like the badge: a platform that ignores either call is not a
 /// reason to fail the page's render.
 #[tauri::command]
-pub fn desktop_set_chrome(window: WebviewWindow, background: String, scheme: String) -> bool {
-    let painted = parse_css_colour(&background)
+pub fn desktop_set_chrome(
+    window: WebviewWindow,
+    background: String,
+    scheme: String,
+    appearance: Option<BTreeMap<String, String>>,
+) -> bool {
+    let background = parse_css_colour(&background);
+    let theme = window_theme(&scheme);
+    let painted = background
         .is_some_and(|colour| window.set_background_color(Some(colour)).is_ok());
-    if let Some(theme) = window_theme(&scheme) {
+    if let Some(theme) = theme {
         let _ = window.set_theme(Some(theme));
+    }
+    if let Some(appearance) = appearance {
+        if crate::local_inference::require_local_inference_caller(&window).is_ok() {
+            crate::dictation_native::NativeDictation::publish_appearance(
+                window.app_handle(), theme, background, &appearance,
+            );
+        }
     }
     painted
 }
@@ -191,7 +202,7 @@ mod tests {
 
     #[test]
     fn publishes_the_platform_before_the_existing_init_scripts_run() {
-        let script = desktop_init_script("linux");
+        let script = desktop_init_script("linux", "https://app.nessie.works");
         let published = script
             .find("window.__nessieDesktopPlatform = \"linux\";")
             .expect("the platform must be published");
@@ -199,16 +210,25 @@ mod tests {
             .find("__nessieDesktopRequestNotificationPermission")
             .expect("the notification bridge must still be included");
         assert!(published < notifications);
-        assert!(script.contains("\n;\n"));
-        assert!(script.contains("__nessieBuildFreshnessInstalled"));
+        assert!(script.contains("window.__nessieNativeAdminOrigin = \"https://app.nessie.works\";"));
+        assert!(!script.contains("checkForFreshBuild"));
     }
 
     #[test]
     fn publishes_direct_update_availability_before_the_admin_loads() {
-        let script = desktop_init_script("linux");
+        let script = desktop_init_script("linux", "https://app.nessie.works");
         assert!(script.contains(&format!(
             "window.__nessieDirectUpdater = {};",
             cfg!(feature = "direct-updater")
+        )));
+    }
+
+    #[test]
+    fn publishes_whether_this_is_the_app_store_build_before_the_admin_loads() {
+        let script = desktop_init_script("macos", "https://app.nessie.works");
+        assert!(script.contains(&format!(
+            "window.__nessieAppStore = {};",
+            cfg!(feature = "app-store")
         )));
     }
 

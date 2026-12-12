@@ -1,38 +1,35 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  MailSurfaceDoorwayMetadataSchema,
-  type ConnectedMailAccountRecord,
-  type ConnectedMailThreadSummary,
-  type MailSurfaceDoorwayMetadata,
-} from '@nessie/schemas'
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ConnectedMailAccountRecord, ConnectedMailThreadSummary } from '@nessie/schemas'
+
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 import { GmailDraftCardView } from './GmailDraftCard'
 import { EmailChatCard } from './EmailChatCard'
 import { useGmailDraft, useSendGmailDraft } from '../../../facades/gmail/hooks'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { Dialog } from '../../shared/Dialog'
 import { QueryState } from '../../shared/QueryState'
-import { ConnectedMailComposeDialog } from '../connected-mail/ConnectedMailComposeDialog'
 import { ConnectedMailConversationView } from '../connected-mail/ConnectedMailConversation'
 import { MailboxThreadList, MailboxWorkspace, type MailboxThreadSummary } from '../mailbox/MailboxWorkspace'
-import { mailPath, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../../../facades/mail/hooks'
-import { useOpenMailSettings } from '../connected-mail/useOpenMailSettings'
+import { mailPath, mailReplyPath, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../../../facades/mail/hooks'
+import { useMarkConnectedMailRead } from '../../../facades/mail/read-state'
+import { useOpenMailSettings } from '../../shared/useOpenMailSettings'
+import { mailDoorwayShowsEmails, readMailSurfaceDoorway, type MailSurfaceDoorway } from './mail-surface-doorway'
 
-export type MailSurfaceDoorway = MailSurfaceDoorwayMetadata
-
-export const readMailSurfaceDoorway = (metadata: Record<string, unknown> | undefined): MailSurfaceDoorway | null => {
-  const parsed = MailSurfaceDoorwayMetadataSchema.safeParse(metadata?.mailSurfaceDoorway)
-  return parsed.success ? parsed.data : null
-}
+// The composer loads when a draft doorway opens, not with every mail card.
+const ConnectedMailComposeDialog = lazyDoorway(() => import('../connected-mail/ConnectedMailComposeDialog')
+  .then((module) => module.ConnectedMailComposeDialog))
 
 const doorwayPath = (doorway: MailSurfaceDoorway, replyMessageId?: string): string => {
   const root = mailPath({ accountId: doorway.accountId, source: doorway.source })
-  if (doorway.mode === 'thread' && doorway.threadId) return `${root}/threads/${encodeURIComponent(doorway.threadId)}`
-  if (doorway.mode !== 'compose') return root
+  const folderQuery = doorway.folder ? `?folder=${encodeURIComponent(doorway.folder)}` : ''
+  if (doorway.mode === 'thread' && doorway.threadId) return `${root}/threads/${encodeURIComponent(doorway.threadId)}${folderQuery}`
+  if (doorway.mode !== 'compose') return `${root}${folderQuery}`
   const params = new URLSearchParams()
+  if (doorway.folder) params.set('folder', doorway.folder)
   if (doorway.threadId) params.set('threadId', doorway.threadId)
   if (doorway.draftId) params.set('draftId', doorway.draftId)
   // `threadId` alone names the conversation to read; `reply` is what makes the
@@ -113,12 +110,13 @@ const asMailboxThread = (thread: ConnectedMailThreadSummary): MailboxThreadSumma
 })
 
 /** Account-wide navigation keeps using the canonical mailbox list. */
-const MailSurfaceAccountPreview = ({ account, onSelect }: {
+const MailSurfaceAccountPreview = ({ account, folder, onSelect }: {
   account: ConnectedMailAccountRecord
+  folder?: string
   onSelect: (threadId: string) => void
 }) => {
   const { t } = useTranslation('channels')
-  const threads = useConnectedMailThreads({ accountId: account.id, source: account.source }, {
+  const threads = useConnectedMailThreads({ accountId: account.id, source: account.source, folder: folder ?? 'INBOX' }, {
     pageSize: 10, query: '', unreadOnly: false,
   })
   const items = threads.data?.items ?? []
@@ -149,15 +147,16 @@ let openDoorwayMessageId: string | null = null
 
 /** A message-local, content-free pointer. It rechecks entitlement before an
  * offer and disables the live body query until the shared overlay is visible. */
-export const MailSurfaceDoorwayChip = ({ messageId, metadata }: {
+export const MailSurfaceDoorwayChip = ({ messageId, metadata, projectedReceipt = false }: {
+  projectedReceipt?: boolean
   messageId: string
   metadata: Record<string, unknown> | undefined
 }) => {
   const doorway = readMailSurfaceDoorway(metadata)
-  if (doorway && (doorway.mode === 'thread' || doorway.threadIds?.length)) {
-    return <EmailChatCard doorway={doorway} />
+  if (doorway && mailDoorwayShowsEmails(doorway)) {
+    return <EmailChatCard projectedReceipt={projectedReceipt} doorway={doorway} />
   }
-  return <MailSurfaceLauncher messageId={messageId} metadata={metadata} />
+  return !projectedReceipt && <MailSurfaceLauncher messageId={messageId} metadata={metadata} />
 }
 
 const MailSurfaceLauncher = ({ messageId, metadata }: {
@@ -168,7 +167,7 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
   // rebuilt the storage key on every parent re-render.
   const { t } = useTranslation('channels')
   const doorway = useMemo(() => readMailSurfaceDoorway(metadata), [metadata])
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const openMailSettings = useOpenMailSettings()
   const layout = useNavigationLayout()
   const accounts = useConnectedMailAccounts(Boolean(doorway))
@@ -178,8 +177,11 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
   const targetRef = useRef<HTMLDivElement | null>(null)
   const ownsOverlayMarkerRef = useRef(false)
   const storageKey = useMemo(() => doorway ? `mail-doorway-offered:${messageId}` : null, [doorway, messageId])
+  const markRead = useMarkConnectedMailRead()
+  const [humanOpened, setHumanOpened] = useState(false)
+  const markedSelection = useRef<string | null>(null)
   const conversation = useConnectedMailConversation(
-    doorway ? { accountId: doorway.accountId, source: doorway.source } : null,
+    doorway ? { accountId: doorway.accountId, source: doorway.source, folder: doorway.folder } : null,
     doorway?.threadId,
     open && Boolean(account),
   )
@@ -190,14 +192,18 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
   // the observer effect below is not restarted every time the account list
   // changes identity.
   const refetchAccounts = accounts.refetch
-  const checkAndOpen = useCallback(async (): Promise<ConnectedMailAccountRecord | null> => {
+  const checkAndOpen = useCallback(async (explicit = false): Promise<ConnectedMailAccountRecord | null> => {
     if (!doorway) return null
     setAccessError(null)
+    // Every way a draft opens — the offer on scrolling into view, Edit, the draft
+    // preview's Edit — passes through this access check, so the composer loads beside it.
+    if (doorway.mode === 'compose') ConnectedMailComposeDialog.preload()
     try {
       const refreshed = await refetchAccounts({ throwOnError: true })
       const next = findAccount(refreshed.data, doorway)
       if (!next) { setAccessError(t('child.mailDoorway.emailUnavailable')); return null }
       setAccount(next)
+      setHumanOpened(explicit)
       setOpen(true)
       return next
     } catch {
@@ -229,6 +235,16 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
     observer.observe(targetRef.current)
     return () => observer.disconnect()
   }, [checkAndOpen, doorway, messageId, storageKey])
+
+  useEffect(() => {
+    if (!humanOpened || !open || !doorway || doorway.mode !== 'thread' || !conversation.data?.messages.length) return
+    const messageIds = conversation.data.messages.map((message) => message.id)
+    const identity = JSON.stringify([doorway.source, doorway.accountId, doorway.folder, doorway.threadId, messageIds])
+    if (markedSelection.current === identity) return
+    markedSelection.current = identity
+    markRead.mutate({ address: { source: doorway.source, accountId: doorway.accountId, folder: doorway.folder },
+      threadId: conversation.data.id, messageIds })
+  }, [conversation.data, doorway, humanOpened, markRead, open])
 
   // A route change can unmount an open doorway without invoking Dialog.onClose.
   // Release only the marker this instance claimed, so a different message's
@@ -263,6 +279,7 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
     } catch { /* no-op */ }
     ownsOverlayMarkerRef.current = false
     setOpen(false)
+    setHumanOpened(false)
     setAccount(null)
   }
   const openMail = async () => {
@@ -270,10 +287,12 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
     close()
     navigate(doorwayPath(doorway, replyTo?.id))
   }
+  const preloadComposer = doorway.mode === 'compose' ? ConnectedMailComposeDialog.preload : undefined
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="mail-surface-doorway" ref={targetRef}>
       <span className="text-xs text-[color:var(--tx2)]">{title}</span>
-      {!isGmailDraftDoorway ? <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => void checkAndOpen()} type="button">{doorway.mode === 'compose' ? t('child.mailDoorway.edit') : t('child.mailDoorway.openMail')}</button> : null}
+      {!isGmailDraftDoorway ? <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => void checkAndOpen(true)}
+        onFocus={preloadComposer} onPointerEnter={preloadComposer} type="button">{doorway.mode === 'compose' ? t('child.mailDoorway.edit') : t('child.mailDoorway.openMail')}</button> : null}
       {accessError ? <span aria-live="polite" className="text-xs text-[color:var(--danger)]">{accessError}</span> : null}
       {accessError && matchingAccount ? <button className="text-xs font-semibold text-[color:var(--accent)]" onClick={() => openMailSettings(matchingAccount)} type="button">{t('overhaul.openMailboxSettings')}</button> : null}
       {isGmailDraftDoorway && doorway.draftId && authorizedDoorwayAccount ? (
@@ -285,20 +304,23 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
         />
       ) : null}
       {doorway.mode === 'compose' && authorizedDoorwayAccount && account ? (
-        <ConnectedMailComposeDialog
-          account={authorizedDoorwayAccount}
-          address={{ accountId: authorizedDoorwayAccount.id, source: authorizedDoorwayAccount.source }}
-          gmailDraftId={doorway.draftId}
-          onClose={close}
-          onOpenSettings={() => openMailSettings(authorizedDoorwayAccount)}
-          onSent={close}
-          onStartNewEmail={(id) => {
-            close()
-            navigate(`${mailPath({ accountId: authorizedDoorwayAccount.id, source: authorizedDoorwayAccount.source })}/compose?compose=${id}&new=1`)
-          }}
-          open={open}
-          replyTo={replyTo}
-        />
+        <Suspense fallback={null}>
+          <ConnectedMailComposeDialog
+            account={authorizedDoorwayAccount}
+            address={{ accountId: authorizedDoorwayAccount.id,
+              source: authorizedDoorwayAccount.source, folder: doorway.folder }}
+            gmailDraftId={doorway.draftId}
+            onClose={close}
+            onOpenSettings={() => openMailSettings(authorizedDoorwayAccount)}
+            onSent={close}
+            onStartNewEmail={(id) => {
+              close()
+              navigate(`${mailPath({ accountId: authorizedDoorwayAccount.id, source: authorizedDoorwayAccount.source })}/compose?compose=${id}&new=1${doorway?.folder ? `&folder=${encodeURIComponent(doorway.folder)}` : ''}`)
+            }}
+            open={open}
+            replyTo={replyTo}
+          />
+        </Suspense>
       ) : (
         <Dialog
           onClose={close}
@@ -306,9 +328,17 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
           size={layout === 'single' ? 'full' : 'xl'}
           title={title}
         >
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4" data-testid="mail-surface-doorway-content">
-            {doorway.mode === 'thread' && conversation.data ? <ConnectedMailConversationView conversation={conversation.data} onReply={(message) => { close(); navigate(`${mailPath({ accountId: doorway.accountId, source: doorway.source })}/compose?threadId=${encodeURIComponent(message.threadId)}&reply=${encodeURIComponent(message.id)}`) }} /> : null}
-            {doorway.mode === 'account' && account ? <MailSurfaceAccountPreview account={account} onSelect={(threadId) => { close(); navigate(`${mailPath({ accountId: account.id, source: account.source })}/threads/${encodeURIComponent(threadId)}`) }} /> : null}
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="mail-surface-doorway-content">
+            {doorway.mode === 'thread' && conversation.data ? <ConnectedMailConversationView
+              scopeKey={JSON.stringify([doorway.source, doorway.accountId, doorway.folder, conversation.data.id])}
+              conversation={conversation.data} ownAddress={account?.address}
+              ownAddresses={accounts.data?.filter((item) => item.scope === 'personal').map((item) => item.address)}
+              onReply={(message, mode) => {
+                close()
+                navigate(mailReplyPath({ accountId: doorway.accountId, source: doorway.source,
+                  folder: doorway.folder }, message, mode))
+              }} /> : null}
+            {doorway.mode === 'account' && account ? <MailSurfaceAccountPreview account={account} folder={doorway.folder} onSelect={(threadId) => { close(); navigate(`${mailPath({ accountId: account.id, source: account.source })}/threads/${encodeURIComponent(threadId)}${doorway.folder ? `?folder=${encodeURIComponent(doorway.folder)}` : ''}`) }} /> : null}
             {conversation.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('child.mailDoorway.emailLoadError')}</p> : null}
             <button
               className="mt-3 admin-button admin-button-primary"

@@ -1,13 +1,12 @@
+import { assertServerSubscriptionProvider } from './retirement.js'
 import { createHash } from 'node:crypto'
-import { safeFetch } from '@nessie/runtime'
+import { safeFetch, fetchKimiModelList, fetchProviderModelList } from '@nessie/runtime'
 import {
-  createCodexDeviceFlow,
   createGrokDeviceFlow,
-  OPENAI_AUTH_BASE_URL,
-  OPENAI_CODEX_CLIENT_ID,
   readIdTokenIdentity,
   XAI_OAUTH_CLIENT_ID,
   XAI_OAUTH_ISSUER,
+  XAI_OAUTH_TOKEN_ENDPOINT,
   type DeviceAuthorizationFlow,
 } from './device-auth.js'
 import {
@@ -69,6 +68,17 @@ export const classifyOpenAiShapedFailure = (input: {
   return 'unknown'
 }
 
+/** Kimi overloads 401 for model/plan restrictions. Unknown 401s do not revoke a grant. */
+export const classifyKimiFailure = (input: { status: number; body?: unknown }): SubscriptionFailureKind => {
+  const code = readProviderCode(input.body)
+  if (code === 'model_access_denied' || code === 'model_context_restricted' || code === 'model_not_found') {
+    return 'entitlement'
+  }
+  if (code === 'invalid_api_key' || code === 'invalid_token' || code === 'unauthorized') return 'auth'
+  if (input.status === 401) return 'unknown'
+  return classifyOpenAiShapedFailure(input)
+}
+
 const readProviderCode = (body: unknown): string | null => {
   if (!body || typeof body !== 'object') return null
   const error = (body as { error?: unknown }).error
@@ -98,7 +108,7 @@ const verifyByModelList = async (
 ): Promise<SubscriptionAccountIdentity> => {
   const url = input.url
     ? new URL(input.url)
-    : new URL(input.path ?? '/models', `${input.baseUrl.replace(/\/+$/, '')}/`)
+    : new URL(input.path ?? 'models', `${input.baseUrl.replace(/\/+$/, '')}/`)
   let response: Response
   try {
     response = await safeFetch(
@@ -142,29 +152,24 @@ const verifyByModelList = async (
  */
 const kimiAdapter: SubscriptionProviderAdapter = {
   authStrategy: 'api_key',
-  classifyFailure: classifyOpenAiShapedFailure,
+  classifyFailure: classifyKimiFailure,
   displayName: 'Kimi for Coding',
   key: 'kimi',
-  models: [
-    {
-      description: 'Kimi’s coding-plan model.',
-      displayName: 'Kimi for Coding',
-      model: 'kimi-for-coding',
-    },
-  ],
+  discoverModels: async (bundle) => fetchKimiModelList('https://api.kimi.com/coding', {
+    'x-api-key': bundle.accessToken, 'anthropic-version': '2023-06-01',
+  }),
   termsNote:
     'Runs on your own Kimi for Coding plan and counts against your personal usage limits, not your organisation’s credits. Nessie stores the key so your agents can use it while you are away.',
   transport: {
     baseUrl: 'https://api.kimi.com/coding',
     runtimeProvider: 'kimi',
   },
-  // The coding endpoint speaks Anthropic Messages and exposes no model list, so
-  // the key is accepted on shape here and proven by its first real dispatch,
-  // which fails closed with a named remedy rather than a silent wrong answer.
-  verify: async (bundle) => ({
-    accountLabel: maskApiKey(bundle.accessToken),
-    providerAccountId: fingerprintApiKey(bundle.accessToken),
-  }),
+  verify: async (bundle) => {
+    await fetchKimiModelList('https://api.kimi.com/coding', {
+      'x-api-key': bundle.accessToken, 'anthropic-version': '2023-06-01',
+    })
+    return { accountLabel: maskApiKey(bundle.accessToken), providerAccountId: fingerprintApiKey(bundle.accessToken) }
+  },
 }
 
 /**
@@ -177,19 +182,19 @@ const glmAdapter: SubscriptionProviderAdapter = {
   classifyFailure: classifyOpenAiShapedFailure,
   displayName: 'GLM Coding Plan',
   key: 'glm',
-  models: [
-    { description: 'Z.ai’s flagship GLM model.', displayName: 'GLM-4.6', model: 'glm-4.6' },
-    { description: 'Faster, lighter GLM.', displayName: 'GLM-4.5-Air', model: 'glm-4.5-air' },
-  ],
+  discoverModels: async (bundle) => fetchProviderModelList({
+    url: 'https://api.z.ai/api/coding/paas/v4/models',
+    headers: { Authorization: `Bearer ${bundle.accessToken}` }, provider: 'openai-compatible',
+  }),
   termsNote:
     'Runs on your own GLM coding plan and counts against your personal usage limits, not your organisation’s credits. Nessie stores the key so your agents can use it while you are away.',
   transport: {
-    baseUrl: 'https://api.z.ai/api/paas/v4',
+    baseUrl: 'https://api.z.ai/api/coding/paas/v4',
     runtimeProvider: 'openai-compatible',
   },
   verify: async (bundle) =>
     verifyByModelList({
-      baseUrl: 'https://api.z.ai/api/paas/v4',
+      baseUrl: 'https://api.z.ai/api/coding/paas/v4',
       bundle,
       displayName: 'Z.ai',
     }),
@@ -210,13 +215,10 @@ const deepseekAdapter: SubscriptionProviderAdapter = {
   classifyFailure: classifyOpenAiShapedFailure,
   displayName: 'DeepSeek API',
   key: 'deepseek',
-  models: [
-    {
-      description: 'DeepSeek-V4.1-Flash with tool calling.',
-      displayName: 'DeepSeek Flash',
-      model: 'deepseek-flash',
-    },
-  ],
+  discoverModels: async (bundle) => fetchProviderModelList({
+    url: DEEPSEEK_MODELS_URL,
+    headers: { Authorization: `Bearer ${bundle.accessToken}` }, provider: 'deepseek',
+  }),
   termsNote:
     'Runs against your own DeepSeek API balance, including topped-up or granted balance, not your organisation’s Ledger credits. Nessie stores the key securely so your agents can use it while you are away.',
   // The compiled `deepseek` connector owns the wire dialect: thinking on for
@@ -249,6 +251,7 @@ export const findSubscriptionAdapter = (
 export const requireSubscriptionAdapter = (
   key: string,
 ): SubscriptionProviderAdapter => {
+  assertServerSubscriptionProvider(key)
   const adapter = findSubscriptionAdapter(key)
   if (!adapter) {
     throw new ModelSubscriptionError(
@@ -344,71 +347,6 @@ const refreshOAuthGrant = async (input: {
 }
 
 /**
- * OpenAI Codex on a ChatGPT plan. Nessie runs its own device-code grant against
- * OpenAI's public Codex client and identifies itself with `originator=nessie` —
- * it never reads the Codex CLI's stored credentials, because two apps sharing
- * one grant rotate each other out.
- */
-const codexAdapter: SubscriptionProviderAdapter = {
-  authStrategy: 'oauth_device',
-  classifyFailure: classifyOpenAiShapedFailure,
-  displayName: 'ChatGPT Codex',
-  key: 'openai_codex',
-  models: [
-    { description: 'OpenAI’s Codex model.', displayName: 'GPT-5 Codex', model: 'gpt-5-codex' },
-  ],
-  refresh: async (bundle) =>
-    refreshOAuthGrant({
-      bundle,
-      clientId: OPENAI_CODEX_CLIENT_ID,
-      displayName: 'OpenAI',
-      extraHeaders: { originator: 'nessie' },
-      tokenEndpoint: `${OPENAI_AUTH_BASE_URL}/oauth/token`,
-    }),
-  termsNote:
-    'Signs in to your own ChatGPT account and runs against your plan’s limits, not your organisation’s credits. Nessie keeps its own sign-in, separate from the Codex CLI, so the two never sign each other out. Check that your plan permits use from other tools.',
-  transport: {
-    baseUrl: 'https://chatgpt.com/backend-api/codex',
-    runtimeProvider: 'codex-subscription',
-  },
-  transportHeaders: (bundle) => {
-    const accountId = bundle.idToken
-      ? readChatgptAccountId(bundle.idToken)
-      : undefined
-    return {
-      'OpenAI-Beta': 'responses=experimental',
-      originator: 'nessie',
-      ...(accountId ? { 'chatgpt-account-id': accountId } : {}),
-    }
-  },
-  // The device flow already proved the account through the id_token; a second
-  // probe would spend a generation to learn nothing new.
-  verify: async (bundle) =>
-    bundle.idToken
-      ? readIdTokenIdentity(bundle.idToken, {
-        audience: OPENAI_CODEX_CLIENT_ID,
-        issuer: OPENAI_AUTH_BASE_URL,
-      })
-      : { providerAccountId: fingerprintApiKey(bundle.refreshToken ?? bundle.accessToken) },
-}
-
-/** ChatGPT routes Codex requests per team account, named in the id_token. */
-const readChatgptAccountId = (idToken: string): string | undefined => {
-  const payloadPart = idToken.split('.')[1]
-  if (!payloadPart) return undefined
-  try {
-    const claims = JSON.parse(
-      Buffer.from(payloadPart, 'base64url').toString('utf8'),
-    ) as Record<string, unknown>
-    const auth = (claims['https://api.openai.com/auth'] ?? {}) as Record<string, unknown>
-    const id = auth.chatgpt_account_id
-    return typeof id === 'string' && id.trim().length > 0 ? id : undefined
-  } catch {
-    return undefined
-  }
-}
-
-/**
  * xAI Grok on a SuperGrok plan. Standard OIDC discovery plus RFC 8628 device
  * code — no loopback listener anywhere. xAI's consent screen may name "Grok
  * Build", because this is xAI's shared public client; the linking copy says so.
@@ -418,22 +356,23 @@ const grokAdapter: SubscriptionProviderAdapter = {
   classifyFailure: classifyOpenAiShapedFailure,
   displayName: 'Grok (SuperGrok)',
   key: 'grok',
-  models: [
-    { description: 'xAI’s flagship Grok model.', displayName: 'Grok 4', model: 'grok-4' },
-    { description: 'Fast Grok model for coding.', displayName: 'Grok Code Fast', model: 'grok-code-fast-1' },
-  ],
+  discoverModels: async (bundle) => fetchProviderModelList({
+    url: 'https://api.x.ai/v1/models',
+    headers: { Authorization: `Bearer ${bundle.accessToken}`, 'X-XAI-Token-Auth': 'xai-grok-cli' },
+    provider: 'openai-compatible',
+  }),
   refresh: async (bundle) =>
     refreshOAuthGrant({
       bundle,
       clientId: XAI_OAUTH_CLIENT_ID,
       displayName: 'xAI',
-      tokenEndpoint: `${XAI_OAUTH_ISSUER}/oauth/token`,
+      tokenEndpoint: XAI_OAUTH_TOKEN_ENDPOINT,
     }),
   termsNote:
     'Signs in to your own xAI account and runs against your SuperGrok plan’s limits, not your organisation’s credits. xAI may show “Grok Build” on the consent screen, because Nessie uses xAI’s shared sign-in app. Your account needs an eligible subscription.',
   transport: {
-    baseUrl: 'https://cli-chat-proxy.grok.com/v1',
-    runtimeProvider: 'openai-compatible',
+    baseUrl: 'https://api.x.ai/v1',
+    runtimeProvider: 'grok-subscription',
   },
   transportHeaders: () => ({ 'X-XAI-Token-Auth': 'xai-grok-cli' }),
   verify: async (bundle) =>
@@ -449,7 +388,7 @@ const grokAdapter: SubscriptionProviderAdapter = {
 export const deviceFlowForAdapter = (
   key: SubscriptionProviderKey,
 ): DeviceAuthorizationFlow | null => {
-  if (key === 'openai_codex') return createCodexDeviceFlow()
+  assertServerSubscriptionProvider(key)
   if (key === 'grok') return createGrokDeviceFlow()
   return null
 }
@@ -464,5 +403,4 @@ const ADAPTERS: Partial<Record<SubscriptionProviderKey, SubscriptionProviderAdap
   glm: glmAdapter,
   grok: grokAdapter,
   kimi: kimiAdapter,
-  openai_codex: codexAdapter,
 }

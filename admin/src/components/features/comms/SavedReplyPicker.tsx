@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../shared/LoadMoreButton'
 import { useEffect, useImperativeHandle, useState, type Ref, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -33,6 +34,11 @@ type SavedReplyPickerProps = {
    */
   query?: string
   keyboardRef?: Ref<SavedReplyKeyboard>
+  /**
+   * Saves what is in the editor as a reply of its own; absent while there is
+   * nothing written. Offered from the toolbar button, never over a `/`.
+   */
+  onSaveDraft?: () => void
 }
 
 const SEARCH_DEBOUNCE_MS = 200
@@ -43,7 +49,7 @@ const SEARCH_DEBOUNCE_MS = 200
  * published version; a visible writer draft is never reply text.
  */
 export const SavedReplyPicker = ({
-  anchorRect = null, anchorRef, keyboardRef, onClose, onSelect, open, query, teamId,
+  anchorRect = null, anchorRef, keyboardRef, onClose, onSaveDraft, onSelect, open, query, teamId,
 }: SavedReplyPickerProps) => {
   const { t } = useTranslation('commsSavedReplies')
   const api = useApiClient()
@@ -161,12 +167,21 @@ export const SavedReplyPicker = ({
               {selectionError ? <p role="alert" className="px-3 py-2 text-sm text-[color:var(--danger-text)]">
                 {t('picker.unavailable')}
               </p> : null}
-              {replies.hasNextPage ? <button className="admin-button admin-button-secondary admin-button-compact mx-2 my-1"
-                disabled={replies.isFetchingNextPage} onClick={() => void replies.fetchNextPage()} type="button">
+              <LoadMoreButton className="admin-button admin-button-secondary admin-button-compact mx-2 my-1" query={replies}>
                 {t('more')}
-              </button> : null}
+              </LoadMoreButton>
             </div>}
           </QueryState>
+          {query === undefined ? (
+            <div className="comms-reply-picker-foot">
+              {onSaveDraft ? (
+                <button className="comms-text-button" onClick={onSaveDraft} type="button">
+                  {t('picker.saveDraft')}
+                </button>
+              ) : null}
+              <span>{t('picker.slashTip')}</span>
+            </div>
+          ) : null}
         </> : <p className="p-3 text-sm text-[color:var(--tx2)]">
           {t('noSpaces')}{' '}<Link to="/comms/saved-replies">{t('manage')}</Link>
         </p>}

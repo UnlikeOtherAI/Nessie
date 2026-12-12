@@ -1,8 +1,6 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { useQuery,
+  useQueryClient, } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { accountKeys } from '../accounts/keys'
@@ -28,7 +26,7 @@ export type GmailDraftView = {
   bcc: string[]
   subject: string
   body: string
-  attachments: { filename: string; mimeType: string; sizeBytes: number }[]
+  attachments: { filename: string; mimeType: string; sizeBytes: number; fingerprint?: string }[]
   editable: boolean
   unsupportedReason: 'attachments' | 'non_plain_content' | null
 }

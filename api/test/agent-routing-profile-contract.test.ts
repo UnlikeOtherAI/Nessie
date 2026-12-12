@@ -7,7 +7,7 @@ import { AgentRecordSchema } from '@nessie/schemas'
 import {
   CreateAgentBodySchema,
   UpdateAgentBodySchema,
-} from '../src/sections/agents/contracts/agents.js'
+} from '../src/contracts/agents.js'
 
 /**
  * `Agent.routingProfileId` is a server/bootstrap-only column: no client sends
@@ -21,24 +21,23 @@ import {
 
 test('the agent create contract does not advertise routingProfileId', () => {
   assert.equal(
-    Object.keys(CreateAgentBodySchema.shape).includes('routingProfileId'),
+    Object.keys(CreateAgentBodySchema.innerType().shape).includes('routingProfileId'),
     false,
   )
 })
 
-test('a create body carrying routingProfileId parses without it', () => {
+test('a create body carrying routingProfileId is rejected', () => {
   const parsed = CreateAgentBodySchema.safeParse({
     name: 'Router',
     routingProfileId: randomUUID(),
   })
-  assert.equal(parsed.success, true)
-  assert.equal(
-    parsed.success ? Object.hasOwn(parsed.data, 'routingProfileId') : true,
-    false,
-  )
+  assert.equal(parsed.success, false)
+  if (!parsed.success) {
+    assert.deepEqual(parsed.error.issues.map((issue) => issue.code), ['unrecognized_keys'])
+  }
 })
 
-test('the agent update contract likewise carries no routingProfileId', () => {
+test('the agent update contract likewise rejects routingProfileId', () => {
   assert.equal(
     Object.keys(UpdateAgentBodySchema.shape).includes('routingProfileId'),
     false,
@@ -47,11 +46,10 @@ test('the agent update contract likewise carries no routingProfileId', () => {
     name: 'Router',
     routingProfileId: randomUUID(),
   })
-  assert.equal(parsed.success, true)
-  assert.equal(
-    parsed.success ? Object.hasOwn(parsed.data, 'routingProfileId') : true,
-    false,
-  )
+  assert.equal(parsed.success, false)
+  if (!parsed.success) {
+    assert.deepEqual(parsed.error.issues.map((issue) => issue.code), ['unrecognized_keys'])
+  }
 })
 
 test('the agent record contract does not promise a routing profile either', () => {

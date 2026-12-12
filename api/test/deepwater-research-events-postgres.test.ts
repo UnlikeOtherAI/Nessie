@@ -1,3 +1,4 @@
+import { prepareLocalFixtureActor } from '../../worker/test-harness/local-human-authority.js'
 import assert from 'node:assert/strict'
 import { createHmac, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -5,13 +6,14 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { applyDeepWaterScopeResult, insertDeepWaterBriefRun, readDeepWaterBriefRun } from '@nessie/runtime'
-import { DeepWaterResearchEventJobPayloadSchema, LedgerScopeBriefSchema, type WsScope } from '@nessie/schemas'
+import { DeepWaterResearchEventJobPayloadSchema, DeepWaterResearchEventSchema,
+  LedgerScopeBriefSchema, AuthorizedActionContextSchema, type WsScope } from '@nessie/schemas'
 import { handleDeepWaterResearchEvent, type DeepWaterWatchDeps } from '@nessie/worker'
 import Fastify from 'fastify'
 
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
-import { DEEP_WATER_EVENTS_PATH, registerDeepWaterEventRoutes } from '../src/sections/integrations/routes/integrations/deep-water-events.js'
+import { DEEP_WATER_EVENTS_PATH, registerDeepWaterEventRoutes } from '../src/routes/integrations/deep-water-events.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -52,6 +54,13 @@ const seedRunningResearch = async (prisma: PrismaClient): Promise<Seed> => {
   const requester = await prisma.user.create({ data: { displayName: 'Requester', email: `dw-ev-${suffix}@example.test` } })
   const project = await prisma.project.create({ data: { name: 'Research', organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: 'Research', projectId: project.id } })
+  await prisma.organizationMember.create({ data: {
+    organizationId: organization.id, userId: requester.id, role: 'member' } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: requester.id } })
+  const sourceActor = await prepareLocalFixtureActor(prisma, AuthorizedActionContextSchema.parse({
+    actor: { actorId: requester.id, actorType: 'user', roles: [] },
+    tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID() },
+  }))
   const channel = await prisma.channel.create({
     data: { label: 'research', slug: `research-${suffix}`, organizationId: organization.id, projectId: project.id, teamId: team.id },
   })
@@ -70,6 +79,7 @@ const seedRunningResearch = async (prisma: PrismaClient): Promise<Seed> => {
     organizationId: organization.id,
     teamId: team.id,
     connectorId: connector.id,
+    sourceActor,
     requestedByUserId: requester.id,
     channelId: channel.id,
     threadId: thread.id,
@@ -117,33 +127,32 @@ const createReceiverApp = async (prisma: PrismaClient) => {
   const app = Fastify()
   registerRawBodyJsonParser(app)
   registerGlobalAuthHook(app, {
-    authenticateRequest: (async (_request: unknown, reply: { code: (status: number) => { send: (body: unknown) => void } }) => {
+    authenticateRequest: (async (_request: unknown,
+      reply: { code: (status: number) => { send: (body: unknown) => void } }) => {
       reply.code(401).send({ error: { code: 'AUTH_REQUIRED', message: 'Sign in.' } })
     }) as never,
     config: { api: { rateLimit: {} } } as never,
     rateLimiter: { guard: async () => ({ allowed: true }) } as never,
     prisma,
   })
-  await app.register(async (scoped) => {
-    registerDeepWaterEventRoutes(scoped, {
-      prisma,
-      readFirstHeader: (request, names) => {
-        for (const name of names) {
-          const value = request.headers[name]
-          const first = Array.isArray(value) ? value[0] : value
-          if (first) return first
-        }
-        return undefined
-      },
-    } as Pick<RouteDeps, 'prisma' | 'readFirstHeader'>)
-  }, { prefix: '/api/v1/integrations' })
+  registerDeepWaterEventRoutes(app, {
+    prisma,
+    readFirstHeader: (request, names) => {
+      for (const name of names) {
+        const value = request.headers[name]
+        const first = Array.isArray(value) ? value[0] : value
+        if (first) return first
+      }
+      return undefined
+    },
+  } as Pick<RouteDeps, 'prisma' | 'readFirstHeader'>)
   await app.ready()
   return app
 }
 
 /** DeepWater's example of `type`, addressed to this seed and sent now. */
 const exampleFor = (seed: Seed, type: string, overrides: Record<string, unknown> = {}) => {
-  const body = structuredClone(examples[type]) as Record<string, any>
+  const body = DeepWaterResearchEventSchema.parse(examples[type])
   body.event_id = `evt_${randomUUID().replaceAll('-', '')}`
   body.sent_at = new Date().toISOString()
   body.research.ledger_research_id = seed.rs
@@ -152,11 +161,11 @@ const exampleFor = (seed: Seed, type: string, overrides: Record<string, unknown>
   return { ...body, ...overrides }
 }
 
-const post = (app: Awaited<ReturnType<typeof createReceiverApp>>, body: Record<string, any>, secret = SECRET) => {
+const post = (app: Awaited<ReturnType<typeof createReceiverApp>>, body: Record<string, unknown>, secret = SECRET) => {
   const raw = JSON.stringify(body)
   return app.inject({
     method: 'POST',
-    url: `/api/v1/integrations${DEEP_WATER_EVENTS_PATH}`,
+    url: DEEP_WATER_EVENTS_PATH,
     payload: raw,
     headers: {
       'content-type': 'application/json',
@@ -197,7 +206,7 @@ withReceiver('a signed progress event reaches the run\'s card: queued, stored an
   const sent = exampleFor(seed, 'research.progress')
   const response = await post(app, sent)
   assert.equal(response.statusCode, 202, response.body)
-  assert.deepEqual(response.json(), { data: { accepted: true } })
+  assert.deepEqual(response.json(), { accepted: true })
 
   const [job, ...more] = await eventJobs(prisma, seed.organizationId)
   assert.equal(more.length, 0)
@@ -231,7 +240,7 @@ withReceiver('a signed progress event reaches the run\'s card: queued, stored an
   })
   assert.ok(run?.lastEventAt)
   assert.deepEqual(published, [{
-    scopes: [{ kind: 'user', organizationId: seed.organizationId, userId: seed.requesterId }],
+    scopes: [{ kind: 'user', organizationId: seed.organizationId, teamId: seed.teamId, userId: seed.requesterId }],
     event: 'integration.run.updated',
     data: { productSlug: 'deep-water', runId: seed.runId },
   }])
@@ -248,7 +257,7 @@ withReceiver('a resent event is queued once; an event about nothing Nessie holds
   elsewhere.nessie = { ...elsewhere.nessie, organization_id: randomUUID() }
   const notFound = await post(app, elsewhere)
   assert.equal(notFound.statusCode, 200)
-  assert.deepEqual(notFound.json(), { data: { accepted: false, reason: 'run_not_found' } })
+  assert.deepEqual(notFound.json(), { accepted: false, reason: 'run_not_found' })
 
   const launcherResearch = `rs_${randomUUID().replaceAll('-', '')}`
   await prisma.productIntegrationRun.create({
@@ -259,7 +268,7 @@ withReceiver('a resent event is queued once; an event about nothing Nessie holds
   })
   const legacy = exampleFor(seed, 'research.progress')
   legacy.research = { ...legacy.research, ledger_research_id: launcherResearch }
-  assert.deepEqual((await post(app, legacy)).json(), { data: { accepted: false, reason: 'legacy_run' } })
+  assert.deepEqual((await post(app, legacy)).json(), { accepted: false, reason: 'legacy_run' })
   assert.equal((await eventJobs(prisma, seed.organizationId)).length, 1, 'nothing more was queued')
 })
 

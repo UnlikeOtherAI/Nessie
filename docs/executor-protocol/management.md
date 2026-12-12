@@ -29,7 +29,7 @@ own follow-ups in that conversation keep the pair
 Three routes read and end one; none of them can tell anyone but the holder, or
 the machine's administrators, that a lease exists.
 
-- `GET /api/v1/executors/leases?threadId=` returns **only the viewer's own** live
+- `GET /api/v1/executors/executor-leases?threadId=` returns **only the viewer's own** live
   leases in that thread — `{id, agentId, executorLabel, threadId,
   rootMessageId, wholeThread, launchedAt, expiresAt}`, where `expiresAt` is the
   earlier of the idle and the absolute window, and `wholeThread` is true inside
@@ -39,7 +39,7 @@ the machine's administrators, that a lease exists.
   administrators, gets `[]` rather than a refusal, so the answer never confirms
   that a lease or a private executor exists in a shared room. A missing or
   malformed `threadId` is a 400.
-- `POST /api/v1/executors/leases/:leaseId/end` is End: the holder, or anyone who
+- `POST /api/v1/executors/executor-leases/:leaseId/end` is End: the holder, or anyone who
   may manage the executor, ends it with reason `person` and themselves as
   `ended_by_user_id`. Anyone else — and any id that is not a lease — gets 404
   `EXECUTOR_NOT_FOUND`. A lease that had already ended answers
@@ -62,7 +62,7 @@ launch that opens (or replaces) it, from End, from any confirmed access change
 that ends it (pause, revoke, a narrowed grant, a roster removal, a review that
 drops the pair — `confirmExecutorAccessChange` reports exactly the leases its
 transaction ended, which the route turns into notices after commit), from a
-machine pairing again (`POST /api/v1/executors/pairing/start` revokes its previous
+machine pairing again (`POST /api/executor-pairing/start` revokes its previous
 executor row and tells the holders of the leases that ended with it), from the
 worker when a follow-up carries it forward and its window moves, and from the
 expiry sweep. The payload is ids only; the client's refetch of the first route
@@ -123,7 +123,8 @@ publication does not reject an otherwise accepted heartbeat.
 
 Subscription is restricted to the authenticated organization, and both WS
 and user-SSE fan-out check the same live machine visibility as the inventory
-before sending presence bytes. Private assignments, project membership and
+before sending presence bytes, including the connection's selected team. A sibling
+team's connection is absent even when the person owns both pairings. Private assignments, project membership and
 active organization membership are evaluated for every status event. An older
 API replica cannot match the new scope, so rolling deployment does not widen
 private machine visibility. The inventory is live-only, not a durable replay
@@ -142,8 +143,16 @@ Verification: no browser suite walks the live socket on the computers lists
 yet. The account menu's suite, `test:e2e:executor-menu`, was removed together
 with the menu's Executors rows and is not a command to run; a replacement
 belongs with the Computers surfaces. Database tests cover private-assignment
-and membership boundaries; API fan-out tests cover revocation on both live
-lanes.
+and membership boundaries; `executor-team-boundary.test.ts` covers same-owner
+sibling-team inventory, counts, detail, management, availability and sessions.
+The focused API `test:executor-sessions` Turbo gate covers the executor routes,
+historical policies, confirmation cards, pagination and fan-out tests for selected-team isolation and revocation on both live lanes.
+The same task on the worker covers local-app launches, coding-session ownership,
+review cards, ticket-work session wakes and host-output disclosure. On team-admin
+it covers standing-policy preparation, confirmation and binding. Run these tasks through Turbo with
+`DATABASE_URL` exported and an exclusive migrated test database; export the
+hosted test encryption ring described in [testing](../standards/testing.md).
+Turbo also builds the local-inference runtime imported by the bridge fixture.
 
 ### Existing-session heartbeat receipt
 
@@ -154,3 +163,15 @@ background native session discovery and Claude channel delivery require that
 live receipt. Shared scopes, a missing field, failed connection or revoked
 connection stop these operations. The owner-only command and view routes keep
 their existing authorization checks.
+
+
+### Descriptor refresh during reconnect
+
+The daemon signs its persisted local policy with current platform, sandbox and
+supervisor facts. If the server rejects an identical revision with
+`EXECUTOR_DESCRIPTOR_REVISION_CONFLICT`, reconnect advances the local revision
+once, saves it with the normal compare-and-swap guard, and resubmits the signed
+descriptor. It keeps the local permissions unchanged and still passes through
+normal server review and binding fencing. A lost response replays the saved
+revision on restart. Rollbacks, connection fencing, concurrent local edits and
+other failures are not retried as descriptor conflicts.

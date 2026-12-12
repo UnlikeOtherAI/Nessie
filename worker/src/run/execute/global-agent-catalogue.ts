@@ -1,13 +1,15 @@
+import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { CatalogGuide, LedgerIdentityService } from '@nessie/runtime'
 import { listExecutorCatalogueFacts } from '@nessie/executor-manage'
 import {
-  buildGlobalAgentCatalogueBlock,
+  buildGlobalAgentReferenceGuide,
   getGlobalAgentBlueprint,
   ledgerAgentModelCatalogRequestHeaders,
-  listAgentModelOptionsForUser,
+  listAdmittedModelTiers,
+  listSubscriptionModelOptions,
   loadAgentToolCatalog,
   resolveAgentAvatarStyleSafely,
 } from '@nessie/team-admin'
@@ -38,6 +40,7 @@ export const loadGlobalAgentCatalogueBlock = async (
   prisma: PrismaClient,
   context: RunContext,
   input: {
+    subscriptionSecrets?: SubscriptionSecretStore | null
     actorContext: AuthorizedActionContext
     ledgerIdentity: LedgerIdentityService | null
     resolvedToolIds: ReadonlySet<string>
@@ -68,7 +71,7 @@ export const loadGlobalAgentCatalogueBlock = async (
     ? 'agent_tools'
     : 'read_only'
 
-  const [catalogue, executors, modelOptions, avatarStyle] = await Promise.all([
+  const [catalogue, executors, tiers, ownPlans, avatarStyle] = await Promise.all([
     loadAgentToolCatalog(prisma, {
       organizationId: context.channel.organizationId,
     }),
@@ -76,37 +79,37 @@ export const loadGlobalAgentCatalogueBlock = async (
     // conversation is still worth having when a read fails, and `null` is the
     // block's own word for "could not be read", never for "there are none".
     listExecutorCatalogueFacts(prisma, input.actorContext).catch(() => null),
-    // The same two sources the model picker composes (`GET /api/agents/models`):
-    // the deployment's Ledger catalogue, minus the pairs the organisation or
-    // team switched off, and the person's own linked plans. Reading Ledger
-    // alone here is how a person who had just linked Kimi under Connected
-    // accounts was told no such connector existed. The plans are read only
-    // for the face that acts as the person: in a shared room the Designer
-    // advises everyone and holds no write verb, so whose plan is linked is
-    // nobody's business there.
-    listAgentModelOptionsForUser(prisma, {
+    // The levels the organisation's models offer this team, each with the
+    // model it runs on today, and the person's own linked plans. The plans
+    // are read only for the face that acts as the person: in a shared room the
+    // Designer advises everyone and holds no write verb, so whose plan is
+    // linked is nobody's business there.
+    listAdmittedModelTiers(prisma, {
       config: loadConfig().model,
       ...(process.env.LEDGER_PUBLIC_URL
         ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
         : {}),
       organizationId: context.channel.organizationId,
-      requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
+      requestHeaders: () => ledgerAgentModelCatalogRequestHeaders({
         actorContext: input.actorContext,
         ledgerIdentity: input.ledgerIdentity,
       }).catch(() => ({})),
       teamId: input.actorContext.tenant.teamId ?? null,
+    }).catch(() => null),
+    listSubscriptionModelOptions(prisma, {
+      organizationId: context.channel.organizationId,
+      subscriptionSecrets: input.subscriptionSecrets,
       userId: writeSurface === 'agent_tools' ? requesterUserId : null,
     }).catch(() => null),
     requesterUserId
       ? resolveAgentAvatarStyleSafely(prisma, {
         organizationId: context.channel.organizationId,
         teamId: input.actorContext.tenant.teamId ?? null,
-        userId: requesterUserId,
       })
       : null,
   ])
 
-  const reference = buildGlobalAgentCatalogueBlock({
+  const guide = buildGlobalAgentReferenceGuide({
     // What the run actually resolved, never what the blueprint hopes for: a
     // grant verb withheld for this run must not be described as available.
     protectedAccess: {
@@ -122,23 +125,19 @@ export const loadGlobalAgentCatalogueBlock = async (
     // here" had the Designer refuse executor grants it was holding the verbs
     // for (docs/plans/2026-09-20-agent-designer-capabilities-and-output-recovery.md).
     heldToolIds: input.resolvedToolIds,
-    // A Ledger failure with the person's own plans still readable is said as
-    // exactly that — the block must not call it "no models".
-    ledgerCatalogueUnavailable: modelOptions?.ledgerError != null,
-    models: modelOptions ? modelOptions.options : null,
+    models: ownPlans,
+    tiers,
     writeSurface,
   })
   return {
-    brief: 'Agent design reference is available through tool_catalog. Open agent-design to inspect '
-      + 'current tool options, model choices, computers, setup limits and design workflow. '
+    brief: 'Agent design reference is available in tool_catalog under agent-design. Its '
+      + 'overview explains this conversation\'s authority and proposal workflow; open '
+      + 'the relevant group for model choices, parameters, tools, computers or triggers. '
+      + 'Read what this design needs. '
       + (writeSurface === 'agent_tools'
         ? 'This private conversation can apply the design verbs it has been granted.'
         : 'In this shared conversation, discuss the design and hand creation or edits to the private Designer.'),
-    guide: { capabilityId: 'agent-design', capabilityLabel: 'Agent design reference',
-      capabilityBrief: 'Inspect available agent tool options, model choices, computers, setup prerequisites '
-        + 'and access limits. This reference grants no design operation.',
-      entries: [{ id: 'agent-design-reference', summary: 'Current agent design guide',
-        guide: reference }] },
+    guide,
     sourceUserId: requesterUserId,
   }
 }

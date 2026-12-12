@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Type and insert local dictation with the iOS keyboard",
+  "changes": [
+    "The iOS keyboard adds letters, numbers, symbols and accented characters. Dictation records in Nessie, then offers a one-time text insertion after returning to the keyboard, including when history is off. Results expire after two minutes and are no longer copied automatically."
+  ]
+}

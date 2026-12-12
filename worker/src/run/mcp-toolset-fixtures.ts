@@ -14,17 +14,27 @@ export type McpToolGrantSeed = {
 }
 
 export type RowSeed = {
+  accountLabel?: string
   annotations?: Record<string, unknown>
   authConfig?: unknown
   authMethod?: 'api_key' | 'bearer' | 'basic' | 'oauth2' | 'none'
+  catalogEntryId?: string
+  fullToolset?: boolean
   catalogName?: string
   catalogVisibility?: string
   credentialRef?: string | null
+  /** The catalogue entry's default transport; a remote HTTP endpoint unless given. */
+  defaultTransportConfig?: unknown
   description?: string
   grants?: McpToolGrantSeed[]
   id: string
+  instanceCreatedAt?: Date
   inputSchema?: Record<string, unknown>
+  /** The connection's own transport config (a first-party connection's organisation). */
+  instanceTransportConfig?: unknown
   integratedProductSlugs?: string[]
+  /** Projection facts beside the annotations, such as a first-party tool's class. */
+  metadata?: Record<string, unknown>
   outputSchema?: Record<string, unknown> | null
   requiresExplicitGrant?: boolean
   scopeId: string
@@ -34,6 +44,7 @@ export type RowSeed = {
 
 const metadataFor = (row: RowSeed): Record<string, unknown> =>
   ({
+    ...row.metadata,
     ...(row.requiresExplicitGrant ? { requiresExplicitGrant: true } : {}),
     [MCP_TOOL_DESCRIPTOR_ANNOTATIONS_METADATA_KEY]: row.annotations ?? {},
   })
@@ -65,16 +76,18 @@ export const makeMcpPrisma = (
     accessibleChannelIds?: string[]
     credentialOverrideRef?: string
     credentialOverrideUserId?: string
-    onConnectorUsage?: () => void
+    onConnectorUsage?: (data: Record<string, unknown>) => void
     onCredentialOverrideLookup?: () => void
+    onCredentialInstanceLookup?: () => void
   } = {},
 ): PrismaClient => {
   return {
     // An organisation with no UOA binding: live entitlements are the local rows.
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     organizationMember: {
       findUnique: async () => ({ role: 'member', deactivatedAt: null }),
-      findFirst: async () => ({ id: 'member-1' }),
+      findFirst: async () => ({ id: 'member-1', role: 'member', deactivatedAt: null }),
     },
     teamMember: { findMany: async () => (options.accessibleTeamIds ?? ['team-1'])
       .map((teamId) => ({ teamId })) },
@@ -114,10 +127,14 @@ export const makeMcpPrisma = (
             })),
           mcpInstanceId: `inst-${row.id}`,
           mcpInstance: {
+            accountLabel: row.accountLabel ?? null,
+            catalogEntryId: row.catalogEntryId,
+            createdAt: row.instanceCreatedAt ?? new Date(0),
+            fullToolset: row.fullToolset ?? false,
             credentialRef: row.credentialRef ?? null,
             scopeType: row.scopeType,
             scopeId: row.scopeId,
-            transportConfig: {},
+            transportConfig: row.instanceTransportConfig ?? {},
             catalogEntry: {
               label: row.catalogName ?? 'Example',
               name: row.catalogName ?? 'example',
@@ -127,7 +144,7 @@ export const makeMcpPrisma = (
               ),
               authMethod: row.authMethod ?? 'none',
               authConfig: row.authConfig ?? { method: 'none' },
-              defaultTransportConfig: {
+              defaultTransportConfig: row.defaultTransportConfig ?? {
                 transport: 'http',
                 url: 'https://mcp.example.com/mcp',
               },
@@ -138,7 +155,9 @@ export const makeMcpPrisma = (
     },
     agent: { findUnique: async () => ({ toolPolicy: options.agentPolicy?.() ?? null }) },
     mcpServerInstance: {
+      findMany: async () => [],
       findUnique: async ({ where }: { where: { id: string } }) => {
+        options.onCredentialInstanceLookup?.()
         const row = rows.find((candidate) => `inst-${candidate.id}` === where.id)
         return {
           id: where.id,
@@ -166,8 +185,8 @@ export const makeMcpPrisma = (
       },
     },
     connectorUsageEvent: {
-      create: async () => {
-        options.onConnectorUsage?.()
+      create: async ({ data }: { data: Record<string, unknown> }) => {
+        options.onConnectorUsage?.(data)
         return {}
       },
     },

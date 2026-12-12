@@ -25,6 +25,7 @@ Use Zod for the full config tree.
 ```ts
 const NessieConfig = z.object({
   mode: z.enum(['hosted', 'selfHosted', 'local']),
+  slowRequestMs: z.number().default(500), // NESSIE_SLOW_REQUEST_MS; 0 = off
   auth: z.object({
     providers: z.array(AuthProviderConfig),
     autoRedirectToSso: z.boolean().default(false),
@@ -33,6 +34,7 @@ const NessieConfig = z.object({
     url: z.string(),
     poolMin: z.number().default(2),
     poolMax: z.number().default(10),
+    slowQueryMs: z.number().default(250), // NESSIE_DB_SLOW_QUERY_MS; 0 = off
   }),
   storage: z.object({
     provider: z.enum(['filesystem', 'gcs', 's3']),

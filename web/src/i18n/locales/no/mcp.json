@@ -1,0 +1,441 @@
+{
+  "whatIs": {
+    "heading": "Hva MCP er",
+    "body": "Model Context Protocol er en liten, åpen konvensjon for å beskrive verktøy til en språkmodell og kalle dem. En server erklærer hva den kan gjøre – en liste med navngitte verktøy, hvert med et JSON-skjema for argumentene sine – og en klient oppdager listen og kaller dem på modellens vegne. Den er bevisst kjedelig: verdien er at én integrasjon skrevet én gang fungerer med hver modell og hvert produkt som snakker den."
+  },
+  "bothSides": {
+    "heading": "Nessie står på begge sider av den",
+    "intro": "Det er verdt å være presis om dette, fordi de to halvdelene er lette å forveksle, og de ligger på bevisst forskjellige stier.",
+    "items": [
+      "<strong>Utgående.</strong> Nessie er en MCP-<em>klient</em>. Du kobler til servere som noen andre kjører, og verktøyene de eksponerer, blir verktøy agentene dine kan bruke. Administrasjonsflaten er <code>/api/v1/integrations/mcp/*</code>.",
+      "<strong>Innkommende.</strong> Nessie er også en MCP-<em>server</em>. En agent som kjører et annet sted – Claude Code eller Codex på en utviklers maskin – kan kalle inn til tavlene og dokumentene dine. Det endepunktet er <code>POST /mcp</code>, utenfor <code>/api</code> med vilje, slik at de to motsatte betydningene ikke er ett banesegment fra hverandre."
+    ]
+  },
+  "connectService": {
+    "title": "Koble til en tjeneste i Apper",
+    "steps": [
+      "Åpne <strong>Apper › Offentlig butikk</strong> og søk etter tjenesten. Hvis en leverandør du stoler på, har oppgitt en ekstern MCP-adresse, velger du <strong>Legg til en tilpasset app</strong>, limer inn HTTPS-URL-en i <strong>Appadresse</strong> og velger <strong>Legg til app</strong>.",
+      "På appoppføringen velger du <strong>Koble til for deg</strong> for å bruke den i dine egne samtaler. Hvis appen tilbyr <strong>Koble til for et prosjekt eller en kanal</strong>, velger du dette for å sette opp en tilkobling for prosjektet eller kanalen.",
+      "Gå gjennom tilkoblingen og fullfør leverandørens innlogging. Hvis appen ber om en nøkkel, velger du <strong>Legg til nøkkelen</strong> og skriver den inn i <strong>API-nøkkel eller token</strong>. Nessie lagrer den kryptert og viser den ikke igjen.",
+      "For en prosjekt- eller kanaltilkobling bruker du <strong>Agenter med tilgang</strong> for å velge hvilke agenter som kan bruke den."
+    ]
+  },
+  "reconnectService": {
+    "title": "Reparer eller koble fra en tjeneste",
+    "items": [
+      "Hvis leverandørvinduet ble blokkert, velger du <strong>Åpne innlogging ↗</strong> i tilkoblingsdialogen. Logg inn med kontoen du mente å koble til.",
+      "Hvis tilkoblingen sier <strong>Må kobles til på nytt</strong>, åpner du den på appsiden og velger <strong>Koble til på nytt</strong>. Fullfør leverandørens innlogging eller oppgi en ny nøkkel hvis du blir bedt om det.",
+      "Hvis du vil stoppe fremtidig bruk av kontoen gjennom appen, åpner du tilkoblingen og velger <strong>Koble fra</strong>."
+    ]
+  },
+  "outbound": {
+    "heading": "Koble en MCP-server til Nessie",
+    "objects": {
+      "heading": "Katalogoppføringer og instanser",
+      "intro": "Det finnes to objekter, og skillet betyr noe:",
+      "items": [
+        "En <strong>katalogoppføring</strong> er definisjonen av en server – navnet, transporten, hvordan den autentiserer. Den skrives én gang og kan deles.",
+        "En <strong>instans</strong> er den oppføringen installert i ett omfang, med legitimasjonen som når den. Du kan koble til så mange instanser du trenger for hvilken som helst app — på tvers av team eller innenfor samme målgruppe."
+      ],
+      "appStore": "Åpne <strong>Apper</strong> for å finne en oppføring og administrere tilkoblingene. Operatører kan lese de underliggende oppføringene og instansene på <code>/api/v1/integrations/mcp/catalog</code> og <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Hvis en server ikke er i katalogen ennå, tar <code>POST /api/v1/integrations/mcp/discover</code> en URL og leser tilbake det serveren sier om seg selv, og <code>POST /api/v1/integrations/mcp/library/import</code> henter en oppføring fra det offentlige serverbiblioteket. En tilkobling ved første oppstart kan også opprettes direkte fra en URL med <code>POST /api/v1/integrations/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Transporter",
+      "http": "Nessie kobler seg til eksterne servere over HTTP. To transporter fungerer: streamable HTTP (den gjeldende MCP-transporten) og den eldre HTTP+SSE-transporten. Velg <code>http</code> med mindre serveren bare tilbyr <code>sse</code>.",
+      "stdio": "<strong>Transporten <code>stdio</code> avvises for koblinger du selv skriver.</strong> stdio betyr at MCP-serveren er en lokal prosess som verten starter, og det er ikke noe en operatør meningsfullt kan gjennomgå – å kjøre vilkårlige programmer inne i Nessie-serveren. Servere som bare er publisert som en pakke som skal kjøres lokalt, fjernes fra bibliotekimporter av samme grunn. En <code>ws</code>-verdi finnes i protokollfeltet og er ikke implementert – en tilkobling som bruker den, feiler når Nessie prøver å åpne den."
+    },
+    "authentication": {
+      "heading": "Hvordan Nessie autentiserer mot serveren",
+      "methods": "En katalogoppføring erklærer én av fem metoder: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> eller <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> er injeksjon av en header, og oppføringen sier hvilken header og hvilket prefiks – så <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> og <code>X-Auth-Token: Token …</code> er alle den samme metoden konfigurert ulikt. Selve nøkkelen limes inn én gang med <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code>, og kan aldri leses igjen; ingen svar fra instansrutene bærer en legitimasjonsreferanse.",
+      "oauth": "<code>oauth2</code> finnes i to former. En server med faste endepunkter har dem i katalogoppføringen. En server som publiserer standardmetadata, trenger ingenting konfigurert i det hele tatt: Nessie leser dokumentene for beskyttet ressurs og autorisasjonsserver, og skaffer seg selv en klient gjennom dynamisk klientregistrering eller gjennom klient-ID-metadokumentet den publiserer på sin egen well-known-sti. Uansett er håndtrykket <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, etterfulgt av leverandørens omdirigering tilbake til <code>GET /api/mcp/oauth/callback</code>. Tilstandstokenet brukes én gang, lagres i databasen og gjelder i ti minutter, og PKCE brukes alltid.",
+      "personal": "En regel overrasker folk: selv en eier i organisasjonen kan ikke knytte en personlig token eller OAuth-token til noen andre. En delt legitimasjon er bare mulig for en API-nøkkel-oppføring som er validert som en slik; alt annet avvises. En legitimasjon som tilhører en person, forblir en legitimasjon som tilhører den personen."
+    },
+    "credentials": {
+      "heading": "Hvor legitimasjonen ligger",
+      "body": "Koblingshemmeligheter og OAuth-tokenpakker lagres i din egen Postgres-database, i formålsbundne AES-256-GCM-konvolutter under distribusjonens uavhengig versjonerte krypteringsnøkkelring, og adresseres bare med ugjennomsiktige <code>secret_*</code>-referanser. De ligger med vilje <em>ikke</em> i det eksterne hemmelighetshvelvet som holder andre Nessie-hemmeligheter. En produksjonsdistribusjon som ikke har konfigurert den krypterte lagringen, nekter å starte i stedet for å fullføre et OAuth-håndtrykk den deretter ville mistet."
+    },
+    "reach": {
+      "heading": "Hvor en tilkobling når",
+      "scopes": "En instans installeres i ett av seks omfang: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> eller <code>user</code>. Omfanget er et hardt tak for hvilke kjøringer som kan bruke den, og tillatelser kan bare snevre det inn ytterligere, aldri utvide det – slik at en kobling du installerte med din egen konto, ikke stille kan bli en organisasjonsomfattende.",
+      "who": "Hvem som kan installere hvor, følger samme form: eiere og administratorer i organisasjonen administrerer installasjoner i ethvert omfang; alle andre installerer koblinger i sitt eget <code>user</code>-omfang, og kan se delte installasjoner de har rett til å nå."
+    },
+    "tools": {
+      "heading": "Gi en agent et verktøy",
+      "projection": "Å koble til en server gir ikke verktøyene dens til noen. Når en instans installeres, undersøker Nessie den og legger hvert verktøy den annonserer, inn i verktøyregisteret, som er det administrasjonen viser på <code>/admin/advanced/tools</code> – innebygde verktøy, MCP-verktøy, pakkeverktøy og maskinverktøy i én liste, hver med sin kilde og status.",
+      "status": "Et projisert verktøy har én av tre statuser: <code>active</code>, <code>pending_review</code> eller <code>disabled</code>. Verktøy fra en installasjon med delt omfang kommer som <code>pending_review</code> og må godkjennes på den siden før en agent ser dem; verktøy fra din egen installasjon i <code>user</code>-omfang er aktive med en gang, fordi den eneste som eksponeres, er du. Gjennomgang er løpende, ikke en engangsseremoni: hvis en senere undersøkelse finner at et verktøys beskrivelse eller skjema har endret seg, går det tilbake til <code>pending_review</code> og tilbys ikke før noen har sett på endringen.",
+      "whoMayCall": "Hvilke agenter som da kan kalle et aktivt verktøy, avgjøres på to måter:",
+      "callItems": [
+        "En tilkobling opprettet gjennom appbutikken <strong>krever en eksplisitt tillatelse</strong>. En agent får verktøyet bare når en tillatelse navngir det, og tillatelsen sjekkes mot verktøyets gjeldende fingeravtrykk, så et endret verktøy trenger en ny beslutning.",
+        "Ellers er verktøyet på som standard for agentene innenfor rekkevidde av omfanget, og enkeltagenter slås av i verktøyets detaljpanel."
+      ],
+      "grants": "En tillatelse navngir nøyaktig ett prinsipal – en rolle eller en agent, aldri begge – og et nekt slår en tillatelse. For en tilkobling i <code>user</code>-omfang oppstår ikke spørsmålet: enhver agent personen snakker med, kan bruke den, og en eksplisitt avslåing er det eneste som holder den tilbake.",
+      "wrongPlace": "Én ting er lett å lete etter på feil sted: <code>/settings/accounts</code> i administrasjonen er <em>tilkoblede kontoer</em> – Slack, postbokser, modellabonnementer og OAuth-koblingene til Linear, Jira, GitHub og Trello som ligger bak eksterne tavler. MCP-koblinger finnes på <code>/admin/apps</code>, og verktøyene de produserer, finnes på <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Godkjenningsporter for verktøykall",
+      "body": "Noen verktøykall stopper og venter på en person. Når ett gjør det, feiler ikke kjøringen: kallet fryses – verktøynavnet, en hash av argumentene og nok tilstand til å gjenoppta – og en godkjenningsforespørsel vises i <code>/api/v1/workflows/approvals</code> for noen å svare på. Å gjenoppta er idempotent, så en duplisert godkjenning kan ikke kjøre kallet to ganger. Personen som avgjør, ser et avgrenset sammendrag av det som spørres om; de nøyaktige argumentene og den opprinnelige kjøringen holdes på serveren.",
+      "intro": "Det finnes to ulike porter, og de konfigureres ulikt.",
+      "items": [
+        "<strong>Strukturelle porter</strong> er en egenskap ved visse innebygde verktøy og kan ikke konfigureres. Å sende e-post fra en agents egen postboks eller en tilkoblet, å sende et Gmail-utkast, å koble fra en postkonto, å opprette, endre eller avbryte en kalenderhendelse, og en nettleserhandling som ville skrive til et nettsted nettleseren ikke er innlogget på, er alle portet på denne måten. De får et 24-timers vindu til å besvares, i stedet for de vanlige 30 minuttene.",
+        "<strong>Regelporter</strong> kommer fra regler i <code>tool</code>/<code>invoke</code>-paret. En regel som tillater et kall, kan ha <code>requiresApproval</code>, og uten en verifisert godkjenning returnerer evalueringen <code>APPROVAL_REQUIRED</code> i stedet for å kjøre. Regler evalueres avslag først og sorteres etter omfang."
+      ],
+      "gap": "Hvilket administrasjonsbilde som skriver en <code>requiresApproval</code>-regel for et verktøy – datamodellen og håndhevelsen er begge på plass, men vi kunne ikke bekrefte skjermen som skriver en slik regel."
+    }
+  },
+  "officialConnectors": {
+    "heading": "Offisielle koblinger",
+    "intro": "Nessie tilbyr offisielle koblinger for noen tjenester. Du finner og administrerer dem i <strong>Apps</strong>; disse trinnene dekker Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business og Google Ads.",
+    "supported": {
+      "heading": "Alle apper Nessie støtter",
+      "body": "Åpne <strong>Apps</strong> og velg <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> kan du søke i alle tjenester Nessie kobler til; <strong>Load more</strong> viser resten av listen. <strong>Made by Nessie</strong> markerer en app Nessie kjører selv, <strong>Built into Nessie</strong> en av Nessies egne koblinger, og <strong>Reviewed by Nessie</strong> en leverandørs egen kobling: Nessie har sjekket at leverandøren publiserer den og hvordan du logger inn, men har ikke prøvd den med en ekte konto.",
+      "audience": "Når du kobler til en app, velger du hvem som kan bruke kontoen. Med et egendefinert valg kan du legge til personer, prosjekter eller alle prosjekter. Du kan endre tilgangen senere på appens kontofane.",
+      "accounts": "Enhver app kan ha så mange tilkoblede kontoer du trenger, også innenfor samme målgruppe. Skriv inn en valgfri kontoetikett når du kobler til — for eksempel Sandkasse eller Live — eller rediger den senere via Rediger målgruppe. For Odoo, Google Analytics, Stripe og Fermentea har hver konto i tillegg en bryter mellom <strong>Basic tools</strong> og <strong>Full toolset</strong> under <strong>Accounts</strong>: Basic gir agentene de daglige verktøyene, og Full legger til alle operasjoner tjenesten dokumenterer.",
+      "required": "Hvert medlem kobler sin egen konto til hver obligatoriske app. Teamadministratorer kan kreve en app for teamet. Organisasjonsadministratorer kan også kreve den for organisasjonen eller et prosjekt. Etter innlogging eller oppdatering av siden velger du Koble til ved hver obligatoriske app. De laveste prioritetstallene vises først."
+    },
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Agenter kan lese, opprette, endre og slette Odoo-poster med rettighetene til kontoen din. Du godkjenner hver endring.",
+      "where": "Åpne <strong>Apps</strong>, finn hyllen <strong>Verified by Nessie</strong>, og velg <strong>Odoo</strong>. Se gjennom detaljene, velg hvem som kan bruke tilkoblingen, og bekreft <strong>Connect Odoo</strong>.",
+      "before": "Bruk Odoo 19 eller nyere med tilgang til det eksterne API-et. Odoo Online krever et Custom-abonnement. Opprett en API-nøkkel under <strong>Preferences → Account Security → New API Key</strong>. Se <odooApi>Odoos veiledning for det eksterne JSON-2-API-et</odooApi>. Ha HTTPS-adressen til Odoo-nettstedet klart. Legg til databasenavnet bare hvis serveren krever det.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Velg <strong>Shared key</strong> for en prosjekt- eller kanalkobling, slik at agenter med tilgang kan bruke nøkkelen. <strong>Personal key</strong> fungerer bare i kjøringer på dine vegne. Skriv inn HTTPS-adressen til Odoo-nettstedet, eventuelt databasenavnet og API-nøkkelen, og velg deretter <strong>Save key</strong>.",
+        "Når Nessie har kontrollert tilkoblingen, er den klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Skriv bare inn API-nøkkelen i det maskerte feltet, aldri i en samtale. Under <strong>Accounts</strong> kan du koble til kontoen på nytt, oppdatere eller koble den fra. En personlig tilkobling er tilgjengelig for agenter i dine kjøringer med mindre tilgangen er avslått. For en prosjekt- eller kanalkobling gir du hver agent tilgang under <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets og Slides",
+      "purpose": "Koble til Google-kontoen din, så agentene du snakker med kan jobbe med Gmail, Google Calendar, Meet, kontaktene, Drive, Docs, Sheets og Slides. Du velger hver tillatelse selv, og agenter bruker kontoen din bare i dine egne samtaler.",
+      "where": "Velg <strong>Google</strong> i innstillingene. I <strong>Apps</strong> fører Gmail, Google Drive, Google Docs, Google Sheets og Google Slides også dit: velg <strong>Connect</strong> og deretter <strong>Manage Google services</strong>.",
+      "before": "Bruk din egen Google-konto. I en Google Workspace-organisasjon bestemmer administratoren hvilke tillatelser folk kan gi.",
+      "steps": [
+        "Under <strong>Permissions</strong> slår du på det agenter kan gjøre, for eksempel <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> eller <strong>Add and change rows in your Google Sheets</strong>.",
+        "Velg <strong>Grant selected permissions</strong>, eller <strong>Grant all permissions</strong> for hele listen.",
+        "Godkjenn tillatelsene på Googles samtykkeskjerm. Du kommer tilbake til Nessie, der kontoen din står i listen.",
+        "For å legge til en tillatelse senere åpner du kontoen og velger <strong>Grant</strong> ved siden av den. For å stoppe én uten å koble fra velger du <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agenter jobber som deg og ser bare det Google-kontoen din kan åpne. Før en agent oppretter et Google-dokument, legger til tekst i et eller endrer et Google-regneark, viser Nessie deg den nøyaktige teksten eller hver celle og venter på godkjenningen din. Agenter endrer, flytter, deler eller sletter ikke filer i Drive. Trenger en agent en tillatelse du ikke har gitt, legger den en knapp til Google-innstillingene dine i samtalen din med den personlige assistenten. En tillatelse merket <strong>Not available yet</strong> er ennå ikke slått på i Nessie-installasjonen din; den som driver den, kan slå den på."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Les GA4-rapporter og administrer områder, datastrømmer, viktige hendelser og egendefinerte definisjoner.",
+      "where": "Åpne <strong>Apps</strong>, finn hyllen <strong>Verified by Nessie</strong>, og velg <strong>Google Analytics</strong>. Se gjennom detaljene, velg hvem som kan bruke tilkoblingen, og bekreft <strong>Connect Google Analytics</strong>.",
+      "before": "Logg på med en Google-konto som kan lese GA4-egenskapene du trenger. Hvis pålogging ikke er tilgjengelig, ber du Nessie-administratoren konfigurere Google Analytics-tilkoblingen.",
+      "steps": [
+        "Logg på Google og se gjennom tillatelsene. Koble til en skrivebeskyttet konto på nytt for å tillate endringer.",
+        "Når Nessie har kontrollert tilkoblingen, er den klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Under <strong>Accounts</strong> kan du oppdatere tilgangen eller koble fra. En personlig tilkobling er tilgjengelig for agenter i dine kjøringer med mindre tilgangen er avslått. For en prosjekt- eller kanalkobling gir du hver agent tilgang under <strong>Agents with access</strong>. En prosjekt- eller kanalkobling deler ikke Google-påloggingen din; hver person hvis kjøringer bruker den, må koble til sin egen Google-konto."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Koble til en Brave Search API-nøkkel slik at en agent kan søke på nettet, i nyheter og i bilder. Tilkoblingen leser bare søkeresultater.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Brave Search. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Opprett en API-nøkkel i Brave Search API-dashbordet. Hvert søk, også kontrollen av tilkoblingen, telles i Brave-abonnementet ditt.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. For en prosjekt- eller kanaltilkobling velger du <strong>Shared key</strong>, slik at agenter med tilgang kan bruke den. En <strong>Personal key</strong> fungerer bare i kjøringer som handler på dine vegne. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Brave Search. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Skriv inn nøkkelen bare i det maskerte skjemaet, aldri i en samtale. En personlig tilkobling kan brukes i samtalene dine av agentene du snakker med, med mindre de er nektet tilgang. En prosjekt- eller kanaltilkobling kan bare brukes av agenter som jobber der, etter at de har fått tilgang i <strong>Agents with access</strong>. I <strong>Accounts</strong> kan du koble kontoen til på nytt, oppdatere den eller koble den fra."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Koble til en Discord-bot slik at en agent kan liste opp serverne og kanalene boten ser, lese nylige meldinger og publisere meldinger som boten.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Discord. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Opprett en applikasjon med en bot i Discord Developer Portal, og kopier bot-tokenet. Inviter boten til serveren din med tillatelse til å se kanaler, lese meldingshistorikk og sende meldinger. Slå på botens Message Content intent for at den skal kunne lese meldingstekst.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. For en prosjekt- eller kanaltilkobling velger du <strong>Shared key</strong>, slik at agenter med tilgang kan bruke den. En <strong>Personal key</strong> fungerer bare i kjøringer som handler på dine vegne. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Discord. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent publiserer en melding, spør den deg i samtalen, og meldingen publiseres først etter at du har godkjent den. Dette gjelder uansett agentens egne godkjenningsinnstillinger. Skriv inn nøkkelen bare i det maskerte skjemaet, aldri i en samtale. En personlig tilkobling kan brukes i samtalene dine av agentene du snakker med, med mindre de er nektet tilgang. En prosjekt- eller kanaltilkobling kan bare brukes av agenter som jobber der, etter at de har fått tilgang i <strong>Agents with access</strong>. I <strong>Accounts</strong> kan du koble kontoen til på nytt, oppdatere den eller koble den fra."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Koble til en Freshdesk-konto slik at en agent kan lese saker, samtalene deres og kontakter, svare kunder og legge til private notater.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Freshdesk. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Ha Freshdesk-underdomenet ditt klart: den første delen av adressen din, for eksempel yourcompany i yourcompany.freshdesk.com. Kopier API-nøkkelen fra profilinnstillingene dine i Freshdesk. Agenten jobber med tillatelsene til Freshdesk-brukeren som eier nøkkelen.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Skriv inn <strong>Freshdesk subdomain</strong>. Lim inn nøkkelen i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Freshdesk. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent svarer en kunde eller legger til et notat, spør den deg i samtalen, og ingenting sendes før du godkjenner det. En Freshdesk-nøkkel er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sin egen. Skriv nøkkelen bare inn i det maskerte skjemaet, aldri i en samtale."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Koble til en Zendesk-konto slik at en agent kan lese og søke i saker, kommentarene deres og brukere, og legge til et offentlig svar eller et internt notat i en sak.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Zendesk. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Ha Zendesk-underdomenet ditt klart: den første delen av adressen din, for eksempel yourcompany i yourcompany.zendesk.com. Zendesk logger deg inn med OAuth. Hvis Nessie ber om din egen OAuth-klient, oppretter en Zendesk-administrator en i Admin Center under Apps and integrations → APIs → OAuth clients med omdirigeringsadressen Nessie viser.",
+      "steps": [
+        "Skriv inn <strong>Zendesk subdomain</strong> og velg <strong>Connect Zendesk</strong>.",
+        "Logg inn på Zendesk i vinduet som åpnes, og gi tilgang. Når Zendesk sender deg tilbake, er tilkoblingen klar.",
+        "Hvis Nessie trenger din egen OAuth-klient, kobler du til fra en samtale i stedet: Når en agent tilbyr Zendesk, velg <strong>Connect Zendesk</strong>, skriv inn underdomenet, velg <strong>Continue to Zendesk sign-in</strong>, og skriv deretter inn klientens ID og hemmelighet."
+      ],
+      "goodToKnow": "Før en agent legger til en kommentar, spør den deg i samtalen, og ingenting sendes før du godkjenner det. Agenten jobber med tillatelsene til Zendesk-brukeren som logget inn. I <strong>Accounts</strong> kan du koble kontoen til på nytt eller koble den fra."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Koble til en Telegram-bot slik at en agent kan lese meldingene folk sender boten, slå opp en chat og sende meldinger som boten.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Telegram. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Åpne @BotFather i Telegram, lag en bot med /newbot, og kopier tokenet du får. Legg boten til i gruppene eller kanalene den skal jobbe i. Nessie leser oppdateringene som venter på boten, så boten kan ikke ha en webhook.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Telegram. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent sender en melding, spør den deg i samtalen, og ingenting sendes før du godkjenner det. Telegram lagrer en bots oppdateringer i 24 timer, og lesing markerer dem ikke som håndtert. Et bot-token er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget. Skriv tokenet bare inn i det maskerte skjemaet, aldri i en samtale."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Koble til WordPress.com slik at en agent kan lese innlegg og sider på nettstedene dine, skrive nye utkast og publisere et utkast.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter WordPress.com. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Logg inn med WordPress.com-kontoen som administrerer nettstedet. Nettsteder som er koblet til WordPress.com via Jetpack, fungerer også; et selvdrevet nettsted uten Jetpack gjør det ikke.",
+      "steps": [
+        "Velg <strong>Connect WordPress.com</strong>.",
+        "Logg inn i vinduet som åpnes, og gi tilgang. Når du er tilbake i Nessie, er tilkoblingen klar."
+      ],
+      "goodToKnow": "En agent kan lagre et utkast uten å spørre, fordi ingen ser et utkast før det er publisert. Før den publiserer, spør den deg i samtalen, og ingenting publiseres før du godkjenner det."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Koble til en WooCommerce-butikk slik at en agent kan lese bestillinger, notatene deres, produkter og kunder og legge til et notat på en bestilling.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter WooCommerce. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Åpne brukerprofilen din i WordPress, og lag et applikasjonspassord. Ha domenet til butikken klart, for eksempel shop.example.com, og WordPress-brukernavnet ditt. Agenten jobber med rettighetene til den brukeren.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Skriv inn <strong>Store domain</strong> og <strong>WooCommerce user name</strong>. Lim inn applikasjonspassordet i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til WooCommerce. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent legger til et notat, spør den deg i samtalen, og ingenting legges til før du godkjenner det. Et kundenotat sender WooCommerce til kunden på e-post. Passordet er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget."
+    },
+    "shopifyAdmin": "Åpne Shopify Admin under Apper og velg en personlig tilkobling. Publiser organisasjonens app med de nødvendige tillatelsene i Shopify Dev Dashboard, og installer den i butikken. Skriv inn butikkens underdomene, klient-ID og klienthemmelighet i Nessie. Be agenten sjekke tilgangen sin eller lese butikkdata. Godkjenn hver endring i samtalen.",
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Koble til en Shopify-butikk slik at en agent kan lese bestillinger, produkter og kunder og erstatte notatet på en bestilling.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Shopify. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Ha butikkens underdomene klart: delen før .myshopify.com. Inntil Nessie har sin egen Shopify-app, lager butikkeieren en app i Shopify Dev Dashboard med omdirigeringsadressen Nessie viser, og skriver inn klient-ID-en og hemmeligheten når en agent tilbyr Shopify i en samtale.",
+      "steps": [
+        "Skriv inn <strong>Shopify subdomain</strong> og velg <strong>Connect Shopify</strong>.",
+        "Logg inn i vinduet som åpnes, og gi tilgang. Når du er tilbake i Nessie, er tilkoblingen klar."
+      ],
+      "goodToKnow": "Før en agent endrer notatet på en bestilling, spør den deg i samtalen, og ingenting endres før du godkjenner det. Det nye notatet erstatter det gamle."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Koble til Square slik at en agent kan lese lokasjonene, betalingene, bestillingene, kundene og fakturaene dine, opprette en bestilling og lage et fakturautkast for den.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Square. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Åpne applikasjonen din i Square Developer Console, velg Production og kopier tilgangstokenet. Tokenet gir tilgang til hele Square-kontoen din.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Square. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent oppretter en bestilling, spør den deg i samtalen. Den kan lage et fakturautkast uten å spørre, fordi Square ikke sender noe til kunden før du publiserer fakturaen i Square. Tokenet er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Koble til QuickBooks Online slik at en agent kan slå opp kunder, fakturaer, inngående fakturaer og andre poster, kjøre resultatregnskap, balanse og kontantstrømoppstilling og opprette en faktura.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter QuickBooks Online. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Ha QuickBooks-firma-ID-en din klar; QuickBooks viser den i kontoinnstillingene for firmaet ditt. Inntil Nessie har sin egen Intuit-app, bruker du en app fra Intuit Developer-portalen med omdirigeringsadressen Nessie viser.",
+      "steps": [
+        "Skriv inn <strong>QuickBooks Online company ID</strong>, og velg <strong>Connect QuickBooks Online</strong>.",
+        "Logg inn i vinduet som åpnes, og gi tilgang. Når du er tilbake i Nessie, er tilkoblingen klar."
+      ],
+      "goodToKnow": "QuickBooks har ingen fakturautkast, så en godkjent faktura går rett inn i regnskapet. Før en agent oppretter en, spør den deg i samtalen, og Nessie sender den aldri på e-post."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Koble til Mailchimp slik at en agent kan lese målgruppene, kontaktene og kampanjeresultatene dine og legge til en kontakt i en målgruppe.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Mailchimp. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Lag en API-nøkkel i delen API Keys på Mailchimp-kontoen din. Nøkkelen gir tilgang til hele Mailchimp-kontoen din.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Mailchimp. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent legger til en kontakt, spør den deg i samtalen, og ingenting legges til før du godkjenner det. En kontakt som legges til som pending, får en e-post fra Mailchimp for å bekrefte. Nøkkelen er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sin egen."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Koble til Vercel slik at en agent kan lese teamene, prosjektene, utrullingene og byggloggene dine og rulle ut en eksisterende utrulling på nytt.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Vercel. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Lag et tilgangstoken i Vercel-kontoinnstillingene dine, med tilgang til teamene agenten skal se.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Vercel. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent ruller ut på nytt, spør den deg i samtalen, og ingenting bygges før du godkjenner det. En ny utrulling til produksjon endrer det de besøkende ser. Tokenet er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Koble til BambooHR slik at en agent kan lese firmakatalogen, opplysningene om en ansatt, fraværsforespørsler og hvem som er borte.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter BambooHR. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Ha firmadomenet klart: delen før .bamboohr.com i BambooHR-adressen din. For å lage en API-nøkkel velger du navnet ditt i BambooHR og deretter API Keys. Agenten ser bare det den brukeren har lov til å se.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Skriv inn <strong>BambooHR subdomain</strong>. Lim inn nøkkelen i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til BambooHR. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Tilkoblingen bare leser: agenter kan ikke endre noe i BambooHR. Nøkkelen er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sin egen."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Koble til LinkedIn slik at en agent kan lese bedriftssidene du administrerer og innleggene deres, og publisere et innlegg.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter LinkedIn. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Logg inn med LinkedIn-kontoen som administrerer sidene. LinkedIn må godkjenne appen Nessie logger inn med før den gir tilgang til sider; inntil da avviser LinkedIn påloggingen.",
+      "steps": [
+        "Velg <strong>Connect LinkedIn</strong>.",
+        "Logg inn i vinduet som åpnes, og gi tilgang. Når du er tilbake i Nessie, er tilkoblingen klar."
+      ],
+      "goodToKnow": "Før en agent publiserer et innlegg, spør den deg i samtalen, og ingenting legges ut før du godkjenner det. LinkedIn har ingen utkast, så et godkjent innlegg er offentlig med en gang."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Koble til din egen Slack-konto, slik at agentene du snakker med, kan søke i Slack-meldingene Nessie importerer for deg, lese hele tråder og poste som deg når du har godkjent det.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Slack. Connect åpner Slack-siden, der du logger inn.",
+      "before": "Hver person kobler til sin egen Slack-konto. En administrator for Slack-arbeidsområdet må kanskje først tillate Nessies Slack-app.",
+      "steps": [
+        "Velg <strong>Connect Slack</strong>, logg inn på Slack i vinduet som åpnes, og gi tilgang.",
+        "Åpne Slack-kontoen under <strong>Accounts</strong>, og slå på hver kanal eller direktemelding Nessie skal importere. Kanaler er på fra start, direktemeldinger av."
+      ],
+      "goodToKnow": "Agenter leser bare det Nessie har importert, og bare når du spør eller etter en tidsplan du har satt opp. Din personlige assistent kan bruke det med en gang; en annen agent må ha Slack-verktøyene slått på. Før en agent poster som deg, viser den deg den nøyaktige teksten, og ingenting postes før du godkjenner. En konto som ble koblet til før posting kom på plass, må først kobles til på nytt. Agenter kan ikke reagere på, redigere eller slette noe i Slack. Publisering må først slås på av Nessie-operatøren; fram til da står det på Slack-siden at det ikke er tilgjengelig ennå."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Koble til din egen Twilio-konto, slik at en agent kan lese meldingene, samtalene og telefonnumrene, sende en SMS og ringe.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Twilio. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Kopier Account SID og Auth Token fra kontooversikten i Twilio Console. Tokenet gir tilgang til hele Twilio-kontoen din.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Skriv inn Account SID, som starter med AC, i <strong>Twilio account ID</strong>. Lim inn Auth Token i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Twilio. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent sender en SMS eller ringer, spør den deg i samtalen, og ingenting sendes før du godkjenner. Twilio belaster kontoen din for hver av dem. En samtale følger TwiML-instruksjonene på adressen agenten oppgir. Nessies egne telefonnumre for agenter bruker ikke denne kontoen. Tokenet er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Koble til et WhatsApp Business-nummer gjennom Metas Cloud API, slik at en agent kan lese nummerets detaljer og meldingsmalene dine og sende WhatsApp-meldinger.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter WhatsApp Business. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Opprett en systembruker for WhatsApp Business-kontoen din i Meta Business Settings, og generer tokenet med tillatelsene whatsapp_business_messaging og whatsapp_business_management. Kopier telefonnummer-ID-en og WhatsApp Business-konto-ID-en fra appens side WhatsApp API Setup.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Skriv inn de to ID-ene i <strong>WhatsApp Business phone number ID</strong> og <strong>WhatsApp Business account ID</strong>. Lim inn tokenet i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Meta. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent sender en melding, spør den deg i samtalen, og ingenting sendes før du godkjenner. En godkjent mal kan sendes når som helst; fri tekst når bare frem innen 24 timer etter personens siste melding til deg. Meta belaster kontoen din for meldinger. Dette legger ikke WhatsApp til i <strong>Clients</strong>, der det ennå ikke er tilgjengelig. Tokenet er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Koble til Google Ads, slik at en agent kan vise annonsekontoene du har tilgang til, og rapportere om kampanjer, søkeord, budsjetter og resultatene deres. Tilkoblingen leser bare.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Google Ads. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Logg inn med Google-kontoen som styrer annonsene dine. Hvis du når kontoen gjennom en administratorkonto, skriver du først inn den 10-sifrede ID-en i <strong>Google Ads manager account ID</strong>. Google svarer for ekte annonsekontoer bare når Google-prosjektet bak Nessies innlogging har Explorer-tilgang eller høyere til Google Ads API.",
+      "steps": [
+        "Velg <strong>Connect Google Ads</strong>.",
+        "Logg inn i vinduet som åpnes, og gi tilgang. Når du er tilbake i Nessie, er tilkoblingen klar."
+      ],
+      "goodToKnow": "Agenter kan ikke endre en kampanje, et bud eller et budsjett, og Google bruker tillatelsene til kontoen som logget inn. Si hvilke datoer og kampanjer du mener, for eksempel klikk og kostnad per kampanje de siste 30 dagene."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Åpne Stripe under Apper og legg til en begrenset nøkkel. For å lage en i Stripe åpner du <strong>Developers → API keys → Create secret key</strong>, velger <strong>Sharing with a third-party service</strong> og angir tillatelsene. Nessie ber deg godkjenne hver endring, også refusjoner. Med en produksjonsnøkkel kan Nessie bare lese, så bruk en sandkassenøkkel for endringer."
+    }
+  },
+  "inbound": {
+    "teamAvatar": {
+      "heading": "Bytt teamets avatar",
+      "consent": "Åpne teamet og koble til programmet på nytt eller for første gang. Velg gjeldende team på godkjenningsskjermen i Nessie og tillat bytte av avatar. Opphev programmets tilkobling i sikkerhetsinnstillingene for å trekke tilbake tillatelsen.",
+      "upload": "Be programmet bytte avatar. Verktøyet <code>nessie_team_avatar_upload</code> tar imot PNG, JPEG eller WebP på opptil 1 MiB, kodet som Base64 i <code>contentBase64</code>."
+    },
+    "heading": "Koble en ekstern agent til Nessie",
+    "intro": "Den andre retningen. Nessie kjører en egen MCP-server på <code>POST /mcp</code>, over streamable HTTP, og den er tilstandsløs: hvert kall bærer sin egen legitimasjon og finner sin egen aktør, så det finnes ingen økt å feste en klient til én replika. ChatGPT, Claude, Claude Code, Codex eller en agent på noens bærbare kan arbeide med tavlene, dokumentene og kundene dine fra innsiden av verktøyet personen allerede bruker. Trinn for trinn for hver app står under <connect>Koble til ChatGPT, Claude og andre KI-apper</connect>.",
+    "credential": {
+      "heading": "Hva en paret legitimasjon faktisk er",
+      "intro": "Dette er delen du må få riktig, fordi den åpenbare mentale modellen – en API-nøkkel med tillatelser festet på – er feil.",
+      "notIdentity": "Et paret legitimasjon identifiserer personen som godkjente den. Hvert kall kontrollerer de tildelte områdene og personens nåværende tilgang. Noen handlinger krever også at et menneske godkjenner.",
+      "liveness": "Levende status leses på nytt for hvert eneste kall, og stoles aldri på fra tokenet: tilbakekalling, utløp, brukerens tokenversjon, medlemskapet i organisasjonen og gjeldende rolle. En nedgradering, en deaktivering eller et «logg meg ut overalt» treffer agentens neste kall i stedet for ved legitimasjonens utløp.",
+      "token": "Tokenet er ugjennomsiktig, med prefikset <code>nag1_</code>, og lagres bare som en SHA-256-hash. En kobling som fornyes, varer til den tilbakekalles eller ikke brukes på 90 dager; en som ikke fornyes, varer til innloggingen til den som godkjente den, avsluttes. Det avvises med en spesifikk <code>403</code> på enhver rute annet enn MCP-endepunktet – å legge det frem et annet sted er ikke en delvis suksess å prøve igjen, og det er det som gjør at «jeg lånte en agent tavlene mine» ikke betyr «jeg lånte den kontoen min»."
+    },
+    "connect": {
+      "heading": "To måter å koble til på",
+      "browser": "En app som kan åpne en nettleser – ChatGPT, Claude, Claude Code, Codex – bruker MCP-autorisasjonsprofilen: OAuth 2.1 med PKCE (S256), dynamisk klientregistrering på <code>POST /mcp/oauth/register</code>, fornyelsestokener og ressursindikatorer. Appen sender personen til <code>/settings/security</code>, de velger hva den får gjøre og hvilke av teamene deres den når, og nettleseren går tilbake til appen med en kode. Tilgangstokenet varer en time og fornyes, og hvert fornyelsestoken virker én gang; tilkoblingen varer til den tilbakekalles eller ikke brukes på 90 dager.",
+      "device": "En kommandolinjeagent kontrollerer ingen nettleser og kan ikke være vert for en tilbakekalls-URL, så den parer seg i stedet med enhetsautorisasjonsgrant (RFC 8628).",
+      "steps": [
+        "Agenten kaller <code>POST /mcp/auth/device</code> med en <code>clientName</code> og de <code>scopes</code> den vil ha. Den får tilbake en <code>device_code</code>, en kort <code>user_code</code>, en <code>verification_uri</code> og en <code>verification_uri_complete</code> med koden allerede i spørringen, pluss polling-<code>interval</code> og en <code>expires_in</code>. Den skriver ut URI-en.",
+        "En person åpner den URI-en mens de er innlogget, på <code>/settings/security</code>. De ser hvilken agent som spør, hvis konto den ville jobbet som, til når, og nøyaktig hva den ville kunne gjøre – og de velger <strong>Tillat</strong> eller <strong>Ikke tillat</strong>.",
+        "Agenten poller <code>POST /mcp/auth/token</code> med <code>deviceCode</code>, og respekterer <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> og <code>access_denied</code>. Ved suksess mottar den <code>{ access_token, token_type, scope, expires_at }</code>. En agent som startet med <code>\"refresh\": true</code> mottar også <code>refresh_token</code> og <code>expires_in</code>, fornyer på samme rute og beholder tilkoblingen så lenge den brukes."
+      ],
+      "humanStep": "Alle de forespurte tillatelsene er valgt. Fjern avmerkingen for å velge dem enkeltvis, eller merk alle og fjern dem du ikke vil gi. Når du velger enkeltvis, er ingen tillatelser merket til å begynne med. Uansett er det et menneskelig steg, fordi legitimasjonen arver en persons rettigheter, så en person må velge å låne dem ut. Ingenting her skaper tilgang fra ingenting. Tilkobling kan også slås av for en hel organisasjon på <code>/admin/security?tab=programs</code>, og det svaret sjekkes når noen tillater en tilkobling, ikke når en agent starter en."
+    },
+    "discovery": {
+      "heading": "Oppdagelse",
+      "chain": "En uautentisert <code>POST /mcp</code> svarer <code>401</code> med en <code>WWW-Authenticate</code>-header som peker til <code>/.well-known/oauth-protected-resource</code> (RFC 9728), som navngir denne opprinnelsen som autorisasjonsserver; metadataene på <code>/.well-known/oauth-authorization-server</code> (RFC 8414) navngir registrerings-, autorisasjons-, token- og tilbakekallingsendepunktene. Den kjeden er alt en klient trenger når den har adressen. For å finne adressen fra et domene leser en agent <code>/.well-known/ai-catalog.json</code>, som navngir Server Card på <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Endepunktene for enhetsgrant står oppført i dokumentet for beskyttet ressurs under <code>x-nessie-device-authorization</code>.",
+      "alias": "En distribusjon kan også svare på en andre, kortere adresse: Nessie Clouds <code>https://nessie.works/mcp</code> proxyes til API-et, og en klient som kom inn på den måten, får den adressen tilbake som ressurs, mens innloggingen forblir på API-et. En omdirigering ville ikke fungert, fordi en klient avviser metadata som navngir en annen adresse enn den den fikk. Operatøren lister disse opprinnelsene i <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "outboxSender": "I Clients › Utboks › Til gjennomgang kan en tilkoblet app med skrivetilgang til Clients velge den tilknyttede private e-postadressen din i Fra-feltet. Send utkastet selv fra utboksen.",
+      "heading": "Omfang og verktøy",
+      "intro": "Bruk <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong> for å gå gjennom et programs tilgang og legge til det gjeldende teamet. <strong>Alle teamene mine</strong> inkluderer team du blir med i senere. Bruk <code>nessie_team_list</code> for å se tilkoblede team, og <code>nessie_team_target</code> for å slå opp et team.",
+      "scopeHeader": "Omfang",
+      "reachesHeader": "Når",
+      "htmlEdit": "For å redigere en HTML-fil i Dokumenter gir du assistenten en tekstbit som bare forekommer én gang i filen, og teksten som skal erstatte den.",
+      "archiveUpload": "Be den tilkoblede assistenten om å laste opp en ZIP-fil til Dokumenter. Den kan beholde arkivet, pakke det ut i en mappe eller importere en <code>.wf.zip</code> som en redigerbar grensesnittskisse.",
+      "rows": {
+        "boardsRead": "Prosjekter, tavler og saker, med deres kommentarer, filer, etiketter, typer og sjekklister",
+        "boardsWrite": "Opprett, rediger og flytt saker. Slett Nessie-saker permanent og fjern sjekkpunkt eller hele sjekklister.",
+        "documentsRead": "Les tilgjengelige kunnskapsrom, dokumenter, regneark og tabeller.",
+        "documentsWrite": "Opprett teamdokumentrom og rediger dokumenter og regneark. Endre tabeller og slett rader, kolonner eller tabeller. Administrer delingspolicy og opphev offentlige lenker der dette er tillatt.",
+        "clientsRead": "Les samtaler, kontakter, nyhetsbrev, leveringsrapporter og kanalinnstillinger du har tilgang til.",
+        "clientsWrite": "Håndter samtaler, kontakter, lagrede svar, kanaler, kanalagenter og e-postsignaturer. Forbered importer og nyhetsbrev, slett utkast og avbryt planlagte sendinger. Klargjør utkast for ny utsending av nyhetsbrev.",
+        "clientsSend": "Send meldinger og gjennomgått utadkommunikasjon. Send, planlegg, test eller gjenoppta nyhetsbrev. Avklar målgruppen før sending eller planlegging.",
+        "websiteTools": "Sideverktøyene på teamets registrerte nettsted, betjent i en hostet nettleser du kan kontrollere.",
+        "agentsRead": "Agentene du kan se, hvordan hver er satt opp, og hvilke underagenter den gir arbeid til",
+        "agentsWrite": "Opprett og administrer agenter, inkludert ferdigheter, underagenter, kanaler, utløsere og verktøy. Rediger <code>AGENTS.md</code> og <code>personality.md</code> for agenter du har rett til å redigere nå. Publisering krever godkjenning.",
+        "calendarRead": "Teamets kalender slik hver person viser den, når folk er ledige sammen, og din egen arbeidstid og fravær",
+        "calendarWrite": "Endre tilgjengelighet og synlighet, planlegg møter som inviterer gjester, og opprett, rediger eller slett kalendere og avtaler som lagres i Nessie.",
+        "codingSessionsRead": "Les kodesamtaler og tillatte filer på tilkoblede datamaskiner, avhengig av tilgang til hver enkelt samtale.",
+        "codingSessionsExecute": "Start og kontroller kodingsarbeid, be om beholde importer og opphev importtilganger der dette er tillatt. Kodingsarbeid kan endre filer eller kjøre kommandoer. Lesing av historikk krever egen tilgang.",
+        "financeRead": "Les teamets økonomiposter, rapporter og forhåndsvisninger av valutaomregning innenfor dine tillatelser. Kundedetaljer krever også Les kunder. Forhåndsvis bankens CSV-filer, finn samsvarende kvitteringer og last ned lagrede rapporter.",
+        "financeWrite": "Forbered økonomiposter og lagre rapportinnstillinger, eksporter og utkast til fakturaer. Et menneske importerer fortsatt utskrifter og godkjenner økonomiske handlinger.",
+        "mailRead": "Søk og les e-post i sanntid i postbokser du godtar, eller som innstillingen for kontotilgang gjør tilgjengelig.",
+        "mailWrite": "Sortering av e-post i postboksene, utkast og handlinger på en e-post",
+        "mailSend": "Sending fra postboksene uten å spørre hver gang. Hver e-post kan angres i 15 sekunder",
+        "channelsRead": "Oversikten over uleste, tråder, kanaler og direktemeldinger",
+        "channelsWrite": "Merking av samtaler som lest og publisering av meldinger i ditt navn"
+      },
+      "missingScope": "Et kall uten omfanget det trenger, kommer tilbake som et verktøyresultat som navngir omfanget å be om, ikke som en transportfeil, slik at modellen kan rapportere noe nyttig i stedet for å prøve igjen mot en vegg.",
+      "trackers": "Det finnes ingen egen familie av verktøy for eksterne sporingssystemer. En tavle er en tavle enten oppgavene har opphav i Nessie eller er speilet fra Linear, Jira, GitHub eller Trello, så ett verktøysett dekker begge, og hver oppgave sier hvilken den er. Det som skiller seg, er skriving: en tavle speilet fra en skrivebeskyttet kilde avviser en skriving med ord, og forteller agenten at det andre systemet eier saken, og at et nytt forsøk ikke hjelper."
+    },
+    "inheritance": {
+      "heading": "Tilgang for sammenkoblede apper (Let paired apps use my access)",
+      "body": "Slå dette på i Innstillingene dine ‹ Sikkerhet ‹ Nessie MCP. Eksisterende og fremtidige apper som er pari med enheten, uten token- eller ressursbegrensninger, kan bruke de nåværende tilgangene dine i de teamene du har tilgang til. OAuth-apper beholder omfangene på det nåværende tokenet og endepunktet det ble utstedt for. Apper som er pari med et bestemt team-endepunkt, beholder de opprinnelige tildelingene.",
+      "limits": "Medlemskap i teamet og tilgang til hver enkelt ressurs gjelder fortsatt. Med <code>mail_read</code> kan kvalifiserte apper lese postboksen din som du har koblet til, samt eventuelle delte postbokser du har lesetilgang til i det autoriserte teamet. Slå av innstillingen her for å gjenopprette hver apps opprinnelige omfang og postboksvalg, eller tilbakekall en enkelt app."
+    },
+    "publishing": {
+      "heading": "Å publisere et dokument er en godkjenning, aldri et omfang",
+      "rule": "Et menneske godkjenner dokumentet og versjonen før det publiseres.",
+      "approval": "<code>nessie_doc_publish</code> åpner en godkjenning og returnerer <code>{ status: \"awaiting_approval\", approvalId }</code>. En gjentatt forespørsel om det samme utkastet returnerer den eksisterende godkjenningen.",
+      "noScope": "<code>nessie_doc_publish</code> krever <code>documents_write</code> for å be om godkjenning.",
+      "identities": "To identiteter registreres på forespørselen, og skillet bærer last. <strong>Forespørselens avsender er legitimasjonen</strong>, aldri mennesket den handler som. <strong>Den påkrevde godkjenneren er det mennesket</strong>, og bare de kan svare. Hvis forespørselen navnga personen som avsender, ville regelen som hindrer at noen godkjenner sin egen forespørsel, diskvalifisert den ene personen som har rett til å avgjøre."
+    },
+    "revoking": {
+      "heading": "Se og tilbakekall det som er paret",
+      "list": "Åpne <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong> for å se og tilbakekalle dine egne tilkoblinger. Organisasjonseiere og administratorer kan se og tilbakekalle organisasjonstilkoblinger i <strong>Admin › Sikkerhet › Nessie MCP</strong>.",
+      "audit": "Skrivinger gjort gjennom en legitimasjon tilskrives mennesket som låner den, og bærer legitimasjonens id i revisjonsmetadataene, slik at loggen kan skille en persons egen redigering fra en som agenten gjorde for dem."
+    },
+    "gaps": {
+      "heading": "Tilganger og godkjenninger",
+      "intro": "Noen handlinger har separate krav.",
+      "items": [
+        "Private utløsere er bare synlige for eieren og kjører vanligvis som denne personen. Utløsere for hele teamet kjeller vanligvis som agenten. Sentry-webhooks og arbeidsflytutløsende har sin egen myndighet. Endringer av MCP-utløsende krever også tilgang som organisasjonseier eller administrator.",
+        "Nyhetsbrevrapporter er skrivebeskyttede. Løs det nye målgruppen før distribusjon.",
+        "Godkjenn publisering av dokumenter i Nessie. Økonomihandlinger som registrering av penger, signering av erklæringer og utstedelse eller sending av fakturaer krever fortsatt et menneske."
+      ]
+    }
+  }
+}

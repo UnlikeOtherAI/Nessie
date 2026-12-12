@@ -1,3 +1,4 @@
+import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import type { WorkflowRunFailureDispatchJobPayload } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
@@ -27,7 +28,7 @@ import {
 export type WorkflowFailureDispatchPrisma = PushDeliveryPrisma &
   Pick<PrismaClient, 'channelMember' | 'organizationMember' | 'user' | 'userAlert' | 'workflowInstallation' | 'workflowRun'>
 
-export type WorkflowFailureDispatchDeps = {
+export type WorkflowFailureDispatchDeps = PushAuthorityDeps & {
   prisma: WorkflowFailureDispatchPrisma
   encryptionKeyRing: import('@nessie/runtime').EncryptionKeyRingInput
   webPush?: WebPushCredentials
@@ -57,7 +58,10 @@ export const resolveWorkflowFailureRecipientIds = async (
   const candidateIds = new Set<string>()
 
   if (installation.createdByActorType === 'user') {
-    const creatorMembership = await prisma.organizationMember.findFirst({
+    const organization = await prisma.organization.findUnique({ where: { id: payload.organizationId },
+      select: { externalOrgId: true } })
+    const creatorMembership = organization?.externalOrgId ? { userId: installation.createdByActorId }
+      : await prisma.organizationMember.findFirst({
       where: {
         organizationId: payload.organizationId,
         userId: installation.createdByActorId,
@@ -168,6 +172,8 @@ export const handleWorkflowRunFailureDispatch = async (
   }
 
   const delivered = await deliverToRecipients({
+    humanAuthorityAdmission: deps.humanAuthorityAdmission,
+    personDisplays: deps.personDisplays,
     prisma: deps.prisma,
     apnsCreds,
     fcmCreds,
@@ -195,6 +201,7 @@ export const handleWorkflowRunFailureDispatch = async (
     // No workflows surface kind exists in PushSurfaceKind; channel presence is
     // the nearest honest "already looking at it" signal for a channel-bound
     // installation, and a missing channel suppresses nothing.
+    authorityTarget: { kind: 'workflow', installationId: payload.workflowInstallationId },
     surface: { kind: 'ops_usage' },
     now: deps.now ?? (() => new Date()),
   })

@@ -1,0 +1,251 @@
+{
+  "purpose": {
+    "title": "यह किस काम का है",
+    "text": "Dev आपकी टीम के सॉफ़्टवेयर डेवलपमेंट को एक जगह दिखाता है: एजेंट कौन-से टिकट डेवलप कर रहे हैं, किन्हें आपकी ज़रूरत है, हर कोडिंग सेशन ने क्या किया, और कौन-सी मशीनें और काम ले सकती हैं। आप तय करते हैं कि टिकट कहाँ चल सकता है, हर मशीन कब उपलब्ध है और एक साथ कितने सेशन लेती है, और किसी भी समय मशीन पर सारा काम रोक सकते हैं।"
+  },
+  "where": {
+    "title": "यह कहाँ मिलेगा",
+    "items": [
+      "मुख्य साइडबार में <strong>Projects</strong> (प्रोजेक्ट) के नीचे <strong>Dev</strong> खोलें। यह <strong>Work</strong> (काम) पर खुलता है।",
+      "Dev के मेनू में तीन पेज हैं: <strong>Work</strong>, <strong>Machines</strong> (मशीनें) और <strong>Failing CI</strong> (विफल CI), फिर हर टिकट की एक पंक्ति के साथ <strong>Needs you</strong> (आपकी ज़रूरत) और <strong>Tickets in progress</strong> (चालू टिकट)। उनके बाद आपके कंप्यूटरों के कोडिंग सेशन आते हैं।",
+      "फ़ोन पर Dev अपने मेनू पर खुलता है। वहाँ से <strong>Work</strong> या कोई टिकट चुनें।",
+      "मशीन का अपना पेज <strong>Machines</strong> में उसकी पंक्ति से खुलता है। उसमें <strong>Monitor</strong> (निगरानी), <strong>Computer sessions</strong> (कंप्यूटर सेशन) और <strong>Availability</strong> (उपलब्धता) टैब हैं, और ऊपर <strong>Pause all work</strong> (सारा काम रोकें)।"
+    ]
+  },
+  "before": {
+    "title": "शुरू करने से पहले",
+    "items": [
+      "कम से कम एक कंप्यूटर पर <strong>Nessie Computer</strong> चलता है और वह आपकी टीम से जुड़ा है। <setup>सेटअप गाइड</setup> पूरा तरीका बताती है। तब तक Work और Machines बताते हैं कि कंप्यूटर कैसे जोड़ें।",
+      "कोई एजेंट टिकटों पर काम करता है, जैसे टिकट वर्कफ़्लो वाला CTO एजेंट। इसे सेट करने का तरीका <development>डेवलपमेंट</development> में है।",
+      "एजेंट T3 Code के ज़रिए काम करें, इसके लिए हर डेवलपर अपना T3 Code जोड़ता है। नीचे <connect>T3 Code जोड़ें</connect> देखें।"
+    ]
+  },
+  "t3": {
+    "title": "T3 Code क्या है",
+    "intro": "T3 Code एक ओपन-सोर्स ऐप है जो Claude Code और Codex जैसे कोडिंग एजेंट डेवलपर की अपनी मशीन पर चलाता है। हर काम एक थ्रेड के रूप में चलता है: एक प्रोजेक्ट फ़ोल्डर में कोडिंग एजेंट के साथ बातचीत। T3 Code के डेस्कटॉप, वेब और फ़ोन ऐप हैं, इसलिए डेवलपर कहीं से भी अपने थ्रेड देख और उनका जवाब दे सकता है।",
+    "items": [
+      "<strong>हर डेवलपर इसे खुद इंस्टॉल करता है और खुद साइन इन करता है।</strong> Nessie T3 Code इंस्टॉल नहीं करता, उसमें इसका कोई हिस्सा नहीं है और वह इसकी जगह नहीं लेता।",
+      "<strong>Nessie बाहर से, एक ऐप की तरह, इससे जुड़ता है</strong>, और सिर्फ़ तब जब डेवलपर चाहे। डेवलपर T3 Code में कनेक्शन को मंज़ूरी देता है और वहीं उसे रद्द कर सकता है।",
+      "<strong>Nessie जो थ्रेड किसी टिकट के लिए शुरू करता है, वह एक साधारण T3 Code थ्रेड है।</strong> वह T3 Code के अपने ऐप में डेवलपर के बाकी थ्रेड के साथ दिखता है।",
+      "<strong>आप थ्रेड का जवाब और दिशा T3 Code में देते हैं।</strong> Dev सिर्फ़ पढ़ने के लिए दिखाता है कि थ्रेड ने क्या किया, और <strong>Open in T3 Code</strong> (T3 Code में खोलें) से उसे T3 Code में खोलता है।",
+      "<strong>Nessie सिर्फ़ वे थ्रेड पढ़ता है जो उसने टिकटों के लिए शुरू किए।</strong> डेवलपर के बाकी T3 Code थ्रेड Nessie में कभी सूचीबद्ध या पढ़े नहीं जाते।"
+    ],
+    "native": "जो कोडिंग सेशन Nessie Computer खुद चलाता है, वे पहले की तरह काम करते हैं: वे उन्हीं सूचियों में दिखते हैं, और उनका मालिक Dev में उनके अपने पेज पर जवाब देता है।"
+  },
+  "work": {
+    "title": "देखें कि कौन-से टिकट डेवलप हो रहे हैं",
+    "intro": "<strong>Work</strong> में वे टिकट होते हैं जिन्हें एजेंट डेवलप कर रहे हैं; जिन्हें आपकी ज़रूरत है, वे सबसे ऊपर।",
+    "steps": [
+      "<strong>Dev → Work</strong> खोलें। <strong>In progress</strong> (चालू) चुना होता है। जिनका डेवलपमेंट पूरा हो चुका है, उन्हें देखने के लिए <strong>Done</strong> (पूरे) चुनें।",
+      "हर पंक्ति पढ़ें: टिकट की कुंजी, प्रोजेक्ट और शीर्षक; उसकी <strong>Stage</strong> (अवस्था) और नीचे उसकी वजह; कौन <strong>Working on it</strong> (इस पर काम कर रहा है), सेशन की संख्या और मशीन के साथ; और उसका <strong>Pull request</strong>, जाँचों की स्थिति के साथ।",
+      "मेनू में <strong>Needs you</strong>, या सूची में <strong>Needs you</strong> अवस्था देखें। वे टिकट ऐसे जवाब का इंतज़ार कर रहे हैं जो सिर्फ़ आप दे सकते हैं।",
+      "उस टिकट का डेवलपमेंट देखने के लिए पंक्ति खोलें।"
+    ],
+    "allSessions": "सूची के नीचे <strong>All coding sessions</strong> (सभी कोडिंग सेशन) उन सभी कंप्यूटरों के हर कोडिंग सेशन को दिखाता है जिन तक आपकी पहुँच है, बिना टिकट वाले भी।",
+    "figure": {
+      "alt": "Dev का Work पेज: टिकटों की सूची, उनकी अवस्था, उन पर काम करने वाले एजेंट और सेशन, और pull request के साथ। ऊपर के दो टिकट Needs you के रूप में चिह्नित हैं।",
+      "caption": "Work में डेवलप हो रहे टिकट दिखते हैं। जिन्हें आपकी ज़रूरत है, वे पहले आते हैं।"
+    }
+  },
+  "ticket": {
+    "title": "टिकट खोलें और पढ़ें कि सेशन ने क्या किया",
+    "steps": [
+      "<strong>Work</strong> या Dev मेनू से टिकट खोलें।",
+      "अगर कोई सेशन आपका इंतज़ार कर रहा है, तो ऊपर एक सूचना यह बताती है। T3 Code सेशन के लिए <strong>Answer in T3 Code</strong> (T3 Code में जवाब दें) दबाकर वहीं जवाब दें। Nessie Computer सेशन के लिए Dev में उसके पेज पर जवाब देने हेतु <strong>Answer it</strong> (जवाब दें) दबाएँ।",
+      "<strong>Working on it</strong> के नीचे हर पंक्ति एक कोडिंग सेशन है: <strong>Main session</strong> (मुख्य सेशन), <strong>Review session</strong> (समीक्षा सेशन) या <strong>Helper session</strong> (सहायक सेशन), उसकी स्थिति, मशीन और मॉडल के साथ।",
+      "T3 Code सेशन खोलकर पढ़ें कि उसने क्या किया: आपके निर्देश, एजेंट के संदेश और उसका चलाया हर टूल; नतीजे के लिए <strong>Show output</strong> (आउटपुट दिखाएँ)। पुराने चरणों के लिए <strong>Show earlier</strong> (पहले का दिखाएँ) दबाएँ।",
+      "सेशन को जवाब देने या उसकी दिशा बदलने के लिए <strong>Open in T3 Code</strong> दबाएँ।",
+      "नीचे <strong>What happened</strong> (क्या हुआ) टिकट की घटनाएँ सबसे नई से शुरू करके दिखाता है। ऊपर <strong>Open ticket</strong> (टिकट खोलें) और <strong>Open work conversation</strong> (काम की बातचीत खोलें) आपको बोर्ड पर टिकट और उसके बारे में एजेंट की बातचीत तक ले जाते हैं।"
+    ],
+    "readOnly": "Dev में सेशन का पेज एक रिकॉर्ड है। वहाँ आप जो करते हैं, वह सेशन तक नहीं पहुँचता; उसका जवाब T3 Code में दें।",
+    "figure": {
+      "alt": "Dev में एक टिकट का पेज: सूचना कि एक सेशन मंज़ूरी का इंतज़ार कर रहा है, Answer in T3 Code बटन के साथ, उस पर काम करता सेशन, और उसे चला सकने वाली मशीनों की सूची।",
+      "caption": "मंज़ूरी का इंतज़ार करता टिकट। जवाब T3 Code में दिया जाता है।"
+    },
+    "log": {
+      "alt": "Dev में T3 Code सेशन का लॉग: निर्देश, एजेंट के संदेश और Done, Failed और Running वाली कमांड, और Open in T3 Code बटन।",
+      "caption": "सेशन का लॉग सिर्फ़ पढ़ने के लिए है। जवाब देने के लिए उसे T3 Code में खोलें।"
+    }
+  },
+  "placement": {
+    "title": "चुनें कि टिकट कहाँ चले",
+    "intro": "सामान्यतः एजेंट कोई भी मशीन चुनता है जो काम ले सकती है। टिकट के पेज पर <strong>Where it runs</strong> (यह कहाँ चलता है) के नीचे आप इसे सीमित कर सकते हैं।",
+    "steps": [
+      "Dev में टिकट खोलें और <strong>Where it runs</strong> तक स्क्रोल करें।",
+      "कोई प्लेटफ़ॉर्म ज़रूरी करना हो तो <strong>Platform it needs</strong> (ज़रूरी प्लेटफ़ॉर्म) में चुनें: macOS, Windows या Linux।",
+      "सिर्फ़ एक मशीन इस्तेमाल करनी हो तो <strong>Run only on</strong> (सिर्फ़ इस पर चलाएँ) में चुनें। चुनी हुई मशीन प्लेटफ़ॉर्म से ऊपर होती है। चुनाव एजेंट को लौटाने के लिए <strong>Any machine that can take it</strong> (कोई भी मशीन जो ले सके) चुनें।",
+      "नीचे की तालिका पढ़ें: हर मशीन के लिए इस्तेमाल हो रहे <strong>Coding sessions</strong> (कोडिंग सेशन) और क्या वह <strong>Can take it now</strong> (अभी ले सकती है)। न ले सके तो वजह साथ में होती है, और पता हो तो वह समय भी जब यह बदलेगा।"
+    ],
+    "rules": "एजेंट काम सिर्फ़ ऐसी मशीन पर शुरू करते हैं जो उसे ले सके। आपकी चुनी मशीन ऑफ़लाइन या भरी हो, तो टिकट उसी का इंतज़ार करता है; दूसरी मशीन पर नहीं जाता। यह कहाँ चले, इसे सिर्फ़ वही बदल सकते हैं जो टिकट का बोर्ड संपादित कर सकते हैं।"
+  },
+  "machines": {
+    "title": "Machines पेज पढ़ें",
+    "intro": "<strong>Machines</strong> बताता है कि काम अभी कहाँ जा सकता है। <strong>Capacity</strong> (क्षमता) मशीनों को समूहों में रखता है:",
+    "groups": [
+      "<strong>Team machines</strong> (टीम की मशीनें): टीम के काम के लिए रखी मशीनें। टिकट पहले यहीं जाते हैं।",
+      "<strong>Your computers</strong> (आपके कंप्यूटर): आपका अपना काम पहले। टीम के टिकट वे तभी लेते हैं जब आप उन्हें उधार दें।",
+      "<strong>Shared with you</strong> (आपके साथ साझा): दूसरों के कंप्यूटर जिन्हें आप इस्तेमाल कर सकते हैं।"
+    ],
+    "columns": "हर पंक्ति बताती है कि मशीन की सीमा में से कितने <strong>Coding sessions</strong> चल रहे हैं (<strong>4 of 6 in use</strong>, यानी 6 में से 4 इस्तेमाल में), और नीचे <strong>Taking work</strong> (काम ले रही है) या क्यों नहीं; क्या <strong>Builds</strong> (बिल्ड) चल सकते हैं; और उसका <strong>Load</strong> (लोड): CPU और मेमोरी। लोड पेज खुला रहने पर पढ़ा जाता है; <strong>No reading</strong> (कोई रीडिंग नहीं) का मतलब है कि मशीन ने पिछले 30 सेकंड में रिपोर्ट नहीं की, अक्सर इसलिए कि वह ऑफ़लाइन है। हर मशीन की लाइव रीडिंग के लिए <strong>Live load</strong> (लाइव लोड) चुनें।",
+    "t3": "नीचे <strong>T3 Code</strong> खंड में वे T3 Code कनेक्शन हैं जिन्हें Dev इस्तेमाल करता है, हर एक <strong>Connected</strong> (जुड़ा) है या नहीं, और वह कंप्यूटर जिस पर वह <strong>Runs on</strong> (चलता है)।",
+    "figure": {
+      "alt": "Dev का Machines पेज: टीम की मशीनें, आपके कंप्यूटर और आपके साथ साझा कंप्यूटर, हर एक के इस्तेमाल में कोडिंग सेशन, बिल्ड और लोड, फिर T3 Code कनेक्शन।",
+      "caption": "Capacity दिखाता है कि हर मशीन कितना चलाती है और कोई काम क्यों नहीं ले रही।"
+    }
+  },
+  "availability": {
+    "title": "तय करें कि मशीन कब और कितना काम करे",
+    "intro": "<strong>Machines</strong> से मशीन खोलें और <strong>Availability</strong> टैब चुनें। बदलाव करते ही सहेजे जाते हैं।",
+    "steps": [
+      "<strong>What this machine is</strong> (यह मशीन क्या है) में <strong>A personal computer</strong> (निजी कंप्यूटर: मालिक का काम पहले) या <strong>A team machine</strong> (टीम की मशीन: टीम के काम के लिए; टिकट पहले यहाँ आते हैं) चुनें।",
+      "<strong>Coding sessions</strong> में <strong>Agents may work on tickets here</strong> (एजेंट यहाँ टिकटों पर काम कर सकते हैं) टिकट का काम चालू या बंद करता है।",
+      "<strong>When</strong> (कब) में <strong>Any time</strong> (कभी भी), <strong>Only during these hours</strong> (सिर्फ़ इन घंटों में) या <strong>Not during these hours</strong> (इन घंटों में नहीं) चुनें, फिर दिन चुनें और हर दिन का समय तथा <strong>Time zone</strong> (समय क्षेत्र) सेट करें। काम का कंप्यूटर रात और सप्ताहांत में इस्तेमाल करने के लिए <strong>Not during these hours</strong> चुनें और अपने काम के घंटे डालें।",
+      "<strong>How many at once</strong> (एक साथ कितने) में <strong>Sessions at once</strong> (एक साथ सेशन) सेट करें: सहायकों समेत मशीन पर एक साथ चलने वाले कोडिंग सेशन की अधिकतम संख्या।",
+      "निजी कंप्यूटर पर <strong>Lend to the team</strong> (टीम को उधार दें) चालू करें, ताकि ऊपर के घंटों में टीम के टिकट उस पर चल सकें।",
+      "<strong>Builds</strong> में <strong>Builds may run on this machine</strong> (इस मशीन पर बिल्ड चल सकते हैं) और उसके अपने घंटे तय करते हैं कि टीम के बिल्ड और टेस्ट वहाँ चल सकते हैं या नहीं।"
+    ],
+    "rules": "घंटे खत्म होने पर कुछ नया शुरू नहीं होता; चल रहा काम पूरा होता है। <strong>Sessions at once</strong> से ज़्यादा शुरू करने से मना कर दिया जाता है, इसलिए मशीन पर ज़्यादा बोझ नहीं पड़ सकता। उधार देना आपके अपने काम को कभी नहीं रोकता। ये सेटिंग सिर्फ़ कंप्यूटर जोड़ने वाला, उस पर Admin पहुँच वाला या टीम मशीन के लिए टीम एडमिन बदल सकता है।",
+    "figure": {
+      "alt": "कंप्यूटर का Availability टैब: निजी कंप्यूटर चुना हुआ, कोडिंग सेशन सोमवार से शुक्रवार 08:00 से 18:00 (Europe/Prague) के बाहर चालू, एक साथ दो सेशन, Lend to the team बंद, बिल्ड बंद।",
+      "caption": "एक निजी कंप्यूटर जो काम के घंटों के बाहर एक साथ दो कोडिंग सेशन लेता है।"
+    }
+  },
+  "pause": {
+    "title": "मशीन पर सारा काम रोकें",
+    "intro": "इसका इस्तेमाल तब करें जब मशीन को अभी रोकना ज़रूरी हो: वह आपको वापस चाहिए, कुछ गड़बड़ हो रही है, या उसे कहीं ले जाना है।",
+    "steps": [
+      "<strong>Machines</strong> से मशीन खोलें।",
+      "ऊपर <strong>Pause all work</strong> दबाएँ और <strong>For 1 hour</strong> (1 घंटे के लिए), <strong>Until tomorrow at 08:00</strong> (कल 08:00 तक) या <strong>Until I resume it</strong> (जब तक मैं फिर शुरू न करूँ) चुनें।",
+      "चल रहे चरण रुक जाते हैं। सेशन और उनके फ़ोल्डर बने रहते हैं। पेज बताता है कि किसने और कब तक रोका, जैसे “Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Marta ने इस मशीन पर सारा काम 7 दिसंबर 2026, 11:00 तक रोक दिया है), Machines में मशीन <strong>Paused</strong> (रुका हुआ) दिखती है, और Work में उसके टिकट भी <strong>Paused</strong> दिखते हैं।",
+      "फिर शुरू करने के लिए <strong>Resume work</strong> (काम फिर शुरू करें) दबाएँ। समय वाला विराम अपने-आप भी खत्म हो जाता है।"
+    ],
+    "rules": "जो कोई मशीन की उपलब्धता बदल सकता है, वह उसे रोक सकता है। यहाँ का विराम कंप्यूटर पर Nessie Computer के अपने मेनू के <strong>Pause</strong> (रोकें) से अलग है, जिसे Dev <strong>Paused on the computer</strong> (कंप्यूटर पर रुका हुआ) दिखाता है, और Admin › Computers के <strong>Turn off for now</strong> (अभी के लिए बंद करें) से भी, जो <strong>Turned off</strong> (बंद) दिखता है।",
+    "figure": {
+      "alt": "मशीन का पेज, सूचना के साथ कि Marta ने उस पर सारा काम 7 दिसंबर 2026, 11:00 तक रोक दिया, चल रहे चरण रोक दिए गए और सेशन सुरक्षित हैं, और Resume work बटन।",
+      "caption": "रुकी हुई मशीन बताती है कि किसने और कब तक रोका।"
+    },
+    "agents": "एजेंट अपना शुरू किया कोडिंग सेशन हमेशा रोक सकता है। किसी एजेंट को मशीन पर सारा काम रोकने और फिर शुरू करने देने के लिए <strong>Admin › Computers</strong> (एडमिन › कंप्यूटर) में कंप्यूटर खोलें, <strong>Agents</strong> (एजेंट) टैब चुनें और उस एजेंट के पास <strong>May pause all work</strong> (सारा काम रोक सकता है) चालू करें। स्विच तब दिखता है जब एजेंट को कंप्यूटर इस्तेमाल करने की अनुमति हो।"
+  },
+  "connect": {
+    "title": "T3 Code जोड़ें",
+    "intro": "हर डेवलपर अपने T3 Code के लिए यह एक बार करता है। आपकी मशीन पर T3 Code इंस्टॉल और साइन इन होना चाहिए, और वह मशीन Nessie Computer के ज़रिए Nessie से जुड़ी होनी चाहिए।",
+    "steps": [
+      "उस मशीन के T3 Code में <strong>Settings → Sharing & access</strong> (सेटिंग्स → साझाकरण और पहुँच) खोलें और <strong>T3 Connect</strong> चालू करें, ताकि Nessie इंटरनेट से उस तक पहुँच सके। कमांड-लाइन होस्ट पर <code>t3 up</code> चलाएँ और T3 Connect चुनें।",
+      "एनवायरनमेंट का पता कॉपी करें: T3 Code में <strong>Settings → Environments</strong> (सेटिंग्स → एनवायरनमेंट) पर एनवायरनमेंट का मेनू खोलकर <strong>Copy MCP URL</strong> (MCP URL कॉपी करें) चुनें। Nessie को होस्ट वाला हिस्सा चाहिए, <code>https://</code> और <code>/mcp</code> के बिना।",
+      "Nessie में <strong>Dev → Machines</strong> खोलें और <strong>T3 Code</strong> खंड में <strong>Connect T3 Code</strong> (T3 Code जोड़ें) दबाएँ। T3 Code <strong>Admin › Apps and connections</strong> (एडमिन › ऐप और कनेक्शन) में खुलता है। होस्ट डालें और जोड़ें।",
+      "T3 Code एक साइन-इन पेज खोलता है जिसमें Nessie का नाम होता है। <strong>Settings → Sharing & access</strong> के पेयरिंग कोड से, या T3 Code में पहले से साइन इन ब्राउज़र से इसे मंज़ूरी दें। <strong>Supervised</strong> (निगरानी में) या ज़्यादा पहुँच वाला मोड चुनें: <strong>Read only</strong> (सिर्फ़ पढ़ना) में Nessie थ्रेड शुरू नहीं कर सकता।",
+      "<strong>Dev → Machines</strong> पर लौटें: T3 Code खंड बताता है कि आपका T3 Code जुड़ा है पर Dev अभी उसे इस्तेमाल नहीं करता। <strong>Use for Dev</strong> (Dev के लिए इस्तेमाल करें) दबाएँ।",
+      "<strong>Runs on</strong> में वह कंप्यूटर चुनें जिस पर T3 Code चलता है। तब उस कंप्यूटर के घंटे, सेशन सीमा और विराम उन थ्रेड पर लागू होते हैं जो एजेंट वहाँ शुरू करते हैं।",
+      "तय करें कि कौन-से एजेंट इसे इस्तेमाल करें: <strong>Admin › Apps and connections</strong> में अपना T3 Code खोलें और <strong>Agents with access</strong> (पहुँच वाले एजेंट) में एजेंट चालू करें। फिर Machines का T3 Code खंड उन्हें दिखाता है।"
+    ],
+    "states": "<strong>Connection</strong> (कनेक्शन) कॉलम <strong>Connected</strong>, <strong>Not answering</strong> (जवाब नहीं दे रहा: जाँचें कि T3 Code उस मशीन पर चल रहा है) या <strong>Signed out</strong> (साइन आउट: फिर से जोड़ें) बताता है। Nessie के लिए T3 Code का साइन-इन 30 दिन चलता है; उसके बाद फिर से जोड़ें। आप T3 Code में <strong>Settings → Sharing & access</strong> से Nessie की पहुँच रद्द कर सकते हैं।",
+    "who": "सिर्फ़ आप अपने T3 Code के प्रोजेक्ट देखते हैं और बदल सकते हैं कि वह कहाँ चले। टीम के दूसरे लोग देखते हैं कि वह जुड़ा है या नहीं और कौन-से एजेंट उसे इस्तेमाल कर सकते हैं।",
+    "agentPicks": "एजेंट को बस इतना चाहिए। वह देखता है कि आपका T3 Code किन कंप्यूटरों पर चलता है और उसमें कौन-से प्रोजेक्ट हैं, और हर टिकट के लिए प्रोजेक्ट खुद चुनता है; आपको इसके लिए कोई प्रोजेक्ट या पता नहीं डालना पड़ता।"
+  },
+  "apps": {
+    "title": "iPhone और iPad ऐप में Dev",
+    "intro": "iPhone और iPad ऐप में <strong>More</strong> टैब खोलें और <strong>Dev</strong> चुनें। यह अपने मेनू पर खुलता है (<strong>Work</strong>, <strong>Machines</strong> और <strong>Failing CI</strong>, फिर वे टिकट जिन्हें आपकी ज़रूरत है और चालू टिकट)। किसी भी स्क्रीन को दोबारा पढ़ने के लिए उसे नीचे खींचें।",
+    "items": [
+      "<strong>Work</strong>: <strong>In progress</strong> और <strong>Done</strong> के बीच बदलें और कोई टिकट खोलें।",
+      "टिकट: उसका चरण, उसके कोडिंग सेशन और <strong>What happened</strong> पढ़ें, और <strong>Where it runs</strong> में प्लैटफ़ॉर्म या मशीन चुनें। जब कोई सेशन आपका इंतज़ार करे, तो <strong>Answer in T3 Code</strong> दबाएँ।",
+      "सेशन का लॉग: पढ़ें कि T3 Code सेशन ने क्या किया। जवाब देने के लिए <strong>Open in T3 Code</strong> दबाएँ।",
+      "<strong>Machines</strong>: टीम की मशीनों, आपके कंप्यूटरों और आपके साथ साझा किए गए कंप्यूटरों की <strong>Capacity</strong> पढ़ें, और T3 Code कनेक्शन देखें।",
+      "मशीन: <strong>Availability</strong> में तय करें कि मशीन क्या है, कोडिंग सेशन और बिल्ड के घंटे, <strong>Sessions at once</strong> और <strong>Lend to the team</strong>, या <strong>Pause all work</strong> अथवा <strong>Resume work</strong> दबाएँ। हर चुनाव करते ही सेव हो जाता है। घंटे दिनों के नीचे दिखाए गए टाइम ज़ोन में हैं।"
+    ],
+    "pages": "मशीन के <strong>Monitor</strong> और <strong>Sessions</strong> टैब, <strong>Machines</strong> पर <strong>Live load</strong>, <strong>Failing CI</strong> और वह सेशन जिसे Nessie Computer खुद चलाता है, ऐप के अंदर वैसे ही पेजों के रूप में खुलते हैं जैसे ब्राउज़र दिखाता है। Back दबाने पर आप वहीं लौटते हैं जहाँ थे। आड़ा पकड़ा फ़ोन पूरा Dev पेजों के रूप में दिखाता है। टिकट, मशीनें और उन्हें बदलने का अधिकार ब्राउज़र जैसे ही हैं।",
+    "android": "Android पर ऐप Dev को ब्राउज़र जैसे ही पेजों के रूप में दिखाता है।"
+  },
+  "words": {
+    "title": "शब्दों का मतलब",
+    "headers": {
+      "word": "स्क्रीन पर",
+      "meaning": "इसका मतलब"
+    },
+    "rows": [
+      {
+        "word": "Waiting to start (शुरू होने का इंतज़ार)",
+        "meaning": "टिकट पर अभी कोई सेशन काम नहीं कर रहा। नीचे की पंक्ति वजह बताती है: <strong>Queued</strong> (कतार में), <strong>Waiting for a machine</strong> (मशीन का इंतज़ार), <strong>Waiting for someone’s answer</strong> (किसी के जवाब का इंतज़ार), या मशीन उसे क्यों नहीं ले पा रही, जैसे <strong>No free slot on its machine</strong> (उसकी मशीन पर कोई खाली स्लॉट नहीं)।"
+      },
+      {
+        "word": "In progress (चालू)",
+        "meaning": "टिकट पर एक सेशन काम कर रहा है।"
+      },
+      {
+        "word": "Needs you (आपकी ज़रूरत)",
+        "meaning": "सेशन ऐसे जवाब का इंतज़ार कर रहा है जो सिर्फ़ आप दे सकते हैं: <strong>Needs approval</strong> (मंज़ूरी चाहिए), <strong>Has a question</strong> (सवाल है) या <strong>Asks for a secret</strong> (गोपनीय जानकारी माँगता है)।"
+      },
+      {
+        "word": "In review (समीक्षा में)",
+        "meaning": "समीक्षा सेशन काम जाँच रहा है, या टिकट अपने बोर्ड पर समीक्षा में है।"
+      },
+      {
+        "word": "Checks before merge (मर्ज से पहले जाँच)",
+        "meaning": "pull request खुला है, या <strong>Merged; waiting to be marked done</strong> (मर्ज हो गया; पूरा चिह्नित होने का इंतज़ार)।"
+      },
+      {
+        "word": "Paused (रुका हुआ)",
+        "meaning": "टिकट की मशीन पर सारा काम रोका गया है।"
+      },
+      {
+        "word": "Blocked (अटका हुआ)",
+        "meaning": "किसी चीज़ ने काम रोक दिया: <strong>A session failed</strong> (एक सेशन विफल), <strong>The work failed</strong> (काम विफल), <strong>Pull request checks fail</strong> (pull request की जाँच विफल), या <strong>Merge is on hold</strong> (मर्ज रोका गया)।"
+      },
+      {
+        "word": "Done (पूरा)",
+        "meaning": "टिकट का डेवलपमेंट पूरा हो गया, या टिकट <strong>Cancelled</strong> (रद्द) हुआ।"
+      },
+      {
+        "word": "No free slot (कोई खाली स्लॉट नहीं)",
+        "meaning": "मशीन पहले ही उतने सेशन चला रही है जितने <strong>Sessions at once</strong> देता है।"
+      },
+      {
+        "word": "Outside its hours (अपने घंटों के बाहर)",
+        "meaning": "मशीन के उपलब्धता घंटे अभी नया काम नहीं होने देते। साथ का समय बताता है कि यह कब बदलेगा।"
+      },
+      {
+        "word": "Not lent to the team (टीम को उधार नहीं दिया)",
+        "meaning": "निजी कंप्यूटर जिसके मालिक ने <strong>Lend to the team</strong> चालू नहीं किया।"
+      },
+      {
+        "word": "Wrong platform (गलत प्लेटफ़ॉर्म)",
+        "meaning": "टिकट को इस मशीन से अलग प्लेटफ़ॉर्म चाहिए।"
+      },
+      {
+        "word": "All work paused (सारा काम रुका)",
+        "meaning": "किसी ने मशीन पर <strong>Pause all work</strong> दबाया।"
+      },
+      {
+        "word": "Paused on the computer (कंप्यूटर पर रुका हुआ)",
+        "meaning": "मालिक ने मशीन पर ही Nessie Computer रोक दिया।"
+      },
+      {
+        "word": "Turned off (बंद)",
+        "meaning": "कंप्यूटर Admin › Computers में बंद है।"
+      },
+      {
+        "word": "Offline (ऑफ़लाइन)",
+        "meaning": "कंप्यूटर स्लीप में है या Nessie Computer नहीं चल रहा।"
+      },
+      {
+        "word": "The agent cannot use it (एजेंट इसे इस्तेमाल नहीं कर सकता)",
+        "meaning": "एजेंट को यह मशीन नहीं दी गई। Admin › Computers में कंप्यूटर के <strong>Agents</strong> टैब में इसे चालू करें।"
+      },
+      {
+        "word": "Another machine is chosen (दूसरी मशीन चुनी गई)",
+        "meaning": "<strong>Where it runs</strong> में टिकट को सिर्फ़ दूसरी मशीन पर चलने के लिए सेट किया गया है।"
+      }
+    ]
+  },
+  "good": {
+    "title": "जानने लायक बातें",
+    "items": [
+      "<strong>हर टीम अलग है।</strong> Dev सिर्फ़ चुनी हुई टीम के टिकट, मशीनें और T3 Code कनेक्शन दिखाता है।",
+      "<strong>सेशन का लॉग कौन देखता है।</strong> जो टिकट पढ़ सकता है, वह उस पर काम करने वाले T3 Code सेशन के लॉग पढ़ सकता है।",
+      "<strong>निजी कंप्यूटर निजी रहते हैं।</strong> दूसरे निजी कंप्यूटर की क्षमता देखते हैं, पर यह नहीं कि उस पर क्या चल रहा है।",
+      "<strong>सीमा पक्की है।</strong> एजेंट चाहे जो तय करें, मशीन पर <strong>Sessions at once</strong> से ज़्यादा सेशन शुरू नहीं कर सकते।",
+      "<strong>काम अपने-आप नहीं खिसकता।</strong> मशीन खाली होने पर Nessie अभी अगला इंतज़ार करता टिकट अपने-आप नहीं देता; एजेंट अगली बार टिकट देखने पर काम शुरू करता है।",
+      "<strong>उपयोग और लागत</strong> T3 Code से Nessie में नहीं दिखाई जाती। Nessie Computer आपके कोडिंग ऐप से जो उपलब्ध कोटा पढ़ता है, वह <strong>Live load</strong> पर है।"
+    ],
+    "more": "एजेंट और टिकट वर्कफ़्लो सेट करने के लिए <development>डेवलपमेंट</development> देखें। कंप्यूटरों के बारे में <computers>Nessie Computer</computers> देखें।"
+  }
+}

@@ -2,19 +2,16 @@
   "sendAuthorization": {
     "saveError": "Impossibile salvare. Riprova.",
     "revoke": "Revoca",
-    "judged": "Segue le tue indicazioni e chiede se ha dubbi",
-    "onRequest": "Invia quando glielo chiedi",
+    "judged": "Decide le azioni del calendario secondo la tua nota e chiede in caso di dubbi",
+    "onRequest": "Gestisce il calendario quando lo chiedi",
     "untilRevoked": "Finché non revochi il permesso",
     "untilDate": "Fino al {{date}}",
     "noDecisions": "Ancora nessuna attività",
     "sentCount": "Invii: {{count}}",
     "askedCount": "Richieste di conferma: {{count}}",
-    "edit": "Modifica",
-    "save": "Salva",
-    "cancel": "Annulla",
-    "description": "Questi agenti possono agire per tuo conto quando glielo chiedi, senza approvare ogni azione. Non possono farlo da un’automazione o da una pianificazione, né su contenuti che non hai visto.",
+    "description": "Questi permessi valgono per le azioni del calendario su tua richiesta, mai per attività pianificate o automazioni. Questi permessi del calendario non autorizzano l’invio di email.",
     "empty": "Ancora nessuna attività.",
-    "listLabel": "Permessi permanenti di invio",
+    "listLabel": "Permessi per le azioni del calendario",
     "revokeError": "Impossibile revocare il permesso."
   },
   "page": {
@@ -66,7 +63,7 @@
     "chatDescription": "Collega Slack separatamente dagli account di posta.",
     "ticketsDescription": "Collega gli account usati dagli strumenti di ticket e codice dei progetti. Sono condivisi nel progetto.",
     "browsersTab": "Browser",
-    "browsersDescription": "Collega il browser cloud usato dagli agenti e visualizza i siti a cui li hai fatto accedere.",
+    "browsersDescription": "Visualizza i browser connessi, i prezzi del browser cloud e gli accessi salvati ai siti web.",
     "appsTab": "App",
     "appsDescription": "App collegate per te, utilizzabili da qualsiasi agente con cui parli.",
     "accountListLoading": "Caricamento account…",
@@ -133,7 +130,8 @@
     "resourcesSomeIncluded": "{{included}} di {{total}} sono inclusi",
     "disconnectPreservesImported": "I dati importati restano finché non li elimini.",
     "statusData": "Stato e dati",
-    "signInAgain": "Accedi di nuovo a {{provider}}"
+    "signInAgain": "Accedi di nuovo a {{provider}}",
+    "providerManaged": "{{provider}} gestisce nome, indirizzo e password di questo account, quindi si cambiano lì. Se serve accedere di nuovo, usa il pulsante qui sotto."
   },
   "table": {
     "label": "Tabella dei conti collegati",
@@ -160,7 +158,9 @@
     "grant": "Concedi",
     "requestError": "Impossibile avviare la richiesta di autorizzazione. Per favore riprova.",
     "blockedDescription": "Bloccato in Nessie. Google non consente di revocare una singola autorizzazione. Disconnetti questo account per revocare l’accesso anche da Google.",
-    "rowLabel": "Autorizzazioni"
+    "rowLabel": "Autorizzazioni",
+    "notAvailable": "Non ancora disponibile",
+    "notEnabled": "L’operatore di questa installazione di Nessie deve abilitare questa autorizzazione prima che possa essere concessa."
   },
   "google": {
     "dialogDescription": "Scegli solo ciò che desideri che i tuoi agenti utilizzino. Ciò non garantisce l'accesso a Gmail.",
@@ -181,23 +181,23 @@
     "untilRevoke": "Fino a quando non lo revochi",
     "until": "Fino al {{date}}",
     "nothingYet": "Niente ancora",
-    "decidesWithin": "Agisce secondo la tua nota e chiede in caso di dubbio",
-    "sendsWhenAsked": "Invia quando glielo chiedi",
-    "acting": "Agire per tuo conto",
-    "description": "Questi agenti possono agire per tuo conto quando glielo chiedi, senza chiederti conferma per ogni azione. Non possono mai agire in base a una pianificazione o automazione, né inviare contenuti che non hai visto.",
-    "rowLabel": "Autorizzazioni permanenti per l’invio",
+    "decidesWithin": "Decide le azioni del calendario secondo la tua nota e chiede in caso di dubbi",
+    "sendsWhenAsked": "Gestisce il calendario quando lo chiedi",
+    "acting": "Assistenza calendario",
+    "description": "Questi permessi valgono per le azioni del calendario su tua richiesta, mai per attività pianificate o automazioni. Questi permessi del calendario non autorizzano l’invio di email.",
+    "rowLabel": "Permessi per le azioni del calendario",
     "revoke": "Revocare",
     "edit": "Modificare",
     "save": "Salva",
     "cancel": "Cancellare",
-    "add": "Consenti a un agente di agire senza chiedere…",
+    "add": "Consenti a un agente di gestire il calendario…",
     "agent": "Agente",
     "chooseAgent": "Scegli un agente…",
-    "allowedWith": "Cosa potrebbe fare con {{account}}",
+    "allowedWith": "Azioni del calendario con {{account}}",
     "judged": "Decidi secondo la nota che scrivo",
     "judgedDescription": "Gestisce ciò che descrivi e ti chiede conferma per il resto.",
     "always": "Agisci quando lo chiedo, senza chiedere conferma",
-    "alwaysDescription": "Nessuna richiesta di approvazione, anche per gli eventi con invitati.",
+    "alwaysDescription": "Nessuna conferma per le azioni del calendario, inclusi eventi con ospiti. Ogni email richiede comunque che tu prema Invia.",
     "scopeNotice": "Questa autorizzazione vale solo quando lo chiedi tu, mai per pianificazioni o automazioni e solo per questo account.",
     "chooseAgentError": "Scegli un agente.",
     "saveError": "Impossibile salvarlo. Per favore riprova.",
@@ -205,14 +205,14 @@
   },
   "boundary": {
     "routine": "Solo attività di routine",
-    "routineText": "Gestisci autonomamente pianificazione, conferme e risposte nelle conversazioni interne. Chiedimi prima di inviare qualcosa a un cliente o a una persona nuova.",
+    "routineText": "Gestisci le modifiche ordinarie del calendario. Chiedimi prima di invitare nuove persone.",
     "exceptCommitments": "Tutto tranne gli impegni",
-    "exceptCommitmentsText": "Invia liberamente, ma chiedimi prima di qualsiasi cosa riguardi denaro, scadenze, promesse o un rifiuto.",
+    "exceptCommitmentsText": "Gestisci il mio calendario, ma chiedimi prima di annullare una riunione o impegnare il mio tempo.",
     "scheduling": "Solo pianificazione",
-    "schedulingText": "Invia autonomamente solo inviti e proposte di orario. Chiedimi prima di qualsiasi altra email.",
+    "schedulingText": "Crea o aggiorna eventi e link alle riunioni quando lo chiedo. Chiedimi prima di invitare ospiti.",
     "ariaLabel": "Cosa può decidere il tuo assistente per te",
-    "placeholder": "Gestisci autonomamente le attività di routine. Chiedimi prima di inviare qualcosa fuori dall’azienda.",
-    "help": "Scrivi la nota come se stessi dando istruzioni a una persona. Puoi usare qualsiasi lingua. Se l’assistente non è sicuro, ti chiederà.",
+    "placeholder": "Gestisci le modifiche ordinarie del calendario. Chiedimi prima di invitare nuove persone.",
+    "help": "Descrivi quali decisioni del calendario può prendere l’assistente. Ogni email richiede comunque che tu prema Invia.",
     "emptyError": "Per decidere al posto tuo, l’assistente ha bisogno di una nota che spieghi cosa autorizzi."
   },
   "projectTools": {
@@ -237,7 +237,7 @@
   },
   "subscription": {
     "title": "Abbonamenti personali ai modelli",
-    "description": "Collega un abbonamento che paghi già. I tuoi agenti potranno usarlo al posto dei crediti dell’organizzazione. La chiave viene conservata al sicuro, così gli agenti possono continuare a lavorare anche quando non ci sei.",
+    "description": "Collega il tuo piano IA e assegnalo a un agente. La tua connessione resta privata; gli altri possono usare l’agente assegnato o sostituirne il modello, ma non possono gestire o riutilizzare la tua connessione.",
     "loadError": "Impossibile caricare gli abbonamenti.",
     "loading": "Caricamento degli abbonamenti…",
     "notAvailable": "Non disponibile in questa distribuzione",
@@ -260,7 +260,16 @@
     "subscriptionsLoading": "Caricamento abbonamenti…",
     "linkTitle": "Collega {{provider}}",
     "keyLabel": "Chiave dell’abbonamento",
-    "disconnectTitle": "Disconnettere {{provider}}?"
+    "disconnectTitle": "Disconnettere {{provider}}?",
+    "models": "Modelli",
+    "listingNotice": "L’elenco del fornitore non garantisce l’accesso. I modelli non verificati vengono controllati durante l’uso.",
+    "contextUnknown": "Limite di contesto non indicato",
+    "modelListed": "Elencato dal fornitore",
+    "modelUnavailable": "Non disponibile per questo account",
+    "modelUnverified": "Accesso non verificato",
+    "noModels": "Nessun modello elencato per questo account.",
+    "refreshModels": "Aggiorna modelli",
+    "refreshingModels": "Aggiornamento dei modelli…"
   },
   "device": {
     "startFailed": "Impossibile avviare l’accesso.",
@@ -285,13 +294,13 @@
   },
   "localOllama": {
     "title": "Ollama locale",
-    "description": "Esegui i tuoi agenti con un modello installato sul tuo computer. Nessie Desktop o un esecutore associato rileva Ollama dopo che hai autorizzato il computer. Questo browser non esegue mai la scansione del dispositivo.",
+    "description": "Esegui i tuoi agenti su un modello installato sul tuo computer. Nessie Desktop o Nessie Computer trova Ollama lì dopo che hai dato il permesso a quel computer; questo browser non analizza mai il tuo dispositivo.",
     "looking": "Ricerca dei modelli Ollama locali su questo computer. Lascia aperti Nessie Desktop e Ollama. La connessione apparirà dopo la verifica di un modello di chat locale.",
     "finding": "Ricerca di Ollama…",
     "find": "Trova Ollama su questo computer",
-    "pairedExecutors": "Apri gli esecutori associati",
+    "pairedExecutors": "Apri i tuoi computer",
     "prepareFailed": "Nessie non ha potuto preparare questo computer.",
-    "notConnected": "Nessun computer locale è ancora connesso. Configura Nessie Desktop su questo computer o apri l’esecutore associato su un altro computer. Quando viene rilevato un modello locale, selezionalo nella sezione Modello di un agente.",
+    "notConnected": "Nessun computer è ancora connesso. Su questo computer, configura Nessie Desktop; su un altro, apri lì Nessie Computer. Quando segnala un modello locale, sceglilo nella sezione Modello di un agente.",
     "desktopLabel": "Nessie Desktop"
   },
   "googleCapability": {
@@ -330,6 +339,88 @@
     "contacts.read": {
       "label": "Cercare i contatti",
       "description": "Associare un nome menzionato a un indirizzo email usando i tuoi contatti e la directory dell’organizzazione."
+    },
+    "drive.read": {
+      "label": "Trovare e leggere i tuoi file di Google Drive",
+      "description": "Cercare nel tuo Drive, vedere i dettagli dei file e leggerne il testo. In Drive non viene modificato nulla."
+    },
+    "docs.read": {
+      "label": "Leggere i tuoi Documenti Google",
+      "description": "Leggere il testo di un documento che nomini o di cui dai il link."
+    },
+    "docs.write": {
+      "label": "Creare Documenti Google e aggiungervi testo",
+      "description": "Creare documenti e aggiungervi testo. Questo permesso include anche la lettura dei tuoi documenti; Nessie ti chiede conferma prima di ogni modifica."
+    },
+    "sheets.read": {
+      "label": "Leggere i tuoi Fogli Google",
+      "description": "Leggere celle e schede di un foglio di calcolo che nomini o di cui dai il link."
+    },
+    "sheets.write": {
+      "label": "Aggiungere e modificare righe nei tuoi Fogli Google",
+      "description": "Aggiungere righe a un foglio di calcolo e sostituire i valori di un intervallo. Questo permesso include anche la lettura dei tuoi fogli; Nessie ti chiede conferma prima di ogni modifica."
+    },
+    "slides.read": {
+      "label": "Leggere le tue Presentazioni Google",
+      "description": "Leggere il testo e le note del relatore di una presentazione che nomini o di cui dai il link."
+    }
+  },
+  "microsoftCapability": {
+    "mail.read": {
+      "label": "Leggere la posta di Outlook",
+      "description": "Importare la nuova posta così che il tuo assistente la esamini all’arrivo. Niente viene inviato, spostato o eliminato."
+    },
+    "mail.write": {
+      "label": "Organizzare e preparare bozze in Outlook",
+      "description": "Contrassegnare messaggi come letti o speciali, spostare o archiviare conversazioni e salvare bozze."
+    },
+    "mail.send": {
+      "label": "Inviare posta di Outlook a tuo nome",
+      "description": "Inviare nuove e-mail e risposte dal tuo account Microsoft 365 collegato."
+    },
+    "calendar.read": {
+      "label": "Leggere il calendario di Outlook",
+      "description": "Elencare i calendari e leggere i dettagli degli eventi."
+    },
+    "calendar.write": {
+      "label": "Gestire gli eventi del calendario",
+      "description": "Creare, aggiornare e annullare eventi e invitare ospiti. Questo permesso include anche la lettura dei dettagli degli eventi."
+    },
+    "teams.teams.read": {
+      "label": "Vedere i tuoi team e canali",
+      "description": "Elencare i team di Teams di cui fai parte e i loro canali. Non i loro messaggi."
+    },
+    "teams.channels.read": {
+      "label": "Leggere i messaggi dei canali",
+      "description": "Leggere i messaggi recenti dei canali di Teams di cui fai parte."
+    },
+    "teams.channels.send": {
+      "label": "Pubblicare nei canali",
+      "description": "Pubblicare un messaggio a tuo nome in un canale di Teams. Nessie ti chiede conferma prima di ciascuno."
+    },
+    "teams.chats.read": {
+      "label": "Leggere le tue chat",
+      "description": "Elencare le tue chat di Teams e leggerne i messaggi recenti."
+    },
+    "teams.chats.send": {
+      "label": "Inviare messaggi in chat",
+      "description": "Inviare un messaggio a tuo nome in una chat di Teams. Nessie ti chiede conferma prima di ciascuno."
+    },
+    "teams.meetings.create": {
+      "label": "Creare link di riunioni Teams",
+      "description": "Creare una riunione Teams così che si possa avviare una chiamata per te."
+    },
+    "onedrive.read": {
+      "label": "Leggere i file di OneDrive",
+      "description": "Cercare, elencare e leggere i file del tuo OneDrive, cartelle di lavoro Excel comprese."
+    },
+    "sharepoint.read": {
+      "label": "Leggere i siti SharePoint",
+      "description": "Trovare i siti SharePoint che puoi aprire, elencarne le raccolte documenti e leggerne i file."
+    },
+    "excel.write": {
+      "label": "Modificare le cartelle di lavoro Excel",
+      "description": "Aggiungere righe e modificare celle nelle cartelle di lavoro del tuo OneDrive. Microsoft consente così di modificare qualsiasi file del tuo OneDrive; Nessie scrive solo celle e ti chiede conferma prima di ogni modifica."
     }
   },
   "userTabs": {
@@ -347,6 +438,9 @@
     "custom": "Fornitore personalizzato"
   },
   "pairedAgents": {
+    "inheritanceTitle": "Consenti alle app associate di usare il mio accesso",
+    "inheritanceDescription": "Le app associate attuali e future possono usare le tue autorizzazioni correnti entro i limiti dei team autorizzati e di OAuth. Disattiva questa opzione qui o revoca l’accesso di una singola app dall’elenco qui sotto.",
+    "inheritanceError": "Impossibile caricare o salvare l’ereditarietà dell’accesso MCP.",
     "allowPairing": "Consenti l'accoppiamento",
     "saveFailed": "Impossibile salvare l'impostazione. Niente è cambiato.",
     "organisation": "Organizzazione",
@@ -364,63 +458,30 @@
     "pairAgent": "Abbina un agente",
     "programsSignedInAsYou": "Programmi connessi come te",
     "pairDescription": "Claude Code, Codex e altri programmi usano Nessie per tuo conto. Un programma ha esattamente i tuoi stessi accessi, mai di più, e non può pubblicare un documento da solo: serve la tua approvazione. Puoi revocare qui ogni accesso concesso.",
-    "nothingPairedDescription": "Non c’è ancora nulla di abbinato. Nessun programma possiede una credenziale per il tuo account."
+    "nothingPairedDescription": "Non c’è ancora nulla di abbinato. Nessun programma possiede una credenziale per il tuo account.",
+    "connectApps": {
+      "title": "Collegare ChatGPT o Claude",
+      "description": "A un’app di IA basta questo indirizzo. Apre Nessie, dove scegli cosa può fare e quali team raggiunge, e poi compare nell’elenco qui sopra.",
+      "address": "Indirizzo del server MCP",
+      "chatgpt": "ChatGPT: in Plugin aggiungi un server MCP personalizzato, incolla l’indirizzo e scegli OAuth.",
+      "claude": "Claude: in Connettori aggiungi un connettore personalizzato e incolla l’indirizzo. Se te lo chiede, scegli la registrazione automatica.",
+      "claudeCode": "Claude Code",
+      "guide": "Passo per passo per ogni app"
+    }
   },
   "models": {
     "catalogueFailed": "Impossibile leggere il catalogo dei modelli.",
     "changeFailed": "Impossibile modificare il modello. Non è stato salvato nulla.",
     "testFailed": "Impossibile inviare il test. Non è stato fatturato nulla.",
-    "answered": "Il modello ha risposto.",
-    "providerNoReason": "Il fornitore non ha fornito alcuna motivazione.",
-    "bulkChangeFailed": "Impossibile modificare i modelli corrispondenti. Non è stato salvato nulla.",
-    "bulkEnabled_one": "Abilitato il modello {{count}} nell'intero catalogo.",
-    "bulkEnabled_other": "Abilitati {{count}} modelli nel catalogo completo.",
-    "bulkDisabled_one": "Modello {{count}} disabilitato nel catalogo completo.",
-    "bulkDisabled_other": "{{count}} modelli disabilitati nel catalogo completo.",
-    "filtering": "Filtro in corso…",
-    "matchingModels_one": "{{count}} modello corrispondente",
-    "matchingModels_other": "{{count}} modelli corrispondenti",
-    "team": "Squadra",
-    "organisation": "Organizzazione",
     "title": "Modelli",
-    "filterName": "Filtra per nome del modello",
-    "nameContains": "Il nome del modello contiene…",
-    "filterProvider": "Filtra per provider di inferenza",
-    "providerContains": "Il provider contiene…",
-    "enableAll": "Abilita tutti i risultati",
-    "disableAll": "Disabilita tutti i risultati",
-    "memberPolicyPrefix": "Scegli la policy della persona nei",
-    "memberDetails": "dettagli della persona",
-    "memberPolicyMiddle": "oppure imposta la policy ereditata per l’intero",
-    "teamLink": "team",
     "noMatches": "Nessun modello distribuito corrisponde a questi filtri.",
-    "noChatModels": "Il servizio dei modelli non offre modelli di chat per questa distribuzione.",
-    "bulkDialogBody": "Ciò modifica tutti i {{count}} modelli corrispondenti nell'intero catalogo, non solo le righe in questa pagina. Gli agenti che già utilizzano un modello disabilitato continuano a funzionare.",
-    "disableTitle": "Disabilitare ogni modello corrispondente?",
-    "enableTitle": "Abilitare ogni modello corrispondente?",
-    "matchingModels": "{{count}} modelli corrispondenti",
     "table": {
       "model": "Modello",
       "provider": "Provider",
       "inUse": "In uso",
       "test": "Test",
-      "available": "Disponibile",
-      "label": "Tabella dei modelli distribuiti",
-      "agents_one": "{{count}} agente",
-      "agents_other": "{{count}} agenti",
-      "testing": "Test in corso…",
-      "disableModel": "Disattiva {{model}}",
-      "enableModel": "Attiva {{model}}",
-      "answeredIn": "Risposta in {{latency}} ms",
-      "didNotAnswer": "Nessuna risposta",
-      "agents_few": "{{count}} agenti",
-      "agents_many": "{{count}} agenti"
+      "label": "Tabella dei modelli distribuiti"
     },
-    "ownComputersChecking": "Verifica di chi può impostare l’AI sui propri computer…",
-    "ownComputersUnavailable": "Impossibile verificare chi può impostare l’AI sui propri computer. Riprova tra poco.",
-    "ownComputersAdminOnly": "Solo un amministratore dell’organizzazione decide se le persone possono usare modelli AI sui propri computer.",
-    "ownComputersChoose": "Scegli la policy personale dai",
-    "ownComputersTeam": " oppure quella del team dall’ambito selezionato sopra.",
     "agentCount_one": "{{count}} agente",
     "agentCount_other": "{{count}} agenti",
     "stillUsedBy_one": "Ancora usato da {{count}} agente",
@@ -444,15 +505,13 @@
     "policyLoading": "Caricamento della policy…",
     "agentCount": "{{count}} agenti",
     "stillUsedBy": "Ancora usato da {{count}} agenti",
-    "privateAgents": "Altri {{count}} agenti sono privati dei rispettivi proprietari e non sono visibili qui.",
-    "bulkEnabled_few": "Abilitati {{count}} modelli nel catalogo completo.",
-    "bulkEnabled_many": "Abilitati {{count}} modelli nel catalogo completo.",
-    "bulkDisabled_few": "{{count}} modelli disabilitati nel catalogo completo.",
-    "bulkDisabled_many": "{{count}} modelli disabilitati nel catalogo completo.",
-    "matchingModels_few": "{{count}} modelli corrispondenti",
-    "matchingModels_many": "{{count}} modelli corrispondenti"
+    "privateAgents": "Altri {{count}} agenti sono privati dei rispettivi proprietari e non sono visibili qui."
   },
   "localInference": {
+    "usingChatgptPlan": "Usa il tuo piano ChatGPT",
+    "manageChatgptUsage": "Gestisci utilizzo",
+    "personalPlanDisclosure": "OpenAI elabora queste richieste con il tuo piano ChatGPT. Nessie non aggiunge costi di inferenza. Solo i tuoi agenti privati possono usarlo.",
+    "personalPlanUnavailable": "Il tuo computer o account ChatGPT non è disponibile. Apri Nessie su quel computer per ricollegare l’account.",
     "policy": {
       "allow": "Consenti Ollama locale",
       "descriptionOrganisation": "Consenti alle persone di questa organizzazione di usare un modello installato sul proprio computer. Questo permette solo la configurazione: Nessie non rileva, esamina né attiva il computer di nessuno.",
@@ -481,11 +540,11 @@
     },
     "host": {
       "revoked": "Accesso revocato: riconnetti il computer prima che un agente possa usarlo.",
-      "needsRebinding": "Serve un nuovo consenso prima che possa eseguire un agente.",
+      "needsRebinding": "Scegli di nuovo il modello nelle impostazioni dell’agente prima che questo computer possa eseguirlo.",
       "terminationUncertain": "Prima di riprendere i modelli locali, verifica su questo computer che la precedente richiesta a Ollama sia terminata.",
       "paused": "In pausa: riprendi quando il computer è pronto ad accettare una richiesta dell’agente.",
       "unknown": "Stato sconosciuto: Nessie non può verificare questa connessione al momento.",
-      "offline": "Offline: avvia Nessie Desktop o il suo executor su questo computer.",
+      "offline": "Offline: apri Nessie Desktop o Nessie Computer su questo computer.",
       "onlineNoModels": "Online: non è stato pubblicato alcun modello di chat locale verificato.",
       "onlineReady": "Online: pronto per il modello locale selezionato.",
       "onlineLabel": "Online",
@@ -494,33 +553,81 @@
       "actionFailed": "Nessie non è riuscito ad aggiornare questa connessione Ollama locale. Riprova.",
       "loadFailed": "Impossibile caricare le connessioni Ollama locali.",
       "loading": "Caricamento delle connessioni Ollama locali…",
-      "pairedExecutor": "Executor associato",
-      "sharedCapacity": "Capacità condivisa: {{count}}. La pausa si applica a tutti i modelli locali che usano questa risorsa.",
-      "parallelRequests": "Richieste parallele condivise",
+      "sharedCapacity": "Tutti i modelli locali su questo computer condividono queste richieste. La pausa li ferma tutti.",
       "capacityFailed": "Impossibile aggiornare la capacità condivisa. Riprova.",
-      "openExecutor": "Apri executor",
       "resume": "Riprendi i modelli locali",
       "pause": "Metti in pausa i modelli locali",
       "disconnect": "Disconnetti i modelli locali",
-      "disconnectBody": "Gli agenti smetteranno di usare i modelli locali di questo computer. L’associazione dell’executor e gli altri permessi della macchina resteranno attivi.",
+      "disconnectBody": "Gli agenti smetteranno di usare i modelli locali di questo computer. Il computer resta connesso a Nessie con le sue altre autorizzazioni.",
       "disconnectConfirm": "Disconnetti",
       "disconnectTitle": "Disconnettere i modelli locali?"
     },
     "binding": {
-      "createWithHostedModel": "Crea prima questo agente con un modello ospitato. Poi riapri la sezione Modello per autorizzare un modello sul tuo computer.",
-      "modelUnavailable": "Questo modello locale non è più disponibile. Aggiorna Account collegati e selezionalo di nuovo.",
-      "confirmFailed": "Nessie non è riuscito a confermare che l’autorizzazione del modello locale sia pronta per il salvataggio.",
-      "prepareFailed": "Impossibile preparare l’autorizzazione del modello locale.",
-      "approved": "Questo computer ha autorizzato il modello locale selezionato. Salva l’agente per attivarlo.",
-      "approveBeforeSave": "Il modello selezionato resta sul tuo computer. Autorizza questo agente e questo modello specifici prima di attivarli con Salva.",
-      "preparing": "Preparazione dell’autorizzazione…",
-      "approve": "Autorizza modello locale",
-      "openDesktop": "Apri Nessie Desktop sul computer che esegue Ollama per autorizzare questo collegamento; il browser non può usare la sua chiave.",
-      "approveInExecutor": "Autorizza questo collegamento dall’executor associato, poi torna qui per il salvataggio finale nel Designer.",
-      "openExecutorControls": "Apri i controlli dell’executor",
-      "checking": "Verifica dell’autorizzazione…",
-      "check": "Verifica autorizzazione dell’executor",
-      "waiting": "Nessie sta ancora aspettando l’autorizzazione firmata di questo executor."
+      "modelUnavailable": "Questo modello locale non è più disponibile. Aggiorna Account collegati e selezionalo di nuovo."
+    },
+    "chatgpt": {
+      "setup": "Aggiungi un piano ChatGPT in Nessie Computer su uno dei tuoi computer, in IA, poi sceglilo per i tuoi agenti privati.",
+      "unavailableHere": "I piani ChatGPT non possono essere collegati a questo servizio Nessie. Qui gli agenti usano i modelli di IA del team o gli altri tuoi piani di IA.",
+      "terminationUncertain": "La richiesta precedente potrebbe essere ancora in corso presso OpenAI. Controllala su questo computer prima di riprendere.",
+      "actionFailed": "Impossibile aggiornare la connessione ChatGPT. Riprova.",
+      "loadFailed": "Impossibile caricare i tuoi computer con ChatGPT.",
+      "loading": "Caricamento dei computer con ChatGPT…",
+      "capacityFailed": "Impossibile aggiornare le richieste simultanee. Riprova.",
+      "resume": "Riprendi ChatGPT",
+      "pause": "Sospendi ChatGPT",
+      "disconnect": "Disconnetti ChatGPT da Nessie",
+      "disconnectBody": "I tuoi agenti privati smetteranno di usare questa connessione. Esci dall’account sul computer per rimuovere il suo accesso locale a ChatGPT.",
+      "disconnectTitle": "Disconnettere ChatGPT da Nessie?",
+      "title": "Piani ChatGPT",
+      "model": "Modello",
+      "chooseModel": "Scegli un modello",
+      "modelHelp": "Si applica ai tuoi agenti che usano questa connessione.",
+      "modelSaving": "Salvataggio del modello…",
+      "modelUnavailable": "{{model}} — non disponibile",
+      "modelBusy": "Attendi che le attività che usano questa connessione siano terminate, poi scegli di nuovo il modello.",
+      "modelChanged": "La connessione o l’elenco dei modelli è cambiato. Aggiorna la pagina e scegli di nuovo.",
+      "modelDenied": "Il tuo team ha disattivato la generazione delle risposte tramite computer. Chiedi a un amministratore del team di attivarla.",
+      "modelFailed": "Impossibile salvare il modello. Verifica che il computer sia connesso e riprova."
+    },
+    "openComputer": "Apri computer",
+    "advanced": "Avanzate",
+    "requestsAtOnce": "Richieste alla volta",
+    "teamShare": {
+      "shared": "{{computer}} è condiviso con tutto il team, quindi tutti possono parlare con questo agente su di esso. Risponde a un messaggio alla volta; gli altri aspettano il loro turno.",
+      "notShared": "Solo tu puoi parlare con questo agente su {{computer}}. Per farlo usare al tuo team, condividi il computer con tutto il team.",
+      "share": "Condividi {{computer}}"
+    },
+    "context": {
+      "missing": "Il tuo computer non indica la finestra di contesto di questo modello. Inseriscila per usare il modello.",
+      "edit": "Modifica la finestra di contesto che hai inserito per questo modello.",
+      "label": "Finestra di contesto (token)",
+      "save": "Salva contesto",
+      "entered": "Finestra di contesto: {{tokens}} token, inserita da te.",
+      "change": "Modifica",
+      "invalid": "Inserisci un numero intero di token, fino a 1.000.000.",
+      "failed": "Non è stato possibile salvare la finestra di contesto. Riprova.",
+      "required": "Inserisci qui sotto la finestra di contesto di questo modello per usarlo."
+    },
+    "cli": {
+      "option": "{{engine}} su {{computer}}",
+      "optionSubtitle": "Il tuo piano · le richieste vanno a {{vendor}}",
+      "disclosure": "{{engine}} su {{computer}} risponde con il tuo piano {{vendor}}. Le richieste e le risposte vanno a {{vendor}}; non restano sul computer. Nessie non aggiunge costi di inferenza.",
+      "ready": "Online: gli agenti per cui lo scegli inviano le richieste a {{vendor}} con il tuo piano.",
+      "notReady": "Online: {{engine}} non ha ancora segnalato di essere pronto.",
+      "switchedOff": "Disattivato su {{computer}}. Attiva «Rendi disponibile» per {{engine}} in Nessie Computer su quel computer per usarlo di nuovo.",
+      "signedOut": "{{engine}} su {{computer}} ha la sessione chiusa. Esegui `{{command}}` su quel computer per accedere.",
+      "notInstalled": "{{engine}} non è su {{computer}}. Installalo lì e accedi per usarlo.",
+      "terminationUncertain": "La richiesta precedente potrebbe essere ancora in corso in {{engine}}. Verificalo su questo computer prima di riprendere.",
+      "actionFailed": "Nessie non è riuscita ad aggiornare questo programma. Riprova.",
+      "loadFailed": "Impossibile caricare i programmi di IA dei tuoi computer.",
+      "loading": "Caricamento dei programmi di IA dei tuoi computer…",
+      "capacityFailed": "Impossibile modificare le richieste simultanee. Riprova.",
+      "resume": "Riprendi {{engine}}",
+      "pause": "Metti in pausa {{engine}}",
+      "disconnect": "Disconnetti {{engine}}",
+      "disconnectBody": "Gli agenti smetteranno di usare {{engine}} su questo computer. Resta disconnesso finché il computer non viene associato di nuovo.",
+      "disconnectTitle": "Disconnettere {{engine}}?",
+      "sharedCapacity": "Quante richieste {{engine}} gestisce contemporaneamente su questo computer."
     }
   },
   "accountsPresentation": {
@@ -529,6 +636,7 @@
     "statusAttention": "Richiede attenzione",
     "statusNotFinished": "Non completato",
     "statusOff": "Disattivato",
+    "sharedMailboxSetup": "Configura l’accesso degli agenti e scegli le azioni per le email in arrivo",
     "noAgentMayUse": "Nessun agente può ancora usarlo",
     "oneAgentMayUse": "1 agente può usarlo",
     "agentsMayUse": "{{count}} agenti possono usarlo",
@@ -550,7 +658,7 @@
     "teamMailbox": "Connesso. Scegli quale agente condiviso può usare questa casella.",
     "mailbox": "Connesso. Scegli quali agenti possono usare questa casella.",
     "requester": "Connesso. I tuoi agenti possono usarlo quando lo chiedi, dopo aver attivato i relativi strumenti.",
-    "ownedAgent": "Connesso. Sceglilo come modello per un agente di tua proprietà.",
+    "ownedAgent": "Collegato. Assegnalo a un agente nelle impostazioni del suo modello.",
     "browser": "Connesso. Un proprietario dell’organizzazione deve autorizzare il browser cloud per l’agente.",
     "tickets": "Connesso. Aggiungi le sue bacheche dalle impostazioni del progetto.",
     "automation": "Connesso. I dati importati possono attivare un’automazione.",
@@ -573,6 +681,7 @@
     "hiddenMany": "E altri {{count}} elementi non sono visibili.",
     "couldNotLoadAgents": "Impossibile caricare gli agenti.",
     "loadingAgents": "Caricamento agenti…",
+    "gmailSwitchRule": "Solo gli agenti che autorizzi qui possono usare questa casella Gmail per tuo conto. Ogni agente deve avere attivo anche lo strumento Gmail corrispondente.",
     "switchRule": "Solo gli agenti attivati qui possono usarlo.",
     "noAgents": "Nessun agente",
     "noAgentsBody": "Non ci sono ancora agenti a cui concedere l’accesso.",
@@ -635,12 +744,14 @@
     "companyAccounts": "Account aziendali",
     "accountsLoadError": "Impossibile caricare questi account.",
     "accountsLoading": "Caricamento account…",
-    "teamEmpty": "Non è ancora collegato nulla per questo team.",
     "companyEmpty": "Non è ancora collegato alcun account aziendale.",
-    "sharedMailboxes": "Caselle condivise",
     "sharedMailboxDescription": "Collega una casella condivisa, ad esempio support@ o hello@, e scegli quali agenti possono usarla. Leggono e rispondono in tempo reale; Nessie non copia i messaggi.",
     "mailboxConnectedNotice": "Connesso. Scegli sopra la casella condivisa e l’agente autorizzato a usarla.",
-    "companyConnectionsOnlyAdmins": "Solo proprietari e amministratori dell’organizzazione gestiscono le connessioni aziendali."
+    "companyConnectionsOnlyAdmins": "Solo proprietari e amministratori dell’organizzazione gestiscono le connessioni aziendali.",
+    "companySubtitle": "Ciò che l’azienda ha collegato per i suoi agenti: per {{team}} e per tutta l’organizzazione.",
+    "sharedMailboxesFor": "Caselle condivise di {{team}}",
+    "homepageOrganisation": "Pagina iniziale per tutta l’organizzazione",
+    "homepageTeam": "Pagina iniziale per {{team}}"
   },
   "mailboxAccountControls": {
     "live": "{{address}} · letta in tempo reale e mai copiata in Nessie",
@@ -697,8 +808,8 @@
     "googleSignInFailed": "Impossibile avviare l’accesso Google. Riprova.",
     "permissions": "Autorizzazioni",
     "googlePermissionsBody": "Ogni account Google mostra le autorizzazioni concesse e quelle bloccate. Puoi richiederne altre una alla volta oppure bloccarle senza chiedere a Google.",
-    "googleActingTitle": "Consenti a un agente di agire senza chiedere",
-    "googleActingBody": "Nelle impostazioni «Agire per tuo conto» di un account Google, puoi consentire a un agente di inviare messaggi senza approvarli uno per uno. Non vale per le attività pianificate o i messaggi non esaminati.",
+    "googleActingTitle": "Assistenza calendario",
+    "googleActingBody": "Consenti le azioni del calendario in Assistenza calendario del tuo account Google. Ogni email richiede comunque che una persona prema Invia.",
     "otherEmail": "Altro provider email",
     "otherEmailDescription": "Per un indirizzo non supportato da Google, collega la password tramite un provider IMAP e SMTP. Nessie individua i server e legge i messaggi in tempo reale senza copiarli.",
     "services": {
@@ -719,13 +830,13 @@
       "deep-water": {
         "name": "Ricerca DeepWater",
         "about": "Una ricerca approfondita che concorda prima il brief con te e torna alla conversazione originale.",
-        "company": "Un proprietario la attiva qui sotto per ogni team, poi la concede agli agenti.",
+        "company": "Un proprietario o amministratore la attiva qui sotto per ogni team, poi la concede agli agenti.",
         "project": "Non disponibile: la ricerca si attiva per un intero team.",
         "you": "Non c’è nulla da collegare. Chiedi una ricerca in una conversazione quando il team l’avrà attivata."
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "La tua posta, il calendario e Meet di Google per i tuoi agenti, con autorizzazioni concesse separatamente.",
+        "about": "La tua posta, il calendario, Meet, Drive, Documenti, Fogli e Presentazioni di Google per i tuoi agenti, con autorizzazioni concesse separatamente.",
         "community": "L’app Gmail della community è anche in Tutte le app. Non serve per un account Google collegato qui.",
         "company": "Una casella condivisa si collega come casella condivisa in Connessioni aziendali.",
         "project": "Non disponibile: un account Google appartiene a una persona e si usa solo su sua richiesta.",
@@ -740,7 +851,7 @@
       },
       "microsoft-365": {
         "name": "Microsoft 365",
-        "about": "La posta Microsoft viene importata per permettere alle automazioni e al tuo Chief of Staff di usarla.",
+        "about": "Il tuo account Microsoft 365 per i tuoi agenti: posta e calendario di Outlook, Teams, OneDrive, SharePoint ed Excel.",
         "community": "L’app Outlook della community potrebbe essere in Tutte le app. Non serve per un account collegato qui.",
         "company": "Una casella condivisa si collega come casella condivisa in Connessioni aziendali.",
         "project": "Non disponibile: un account Microsoft appartiene a una persona.",
@@ -748,12 +859,41 @@
       },
       "slack": {
         "name": "Slack",
-        "about": "I messaggi Slack vengono importati per le automazioni e il tuo Chief of Staff.",
+        "about": "Nessie importa i tuoi messaggi Slack perché gli agenti con cui parli possano cercarli e leggerli. Pubblicano a tuo nome solo dopo che hai approvato ogni messaggio.",
+        "aboutPostingOff": "Nessie importa i tuoi messaggi Slack perché gli agenti con cui parli possano cercarli e leggerli. La pubblicazione a tuo nome non è ancora disponibile: prima deve attivarla l’operatore di Nessie.",
         "community": "L’app Slack della community è anche in Tutte le app. Non serve per un account collegato qui.",
         "company": "Non ancora disponibile: ogni persona collega il proprio account Slack.",
         "project": "Non disponibile: un account Slack appartiene a una persona.",
         "you": "Collega il tuo account Slack qui sotto."
+      },
+      "memory": {
+        "name": "Memoria",
+        "about": "Ciò che gli agenti imparano, conservato dal servizio di memoria e visibile in Documenti › Ricordi di ogni agente.",
+        "company": "Un operatore collega il servizio di memoria per tutto questo Nessie. Verifica la connessione qui sotto.",
+        "project": "Non disponibile: i ricordi appartengono a persone e team, non a un progetto.",
+        "you": "Niente da collegare. Ciò che un agente ha imparato con te è nei suoi Documenti › Ricordi."
       }
+    },
+    "openAgents": "Apri gli agenti",
+    "memory": {
+      "title": "Connessione",
+      "service": "Servizio di memoria: {{service}}",
+      "notConfigured": "Questo Nessie non ha un servizio di memoria. Un operatore imposta NESSIE_REMEMBER_URL e NESSIE_REMEMBER_SECRET nel deployment; né qui né in UnlikeOtherAI si configura nulla.",
+      "identityRequired": "Accedi con UnlikeOtherAI in questo team per verificare la connessione.",
+      "check": "Verifica connessione",
+      "checking": "Verifica in corso…",
+      "read": "Lettura dei ricordi",
+      "write": "Salvataggio dei ricordi",
+      "works": "Funziona",
+      "failures": {
+        "not_configured": "Non configurato su questo Nessie",
+        "identity_required": "Richiede il tuo accesso UnlikeOtherAI in questo team",
+        "not_paired": "Non associato a questo Nessie: il servizio di memoria è spento o ha un altro segreto",
+        "refused": "Il servizio di memoria l’ha rifiutato",
+        "unavailable": "Il servizio di memoria non ha risposto; riprova tra poco"
+      },
+      "checkedAt": "Verificato alle {{time}}",
+      "checkFailed": "Non è stato possibile eseguire la verifica. Riprova."
     }
   },
   "googlePage": {
@@ -763,65 +903,147 @@
     "back": "Torna a Google",
     "grantAll": "Concedi tutte le autorizzazioni",
     "grantSelected": "Concedi le autorizzazioni selezionate",
-    "description": "Collega Gmail, Calendar, Meet e Contatti e scegli a cosa può accedere Nessie.",
+    "description": "Collega Gmail, Calendar, Meet, Contatti, Drive, Documenti, Fogli e Presentazioni e scegli a cosa può accedere Nessie.",
     "localBlocks": "Le autorizzazioni bloccate in Nessie restano bloccate dopo il consenso Google. Sbloccale singolarmente qui sotto.",
     "title": "Google"
   },
-  "curatedProfiles": {
-    "title": "Profili modello selezionati",
-    "description": "Definisci i percorsi di modello che un gruppo di lavoro può scegliere e quando sono utili. Il modello scelto deve restare disponibile e autorizzato.",
-    "new": "New profile",
-    "empty": "Non ci sono ancora profili approvati. Inizia con un ruolo suggerito o creane uno.",
-    "suggested": "Suggested profiles",
-    "loading": "Loading profiles…",
-    "unavailable": "Impossibile caricare i profili.",
-    "noGuidance": "Nessuna indicazione disponibile.",
-    "revision": "revision {{revision}}",
-    "disabled": "disabled",
-    "lifecycle": {
-      "draft": "draft",
-      "approved": "approved",
-      "deprecated": "deprecated"
+  "microsoftPage": {
+    "connect": "Collega Microsoft",
+    "manage": "Gestisci Microsoft 365",
+    "grantAll": "Concedi tutto ciò che puoi concedere tu",
+    "adminApproval": "Serve l’approvazione dell’amministratore",
+    "adminApprovalNote": "Un’autorizzazione segnata con Serve l’approvazione dell’amministratore funziona solo dopo che l’amministratore di Microsoft 365 ha approvato Nessie per la tua organizzazione; fino ad allora Microsoft blocca l’accesso che la richiede. La tua organizzazione può richiedere l’approvazione anche per altre.",
+    "description": "Scegli cosa possono usare i tuoi agenti in Outlook, Teams, OneDrive, SharePoint ed Excel. Puoi cambiarlo in seguito nella pagina dell’account.",
+    "manageBelow": "Apri il tuo account qui sotto per concedere o bloccare ogni autorizzazione.",
+    "connectAnother": "Accedi con un altro account Microsoft",
+    "declined": "Non concesso da Microsoft",
+    "blockedDescription": "Bloccato in Nessie. Microsoft non può revocare una singola autorizzazione: scollega questo account e rimuovi Nessie dal tuo account Microsoft per revocarla lì.",
+    "localBlocks": "Le autorizzazioni bloccate in Nessie restano bloccate anche dopo un nuovo accesso a Microsoft. Sbloccale una per una qui sotto."
+  },
+  "funding": {
+    "failed": "Impossibile caricare o salvare l’assegnazione del modello."
+  },
+  "emailAddresses": {
+    "title": "Indirizzi email",
+    "subtitle": "Team: {{team}}",
+    "tabs": {
+      "addresses": "Indirizzi",
+      "signature": "Firme email"
     },
-    "approve": "Approve",
-    "approving": "Approving…",
-    "edit": "Edit",
-    "editTitle": "Modifica profilo modello",
-    "newTitle": "Nuovo profilo modello",
-    "name": "Name",
-    "route": "Model route",
-    "chooseModel": "Scegli un modello abilitato da questa pagina",
-    "current": "current",
-    "multiStage": "Questo percorso precedente ha più fasi e non può essere scelto per un gruppo di lavoro. Le sue fasi restano invariate.",
-    "findModel": "Cerca il nome del modello qui sopra. I modelli abilitati compaiono nell’elenco dei percorsi.",
-    "guidance": "Guidance",
-    "intendedUses": "Intended uses",
-    "limitations": "Limitations",
-    "costSource": "Cost source",
-    "costUnit": "Cost unit",
-    "costUnitExample": "ad es. USD per 1 mln di token in ingresso",
-    "estimatedUnitCost": "Costo unitario stimato",
-    "latency": "Latency expectation",
-    "dataHandling": "Data handling",
-    "enabled": "Enabled",
-    "cancel": "Cancel",
-    "save": "Save profile",
-    "saving": "Saving…",
-    "saveError": "Impossibile salvare il profilo.",
-    "approveError": "Impossibile approvare il profilo.",
-    "starterDiscovery": "Quick discovery",
-    "starterDiscoveryGuidance": "Esegui ricerche economiche e limitate e segnala le incertezze.",
-    "starterPlanning": "Pianificazione e ragionamento",
-    "starterPlanningGuidance": "Scomponi il risultato, verifica le ipotesi e prendi le decisioni difficili.",
-    "starterProduction": "Scrittura e produzione",
-    "starterProductionGuidance": "Produci il risultato richiesto nel suo formato nativo modificabile.",
-    "starterVisual": "Visual understanding",
-    "starterVisualGuidance": "Esamina i riferimenti visivi se il modello scelto supporta le immagini in ingresso.",
-    "starterReview": "Revisione e verifica",
-    "starterReviewGuidance": "Verifica i risultati rispetto alla richiesta e alle prove.",
-    "pricingCurrency": "Valuta del prezzo",
-    "pricingAsOf": "Prezzo verificato il",
-    "findModelLabel": "Trova un modello",
-    "findModelPlaceholder": "Cerca il nome del modello"
+    "add": "Aggiungi indirizzo",
+    "connectPersonal": "Collega email personale",
+    "back": "Torna agli indirizzi email",
+    "empty": "Non ci sono ancora indirizzi email. Collega la tua email personale o aggiungi un indirizzo del team.",
+    "adminRequired": "Solo i proprietari e gli amministratori dell’organizzazione possono aggiungere indirizzi email del team.",
+    "chooseTeam": "Scegli prima un team: un indirizzo email appartiene al team in cui stai lavorando.",
+    "loading": "Caricamento degli indirizzi email…",
+    "loadError": "Impossibile caricare gli indirizzi email.",
+    "helpTitle": "Come funziona",
+    "help": "I tuoi account email collegati e gli indirizzi condivisi di questo team. La posta personale rimane privata. Gli agenti devono avere già accesso e l’instradamento non modifica i permessi di invio.",
+    "personalHelp": "Collega la tua casella e apri il suo indirizzo per gestirne le impostazioni. La tua posta personale è privata.",
+    "wizard": {
+      "agentsTitle": "Quali agenti possono usarlo?",
+      "agentsLead": "Scegli chi lavora in {{address}}. Ogni email che un agente invia da questo indirizzo attende la tua approvazione.",
+      "continue": "Continua",
+      "clientsTitle": "Rispondere ai clienti da questo indirizzo?",
+      "clientsLead": "Aggiungi {{address}} a Clienti e il tuo team vedrà le email dei clienti in un’unica casella condivisa, dove ogni conversazione può essere presa in carico, assegnata e gestita.",
+      "clientsReadOnly": "Il tuo team vede subito la sua posta in Clienti. La risposta dalla casella di Clienti è inizialmente disattivata; attivala con Attiva invio nella pagina del canale. Puoi farlo anche più tardi da Clienti › Aggiungi un canale.",
+      "restrictedClientsLead": "Aggiungi {{address}} a Clienti. Gestirai il canale e potrai dare accesso ad altre persone.",
+      "restrictedClientsReadOnly": "L’invio è inizialmente disattivato. Apri il canale per sincronizzare la posta in arrivo e attivare l’invio.",
+      "notNow": "Non ora",
+      "addToClients": "Aggiungi a Clienti"
+    }
+  },
+  "mailShare": {
+    "permissions": "Controlla le autorizzazioni per la posta",
+    "start": "Condividi con {{team}}",
+    "audience": "Tutti i membri di {{team}} potranno leggere i messaggi ricevuti e inviati e gli allegati di {{address}}, compresa la posta precedente, e rispondere da questo indirizzo.",
+    "retention": "La posta e i contatti condivisi resteranno al team dopo la disconnessione. Le tue note private, le bozze e le approvazioni resteranno private. Le tue azioni private sulla posta in arrivo verranno disattivate.",
+    "password": "Password per la connessione del team",
+    "verifyStart": "Invia i messaggi di verifica",
+    "sent": "Verifica che entrambi i messaggi siano arrivati a {{address}}. Uno viene inviato tramite il tuo gestore di posta.",
+    "check": "Verifica la consegna",
+    "enable": "Condividi con {{team}}",
+    "delivery": "Entrambi i messaggi devono arrivare nella posta in arrivo, incluso quello inviato da questo indirizzo. Verifica di nuovo tra poco.",
+    "existing": "Questo indirizzo è già collegato. Aggiorna le impostazioni dell’account per verificarne la disponibilità.",
+    "unavailable": "Impossibile inviare l’e-mail di verifica. Per attivare l’accesso del team è necessario un mittente di verifica funzionante.",
+    "loginFailed": "Il provider di posta ha rifiutato l’accesso. Controlla la password della connessione del team.",
+    "expired": "Questa richiesta è terminata. Apri le impostazioni della casella per ricominciare.",
+    "failed": "Impossibile condividere la casella. Aggiorna le impostazioni dell’account e riprova.",
+    "googleScope": "L’accesso ai nuovi messaggi di Gmail dipende dalla tua connessione a Google. Le etichette, le conversazioni con gli agenti, Drive e Calendar resteranno privati.",
+    "googleConsent": "Continua con Google",
+    "alreadyShared": "{{address}} ha già un canale in {{team}}. La tua copia personale resterà privata.",
+    "openChannel": "Apri il canale del team",
+    "sendInProgress": "È in corso l’invio di un messaggio. Riprova a condividere la casella al termine dell’invio.",
+    "membershipRequired": "Devi far parte di questo team per condividere una casella di posta.",
+    "title": "Condividere {{address}} con {{team}}?",
+    "oneWay": "Non potrai più renderlo personale."
+  },
+  "mailboxTransfer": {
+    "googleConsequence": "{{name}} deve accedere a questo indirizzo Gmail entro 24 ore. Fino ad allora mantieni l’accesso. Dopo l’accettazione la tua connessione Google verrà chiusa, inclusi Calendar e Drive. Viene trasferita solo la posta. Le autorizzazioni degli agenti e gli invii in sospeso vengono annullati.",
+    "request": "Richiedi trasferimento",
+    "incoming": "Ti è stata offerta la casella {{address}}. Accedi a quell’account Google per assumerne la proprietà in Nessie.",
+    "waiting": "In attesa che il nuovo proprietario acceda a {{address}}.",
+    "accept": "Accetta e accedi",
+    "decline": "Rifiuta",
+    "cancelRequest": "Annulla richiesta",
+    "busy": "È in corso un’operazione sulla posta. Attendi che termini e riprova.",
+    "scopeMismatch": "Il trasferimento richiede un accesso Google limitato a questa casella. La connessione originale è ancora disponibile.",
+    "open": "Trasferisci casella",
+    "title": "Trasferisci {{address}}",
+    "description": "Scegli una persona di questo team come proprietaria della casella privata.",
+    "loading": "Caricamento persone…",
+    "rosterError": "Impossibile caricare la rubrica del team. Riprova.",
+    "recipientUnavailable": "Il nome e l’indirizzo email di questa persona non sono disponibili. Scegli qualcuno che puoi identificare.",
+    "empty": "Non ci sono altri membri del team a cui trasferire questa casella.",
+    "to": "A",
+    "search": "Cerca persone",
+    "consequence": "{{name}} diventerà subito proprietario della casella. Perderai l’accesso e le attuali autorizzazioni degli agenti saranno rimosse.",
+    "cancel": "Annulla",
+    "transfer": "Trasferisci",
+    "transferring": "Trasferimento…",
+    "failed": "Impossibile trasferire la casella. Verifica che questa persona faccia ancora parte del team e riprova."
+  },
+  "mailSync": {
+    "title": "Aggiornamenti email",
+    "description": "Ricevi aggiornamenti immediati quando il provider li supporta, con un controllo regolare delle email mancanti.",
+    "interval": "Intervallo di controllo (minuti, facoltativo)",
+    "defaultHint": "Lascia vuoto per controllare ogni 10 minuti. Scegli 1–1440 minuti.",
+    "saveError": "Salvataggio non riuscito. Riprova.",
+    "everyMinutes": "Controllo ogni {{minutes}} minuti."
+  },
+  "mailAutomation": {
+    "inboxOverride": "L’azione della cartella Posta in arrivo ha la precedenza. Per usare questi agenti, scegli qui sotto la stessa azione dell’intera casella.",
+    "inboxReaders": "Agenti per la posta in arrivo",
+    "title": "Azioni delle cartelle",
+    "description": "Scegli quale agente legge le nuove e-mail. Posta indesiderata, Posta inviata e Cestino vengono saltati, a meno che tu non imposti diversamente una cartella.",
+    "default": "Intera casella",
+    "inherit": "Come l’intera casella",
+    "none": "Nessuna azione",
+    "permissionHint": "Sono disponibili solo gli agenti con accesso esistente. I permessi di invio e approvazione restano invariati.",
+    "clientsResponder": "Le risposte Clienti sono configurate separatamente per {{name}}. Scegliere un agente per la posta in arrivo gli affida i nuovi messaggi di questa cartella. Nessuna azione mantiene le risposte Clienti configurate.",
+    "manageClients": "Gestisci risposte Clienti",
+    "differentForFolder": "Diverso per una cartella…",
+    "add": "Aggiungi"
+  },
+  "calendarSharing": {
+    "title": "Cosa vede il tuo team del tuo calendario",
+    "description": "I tuoi colleghi e gli agenti che lavorano per loro vedono il tuo calendario collegato come scegli qui. Tu vedi sempre il tuo per intero.",
+    "guests": "Titoli, luoghi e invitati",
+    "openTeamCalendar": "Apri il calendario del team",
+    "everything": "Titoli e luoghi",
+    "busy": "Solo occupato",
+    "nothing": "Niente",
+    "guestsHelp": "I colleghi vedono titolo, orario e luogo di ogni evento e con chi si svolge. Gli eventi che hai segnato come privati compaiono solo come occupato.",
+    "everythingHelp": "I colleghi vedono titolo, orario e luogo di ogni evento. Gli eventi segnati come privati appaiono solo come occupato.",
+    "busyHelp": "I colleghi vedono quando sei occupato, ma non di cosa si tratta.",
+    "nothingHelp": "I colleghi non vedono nulla del tuo calendario.",
+    "alwaysShown": "Il tuo orario di lavoro e le tue assenze sono sempre mostrati.",
+    "saveFailed": "Non è stato salvato. Riprova.",
+    "microsoftNeedsCalendar": "{{account}} è collegato solo per la posta.",
+    "allowCalendar": "Consenti calendario",
+    "microsoftReadOnly": "{{account}} consente agli agenti di leggere il calendario, ma non di modificarlo.",
+    "allowChanges": "Consenti modifiche",
+    "calendarRefused": "{{account}} non consente più a Nessie di leggere il suo calendario."
   }
 }

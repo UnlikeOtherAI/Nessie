@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "<strong>Gautieji</strong> vienoje vietoje surenka jūsų el. paštą ir neskaitytus Nessie pokalbius. Skaitote, tvarkote ir atsakote į laiškus, pasivejate atsakymus ir žinutę paverčiate darbu nekeisdami įrankio."
+    ]
+  },
+  "where": {
+    "title": "Kur rasti",
+    "items": [
+      "Atverkite <strong>Kanalai</strong>. <strong>Gautieji</strong> yra pirmasis meniu skyrius, virš <strong>Pažymėti žvaigždute</strong>, <strong>Projektai</strong>, <strong>Kanalai</strong> ir <strong>Tiesioginės žinutės</strong>.",
+      "<strong>Gijos</strong> ir neskaitytos žinutės dabar yra <strong>Gautuosiuose</strong>, o ne atskirose eilutėse meniu viršuje. Senos nuorodos į paštą, gijas ir neskaitytus atsiveria ten.",
+      "Skiltyje <strong>Jūsų nustatymai</strong> → <strong>Prijungtos paskyros</strong> arba <strong>Administravimas</strong> → <strong>El. pašto adresai</strong> pasirinkite <strong>Atverti paštą</strong>."
+    ]
+  },
+  "connect": {
+    "title": "El. pašto paskyros prijungimas",
+    "steps": [
+      "Šalia <strong>Gautųjų</strong> paspauskite <strong>+</strong> ir pasirinkite <strong>Prijungti pašto dėžutę</strong>.",
+      "Pasirinkite Gmail, Microsoft 365 arba kitą adresą. Gmail ir Microsoft 365 paprašys prisijungti pas teikėją. Kiti adresai naudoja savo IMAP ir SMTP serverius bei slaptažodį.",
+      "Pašto dėžutė atsiranda po <strong>Gautaisiais</strong>. Jos meniu <strong>⋯</strong> yra <strong>Dėžutės nustatymai</strong> ir <strong>Sinchronizuoti dabar</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Asmeninės ir komandos dėžutės",
+    "items": [
+      "Asmeninė dėžutė turi spyną ir užrašą <strong>Tik jūs</strong>. Kolegos nemato jos laiškų, failų, juodraščių, paieškos rezultatų ar neskaitytų skaičiaus.",
+      "Komandos dėžutė atvira pasirinktos komandos žmonėms, turintiems prieigą.",
+      "Klientų kanalai ir atsakymai į iš asmeninės dėžutės išsiųstus Siunčiamų laiškų pranešimus tvarkomi skiltyje <clients>Klientai › Gautieji</clients>, kad atsakymai būtų priskiriami ir sekami; kitas asmeninis paštas lieka privatus.",
+      "Prieš ką nors iš <strong>Tik jūs</strong> dėžutės nukopijuojant ten, kur matys komanda, Nessie paprašo patvirtinti."
+    ]
+  },
+  "organise": {
+    "title": "Laiškų skaitymas ir tvarkymas",
+    "items": [
+      "Turint dvi ar daugiau dėžučių, <strong>Visos dėžutės</strong> rodo laiškus kartu, naujausius viršuje. Atidarius pokalbį, naujausias laiškas rodomas viršuje.",
+      "Dėžutės rodyklė atveria aplankus: <strong>Gautieji</strong>, <strong>Pažymėti</strong>, <strong>Juodraščiai</strong>, <strong>Išsiųsti</strong>, <strong>Archyvas</strong>, <strong>Šlamštas</strong>, <strong>Šiukšlinė</strong> ir jūsų aplankus ar etiketes. Jūsų išsiųsti laiškai be atsakymo lieka aplanke Išsiųsti, kol kas nors atrašo.",
+      "Rodykite <strong>Visus</strong>, <strong>Neskaitytus</strong>, <strong>Pažymėtus</strong> arba <strong>Failus</strong>. Paiešką susiaurinkite su <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> arba <code>since:2026-01-31</code>.",
+      "Pasirinkite kelis pokalbius, kad kartu pažymėtumėte skaitytais, vėliavėle, archyvuotumėte, perkeltumėte ar išmestumėte."
+    ]
+  },
+  "shortcuts": {
+    "title": "Spartieji klavišai",
+    "text": [
+      "Veikia kompiuteryje ir su prie iPad prijungta klaviatūra."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Kitas arba ankstesnis pokalbis"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Atsakyti, atsakyti visiems, persiųsti"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Archyvuoti, perkelti į šiukšlinę"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Vėliavėlė, skaityta ar neskaityta, perkelti į aplanką"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Naujas laiškas, paieška"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Siųsti"
+      },
+      {
+        "term": "Tarpas",
+        "meaning": "Pasirinkto failo peržiūra"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Atšaukti žymėjimą arba uždaryti"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Nessie pokalbių pasivijimas",
+    "items": [
+      "<strong>Gijos</strong> rodo jūsų sekamas atsakymų gijas. Punktas lieka meniu, net kai neskaitytų nėra.",
+      "Eilutė atsiranda kiekvienam projektui su neskaitytomis žinutėmis ir <strong>Tiesioginiams</strong> bei <strong>Bendriems</strong> kanalams. Ji dingsta viską perskaičius.",
+      "Atverkite eilutę ir matysite neskaitytus pokalbius šalia skaitomo, nuo pirmos neskaitytos žinutės. Atsakykite ten pat.",
+      "Dešiniuoju spustelėjimu ar ilgu palietimu eilutę pažymėkite skaityta."
+    ]
+  },
+  "compose": {
+    "title": "Rašymas ir siuntimas",
+    "steps": [
+      "Pasirinkite <strong>Naujas laiškas</strong> arba prie žinutės <strong>Atsakyti</strong>, <strong>Atsakyti visiems</strong> ar <strong>Persiųsti</strong>.",
+      "Patikrinkite <strong>Nuo</strong>, pridėkite gavėjus ir rašykite. Galite formatuoti, įterpti paveikslėlius ir parašą arba diktuoti.",
+      "Failą pridėkite nutempdami, pasirinkdami įrenginyje arba per <strong>Pridėti iš Nessie dokumentų</strong>. Prisekite kopiją arba įterpkite nuorodą į dokumentą.",
+      "Paspauskite <strong>Siųsti</strong>. Turite 15 sekundžių paspausti <strong>Anuliuoti</strong>, ir juodraštis sugrįš."
+    ]
+  },
+  "files": {
+    "title": "Failai ir nuotoliniai paveikslėliai",
+    "items": [
+      "Atverkite priedą peržiūrai. iPhone ir iPad jis atsiveria Quick Look, Android — sistemos peržiūros programoje.",
+      "Atsisiųskite failą arba pasirinkite <strong>Įrašyti į Dokumentus</strong>, kad kopija atsidurtų aplanke skiltyje <documents>Dokumentai</documents>.",
+      "Nuotoliniai paveikslėliai kitų žmonių laiškuose blokuojami, kad siuntėjas nežinotų, jog atvėrėte laišką; jei pasitikite, pasirinkite <strong>Įkelti paveikslėlius</strong>. Jūsų pačių išsiųsti laiškai visada rodo savo paveikslėlius."
+    ]
+  },
+  "actions": {
+    "title": "Paverskite laišką darbu",
+    "terms": [
+      {
+        "term": "Sukurti užduotį",
+        "meaning": "Sukuria užduotį su tema, santrauka, nuoroda į laišką ir pasirinktais failais."
+      },
+      {
+        "term": "Siųsti į Finansus",
+        "meaning": "Perduoda sąskaitą ar kvitą peržiūrėti Finansuose. Reikia finansų prieigos komandoje."
+      },
+      {
+        "term": "Priimti, Galbūt, Atmesti",
+        "meaning": "Atsako į kalendoriaus kvietimą (.ics failą) ir parodo, ar jis kertasi su jūsų kalendoriumi."
+      },
+      {
+        "term": "Bendrinti kanale",
+        "meaning": "Kanale ar tiesioginėje žinutėje paskelbia nuorodą į laišką arba jūsų patvirtintą ištrauką."
+      },
+      {
+        "term": "Klausti agento",
+        "meaning": "Paprašo prieigą prie dėžutės turinčio agento santraukos, atsakymo juodraščio ar veiksmų sąrašo."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Gautieji iš Claude ar Codex",
+    "text": [
+      "Prijungta DI programėlė gali naudoti du įrankių skyrius — <strong>Mail</strong> ir <strong>Channels · Inbox</strong>. Ji pasiekia tik tai, ką ir jūs, su leidimais ir dėžutėmis, pažymėtais skiltyje <strong>Jūsų nustatymai</strong> → <strong>Sauga</strong> → <strong>Nessie MCP</strong>. Skaitymas, keitimas ir siuntimas yra atskiri leidimai.",
+      "Programėlė, kuriai leista siųsti, neklausia kaskart. Kiekvienas laiškas laukia 15 sekundžių ir per jas gali būti anuliuotas. Žr. <connect>DI programėlės prijungimas</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Telefone ir kompiuteryje",
+    "items": [
+      "iPhone ir iPad: savieji pašto ekranai su braukimo veiksmais ir Quick Look. iPad rodo meniu, sąrašą ir žinutę greta.",
+      "Android: savieji ekranai su braukimu ir anuliavimu, plačiuose ekranuose sąrašas ir žinutė greta bei sistemos failų peržiūra ir įrašymas.",
+      "Kompiuterio programa: meniu <strong>Mail</strong> su sparčiaisiais klavišais naujam laiškui, atsakymui, atsakymui visiems, archyvavimui ir visų dėžučių sinchronizavimui."
+    ]
+  },
+  "good": {
+    "title": "Naudinga žinoti",
+    "items": [
+      "Agentas skaito dėžutę tik gavęs prieigą prie jos.",
+      "Tai, ką agentas perskaito <strong>Tik jūs</strong> dėžutėje, kolegoms nerodoma.",
+      "Išmetimą galima anuliuoti iš <strong>Šiukšlinės</strong>."
+    ]
+  }
+}

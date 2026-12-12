@@ -105,6 +105,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
@@ -123,6 +125,8 @@ jobs:
 
       - name: Build and push
         uses: docker/build-push-action@v6
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
         with:
           context: .
           file: ${{ matrix.image.dockerfile }}
@@ -130,6 +134,7 @@ jobs:
           tags: ${{ needs.preflight.outputs.registry }}/nessie-${{ matrix.image.name }}:${{ github.sha }}
           secrets: |
             "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
+            "remember_read_token=${{ secrets.REMEMBER_READ_TOKEN }}"
           # Scoped per image so the matrix legs don't evict each other.
           cache-from: type=gha,scope=gcloud-${{ matrix.image.name }}
           cache-to: type=gha,mode=max,scope=gcloud-${{ matrix.image.name }}
@@ -220,7 +225,7 @@ jobs:
 
       # `--no-traffic` still waits for the revision to become Ready, and Ready
       # for the API means its startup probe passed — which is
-      # `/api/v1/health/ready`, a real SELECT 1 against Cloud SQL over the VPC. A
+      # `/api/health/ready`, a real SELECT 1 against Cloud SQL over the VPC. A
       # revision that cannot reach the database therefore never reaches the
       # traffic shift below, and the old one keeps serving.
       #
@@ -285,8 +290,8 @@ jobs:
             return 1
           }
 
-          verify "https://${API_HOSTNAME}/api/v1/health"
-          verify "https://${API_HOSTNAME}/api/v1/health/ready"
+          verify "https://${API_HOSTNAME}/api/health"
+          verify "https://${API_HOSTNAME}/api/health/ready"
 
       # Rollback restores the exact revision that was serving before this run,
       # not "the previous one" — a re-run of a failed deploy would otherwise

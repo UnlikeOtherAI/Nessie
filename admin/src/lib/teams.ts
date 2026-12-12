@@ -1,4 +1,5 @@
 import i18n from '../i18n/i18n'
+import { parseTeamInterface, type TeamInterface } from '@nessie/schemas/team-interface'
 import type {
   MeMembership,
   MeResponse,
@@ -16,11 +17,16 @@ export type Team = {
   projectId: string
   teamId: string
   avatarTeamId?: string
+  role?: UoaTeamDirectoryEntry['role']
   avatarImageUrl?: string
   label: string
   orgName?: string
   active?: boolean
   uoaTeam?: boolean
+  /**
+   * Local-install presentation flag; it grants no UOA membership or admission.
+   */
+  organizationWide?: boolean
   /**
    * Set on a team one of this device's other signed-in accounts reaches:
    * choosing it switches to that account first.
@@ -29,7 +35,7 @@ export type Team = {
 }
 
 export type TeamAccount = {
-  email: string
+  email: string | null
   providerId: string
   slot: string | null
   userId: string
@@ -40,24 +46,32 @@ export type TeamAccount = {
 /** What names a session's reachable teams: its own `me`, or another signed-in account. */
 export type TeamDirectorySource = {
   auth: { providerType: string }
+  /** The team the session is in; marks an organisation-wide team as the current one. */
+  context?: { organizationId: string; teamId: string }
   memberships?: MeMembership[]
   uoaTeams?: UoaTeamDirectoryEntry[]
 }
 
-/** Flatten `me.memberships` (org → projects → teams) into the team list. */
-export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
-  if (me?.auth.providerType === 'uoa' && me.uoaTeams?.length) {
+/**
+ * Flatten `me.memberships` (org → projects → teams) into the team list, one
+ * row per team. `/api/auth/me` names a team under every project of it the
+ * person belongs to (a family's Default and Parents projects, for one), so the
+ * first project that names it stands for it.
+ */
+export const teamsFromMe = (me: TeamDirectorySource | null, scope?: TeamInterface | null): Team[] => {
+  if (me?.auth.providerType === 'uoa') {
     const localOrganizationNames = new Map<string, string>(
       me.memberships?.flatMap((membership) => membership.organizationName
         ? [[membership.organizationId, membership.organizationName] as const]
         : []) ?? [],
     )
-    return me.uoaTeams.map((team) => ({
+    return (me.uoaTeams ?? []).filter((team) => !scope || team.interface === scope).map((team) => ({
       organizationId: team.organizationId,
       projectId: '',
       teamId: team.teamId,
       ...(team.avatarTeamId ? { avatarTeamId: team.avatarTeamId } : {}),
       ...(team.avatarImageUrl ? { avatarImageUrl: team.avatarImageUrl } : {}),
+      ...(team.role ? { role: team.role } : {}),
       label: team.label,
       orgName: team.orgName ?? localOrganizationNames.get(team.organizationId),
       active: team.active,
@@ -68,15 +82,19 @@ export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
     return []
   }
   const list: Team[] = []
+  const seen = new Set<string>()
   for (const org of me.memberships) {
     for (const project of org.projects) {
       for (const team of project.teams) {
+        if (seen.has(team.teamId) || (scope && parseTeamInterface(team.interface) !== scope)) continue
+        seen.add(team.teamId)
         list.push({
           organizationId: org.organizationId,
           projectId: project.projectId,
           teamId: team.teamId,
           label: team.teamName ?? project.projectName ?? i18n.t('teams.team', { ns: 'shell' }),
           orgName: org.organizationName,
+          ...(team.organizationWide ? { organizationWide: true } : {}),
         })
       }
     }
@@ -94,13 +112,14 @@ export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
 export const teamsAcrossAccounts = (
   me: MeResponse | null,
   accounts: readonly SignedInAccount[],
+  scope?: TeamInterface | null,
 ): Team[] => {
   const seenPeople = new Set(me ? [me.user.id] : [])
   const others: Team[] = []
   for (const account of accounts) {
     if (seenPeople.has(account.user.id)) continue
     seenPeople.add(account.user.id)
-    for (const team of teamsFromMe(account)) {
+    for (const team of teamsFromMe(account, scope)) {
       const { active, ...rest } = team
       others.push({
         ...rest,
@@ -114,7 +133,7 @@ export const teamsAcrossAccounts = (
       })
     }
   }
-  return [...teamsFromMe(me), ...others]
+  return [...teamsFromMe(me, scope), ...others]
 }
 
 /** Identity for a row: one team can be reachable from two of the accounts. */

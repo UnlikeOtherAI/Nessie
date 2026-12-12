@@ -1,0 +1,178 @@
+{
+  "intro": "Atidarykite Jūsų nustatymus, kad pakeistumėte profilį, sutvarkytumėte programą ir pasirinktumėte, kaip Nessie jums praneša.",
+  "sections": {
+    "where": {
+      "title": "Kur tai rasti",
+      "text": [
+        "Atidarykite paskyros meniu → <strong>Jūsų nustatymai</strong>."
+      ],
+      "items": [
+        "<strong>Profilis</strong> — kaip atrodote.",
+        "<strong>Prijungtos paskyros</strong> → <strong>El. paštas</strong> — jūsų pašto ir kalendoriaus paskyros ir tai, ką jūsų komanda mato iš jūsų kalendoriaus.",
+        "<strong>Išvaizda</strong> — spalvos, navigacija, teksto dydis ir kiti rodymo nustatymai.",
+        "<strong>Pranešimai</strong> — kurie pranešimai pristatomi ir kada.",
+        "<strong>Sauga</strong> → <strong>Prieigos raktai</strong> — integracijoms išsaugoti raktai ir prisijungimo duomenys."
+      ]
+    },
+    "appearance": {
+      "title": "Pakeiskite, kaip atrodo Nessie",
+      "items": [
+        "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Išvaizda</strong> → <strong>Spalvos</strong>, kad pasirinktumėte paskyros <strong>Temą</strong>.",
+        "Skiltyje <strong>Stiliai</strong> pasirinkite <strong>Teksto dydį</strong> arba <strong>Navigacijos stilių</strong>. <strong>Klasikinis</strong> agento pokalbius pateikia greta pokalbio. <strong>Medis</strong> pateikia juos po agentu kairiajame meniu ir atidaro dokumentus kaip medį.",
+        "Jei programa tai palaiko, <strong>Programos piktogramą</strong> pakeiskite skiltyje <strong>Stiliai</strong>."
+      ],
+      "after": [
+        "<strong>Agentų portretai</strong> rodo komandos portretų nustatymus. Organizacijos savininkai ir administratoriai gali juos keisti komandai."
+      ]
+    },
+    "navigation": {
+      "title": "Pertvarkykite navigaciją ir pridėkite projektų sparčiuosius klavišus",
+      "steps": [
+        "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Išvaizda</strong> → <strong>Skiltys</strong>.",
+        "Nuvilkite skiltį, kad ją perkeltumėte, arba naudokite jos perkėlimo aukštyn ir žemyn valdiklius.",
+        "Paspauskite <strong>Pridėti projektą</strong>, pasirinkite projektą ir paspauskite <strong>Pridėti spartųjį klavišą</strong>, kad įtrauktumėte jį į navigaciją. Kai jo nebereikia, šalia sparčiojo klavišo naudokite pašalinimo valdiklį."
+      ],
+      "after": [
+        "Kiekvienas darbo komandos narys pagrindiniame meniu gali atidaryti skiltis <strong>Finance</strong> ir <strong>Dev</strong>.",
+        "Jūsų tvarka ir spartieji klavišai išsaugomi šiai komandai ir seka jus visuose įrenginiuose."
+      ]
+    },
+    "notifications": {
+      "title": "Pasirinkite, kurie pranešimai jus pasiekia",
+      "text": [
+        "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Pranešimai</strong>. Tie patys valdikliai yra ir skiltyje <strong>Profilis</strong>. Pakeitimai išsaugomi juos atliekant."
+      ],
+      "items": [
+        "Skiltyje <strong>Push</strong> naudokite <strong>Push įjungtas</strong>, kad valdytumėte pristatymą. Skiltyje <strong>Pranešti apie</strong> pasirinkite norimus tipus, pavyzdžiui, <strong>Kanalo žinutės</strong> arba <strong>Paminėjimai</strong>. Išjunkite <strong>Rodyti žinutės tekstą</strong>, kad žinutės tekstas nebūtų push pranešimuose. Pranešimuose apie tiesiogines žinutes pokalbio pavadinimas rodomas tik tada, kai skiriasi nuo siuntėjo vardo.",
+        "Kai rodomas žinutės tekstas, pranešimuose apie ilgesnius nei 20 žodžių atsakymus gali būti rodoma agento parašyta vienos eilutės santrauka. Trumpesnių atsakymų atveju rodomas žinutės tekstas.",
+        "Įjunkite <strong>Tylos valandas</strong> ir pasirinkite <strong>Pradžia</strong>, <strong>Pabaiga</strong> bei <strong>Laiko juosta</strong>, kad nutildytumėte pristatymą pagal tvarkaraštį.",
+        "Norėdami pristabdyti visus Nessie įrenginius, naudokite <strong>Susikaupimo režimas</strong> → <strong>Pristabdyti trukdžius</strong>. Tai pristabdo push pranešimus, programos ženklelius ir neskaitytų elementų išryškinimą, kol jį išjungsite.",
+        "Palaikomoje naršyklėje įjunkite <strong>Naršyklės pranešimai</strong> ir, naršyklei paprašius, leiskite pranešimus. Jei anksčiau juos blokavote, pakeiskite leidimą naršyklės nustatymuose."
+      ]
+    },
+    "muteConversation": {
+      "title": "Nutildykite arba įjunkite pokalbį",
+      "steps": [
+        "Atidarykite pokalbį ir eikite į <strong>Išsami informacija</strong> → <strong>Pranešimai</strong>.",
+        "Įjunkite <strong>Nutildyti šį pokalbį</strong>.",
+        "Norėdami atšaukti, grįžkite į pokalbio nustatymus arba atidarykite <strong>Jūsų nustatymai</strong> → <strong>Pranešimai</strong> → <strong>Nutildyti pokalbiai</strong> ir šalia jo paspauskite <strong>Įjungti garsą</strong>."
+      ]
+    },
+    "appear": {
+      "title": "Kaip atrodote",
+      "text": [
+        "Skiltyje <strong>Profilis</strong> → <strong>Kaip atrodote</strong> pasirinkite du dalykus šiai organizacijai:"
+      ],
+      "items": [
+        "<strong>Jūsų spalva</strong> — žymi jus visur, kur jūsų komanda rodoma greta, pavyzdžiui, komandos kalendoriuje. Išsaugoma spustelėjus.",
+        "<strong>Kaip į jus kreipiasi agentai</strong> — vardas ar kreipinys, pavyzdžiui, Tomai ar ponia Carter, vienoje iki 60 ženklų eilutėje. Spustelėkite <strong>Išsaugoti</strong>. Jį naudoja kiekvienas jums dirbantis agentas."
+      ],
+      "after": [
+        "Jei profilio nuotraukos nepavyksta įkelti, „Nessie“ rodo jūsų inicialus."
+      ]
+    },
+    "timeZone": {
+      "title": "Jūsų laiko juosta",
+      "text": [
+        "Skiltyje <strong>Profilis</strong> → <strong>Kaip atrodote</strong> <strong>Jūsų laiko juosta</strong> yra juosta, kurioje jūsų agentai skaito laiką. Joje yra ir jūsų darbo laikas skiltyje <strong>Kalendorius</strong>. Ji išsaugoma iškart, kai ją pasirenkate."
+      ],
+      "items": [
+        "<strong>Automatiškai</strong> — naudojamo įrenginio laiko juosta. Nessie ją nustato už jus ir pakeičia, kai įrenginys pakeičia laiko juostą, pavyzdžiui, keliaujant.",
+        "Bet kuri kita jūsų pasirinkta juosta lieka, kol jos nepakeisite, kad ir kur būtų įrenginys.",
+        "Agentai mato dabartinę datą ir laiką jūsų laiko juostoje ir kada buvo išsiųsta kiekviena žinutė, todėl „15 val.“ ir „rytoj“ reiškia jūsų 15 val. ir jūsų rytojų."
+      ],
+      "after": [
+        "Savininkai ir administratoriai gali nustatyti numatytąją laiko juostą organizacijai ir kiekvienai komandai skiltyje <strong>Admin</strong> → <strong>Organizacija</strong> → <strong>Profilis</strong> → <strong>Laiko juosta</strong>. Ji taikoma žmonėms, kurie nenustatė savosios, ir suplanuotam agentų darbui."
+      ]
+    },
+    "calendar": {
+      "title": "Ką jūsų komanda mato iš jūsų kalendoriaus",
+      "text": [
+        "Skiltyje <strong>Prijungtos paskyros</strong> → <strong>El. paštas</strong> nustatymas <strong>Ką jūsų komanda mato iš jūsų kalendoriaus</strong> lemia, kiek jūsų prijungto kalendoriaus mato kolegos. Jis išsaugomas spustelėjus ir taikomas visoms organizacijos komandoms."
+      ],
+      "items": [
+        "<strong>Pavadinimai, vietos ir svečiai</strong> — įvykio informacija, įskaitant svečius.",
+        "<strong>Pavadinimai ir vietos</strong> — įvykio informacija be svečių sąrašo. Įvykiai, kuriuos pažymėjote privačiais, rodomi tik kaip užimti.",
+        "<strong>Tik užimtumą</strong> — kada esate užsiėmę, ir nieko apie tai, kas tai yra. Nuo to pradeda visi.",
+        "<strong>Nieko</strong> — nieko iš jūsų kalendoriaus."
+      ],
+      "after": [
+        "Savo kalendorių visada matote visą. Niekas kitas negali to už jus išplėsti, net savininkas ar administratorius."
+      ]
+    },
+    "microsoft": {
+      "title": "Prijungti Microsoft kalendorių",
+      "text": [
+        "Jūsų kalendorius gali būti Google arba Microsoft. Google kalendorius prijungiamas skiltyje <strong>Kalendorius ir Meet</strong>. Microsoft atveju:"
+      ],
+      "steps": [
+        "Skiltyje <strong>El. paštas</strong> spustelėkite <strong>Prijungti pašto dėžutę</strong>, pasirinkite <strong>Microsoft</strong> ir prisijunkite. Paskyra prijungiama el. paštui.",
+        "Skiltyje <strong>Ką jūsų komanda mato iš jūsų kalendoriaus</strong> šalia paskyros spustelėkite <strong>Leisti kalendorių</strong> ir sutikite Microsoft svetainėje.",
+        "Kad agentai galėtų ir keisti įrašus, spustelėkite <strong>Leisti keisti</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Ką skaito agentas, turintis prieigą prie kalendoriaus",
+      "text": [
+        "Agentas, kuriam leidžiama skaityti kalendorius, skaito jūsų paties kalendorių ir komandos savaitę. Jis niekada nemato daugiau, nei matytų žmogus, kuriam jis dirba."
+      ],
+      "items": [
+        "Kolegų kalendorius jis mato tik taip, kaip kiekvienas iš jų pasirinko skiltyje <strong>Ką jūsų komanda mato iš jūsų kalendoriaus</strong>.",
+        "Kai jis atsako bendrame pokalbyje, tai, ką perskaitė kalendoriuje, pasiekia tik tuos, kurie patys galėtų tai matyti.",
+        "Įrašus jis keičia tik prašančiojo kalendoriuje ir tik tada, jei jam leidžiama keisti kalendoriaus įrašus.",
+        "Jūsų asmeninis asistentas gali skaityti kalendorius. Bet kuriam kitam agentui tai įjungia organizacijos savininkas arba administratorius."
+      ]
+    },
+    "health": {
+      "title": "Kai prijungta paskyra nustoja veikti",
+      "text": [
+        "Kai jūsų Google ar Microsoft paskyra arba slaptažodžiu prijungta pašto dėžutė nustoja veikti, gaunate vieną įrašą varpelyje. Niekas kitas apie tai nesužino. Įrašas pasako, ką daryti:"
+      ],
+      "items": [
+        "<strong>Prisijungti iš naujo</strong> — paslaugų teikėjas atmetė išsaugotą prisijungimą arba pašto dėžutė atmetė slaptažodį. Prijunkite paskyrą iš naujo; pašto dėžutei — su dabartiniu slaptažodžiu.",
+        "<strong>Vėl leisti kalendorių</strong> — paskyra vis dar prisijungia, bet paslaugų teikėjas nebeleidžia Nessie skaityti jos kalendoriaus. Spustelėkite šalia <strong>Leisti kalendorių</strong>."
+      ],
+      "after": [
+        "Įrašas atidaro <strong>Prijungtos paskyros</strong> → <strong>El. paštas</strong>, kur tai sutvarkote. Jis dingsta, kai paskyra vėl veikia. Lėtas ar trumpam nepasiekiamas paslaugų teikėjas nėra gedimas ir nieko nesiunčia."
+      ]
+    },
+    "keys": {
+      "title": "Prieigos raktai",
+      "text": [
+        "<strong>Sauga</strong> → <strong>Prieigos raktai</strong> pateikia integracijoms išsaugotus raktus ir prisijungimo duomenis: jūsų, organizacijos, komandos, kurioje dirbate, ir jos projektų. Jų reikšmės lieka saugykloje."
+      ]
+    },
+    "showKey": {
+      "title": "Rodyti arba kopijuoti raktą",
+      "text": [
+        "Galite rodyti arba kopijuoti rakto, kurį galite keisti, reikšmę: savo raktų, visų puslapio raktų, jei esate organizacijos savininkas ar administratorius, ir projekto raktų, jei projektas apsaugotas (atidaryti gali tik jo nariai), o jūs esate vienas iš jų."
+      ],
+      "steps": [
+        "Rakto eilutėje spustelėkite <strong>Rodyti</strong> arba <strong>Kopijuoti</strong>.",
+        "Kai atsidaro <strong>Prisijungti iš naujo</strong>, įrodykite, kad tai jūs. Su Nessie paskyra įveskite kodą, kurį Nessie atsiunčia el. paštu, ir, jei ją naudojate, autentifikavimo programėlės kodą. Nessie, kurią jūsų organizacija talpina be prisijungimo paslaugos, įveskite savo slaptažodį.",
+        "Reikšmė parodoma. Po 30 sekundžių arba vos išėjus iš lango ji vėl paslepiama."
+      ],
+      "after": [
+        "Prisijungę iš naujo, toje naršyklėje penkias minutes galite rodyti reikšmes, neklausiami dar kartą. Kopijuoti po to neišvalo iškarpinės. Per dešimt minučių galite parodyti 30 reikšmių. Kiekvienas Rodyti ir Kopijuoti įrašomas į audito žurnalą. Prižiūrimas narys reikšmių matyti negali."
+      ]
+    },
+    "editKey": {
+      "title": "Redaguoti raktą",
+      "steps": [
+        "Spustelėkite <strong>Redaguoti</strong> prie rakto, kurį galite keisti.",
+        "Pakeiskite jo pavadinimą, <strong>Aprašą</strong>, <strong>Naudotojo vardą</strong>, <strong>Žiniatinklio adresą</strong> ar <strong>Pastabą</strong>. Norėdami pakeisti reikšmę, įrašykite ją lauke <strong>Nauja reikšmė</strong>; palikus tuščią, reikšmė lieka tokia pati.",
+        "Spustelėkite <strong>Išsaugoti pakeitimus</strong>."
+      ],
+      "after": [
+        "Integracijos ieško rakto pagal jo pavadinimą. Pervadinus raktą, šis pavadinimas pasikeičia, todėl atnaujinkite viską, kas naudoja senąjį."
+      ]
+    },
+    "good": {
+      "title": "Verta žinoti",
+      "items": [
+        "Jūsų spalva, kaip į jus kreipiasi agentai ir ką jūsų komanda mato iš jūsų kalendoriaus, galioja vienoje organizacijoje. Kitoje organizacijoje renkatės iš naujo.",
+        "Google ar Microsoft paskyra priklauso komandai, kurioje ją prijungėte."
+      ]
+    }
+  }
+}

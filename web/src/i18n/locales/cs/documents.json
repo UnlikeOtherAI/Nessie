@@ -1,0 +1,427 @@
+{
+  "intro": "Dokumenty jsou místo, kde váš tým uchovává to, co zapisuje: plány, poznámky, spreadsheety, wireframy a každý nahraný soubor. Lidé i agenti pracují ve stejných dokumentech se stejnými pravidly přístupu a každá změna se uchová jako verze, ke které se můžete vrátit.",
+  "sections": {
+    "find": {
+      "title": "Kde to najdete",
+      "items": [
+        "<strong>Dokumenty</strong> v levém panelu otevřou Dokumenty pro tým, ve kterém jste. Na telefonu je to <strong>Dokumenty</strong> v liště dole.",
+        "Dokumenty projektu jsou také v projektu: otevřete <strong>Projekty</strong>, zvolte projekt a otevřete <strong>Dokumenty</strong>.",
+        "Vlastní dokumenty agenta jsou v Dokumentech pod <strong>Agenti</strong>.",
+        "Odkaz na dokument, který vám někdo pošle, jej otevře přímo, pokud ho smíte vidět."
+      ]
+    },
+    "before": {
+      "title": "Než začnete",
+      "text": [
+        "Nic se nemusí nastavovat. Každý člověk má od začátku <strong>Moje dokumenty</strong> a každý projekt má vlastní složku. Vidíte jen dokumenty týmu, ve kterém jste; chcete-li vidět dokumenty jiného týmu, přepněte se do něj."
+      ]
+    },
+    "browse": {
+      "title": "Procházejte své dokumenty",
+      "text": [
+        "Levý sloupec vypisuje místa, kde dokumenty jsou. Když jedno otevřete, vedle něj se objeví jeho složky a dokumenty. Způsob zobrazení zvolíte přes <strong>Zobrazení</strong> v nástrojové liště:"
+      ],
+      "items": [
+        "<strong>Sloupce</strong> — každá složka se otevře v novém sloupci napravo, takže vždy vidíte, odkud jste přišli.",
+        "<strong>Strom</strong> — všechny složky v jednom stromu vlevo, vedle něj otevřený dokument.",
+        "<strong>Seznam</strong> — jedna složka najednou, s datem změny, velikostí a typem každé položky."
+      ],
+      "after": [
+        "Dokument ve stromu dokumentů nebo v nabídce <strong>Dokumenty</strong> projektu otevřete jedním kliknutím nebo klepnutím.",
+        "<strong>Řazení</strong> seřadí složku podle názvu, data změny, data vytvoření, velikosti nebo typu. Pruh dole počítá, co je ve složce, a ukazuje, kolik úložiště vaší organizace se využívá."
+      ]
+    },
+    "search": {
+      "title": "Najděte dokument",
+      "steps": [
+        "Otevřete <strong>Hledat</strong> v horní liště a zadejte alespoň dva znaky.",
+        "Zvolte <strong>Celý text</strong> a vyhledejte zadaná slova, nebo <strong>Sémantické</strong> pro zahrnutí významově odpovídajících výsledků, pokud jsou dostupné.",
+        "Otevřete dokument z výsledků <strong> znalostní báze</strong>. Hledání používá vybraný tým a váš přístup."
+      ],
+      "after": [
+        "Pokud se nahraný soubor ve výsledcích nenachází, klikněte pravým tlačítkem na jeho řádek a otevřete <strong>Informace</strong>. <strong>Prohledatelný</strong> ukazuje, zda ho Nessie indexovala, nebo proč to nešlo."
+      ]
+    },
+    "places": {
+      "title": "Naposledy upravené, Sdíleno se mnou, Moje dokumenty, Tabulky, Agenti a prostory",
+      "items": [
+        "<strong>Naposledy upravené</strong> — co vy a váš tým upravovali naposledy, nejnovější nahoře.",
+        "<strong>Sdíleno se mnou</strong> — dokumenty, které s vámi přímo sdíleli jiní lidé. Číslo vedle nich je počítá.",
+        "<strong>Moje dokumenty</strong> — vaše vlastní dokumenty. Vidíte je jen vy a ti, se kterými je sdílíte.",
+        "<strong>Tabulky</strong> — seznamy vašeho týmu, kde každý sloupec popisuje jeden údaj, uložené mimo složky. Viz <tables>tabulky</tables>.",
+        "<strong>Projekty</strong> — jedna složka pro každý projekt, ve kterém jste. Vidí ji všichni v projektu. Vlastníci a správci organizace mohou číst také složky projektů ve vybraném týmu, aniž by do projektu vstoupili.",
+        "<strong>Agenti</strong> — dokumenty, které si každý agent uchovává. Lidé, kteří agenta vidí, je mohou číst.",
+        "<strong>Prostory</strong> — sdílené složky pro skupinu lidí, například pro celou firmu."
+      ]
+    },
+    "spaces": {
+      "title": "Vytvořte prostor",
+      "text": [
+        "Prostor je sdílená složka s vlastním přístupem. Použijte ho pro dokumenty, které patří skupině, a ne jednomu projektu nebo jednomu člověku."
+      ],
+      "steps": [
+        "Otevřete Dokumenty a zvolte <strong>Nové</strong> → <strong>Prostor…</strong>, nebo stiskněte <strong>+</strong> vedle <strong>Prostorů</strong> ve stromu.",
+        "Dejte mu <strong>Název</strong>.",
+        "Zvolte jeho <strong>Viditelnost</strong>. <strong>Organizace</strong> jej otevře všem v týmu a <strong>Projekt</strong> všem v jednom projektu. Prostory <strong>Soukromé</strong>, <strong>Tým</strong> a <strong>Kanál</strong> jsou otevřené jen lidem a agentům, které přidáte.",
+        "Zaškrtněte všechny <strong>Agenty</strong>, kteří v něm mohou číst a psát.",
+        "Stiskněte <strong>Vytvořit prostor</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Změňte, kdo je v prostoru",
+      "text": [
+        "Otevřete prostor a stiskněte <strong>Sdílení &amp; nastavení</strong> (tlačítko s posuvníky v nástrojové liště), nebo zvolte <strong>Sdílení &amp; nastavení…</strong> z jeho nabídky. Tam změníte jeho název, popis a viditelnost, přidáte nebo odeberete <strong>Lidi s přístupem</strong> a <strong>Agenty s přístupem</strong>, a zapnete <strong>Omezit úpravy</strong>, takže mohou cokoli měnit jen lidé, které uvedete; všichni ostatní mohou dál číst. Každá změna se uloží hned, jak ji uděláte."
+      ]
+    },
+    "create": {
+      "title": "Vytvořte dokument, spreadsheet, tabulku nebo wireframe",
+      "steps": [
+        "Otevřete složku, kam to má patřit.",
+        "Stiskněte <strong>Nové</strong> a zvolte <strong>Složku</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabulku</strong>, <strong>Wireframe</strong> nebo <strong>Nahrát…</strong>.",
+        "Napište název. Nový dokument se otevře v editoru; spreadsheet nebo wireframe se otevře připravený k použití."
+      ],
+      "after": [
+        "Kliknutí pravým tlačítkem na prázdnou část složky nabídne stejné možnosti. Prázdná složka také ukazuje tlačítka pro ty, které do ní patří.",
+        "Tabulka se neukládá do složky: otevře se v <strong>Tabulkách</strong> a tabulka vytvořená ve složce projektu patří tomuto projektu."
+      ]
+    },
+    "write": {
+      "title": "Napište a zveřejněte dokument",
+      "steps": [
+        "Otevřete dokument a stiskněte <strong>Upravit</strong>.",
+        "Pište. Nadpisy, seznamy, tabulky, odkazy a obrázky fungují a vaše změny se ukládají, jakmile píšete.",
+        "Až bude hotový pro ostatní, stiskněte <strong>Zveřejnit</strong>, nebo ho ponechte jako koncept. Úpravy ukončíte tlačítkem <strong>Hotovo</strong>."
+      ],
+      "items": [
+        "Běžné dokumenty v části Dokumenty agenta, kterého vlastníte, můžete publikovat podle pravidel schvalování vaší organizace. V konverzaci otevřete kartu schválení a zjistěte, zda byla posouzená verze publikována. Pokud se dokument změnil nebo váš přístup skončil, karta vysvětlí, proč se publikování zastavilo. Před žádostí o nové posouzení zkontrolujte dokument a svůj přístup.",
+        "<strong>Koncepty.</strong> Dokument označený <strong>Koncept</strong> ještě není zveřejněn. Hledání ho najde, až bude.",
+        "<strong>Štítky.</strong> Štítky píšete pod text; čárka nebo mezera promění každý z nich v značku, podle které můžete dokumenty najít.",
+        "<strong>Odkazy mezi dokumenty.</strong> Napište <strong>[[</strong> a začátek názvu a odkážete na jiný dokument. Pokud ještě neexistuje, Nessie nabídne jeho vytvoření. Dokument vypisuje dokumenty, které na něj odkazují, pod <strong>Odkazováno z</strong>.",
+        "<strong>Přílohy.</strong> Tlačítko <strong>Přidat přílohu</strong> dole v dokumentu připojí soubor, aniž by se dával do složky.",
+        "<strong>Asistent.</strong> Tlačítko <strong>Asistent</strong> vpravo nahoře otevře agenta vedle dokumentu. Čte dokument, na kterém jste, a může ho za vás upravit, a to stejnými úpravami a ukládáním jako vy."
+      ]
+    },
+    "files": {
+      "title": "Nahrávejte soubory a otevírejte je",
+      "steps": [
+        "Otevřete složku a zvolte <strong>Nové</strong> → <strong>Nahrát…</strong>, nebo přetáhněte soubory z počítače do složky.",
+        "Sledujte průběh nahrávání dole ve složce. Najednou můžete nahrát až 500 souborů a 5 GB."
+      ],
+      "items": [
+        "<strong>Náhledy.</strong> PDF, obrázky, video, zvuk a textové soubory se otevírají v Dokumentech. Ostatní soubory Office, knihy a dlouhé soubory se otevírají jako čitelný textový náhled s možností vyhledávání; původní rozvržení zobrazíte stažením souboru.",
+        "<strong>Dokumenty Word.</strong> Nahrajte soubor .docx a jeho text a základní struktura se importují do upravitelného dokumentu Nessie. Formátování se může lišit. Původní soubor zůstane ke stažení i po úpravě dokumentu.",
+        "<strong>Soubory spreadsheetů.</strong> Nahraný soubor .xlsx, .csv nebo .tsv se stane spreadsheetem, který tu můžete upravovat. Viz <spreadsheets>Spreadsheety</spreadsheets>.",
+        "<strong>Textové soubory.</strong> Soubory Markdown, HTML a prostý text lze upravit přímo na místě tlačítky <strong>Upravit Markdown</strong>, <strong>Upravit HTML</strong> nebo <strong>Upravit textový soubor</strong>.",
+        "<strong>Nová verze souboru.</strong> Pokud soubor upravíte v jiné aplikaci, z nabídky souboru zvolte <strong>Nahrát novou verzi…</strong> a vyberte upravený soubor. Odkaz i historie verzí u něj zůstanou.",
+        "<strong>Archivy.</strong> Soubor .zip nebo jiný archiv ukáže svůj obsah tlačítkem <strong>Zobrazit obsah archivu</strong>. <strong>Rozbalit</strong> je umístí do nové složky vedle něj. ZIP můžete ponechat zabalený a stáhnout si ho později. Původní archiv zůstane na místě i po rozbalení."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Uložte soubor z konverzace",
+      "steps": [
+        "Otevřete přílohu v konverzaci a stiskněte <strong>Uložit do Dokumentů</strong>.",
+        "Vyberte složku, do které můžete zapisovat. Uložený soubor převezme pravidla přístupu dané složky, proto před uložením zkontrolujte, kdo ho může číst."
+      ]
+    },
+    "htmlMockups": {
+      "title": "HTML makety",
+      "text": [
+        "Nahrajte samostatný soubor HTML, pokud už máte hotový návrh stránky. Wireframe zvolte, když chcete načrtnout více stránek se sdílenými komponentami; jeho stránky jsou zapsané v YAML. Obojí za vás může upravovat agent.",
+        "Dokumenty zobrazují HTML makety i wireframy v rámečku náhledu. Soubor HTML má tři zobrazení: <strong>Náhled</strong> ukáže stránku, <strong>Kód</strong> její HTML v editoru a <strong>Vedle sebe</strong> obojí najednou, přičemž se stránka mění, jak píšete. Volbou <strong>Telefon</strong> uvidíte stránku v šířce telefonu.",
+        "Chcete-li změnit text bez zásahu do kódu, stiskněte v Náhledu <strong>Upravit text</strong> a pište přímo do stránky. Cokoli změníte, ať už na stránce nebo v kódu, se ukládá průběžně a opuštěním souboru se tato verze uzavře. JavaScript zůstává vypnutý, dokud nezapnete <strong>Interaktivní náhled</strong>: ten spustí samostatný soubor HTML, abyste si mohli vyzkoušet jeho ovládací prvky.",
+        "Chcete-li, aby stránku změnil agent, napište mu do chatu vedle ní, co chcete. Na široké obrazovce je chat otevřený vlevo; <strong>Chat</strong> ho skryje nebo zobrazí. Konverzace je soukromá. Agent každou změnu uloží jako novou verzi a uvidí ji všichni, kdo mohou soubor otevřít.",
+        "Když mají soubor otevřený i další lidé, jejich profilové fotky se objeví v liště nad ním, spolu se jménem každého, kdo ho právě mění, včetně agenta. Jejich změny se zobrazí, jakmile se uloží. Pokud píšete současně, zachovají se obě změny; kde jste změnili stejná slova, zůstanou ta vaše a jejich zůstanou v historii verzí.",
+        "Chcete-li aktualizovat existující maketu, v nabídce souboru zvolte <strong>Nahrát novou verzi…</strong> a vyberte upravený soubor HTML. Odkaz i historie verzí zůstanou zachované."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframy",
+      "text": [
+        "Volbou <strong>Nový</strong> → <strong>Wireframe</strong> načrtněte web nebo aplikaci. V náhledu následujte odkazy nebo pomocí <strong>Soubory</strong> přejděte na stránku. Změnou <strong>Styl wireframu</strong> na <strong>Karty</strong> nebo <strong>Čáry</strong> ho změníte pro všechny, kdo wireframe otevřou.",
+        "Stiskněte <strong>Upravit s agentem</strong> a řekněte, co změnit. Konverzace je soukromá. Uložené úpravy se zobrazí všem, kdo mohou wireframe otevřít."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Import balíčku wireframu",
+      "text": [
+        "Kopii přesunete volbou <strong>Stáhnout .wf.zip</strong>. V cílové složce zvolte <strong>Nový</strong> → <strong>Nahrát…</strong> a vyberte balíček. Importovaný wireframe lze upravovat a obsahuje sdílené komponenty."
+      ]
+    },
+    "versions": {
+      "title": "Vraťte se k dřívější verzi",
+      "steps": [
+        "Otevřete nabídku dokumentu a zvolte <strong>Historie verzí</strong>, nebo stiskněte tlačítko s hodinami dole v otevřeném dokumentu.",
+        "Zvolte verzi. Dva sloupce ukážou, co tehdy stálo a co dokument říká teď, s vyznačenými rozdíly.",
+        "Stiskněte <strong>Obnovit jako novou verzi</strong>, abyste ji vrátili. Současný text zůstane také v historii, takže nic nezmizí."
+      ],
+      "after": [
+        "<strong>Pojmenovat tuto verzi…</strong> v nabídce úprav dokumentu dá aktuální verzi název, aby seznam dával smysl i o měsíc později. Historie souboru umožňuje stáhnout kteroukoli starší verzi."
+      ]
+    },
+    "comments": {
+      "title": "Komentáře a poznámky",
+      "items": [
+        "<strong>Komentáře</strong> jsou pod dokumentem. Pište do pole <strong>Přidat komentář…</strong>, odpovídejte, reagujte a až bude vlákno hotové, stiskněte <strong>Vyřešit</strong>; <strong>Znovu otevřít</strong> ho vrátí.",
+        "<strong>Poznámky</strong> patří k části textu. Označte text a stiskněte <strong>Přidat poznámku</strong>; úsek zůstane zvýrazněný. Pokud někdo ten text později smaže, poznámka zůstane v seznamu, označená jako osiřelá."
+      ],
+      "after": [
+        "Agenti čtou komentáře a poznámky a mohou je psát, takže můžete agentovi zanechat poznámku přesně u věty, kterou myslíte."
+      ]
+    },
+    "sharing": {
+      "title": "Kdo co vidí",
+      "text": [
+        "Kde dokument leží, rozhoduje o tom, kdo ho může vidět. Otevřete <strong>Zobrazit informace</strong>, nebo <strong>Sdílení…</strong> v jeho nabídce, a uvidíte odpověď pro kterýkoli dokument prostými slovy."
+      ],
+      "items": [
+        "<strong>Moje dokumenty</strong> — jen vy, plus každý, s kým dokument sdílíte.",
+        "<strong>Dokumenty projektu</strong> — všichni v projektu. Chcete-li změnit, kdo je vidí, změňte členy projektu; samostatné sdílení neexistuje.",
+        "<strong>Prostor</strong> — lidé, které dovolí jeho viditelnost a nastavení.",
+        "<strong>Dokumenty agenta</strong> — lidé, kteří toho agenta vidí."
+      ]
+    },
+    "share": {
+      "title": "Sdílejte dokument z Mých dokumentů",
+      "steps": [
+        "Klikněte pravým tlačítkem na dokument, soubor nebo složku a zvolte <strong>Sdílení…</strong>.",
+        "Vyberte osobu v <strong>Přidat osobu…</strong>.",
+        "Zvolte <strong>Může zobrazit</strong>, aby ho mohla číst a stahovat, nebo <strong>Může upravovat</strong>, aby ho mohla měnit také.",
+        "Stiskněte <strong>Hotovo</strong>. Hned to uvidí v <strong>Sdíleno se mnou</strong>; nikdo to schvalovat nemusí."
+      ],
+      "after": [
+        "Někdo, kdo může váš dokument upravovat, ho stále nemůže sdílet, přesouvat, zveřejnit ani smazat. Jeho změny se uloží jako verze pod jeho jménem a zveřejníte je vy. Sdílení složky zahrnuje i později přidané položky. Sdílení spravujete v týmu, kterému dokument patří. Příjemci vidí jen dokumenty a názvy složek, ke kterým mají přístup. Sdílené dokumenty se nezobrazují ve vyhledávání druhé osoby.",
+        "Když dokument nasdílíte přímo konkrétní osobě, může cíl spuštěný jejím jménem číst jeho text, dokud sdílení trvá. Příjemce si může přečíst uloženou odpověď v konverzaci cíle, dokud sdílení platí a má přístup k ostatním zdrojům."
+      ]
+    },
+    "links": {
+      "title": "Pošlete odkaz",
+      "text": [
+        "<strong>Kopírovat odkaz</strong> v nabídce dokumentu zkopíruje jeho adresu. <strong>Sdílet odkaz</strong> nahoře v otevřeném dokumentu dělá totéž a na telefonu otevře sdílecí list telefonu. Příjemce se musí přihlásit a už mít přístup."
+      ]
+    },
+    "publicLinks": {
+      "title": "Sdílení dokumentu odkazem",
+      "text": [
+        "Sdílejte dokument nebo soubor s někým, kdo nemá účet Nessie. Můžete sdílet dokument týmu nebo projektu, který smíte otevřít a upravovat, nebo dokument, který vlastníte v <strong>Moje dokumenty</strong>, pokud tým sdílení odkazem povoluje. Citlivé dokumenty a dokumenty soukromé pro agenta takto sdílet nelze."
+      ],
+      "steps": [
+        "V Dokumentech nebo v souborech agenta klikněte na soubor pravým tlačítkem a zvolte Sdílet.",
+        "Omezte počet stažení (výchozí jsou tři), nastavte konec platnosti nebo povolte přístup všem s odkazem či jedinému příjemci. Ten potřebuje kód z e-mailu a odkaz vyprší hodinu po prvním stažení.",
+        "Vytvořte odkaz a zkopírujte ho nebo odešlete e-mailem. Příjemce na stránce zvolí Stáhnout. Sdílení můžete ukončit ve stejném dialogu."
+      ],
+      "after": [
+        "Odkaz může zobrazovat pozdější verze dokumentu. Přestane se otevírat, pokud je dokument archivován, smazán nebo označen jako citlivý. Přesun dokumentu do jiného týmu odkaz odvolá.",
+        "Vlastník nebo administrátor organizace může ve vybraném týmu otevřít <strong>Zabezpečení</strong> → <strong>Sdílení dokumentů</strong>. Vypnutím sdílení odkazů tam zablokujete existující odkazy po dobu vypnutí. Konkrétní URL trvale vyřadíte volbou <strong>Přestat sdílet</strong> u daného odkazu. Opětovné sdílení dokumentu vytvoří novou URL."
+      ]
+    },
+    "organise": {
+      "title": "Přejmenujte, přesuňte a smažte",
+      "text": [
+        "Klikněte pravým tlačítkem na libovolný dokument nebo složku — nebo stiskněte jejich tlačítko <strong>⋯</strong>, nebo je na dotykové obrazovce podržte — a otevřete jejich nabídku."
+      ],
+      "items": [
+        "<strong>Přejmenovat</strong> (F2) změní název na místě.",
+        "<strong>Přesunout do…</strong> otevře výběr složky. Položky můžete také přetáhnout na složku. Pokud by přesun změnil, kdo ji může vidět, Nessie vám řekne, kdo ji po přesunu uvidí, a nejdřív se zeptá.",
+        "<strong>Smazat</strong> se zeptá jednou u jednoho dokumentu nebo malé složky. Smazání složky s více položkami uvnitř, nebo několika položek najednou se zeptá ještě jednou, protože smaže vše uvnitř pro všechny. Smazání nelze vrátit zpět."
+      ]
+    },
+    "bulk": {
+      "title": "Stáhněte, přesuňte nebo smažte více najednou",
+      "steps": [
+        "Otevřete skutečnou složku a stiskněte <strong>Vybrat dokumenty</strong>. Na telefonu zkontrolujte nabídku <strong>Další</strong>. Z části <strong>Nejnovější</strong> nebo <strong>Sdílené se mnou</strong> nejdřív přejděte do složky položky.",
+        "Zaškrtněte položky, které chcete, nebo zvolte <strong>Vybrat vše</strong>.",
+        "Stiskněte <strong>Stáhnout ZIP</strong>, <strong>Přesunout do…</strong> nebo <strong>Smazat</strong>."
+      ],
+      "after": [
+        "Můžete stáhnout položky, které můžete číst. Přesouvání nebo mazání vyžaduje přístup k zápisu. Pokud se položku nepodaří přesunout nebo smazat, nedokončené položky můžete zopakovat ze stejné složky.",
+        "ZIP obsahuje až 500 položek a 60 MiB. Zahrnuje obsah vybraných složek, které můžete číst. Dokumenty dorazí jako Markdown nebo HTML, tabulky jako .xlsx, wireframy jako .wf.zip a soubory v původním formátu. Pokud je výběr příliš velký, stáhněte ho v menších dávkách."
+      ]
+    },
+    "phone": {
+      "title": "V telefonu",
+      "text": [
+        "Dokumenty fungují v telefonu stejně. Složky se otevírají jedna po druhé; <strong>Nové</strong> → <strong>Nahrát…</strong> přidá fotky a soubory z telefonu do složky, ve které jste, a <strong>Sdílet odkaz</strong> pošle dokument přes sdílecí list telefonu."
+      ]
+    },
+    "download": {
+      "title": "Stáhněte soubor do zařízení",
+      "steps": [
+        "Otevřete nahraný soubor z <strong>Dokumentů</strong> nebo z <strong>Dokumentů</strong> projektu a stiskněte <strong>Stáhnout</strong>. <strong>Stáhnout</strong> můžete vybrat také v nabídce řádku souboru.",
+        "V aplikaci pro Android vyberte cílovou složku. V aplikaci pro iPhone nebo iPad zvolte v nabídce sdílení <strong>Uložit do Souborů</strong>. V prohlížeči soubor projde stahováním prohlížeče."
+      ],
+      "after": [
+        "Pokud vás aplikace vyzve k aktualizaci kvůli stahování, aktualizaci nainstalujte nebo otevřete Nessie v prohlížeči. U souborů větších než 64 MiB použijte prohlížeč."
+      ]
+    },
+    "project": {
+      "title": "Dokumenty projektu",
+      "text": [
+        "Každý projekt má vlastní složku dokumentů, zobrazenou v projektu pod <strong>Dokumenty</strong> a v Dokumentech pod <strong>Projekty</strong>. Je to tatáž složka na obou místech. Každý v projektu v ní může číst a psát a stejně tak agenti, kteří v projektu pracují. Položka <strong>Tabulky</strong> nahoře v ní ukazuje tabulky, které patří k projektu."
+      ]
+    },
+    "linkedTickets": {
+      "title": "Zobrazení úkolů propojených s dokumentem",
+      "text": [
+        "Úkol může propojit dokumenty a složky ze své sekce <strong>Dokumenty</strong>; viz <boards>Nástěnky a úkoly</boards>. Každý propojený dokument pak tyto úkoly uvádí pod <strong>Propojené úkoly</strong>, pod svým textem.",
+        "Stejný druh seznamu se objevuje ještě na dvou místech. U úkolu <strong>Zobrazeno v</strong> uvádí zprávy, ve kterých jej agent zobrazil. Na stránce zákazníka v Klientech <strong>Úkoly</strong> uvádí úkoly vytvořené z jeho konverzací."
+      ],
+      "steps": [
+        "Otevřete dokument a posuňte se pod jeho text.",
+        "Úkol otevřete na jeho nástěnce výběrem. Tlačítko <strong>Zpět</strong> vás vrátí k dokumentu."
+      ],
+      "after": [
+        "Vidíte jen úkoly, které můžete otevřít, a jen dokud projekt úkolu může dokument číst. Ostatní úkoly se vynechají a nepočítají. <strong>Zobrazit další úkoly</strong> načte další."
+      ]
+    },
+    "activity": {
+      "title": "Co se na dokumentu změnilo",
+      "text": [
+        "Pod textem má každý dokument skupinu <strong>Aktivita</strong>. Odpovídá na jednu otázku: co se změnilo a kdo to změnil."
+      ],
+      "steps": [
+        "Otevřete dokument a sjeďte pod jeho text.",
+        "Stisknutím <strong>Aktivita</strong> zobrazíte seznam od nejnovějšího: kdy dokument vznikl, každou uloženou verzi s autorem a poznámkou a přejmenování, přesuny, archivaci, obnovení a zveřejnění.",
+        "Starší změny zobrazíte tlačítkem <strong>Zobrazit více</strong>."
+      ],
+      "after": [
+        "Uložené verze a vznik dokumentu zůstávají, dokud dokument existuje. Přejmenování, přesuny, archivace a zveřejnění se uchovávají 31 dní a seznam říká, od jakého data umí odpovědět. Seznam, který byl zkrácen, to uvede; nikdy nepůsobí jako úplný."
+      ]
+    },
+    "agents": {
+      "title": "Agenti a dokumenty",
+      "text": [
+        "Agenti používají Dokumenty stejně jako lidé a nikdy nevidí víc, než smějí: agent čte prostor jen tehdy, když ho viditelnost nebo nastavení prostoru pustí dovnitř."
+      ]
+    },
+    "agentsRead": {
+      "title": "Požádejte agenta, aby četl nebo psal",
+      "text": [
+        "V konverzaci požádejte agenta, aby našel, přečetl, shrnul nebo napsal dokument. Prohledá dokumenty, které může číst, otevře je a odpoví z nich. Když píše nový dokument, okno ukazuje text, jak přichází, jak ho agent píše; stiskněte <strong>Skrýt</strong>, abyste mohli pracovat dál, dokud dopisuje, nebo <strong>Zastavit — nic se neuloží</strong>, abyste to zrušili. Až se uloží, <strong>Otevřít dokument</strong> vás k němu přenese."
+      ]
+    },
+    "agentsReview": {
+      "title": "Zkontrolujte, co agent změnil",
+      "text": [
+        "Dokument, který agent připravil, je označen <strong>Koncept agenta</strong> a nástrojová lišta složky ukazuje <strong>Čeká na kontrolu</strong> s počtem čekajících. Otevřete ho a stiskněte <strong>Zkontrolovat změny</strong>, abyste viděli, co se změnilo, <strong>Požádat o změny</strong>, abyste to agentovi sdělili v komentáři, nebo <strong>Zveřejnit</strong>. Každá úprava, kterou agent provede, je verze, takže se vždy můžete vrátit k dřívější."
+      ]
+    },
+    "agentsLive": {
+      "title": "Zjistěte, kdo je v dokumentu",
+      "text": [
+        "Když mají stejný dokument nebo spreadsheet otevřené jiní — lidé, nebo agenti — jejich obrázky se objeví nahoře a jejich místo v textu je označené. Najetím na obrázek uvidíte, kde jsou."
+      ]
+    },
+    "triggers": {
+      "title": "Řekněte agentovi, když se dokument změní",
+      "text": [
+        "Agent může kontrolovat dokumenty projektu pokaždé, když je někdo uloží — kontroluje smlouvu, aktualizuje shrnutí nebo oznamuje kanálu, co se změnilo."
+      ],
+      "steps": [
+        "V Dokumentech projektu nebo v prostoru, který vidí každý v organizaci, klikněte pravým tlačítkem na složku, dokument nebo soubor a zvolte <strong>Řekni agentovi, když se toto změní…</strong>.",
+        "Zvolte agenta a kanál, do kterého hlásí.",
+        "Zvolte, co ho probudí: dokumenty, soubory nebo obojí, a to při <strong>Každém uložení</strong>, nebo jen při <strong>Zveřejnění</strong>.",
+        "Nastavte <strong>Klidové okno</strong>: jak dlouho agent po prvním uložení čeká, aby se série úprav změnila v jednu kontrolu.",
+        "Napište agentovi <strong>Pokyny</strong> a uložte."
+      ],
+      "after": [
+        "Dokument pak ukazuje <strong>Odesláno</strong> agentovi ke kontrole a <strong>Zkontroloval</strong> ji, jakmile se na to podívá; <strong>Otevřít vlákno kontroly</strong> v jeho nabídce otevře konverzaci. Pozastavit nebo změnit to můžete v <strong>Admin</strong> → <strong>Automatizace</strong>. Agent se nikdy neprobudí kvůli vlastním úpravám a spreadsheety ho neprobudí."
+      ]
+    },
+    "sync": {
+      "title": "Ponechte si kopii v počítači",
+      "text": [
+        "S aplikací Nessie Computer může složka na vašem vlastním počítači držet kopii dokumentů vašeho týmu, která zůstává v souladu oběma směry. Viz <folderSync>Synchronizace dokumentů do počítače</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Co znamenají pojmy",
+      "items": [
+        "<strong>Koncept</strong> — ještě nezveřejněno. Hledání ho najde, jakmile bude zveřejněno.",
+        "<strong>Koncept agenta</strong> — agent ho napsal nebo změnil a člověk ho ještě nezkontroloval.",
+        "<strong>Čeká na kontrolu</strong> — koncepty agentů v této složce, které čekají na vás.",
+        "<strong>Prohledatelný</strong> — hledání ho může najít. <strong>Indexuje se…</strong> znamená, že se čte; <strong>Neindexováno</strong> říká, proč ho nelze najít.",
+        "<strong>Může zobrazit</strong> / <strong>Může upravovat</strong> — co smí člověk, se kterým jste sdíleli.",
+        "<strong>Synchronizováno do</strong> — kopie těchto dokumentů je uchovávána v počítači."
+      ]
+    },
+    "good": {
+      "title": "Dobré vědět",
+      "items": [
+        "Dokumenty patří jednomu týmu. Nic z jiného týmu se tu neobjeví, a to ani pro vlastníky a správce organizace.",
+        "Smazaný dokument nelze obnovit. Archivovaný zmizí ze své složky, ale jeho verze se uchovají.",
+        "Agenti mají stejný přístup jako lidé. Agent, kterému není dovoleno do prostoru, nemůže číst, co je v něm, bez ohledu na to, kdo se ptá.",
+        "Připojené aplikace AI, jako ChatGPT a Claude, mohou číst a upravovat vaše dokumenty jako vy. Viz <connect>Připojte ChatGPT a Claude</connect>."
+      ]
+    },
+    "research": {
+      "title": "Výzkum s DeepWater",
+      "text": [
+        "Otevřete <strong>Výzkum</strong> vedle pole pro zprávu v konverzaci nebo vlákně odpovědí, případně v <strong>Dokumentech</strong>. Pokud není dostupný, postupujte podle pokynů k nastavení; vlastník nebo správce organizace jej může týmu zapnout."
+      ],
+      "steps": [
+        "Zadejte otázku a souvislosti a začněte plánovat s DeepWater. Odpověďmi plánovači upřesněte kapitoly. Před spuštěním zkontrolujte jeho návrhy.",
+        "Vyberte hloubku výzkumu, podrobnost kapitol a jazyk zprávy. Pokročilá nastavení zahrnují kvalitu vyhledávání, jazyky zdrojů, stáří zdrojů a styl psaní. Hloubka určuje rozsah práce; podrobnost kapitol není přesný počet slov. Změny se odešlou s další odpovědí nebo spuštěním.",
+        "Zvolte úplnou zprávu nebo pouze shrnutí a spusťte výzkum. Karta v konverzaci se průběžně aktualizuje. Uložené shrnutí můžete otevřít, zatímco vzniká úplná zpráva. Výsledek otevřete v Dokumentech a prohlédněte si citace, nebo si zprávu a zdroje stáhněte."
+      ],
+      "items": [
+        "Zrušení odešle žádost o zastavení; počkejte na potvrzení. Zastavený výzkum nelze obnovit. Opakování importu znovu uloží existující výsledek, neopakuje výzkum. Pokud se změnil přístup, podle pokynů založte nový výzkum.",
+        "Nespuštěné zadání je soukromé. Publikování na research.deepwater.live je ve výchozím stavu vypnuté; jeho zapnutím bude hotová zpráva veřejná.",
+        "V části Podrobnost zprávy zvolte Disertace pro vyčerpávající kapitoly s rozsáhlejším zpracováním a kontrolou podkladů. Může trvat déle a nemá pevnou délku. Hloubka výzkumu zůstává samostatná. Pouze shrnutí vynechá závěrečnou zprávu, včetně disertace. Volbou Ponechat výběr na DeepWater vrátíte obě nastavení podrobnosti plánovači."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokumenty v zobrazení Sloupce: Procházet, Moje dokumenty a složka Spring menu, každá otevřená vedle té předchozí.",
+      "caption": "Sloupce: každá složka se otevře vedle té, odkud jste přišli."
+    },
+    "tree": {
+      "alt": "Dokumenty v zobrazení Strom, s otevřeným dokumentem Launch plan vedle stromu složek.",
+      "caption": "Strom: každá složka vlevo, otevřený dokument vpravo."
+    },
+    "list": {
+      "alt": "Zobrazení Seznam složky, s datem změny, velikostí a typem u každé položky.",
+      "caption": "Seznam: jedna složka s daty, velikostmi a typy."
+    },
+    "newSpace": {
+      "alt": "Dialog Vytvořit prostor s Názvem, volbami Viditelnosti a Agenty.",
+      "caption": "Vytvořit prostor: název, kdo ho může vidět a kteří agenti v něm mohou pracovat."
+    },
+    "newMenu": {
+      "alt": "Nabídka Nové: Složka, Dokument, Spreadsheet, Wireframe a Nahrát.",
+      "caption": "Nové přidá složku, dokument, spreadsheet nebo wireframe, nebo nahraje soubory."
+    },
+    "archive": {
+      "alt": "Obsah archivu vypsaný v dialogu s tlačítkem Rozbalit.",
+      "caption": "Nahlédněte do archivu a pak ho rozbalte do složky vedle něj."
+    },
+    "versions": {
+      "alt": "Historie verzí porovnávající dřívější verzi dokumentu Launch plan s aktuální.",
+      "caption": "Historie verzí označuje, co se změnilo. Obnovit jako novou verzi vrátí dřívější."
+    },
+    "share": {
+      "alt": "Dialog Sdílení pro Launch plan, s jednou osobou, která může upravovat.",
+      "caption": "Sdílení z Mých dokumentů: vyberte osobu a zda může zobrazit, nebo upravovat."
+    },
+    "menu": {
+      "alt": "Nabídka dokumentu: Otevřít, Upravit, Zobrazit informace, Sdílení, Historie verzí, Přejmenovat, Přesunout do, Kopírovat odkaz a Smazat.",
+      "caption": "Kliknutím pravým tlačítkem na libovolný dokument nebo složku otevřete jejich nabídku."
+    },
+    "select": {
+      "alt": "Výběr položek ve složce, se dvěma zaškrtnutými položkami a tlačítky Stáhnout ZIP, Přesunout do a Smazat.",
+      "caption": "Vybrat dokumenty: stáhněte ZIP, přesuňte nebo smažte několik najednou."
+    },
+    "phoneFolder": {
+      "alt": "Složka dokumentů v telefonu.",
+      "caption": "Složka v telefonu."
+    },
+    "phoneDocument": {
+      "alt": "Dokument otevřený v telefonu, s Sdílet odkaz nahoře a Upravit dole.",
+      "caption": "Dokument v telefonu, se Sdílet odkaz."
+    },
+    "project": {
+      "alt": "Dokumenty projektu, se složkami v nabídce projektu a prázdnou složkou připravenou na soubory.",
+      "caption": "Dokumenty projektu: tatáž složka jako v Dokumentech, uvnitř projektu."
+    }
+  }
+}

@@ -29,7 +29,6 @@ const tiles = (overrides: Partial<Parameters<typeof projectNavigationTiles>[0]> 
     channels: [{ id: 'c1', label: 'general' }],
     dashboards: [],
     documentsUpdatedAge: '2h',
-    isScrum: false,
     memberCount: 3,
     openWorkCount: 5,
     projectId: 'p1',
@@ -37,42 +36,36 @@ const tiles = (overrides: Partial<Parameters<typeof projectNavigationTiles>[0]> 
   }, t)
 
 test('every section of the project has a tile, and Overview does not link to itself', () => {
-  for (const isScrum of [false, true]) {
-    const sectionIds = projectSections({ isScrum, projectId: 'p1' })
-      .map((section) => section.id)
-      .filter((id) => id !== 'overview')
-    const tileKeys = tiles({ isScrum }).map((tile) => tile.key)
+  const sectionIds = projectSections({ projectId: 'p1' })
+    .map((section) => section.id)
+    .filter((id) => id !== 'overview')
+  const tileKeys = tiles().map((tile) => tile.key)
 
-    // Nothing the sidebar offers is missing here…
-    for (const id of sectionIds) assert.ok(tileKeys.includes(id), `no tile for "${id}"`)
-    // …and nothing here points at a section that does not exist. Channels and
-    // People are the two deliberate non-sections: they have no route of their
-    // own but the page below no longer lists them, so the grid must.
-    for (const key of tileKeys) {
-      if (key === 'channels' || key === 'people') continue
-      if (key.startsWith('dashboard:')) continue
-      assert.ok(sectionIds.includes(key), `tile "${key}" is not a project section`)
-    }
-    assert.ok(tileKeys.includes('channels'))
-    assert.ok(tileKeys.includes('people'))
-    assert.ok(!tileKeys.includes('overview' as never))
+  // Nothing the sidebar offers is missing here…
+  for (const id of sectionIds) assert.ok(tileKeys.includes(id), `no tile for "${id}"`)
+  // …and nothing here points at a section that does not exist. Channels and
+  // People are the two deliberate non-sections: they have no route of their
+  // own but the page below no longer lists them, so the grid must.
+  for (const key of tileKeys) {
+    if (key === 'channels' || key === 'people') continue
+    if (key.startsWith('dashboard:')) continue
+    assert.ok(sectionIds.includes(key), `tile "${key}" is not a project section`)
   }
+  assert.ok(tileKeys.includes('channels'))
+  assert.ok(tileKeys.includes('people'))
+  assert.ok(!tileKeys.includes('overview' as never))
 })
 
-test('a scrum project gains Backlog and Insights, a kanban one does not', () => {
-  const kanban = tiles({ isScrum: false }).map((tile) => tile.key)
-  const scrum = tiles({ isScrum: true }).map((tile) => tile.key)
-
-  assert.ok(!kanban.includes('backlog'))
-  assert.ok(!kanban.includes('insights'))
-  assert.ok(scrum.includes('backlog'))
-  assert.ok(scrum.includes('insights'))
+test('project navigation has no iteration planning sections', () => {
+  const keys = tiles().map((tile) => tile.key)
+  assert.ok(!keys.includes('backlog'))
+  assert.ok(!keys.includes('insights'))
 })
 
 test('the tiles keep the sidebar order, with Channels and People before the manage-it doorways', () => {
-  const keys = tiles({ isScrum: true }).map((tile) => tile.key)
+  const keys = tiles().map((tile) => tile.key)
   assert.deepEqual(keys, [
-    'board', 'backlog', 'insights', 'docs', 'dashboards',
+    'board', 'docs', 'dashboards',
     'channels', 'people', 'settings',
   ])
 })
@@ -120,14 +113,13 @@ test('each tile says what is in it — once, and only where a number is honest',
   const found = tiles({
     backlogCount: 4,
     dashboards: [{ id: 'd1', title: 'Revenue' }, { id: 'd2', title: 'Latency' }],
-    isScrum: true,
     memberCount: 1,
     openWorkCount: 12,
   })
   const meta = (key: string) => found.find((tile) => tile.key === key)?.meta
 
   assert.equal(meta('board'), '12 open')
-  assert.equal(meta('backlog'), '4 waiting')
+  assert.equal(meta('backlog'), undefined)
   assert.equal(meta('people'), '1 person')
   assert.equal(meta('channels'), '1 channel')
   assert.equal(meta('dashboards'), '2 dashboards')
@@ -187,10 +179,11 @@ test('the navigational palette is scoped with the chrome it borrows', () => {
 
   // In the default theme the navy palette exists only on the chrome, so the
   // page has to be listed with the topbar and the sidebars to reach it.
-  assert.match(
-    styles,
-    /:where\(\[data-theme="nessie"\]\) \.admin-nav-surface:not\(\.focus-mode \*\):not\(\.overlays-focus-mode \*\)/,
-  )
+  const navigationStart = styles.indexOf(':where([data-theme="nessie"], [data-theme="nebula"], [data-theme^="custom:"])')
+  assert.notEqual(navigationStart, -1)
+  const navigationScope = styles.slice(navigationStart, styles.indexOf(' {', navigationStart))
+  assert.match(navigationScope, /\.admin-nav-surface/)
+  assert.match(navigationScope, /\.focus-mode, \.focus-mode \*, \.overlays-focus-mode, \.overlays-focus-mode \*/)
   // Focus mode is monochrome by contract; the tiles give up their hues too.
   assert.match(styles, /\.focus-mode \.project-nav-tile,/)
   // Every tone resolves to a token — no raw colour on this surface.

@@ -26,6 +26,10 @@ services:
   # It MUST NOT be `postgres`, or it collides with the shared postgres container
   # and `postgres:5432` round-robins between two databases, breaking every other
   # app on the host. Keep this named `nessie-postgres` and pin the alias.
+  # Statement statistics and the slow-statement log are set with ALTER SYSTEM,
+  # not a `command:` here: redeploy.sh runs `up -d nessie-postgres` on every
+  # deploy, and a changed command would recreate the database mid-deploy.
+  # Runbook: docs/deployment/request-timing.md.
   nessie-postgres:
     image: pgvector/pgvector:pg17
     container_name: nessie-postgres
@@ -63,6 +67,11 @@ services:
       db:
         aliases:
           - nessie-minio
+      # So the shared Caddy can serve the bucket's anonymous `public/` prefix
+      # once a site block routes to it; with no such block nothing changes.
+      edge:
+        aliases:
+          - nessie-minio
     healthcheck:
       test: ["CMD-SHELL", "mc ready local || exit 1"]
       interval: 15s
@@ -70,7 +79,12 @@ services:
       retries: 5
       start_period: 20s
 
-  # One-shot: create the bucket on (re)deploy, then exit.
+  # One-shot: create the bucket on (re)deploy, then exit. The bucket's
+  # `public/` prefix — and nothing else — is anonymously readable: it holds
+  # only copies the API published on purpose (FileService.publishPublicObject,
+  # today email-signature pictures). MinIO has no ingress here, so nothing is
+  # reachable until the edge routes NESSIE_STORAGE_PUBLIC_ASSET_URL's host to
+  # it (docs/deployment/configuration.md → "Public signature pictures").
   nessie-minio-setup:
     image: quay.io/minio/mc:RELEASE.2025-07-21T05-28-08Z
     container_name: nessie-minio-setup
@@ -86,6 +100,7 @@ services:
       - >
         until mc alias set local http://nessie-minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do sleep 2; done;
         mc mb --ignore-existing "local/$$NESSIE_STORAGE_BUCKET";
+        mc anonymous set download "local/$$NESSIE_STORAGE_BUCKET/public";
     networks:
       - db
     restart: "no"
@@ -172,13 +187,29 @@ services:
     environment:
       NODE_ENV: production
       NESSIE_MODE: selfHosted
+      # From the verified backend image's OCI revision label, set by redeploy.sh.
+      NESSIE_SOURCE_REVISION: ${NESSIE_SOURCE_REVISION:-}
       NESSIE_API_HOST: 0.0.0.0
       NESSIE_API_PORT: "5554"
       NESSIE_API_TRUSTED_PROXY_HOPS: "1"
+      # Both Caddy (direct api.nessie.works traffic) and nessie-web (which
+      # proxies nessie.works/mcp and /.well-known/oauth-protected-resource*
+      # with Caddy's forwarded headers untouched) connect directly to nessie-api.
+      NESSIE_API_TRUSTED_PROXY_PEERS: ${NESSIE_API_TRUSTED_PROXY_PEERS:-dns:caddy,dns:nessie-web}
+      # Bearer the worker presents on the internal local-inference channel
+      # (/api/internal/local-inference/channel); the same value on both.
+      NESSIE_INTERNAL_SERVICE_SECRET: ${NESSIE_INTERNAL_SERVICE_SECRET}
       # Public origin for OAuth redirect URIs minted outside an HTTP request
       # (the worker's personal assistant connector_authorize flow).
       NESSIE_API_PUBLIC_URL: https://api.nessie.works
-      NESSIE_ADMIN_PUBLIC_URL: https://app.nessie.works
+      NESSIE_ADMIN_PUBLIC_URL: https://nessie.works
+      UOA_REDIRECT_URL: https://nessie.works/login
+      NESSIE_NATIVE_ADMIN_PUBLIC_URL: https://app.nessie.works
+      # The memory service agents learn through (docs/standards/agent-memories.md
+      # → "Pairing"). This address and NESSIE_REMEMBER_SECRET in the host .env
+      # are the whole pairing; API and worker must name the same service. With
+      # the address set, a missing secret stops the process at start.
+      NESSIE_REMEMBER_URL: https://api.remember.ninja
       # Embeddings do not follow chat. Chat runs on Ledger's DeepSeek adapter,
       # which answers `403 embeddings is not allowed for deepseek`, so the
       # embedding destination is named separately: same Ledger host and same
@@ -188,15 +219,12 @@ services:
       NESSIE_EMBEDDING_PROVIDER: openai-compatible
       NESSIE_EMBEDDING_SERVICE_ID: jina
       NESSIE_EMBEDDING_MODEL: jina-embeddings-v3
-      # Chat default: Meta's muse-spark 1.3. Ledger's native `meta` service
-      # stops at 1.2, so 1.3 is reached through the OpenRouter service, where it
-      # is registered vendor-qualified. The service id names the `/v1/:serviceId`
-      # segment Ledger routes on; the host .env still supplies the provider,
-      # base URL and the Ledger app key. The `-contributor` tier is ~12x cheaper
-      # in and ~21x cheaper out, and its data is training-eligible upstream —
-      # a deliberate choice, not a default to inherit silently.
-      NESSIE_MODEL_SERVICE_ID: openrouter
-      NESSIE_MODEL_NAME: meta/muse-spark-1.3-contributor
+      # Chat uses DeepSeek's own inference through Ledger's direct service.
+      # Keep API and worker identical: inherited agent models resolve here.
+      # The host .env still supplies the Ledger base URL and app key.
+      NESSIE_MODEL_PROVIDER: deepseek
+      NESSIE_MODEL_SERVICE_ID: deepseek
+      NESSIE_MODEL_NAME: deepseek-flash
       # Agent-avatar "Generate with AI" routes through this Ledger Purpose API
       # (Gemini image primary, OpenAI gpt-image-2 fallback), so the exhausted
       # OpenAI image key no longer 503s avatar generation. See docs/deployment.md.
@@ -204,12 +232,28 @@ services:
       UOA_BASE_URL: https://authentication.unlikeotherai.com
       DATABASE_URL: postgresql://nessie:${NESSIE_DB_PASSWORD}@nessie-postgres:5432/nessie?schema=public
       NESSIE_DB_URL: postgresql://nessie:${NESSIE_DB_PASSWORD}@nessie-postgres:5432/nessie?schema=public
+      # Per-process pool bound: 22 connections per API replica, 21 for the
+      # worker, 65 at the blue-green swap against max_connections 100. Do the
+      # sum in docs/deployment/request-timing.md before raising it.
+      NESSIE_DB_POOL_MAX: "10"
       NESSIE_CONFIG_PATH: /app/nessie.config.json
-      NESSIE_CORS_ORIGINS: https://app.nessie.works,https://nessie.unlikeotherai.com
-      # The public landing reads GET /api/v1/identity/auth/landing-teams and nothing else.
-      # Deliberately not in NESSIE_CORS_ORIGINS (docs/standards/team-hosts.md).
+      NESSIE_CORS_ORIGINS: https://nessie.works,https://app.nessie.works
+      # The public landing reads GET /api/auth/landing-teams and nothing else.
+      # Also a shared sign-in origin; the landing read remains independently scoped.
       # Exact-match list: the landing is served on both the apex and www.
       NESSIE_LANDING_ORIGIN: https://nessie.works,https://www.nessie.works
+      # The one address every family uses: the family website is its root and
+      # the app is its /app folder (docs/standards/team-hosts.md, "A family
+      # has no address of its own"). A family never gets a tenant host.
+      NESSIE_FAMILY_ORIGIN: https://family.nessie.works
+      # nessie.works/mcp is the MCP endpoint's short address: the web container
+      # proxies it here, and the API names it back as the resource
+      # (infrastructure/docker/web-nginx.conf).
+      NESSIE_MCP_ALIAS_ORIGINS: https://nessie.works
+      # Glama's ownership token for api.nessie.works, served at
+      # /.well-known/glama.json. Public by design and bound to the Glama
+      # account that claimed Nessie's listing; it must stay published.
+      NESSIE_GLAMA_CLAIM: glama_claim_jZgaB_hfFytXVsDgh_nqllSAN3_J3_mq
       # Object storage (MinIO).
       NESSIE_STORAGE_PROVIDER: s3
       NESSIE_STORAGE_ENDPOINT: http://nessie-minio:9000
@@ -218,6 +262,8 @@ services:
       NESSIE_STORAGE_BUCKET: ${NESSIE_STORAGE_BUCKET:-nessie}
       NESSIE_STORAGE_ACCESS_KEY_ID: ${NESSIE_STORAGE_ACCESS_KEY_ID}
       NESSIE_STORAGE_SECRET_ACCESS_KEY: ${NESSIE_STORAGE_SECRET_ACCESS_KEY}
+      # Unset by default: large signature pictures stay on the API mirror.
+      NESSIE_STORAGE_PUBLIC_ASSET_URL: ${NESSIE_STORAGE_PUBLIC_ASSET_URL:-}
       NESSIE_MAX_UPLOAD_BYTES: "5368709120"
       # Docker secret mount. The host path stays in `.env` solely for Compose's
       # top-level secret declaration and is never inherited by the worker.
@@ -239,7 +285,7 @@ services:
       nessie-minio:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5554/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5554/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
       retries: 5
@@ -254,15 +300,31 @@ services:
     image: ${NESSIE_APP_IMAGE:-nessie-app:latest}
     container_name: nessie-worker
     restart: unless-stopped
-    command: ["node", "worker/dist/index.js"]
+    command: ["node", "--import", "./worker/dist/instrument.js", "worker/dist/index.js"]
     env_file:
       - .env
     environment:
       NODE_ENV: production
       NESSIE_MODE: selfHosted
+      NESSIE_SOURCE_REVISION: ${NESSIE_SOURCE_REVISION:-}
       NESSIE_API_PUBLIC_URL: https://api.nessie.works
+      NESSIE_ADMIN_PUBLIC_URL: https://nessie.works
+      UOA_REDIRECT_URL: https://nessie.works/login
+      NESSIE_NATIVE_ADMIN_PUBLIC_URL: https://app.nessie.works
+      # The memory service agents learn through (docs/standards/agent-memories.md
+      # → "Pairing"). This address and NESSIE_REMEMBER_SECRET in the host .env
+      # are the whole pairing; API and worker must name the same service. With
+      # the address set, a missing secret stops the process at start.
+      NESSIE_REMEMBER_URL: https://api.remember.ninja
+      # Local-model reply frames reach the worker over one socket per API
+      # replica, never through Postgres. `nessie-api` is the alias every
+      # replica carries on the db network (never the bare `api`, see above).
+      NESSIE_API_INTERNAL_ORIGINS: http://nessie-api:5554
+      NESSIE_INTERNAL_SERVICE_SECRET: ${NESSIE_INTERNAL_SERVICE_SECRET}
       DATABASE_URL: postgresql://nessie:${NESSIE_DB_PASSWORD}@nessie-postgres:5432/nessie?schema=public
       NESSIE_DB_URL: postgresql://nessie:${NESSIE_DB_PASSWORD}@nessie-postgres:5432/nessie?schema=public
+      # Same bound and the same sum as the api service.
+      NESSIE_DB_POOL_MAX: "10"
       NESSIE_CONFIG_PATH: /app/nessie.config.json
       # Object storage (MinIO) — must match the api service.
       NESSIE_STORAGE_PROVIDER: s3
@@ -272,6 +334,8 @@ services:
       NESSIE_STORAGE_BUCKET: ${NESSIE_STORAGE_BUCKET:-nessie}
       NESSIE_STORAGE_ACCESS_KEY_ID: ${NESSIE_STORAGE_ACCESS_KEY_ID}
       NESSIE_STORAGE_SECRET_ACCESS_KEY: ${NESSIE_STORAGE_SECRET_ACCESS_KEY}
+      # Unset by default: large signature pictures stay on the API mirror.
+      NESSIE_STORAGE_PUBLIC_ASSET_URL: ${NESSIE_STORAGE_PUBLIC_ASSET_URL:-}
       NESSIE_MAX_UPLOAD_BYTES: "5368709120"
       # Embeddings do not follow chat. Chat runs on Ledger's DeepSeek adapter,
       # which answers `403 embeddings is not allowed for deepseek`, so the
@@ -282,15 +346,12 @@ services:
       NESSIE_EMBEDDING_PROVIDER: openai-compatible
       NESSIE_EMBEDDING_SERVICE_ID: jina
       NESSIE_EMBEDDING_MODEL: jina-embeddings-v3
-      # Chat default: Meta's muse-spark 1.3. Ledger's native `meta` service
-      # stops at 1.2, so 1.3 is reached through the OpenRouter service, where it
-      # is registered vendor-qualified. The service id names the `/v1/:serviceId`
-      # segment Ledger routes on; the host .env still supplies the provider,
-      # base URL and the Ledger app key. The `-contributor` tier is ~12x cheaper
-      # in and ~21x cheaper out, and its data is training-eligible upstream —
-      # a deliberate choice, not a default to inherit silently.
-      NESSIE_MODEL_SERVICE_ID: openrouter
-      NESSIE_MODEL_NAME: meta/muse-spark-1.3-contributor
+      # Chat uses DeepSeek's own inference through Ledger's direct service.
+      # Keep API and worker identical: inherited agent models resolve here.
+      # The host .env still supplies the Ledger base URL and app key.
+      NESSIE_MODEL_PROVIDER: deepseek
+      NESSIE_MODEL_SERVICE_ID: deepseek
+      NESSIE_MODEL_NAME: deepseek-flash
       # Agent-avatar "Generate with AI" routes through this Ledger Purpose API
       # (Gemini image primary, OpenAI gpt-image-2 fallback), so the exhausted
       # OpenAI image key no longer 503s avatar generation. See docs/deployment.md.
@@ -316,6 +377,8 @@ services:
         VITE_SENTRY_DSN: ${NESSIE_SENTRY_DSN:-}
     image: ${NESSIE_ADMIN_IMAGE:-nessie-admin:latest}
     restart: unless-stopped
+    volumes:
+      - nessie_admin_release_archive:/usr/share/nginx/html/.nessie-native-admin
     networks:
       edge:
         aliases:
@@ -372,6 +435,8 @@ services:
       start_period: 20s
 
 volumes:
+  nessie_admin_release_archive:
+    name: nessie-admin-release-archive
   nessie_pgdata:
   nessie_miniodata:
   nessie_infisical_redisdata:

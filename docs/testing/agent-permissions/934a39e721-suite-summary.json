@@ -1,0 +1,92 @@
+{
+  "revision": "934a39e7212d308ec8a18e12037e8bcc086bf296",
+  "inventoryScope": "regression",
+  "verdict": "OPEN",
+  "measured": 29,
+  "qualified": 29,
+  "failed": 0,
+  "incomplete": 0,
+  "unmeasured": 1275,
+  "checks": [
+    {
+      "name": "conversation-pages",
+      "completed": true
+    },
+    {
+      "name": "configured-source",
+      "completed": true
+    },
+    {
+      "name": "goal-source",
+      "completed": true
+    },
+    {
+      "name": "assigned-item",
+      "completed": true
+    },
+    {
+      "name": "weekly-recipients",
+      "completed": true
+    },
+    {
+      "name": "member-page",
+      "completed": true
+    },
+    {
+      "name": "explicit-pages",
+      "completed": true
+    },
+    {
+      "name": "explicit-handoffs",
+      "completed": true
+    },
+    {
+      "name": "manual-run",
+      "completed": true
+    },
+    {
+      "name": "ordinary-chat",
+      "completed": true
+    },
+    {
+      "name": "shared-assistant",
+      "completed": true
+    },
+    {
+      "name": "workflow-recovery",
+      "completed": true
+    },
+    {
+      "name": "native-history",
+      "completed": true
+    },
+    {
+      "name": "settled-card-history",
+      "completed": true
+    },
+    {
+      "name": "direct-page-share",
+      "completed": true
+    },
+    {
+      "name": "weekly-member-consent",
+      "completed": true
+    },
+    {
+      "name": "weekly-publication",
+      "completed": true
+    },
+    {
+      "name": "weekly-destination",
+      "completed": true
+    },
+    {
+      "name": "weekly-calendar-replacement",
+      "completed": true
+    },
+    {
+      "name": "weekly-stable-subject",
+      "completed": true
+    }
+  ]
+}

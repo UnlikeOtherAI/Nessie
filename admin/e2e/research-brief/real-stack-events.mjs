@@ -10,7 +10,7 @@ import { createHmac, randomBytes } from 'node:crypto'
 /** The receiver key the walk starts its API with (32+ characters, as DeepWater requires). */
 export const EVENTS_SECRET = 'research-brief-real-events-key-0123456789'
 
-const RECEIVER = '/api/v1/integrations/deep-water/events'
+const RECEIVER = '/api/integrations/deep-water/events'
 
 /** Post one signed `research.progress` for a launched research; answers the receiver's status and body. */
 export const pushResearchProgress = async (apiUrl, { organizationId, progress, researchId, runId, teamId, userId }) => {

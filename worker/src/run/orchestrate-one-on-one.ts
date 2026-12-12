@@ -15,8 +15,11 @@ import {
   type OrchestrateDecideJobPayload,
 } from '@nessie/schemas'
 
+import { agentAnswersOnLocalModel } from './execute/private-builtin-choice.js'
 import { conversationTurnLineage } from './execute/private-conversation-lineage.js'
 import type { ChannelAgent } from './orchestrate-candidates.js'
+import type { LearnedMemoryService } from './learned-memory.js'
+import { recordNextTurnOutcome } from './memory-outcomes.js'
 import { claimCardWithTypedAnswer, loadAnswerableCard } from './orchestrate-card-answer.js'
 import { loadAttachmentAnnotator, resolveDecisionViewer } from './orchestrate-context.js'
 
@@ -29,25 +32,9 @@ import { loadAttachmentAnnotator, resolveDecisionViewer } from './orchestrate-co
  * agent, every message is addressed to it, so Jev decides *how* the agent
  * answers rather than whether it does. All of it is keyed on structure — the
  * channel's type, its member count, its agent bindings — never on what a
- * message says.
+ * message says. What such a room is lives in `@nessie/runtime`
+ * (`isOneOnOneAgentRoom`), because the API's send path asks it too.
  */
-
-/** A DM whose only member is the person talking. */
-export const isSinglePersonRoom = (channel: { type: string; memberCount: number }): boolean =>
-  channel.type === 'dm' && channel.memberCount === 1
-
-/**
- * A single-person room with exactly one agent. An external-agent DM is excluded:
- * its every turn is proxied to its own product, so Nessie never gives it a
- * reply shape or skips a turn with a reaction.
- */
-export const isOneOnOneAgentRoom = (
-  channel: { memberCount: number; systemChannelType: string | null; type: string },
-  channelAgents: readonly unknown[],
-): boolean =>
-  isSinglePersonRoom(channel)
-  && channel.systemChannelType !== 'external_agent'
-  && channelAgents.length === 1
 
 /**
  * The fallback placement when Jev did not judge the turn: a top-level turn in
@@ -122,7 +109,9 @@ const loadOneOnOneWindow = async (
       disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
     },
   })
-  const viewer = await resolveDecisionViewer(prisma, payload.actorContext, channel.organizationId)
+  const viewer = await resolveDecisionViewer(prisma, payload.actorContext, {
+    id: payload.channelId, organizationId: channel.organizationId,
+  })
   const visible = partitionByDisclosure(rows, viewer).visible.reverse()
   const annotate = await loadAttachmentAnnotator(
     prisma,
@@ -204,6 +193,8 @@ const addressedTo = (agent: ChannelAgent, snapshot: unknown): OrchestratorDecisi
 export const decideOneOnOneTurn = async (
   deps: {
     decisionClient?: DecisionModelClient
+    /** The memory service, to hear how the previous reply's learned memories turned out. */
+    learnedMemory?: LearnedMemoryService | null
     prisma: PrismaClient
     realtimeTransport?: Pick<PgRealtimeTransport, 'publishWs'>
   },
@@ -217,6 +208,19 @@ export const decideOneOnOneTurn = async (
   const { agent, payload, trigger } = input
   if (trigger.channelDecision != null) return addressedTo(agent, trigger.channelDecision)
   if (!deps.decisionClient) return null
+
+  const personalRun = await deps.prisma.run.findFirst({ where: { threadId: payload.threadId,
+    thread: { channel: { organizationId: input.channel.organizationId } },
+    personalInferenceSnapshot: { not: Prisma.DbNull } }, select: { id: true } })
+  if (personalRun) return null
+  const selectedAgent = await deps.prisma.agent.findFirst({ where: { id: agent.id,
+    OR: [{ organizationId: input.channel.organizationId }, { organizationId: null }] },
+    select: { id: true, provider: true, localInferenceBindingId: true, systemManaged: true } })
+  if (selectedAgent && await agentAnswersOnLocalModel(deps.prisma, { agent: selectedAgent,
+    organizationId: input.channel.organizationId, readerUserId: trigger.userId ?? agent.principalUserId
+      ?? payload.actorContext.actionContext.effectiveUserId
+      ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : null),
+  })) return null
 
   const window = await loadOneOnOneWindow(deps.prisma, input)
   const card = await loadAnswerableCard(deps.prisma, {
@@ -258,6 +262,7 @@ export const decideOneOnOneTurn = async (
     authorizer: null,
     basisScopes: window.basisScopes,
     choices: judged.choices,
+    ...(judged.correctsPreviousReply === undefined ? {} : { correctsPreviousReply: judged.correctsPreviousReply }),
     decisions: decisionsFor(answeredCard ? { shape: 'reply' } : judged.judgement, agent, trigger),
     disclosureSources: window.disclosureSources,
   }
@@ -265,7 +270,17 @@ export const decideOneOnOneTurn = async (
     where: { id: trigger.id, channelDecision: { equals: Prisma.DbNull } },
     data: { channelDecision: snapshot as Prisma.InputJsonValue },
   })
-  if (claimed.count === 1) return snapshot.decisions
+  if (claimed.count === 1) {
+    // The pinned judgement is also the outcome of the memories the previous
+    // reply applied; only the delivery that pinned it writes that.
+    await recordNextTurnOutcome(deps, {
+      actorContext: payload.actorContext, channelId: payload.channelId,
+      correctsPreviousReply: judged.correctsPreviousReply,
+      organizationId: input.channel.organizationId, threadId: payload.threadId,
+      trigger: { createdAt: trigger.createdAt, id: trigger.id, rootMessageId: trigger.rootMessageId },
+    })
+    return snapshot.decisions
+  }
   // A concurrent delivery pinned its judgement first; that one is the answer.
   const winner = await deps.prisma.message.findUniqueOrThrow({
     where: { id: trigger.id },

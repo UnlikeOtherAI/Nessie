@@ -1,0 +1,23 @@
+{
+  "id": "thorntons",
+  "business": "Thorntons",
+  "url": "https://www.thorntons-law.co.uk",
+  "who": "Fiona, a partner in the corporate and commercial team. She writes in English.",
+  "research": true,
+  "opening": "We'd like more owner-managed businesses as clients of the commercial team. Nearly all our work comes by referral and we've never done anything deliberate about it. The partners' ambition is a thousand such businesses across Scotland in five years. Where would you start, and what does that road look like?",
+  "attachments": [],
+  "stages": [
+    {
+      "stage": 2,
+      "reply": "From Fiona, the next day:\n\nGo on your own assumptions for now. I can't pull numbers together this week. One business paying for a matter counts once. Plan on five new ones a month to begin with; we would add solicitors if it works. I approve messages, and conflicts go to our conflicts team.\n\nResearch is switched on. Use it for whatever you need to know properly and just tell me what went out. Show me the whole road: who they are, how many of them there are, where their details come from, what it costs us and what has to be true at each step.",
+      "attachments": []
+    },
+    {
+      "stage": 3,
+      "reply": "From Fiona, three days later:\n\nThe research reports are in the Sales folder now. Show me who you would approach first and why, prepare the first introductions for me to approve, and set up a regular review so that I hear every week what has moved.",
+      "attachments": [],
+      "researchers": true
+    }
+  ],
+  "goal": "Turn referral from luck into counted routes, size a thousand clients against the firm's capacity, and prepare the first introductions."
+}

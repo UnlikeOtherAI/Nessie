@@ -7,7 +7,7 @@ import type { PrismaClient } from '@prisma/client'
 import { createFileService, getStorage } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerUploadRoutes } from '../src/sections/knowledge/routes/uploads.js'
+import { registerUploadRoutes } from '../src/routes/uploads.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -59,6 +59,7 @@ const messageMatchesAccessWhere = (
         OR: Array<
           | { visibility: 'public' }
           | { members: { some: { userId: string } } }
+          | { systemChannelType: 'agent_email'; agentMailbox: { isNot: null } }
         >
       }
     }
@@ -76,7 +77,9 @@ const messageMatchesAccessWhere = (
   }
   return where.thread.channel.OR.some((clause) => {
     if ('visibility' in clause) return channel.visibility === clause.visibility
-    return channel.memberIds.includes(clause.members.some.userId)
+    if ('members' in clause) return channel.memberIds.includes(clause.members.some.userId)
+    // This fixture models ordinary private messages, never a mailbox room.
+    return false
   })
 }
 
@@ -114,6 +117,32 @@ const makeApp = (
   ]
 
   const prisma = {
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
+    // No Clients customer picture is any of these files.
+    commsStream: { findUnique: async () => null },
+    // None of these files is a built-in tool's image, so the run-scoped
+    // tool-image arm never answers.
+    toolImageAttachment: {
+      findUnique: async (query: { where: { attachmentId: string } }) => {
+        assert.equal(typeof query.where.attachmentId, 'string')
+        return null
+      },
+      count: async (query: { where: { attachmentId: string } }) => {
+        assert.equal(typeof query.where.attachmentId, 'string')
+        return 0
+      },
+    },
+    toolImageAttachmentRun: { findMany: async () => [] },
+    personalAssistantPortrait: { count: async () => 0 },
+    smsDocument: {
+      findFirst: async (query: { where: { attachmentId: string }; select: unknown }) => {
+        assert.ok(attachments.some((attachment) => attachment.id === query.where.attachmentId))
+        assert.deepEqual(query, { where: { attachmentId: query.where.attachmentId },
+          select: { business: { select: { organizationId: true } } } })
+        return null
+      },
+    },
     attachment: {
       findMany: async ({ where }: { where: { messageId: string; organizationId: string } }) =>
         attachments.filter((attachment) =>
@@ -127,7 +156,14 @@ const makeApp = (
       findFirst: async ({ where }: { where: Parameters<typeof messageMatchesAccessWhere>[1] }) =>
         messages.find((message) =>
           messageMatchesAccessWhere(message, where, threads, channels),
-        ) ?? null,
+        ) ? {
+          id: privateMessageId,
+          agentId: null,
+          basisScopes: [],
+          disclosureSources: [],
+          thread: { emailConversation: null, channel: { id: privateChannelId,
+            dashboardId: null, systemChannelType: null, agentMailbox: null } },
+        } : null,
     },
     connectorUsageEvent: {
       create: async ({ data }: { data: unknown }) => {
@@ -144,19 +180,17 @@ const makeApp = (
   })
 
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerUploadRoutes(scoped, {
-      config: {
-        storage: {
-          provider: 'filesystem',
-          localPath: storagePath,
-        },
+  registerUploadRoutes(app, {
+    config: {
+      storage: {
+        provider: 'filesystem',
+        localPath: storagePath,
       },
-      prisma,
-      requireActorContext: () => actorContextFor(userId),
-      fileService,
-    } as unknown as Parameters<typeof registerUploadRoutes>[1])
-  }, { prefix: '/api/v1/knowledge' })
+    },
+    prisma,
+    requireActorContext: () => actorContextFor(userId),
+    fileService,
+  } as unknown as Parameters<typeof registerUploadRoutes>[1])
   return { app, usageEvents }
 }
 
@@ -182,7 +216,7 @@ test('attachment download requires access to the linked thread channel', async (
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/v1/knowledge/attachments/00000000-0000-4000-8000-0000000000a1',
+      url: '/api/attachments/00000000-0000-4000-8000-0000000000a1',
     })
 
     assert.equal(response.statusCode, 404)
@@ -202,7 +236,7 @@ test('channel members can download attachments from accessible messages', async 
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/v1/knowledge/attachments/00000000-0000-4000-8000-0000000000a1',
+      url: '/api/attachments/00000000-0000-4000-8000-0000000000a1',
     })
 
     assert.equal(response.statusCode, 200)

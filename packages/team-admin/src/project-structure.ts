@@ -1,22 +1,26 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { projectContentReadLevel, type LiveEntitlements } from '@nessie/runtime'
+import { projectInTeamWhere } from '@nessie/db'
 import {
+  isAdminRole,
   parseOrganizationId,
   parseProjectId,
   parseTeamId,
-  parseUserId,
-  type ProjectDirectoryEntry,
   type ProjectRecord,
   type TeamRecord,
 } from '@nessie/schemas'
 
 import { seedDefaultBoard } from './board-structure.js'
-import { organizationTeamsWhere } from './organization-teams.js'
+import {
+  createTeamEnvironmentInTransaction,
+  projectOrganizationIntoTeam,
+} from './organization-wide-teams.js'
 
 /**
  * Project and team structure: the reads that resolve a name to an id, and the
  * writes that create one.
  *
- * `POST /api/v1/tasks/projects` and `POST /api/teams` wrote their logic inline in the
+ * `POST /api/v1/tasks/projects` and `POST /api/v1/identity/teams` wrote their logic inline in the
  * route, so the Agent Designer had nothing to call — the worker cannot import
  * `api/src/services/*`. Rather than copy the board-column seeding and the owner
  * membership row into a second place, the operations live here and the routes
@@ -25,8 +29,8 @@ import { organizationTeamsWhere } from './organization-teams.js'
  * Any active organisation member may create a project, in a team they are a
  * member of — `createProjectForUser` checks that placement itself (an
  * organisation owner or admin may place one in any team). Creating a team is
- * still an organisation-owner operation: `POST /api/teams` gates with
- * `requireOwner` and `team_create` with `requireOwnerMember`, deliberately
+ * still an organisation-owner operation: `POST /api/v1/identity/teams` gates with
+ * `requireOrgAdmin` and `team_create` with `requireOrganizationAdminMember`, deliberately
  * outside `createTeamForUser` because bootstrap and team provisioning create
  * rows with no acting owner at all, so a new caller must state its own
  * authorization rather than inherit one silently.
@@ -42,7 +46,8 @@ export const projectCountsInclude = {
   team: { select: { id: true } },
 } as const
 
-type ProjectWithCounts = {
+export type ProjectWithCounts = {
+  archivedAt?: Date | null
   id: string
   name: string
   avatarEmoji: string | null
@@ -58,12 +63,14 @@ type ProjectWithCounts = {
 }
 
 export const mapProjectRecord = (project: ProjectWithCounts): ProjectRecord => ({
+  archivedAt: project.archivedAt?.toISOString() ?? null,
   id: parseProjectId(project.id),
   name: project.name,
   avatarEmoji: project.avatarEmoji,
   avatarAttachmentId: project.avatarAttachmentId,
   description: project.description ?? null,
   organizationId: parseOrganizationId(project.organizationId),
+  teamId: project.team ? parseTeamId(project.team.id) : undefined,
   visibility: project.visibility as ProjectRecord['visibility'],
   memberCount: project.members.length,
   teamCount: project.team ? 1 : project.teams.length,
@@ -76,18 +83,35 @@ export const mapProjectRecord = (project: ProjectWithCounts): ProjectRecord => (
  * **or** admin (`isAdminRole` / `isAdminActor`), resolved by the caller from the
  * live membership row — the pair `docs/standards/team-model.md` names as the
  * only people who reach a project they are not a member of.
+ *
+ * `teamId` is the selected team (`tenant.teamId` on a request, the run's team
+ * for an agent). Every predicate here checks it before visibility, membership
+ * or the admin arm: a project of another team is answered exactly as a missing
+ * one, for an organisation admin too (team-model.md → "The team is the data
+ * boundary").
  */
 export type ProjectViewer = {
   isOrganizationAdmin: boolean
   organizationId: string
+  teamId: string
   userId: string
 }
 
+/** A live project of the viewer's organisation, in the viewer's selected team. */
+const projectInViewerTeamWhere = (viewer: ProjectViewer): Prisma.ProjectWhereInput => ({
+  organizationId: viewer.organizationId,
+  deletedAt: null,
+  AND: [projectInTeamWhere(viewer.teamId)],
+})
+
+/** The team a project is in; one implementation, in `@nessie/db`. */
+export { projectInTeamWhere, projectOwningTeamId } from '@nessie/db'
+
 /**
- * Project entitlement: an organisation owner or admin reaches every project in
- * their organisation; everybody else only the projects they are an explicit
- * `ProjectMember` of, whatever that row's role. `'all'` means "no project
- * filter at all".
+ * Project entitlement, inside the selected team: an organisation owner or
+ * admin reaches every project of the team; everybody else only the projects of
+ * it they are an explicit `ProjectMember` of, whatever that row's role. There
+ * is no "every project" answer: an admin's reach is the team's own list.
  *
  * This is the predicate behind `GET /api/v1/tasks/projects`, the task list, the board
  * and the iterations routes, and — because every member of a project has equal
@@ -96,18 +120,18 @@ export type ProjectViewer = {
  * differently.
  */
 export const listAccessibleProjectIds = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'project'>,
   viewer: ProjectViewer,
-): Promise<string[] | 'all'> => {
-  if (viewer.isOrganizationAdmin) return 'all'
-  const memberships = await prisma.projectMember.findMany({
+): Promise<string[]> => {
+  const projects = await prisma.project.findMany({
     where: {
-      userId: viewer.userId,
-      project: { organizationId: viewer.organizationId, deletedAt: null },
+      channelRoot: false,
+      ...projectInViewerTeamWhere(viewer),
+      ...(viewer.isOrganizationAdmin ? {} : { members: { some: { userId: viewer.userId } } }),
     },
-    select: { projectId: true },
+    select: { id: true },
   })
-  return memberships.map((membership) => membership.projectId)
+  return projects.map((project) => project.id)
 }
 
 /** The reads the board-edit question needs, so it runs inside a transaction too. */
@@ -117,11 +141,19 @@ export const isProjectAccessibleToUser = async (
   prisma: ProjectAccessReader,
   viewer: ProjectViewer,
   projectId: string,
+  options: { activeOnly?: boolean } = {},
 ): Promise<boolean> => {
-  // A soft-deleted project is gone for everybody, organisation admins included:
-  // every route that gates on this refuses it with the read's own 404.
+  // A soft-deleted project is gone for everybody, organisation admins included,
+  // and so is another team's: every route that gates on this refuses either
+  // with the read's own 404.
   const project = await prisma.project.count({
-    where: { id: projectId, organizationId: viewer.organizationId, deletedAt: null },
+    where: {
+      id: projectId,
+      organizationId: viewer.organizationId,
+      deletedAt: null,
+      ...(options.activeOnly ? { archivedAt: null } : {}),
+      AND: [projectInTeamWhere(viewer.teamId)],
+    },
   })
   if (project === 0) return false
   if (viewer.isOrganizationAdmin) return true
@@ -143,7 +175,8 @@ export const isProjectAccessibleToUser = async (
  *   not in. Name, description and members: enough to know it exists and whom to
  *   ask. This is the arm that makes a protected project reachable at all, since
  *   it is deliberately absent from the directory for this person.
- * - `'none'` — no such project, soft-deleted, or another organisation's.
+ * - `'none'` — no such project, soft-deleted, or another organisation's or
+ *   team's.
  *
  * Note which way round the two middle arms go, because an earlier revision of
  * the spec had them swapped in prose (while its own route table and test plan
@@ -163,17 +196,20 @@ export const resolveProjectAccess = async (
   projectId: string,
 ): Promise<'none' | 'limited' | 'full'> => {
   const project = await prisma.project.findUnique({
-    where: { id: projectId, deletedAt: null },
+    where: {
+      id: projectId,
+      organizationId: viewer.organizationId,
+      deletedAt: null,
+      AND: [projectInTeamWhere(viewer.teamId)],
+    },
     select: {
-      organizationId: true,
       visibility: true,
       members: { where: { userId: viewer.userId }, select: { id: true }, take: 1 },
     },
   })
-  if (!project || project.organizationId !== viewer.organizationId) return 'none'
-  if (project.members.length > 0 || viewer.isOrganizationAdmin) return 'full'
-  if (project.visibility === 'public') return 'full'
-  return 'limited'
+  if (!project) return 'none'
+  return projectContentReadLevel({ visibility: project.visibility,
+    isMember: project.members.length > 0, isOrganizationAdmin: viewer.isOrganizationAdmin })
 }
 
 /** The list `GET /api/v1/tasks/projects` returns, scoped by the entitlement above. */
@@ -181,17 +217,15 @@ export const listProjectsForUser = async (
   prisma: PrismaClient,
   viewer: ProjectViewer,
 ): Promise<ProjectRecord[]> => {
-  const accessible = await listAccessibleProjectIds(prisma, viewer)
   const projects = await prisma.project.findMany({
     where: {
       channelRoot: false,
-      deletedAt: null,
-      organizationId: viewer.organizationId,
-      ...(accessible === 'all'
+      ...projectInViewerTeamWhere(viewer),
+      ...(viewer.isOrganizationAdmin
         ? {}
         : {
             OR: [
-              { id: { in: accessible } },
+              { members: { some: { userId: viewer.userId } } },
               { visibility: 'public' },
             ],
           }),
@@ -203,7 +237,7 @@ export const listProjectsForUser = async (
 }
 
 /**
- * Every live project in the organisation, shaped by who is asking
+ * Every live project in the selected team, shaped by who is asking
  * (`ProjectDirectoryEntrySchema`). Any active organisation member may read it:
  * a person outside a project learns its name, description and members and
  * nothing else, so they know who to ask; a member of it, or an organisation
@@ -213,140 +247,14 @@ export const listProjectsForUser = async (
  * full one, so a field added to the project read can never reach an outsider by
  * default. Only active organisation members are listed as members.
  */
-export const listProjectDirectory = async (
-  prisma: PrismaClient,
-  viewer: ProjectViewer,
-  options: {
-    /** Explicit search is the doorway through which a protected project is discoverable. */
-    includeProtectedMatches?: boolean
-    limit?: number
-    query?: string
-  } = {},
-): Promise<ProjectDirectoryEntry[]> => {
-  const query = options.query?.trim()
-  const [projects, activeMembers] = await Promise.all([
-    prisma.project.findMany({
-      where: {
-        channelRoot: false,
-        deletedAt: null,
-        organizationId: viewer.organizationId,
-        // Non-members only see public projects in the directory; protected
-        // projects are hidden from them. Members and admins see everything.
-        ...(viewer.isOrganizationAdmin
-          ? {}
-          : {
-              OR: [
-                { visibility: 'public' },
-                { members: { some: { userId: viewer.userId } } },
-                // Protected projects stay absent from the browse directory,
-                // but an explicit name/description search may reveal their
-                // limited card (team-model.md: discoverable, not invisible).
-                ...(options.includeProtectedMatches && query
-                  ? [{ visibility: 'protected' as const }]
-                  : []),
-              ],
-            }),
-        ...(query
-          ? {
-              AND: [{
-                OR: [
-                  { name: { contains: query, mode: 'insensitive' as const } },
-                  { description: { contains: query, mode: 'insensitive' as const } },
-                ],
-              }],
-            }
-          : {}),
-      },
-      include: {
-        ...projectCountsInclude,
-        members: {
-          select: {
-            role: true,
-            userId: true,
-            user: { select: { avatarAttachmentId: true, avatarUrl: true, displayName: true } },
-          },
-          orderBy: { createdAt: 'asc' },
-        },
-      },
-      orderBy: { createdAt: 'asc' },
-      ...(options.limit ? { take: options.limit } : {}),
-    }),
-    prisma.organizationMember.findMany({
-      where: { organizationId: viewer.organizationId, deactivatedAt: null },
-      select: { userId: true },
-    }),
-  ])
-  const active = new Set(activeMembers.map((member) => member.userId))
-  return projects.map((project): ProjectDirectoryEntry => {
-    const members = project.members
-      .filter((member) => active.has(member.userId))
-      .map((member) => ({
-        avatarAttachmentId: member.user.avatarAttachmentId,
-        avatarUrl: member.user.avatarUrl,
-        displayName: member.user.displayName,
-        userId: parseUserId(member.userId),
-      }))
-    const viewerIsMember = project.members.some((member) => member.userId === viewer.userId)
-    const base = {
-      description: project.description,
-      id: parseProjectId(project.id),
-      members,
-      name: project.name,
-      visibility: project.visibility as ProjectDirectoryEntry['visibility'],
-    }
-    if (!viewerIsMember && !viewer.isOrganizationAdmin) {
-      return { access: 'limited', ...base }
-    }
-    return { access: 'full', ...base, project: mapProjectRecord(project), viewerIsMember }
-  })
-}
-
-/**
- * The teams `GET /api/teams` returns: every non-system team in the caller's
- * organisation, optionally narrowed to one project. Team reads are org-wide
- * (the route carries only `requireActorContext`), so a caller narrowing this to
- * projects they can read — as `project_list` does — is strictly narrower.
- */
-export const listTeamsForOrganization = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; projectIds?: string[]; viewerUserId?: string },
-): Promise<(TeamRecord & { memberCount: number })[]> => {
-  const teams = await prisma.team.findMany({
-    where: organizationTeamsWhere(input.organizationId),
-    include: {
-      members: { select: { userId: true } },
-      projects: { where: { deletedAt: null }, select: { id: true } },
-    },
-    orderBy: { createdAt: 'asc' },
-  })
-  return teams.flatMap((team) => {
-    const projectIds = [...new Set([team.projectId, ...team.projects.map((project) => project.id)])]
-    if (input.projectIds && !projectIds.some((projectId) => input.projectIds!.includes(projectId))) return []
-    return [{
-    callProvider: team.callProvider as TeamRecord['callProvider'],
-    createdAt: team.createdAt.toISOString(),
-    // UOA holds a bound team's name, so a rename here is relayed to UOA
-    // rather than written locally; a surface uses this to say so. The external
-    // id itself is never exposed — a surface needs the fact, not the identifier.
-    externallyManaged: team.externalTeamId !== null,
-    id: parseTeamId(team.id),
-    memberCount: team.members.length,
-    ...(input.viewerUserId
-      ? { viewerIsMember: team.members.some((member) => member.userId === input.viewerUserId) }
-      : {}),
-    name: team.name,
-    projectId: parseProjectId(team.projectId),
-    projectIds: projectIds.map(parseProjectId),
-    }]
-  })
-}
+export { listTeamsForOrganization } from './team-directory.js'
 
 export class ProjectValidationError extends Error {}
 
 /** The one channel every new project starts with. */
 export const PROJECT_DEFAULT_CHANNEL_NAME = 'general'
 
-const requireName = (value: string | undefined, what: string): string => {
+const requireName = (value: string | null | undefined, what: string): string => {
   const name = value?.trim()
   if (!name) {
     throw new ProjectValidationError(`${what} name is required`)
@@ -367,13 +275,27 @@ export const createProjectForUser = async (
   input: {
     name: string
     organizationId: string
+    /** The caller's selected team: a project is created only in it. */
+    selectedTeamId: string
     teamId: string
     userId: string
     visibility?: 'public' | 'protected'
+    /**
+     * The caller's live authority. Required in an organisation bound to
+     * UnlikeOtherAI, which owns its membership and keeps no local
+     * `OrganizationMember` or `TeamMember` row (team-principal.ts); without
+     * it a bound organisation refuses every creator. Asked only then.
+     */
+    resolveLiveEntitlements?: () => Promise<LiveEntitlements>
   },
 ): Promise<ProjectRecord> => {
   const name = requireName(input.name, 'Project')
   const visibility = input.visibility ?? 'public'
+  // Placing a project in another team is a team switch first; a named sibling
+  // team is answered exactly as a missing one.
+  if (input.teamId !== input.selectedTeamId) {
+    throw new ProjectValidationError('Team not found in this organization')
+  }
   // The legacy Team.projectId still exists for rows that have not passed the
   // audited inversion backfill. It establishes the team's tenant here; this
   // write itself uses the canonical Project.teamId relation.
@@ -392,43 +314,78 @@ export const createProjectForUser = async (
       select: { deactivatedAt: true, role: true },
     }),
   ])
-  if (
-    !organizationMember
-    || organizationMember.deactivatedAt
-    || (!teamMember && organizationMember.role !== 'owner' && organizationMember.role !== 'admin')
-  ) {
-    throw new ProjectValidationError('You are not allowed to create a project in that team')
+  const locallyAllowed = Boolean(organizationMember && !organizationMember.deactivatedAt
+    && (teamMember || organizationMember.role === 'owner' || organizationMember.role === 'admin'))
+  if (!locallyAllowed) {
+    // A bound organisation keeps no local membership rows for people who joined
+    // after UnlikeOtherAI became its membership authority (team-principal.ts), so
+    // their right to create a project is UnlikeOtherAI's live answer: any member
+    // of the organisation, in a team they are in, or any team as owner or admin
+    // (resource-authority.ts rule 1). Asked only when no local row allows it.
+    const organization = await prisma.organization.findUnique({
+      where: { id: input.organizationId }, select: { externalOrgId: true },
+    })
+    const live = organization?.externalOrgId ? await input.resolveLiveEntitlements?.() : undefined
+    const liveAllowed = live?.kind === 'uoa'
+      && live.organizationId === input.organizationId
+      && live.userId === input.userId
+      && (live.teamIds.includes(team.id) || isAdminRole(live.organizationRole))
+    if (!liveAllowed) throw new ProjectValidationError('You are not allowed to create a project in that team')
   }
-  const project = await prisma.$transaction(async (tx) => {
-    const created = await tx.project.create({
-      data: {
-        name,
-        organizationId: input.organizationId,
-        teamId: team.id,
-        visibility,
-        members: { create: { userId: input.userId, role: 'owner' } },
-        // A project starts with its own #general and nothing else. Memberless and
-        // public like every seeded channel, and in the project's own team — never
-        // the organisation's shared channel root.
+  const project = await prisma.$transaction((tx) => createProjectInTransaction(tx, {
+    name, organizationId: input.organizationId, teamId: team.id, visibility, memberUserIds: [input.userId],
+  }))
+  return mapProjectRecord(project)
+}
+
+/**
+ * The project write itself, in the caller's transaction, for a caller that has
+ * already decided who may create it: `createProjectForUser` above, and a
+ * team's starting set (`team-starting-set.ts`). The first member is its owner.
+ */
+export const createProjectInTransaction = async (
+  tx: Prisma.TransactionClient,
+  input: {
+    name: string
+    organizationId: string
+    teamId: string
+    visibility: 'public' | 'protected'
+    memberUserIds: readonly string[]
+    /** Every project gets its own `#general` unless its creator says otherwise. */
+    withGeneralChannel?: boolean
+  },
+): Promise<ProjectWithCounts> => {
+  const created = await tx.project.create({
+    data: {
+      name: input.name,
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      visibility: input.visibility,
+      members: { create: input.memberUserIds.map((userId, index) => ({
+        userId, role: index === 0 ? 'owner' as const : 'member' as const,
+      })) },
+      // A project starts with its own #general and nothing else. Memberless and
+      // public like every seeded channel, and in the project's own team — never
+      // the team's channel root.
+      ...(input.withGeneralChannel === false ? {} : {
         channels: {
           create: {
             label: PROJECT_DEFAULT_CHANNEL_NAME,
             slug: PROJECT_DEFAULT_CHANNEL_NAME,
             organizationId: input.organizationId,
-            teamId: team.id,
-            visibility: 'public',
+            teamId: input.teamId,
+            visibility: 'public' as const,
           },
         },
-      },
-      include: projectCountsInclude,
-    })
-    // Its first board, with that board's ticket types, in the same
-    // transaction: no project is committed without a board, and no board
-    // without its types.
-    await seedDefaultBoard(tx, created)
-    return created
+      }),
+    },
+    include: projectCountsInclude,
   })
-  return mapProjectRecord(project)
+  // Its first board, with that board's ticket types, in the same
+  // transaction: no project is committed without a board, and no board
+  // without its types.
+  await seedDefaultBoard(tx, created)
+  return created
 }
 
 /**
@@ -461,7 +418,19 @@ export class UoaBoundOrganizationError extends Error {
  */
 export const createTeamForUser = async (
   prisma: PrismaClient,
-  input: { name: string; organizationId: string; projectId: string; userId: string },
+  input: {
+    name: string
+    organizationId: string
+    /**
+     * An organisation-wide team (docs/standards/team-model.md): everyone in the
+     * organisation is in it. Only an organisation owner or admin makes one,
+     * and it is built with its own project, like an identity-provider team,
+     * so `projectId` is not read for it.
+     */
+    organizationWide?: boolean
+    projectId?: string
+    userId: string
+  },
 ): Promise<TeamRecord | null> => {
   const name = requireName(input.name, 'Team')
   const organization = await prisma.organization.findUnique({
@@ -471,6 +440,37 @@ export const createTeamForUser = async (
   if (organization?.externalOrgId) {
     throw new UoaBoundOrganizationError('POST /api/v1/identity/teams/teams')
   }
+  if (input.organizationWide) {
+    const creator = await prisma.organizationMember.findUnique({
+      where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
+      select: { deactivatedAt: true, role: true },
+    })
+    // Answered as the invalid input it is, never as a separate refusal.
+    if (!creator || creator.deactivatedAt || !isAdminRole(creator.role)) {
+      throw new ProjectValidationError('organizationWide is not allowed')
+    }
+    const created = await prisma.$transaction(async (tx) => {
+      const environment = await createTeamEnvironmentInTransaction(tx, {
+        name,
+        organizationId: input.organizationId,
+        organizationWide: true,
+      })
+      await projectOrganizationIntoTeam(tx, {
+        organizationId: input.organizationId,
+        teamId: environment.teamId,
+      })
+      return tx.team.findUniqueOrThrow({ where: { id: environment.teamId } })
+    })
+    return {
+      callProvider: created.callProvider as TeamRecord['callProvider'],
+      createdAt: created.createdAt.toISOString(),
+      id: parseTeamId(created.id),
+      name: requireName(created.name, 'Local team'),
+      organizationWide: true,
+      projectId: parseProjectId(created.projectId),
+    }
+  }
+  if (!input.projectId) return null
   const project = await prisma.project.findFirst({
     where: {
       channelRoot: false,
@@ -492,7 +492,7 @@ export const createTeamForUser = async (
     callProvider: team.callProvider as TeamRecord['callProvider'],
     createdAt: team.createdAt.toISOString(),
     id: parseTeamId(team.id),
-    name: team.name,
+    name: requireName(team.name, 'Local team'),
     projectId: parseProjectId(team.projectId),
   }
 }

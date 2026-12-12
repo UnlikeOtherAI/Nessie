@@ -1,0 +1,258 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Odgovore agenta piše model. Obično je to model koji vaša organizacija nudi preko Nessie-ja, plaćen timskim kreditima. Nessie Computer omogućava agentu da koristi AI sa vašeg računara umesto toga: AI plan koji već plaćate, ili model koji radi na vašem sopstvenom hardveru.",
+      "Agent u oba slučaja ostaje u Nessie-ju: njegova uputstva, alati, dozvole i razgovori se ne sele. Samo pisanje svakog odgovora se odvija na drugom mestu."
+    ]
+  },
+  "kinds": {
+    "title": "Gde se model pokreće",
+    "text": [
+      "Izaberite vezu na temelju toga gde želite da model obrađuje vaše zahtjeve."
+    ],
+    "terms": [
+      {
+        "term": "Vaš sopstveni AI plan: Codex ili Claude Code",
+        "meaning": "Instalirajte Codex ili Claude Code i prijavite se na računaru. Nessie Computer predaje zahtjeve tom programu, koji ih šalje OpenAI-ju ili Anthropic-u na obradu prema vašem planu."
+      },
+      {
+        "term": "Model koji hostujete: Ollama ili drugi server modela",
+        "meaning": "Pokrenite Ollamu ili poslužitelj modela kompatibilan s OpenAI-jem, poput llama.cpp, LM Studija, vLLM-a ili Strate, na svom hardveru. Nessie Computer šalje zahtjeve izravno tom poslužitelju, na istom stroju ili lokalnoj mreži."
+      }
+    ],
+    "after": [
+      "U oba slučaja Nessie i dalje pravi zahtev, pa kontekst agenta — razgovor i ono što je pročitao za posao — putuje do tog računara, a uz plan dalje do OpenAI-ja ili Anthropic-a."
+    ]
+  },
+  "where": {
+    "title": "Gde ga pronaći",
+    "items": [
+      "<strong>Admin</strong> › <strong>AI modeli</strong> › <strong>AI na računarima ljudi</strong>: da li ljudi uopšte smeju da koriste AI na svojim računarima. Samo vlasnici i administratori organizacije.",
+      "Na Macu i Windowsu otvorite Nessie Computer, izaberite tim na vrhu, zatim otvorite karticu <strong>AI</strong>. Pronađite Claude Code i Codex pod <strong>Na ovom računaru</strong>, a poslužitelje pod <strong>Poslužitelji modela</strong>.",
+      "Kartica <strong>Podešavanja</strong> agenta › <strong>Model</strong>, pod <strong>Vaši računari</strong>: tu ga birate.",
+      "<strong>Vaša podešavanja</strong> › <strong>Povezani nalozi</strong> › <strong>AI provajder zaključivanja</strong>: lokalni modeli svakog računara, sa <strong>Pauziraj lokalne modele</strong> i <strong>Prekini vezu sa lokalnim modelima</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "items": [
+      "Nessie Computer instaliran na računaru i dodat timu u kome radite. Pogledajte <setup>Podešavanje Nessie Computer-a</setup>.",
+      "Za plan: Codex ili Claude Code instaliran i prijavljen na tom računaru.",
+      "Za model na vlastitom hardveru pokrenite Ollamu ili poslužitelj modela i učitajte model koji želite prije dodavanja njegove adrese.",
+      "Agent čiji ste vlasnik. Samo vlasnik računara može da izabere AI za sopstvene agente."
+    ]
+  },
+  "allow": {
+    "title": "Dozvolite AI na računarima ljudi",
+    "text": [
+      "Vlasnik ili administrator organizacije to radi jednom. Dozvoljava postavljanje i ništa više: time se ne bira ničiji računar ili model."
+    ],
+    "steps": [
+      "Otvorite <strong>Admin</strong> › <strong>AI modeli</strong>.",
+      "Pod <strong>AI na računarima ljudi</strong>, uključite <strong>Dozvoli ljudima da koriste AI na njihovim računarima</strong>. Sada piše <strong>Uključeno za sve</strong>.",
+      "Da nijedan tim ne bi to menjao za sebe, uključite i <strong>Zaključaj AI na računarima ljudi za sve timove</strong>."
+    ],
+    "after": [
+      "Red ispod njega, nazvan po timu u kojem radite, to podešava samo za taj tim. Da biste to podesili za drugi tim, prvo pređite na taj tim. Tim ne može da uključi ono što je organizacija isključila, a kada organizacija zaključa podešavanje, red tima se ne prikazuje.",
+      "Ako Nessie ne može da proveri podešavanje, prekidač se sakriva. Pokušajte ponovo u istom redu."
+    ]
+  },
+  "plan": {
+    "title": "Koristite Codex ili Claude Code",
+    "steps": [
+      "Na računaru, prijavite se jednom u Codex ili Claude Code: pokrenite <code>codex</code> ili <code>claude</code> u terminalu.",
+      "Otvorite Nessie Computer, izaberite tim i otvorite <strong>AI</strong>. Pod <strong>Na ovom računaru</strong>, program prikazuje nalog na koji je prijavljen, a njegov prekidač je uključen.",
+      "U Nessie-ju, otvorite <strong>Podešavanja</strong> agenta › <strong>Model</strong>. Pod <strong>Vaši računari</strong>, izaberite <strong>Codex na</strong> ili <strong>Claude Code na</strong> i ime računara.",
+      "Pročitajte napomenu ispod polja — vaši upiti i odgovori idu OpenAI-ju ili Anthropic-u u okviru vašeg plana — i sačuvajte."
+    ],
+    "after": [
+      "Više detalja, uključujući šta da radite kada ste odjavljeni: <agents>Pokrenite ga na Codex-u ili Claude Code-u</agents>."
+    ],
+    "figure": {
+      "alt": "Kartica AI u Nessie Computer-u za jedan tim: Claude Code prijavljen sa uključenim prekidačem, Codex nije instaliran, bez ChatGPT planova, i jedan server modela, Studio GPU, na mreži sa modelom koji prijavljuje.",
+      "caption": "Kartica AI pokazuje šta ovaj računar nudi izabranom timu: Claude Code i Codex na sopstvenim prijavama, i servere modela koje ste dodali."
+    }
+  },
+  "server": {
+    "title": "Dodajte server modela",
+    "text": [
+      "Ollama na svom uobičajenom portu na samom računaru sam se pronalazi. Svaki drugi server — ili Ollama negde drugde — dodajete jednom, preko njegove adrese."
+    ],
+    "steps": [
+      "Na računaru, otvorite Nessie Computer, izaberite tim i otvorite <strong>AI</strong>.",
+      "Pod <strong>Serveri modela</strong>, pritisnite <strong>Dodaj server modela</strong>.",
+      "<strong>Ime</strong>: bilo koje ime koje ćete prepoznati, na primer „Studio GPU“. To je ime na spisku modela agenta.",
+      "<strong>Adresa servera</strong>: adresa njegovog API-ja, obično se završava sa <code>/v1</code>. Server na ovom računaru na portu 8080 je <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Gde radi</strong>: <strong>Na ovom računaru</strong>, ili <strong>Na mojoj lokalnoj mreži</strong> za drugu mašinu.",
+      "<strong>API ključ (opciono)</strong>: samo ako server to traži.",
+      "Pritisnite <strong>Sačuvaj server</strong>. Kada server odgovori, prikazuje <strong>Na mreži</strong> sa modelima koje prijavljuje."
+    ],
+    "after": [
+      "<strong>Proveri veze</strong> ponovo pita svaki server. <strong>Upravljaj</strong> na serveru menja mu ime, adresu ili ključ, ili ga uklanja.",
+      "Nessie koristi modele koje server kaže da ima, sa veličinom konteksta i podrškom za slike koju prijavljuje. Adresa treba da bude pravi server modela na vašem hardveru, a ne posrednik ka usluzi u oblaku; Nessie ne može da napravi razliku.",
+      "Ako <strong>Provjeri veze</strong> i dalje prikazuje <strong>Izvan mreže</strong>, otvorite poslužitelj modela i proverite odgovaraju li adresa i priključak. Za poslužitelj na drugom računaru proverite adresu sa stroja na kojem se pokreće Nessie Computer."
+    ],
+    "figure": {
+      "alt": "Kartica AI u Nessie Computer-u, sa otvorenim obrascem za server modela: Ime, Adresa servera, Gde radi postavljeno na Na ovom računaru, i opcioni API ključ.",
+      "caption": "Dodajte server modela jednom po timu na tom računaru. Spisak modela agenta tada prikazuje svaki model koji server prijavljuje."
+    }
+  },
+  "network": {
+    "title": "Server na drugoj mašini",
+    "text": [
+      "Izaberite <strong>Na mojoj lokalnoj mreži</strong> kada model radi na drugoj mašini, na primer GPU uređaju u kancelariji. Samo računar sa Nessie Computer-om to treba; mašina sa serverom ništa ne treba od Nessie-ja, ali mora da sluša na adresi koju taj računar može da dostigne, a ne samo na sopstvenoj petlji."
+    ],
+    "items": [
+      "Prihvaćene: petlja, privatne adrese (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) i privatne IPv6 adrese (<code>fc00::/7</code>), ili ime koje se razrešava samo u njih.",
+      "Odbijene: javne adrese, link-local adrese i VPN opsezi van njih, kao što je Tailscale-ov <code>100.x.x.x</code>. Ime koje se razrešava u mešavinu privatnih i javnih adresa takođe se odbija.",
+      "Računar sa Nessie Computer-om mora biti uključen i povezan da bi agent mogao da koristi server."
+    ]
+  },
+  "choose": {
+    "title": "Izaberite ga za agenta",
+    "steps": [
+      "Otvorite karticu <strong>Podešavanja</strong> agenta i idite na <strong>Model</strong>.",
+      "Otvorite polje za model. Pod <strong>Vaši računari</strong>, izaberite model; model sa servera koji ste dodali nosi ime servera, na primer „Studio GPU · qwen3:8b“. Kucanje u polju pretražuje po bilo kom od ta dva imena.",
+      "Sačuvajte. Stranica agenta tada kaže gde radi."
+    ],
+    "after": [
+      "Na računaru nema odobrenja: izbor i čuvanje su odobrenje, a to može da uradi samo vlasnik računara."
+    ]
+  },
+  "check": {
+    "title": "Proverite da radi",
+    "steps": [
+      "Postavite agentu kratko pitanje u njegovom razgovoru.",
+      "Proverite da odgovara, i da zaglavlje razgovora ili njegova stranica navodi računar na kome radi.",
+      "Ako ne odgovara, pročitajte poruku ispod njegovog polja za model, <strong>AI koji radi na ovom računaru</strong> za računar u <strong>Admin</strong> › <strong>Računari</strong>, i <strong>AI provajder zaključivanja</strong> u vašim podešavanjima. Reči su objašnjene u nastavku."
+    ],
+    "after": [
+      "Računar koji prikazuje <strong>Na mreži</strong> nije isto što i to da su njegovi modeli dostupni: veza i serveri modela se prijavljuju odvojeno. Dok Nessie Computer radi na njemu, on stalno pokušava da se sam ponovo poveže, pa ga otvorite umesto da prekidate vezu s računarom ili ga dodajete ponovo."
+    ]
+  },
+  "share": {
+    "title": "Neka vaš tim ga koristi",
+    "text": [
+      "Timski agent koji radi na vašem računaru odgovara vašim saradnicima samo dok delite taj računar sa svima u timu: <strong>Svi u</strong> vašem timu, u meniju <strong>Pristup</strong> računara na spisku Računari ili na njegovoj kartici <strong>Osobe</strong>. Vaši saradnici tada vide „Radi na“ računaru, podeljenom sa vašim timom. Isključite deljenje i njihova sledeća poruka čeka vas.",
+      "Svi dele kapacitet računara. Server modela odgovara na jedan zahtev u isto vreme, osim ako ga vlasnik ne poveća. Claude Code ili Codex na računaru odgovara na četiri istovremeno, a ChatGPT plan na dva. Zahtevi preko toga čekaju svoj red; niko ne ide prvi."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "Na mreži",
+        "meaning": "Server modela je odgovorio i prijavio svoje modele."
+      },
+      {
+        "term": "Van mreže",
+        "meaning": "Nessie Computer ili server modela ne odgovara. Kratak prekid veze se sam oporavi kada računar i server modela ponovo budu dostupni; ne morate ponovo da se povezujete niti ponovo da birate model. Ako ostane van mreže, otvorite Nessie Computer na tom računaru i proverite da li server radi."
+      },
+      {
+        "term": "Nema prijavljenih modela",
+        "meaning": "Server je odgovorio, ali nije naveo nijedan model. Učitajte model na njemu, pa pritisnite <strong>Proveri veze</strong>."
+      },
+      {
+        "term": "Lokalni model zauzet — nove poruke čekaju svoj red",
+        "meaning": "Tuđi zahtev se izvršava na tom računaru. Vaš je sledeći."
+      },
+      {
+        "term": "Lokalni model nije podeljen sa vašim timom",
+        "meaning": "Agent radi na računaru saradnika koji ga nije podelio sa timom. Samo on može da ga podeli."
+      },
+      {
+        "term": "Izaberite ponovo",
+        "meaning": "Model se promenio ili je nestao sa servera. Izaberite ga ponovo u polju za model agenta i sačuvajte."
+      },
+      {
+        "term": "Odjavljen, Isključeno, Nije uključeno",
+        "meaning": "Za Codex i Claude Code: ponovo se prijavite, ponovo uključite program u kartici <strong>AI</strong> u Nessie Computer-u, ili instalirajte program. Pogledajte <agents>Pokrenite ga na Codex-u ili Claude Code-u</agents>."
+      },
+      {
+        "term": "Pauzirano",
+        "meaning": "Neko je pritisnuo <strong>Pauziraj lokalne modele</strong>, ili ga je vlasnik računara pauzirao. Nastavite ga tamo."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Agent na vašem računaru nikada ne prelazi na model u oblaku. Ako je računar isključen, agent vam kaže zašto i čeka.",
+      "Codex i Claude Code nisu lokalni modeli. Rade u oblaku OpenAI-ja i Anthropic-a, u okviru vašeg plana.",
+      "Računar dodat u dve organizacije zadržava odvojene servere modela i dozvole za svaku.",
+      "Do 32 servera modela može se sačuvati za svaki tim na računaru.",
+      "Promena adrese servera ili njegovo uklanjanje znači ponovni izbor modela agenta; model se nikada sam ne seli na drugi server."
+    ]
+  },
+  "chatgpt": {
+    "title": "Povežite ChatGPT plan",
+    "text": [
+      "Ako vaš instalirani Nessie Computer nudi <strong>Dodaj ChatGPT plan</strong>, možete povezati ChatGPT račun koji posjedujete za vlastite agente. Prijava i OpenAI zahtjevi ostaju na vašem računaru. Hostani Nessie zakazuje rad i prima odgovore."
+    ],
+    "steps": [
+      "Otvorite Nessie Computer, izaberite tim, pa otvorite karticu <strong>AI</strong>.",
+      "Izaberite <strong>Dodaj ChatGPT plan</strong>. Dajte vezi ime po kome ćete je prepoznati, na primer „ChatGPT OR Main” ili „Radni nalog”.",
+      "Izaberite <strong>Prijavi se s ChatGPTom</strong> i slijedite potvrdu koju prikaže vaša instalirana verzija.",
+      "Vaš pregledač otvara OpenAI-jevu prijavu. Izaberite nalog sa planom koji želite da koristite i završite prijavu.",
+      "Vratite se u Nessie Computer. Kada plan prikaže <strong>Prijavljen</strong>, u Nessie-ju otvorite <strong>Vaša podešavanja</strong> › <strong>Povezani nalozi</strong> › <strong>AI planovi</strong>.",
+      "Pronađite svoju imenovanu ChatGPT vezu i izaberite njen <strong>Model</strong>. Spisak dolazi od naloga prijavljenog na vašem računaru; na primer, Sol, Terra ili Luna se pojavljuju samo ako ih taj nalog nudi."
+    ],
+    "after": [
+      "Ako se pregledač ne otvori, pročitajte crvenu poruku u dijalogu. <strong>Proveri ponovo</strong> zadržava ime koje ste uneli i ponavlja proveru. Ažuriranje računara, veza sa serverom i problem sa nalogom imaju različite poruke.",
+      "Veza radi i sa hostovanim Nessie-jem: hostovani Nessie se ne prijavljuje na OpenAI i ne prima vaše ChatGPT akreditive. Vaš računar mora ostati uključen i povezan.",
+      "Svaka veza ima sopstvenu prijavu. Odjava uklanja akreditive te veze sa ovog računara. Pozadinski rad ostaje isključen dok ga izričito ne dozvolite.",
+      "Izbor modela važi za vaše privatne agente koji već koriste ovu vezu, uključujući vaše izbore za Personal Assistant i Designer. Ako zadatak koristi vezu, sačekajte da završi pa izaberite ponovo. Veza bez izbora modela zadržava postojeće izbore po agentu.",
+      "Istu kontrolu modela možete naći u <strong>Admin</strong> › <strong>Računari</strong>: otvorite računar i njegove ChatGPT planove. Vaši akreditivi naloga i zahtevi ka OpenAI-ju ostaju na Nessie Computer-u kada promenite model u Nessie-ju."
+    ]
+  },
+  "dictation": {
+    "title": "Локално диктирање на енглеском",
+    "text": [
+      "U izvornoj aplikaciji Nessie otvorite <strong>Admin</strong> › <strong>AI modeli</strong> › <strong>Glas i zvuk</strong>. Ako je na vašem uređaju dostupan <strong>Lokalni engleski diktat</strong>, preuzmite njegov model i pri prvom snimanju dozvolite pristup mikrofonu. Koristite mikrofon u razgovoru za diktiranje i pregledajte tekst prije slanja.",
+      "Na Mac i Windows izdanjima s opcijom <strong>Nessie Dictation</strong> u izborniku avatara izaberite je da biste otvorili prozor diktiranja. Na Macu možete potražiti i <strong>Nessie</strong> › <strong>Alati</strong> za <strong>Diktiranje</strong>. Izvorna aplikacija služi za postavljanje lokalnog diktiranja iz preglednika.",
+      "Prepoznavanje se izvodi na vašem uređaju. Preuzimanje se nastavlja dok je aplikacija otvorena i nastavlja kada je ponovo otvorite. Aplikacija proverava datoteke prije nego šta model učini dostupnim."
+    ]
+  },
+  "article": {
+    "caption": "Engleska snimka postaje nacrt koji se može uređivati.",
+    "limits": "Provjerite veličinu preuzimanja i zahtjeve uređaja u aplikaciji. Ono šta šaljete slijedi uobičajena pravila pristupa razgovora.",
+    "guide": "Podesite lokalno diktiranje",
+    "cta": "Preuzmite Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Diktirajte u tekstno polje na telefonu",
+    "text": [
+      "Ako vaša instalirana aplikacija Nessie nudi <strong>Postavljanje tipkovnice</strong> u Diktiranju, preuzmite model i najprije dozvolite pristup mikrofonu u Nessieju. Otvorite <strong>Postavljanje tipkovnice</strong> da biste omogućili tipkovnicu.",
+      "Na Androidu omogućite <strong>Nessie Dictation</strong> u postavkama tipkovnice telefona i izaberite ga u tekstnom polju. Dodirnite <strong>Diktiraj</strong>, govorite, zatim dodirnite <strong>Zaustavi i umetni</strong>. Ako vidite <strong>Dopusti mikrofon</strong> ili <strong>Postavi diktiranje</strong>, otvorite to da biste dovršili postavljanje u Nessieju.",
+      "Na iPhoneu dodajte <strong>Nessie Dictation</strong> u <strong>Postavke</strong> › <strong>Općenito</strong> › <strong>Tipkovnica</strong> › <strong>Tipkovnice</strong> i uključite <strong>Potpuni pristup</strong> za diktiranje. Izaberite ga tipkom globusa u običnom tekstnom polju. Izaberite <strong>Diktiraj u Nessieju</strong>, snimajte u Nessieju, zatim se vratite i unutar dvije minute dodirnite transkript da biste ga umetnuli."
+    ]
+  },
+  "dictationAppearance": "Na Windowsu i Macu izaberite temu u Vaša podešavanja → Izgled → Boje. Prozor za diktiranje i traka za snimanje ažuriraju se i dok su otvoreni. Diktiranje otvoreno iz aplikacije Nessie na iOS-u ili Androidu takođe koristi istu temu.",
+  "dictationLibrary": {
+    "title": "Bilješke, rječnik i modeli",
+    "items": [
+      "Na Macu ili Windowsu otvorite <strong>Bilješke</strong> › <strong>Nova beleška</strong> da biste prepisali ono šta mikrofon čuje. Izaberite <strong>Zaustavi i spremi</strong>, zatim preimenujte ili kopirajte belešku. Bilješke ostaju na ovom računaru.",
+      "Otvorite <strong>Rječnik</strong> i izaberite <strong>Dodaj riječ</strong>. Unesite željeni pravopis i, ako je potrebno, pravopise koje diktat obično proizvodi. Diktat i Bilješke koriste te zamjene na ovom uređaju.",
+      "U odeljku <strong>Postavke</strong> › <strong>Modeli</strong> izaberite <strong>Vaši jezici</strong> i usporedite ocjene modela. Crtica znači da nema mjerenja. Izaberite <strong>Preuzmi</strong> za kompatibilni model, zatim <strong>Upotrijebi</strong>. Telefoni koriste engleski model."
+    ],
+    "text": [
+      "Otvorite prozor diktiranja na Macu ili Windowsu. Koristite ove alate kada se pojave na bočnoj traci ili pod <strong>Postavke</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Koristite diktiranje u drugim stolnim aplikacijama",
+    "steps": [
+      "Pri prvom korištenju izaberite <strong>Omogući u bilo kojoj aplikaciji</strong> za globalni prečac ili <strong>Samo u Nessieju</strong>. Kasnije to promijenite u prozoru za diktiranje pod <strong>Postavke</strong> › <strong>Općenito</strong> › <strong>Koristi diktiranje u bilo kojoj aplikaciji</strong>.",
+      "Na Macu izaberite <strong>Otvori postavke pristupačnosti</strong> i dozvolite Nessieju unos teksta u druge aplikacije. Ako snimanje ne uspije, proverite pristup mikrofonu u postavkama sustava.",
+      "Postavite pokazivač u aplikaciju u koju želite pisati i koristite prečac prikazan u postavkama diktiranja. Da biste postavili prečac samo s modifikatorima, izaberite <strong>Promijeni</strong>, pritisnite Alt+Shift u sustavu Windows ili Option+Shift na Macu, a zatim otpustite obje tipke."
+    ],
+    "after": [
+      "U odeljku <strong>Istorija</strong> pronađite i kopirajte transkript. Da biste promijenili koliko se dugo čuva, otvorite <strong>Postavke</strong>. Na podržanim Appleovim izdanjima ekran istorijai pokazuje sinkronizira li se tekst putem iClouda. Sinkroniziraju se i brisanja. Zvuk ostaje na uređaju.",
+      "Na Macu i u sustavu Windows kompatibilne lokalne aplikacije mogu koristiti uslugu diktiranja. U odeljku <strong>Glas i zvuk</strong> › <strong>Druge aplikacije</strong> isključite pristup ili napravite novi ključ."
+    ],
+    "text": [
+      "Kada na Macu ili u sustavu Windows vidite <strong>Omogući u bilo kojoj aplikaciji</strong>, možete postaviti diktiranje u aplikaciji na mestu pokazivača."
+    ]
+  }
+}

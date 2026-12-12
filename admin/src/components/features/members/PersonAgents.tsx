@@ -8,29 +8,33 @@ import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
  * The agents one person stewards, rendered under their roster row — the
  * "virtual employees" half of the people-and-their-agents tree.
  *
- * The list is whatever `GET /api/agents` already returned for the viewer, so
+ * The list is whatever `GET /api/v1/agents` already returned for the viewer, so
  * entitlement is inherited rather than restated here. There is deliberately no
  * "and N more you cannot see" counter: a hidden count leaks the shape of
  * private channels.
  */
 export const PersonAgents = ({
   agents,
+  flush = false,
   token,
 }: {
   agents: AgentRecord[]
+  /** Already under the person's name (a shared list row), so no avatar-width inset. */
+  flush?: boolean
   token: string | null
 }) => {
   const { t } = useTranslation('agents')
+  const inset = flush ? '' : ' pl-[52px]'
   if (agents.length === 0) {
     return (
-      <div className="mt-2 pl-[52px] text-xs text-[color:var(--tx3)]">
+      <div className={`mt-2${inset} text-xs text-[color:var(--tx3)]`}>
         {t('members.noAgents')}
       </div>
     )
   }
 
   return (
-    <ul className="mt-2 grid gap-1 pl-[52px]">
+    <ul className={`mt-2 grid gap-1${inset}`}>
       {agents.map((agent) => (
         <li key={agent.id}>
           <Link

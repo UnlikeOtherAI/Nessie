@@ -1,3 +1,5 @@
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
+import { DeepWaterOutputTierSchema } from './deep-water-stages.js'
 import { z } from 'zod'
 
 import {
@@ -46,7 +48,7 @@ export const DeepWaterBriefActionSchema = z.discriminatedUnion('kind', [
     .object({
       kind: z.literal('reply'),
       message: DeepWaterBriefMessageSchema,
-      baseRevision: z.number().int().nonnegative().optional(),
+      baseRevision: z.number().int().nonnegative().safe().optional(),
       pillars: DeepWaterBriefPillarsSchema.optional(),
       settings: DeepWaterBriefSettingsEditSchema.optional(),
     })
@@ -54,10 +56,11 @@ export const DeepWaterBriefActionSchema = z.discriminatedUnion('kind', [
   z
     .object({
       kind: z.literal('launch'),
-      revision: z.number().int().nonnegative(),
+      revision: z.number().int().nonnegative().safe(),
       pillars: DeepWaterBriefPillarsSchema.optional(),
       settings: DeepWaterBriefSettingsEditSchema.optional(),
       public: z.boolean(),
+      outputTier: DeepWaterOutputTierSchema.optional(),
     })
     .strict(),
   z.object({ kind: z.literal('cancel') }).strict(),
@@ -81,6 +84,7 @@ export const DeepWaterBriefActionJobPayloadSchema = z
     runId: uuid,
     actionId: uuid,
     acceptedAt: z.string().datetime({ offset: true }),
+    sourceActor: AuthorizedActionContextSchema.optional(),
     actor: z
       .object({
         userId: uuid,

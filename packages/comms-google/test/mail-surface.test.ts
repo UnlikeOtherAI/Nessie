@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { listGmailMailThreads, readGmailMailThread } from '../src/gmail/mail-surface.js'
-import { GmailReadLimitError } from '../src/gmail/read-budget.js'
+import { listGmailMailThreads, readGmailMailThread, readGmailMessageThreadId } from '../src/gmail/mail-surface.js'
 
 const b64 = (value: string): string => Buffer.from(value).toString('base64url')
 
@@ -48,6 +47,7 @@ test('Gmail conversation sanitizes provider HTML before returning it', async () 
         { name: 'Subject', value: 'Hi' },
         { name: 'Message-ID', value: ' <Reply@Example.Test> ' },
         { name: 'In-Reply-To', value: ' <Parent@Example.Test> ' },
+        { name: 'Reply-To', value: '"Petra, finance" <petra@example.test>' },
       ], mimeType: 'text/html',
       body: { data: b64('<script>bad()</script><img src="https://remote.test/a">safe') },
     }, threadId: 'thread-1',
@@ -57,6 +57,7 @@ test('Gmail conversation sanitizes provider HTML before returning it', async () 
   assert.equal(conversation.messages[0]?.blockedRemoteContent, true)
   assert.equal(conversation.messages[0]?.messageId, 'reply@example.test')
   assert.equal(conversation.messages[0]?.inReplyTo, 'parent@example.test')
+  assert.equal(conversation.messages[0]?.replyTo, '"Petra, finance" <petra@example.test>')
 })
 
 test('Gmail conversation clamps provider data to the connected-mail contract', async () => {
@@ -113,19 +114,17 @@ test('Gmail thread metadata requests are concurrent but bounded', async () => {
   assert.ok(peak <= 8, `metadata concurrency must be bounded, received ${peak}`)
 })
 
-test('Gmail rejects a thread whose decoded bodies exceed the aggregate budget', async () => {
-  await assert.rejects(
-    readGmailMailThread(async () => response({ messages: [{
+test('Gmail opens a thread beyond the former decoded-body budget', async () => {
+  const conversation = await readGmailMailThread(async () => response({ messages: [{
       id: 'message-1', internalDate: '2000', payload: {
         headers: [{ name: 'Subject', value: 'Too large' }], mimeType: 'text/plain',
         body: { data: b64('x'.repeat(300 * 1024)) },
       }, threadId: 'thread-1',
-    }] }), 'token', 'thread-1'),
-    GmailReadLimitError,
-  )
+    }] }), 'token', 'thread-1')
+  assert.equal(conversation.messages.length, 1)
 })
 
-test('Gmail mail surface rejects deep and wide MIME trees before traversal', async () => {
+test('Gmail mail surface reads deep and wide valid MIME trees', async () => {
   const deep: { mimeType: string; parts?: unknown[] } = { mimeType: 'multipart/mixed' }
   let cursor = deep
   for (let index = 0; index <= 20; index += 1) {
@@ -138,12 +137,10 @@ test('Gmail mail surface rejects deep and wide MIME trees before traversal', asy
     parts: Array.from({ length: 201 }, () => ({ mimeType: 'text/plain', body: { data: b64('x') } })),
   }
   for (const payload of [deep, wide]) {
-    await assert.rejects(
-      readGmailMailThread(async () => response({ messages: [{
+    const conversation = await readGmailMailThread(async () => response({ messages: [{
         id: 'message-1', payload, threadId: 'thread-1',
-      }] }), 'token', 'thread-1'),
-      GmailReadLimitError,
-    )
+      }] }), 'token', 'thread-1')
+    assert.equal(conversation.messages.length, 1)
   }
 })
 
@@ -160,4 +157,103 @@ test('Gmail mail surface bounds messages before MIME traversal but preserves tru
   assert.equal(conversation.messageCount, 201)
   assert.equal(conversation.messages.length, 200)
   assert.equal(conversation.messages[0]?.id, 'message-1')
+})
+
+test('team imports never surface a private draft, attachment or snippet from a mixed Gmail thread', async () => {
+  const draft = { id: 'private-draft', labelIds: ['DRAFT', 'SENT'], snippet: 'private draft',
+    internalDate: '3000', payload: { headers: [{ name: 'Subject', value: 'private subject' }],
+      parts: [{ filename: 'private.pdf', body: { attachmentId: 'private-file' } }] } }
+  const incoming = { id: 'delivered', labelIds: ['INBOX'], internalDate: '1000',
+    payload: { headers: [{ name: 'Subject', value: 'Received mail' }] } }
+  const sent = { id: 'reply', labelIds: ['SENT'], internalDate: '2000',
+    payload: { headers: [{ name: 'Subject', value: 'Our reply' }] } }
+  const fetch = async (url: string) => url.includes('/threads?')
+    ? response({ threads: [{ id: 'mixed', snippet: 'private draft' }, { id: 'draft-only' }] })
+    : response({ messages: url.includes('draft-only') ? [draft] : [incoming, sent, draft] })
+  const page = await listGmailMailThreads(fetch, 'token', { pageSize: 25, sharedHistory: true })
+  assert.deepEqual(page.items.map((row) => row.id), ['mixed'])
+  assert.equal(page.items[0]?.messageCount, 2)
+  assert.equal(page.items[0]?.hasAttachments, false)
+  assert.doesNotMatch(JSON.stringify(page), /private/)
+  const thread = await readGmailMailThread(fetch, 'token', 'mixed', true)
+  assert.deepEqual(thread.messages.map((message) => message.id), ['delivered', 'reply'])
+  assert.deepEqual(thread.messages.map((message) => message.providerSent), [false, true])
+  // Google's acceptance time is the arrival, so a live sync counts the delivery as new mail.
+  assert.deepEqual(thread.messages.map((message) => message.arrivedAt),
+    [new Date(1000).toISOString(), new Date(2000).toISOString()])
+  assert.doesNotMatch(JSON.stringify(thread), /private/)
+  assert.equal((await readGmailMailThread(fetch, 'token', 'mixed')).messageCount, 3)
+})
+
+test('Inbox omits sent-only non-self threads, keeps self-sent notes and replies, and Sent keeps sent-only threads', async () => {
+  const sentOnly = {
+    id: 'm-sent-only', labelIds: ['SENT', 'INBOX'], internalDate: '1000',
+    payload: {
+      headers: [
+        { name: 'From', value: 'robin.volf@kilomayo.com' },
+        { name: 'To', value: 'prospect@spirit-bar.cz' },
+        { name: 'Subject', value: 'Outreach note' },
+      ],
+    },
+  }
+  const selfNote = {
+    id: 'm-self', labelIds: ['SENT', 'INBOX'], internalDate: '2000',
+    payload: {
+      headers: [
+        { name: 'From', value: 'Robin Volf <robin.volf@kilomayo.com>' },
+        { name: 'To', value: 'robin.volf@kilomayo.com' },
+        { name: 'Subject', value: 'Reminder to self' },
+      ],
+    },
+  }
+  const replySent = {
+    id: 'm-replied-1', labelIds: ['SENT'], internalDate: '1500',
+    payload: {
+      headers: [
+        { name: 'From', value: 'robin.volf@kilomayo.com' },
+        { name: 'To', value: 'martin@spirit-bar.cz' },
+        { name: 'Subject', value: 'Bar pri partii deskovky' },
+      ],
+    },
+  }
+  const replyInbound = {
+    id: 'm-replied-2', labelIds: ['INBOX'], internalDate: '3000',
+    payload: {
+      headers: [
+        { name: 'From', value: 'Martin Jagr <martin@spirit-bar.cz>' },
+        { name: 'To', value: 'robin.volf@kilomayo.com' },
+        { name: 'Subject', value: 'Re: Bar pri partii deskovky' },
+      ],
+    },
+  }
+  const fetch = async (url: string) => {
+    if (url.includes('/threads?')) {
+      const threads = url.includes('labelIds=SENT')
+        ? [{ id: 'sent-only' }, { id: 'replied' }]
+        : [{ id: 'sent-only' }, { id: 'self-note' }, { id: 'replied' }]
+      return response({ threads })
+    }
+    if (url.includes('/threads/sent-only')) return response({ messages: [sentOnly] })
+    if (url.includes('/threads/self-note')) return response({ messages: [selfNote] })
+    return response({ messages: [replySent, replyInbound] })
+  }
+
+  const inbox = await listGmailMailThreads(fetch, 'token', { folder: 'INBOX', pageSize: 25 })
+  assert.deepEqual(inbox.items.map((row) => row.id), ['self-note', 'replied'])
+
+  const sent = await listGmailMailThreads(fetch, 'token', { folder: 'Sent', pageSize: 25 })
+  assert.deepEqual(sent.items.map((row) => row.id), ['sent-only', 'replied'])
+
+  const opened = await readGmailMailThread(fetch, 'token', 'replied')
+  assert.deepEqual(opened.messages.map((m) => [m.id, m.providerSent]), [['m-replied-1', true], ['m-replied-2', false]])
+})
+
+test('readGmailMessageThreadId resolves threadId from minimal message metadata', async () => {
+  let requestedUrl = ''
+  const threadId = await readGmailMessageThreadId(async (url: string) => {
+    requestedUrl = url
+    return response({ id: 'gmail-msg-1', threadId: 'gmail-thread-99' })
+  }, 'token', 'gmail-msg-1')
+  assert.equal(threadId, 'gmail-thread-99')
+  assert.match(requestedUrl, /\/messages\/gmail-msg-1\?format=minimal$/)
 })

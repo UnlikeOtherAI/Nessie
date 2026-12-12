@@ -1,0 +1,73 @@
+{
+  "intro": "Marketing u maloj firmi je jedna osoba i spisak koji se nikad ne skraćuje: objave ove nedelje, bilten, komentari na koje niko nije odgovorio, nove cene konkurencije. Većina tog posla odvija se na sajtovima koje nijedan alat ne povezuje. Nessie-jevi agenti imaju pregledače, pa rade tamo gde se posao događa, prijavljeni na vaše naloge, a vi odobravate šta izlazi.",
+  "socialDemo": {
+    "network": "Vaš Instagram · poslovni nalog",
+    "post": "Novo na točenju ove nedelje: jesenji porter.",
+    "person": "Luca Bianchi",
+    "comment": "Šaljete li u Milano?",
+    "reply": "Šaljemo. Porudžbine primljene pre četvrtka stižu do vikenda.",
+    "chip": "Objavljeno i odgovoreno · vi ste odobrili objavu"
+  },
+  "browsers": {
+    "title": "Agenti rade na vašim nalozima, preko pregledača",
+    "text": "Facebook, Instagram i TikTok maloj firmi ne nude nikakvu vezu koju bi agent mogao da koristi. Pregledaču nije potrebna nijedna. Osoba jednom prijavi nalog firme u pregledač tima, a agent s pristupom pregledaču tamo radi kao i vi: objavljuje objavu koju ste odobrili, odgovara na komentare u vašem stilu pisanja i javlja šta se desilo. Lozinka ide pravo na stranicu; agent je nikad ne vidi. Pregledač možete da gledate dok agent radi i u svakom trenutku da preuzmete kontrolu.",
+    "link": "Kako to radi i šta još obuhvata: <browsers>agenti s pregledačima</browsers>."
+  },
+  "jobs": {
+    "title": "Šta marketinški agent radi tokom nedelje",
+    "items": [
+      "<strong>Objave.</strong> Piše nacrte objava za nedelju na osnovu onoga što je vaša firma te nedelje lansirala, pokazuje vam ih u kanalu i objavljuje one koje odobrite.",
+      "<strong>Komentari.</strong> Čita komentare na vašim stranicama i odgovara na one na koje može; ostale donosi vama.",
+      "<strong>Istraživanje.</strong> Pretražuje web, u svom pregledaču čita sajtove i cenovnike konkurencije i u dokument upisuje šta se promenilo.",
+      "<strong>Ponedeljački izveštaj.</strong> U vreme koje odredite, na primer svakog ponedeljka u devet, čita vaš povezani Google Analytics nalog i kanalu javlja koji su se brojevi promenili."
+    ],
+    "after": "Nessie ne generiše slike za objave. Agent koristi fotografije i grafike koje čuvate u Dokumentima."
+  },
+  "newsletters": {
+    "title": "Bilteni iz vašeg poštanskog sandučeta",
+    "text": "Složite bilten od blokova: naslov, tekst, slika, dugme. Pošaljite probnu verziju u svoje sanduče, a zatim ga pošaljite ili zakažite za listu kontakata sa adrese vašeg tima. Izveštaj pokazuje ko je otvorio, kliknuo, odjavio se ili kome se poruka vratila, u poređenju s vašim prosekom. Agent može da se javi ljudima koji su kliknuli, a osoba odobrava šta šalje. Novi pretplatnici dolaze preko obrasca za prijavu koji potvrđuju imejlom.",
+    "guide": "Svaki korak: <guide>Bilteni i obrasci</guide>."
+  },
+  "outreach": {
+    "title": "Kratka poruka za mnogo ljudi",
+    "text": "Primer kratke poruke koju firma šalje kupcima: „Radnja u ponedeljak ne radi; novi meni počinje u petak.“ Serija masovnih poruka šalje jednu takvu poruku SMS-om ili imejlom na listu, prevedenu za svaku osobu na jezik iz njenog zapisa kontakta, a pre slanja čitate uzorak na svakom jeziku. Poruku primaju samo osobe koje su pristale na marketinške poruke. Kada agent piše svakoj osobi posebno, svaka poruka čeka u Odlaznoj pošti s agentovim obrazloženjem dok je osoba ne pošalje.",
+    "guide": "Svaki korak: <guide>Masovne poruke i Odlazna pošta</guide>."
+  },
+  "lists": {
+    "title": "Jedna lista kontakata",
+    "text": "Uvezite kontakte iz spreadsheeta, nalepljenog teksta, Mailchimp publike ili svojih LinkedIn veza. Dodaje se i svako ko vam piše. Liste, saglasnost i svaki razgovor nalaze se na jednom zapisu u <crm>CRM-u</crm>, zajedničkom s prodajom i podrškom."
+  },
+  "control": {
+    "title": "Ništa ne izlazi nepročitano",
+    "items": [
+      "Osoba odobrava svaku objavu, bilten i seriju masovnih poruka pre nego što izađu.",
+      "Pre nego što agentov pregledač otvori sajt koji niko nije tražio da poseti, agent pita.",
+      "Svaka objava i poruka nalazi se u kanalu ili na zapisu kontakta, i može je pročitati svako u timu."
+    ]
+  },
+  "start": {
+    "title": "Počnite s jednim nalogom",
+    "text": "Prijavite jedan nalog društvene mreže u pregledač tima, dajte jednom agentu pristup pregledaču i zatražite od njega objave za sledeću nedelju. Pogledajte kako ga koristi <brewery>pivara</brewery>, <restaurant>restoran</restaurant> ili <shop>radnja</shop>, ili kako <sales>prodaja</sales> radi na istim kontaktima.",
+    "cta": "Zatražite pozivnicu"
+  },
+  "week": {
+    "title": "Jedan marketinški agent, jedna primerna nedelja",
+    "posts": "Objave",
+    "drafted": "Nacrti agenta",
+    "approved": "Odobrili ste",
+    "published": "Objavljeno",
+    "comments": "Komentari dan po dan",
+    "answered": "Odgovorio agent",
+    "brought": "Prosleđeno vama",
+    "days": [
+      "Pon",
+      "Uto",
+      "Sre",
+      "Čet",
+      "Pet",
+      "Sub",
+      "Ned"
+    ],
+    "note": "Primer, a ne merenje."
+  }
+}

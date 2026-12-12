@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "إلى <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · رد: {{subject}}"
+  },
+  "approval": {
+    "waiting": "في انتظار موافقتك",
+    "approve": "موافقة",
+    "approved": "تمت الموافقة",
+    "decline": "رفض"
+  },
+  "cost": {
+    "auditLog": "سجل التدقيق"
+  }
+}

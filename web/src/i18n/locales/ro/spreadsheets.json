@@ -1,0 +1,97 @@
+{
+  "intro": "Spreadsheet-urile din Nessie trăiesc în Documente, lângă tot ce scrie echipa dvs. Mai multe persoane și agenți pot lucra simultan în același spreadsheet, fiecare modificare este în timp real, iar versiunile se salvează automat, astfel încât o greșeală nu este niciodată definitivă.",
+  "sections": {
+    "find": {
+      "title": "Unde o găsiți",
+      "items": [
+        "Deschideți <strong>Documente</strong> din bara din stânga, mergeți într-un dosar și deschideți un spreadsheet. Spreadsheet-urile au o pictogramă de grilă.",
+        "Într-un proiect, deschideți <strong>Documente</strong> din meniul proiectului.",
+        "Bara de jos a unui spreadsheet deschis conține acțiunile lui: sortare, filtrare, căutare, <strong>Salvează versiunea</strong>, <strong>Istoric</strong>, <strong>Exportă</strong> și <strong>Fullscreen</strong>."
+      ]
+    },
+    "create": {
+      "title": "Creați un spreadsheet",
+      "steps": [
+        "Deschideți dosarul în care trebuie să ajungă.",
+        "Apăsați <strong>Nou</strong> → <strong>Spreadsheet</strong>.",
+        "Scrieți un <strong>Titlu</strong> și apăsați <strong>Creați</strong>. Se deschide grila goală."
+      ]
+    },
+    "import": {
+      "title": "Aduceți un fișier Excel sau CSV",
+      "steps": [
+        "Deschideți dosarul și alegeți <strong>Nou</strong> → <strong>Încărcați…</strong>, sau trageți fișierul pe dosar.",
+        "Alegeți un fișier .xlsx, .csv sau .tsv. Devine un spreadsheet pe care îl puteți edita aici.",
+        "Citiți nota de la finalul importului: <strong>Imported with nothing dropped.</strong>, sau o listă cu orice nu poate duce această versiune."
+      ],
+      "after": [
+        "Fișierele .xls vechi nu pot fi importate. Deschideți-le în Excel, salvați-le ca .xlsx și încărcați-le pe acesta.",
+        "Pentru a utiliza foaia de calcul ca o listă cu coloane tastate, alegeți <strong>Faceți un tabel din acest </strong>. <tables>Importă-l în Tables</tables> pentru a lucra cu o copie separată a ultimei versiuni salvate."
+      ]
+    },
+    "edit": {
+      "title": "Lucrați în grilă",
+      "items": [
+        "<strong>Formule și formatare.</strong> Formulele, formatele numerelor, fonturile, culorile, bordurile, rândurile și coloanele înghețate și mai multe foi într-un singur spreadsheet funcționează. <strong>Format</strong> arată sau ascunde bara de formatare.",
+        "<strong>Sortare.</strong> Selectați un interval și apăsați <strong>Sortare…</strong>. Sortați după una sau mai multe coloane și bifați <strong>Data has header row</strong> ca titlurile să rămână sus.",
+        "<strong>Filtru.</strong> <strong>Filtru</strong> adaugă un filtru la fiecare coloană. Filtrați după valorile bifate sau după o condiție, precum <strong>Mai mare decât</strong> sau <strong>Textul conține</strong>. Banda de deasupra grilei listează filtrele folosite; <strong>Clear all</strong> le elimină.",
+        "<strong>Find &amp; replace.</strong> Căutați în această foaie, în toate foile sau într-un interval, cu opțiuni de potrivire a majusculelor, a celulelor întregi, de căutare în interiorul formulelor sau de folosire a expresiilor regulate.",
+        "<strong>Fullscreen.</strong> Umple fereastra cu grila."
+      ]
+    },
+    "together": {
+      "title": "Lucrați împreună în ea",
+      "text": [
+        "Toți cei care au foaia de calcul deschisă văd schimbările reciproce pe măsură ce se întâmplă și văd cine este în ea în partea de sus. Dacă se întrerupe conexiunea, puteți continua să tastați. Nessie trimite editările tale din coadă când ești din nou online.",
+        "Dacă cineva mută sau șterge rânduri în timp ce o editare așteaptă, Nessie încearcă să o aplice în locul potrivit. Dacă raportează că o modificare nu a putut fi reaplicată, verificați rândurile afectate înainte de a o introduce din nou."
+      ]
+    },
+    "versions": {
+      "title": "Versiuni și revenirea la ele",
+      "text": [
+        "Un spreadsheet nu are ciornă și nici Publică: ce tastați se salvează imediat. Versiunile sunt plasa dvs. de siguranță."
+      ],
+      "items": [
+        "<strong>Salvează versiunea</strong> salvează o versiune cu nume la care vă puteți întoarce.",
+        "Nessie ia singur o versiune și înainte de orice operațiune distructivă, cum ar fi ștergerea rândurilor, după câteva minute liniștite și la fiecare 200 de modificări. Un banner spune ce s-a întâmplat și cine a făcut-o, cu <strong>Restaurează</strong> alături.",
+        "<strong>Istoric</strong> listează versiunile. Descărcați oricare ca .xlsx sau restaurați una; starea curentă se salvează întâi ca versiune, astfel încât restaurarea nu pierde nimic niciodată."
+      ]
+    },
+    "export": {
+      "title": "Descărcați-o",
+      "steps": [
+        "Apăsați <strong>Exportă</strong>.",
+        "Alegeți <strong>Excel workbook (.xlsx) — every sheet</strong> sau <strong>CSV (.csv) — one sheet, values as displayed</strong> și foaia.",
+        "Apăsați <strong>Descarcă</strong>."
+      ],
+      "after": [
+        "În registrul de lucru Excel, rândurile ascunse de un filtru rămân ascunse. Registrul de lucru nu păstrează regulile de filtrare.",
+        "În aplicația pentru telefon instalată, urmați <downloads>aceiași pași de salvare ca pentru alte descărcări Docs</downloads>."
+      ]
+    },
+    "agents": {
+      "title": "Agenți în spreadsheet-uri",
+      "text": [
+        "Cereți unui agent, într-o conversație, să completeze, să pună în ordine sau să verifice un spreadsheet. Lucrează în același spreadsheet live pe care îl aveți deschis, așa că urmăriți celulele schimbându-se. Modificările unui agent nu așteaptă aprobare: versiunile automate sunt cele care vă permit să le anulați, iar banner-ul vă spune ce agent a făcut ce."
+      ]
+    },
+    "good": {
+      "title": "Bine de știut",
+      "items": [
+        "Celulele îmbinate dintr-un fișier importat se păstrează în fișier, dar nu apar ca îmbinate. Validarea datelor, comentariile de celulă, graficele, imaginile și tabelele pivot nu sunt încă acceptate.",
+        "Un spreadsheet urmează accesul dosarului în care se află, ca orice alt document. Vedeți <documents>Cine poate vedea ce</documents>.",
+        "O modificare a unui spreadsheet nu trezește un agent care urmărește dosarul pentru schimbări."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Un spreadsheet cu un filtru pe coloana Proprietar, un banner de versiune automată, bara de formatare și bara de acțiuni.",
+      "caption": "Un filtru în uz și banner-ul pentru o versiune pe care Nessie a salvat-o înainte ca un agent să șteargă rânduri."
+    },
+    "phone": {
+      "alt": "Același spreadsheet pe telefon.",
+      "caption": "Spreadsheet-urile funcționează și pe telefoane."
+    }
+  }
+}

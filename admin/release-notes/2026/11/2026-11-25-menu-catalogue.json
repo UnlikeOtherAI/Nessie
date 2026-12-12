@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Shared menu columns in the iPhone preview",
+  "changes": [
+    "The iPhone preview uses the same section destinations, menu groups and actions as the web app. It requires iOS 17 or later.",
+    "Integration results can display A2UI Basic cards in SwiftUI. Approval and permissions cards open the message in its conversation."
+  ]
+}

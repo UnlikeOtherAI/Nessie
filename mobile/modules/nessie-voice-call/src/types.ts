@@ -17,6 +17,7 @@ export type NativeVoiceCallPhase =
   | 'failed'
 
 export type NativeVoiceCallState = {
+  ownerKey: string | null
   phase: NativeVoiceCallPhase
   muted: boolean
   /** Present only in `failed`, and already written for a person to read. */
@@ -39,6 +40,7 @@ export type NativeVoiceCallState = {
  * foreground WebView to ask.
  */
 export type NativeVoiceCallProvisioning = {
+  ownerKey: string
   /** Absolute origin of the Nessie API — the WebView's own origin is not it. */
   apiBaseUrl: string
   /** The `nvc1_`-prefixed voice-scoped device credential. */
@@ -57,6 +59,7 @@ export type NativeVoiceCallStateEvent = {
 }
 
 export const IDLE_NATIVE_VOICE_CALL_STATE: NativeVoiceCallState = {
+  ownerKey: null,
   phase: 'idle',
   muted: false,
   error: null,

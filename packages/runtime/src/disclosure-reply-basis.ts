@@ -1,4 +1,8 @@
-import { delegatedSystemDmMemberId } from '@nessie/schemas'
+import {
+  delegatedSystemDmMemberId,
+  parsePrivateAgentHomeKey,
+  parseSharedAgentDmKey,
+} from '@nessie/schemas'
 
 import type { BasisScopeRow } from './disclosure-predicate.js'
 
@@ -16,12 +20,13 @@ import type { BasisScopeRow } from './disclosure-predicate.js'
 
 /**
  * The scope chain a destination surface sits on. Every channel carries a
- * complete, non-nullable chain (organisation → project → team → channel);
+ * chain (organisation → optional project → team → channel);
+ * Clients activity rooms imply their own team and channel, without a project;
  * `@nessie/memory`'s `DestinationScopeChain` is the same shape.
  */
 export type DisclosureDestinationChain = {
   organizationId: string
-  projectId: string
+  projectId: string | null
   teamId: string
   channelId: string
   /**
@@ -57,22 +62,32 @@ type SoleReaderChannel = {
  * of an `agent:` key.
  */
 const privateAgentHomeOwnerId = (channel: SoleReaderChannel): string | null => {
-  if (!channel.dmKey || channel.systemChannelType) return null
-  const [kind, organizationId, ownerUserId, agentId, ...rest] = channel.dmKey.split(':')
-  return kind === 'agent' && organizationId === channel.organizationId && ownerUserId && agentId
-    && rest.length === 0
-    ? ownerUserId
-    : null
+  if (channel.systemChannelType) return null
+  const home = parsePrivateAgentHomeKey(channel.dmKey)
+  return home?.organizationId === channel.organizationId ? home.ownerUserId : null
+}
+
+/**
+ * One person's DM with one shared agent, `{org}:{team}:{person}:agent:{agent}`.
+ * The same deferred constraint trigger holds it to exactly that person: no
+ * route adds anyone to a DM, and the database refuses whatever else tries.
+ */
+const sharedAgentDmMemberId = (channel: SoleReaderChannel): string | null => {
+  if (channel.systemChannelType) return null
+  const dm = parseSharedAgentDmKey(channel.dmKey)
+  return dm?.organizationId === channel.organizationId ? dm.userId : null
 }
 
 /**
  * The person a room's key names as its only possible reader, before its
  * membership is checked — the Personal Assistant's DM, a global agent's home,
- * or a private agent's home. Null for every other room, which lets a caller
- * skip the membership read.
+ * a private agent's home, or a person's DM with a shared agent. Null for every
+ * other room, which lets a caller skip the membership read.
  */
 export const soleReaderCandidateOf = (channel: SoleReaderChannel): string | null =>
-  delegatedSystemDmMemberId(channel) ?? privateAgentHomeOwnerId(channel)
+  delegatedSystemDmMemberId(channel)
+  ?? privateAgentHomeOwnerId(channel)
+  ?? sharedAgentDmMemberId(channel)
 
 /**
  * The person who is a channel's whole read audience, or null.
@@ -80,8 +95,8 @@ export const soleReaderCandidateOf = (channel: SoleReaderChannel): string | null
  * Only a room nobody can join qualifies. A delegated system DM — the Personal
  * Assistant's, or a global agent's home — because `canModifyChannel` refuses
  * every system channel, a new member is placed in standard rooms only, and
- * bootstrap keeps exactly its owner. A private agent's home because the
- * database refuses any other membership. Even so the answer needs two proofs:
+ * bootstrap keeps exactly its owner. A private agent's home and a person's DM
+ * with a shared agent because the database refuses any other membership. Even so the answer needs two proofs:
  * the room's key names the person, and its live membership is that person
  * alone (`members` needs at most two rows to tell). A room that has somehow
  * gained a second member keeps every restriction.
@@ -101,7 +116,7 @@ export const disclosureDestinationOf = (channel: {
   id: string
   members: ReadonlyArray<{ userId: string }>
   organizationId: string
-  projectId: string
+  projectId: string | null
   systemChannelType?: string | null
   teamId: string
 }): DisclosureDestinationChain => ({
@@ -185,7 +200,7 @@ const impliedByDestination = (
   impliedEmailConversationId?: string | null,
 ): BasisScopeRow[] => [
   { scopeId: destination.organizationId, scopeType: 'organization' },
-  { scopeId: destination.projectId, scopeType: 'project' },
+  ...(destination.projectId ? [{ scopeId: destination.projectId, scopeType: 'project' }] : []),
   { scopeId: destination.teamId, scopeType: 'team' },
   { scopeId: destination.channelId, scopeType: 'channel' },
   ...(destination.soleReaderUserId

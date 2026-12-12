@@ -8,7 +8,7 @@ import {
   loadAgentActivity,
   loadAgentMessages,
   loadRunToolCalls,
-} from '../src/sections/agents/services/agent-read-model.js'
+} from '../src/services/agent-read-model.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -87,6 +87,7 @@ runDatabaseTest('an org-owner agent creator cannot read a private human source c
   const ownerVisibility = {
     includeAllOrgChannels: true,
     organizationId: organization.id,
+    teamId: team.id,
     uoaIdentity: undefined,
     userId: creator.id,
   }

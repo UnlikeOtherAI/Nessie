@@ -1,6 +1,7 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type {
-  TaskChecklistRecord,
+  PersonColour,
   TaskDetailRecord,
   TaskPriority,
   TaskRecord as SharedTaskRecord,
@@ -9,8 +10,11 @@ import type {
 
 import { iterationKeys } from '../iterations/keys'
 import { taskKeys } from './keys'
+import { observeProductOperation } from '../../lib/product-usage'
 import { followTicketWorkAfterMove } from '../ticket-work/hooks'
+import type { ApiClient } from '../../lib/api-client'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { patchOptimisticTaskStatus, rollbackOptimisticTaskStatus, type TaskStatusReceipt } from './optimistic-task-status'
 
 export type { TaskPriority, TaskStatus }
 
@@ -24,7 +28,9 @@ export type PresentedTask = TaskDetailRecord
 
 export type AssignableUser = {
   id: string
-  displayName: string
+  displayName: string | null
+  /** The colour the person chose (`person.colour`); absent or null for none. */
+  colour?: PersonColour | null
 }
 
 export const useTasks = (projectId?: string) => {
@@ -36,48 +42,12 @@ export const useTasks = (projectId?: string) => {
   })
 }
 
-export const useTaskChecklist = (taskId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery<TaskChecklistRecord | null>({
-    queryKey: taskKeys.checklist(taskId),
-    queryFn: () => apiClient.get(`/api/v1/tasks/${taskId}/checklist`),
-    enabled: Boolean(taskId),
-  })
-}
-
-export const useApplyTaskChecklist = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { taskId: string; agentId: string; templateId: string }) =>
-      apiClient.post<TaskChecklistRecord>(`/api/v1/tasks/${input.taskId}/checklist`, input),
-    onSuccess: (result, input) => {
-      queryClient.setQueryData(taskKeys.checklist(input.taskId), result)
-      void queryClient.invalidateQueries({ queryKey: taskKeys.checklist(input.taskId) })
-    },
-  })
-}
-
-export const useUpdateTaskChecklistStep = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { taskId: string; stepKey: string; completed: boolean; result?: string | null }) => {
-      const { taskId, stepKey, ...body } = input
-      return apiClient.patch<TaskChecklistRecord>(`/api/v1/tasks/${taskId}/checklist/steps/${stepKey}`, body)
-    },
-    onSuccess: (result, input) => {
-      queryClient.setQueryData(taskKeys.checklist(input.taskId), result)
-      void queryClient.invalidateQueries({ queryKey: taskKeys.checklist(input.taskId) })
-    },
-  })
-}
-
-export const useTaskAssignees = () => {
+export const useTaskAssignees = (options?: { enabled?: boolean }) => {
   const apiClient = useApiClient()
   return useQuery<AssignableUser[]>({
     queryKey: taskKeys.assignees,
     queryFn: () => apiClient.get('/api/v1/tasks/assignees'),
+    enabled: options?.enabled ?? true,
   })
 }
 
@@ -145,7 +115,8 @@ export const useCreateTask = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: CreateTaskInput) => apiClient.post<TaskRecord>('/api/v1/tasks', input),
+    mutationFn: (input: CreateTaskInput) =>
+      observeProductOperation('task_create', () => apiClient.post<TaskRecord>('/api/v1/tasks', input)),
     onSuccess: (_task, input) => {
       void queryClient.invalidateQueries({ queryKey: taskKeys.all })
       // A new ticket of an epic moves its progress, which its open dialog reads.
@@ -240,31 +211,6 @@ export const useAssignTask = () => {
   })
 }
 
-type OptimisticContext = { snapshots: [readonly unknown[], unknown][] }
-
-// Optimistically patch the matching task across every per-project cache so the
-// board reacts instantly; returns the snapshots for rollback on error.
-const optimisticPatch = (
-  queryClient: ReturnType<typeof useQueryClient>,
-  id: string,
-  patch: Partial<TaskRecord>,
-): OptimisticContext => {
-  const snapshots = queryClient.getQueriesData<unknown>({ queryKey: taskKeys.all })
-  for (const [key, data] of snapshots) {
-    // Task checklist reads live under the same root so one task invalidation
-    // reaches them too. Only board/list payloads are task arrays to patch.
-    if (!Array.isArray(data)) continue
-    queryClient.setQueryData(
-      key,
-      data.map((task) => {
-        if (!task || typeof task !== 'object' || !('id' in task)) return task
-        return task.id === id ? { ...task, ...patch } : task
-      }),
-    )
-  }
-  return { snapshots }
-}
-
 // No optimistic cache patch: the board keeps a local ordered copy for instant
 // feedback while dragging, and an optimistic field-only patch (no array reorder)
 // would briefly fight the dropped order. We just persist and refetch.
@@ -285,7 +231,7 @@ export const useMoveTask = () => {
   })
 }
 
-type TransitionContext = OptimisticContext
+type TransitionContext = TaskStatusReceipt[]
 
 export const useTransitionTask = () => {
   const apiClient = useApiClient()
@@ -297,10 +243,10 @@ export const useTransitionTask = () => {
     // instant; roll back on failure (e.g. a transition the API rejects).
     onMutate: async (input) => {
       await queryClient.cancelQueries({ queryKey: taskKeys.all })
-      return optimisticPatch(queryClient, input.id, { status: input.status })
+      return patchOptimisticTaskStatus(queryClient, input.id, input.status)
     },
     onError: (_error, _input, context) => {
-      context?.snapshots.forEach(([key, data]) => queryClient.setQueryData(key, data))
+      if (context) rollbackOptimisticTaskStatus(queryClient, context)
     },
     onSettled: (_task, _error, input) => {
       refreshPresentedTask(queryClient, input.id)
@@ -310,20 +256,43 @@ export const useTransitionTask = () => {
   })
 }
 
-/**
- * Exactly these tickets, as this viewer may read them — one page of a ticket
- * list shown in a conversation. The server leaves out a ticket the viewer may
- * not read rather than refusing the page, so the answer can be shorter than the
- * ids asked for; it comes back in the server's order, never the list's.
- */
+// The ids endpoint accepts 50 at a time. Compare may span a whole 200-ticket
+// pointer; never issue an empty request or substitute a broader board query.
+export const readListedTasks = async (client: ApiClient, ids: readonly string[]) => {
+  const tasks: TaskRecord[] = []
+  for (let i = 0; i < ids.length; i += 50) {
+    const batch = ids.slice(i, i + 50).map(encodeURIComponent).join(',')
+    tasks.push(...await client.get<TaskRecord[]>(`/api/v1/tasks?ids=${batch}`))
+  }
+  return tasks
+}
+
 export const useListedTasks = (taskIds: readonly string[]) => {
   const apiClient = useApiClient()
   return useQuery<TaskRecord[]>({
-    placeholderData: keepPreviousData,
     queryKey: taskKeys.listed(taskIds.join(',')),
-    queryFn: () => apiClient.get(`/api/v1/tasks?ids=${taskIds.map(encodeURIComponent).join(',')}`),
+    queryFn: () => readListedTasks(apiClient, taskIds),
     enabled: taskIds.length > 0,
     staleTime: 30_000,
+    refetchOnReconnect: 'always',
+    refetchOnMount: 'always',
+  })
+}
+
+export const useSetTicketPriority = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...change }: { id: string; priority: TaskPriority;
+      expectedRevision: string; expectedPriority: TaskPriority }) =>
+      apiClient.post<{ id: string; priority: TaskPriority; updatedAt: string }>(`/api/v1/tasks/${id}/priority`, change),
+    onSettled: async (_result, _error, { id }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: taskKeys.all }),
+        queryClient.invalidateQueries({ queryKey: taskKeys.presented(id) }),
+        queryClient.invalidateQueries({ queryKey: iterationKeys.all }),
+      ])
+    },
   })
 }
 

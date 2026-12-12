@@ -10,7 +10,7 @@ import {
   commsAccountStatus,
   mailboxAccountStatus,
   ticketsAccountStatus,
-} from '../src/sections/identity/services/accounts/account-status.js'
+} from '../src/services/accounts/account-status.js'
 
 // Every store's own status maps onto one of five words, each with a sentence
 // that names the remedy and the remedy's code. The table below is the whole

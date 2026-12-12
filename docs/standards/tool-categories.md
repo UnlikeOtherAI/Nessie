@@ -29,6 +29,18 @@ file is the rule**.
   (`ToolPicker`, `readOnly` for a viewer who cannot change a tool); the
   separate read-only renderer that used to exist had drifted to its own
   grouping, its own cards and no search at all.
+- **`calendarRead` is a declaration beside the category, not a category.**
+  A builtin that only reads a calendar — the person's own or the team's week,
+  never another address — declares `calendarRead: true` and stays in
+  `email-calendar`. A supervised member's agents keep exactly these while the
+  rest of the category is withheld
+  ([member agent rules](member-agent-rules.md#calendar-reading)); a new
+  calendar read declares it, or it is withheld.
+- **`coding-sessions` holds the protected coding-session permissions.**
+  The agent’s Advanced → Access picker separates these from computer pairing
+  and local programs in `executors`. Read, execute and named-operation grants
+  remain independent, and the group stays in `EFFECTFUL_TOOL_CATEGORY_IDS`.
+  Categorisation grants no source authority or runtime availability.
 - **`clients` and `social` are Clients' two categories.** `clients_list`,
   `clients_read`, `clients_reply` and `clients_handover` answer customers'
   private messages; `social_comments_list`, `social_comment_reply` and
@@ -38,6 +50,19 @@ file is the rule**.
   holds them only with reach — a customer's or a comment's wake of that
   channel, or a person who may handle it
   ([clients-meta-channels.md](clients-meta-channels.md)).
+- **`newsletter` is Clients › Newsletter's, and not a corner of `clients`.**
+  Its nine tools prepare a campaign and read what came of it; none sends
+  ([newsletter.md](newsletter.md#agents)). A customer's wake holds every
+  `clients` tool, so a tool that reaches a team's campaigns or the people they
+  went to cannot be one: a stranger's message would reach it. The category is
+  in `EFFECTFUL_TOOL_CATEGORY_IDS`, because a draft is something the team acts
+  on, and a run holds the tools only with somebody to act for — a person, or
+  a follow-up wake's reads of its own campaign.
+- **`kb_page_presence` is `knowledge`, and serves spreadsheets too.** Who is in
+  a page is asked where a person would look for it — beside `kb_page_read` —
+  and one tool answers for a document or a spreadsheet by `pageId`; there is
+  no `sheet_*` twin. The `knowledge` operating guide names it before an edit
+  ([collaboration presence](collaboration-presence.md#agents)).
 - **`spreadsheets` is its own category, not a corner of `knowledge`.**
   The twelve `sheet_*` builtins (`sheet_describe`, `sheet_read_range`,
   `sheet_find`, `sheet_replace`, `sheet_write_range`, `sheet_format_range`,
@@ -67,3 +92,12 @@ file is the rule**.
   `false` or `mixed`), ordered by DeepCRM's `order` and labelled by its
   `label`. No group name or order is written in Nessie, and still never a
   prefix. The rule in full is [DeepCRM](deepcrm.md).
+- **A person's provider files sit with Nessie's own.** Google Drive, Docs and
+  Slides tools and Microsoft's OneDrive and SharePoint reads are `files`;
+  Google Sheets and Excel tools are `spreadsheets`. One place to look for
+  "files" or "spreadsheets", whichever account holds them; their writes are
+  approval-gated, which puts them in the effect ledger whatever the category
+  ([Google Workspace](google-workspace.md#drive-docs-sheets-and-slides),
+  [Microsoft 365](microsoft-365.md)).
+- Finance does not introduce a second category allow-list. Existing tool grants
+  apply; see [financial guidance](financial-guidance.md).

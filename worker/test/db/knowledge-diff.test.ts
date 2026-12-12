@@ -24,7 +24,7 @@ const agentContext = (prisma: PrismaClient, s: TicketWorkSeed): BuiltinToolRunti
   },
   agentId: s.agentId,
   agentKind: 'shared',
-  channel: { id: s.channelId, organizationId: s.organizationId, projectId: s.projectId },
+  channel: { id: s.channelId, organizationId: s.organizationId, owningTeamId: s.teamId, projectId: s.projectId },
   consumedSources: createConsumedSourceSink(),
   ledgerIdentity: null,
   prisma,

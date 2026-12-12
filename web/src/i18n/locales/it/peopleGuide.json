@@ -1,0 +1,325 @@
+{
+  "intro": "Accedi al tuo team, accetta un invito o passa a un altro team a cui puoi accedere. Apri People per vedere chi è nel team attuale e, se lo gestisci, concedi o rimuovi l'accesso.",
+  "figures": {
+    "calendar": {
+      "alt": "La pagina Calendario con una riga per persona: blocchi occupati, tratteggio per le assenze e per il tempo fuori orario di lavoro, tre righe che dicono perché non viene mostrato alcun calendario e un blocco verde libero nella prima riga.",
+      "caption": "Liberi tutti mostra quando tutte le persone il cui calendario può essere verificato lavorano e sono libere."
+    },
+    "nessieCalendars": {
+      "alt": "La pagina Calendario con un calendario del team come riga sopra le persone, con un evento, e lo stesso evento nella riga di una persona che nomina.",
+      "caption": "Un calendario del team è una riga sopra le persone. I suoi eventi occupano il tempo delle persone che nominano."
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "Accedi al tuo team",
+      "steps": [
+        "Apri l'indirizzo del team che ti ha fornito la tua organizzazione. Se sei stato invitato via email, inizia con il collegamento in quella email.",
+        "Premere <strong>Entra</strong> quando viene offerto e seguire i passaggi di accesso. Se la tua organizzazione fornisce un'opzione di accesso separata, usa quella opzione.",
+        "Se ti viene chiesto di scegliere un team, seleziona quello che vuoi aprire. Se il tuo dispositivo offre <strong>Continua nel browser</strong>, completa l'accesso lì."
+      ],
+      "after": [
+        "Se non puoi aprire il team, verifica che hai usato l'account che la tua organizzazione si aspetta. Se ancora non puoi entrare, chiedi all'amministratore del team di verificare il tuo accesso."
+      ]
+    },
+    "switchTeams": {
+      "title": "Passa tra team o account",
+      "steps": [
+        "Aprire il nome o l'immagine del team attuale per aprire <strong>Teams</strong>.",
+        "Seleziona il team che vuoi. Il selettore può includere team da altri account già collegati su questo dispositivo.",
+        "Per accedere con un altro account, apri il menu del tuo account e scegli <strong>Aggiungi un altro account</strong>."
+      ],
+      "after": [
+        "Se Nessie richiede ulteriori verifiche quando passi, accedi di nuovo per quel team. Dopo il passaggio, verifica il nome del team prima di aprire People o condividere lavoro."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Accetta un invito",
+      "steps": [
+        "Aprire l'email di invito e seguire il suo link. Accedi con l'indirizzo email che l'ha ricevuta.",
+        "Se sei già collegato con quel account, puoi anche aprire <strong>Teams</strong> → <strong>Invitations</strong> e premere <strong>Accetta</strong> accanto al team.",
+        "Verifica il nome del team quando Nessie lo apre."
+      ],
+      "after": [
+        "Se un invito non è più valido, chiedi alla persona che ti ha invitato di verificare <strong>Pending invitations</strong> o di inviare un nuovo invito."
+      ]
+    },
+    "where": {
+      "title": "Dove trovarlo",
+      "items": [
+        "<strong>Admin</strong> nella barra laterale → <strong>Persone</strong>.",
+        "<strong>Admin</strong> → <strong>Panoramica</strong>: quando ci sono inviti in attesa, la loro riga apre Persone su <strong>Inviti in attesa</strong>."
+      ],
+      "after": [
+        "La pagina mostra sempre il team in cui stai lavorando. Per vedere le persone di un altro team, passa a quel team con il selettore dei team e apri di nuovo Persone."
+      ]
+    },
+    "team": {
+      "title": "Vedere chi fa parte del team",
+      "text": [
+        "<strong>Membri</strong> elenca tutte le persone del team con il loro indirizzo email e il loro ruolo nel team."
+      ],
+      "steps": [
+        "Premi su una persona per aprirla.",
+        "Scegli un <strong>Ruolo</strong> per salvarlo immediatamente, o premere <strong>Remove from team</strong> e confermare. La rimozione si applica solo a questo team."
+      ],
+      "after": [
+        "Vedi questi controlli solo se puoi modificare i membri del team."
+      ]
+    },
+    "invite": {
+      "title": "Invitare qualcuno",
+      "steps": [
+        "Premi <strong>Invita persone</strong>.",
+        "Scegli <strong>Dalla tua organizzazione</strong> e cerca un nome, oppure scegli <strong>Invita via email</strong> e inserisci l’indirizzo.",
+        "Seleziona un membro esistente per aggiungerlo a questo team, o premere <strong>Send invitation</strong> per inviare a una nuova persona un link per entrare."
+      ],
+      "after": [
+        "Apri il selettore dei team per accettare o rifiutare un invito che hai ricevuto.",
+        "Aprire l'invito sotto <strong>Pending invitations</strong> per verificare il team e la data di scadenza quando sono mostrati. Se gestisci quel invito, premere <strong>Resend</strong> o <strong>Cancel invitation</strong>.",
+        "Se Nessie richiede un pagamento o dice che non ci sono posti disponibili, vedere <billing>Seats and invitations</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Concedere ai persone accesso automatico al team",
+      "text": [
+        "Se <strong>Automatic team access after sign-in</strong> appare sotto <strong>Admin</strong> → <strong>People</strong>, puoi usare un dominio di email aziendale verificato per aggiungere persone ai team quando accedono."
+      ],
+      "steps": [
+        "Come amministratore dell'organizzazione, premere <strong>Add a domain</strong> e inserire un dominio che la tua organizzazione controlla.",
+        "Aggiungere il record TXT che Nessie ti fornisce al tuo DNS. Premere <strong>Check DNS now</strong>, poi verificare di nuovo almeno dieci minuti dopo.",
+        "Scegliere <strong>Teams to add people to</strong>. Attivare <strong>Add people from [domain] automatically</strong> e confermare con <strong>Turn on and add people</strong>."
+      ],
+      "after": [
+        "Le persone entrano come membri dei team scelti. I membri esistenti che corrispondono vengono aggiunti in background quando lo attivi. Mettere in pausa la regola interrompe l'aggiunta di nuove persone. Le persone che hanno già entrato mantengono il loro accesso."
+      ]
+    },
+    "organisation": {
+      "title": "Gestire tutte le persone dell’organizzazione",
+      "text": [
+        "Proprietari e amministratori dell’organizzazione hanno una scheda in più, <strong>Tutti nell’organizzazione</strong>. Elenca ogni persona con il suo ruolo nell’organizzazione e i team in cui si trova."
+      ],
+      "steps": [
+        "Apri <strong>Tutti nell’organizzazione</strong> e premi su una persona.",
+        "Cambiare il loro <strong>Organisation role</strong>, o scegliere tra i team che gestisci sotto <strong>Team access</strong>. Ogni modifica viene salvata mentre la fai.",
+        "Premi <strong>Disattiva nell’organizzazione</strong> per sospendere il suo accesso a tutti i team. Puoi riattivarla in seguito."
+      ],
+      "after": [
+        "Per proprietari e amministratori, <strong>Inviti in attesa</strong> elenca gli inviti di tutti i team dell’organizzazione, ciascuno con il nome del suo team."
+      ]
+    },
+    "accessLevels": {
+      "title": "Scegliere il livello di accesso giusto",
+      "text": [
+        "In Amministrazione → Persone scegli le sezioni accessibili per impostazione predefinita. Apri la scheda di una persona per consentire o negare una sezione. Le modifiche alle impostazioni predefinite valgono anche per i nuovi membri. Documenti e Canali sono sempre disponibili. Finanza mantiene permessi separati.",
+        "Usare <strong>Role</strong> su <strong>Members</strong> per cambiare l'accesso in questo team. Usare <strong>Organisation role</strong> su <strong>Everyone in the organisation</strong> per responsabilità a livello di organizzazione. I ruoli e le azioni disponibili dipendono dalle tue autorizzazioni."
+      ],
+      "items": [
+        "<strong>Owner</strong> e <strong>Admin</strong> sono ruoli di gestione. Gli owner e gli admin dell'organizzazione possono amministrare l'organizzazione e, per il billing ospitato, gestire i suoi pagamenti. Un ruolo di gestione del team si applica a quel team.",
+        "<strong>Member</strong> è il ruolo ordinario per una persona che lavora nel team. <strong>Viewer</strong>, quando offerto, concede un accesso più limitato.",
+        "I team <strong>Organisation-wide</strong> includono tutti nell'organizzazione, inclusi i futuri membri. I loro owner e admin vengono dall'organizzazione, quindi People non ha un elenco di membri separato per quel team."
+      ],
+      "after": [
+        "Passare al team a cui appartiene il lavoro prima di aprirlo. All'interno di quel team, ciò che una persona può aprire dipende ancora dal suo accesso al progetto, alla conversazione o all'altro elemento."
+      ]
+    },
+    "inactive": {
+      "title": "Mostrare le persone inattive",
+      "text": [
+        "Le persone con l’accesso sospeso non compaiono nelle liste. Per vederle, attiva <strong>Mostra inattivi</strong> alla fine della riga delle schede, su <strong>Membri</strong> o su <strong>Tutti nell’organizzazione</strong>. La lista mostra allora le persone disattivate al posto di quelle attive.",
+        "Per ridare l’accesso a qualcuno, un proprietario o un amministratore attiva l’interruttore, apre la persona su <strong>Tutti nell’organizzazione</strong> e preme <strong>Riattiva nell’organizzazione</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Vedere chi è libero e pianificare una riunione",
+      "text": [
+        "<strong>Calendario</strong> mostra il tempo del tuo team in una sola pagina: una riga per persona, con le ore della giornata in orizzontale. Un blocco colorato è un momento in cui la persona è occupata. Il tratteggio indica il tempo in cui è assente o non lavora. Un blocco verde nella prima riga, <strong>Liberi tutti</strong>, è un momento in cui tutte le persone mostrate lavorano e sono libere.",
+        "Ogni persona sceglie che cosa il team vede del suo calendario: <strong>Titoli, luoghi e invitati</strong>, <strong>Titoli e luoghi</strong>, <strong>Solo occupato</strong> o <strong>Niente</strong>. Nessuno può cambiare questa scelta al posto di un altro, nemmeno un proprietario o un amministratore. L’orario di lavoro e le assenze sono sempre mostrati."
+      ],
+      "steps": [
+        "Apri <strong>Clienti</strong> e premi <strong>Panoramica</strong>, sotto <strong>Calendari</strong>. In <strong>Il tuo calendario</strong>, premi <strong>Collega Google Calendar</strong> o <strong>Collega Outlook</strong> per mostrare anche il tuo tempo. Il tuo account compare poi sotto <strong>Calendari</strong>: premilo per aprire la tua settimana.",
+        "Scegli <strong>Giorno</strong> o <strong>Settimana</strong>. Premi <strong>Tutti</strong> per scegliere le persone da mostrare, oppure premi un nome per vedere la settimana di quella persona.",
+        "Controlla <strong>Il tuo orario di lavoro</strong>. All’inizio è dal lunedì al venerdì, dalle 9:00 alle 17:00: cambia gli orari, oppure togli la spunta da un giorno in cui non lavori. Aggiungi le ferie in <strong>Assenze</strong>. L’orario di lavoro è nel tuo fuso orario.",
+        "Scegli la durata della riunione, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, poi premi un blocco verde in <strong>Liberi tutti</strong> oppure premi <strong>Pianifica una riunione</strong>.",
+        "Dai un titolo alla riunione, controlla gli invitati e premi <strong>Crea e invita</strong>. La riunione viene aggiunta al tuo calendario, ed è il tuo calendario a inviare gli inviti."
+      ],
+      "after": [
+        "Una riga che dice <strong>Nessun calendario collegato</strong>, <strong>Il calendario non può essere letto in questo momento</strong> o <strong>Non mostra al team nulla del suo calendario</strong> non viene mai contata come libera. Puoi comunque invitare quella persona.",
+        "Gli agenti vedono il calendario del team solo per quanto ciascuno lo mostra, e solo per la persona per cui lavorano. Un agente chiede prima di inviare gli inviti."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Tenere un calendario in Nessie",
+      "text": [
+        "Alcune cose non sono nel calendario Google o Outlook di nessuno: chiusure aziendali, turni di reperibilità, una sala riunioni, un lancio. Tienile in un calendario in Nessie. Un <strong>Calendario del team</strong> è per tutto il team, un <strong>Calendario di progetto</strong> per le persone di un progetto.",
+        "Un evento occupa il tempo solo delle persone che nomina. Spunta <strong>Tutto il team</strong> per una chiusura aziendale, oppure nessuno per una data che è solo un promemoria. Non viene inviato nulla a nessuno."
+      ],
+      "steps": [
+        "In <strong>Calendario</strong>, scorri fino a <strong>Calendari tenuti in Nessie</strong>. Scrivi un nome sotto <strong>Nuovo calendario</strong>, scegli <strong>Tutto il team</strong> o un progetto e premi <strong>Crea calendario</strong>.",
+        "Il calendario compare come riga sopra le persone. Premi il più accanto al suo nome per aggiungere un evento. Compare anche nel menu, sotto <strong>Calendari</strong>: premilo lì per vedere solo quel calendario.",
+        "Dai all’evento un titolo e un orario, spunta le persone a cui occupa il tempo e premi <strong>Salva evento</strong>. Spunta <strong>In quel periodo sono assenti, per esempio per una festività</strong> per mostrare quelle persone come assenti.",
+        "Premi un evento per modificarlo o rimuoverlo. Accanto al nome di un calendario, <strong>Rinomina</strong> gli dà un nuovo nome e <strong>Rimuovi</strong> lo rimuove con i suoi eventi."
+      ],
+      "after": [
+        "Nessun calendario Google o Outlook? Premi <strong>Tieni il tuo calendario in Nessie</strong>. Il team vede quando sei occupato, per quanto scegli tu, e vieni contato in <strong>Liberi tutti</strong>."
+      ]
+    },
+    "supervised": {
+      "title": "Membri supervisionati",
+      "text": [
+        "Gli amministratori di un team possono segnare un membro ordinario come supervisionato. Da quel momento possono leggere le sue conversazioni con gli agenti, parola per parola, senza prendervi parte. Il membro lo sa: ognuna di queste conversazioni mostra <strong>Gli amministratori di questo team possono leggere questa conversazione.</strong>",
+        "Si possono leggere solo le conversazioni in cui c’è un agente: le conversazioni del membro con gli agenti e i gruppi di cui fa parte un agente. Le conversazioni solo tra persone restano private. In un gruppo in cui un agente è entrato più tardi, si può leggere solo ciò che è stato detto dopo il suo arrivo. Le conversazioni con il suo Assistente personale non sono incluse."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Segnare un membro come supervisionato",
+      "steps": [
+        "In <strong>Membri</strong>, fai clic sulla persona.",
+        "In <strong>Supervisione</strong>, attiva <strong>Supervisionato</strong>.",
+        "Se vuoi, scegli la sua <strong>Età</strong>. Gli agenti la usano per calibrare le risposte."
+      ],
+      "after": [
+        "Su un Nessie che la tua organizzazione ospita senza servizio di accesso, scegli invece <strong>Supervisione</strong> dal menu nella riga della persona.",
+        "Possono farlo solo gli amministratori del team, e mai per sé stessi. Proprietari e amministratori non possono essere supervisionati."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Invitare qualcuno come membro supervisionato",
+      "steps": [
+        "Fai clic su <strong>Invita persone</strong> e scegli <strong>Invita via email</strong>.",
+        "Inserisci l’indirizzo, spunta <strong>Invita come membro supervisionato</strong> e, se vuoi, scegli la sua età.",
+        "Fai clic su <strong>Invia invito</strong>."
+      ],
+      "after": [
+        "È supervisionato dal momento in cui entra. Se Nessie non può mandargli un invito, per esempio perché può già entrare senza, aggiungilo prima e poi segnalo come supervisionato."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Leggere le sue conversazioni",
+      "steps": [
+        "In <strong>Membri</strong>, fai clic sulla persona e poi su <strong>Leggi le conversazioni</strong>.",
+        "Scegli una conversazione in <strong>Conversazioni con agenti</strong>."
+      ],
+      "after": [
+        "Puoi solo leggere. Non puoi scrivere né rispondere a nulla e non compari mai nella conversazione. <strong>Cosa hanno ricordato gli agenti</strong> mostra ciò che gli agenti hanno appreso in queste conversazioni.",
+        "<strong>Non controllato</strong> su una conversazione significa che Nessie non è riuscita a controllare le ultime risposte per vedere se c’è qualcosa che dovresti sapere. Leggila tu.",
+        "I messaggi più recenti del membro compaiono quando Nessie ha controllato la risposta dell’agente, oppure dopo due minuti se nessun agente risponde."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Cosa non può fare un membro supervisionato",
+      "items": [
+        "Aggiungere, rimuovere o modificare agenti.",
+        "Collegare un’app o un account.",
+        "Invitare o rimuovere persone.",
+        "Rispondere a un’approvazione o premere un pulsante di una scheda che agisce per lui, come <strong>Invia</strong> su una bozza di email.",
+        "Modificare la supervisione, le indicazioni o gli orari.",
+        "Mostrare o copiare il valore di una chiave di accesso."
+      ],
+      "after": [
+        "Gli agenti che lavorano per un membro supervisionato non possono usare email, chiamate, social network, Clienti, newsletter, un browser o le app collegate, e non possono progettare agenti. Possono comunque leggere il calendario del membro e la settimana del team."
+      ]
+    },
+    "memberRules": {
+      "title": "Indicazioni, orari e agenti per un membro",
+      "text": [
+        "Nella stessa finestra, sotto <strong>Supervisione</strong>, gli amministratori di un team decidono come lavorano gli agenti per un membro. Indicazioni e orari valgono per qualsiasi membro ordinario. La scelta dei suoi agenti è per i membri supervisionati."
+      ]
+    },
+    "guidance": {
+      "title": "Indicazioni",
+      "text": [
+        "Le indicazioni sono istruzioni con parole tue che gli agenti seguono quando lavorano per questo membro, per esempio «Dai suggerimenti, non risposte.» Ogni riga vale per tutti gli agenti o per uno."
+      ],
+      "steps": [
+        "In <strong>Indicazioni</strong>, scrivi la riga.",
+        "In <strong>Per</strong>, scegli <strong>Tutti gli agenti</strong> o un agente.",
+        "Fai clic su <strong>Aggiungi</strong>."
+      ],
+      "after": [
+        "<strong>Per tutti i membri supervisionati</strong> raccoglie righe che valgono insieme per tutti i membri supervisionati del team.",
+        "Il membro vede che ci sono indicazioni, ma non cosa dicono. Una modifica vale dalla prossima risposta che un agente inizia. Puoi anche chiedere al tuo assistente personale di aggiungere una riga per un membro."
+      ]
+    },
+    "hours": {
+      "title": "Orari",
+      "steps": [
+        "In <strong>Orari</strong>, attiva <strong>Rispondere solo in orari stabiliti</strong>.",
+        "Scegli i <strong>Giorni</strong>, gli orari <strong>Dalle</strong> e <strong>Alle</strong> e il <strong>Fuso orario</strong>."
+      ],
+      "after": [
+        "Fuori da questi orari gli agenti del membro non rispondono e non viene addebitato nulla. Quando il membro scrive, l’agente risponde una volta per dire quando torna. Orari che finiscono prima di iniziare proseguono oltre la mezzanotte."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agenti che può usare",
+      "text": [
+        "Per un membro supervisionato, <strong>Agenti che può usare</strong> elenca gli agenti del team. Spunta quelli con cui può parlare. Se non ne spunti nessuno, può usarli tutti. Il suo assistente personale è sempre disponibile.",
+        "Un agente non spuntato non gli viene proposto e non gli risponde, nemmeno in una conversazione di gruppo."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Avvisi su un membro supervisionato",
+      "text": [
+        "Dopo ogni risposta a un membro supervisionato, Nessie valuta se la conversazione ha preso una piega che gli amministratori del team dovrebbero conoscere. Se è così, ogni amministratore riceve una voce nella sua campanella: <strong>Da sapere</strong> sul membro, con una riga che spiega perché. La voce apre la conversazione. Il membro non riceve mai l’avviso. Gli avvisi arrivano solo dalle conversazioni che gli amministratori possono leggere."
+      ],
+      "steps": [
+        "Apri il menu del tuo account → <strong>Le tue impostazioni</strong> → <strong>Notifiche</strong>.",
+        "In <strong>Membri supervisionati</strong>, scegli i tipi di avviso che vuoi."
+      ],
+      "items": [
+        "<strong>Sicurezza</strong> — qualcuno potrebbe essere in pericolo, ferito o maltrattato, o gli viene chiesto ciò che non andrebbe chiesto. Sempre attivo.",
+        "<strong>Disagio</strong> — è profondamente infelice o spaventato, e non gli passa.",
+        "<strong>Le tue indicazioni</strong> — qualcosa che, secondo le indicazioni che hai scritto, deve arrivare a te.",
+        "<strong>Aggirare una regola</strong> — continua a cercare di aggirare una regola dopo che gli è stato detto che vale."
+      ],
+      "after": [
+        "Finché non scegli, ricevi Sicurezza, Disagio e Le tue indicazioni. Il link <strong>Scegli quali avvisi ricevere.</strong>, accanto alle conversazioni di un membro, apre le stesse impostazioni. Le notifiche silenziate e le ore di silenzio zittiscono i tuoi dispositivi, mai la voce nella campanella."
+      ]
+    },
+    "safeguarding": {
+      "title": "Quando un membro supervisionato dice che un amministratore potrebbe fargli del male",
+      "text": [
+        "A volte la persona che, secondo un membro supervisionato, gli fa del male è uno degli amministratori del team. Avvisare gli amministratori potrebbe allora mettere in pericolo il membro. Quando Nessie ritiene che un amministratore possa essere la fonte del danno:"
+      ],
+      "items": [
+        "Nessuno nel team riceve avvisi o viene a sapere qualcosa.",
+        "La conversazione viene sottratta agli amministratori del team: non c’è più quando leggono le conversazioni del membro.",
+        "La conversazione passa a una persona di Nessie che si occupa di tutela dei minori, esterna alla tua organizzazione."
+      ],
+      "after": [
+        "La conversazione del membro non cambia. Nessun amministratore può disattivare questa regola.",
+        "Nessie non è un servizio di emergenza. Se qualcuno è in pericolo adesso, chiama il numero di emergenza locale."
+      ]
+    },
+    "words": {
+      "title": "Il significato delle parole",
+      "items": [
+        "<strong>Membri</strong> — le persone del team in cui stai lavorando.",
+        "<strong>Inviti in attesa</strong> — inviti che nessuno ha ancora accettato.",
+        "<strong>Tutti nell’organizzazione</strong> — ogni persona in ogni team. Solo proprietari e amministratori.",
+        "<strong>Mostra inattivi</strong> — mostra le persone disattivate al posto di quelle attive.",
+        "<strong>Disattivato</strong> — la persona non può usare nessun team dell’organizzazione finché non viene riattivata.",
+        "<strong>Proprietario</strong>, <strong>Admin</strong>, <strong>Membro</strong>, <strong>Visualizzatore</strong> — il ruolo di una persona, nel team o nell’organizzazione.",
+        "<strong>Supervisionato</strong> — gli amministratori del team possono leggere le conversazioni di questo membro con gli agenti, e il membro lo sa. Le conversazioni con il suo Assistente personale non sono incluse.",
+        "<strong>Non controllato</strong> — Nessie non è riuscita a controllare le ultime risposte di una conversazione per vedere se un amministratore dovrebbe sapere qualcosa."
+      ]
+    },
+    "good": {
+      "title": "Da sapere",
+      "items": [
+        "I team sono separati. Persone mostra un team alla volta, e solo proprietari e amministratori vedono l’intera organizzazione.",
+        "Rimuovere qualcuno da un team non lo rimuove dall’organizzazione.",
+        "Il proprietario dell’organizzazione non può essere disattivato.",
+        "La supervisione appartiene a un team. Un membro supervisionato nel tuo team non è supervisionato negli altri team dell’organizzazione.",
+        "Se un membro supervisionato diventa proprietario o amministratore, nessuno può più leggere le sue conversazioni."
+      ]
+    },
+    "enterprise": {
+      "title": "Usare un indirizzo personalizzato per il team",
+      "steps": [
+        "In Admin → Enterprise salva il dominio, aggiungi i record DNS indicati e seleziona Verifica DNS. Il vecchio indirizzo del team continua a funzionare."
+      ]
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { ChannelActionButton } from '../interface/ChannelActionButton'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord, PersonalAssistantPresenceParticipant } from '../../../lib/api-client'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -39,7 +40,7 @@ type CurrentAgentRowProps = {
   agent: AgentRecord
   /**
    * `ChannelRecord.viewerCanManageAgents` — organisation owner or admin
-   * standing, which `DELETE /api/agents/:agentId/bindings/:channelId` requires.
+   * standing, which `DELETE /api/v1/agents/:agentId/bindings/:channelId` requires.
    * Only the removal is gated, and without the standing it is shown disabled:
    * everyone in the channel may see which agents are in it, and copying one is
    * its own, wider permission.
@@ -84,7 +85,7 @@ export const CurrentAgentRow = ({
       </Pill>
       <div className="flex items-center gap-1">
         {isGlobalAgent(agent) ? null : (
-          <button
+          <ChannelActionButton nativeLabel={t('members.cloneAgent')} nativeIcon="clone"
             className={agentActionBtnClass}
             disabled={clonePending}
             onClick={() => onClone(agent.id)}
@@ -92,17 +93,17 @@ export const CurrentAgentRow = ({
             type="button"
           >
             <CloneIcon />
-          </button>
+          </ChannelActionButton>
         )}
-        <button
+        <ChannelActionButton nativeLabel={t('members.viewAgent')} nativeIcon="inspect"
           className={agentActionBtnClass}
           onClick={() => onView(agent.id)}
           title={t('members.viewAgent')}
           type="button"
         >
           <ViewIcon />
-        </button>
-        <button
+        </ChannelActionButton>
+        <ChannelActionButton nativeLabel={t('overhaul.removeAgentFromChannel', { name: agent.name })} nativeIcon="remove"
           aria-label={t('overhaul.removeAgentFromChannel', { name: agent.name })}
           className={`${actionBtnClass} text-[color:var(--tx3)] hover:bg-[color:var(--danger-soft)] hover:text-[color:var(--danger-text)] disabled:opacity-40`}
           data-testid="channel-agent-remove"
@@ -112,7 +113,7 @@ export const CurrentAgentRow = ({
           type="button"
         >
           <CloseIcon className="h-3.5 w-3.5" />
-        </button>
+        </ChannelActionButton>
       </div>
     </div>
   )
@@ -143,9 +144,9 @@ export const CurrentPersonalAssistantRow = ({
     <div className={rowClass} data-testid={`personal-assistant-presence-${presence.id}`}>
       <AgentAvatar
         agent={{
-          avatarAttachmentId: presence.avatarAttachmentId,
           id: presence.agentId,
           name: presence.displayName,
+          personalAssistantPrincipalId: presence.principalUserId,
           role: t('members.personalAssistant'),
         }}
         size="sm"
@@ -163,14 +164,14 @@ export const CurrentPersonalAssistantRow = ({
         PA
       </Pill>
       {isMine ? (
-        <button
+        <ChannelActionButton nativeLabel={t('members.remove')} nativeIcon="remove"
           className={`${actionBtnClass} text-[color:var(--tx3)] hover:bg-[color:var(--danger-soft)] hover:text-[color:var(--danger-text)]`}
           disabled={removePending}
           onClick={onRemove}
           type="button"
         >
         {t('members.remove')}
-        </button>
+        </ChannelActionButton>
       ) : null}
     </div>
   )
@@ -180,7 +181,7 @@ type AvailableAgentRowProps = {
   agent: AgentRecord
   /**
    * `ChannelRecord.viewerCanManageAgents` — organisation owner or admin
-   * standing, which `POST /api/agents/:agentId/bindings` requires. Without it
+   * standing, which `POST /api/v1/agents/:agentId/bindings` requires. Without it
    * the row stays, because the agent is worth seeing and copying it is a wider
    * permission, and "Add" is shown disabled with who can use it rather than
    * pressed into a 403.
@@ -220,7 +221,7 @@ export const AvailableAgentRow = ({
       {isGlobalAgent(agent) ? null : <AgentVisibilityPill visibility={agent.visibility} />}
       <div className="flex items-center gap-1">
         {isGlobalAgent(agent) ? null : (
-          <button
+          <ChannelActionButton nativeLabel={t('members.cloneAgent')} nativeIcon="clone"
             className={agentActionBtnClass}
             disabled={clonePending}
             onClick={() => onClone(agent.id)}
@@ -228,9 +229,9 @@ export const AvailableAgentRow = ({
             type="button"
           >
             <CloneIcon />
-          </button>
+          </ChannelActionButton>
         )}
-        <button
+        <ChannelActionButton nativeLabel={t('overhaul.addAgentToChannel', { name: agent.name })} nativeIcon="add"
           aria-label={t('overhaul.addAgentToChannel', { name: agent.name })}
           className={[
             actionBtnClass,
@@ -244,7 +245,7 @@ export const AvailableAgentRow = ({
           type="button"
         >
           {t('overhaul.add')}
-        </button>
+        </ChannelActionButton>
       </div>
     </div>
   )

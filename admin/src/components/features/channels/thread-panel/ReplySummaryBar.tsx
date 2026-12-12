@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next'
+import { UnreadBadge } from '../../../primitives/UnreadBadge'
 import { UserAvatar } from '../../../shared/UserAvatar'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { formatRelativeTime } from '../../workflows/presentation'
+import { preloadThreadReplyPanel } from './LazyThreadReplyPanel'
 import type { ThreadParticipant } from './thread-replies'
 
 const MAX_AVATARS = 5
@@ -10,6 +12,7 @@ interface ReplySummaryBarProps {
   lastReplyAt: string | null
   participantIds: string[]
   replyCount: number
+  unreadReplyCount: number
   resolveParticipant: (participantId: string) => ThreadParticipant | null
   token: string | null
   onOpen: () => void
@@ -22,6 +25,7 @@ export const ReplySummaryBar = ({
   lastReplyAt,
   participantIds,
   replyCount,
+  unreadReplyCount,
   resolveParticipant,
   token,
   onOpen,
@@ -35,6 +39,7 @@ export const ReplySummaryBar = ({
 
   return (
     <button
+      data-testid="reply-summary"
       className={[
         'mt-1 flex w-fit max-w-full items-center gap-2 rounded-lg px-2 py-1',
         'text-left transition-colors hover:bg-[color:var(--main-hover)]',
@@ -43,6 +48,8 @@ export const ReplySummaryBar = ({
         event.stopPropagation()
         onOpen()
       }}
+      onFocus={preloadThreadReplyPanel}
+      onPointerEnter={preloadThreadReplyPanel}
       type="button"
     >
       {participants.length > 0 ? (
@@ -81,6 +88,11 @@ export const ReplySummaryBar = ({
       <span className="flex-shrink-0 text-xs font-semibold text-[color:var(--lnk)]">
         {t('replySummary.replyCount', { count: replyCount })}
       </span>
+      {unreadReplyCount > 0 ? (
+        <span data-testid="reply-unread-badge" title={t('threadInbox.newActivity')}>
+          <UnreadBadge value={unreadReplyCount} />
+        </span>
+      ) : null}
       {lastReplyLabel ? (
         <span className="truncate text-xs text-[color:var(--tx3)]">
           {t('replySummary.lastReply', { time: lastReplyLabel })}

@@ -1,4 +1,4 @@
-import type { DecisionModelClient, LedgerAttribution, ModelClient } from '@nessie/runtime'
+import type { DecisionModelClient, LedgerAttribution, ModelClient, PersonDisplayNameReader } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import type { ThoughtAudienceType, ThoughtVisibility } from '@nessie/schemas'
 import type { Pool } from 'pg'
@@ -48,6 +48,19 @@ export type CaptureThoughtInput = {
   // When set, only this agent may recall the memory. The audience still
   // governs user-level access; this only narrows recall to the owning agent.
   privateToAgentId?: string
+  /**
+   * The writer already produced the structured memory — an agent's explicit
+   * `memory_save` names its content and kind — so it is embedded and stored
+   * with no extraction call (docs/plans/2026-10-02-memory-gating-and-learning.md
+   * → "Card ownership and updates": no second extractor).
+   */
+  skipExtraction?: boolean
+  /**
+   * The content's embedding when the writer already has it — consolidation
+   * embeds a run's candidates in one batch — so capture makes no second call.
+   * Null records that embedding failed; absent embeds here.
+   */
+  embedding?: readonly number[] | null
 }
 
 export type ThoughtMemoryType = 'episodic' | 'semantic' | 'procedural'
@@ -73,6 +86,9 @@ export type CapturedThought = {
 }
 
 export type CaptureConfig = {
+  lexicalOnly?: boolean
+  /** Request-owned UOA display projection; never a durable SSO profile fallback. */
+  personNames?: PersonDisplayNameReader
   pool: Pool
   modelClient: ModelClient
   /** Jev, asked whether each extraction is worth generating; absent off Ledger. */
@@ -111,7 +127,7 @@ const resolveMemoryCategory = (
   metadata: ThoughtMetadata | null,
 ): ThoughtMemoryCategory =>
   input.memoryCategory ?? (
-    metadata ? CATEGORY_BY_METADATA_TYPE[metadata.type] : 'fact'
+    metadata ? CATEGORY_BY_METADATA_TYPE[metadata.type] ?? 'fact' : 'fact'
   )
 
 const resolveCanonicalAudienceId = (
@@ -343,6 +359,11 @@ export const captureThought = async (
          owner_id
        ) = $4::uuid
        AND private_to_agent_id IS NOT DISTINCT FROM $5::uuid
+       -- A memory is its team's: the same words written in another team are
+       -- that team's own memory, never a pointer to this one.
+       AND team_id IS NOT DISTINCT FROM $6::uuid
+       AND ($7::text IS NULL OR (metadata->>'memory_origin' = 'agent_store_install'
+         AND metadata->'store'->>'itemId' = $7::text))
      LIMIT 1`,
     [
       contentHash,
@@ -350,6 +371,9 @@ export const captureThought = async (
       resolvedAudience.audienceType,
       resolvedAudience.audienceId,
       input.privateToAgentId ?? null,
+      input.teamId ?? null,
+      input.metadata?.['memory_origin'] === 'agent_store_install'
+        ? (input.metadata['store'] as { itemId?: string } | undefined)?.itemId ?? null : null,
     ],
   )
 
@@ -379,14 +403,21 @@ export const captureThought = async (
 
   // Embedding runs beside Jev's extraction gate; each generative extraction
   // then runs unless Jev was sure it has nothing to find.
-  const embedded = getEmbedding(input.content, config.modelClient, usage).catch(() => null)
-  const gate = config.decisionClient
+  const embedded = input.embedding !== undefined
+    ? Promise.resolve(input.embedding)
+    : config.lexicalOnly ? Promise.resolve(null)
+      : getEmbedding(input.content, config.modelClient, usage).catch(() => null)
+  const gate = config.decisionClient && !input.skipExtraction
     ? await gateExtraction(config.decisionClient, input.content, usage)
     : null
   const [embedding, metadata, reasoning] = await Promise.all([
     embedded,
-    gate?.metadata ?? extractMetadata(input.content, config.modelClient, usage).catch(() => null),
-    gate?.skipReasoning ? null : extractReasoning(input.content, config.modelClient, usage).catch(() => null),
+    input.skipExtraction
+      ? null
+      : gate?.metadata ?? extractMetadata(input.content, config.modelClient, usage).catch(() => null),
+    input.skipExtraction || gate?.skipReasoning
+      ? null
+      : extractReasoning(input.content, config.modelClient, usage).catch(() => null),
   ])
   const mergedMetadata =
     metadata || input.metadata

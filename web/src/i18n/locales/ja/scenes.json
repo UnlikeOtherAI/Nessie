@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "エージェント",
+    "agentNames": {
+      "assistant": "アシスタント",
+      "compliance": "コンプライアンス",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "リサーチャー",
+      "sales": "セールス",
+      "tester": "テスター"
+    },
+    "handoff": "{{from}}が{{to}}にこの件を引き継ぎました · {{what}}",
+    "rail": {
+      "admin": "管理",
+      "channels": "チャンネル",
+      "clients": "顧客",
+      "docs": "ドキュメント",
+      "projects": "プロジェクト"
+    },
+    "search": "UnlikeOtherAIを検索",
+    "sidebar": {
+      "projects": "プロジェクト",
+      "starred": "スター付き",
+      "threads": "スレッド",
+      "unread": "未読メッセージ"
+    },
+    "tabs": {
+      "agent": "エージェント",
+      "board": "ボード",
+      "docs": "ドキュメント",
+      "files": "ファイル",
+      "messages": "メッセージ",
+      "triggers": "トリガー"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "エージェントがブラウザを操作中",
+    "approval": {
+      "approve": "承認",
+      "approved": "{{name}}が承認",
+      "askForChanges": "修正を依頼",
+      "waiting": "{{name}}の確認待ち"
+    },
+    "board": {
+      "columns": {
+        "done": "完了",
+        "progress": "作業中",
+        "testing": "テスト中",
+        "todo": "未着手"
+      },
+      "name": "メインボード",
+      "summary": "{{name}} · チケット{{count}}件",
+      "ticketPill": "メインボード · 未着手"
+    },
+    "draft": {
+      "approveAndSend": "承認して送信",
+      "approveAndSendAll": "すべて承認して送信",
+      "draft": "下書き",
+      "edit": "編集",
+      "sent": "送信済み"
+    },
+    "mailTo": "宛先",
+    "research": {
+      "done": "完了 · 情報源{{sources}}件",
+      "reading": "{{sources}}件の情報源を読み込み中",
+      "title": "DeepWaterリサーチ"
+    },
+    "severity": {
+      "high": "高",
+      "low": "低",
+      "medium": "中"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · レビュー待ち",
+    "composer": "CTOにメッセージ",
+    "hint": "何でも依頼できます。バックグラウンドで作業し、完了したら通知します。",
+    "history": [
+      "オフィスのMacで夜間テストを実行してください",
+      "Smart GateのPRをレビューしてください",
+      "このスプリントで残っているチケットを教えてください"
+    ],
+    "loadMore": "さらに読み込む",
+    "newConversation": "新しい会話",
+    "newConversationWith": "CTOとの新しい会話",
+    "reply": "対応しました。火曜日のリファクタリングで、VATの端数処理を注文ごとではなく明細ごとに行っていました。修正し、回帰テストを追加して、レビュー用にPR #128 を作成しました。",
+    "request": "mainでチェックアウトのテストが失敗しています。原因を調べて修正し、PRを作成してもらえますか？",
+    "status": "作業中",
+    "toast": "完了 — PR #128 がレビュー待ちです",
+    "toastTitle": "CTO · 通知",
+    "work": [
+      "mainの直近12件のコミットを確認",
+      "チェックアウトのテストを実行 — 3件が失敗",
+      "cart/total.tsのVAT端数処理を修正",
+      "214件のテストがすべて成功 · PR #128 を作成"
+    ]
+  },
+  "compliance": {
+    "ask": "EU AI法に対応できていますか？ Webサイト、ドキュメント、コードを確認してください。",
+    "composer": "コンプライアンスにメッセージ",
+    "findings": [
+      "エージェントが書いた顧客宛てのメールには、その旨を明記する",
+      "各エージェントが使うモデルとデータを記録する",
+      "WebサイトのチャットにAIである旨の表示を追加する"
+    ],
+    "pageTitles": [
+      "Nessie — チームのためのAI社員",
+      "プライバシーとAIに関する表示",
+      "規則 (EU) 2024/1689 — 透明性に関する義務"
+    ],
+    "reading": [
+      "unlikeotherai.comのページを23件確認",
+      "AI法の透明性に関する規定を確認",
+      "ドキュメント14件を確認",
+      "nessieリポジトリのファイル1,284件をスキャン"
+    ],
+    "saved": "ドキュメントに保存 · AI法レビュー",
+    "status": "確認中",
+    "sub": "ポリシー、契約、規制",
+    "summary": "概ね対応できています。対応が必要な点は3つです。重要度の高い順に挙げます：",
+    "toast": "AI法レビュー完了 — 推奨事項3件",
+    "toastTitle": "コンプライアンス · 通知"
+  },
+  "grants": {
+    "ack": "承知しました。確認して結果をお知らせします。",
+    "applications": [
+      "ZIM共同プロジェクト · 申請書",
+      "KMU-innovativ概要 · Smart Gate",
+      "EIC Accelerator簡易申請書",
+      "意向表明書 · 研究パートナー",
+      "共同出資の確認依頼"
+    ],
+    "ask": "ドイツで活用できる助成金はありますか？",
+    "clock": "火08:30",
+    "composer": "アシスタントにメッセージ",
+    "day": "火曜日",
+    "found": [
+      "ZIM — 中小企業向けの中央イノベーション・プログラム",
+      "KMU-innovativ: 情報通信技術",
+      "EICアクセラレーター — ホライズン・ヨーロッパ"
+    ],
+    "no": "今はしない",
+    "question": "2週間ごとに新しい助成金を探しましょうか？",
+    "ready": "申請書を5件用意しました。プロジェクトのドキュメントをもとに作成しています。承認いただければ送信します。",
+    "researchQuestion": "ドイツのAIソフトウェア企業向けの助成金と、最も適したものを獲得する方法",
+    "researching": "調査中",
+    "sub": "あなた専用のパーソナルアシスタント",
+    "toast": "申請書5件を送信 — 2週間後に再確認します",
+    "toastTitle": "アシスタント · 通知",
+    "trigger": "トリガーを作成 · 隔週月曜08:00",
+    "writing": [
+      "上位3件の助成ルールを確認",
+      "ドキュメントからロードマップと予算を取得",
+      "申請書5件を作成中"
+    ],
+    "writingStatus": "申請書を作成中",
+    "yes": "はい、2週間ごとにお願いします"
+  },
+  "gate": {
+    "build": {
+      "handoff": "チケットが5件とも完了しました。GATE-5をテスターに引き継ぎます。",
+      "machine": "オフィスのMac · Androidエミュレーター",
+      "released": "Playストアに1.0.0をリリースしました",
+      "releaseDetail": "Smart Gate 1.0.0はMacでのテストをすべて通過しました。Playストアにリリースしますか？",
+      "releaseTitle": "承認のためのリリース",
+      "testLines": [
+        "オフィスのMac · macOS 15に接続",
+        "Android Automotiveエミュレーターを起動",
+        "Smart Gate 1.0.0 (ビルド42)をインストール",
+        "UIテストを18件実行 · ゲートは1.4秒で開きました"
+      ],
+      "testing": "テスト中",
+      "toast": "Smart Gate 1.0.0を公開しました",
+      "toastTitle": "CTO · 通知"
+    },
+    "composer": "#general にメッセージ",
+    "plan": {
+      "approvalDetail": "チケット5件、約2週間。CTOが作成し、テスターが実機のMacで確認します。",
+      "approvalTitle": "承認待ちの計画",
+      "ask": "@リサーチャー @PM 車のインフォテインメントから、車で敷地に入るときに自宅のゲートが自動で開くようにしたいです。",
+      "findings": [
+        "Came、Nice、FAACのコントローラーは、いずれもWi-Fiモジュールで操作できます",
+        "Android Automotiveでは、車がジオフェンスに入ったときにワンタップで操作を実行できます"
+      ],
+      "handoff": "チケットを作成",
+      "researchQuestion": "最も一般的なゲートのシステムはどれか、また車からどう開けるか",
+      "researching": "調査中",
+      "toast": "計画を承認 — メインボードに5件のチケット",
+      "toastTitle": "PM · 通知",
+      "wroteOne": "メインボードに{{count}}件のチケットを作成しました。",
+      "wroteOther": "メインボードに{{count}}件のチケットを作成しました。"
+    },
+    "sub": "Smart Gate · メンバー3人 · エージェント4人",
+    "tickets": [
+      "私道のジオフェンス",
+      "ゲートコントローラーの連携",
+      "車内のゲート画面",
+      "車とゲートのペアリング",
+      "ヘッドユニットのテスト"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "適合度",
+      "fitValue": "高",
+      "need": "ニーズ",
+      "needValue": "運送会社からのメールと配車スケジュールの管理",
+      "next": "次のステップ",
+      "nextValue": "今週デモの電話",
+      "plan": "プラン",
+      "planValue": "Nessie Cloud · 席数40 · 月額 €120"
+    },
+    "composer": "#sales にメッセージ",
+    "draftSubject": "Re: 配車チームにAIエージェントを導入しませんか？ · デモの候補日2件",
+    "lookups": [
+      "Nordlicht Logisticsを確認：社員320名、拠点3か所、ハンブルク",
+      "採用ページを確認：配車担当を6名募集中",
+      "CRMを確認：過去の接点なし"
+    ],
+    "mailSnippet": "3つの拠点で配車担当40名が働いており、同じ運送会社からのメールへの返信に毎日半日かかっています。御社のエージェントで手伝っていただけますか？",
+    "mailSubject": "配車チームにAIエージェントはいかがですか？",
+    "morning": "午前のパイプライン：未完了の商談12件、うち2件は当社の返信待ちです。",
+    "replied": "返信済み · リードをCRMに追加",
+    "status": "分析中",
+    "sub": "メンバー4人 · エージェント1人 · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: 配車チームにAIエージェントはいかがですか？",
+      "ping": "Nordlicht Logisticsから返信あり — デモの候補日を提案",
+      "pingTitle": "セールス · 通知"
+    },
+    "verdict": "有望なリードです。概要と返信文を用意したので、ご承認をお願いします。"
+  }
+}

@@ -1,6 +1,9 @@
+import { pushEndpointCandidateIds } from './push-source-authority.js'
+import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import type { TriggerHealthAlertJobPayload } from '@nessie/schemas'
 import { installHooksFor } from '@nessie/team-admin'
+import { privateTriggerOwnerOf, triggerVisibilityOf } from '@nessie/db'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
@@ -29,7 +32,7 @@ import {
 export type TriggerHealthDispatchPrisma = PushDeliveryPrisma &
   Pick<PrismaClient, 'agentTrigger' | 'organizationMember' | 'user' | 'userAlert'>
 
-export type TriggerHealthDispatchDeps = {
+export type TriggerHealthDispatchDeps = PushAuthorityDeps & {
   prisma: TriggerHealthDispatchPrisma
   encryptionKeyRing: import('@nessie/runtime').EncryptionKeyRingInput
   webPush?: WebPushCredentials
@@ -45,7 +48,11 @@ type TriggerContext = {
   internalEvent: { eventName: string; scopeRef: string } | null
   name: string
   organizationId: string
-  ownerUserId: string | null
+  triggerOwnerUserId: string | null
+  triggerVisibility: 'private' | 'team'
+  healthRevision: number
+  status: string
+  visibilityRevision: string | null
 }
 
 /** Who is told, which Clients channel the alert names, and where it leads. */
@@ -56,8 +63,7 @@ const TRIGGERS_PATH = '/admin/automations?tab=triggers'
 /**
  * The trigger, its organisation, and the person who created it.
  *
- * Ownership comes from the server-owned `config.launchOrigin.userId` — the same
- * immutable tuple the fire path replays — not from whoever last edited the row.
+ * Private ownership follows the same stored identity as the trigger reader.
  */
 const loadTriggerContext = async (
   prisma: TriggerHealthDispatchPrisma,
@@ -73,11 +79,15 @@ const loadTriggerContext = async (
           visibility: true,
         },
       },
+      agentId: true,
       config: true,
       eventName: true,
+      healthRevision: true,
       name: true,
       scopeRef: true,
+      status: true,
       targetChannel: { select: { organizationId: true } },
+      type: true,
       workflowInstallation: { select: { organizationId: true } },
     },
   })
@@ -90,14 +100,8 @@ const loadTriggerContext = async (
   if (!organizationId) return null
 
   const config = trigger.config
-  const launchOrigin =
-    config && typeof config === 'object' && !Array.isArray(config)
-      ? (config as Record<string, unknown>)['launchOrigin']
-      : null
-  const ownerUserId =
-    launchOrigin && typeof launchOrigin === 'object' && !Array.isArray(launchOrigin)
-      ? (launchOrigin as Record<string, unknown>)['userId']
-      : null
+  const revision = config && typeof config === 'object' && !Array.isArray(config)
+    ? config['visibilityRevision'] : null
 
   return {
     agentOwnerUserId: trigger.agent?.ownerUserId ?? null,
@@ -107,7 +111,11 @@ const loadTriggerContext = async (
       : null,
     name: trigger.name ?? 'Scheduled task',
     organizationId,
-    ownerUserId: typeof ownerUserId === 'string' ? ownerUserId : null,
+    triggerOwnerUserId: privateTriggerOwnerOf(trigger),
+    triggerVisibility: triggerVisibilityOf(trigger),
+    healthRevision: trigger.healthRevision,
+    status: trigger.status,
+    visibilityRevision: typeof revision === 'string' || typeof revision === 'number' ? String(revision) : null,
   }
 }
 
@@ -117,18 +125,24 @@ const loadTriggerContext = async (
  *
  * Triggers are owner-managed end to end — creating, listing, and the Triggers
  * page itself all require owner — so the creator of a schedule was an owner when
- * they made it, and owners are exactly the set who can both see the failure and
+ * they made it, and owners and admins can both see the failure and
  * repair it. Notifying a since-demoted creator would send them to a page that
- * answers "Owner access required", which is a worse outcome than not notifying
+ * answers "Owner or admin access required", which is a worse outcome than not notifying
  * them: an alert whose link is a wall trains people to ignore alerts.
  */
 const resolveRecipientUserIds = async (
   prisma: TriggerHealthDispatchPrisma,
   context: TriggerContext,
 ): Promise<string[]> => {
-  if (context.agentVisibility === 'private') {
-    const ownerUserId = context.agentOwnerUserId ?? context.ownerUserId
+  const organization = await prisma.organization.findUnique({ where: { id: context.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return []
+  if (context.triggerVisibility === 'private' || context.agentVisibility === 'private') {
+    const ownerUserId = context.triggerVisibility === 'private'
+      ? context.triggerOwnerUserId : context.agentOwnerUserId
     if (!ownerUserId) return []
+    if (context.agentVisibility === 'private' && ownerUserId !== context.agentOwnerUserId) return []
+    if (organization.externalOrgId) return [ownerUserId]
     const owner = await prisma.organizationMember.findFirst({
       where: {
         deactivatedAt: null,
@@ -139,12 +153,13 @@ const resolveRecipientUserIds = async (
     })
     return owner ? [owner.userId] : []
   }
+  if (organization.externalOrgId) return pushEndpointCandidateIds(prisma, context.organizationId)
 
   const members = await prisma.organizationMember.findMany({
     where: {
       organizationId: context.organizationId,
       deactivatedAt: null,
-      role: 'owner',
+      role: { in: ['owner', 'admin'] },
     },
     select: { userId: true },
   })
@@ -156,7 +171,7 @@ const resolveRecipientUserIds = async (
  * names (`healthRecipients`, docs/standards/internal-events.md → "Hooks") —
  * the managers of a Clients channel, with the channel on the alert and its
  * page as the link — because a person who installed it without owning the
- * organisation could never reach the owner-only Triggers page. Every other
+ * organisation could never reach the organisation-management Triggers page. Every other
  * trigger, and an event with no such hook, is told as above.
  */
 const resolveRecipients = async (
@@ -165,7 +180,7 @@ const resolveRecipients = async (
   context: TriggerContext,
 ): Promise<Recipients> => {
   const hook = context.internalEvent ? installHooksFor(context.internalEvent.eventName).healthRecipients : undefined
-  if (hook && context.internalEvent) {
+  if (hook && context.internalEvent && context.triggerVisibility === 'team' && context.agentVisibility !== 'private') {
     // The dispatcher is handed the worker's own client; the narrowed type is
     // what the push delivery needs of it, not all it is.
     return hook(prisma as unknown as PrismaClient, {
@@ -205,7 +220,8 @@ export const handleTriggerHealthAlert = async (
 ): Promise<PushDispatchSummary> => {
   const summary: PushDispatchSummary = { sent: 0, failed: 0, pruned: 0 }
   const context = await loadTriggerContext(deps.prisma, payload.triggerId)
-  if (!context) {
+  if (!context || context.status !== payload.status || context.healthRevision !== payload.healthRevision
+    || context.visibilityRevision !== (payload.visibilityRevision ?? null)) {
     return summary
   }
 
@@ -251,6 +267,8 @@ export const handleTriggerHealthAlert = async (
   }
 
   const delivered = await deliverToRecipients({
+    humanAuthorityAdmission: deps.humanAuthorityAdmission,
+    personDisplays: deps.personDisplays,
     prisma: deps.prisma,
     apnsCreds,
     fcmCreds,
@@ -273,6 +291,9 @@ export const handleTriggerHealthAlert = async (
     // topic's enqueue key uses — so a schedule that keeps failing the same way
     // still notifies once and a genuinely new failure still notifies.
     notificationKey: `push:trigger-health:${payload.triggerId}:${payload.healthRevision}`,
+    authorityTarget: recipients.commsEndpointId ? { kind: 'comms', endpointId: recipients.commsEndpointId }
+      : { kind: 'trigger', triggerId: payload.triggerId, healthRevision: payload.healthRevision,
+        visibilityRevision: context.visibilityRevision },
     surface: { kind: 'triggers' },
     now: deps.now ?? (() => new Date()),
   })

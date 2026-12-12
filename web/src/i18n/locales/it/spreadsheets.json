@@ -1,0 +1,97 @@
+{
+  "intro": "Gli spreadsheet in Nessie vivono nei Documenti, accanto a tutto ciò che il tuo team scrive. Più persone e agenti possono lavorare nello stesso spreadsheet contemporaneamente, ogni modifica è in tempo reale, e le versioni vengono salvate per te, così un errore non è mai definitivo.",
+  "sections": {
+    "find": {
+      "title": "Dove trovarlo",
+      "items": [
+        "Apri <strong>Docs</strong> nella barra laterale sinistra, vai in una cartella e apri uno spreadsheet. Gli spreadsheet hanno un’icona a griglia.",
+        "In un progetto, apri <strong>Docs</strong> nel menu del progetto.",
+        "La barra in fondo a uno spreadsheet aperto contiene le sue azioni: ordina, filtra, trova, <strong>Salva versione</strong>, <strong>Cronologia</strong>, <strong>Esporta</strong> e <strong>Schermo intero</strong>."
+      ]
+    },
+    "create": {
+      "title": "Creare uno spreadsheet",
+      "steps": [
+        "Apri la cartella in cui deve andare.",
+        "Premi <strong>Nuovo</strong> → <strong>Spreadsheet</strong>.",
+        "Digita un <strong>Titolo</strong> e premi <strong>Crea</strong>. Si apre la griglia vuota."
+      ]
+    },
+    "import": {
+      "title": "Importare un file Excel o CSV",
+      "steps": [
+        "Apri la cartella e scegli <strong>Nuovo</strong> → <strong>Carica…</strong>, oppure trascina il file nella cartella.",
+        "Scegli un file .xlsx, .csv o .tsv. Diventa uno spreadsheet che puoi modificare qui.",
+        "Leggi la nota quando l’importazione termina: <strong>Importato senza perdere nulla.</strong>, oppure un elenco di ciò che questa versione non può gestire."
+      ],
+      "after": [
+        "I vecchi file .xls non possono essere importati. Aprili in Excel, salvali come .xlsx e carica quella versione.",
+        "Per usare il foglio di calcolo come elenco con colonne tipizzate, scegli <strong>Crea una tabella da questo</strong>. <tables>Importalo in Tables</tables> per lavorare con una copia separata della sua versione salvata più recente."
+      ]
+    },
+    "edit": {
+      "title": "Lavorare nella griglia",
+      "items": [
+        "<strong>Formule e formattazione.</strong> Formule, formati dei numeri, caratteri, colori, bordi, righe e colonne bloccate, e più fogli in un unico spreadsheet funzionano tutti. <strong>Formato</strong> mostra o nasconde la barra della formattazione.",
+        "<strong>Ordina.</strong> Seleziona un intervallo e premi <strong>Ordina…</strong>. Ordina per una o più colonne, e seleziona <strong>I dati hanno una riga di intestazione</strong> per mantenere i titoli in cima.",
+        "<strong>Filtra.</strong> <strong>Filtra</strong> aggiunge un filtro a ogni colonna. Filtra per i valori che selezioni, oppure per una condizione come <strong>Maggiore di</strong> o <strong>Il testo contiene</strong>. La barra sopra la griglia elenca i filtri in uso; <strong>Rimuovi tutti</strong> li toglie.",
+        "<strong>Trova e sostituisci.</strong> Cerca in questo foglio, in tutti i fogli o in un intervallo, con opzioni per distinguere maiuscole e minuscole, corrispondere a celle intere, cercare dentro le formule o usare le espressioni regolari.",
+        "<strong>Schermo intero.</strong> Riempie la finestra con la griglia."
+      ]
+    },
+    "together": {
+      "title": "Lavorare insieme",
+      "text": [
+        "Tutti con il foglio di calcolo aperto vedono le modifiche degli altri mentre avvengono, e vedono chi è in esso in cima. Se la tua connessione si interrompe, puoi continuare a digitare. Nessie invia le tue modifiche in coda quando sei di nuovo online.",
+        "Se qualcuno sposta o elimina righe mentre una modifica è in attesa, Nessie prova ad applicarla nel punto giusto. Se segnala che una modifica non può essere riapplicata, verifica le righe interessate prima di inserirla di nuovo."
+      ]
+    },
+    "versions": {
+      "title": "Versioni e come tornare indietro",
+      "text": [
+        "Uno spreadsheet non ha bozza né Pubblica: ciò che digiti viene salvato subito. Le versioni sono la tua rete di sicurezza."
+      ],
+      "items": [
+        "<strong>Salva versione</strong> salva una versione con nome a cui puoi tornare.",
+        "Nessie prende anche una versione da solo, prima di qualsiasi operazione distruttiva, come l’eliminazione di righe, dopo alcuni minuti di calma, e ogni 200 modifiche. Un banner indica cosa è successo e chi l’ha fatto, con accanto <strong>Ripristina</strong>.",
+        "<strong>Cronologia</strong> elenca le versioni. Scaricane una qualsiasi come .xlsx, oppure ripristinane una; lo stato attuale viene prima salvato come versione, quindi ripristinare non fa mai perdere nulla."
+      ]
+    },
+    "export": {
+      "title": "Scaricarlo",
+      "steps": [
+        "Premi <strong>Esporta</strong>.",
+        "Scegli <strong>Cartella di lavoro Excel (.xlsx) — tutti i fogli</strong>, oppure <strong>CSV (.csv) — un foglio, valori come visualizzati</strong>, e il foglio.",
+        "Premi <strong>Scarica</strong>."
+      ],
+      "after": [
+        "Nel libro Excel, le righe nascoste da un filtro restano nascoste. Il libro non conserva le regole del filtro.",
+        "Nell'app installata sul telefono, segui <downloads>gli stessi passaggi di salvataggio per altri download di Docs</downloads>."
+      ]
+    },
+    "agents": {
+      "title": "Agenti negli spreadsheet",
+      "text": [
+        "Chiedi a un agente in una conversazione di compilare, sistemare o verificare uno spreadsheet. Lavora nello stesso spreadsheet in tempo reale che hai aperto, così vedi cambiare le celle. Le modifiche di un agente non attendono un’approvazione: sono le versioni automatiche a permetterti di annullarle, e il banner ti dice quale agente ha fatto cosa."
+      ]
+    },
+    "good": {
+      "title": "Da sapere",
+      "items": [
+        "Le celle unite di un file importato vengono conservate nel file ma non mostrate come unite. La convalida dei dati, i commenti alle celle, i grafici, le immagini e le tabelle pivot non sono ancora supportati.",
+        "Uno spreadsheet segue l’accesso della cartella in cui si trova, come qualsiasi altro documento. Vedi <documents>Chi può vedere cosa</documents>.",
+        "Una modifica a uno spreadsheet non sveglia un agente che tiene d’occhio la cartella per le modifiche."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Uno spreadsheet con un filtro sulla colonna Proprietario, un banner di versione automatica, la barra della formattazione e la barra delle azioni.",
+      "caption": "Un filtro in uso, e il banner per una versione che Nessie ha preso prima che un agente eliminasse delle righe."
+    },
+    "phone": {
+      "alt": "Lo stesso spreadsheet su un telefono.",
+      "caption": "Gli spreadsheet funzionano anche sui telefoni."
+    }
+  }
+}

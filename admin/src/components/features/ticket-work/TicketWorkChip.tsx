@@ -1,15 +1,20 @@
+import { InactiveAssignmentRules } from './InactiveAssignmentRules'
+import { TicketGoalControls } from './TicketGoalControls'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { TicketWorkChipRecord, TicketWorkHistoryEntry, TicketWorkSkipNotice } from '@nessie/schemas'
 
-import { useCancelTicketWorkReminder, useTaskTicketWork } from '../../../facades/ticket-work/hooks'
+import { useCancelTicketWorkReminder, useStartTicketWork, useTaskTicketWork } from '../../../facades/ticket-work/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { DelegatedTicketIdentity } from '../../shared/DelegatedTicketIdentity'
+import { UserAvatar } from '../../shared/UserAvatar'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import {
   refusedReentryOf,
   TICKET_WORK_STATUS_DOT,
+  ticketWorkStatusLabel,
   ticketSkipSentence,
   ticketWorkHeadline,
   ticketWorkHistoryLine,
@@ -117,6 +122,7 @@ const WorkRow = ({ canCancelReminder, lastSkip, record, taskId }: {
             {machineRefusal}
           </div>
         ) : null}
+        <TicketGoalControls id={record.id} enabled={record.goalEnabled === true} canEdit={canCancelReminder} />
         <ReminderLine canCancel={canCancelReminder} record={record} taskId={taskId} />
         {question ? (
           <div className="text-xs text-[color:var(--tx2)]" data-testid="ticket-work-question">{question}</div>
@@ -152,7 +158,10 @@ const WorkHistory = ({ history }: { history: TicketWorkHistoryEntry[] }) => {
       <ol className="mt-1.5 grid gap-1 border-l border-[color:var(--sep)] pl-3">
         {history.map((entry) => (
           <li className="break-words" data-work-event={entry.eventType} key={entry.id}>
-            {ticketWorkHistoryLine(entry)}
+            {entry.delegatedOwner || entry.byDelegatedOwner ? (
+              <DelegatedTicketIdentity owner={(entry.delegatedOwner ?? entry.byDelegatedOwner)!}
+                label={ticketWorkHistoryLine(entry, true)}>{ticketWorkHistoryLine(entry)}</DelegatedTicketIdentity>
+            ) : ticketWorkHistoryLine(entry)}
           </li>
         ))}
       </ol>
@@ -160,18 +169,57 @@ const WorkHistory = ({ history }: { history: TicketWorkHistoryEntry[] }) => {
   )
 }
 
-export const TicketWorkChip = ({ taskId }: { taskId: string }) => {
+const DelegatedWorkAvatar = ({ owner }: { owner: import('@nessie/schemas').DelegatedTicketOwner }) => {
+  const { token } = useAuthSession()
+  const { t: commonT } = useTranslation('common')
+  return <UserAvatar userId={owner.userId} displayName={owner.name ?? commonT('delegatedTicket.formerMember')}
+    size={24} token={token} />
+}
+
+export const TicketWorkChip = ({ taskId, assignmentAction }: {
+  taskId: string
+  assignmentAction?: (agentId: string) => (() => void) | undefined
+}) => {
   const { t } = useTranslation('triggers')
   const { data } = useTaskTicketWork(taskId)
+  const start = useStartTicketWork(taskId)
+  const startableTriggers = data?.startableAssignmentTriggers ?? []
   const records = data?.records ?? []
+  const inactiveTriggers = data?.inactiveAssignmentTriggers ?? []
+  const delegated = data?.delegated ?? []
   const lastSkip = data?.lastSkip ?? null
   const history = data?.history ?? []
   const canCancelReminder = data?.viewerCanEditBoard === true
+  const assign = canCancelReminder && lastSkip?.assignmentAgentId
+    ? assignmentAction?.(lastSkip.assignmentAgentId) : undefined
   // A refused move back is said on the parked work's own row, not twice.
   const skipOnRow = records.some((record) => refusedReentryOf(record, lastSkip) !== null)
-  if (records.length === 0 && !lastSkip && history.length === 0) return null
+  if (records.length === 0 && delegated.length === 0 && !lastSkip && history.length === 0
+    && inactiveTriggers.length === 0 && startableTriggers.length === 0 && !data?.noAssignmentTrigger) return null
   return (
     <section aria-label={t('ticket.workUi.ariaLabel')} className="grid gap-2">
+      {startableTriggers.map((trigger) => (
+        <div className="flex items-center gap-2 text-sm" key={trigger.id}>
+          <span>{trigger.name}</span>
+          <button type="button" className="admin-button admin-button-secondary"
+            disabled={start.isPending} onClick={() => start.mutate(trigger.id)}>
+            {t('detail.runNow')}
+          </button>
+        </div>
+      ))}
+      {start.isError ? <p role="alert">{formErrorMessage(start.error, t('detail.fireFailed'))}</p> : null}
+      {start.isSuccess && startableTriggers.length > 0 ? <p role="status">{t('detail.ticketStartQueued')}</p> : null}
+      {data?.noAssignmentTrigger ? <p className="text-xs">{t('detail.noAssignmentTrigger')}</p> : null}
+      <InactiveAssignmentRules rules={inactiveTriggers} />
+      {delegated.map((record, index) => (
+        <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-[color:var(--sep)] px-3 py-2"
+          data-testid="delegated-ticket-work" key={`${record.owner.userId}:${index}`}>
+          <DelegatedWorkAvatar owner={record.owner} />
+          <div className="min-w-0 break-words text-sm">
+            <DelegatedTicketIdentity owner={record.owner} /> · {ticketWorkStatusLabel(record.status)}
+          </div>
+        </div>
+      ))}
       {records.map((record) => (
         <WorkRow
           canCancelReminder={canCancelReminder}
@@ -188,6 +236,8 @@ export const TicketWorkChip = ({ taskId }: { taskId: string }) => {
         >
           <span className="font-semibold text-[color:var(--tx)]">{lastSkip.agentName}:</span>{' '}
           {ticketSkipSentence(lastSkip.reason, { reentry: lastSkip.reentry })}
+          {assign ? <button className="block text-left font-semibold text-[color:var(--lnk)] hover:underline"
+            onClick={assign} type="button">{t('ticket.workUi.assignAgent', { agent: lastSkip.agentName })}</button> : null}
         </p>
       ) : null}
       {history.length > 0 ? <WorkHistory history={history} /> : null}

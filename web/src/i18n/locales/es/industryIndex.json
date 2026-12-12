@@ -1,0 +1,96 @@
+{
+  "home": {
+    "kicker": "Sectores",
+    "title": "¿En qué sector trabajas?",
+    "text": "Toca el tuyo para ver qué hace un equipo de agentes allí durante todo el día, qué hace después sin que nadie se lo pida y en qué puntos tu gente sigue al mando.",
+    "other": "Otros sectores"
+  },
+  "suite": {
+    "sales": "Departamento comercial",
+    "research": "Búsqueda y seguimiento de licitaciones",
+    "crm": "CRM",
+    "phone": "Números de teléfono, WhatsApp y SMS",
+    "mailboxes": "Buzones compartidos",
+    "newsletter": "Boletines y campañas",
+    "social": "Redes sociales",
+    "support": "Atención al cliente con tus documentos",
+    "translation": "Todos los idiomas",
+    "documents": "Tus documentos",
+    "employees": "Empleados digitales en tu propio software",
+    "browser": "Agentes con navegador"
+  },
+  "items": {
+    "breweries": {
+      "label": "Cervecerías y productores de bebidas",
+      "subtitle": "Cada bar del país, localizado, contactado y con seguimiento.",
+      "title": "Una cervecera que llega a cada bar de cerveza artesana del país",
+      "summary": "Agentes que elaboran la lista de todos los bares que merece la pena abastecer, abren la conversación por SMS o por correo, hacen el seguimiento sin olvidar a nadie y solo ofrecen la cerveza que tienes en stock."
+    },
+    "escapeRooms": {
+      "label": "Salas de escape y atracciones",
+      "subtitle": "Reservas, preguntas y boletines, en el idioma de cada visitante.",
+      "title": "Una sala de escape que responde a cada visitante, en su idioma",
+      "summary": "Formulario de contacto, calendario de reservas y lista de boletines, todo gestionado por agentes que recuerdan a cada visitante y le escriben en su propio idioma."
+    },
+    "hotels": {
+      "label": "Hoteles y alquileres vacacionales",
+      "subtitle": "Huéspedes atendidos de día y de noche, en su idioma.",
+      "title": "Una recepción que nunca cierra",
+      "summary": "Agentes que atienden a los huéspedes por correo, WhatsApp y teléfono, en su idioma, a partir de lo que les has contado sobre las habitaciones, la zona y las normas."
+    },
+    "restaurants": {
+      "label": "Restaurantes y cafeterías",
+      "subtitle": "Stock, reservas, reseñas y el pedido del miércoles.",
+      "title": "Un restaurante que hace el pedido antes de que la estantería se quede vacía",
+      "summary": "Agentes que consultan tu sistema de stock, tus reservas y tus reseñas, y te preguntan el miércoles si quieres hacer el pedido para no quedarte sin producto el fin de semana."
+    },
+    "accountants": {
+      "label": "Asesorías y consultores",
+      "subtitle": "Documentos reclamados, plazos cumplidos, clientes dados de alta.",
+      "title": "Un despacho en el que cada plazo se persigue antes de vencer",
+      "summary": "Agentes que reclaman a los clientes los documentos que estás esperando, mantienen en el tablero todos los plazos de presentación, dan de alta a un cliente nuevo y responden a las preguntas que los clientes hacen cada trimestre."
+    },
+    "charities": {
+      "label": "ONG y entidades sin ánimo de lucro",
+      "subtitle": "Subvenciones localizadas y redactadas, donantes agradecidos, voluntarios organizados.",
+      "title": "Una ONG con cinco solicitudes de subvención listas por la mañana",
+      "summary": "Agentes que localizan todas las subvenciones a las que puedes optar, redactan la solicitud a partir de tus propios documentos, dan las gracias a cada donante y mantienen informados a los voluntarios."
+    },
+    "clinics": {
+      "label": "Clínicas, salones de belleza y estudios",
+      "subtitle": "Agenda llena, recordatorios enviados y huecos de no presentados cubiertos.",
+      "title": "Una agenda que se llena sola y se mantiene llena",
+      "summary": "Agentes que reservan citas desde cualquier canal, envían los recordatorios, ocupan un hueco cancelado desde la lista de espera y responden las preguntas que recibes a diario."
+    },
+    "recruiters": {
+      "label": "Agencias de selección de personal",
+      "subtitle": "Candidatos captados, preseleccionados y citados; clientes siempre atendidos.",
+      "title": "Un departamento de selección que busca candidatos mientras tú colocas",
+      "summary": "Agentes que localizan candidatos, hacen la primera criba, conciertan las entrevistas y mantienen el seguimiento de cada cliente y de cada candidato, para que los consultores pasen el día colocando personas."
+    },
+    "architects": {
+      "label": "Estudios de arquitectura",
+      "subtitle": "Los ayuntamientos y los grandes clientes que indiques, vigilados para el próximo concurso.",
+      "title": "Un estudio de arquitectura con cuatro propuestas esperándote cada mañana",
+      "summary": "Dile a un agente que vigile todos los ayuntamientos y a las mayores empresas en busca de trabajos de arquitectura, y las ofertas estarán redactadas antes de que llegues."
+    },
+    "builders": {
+      "label": "Constructores y gremios",
+      "subtitle": "Concursos localizados, presupuestos redactados, clientes informados.",
+      "title": "Una empresa de obras que presenta oferta a cada trabajo que le conviene",
+      "summary": "Agentes que vigilan concursos públicos y consultas privadas, redactan los presupuestos a partir de tu lista de precios y mantienen a cada cliente informado de lo que pasa en obra."
+    },
+    "estateAgents": {
+      "label": "Agencias inmobiliarias y de alquiler",
+      "subtitle": "Visitas concertadas, compradores con seguimiento, propietarios informados.",
+      "title": "Una inmobiliaria en la que ninguna visita se olvida",
+      "summary": "Agentes que responden a cada consulta de los portales, conciertan las visitas, hacen seguimiento de cada comprador y mantienen informados a propietarios y vendedores sin que un comercial tenga que descolgar el teléfono."
+    },
+    "shops": {
+      "label": "Tiendas y tiendas online",
+      "subtitle": "Novedades de stock a los habituales, atención con tus documentos, campañas.",
+      "title": "Una tienda cuyos clientes habituales siempre saben qué ha llegado",
+      "summary": "Agentes que avisan a tus clientes habituales de lo último que ha llegado por WhatsApp o SMS, responden a las consultas con tus propios documentos y ejecutan las campañas que aprueba tu equipo."
+    }
+  }
+}

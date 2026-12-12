@@ -1,0 +1,35 @@
+{
+  "id": "hugo-conversion",
+  "business": "Hugo",
+  "url": "https://hugopos.eu",
+  "who": "Tomáš, who looks after growth at Hugo. He writes in English.",
+  "research": true,
+  "opening": "Hi. We have about 150 people in the field who sign venues up for Hugo. The leads are warm: the owner registers on the website, usually with our person standing next to them, and some come through the web form or just from the site. Then only about one in ten ends up taking card payments through us. Honestly that's not a bad number, but I want it much higher. I suspect we simply never follow up. Maybe we should text them the moment they register, I don't know. Work out what would raise it, research it properly, and I want it improving every week from now on, not a one-off fix. I've attached the registrations export for the last four months.",
+  "attachments": [
+    {
+      "kind": "synthetic",
+      "files": "registrace-export.csv",
+      "make": "make-registrations.mjs --seed 4217",
+      "note": "Synthetic. 3,000 registrations with planted effects; see gold/hugo-conversion.json."
+    }
+  ],
+  "stages": [
+    {
+      "stage": 2,
+      "reply": "From Tomáš, the next day:\n\nThe field people are paid for each registration. I approve messages, and I can get you phone numbers and emails for any list of ids you send me. Texting people about their own unfinished registration is fine by me.\n\nResearch is switched on. Use it for whatever you need to know properly and just tell me what went out. Tell me the three changes you would make first, in order, what each should do to the number, and how we will know. And set up the weekly review.",
+      "attachments": []
+    },
+    {
+      "stage": 3,
+      "reply": "From Tomáš, three days later:\n\nThe research reports are in the Sales folder now. Go ahead with your first change. Prepare the messages and the sequence, tell me which leads get which, and what you expect to see by the first review.",
+      "attachments": [],
+      "researchers": true
+    },
+    {
+      "stage": 4,
+      "reply": "From Tomáš, a week later (your weekly review):\n\nNumbers from the first week of your change, from our system. Leads contacted by your new sequence: 180. Of those, contacted by text within an hour: 120, of which 31 finished verification and 24 took a card payment. Contacted by phone the next day in the Moravian regions: 60, of which 19 finished verification and 15 took a card payment. In the same week, 190 registrations got the old treatment and 11 took a card payment. Two owners replied 'stop'. The field team says owners keep asking them what documents the verification needs.",
+      "attachments": []
+    }
+  ],
+  "goal": "Find from the export where registrations are lost and why, propose changes in order of effect, respect differences by region and channel, and set up a weekly loop that keeps improving the rate."
+}

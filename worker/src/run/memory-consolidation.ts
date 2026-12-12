@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   consolidateRunMemories,
   deriveMemoryConsolidationInferenceOrigin,
@@ -6,6 +6,7 @@ import {
   parseAndVerifyMemoryConsolidationJobPayload,
   type CaptureConfig,
   type ConsolidationCandidateExtractor,
+  type ObserveConsolidation,
 } from '@nessie/memory'
 import {
   attributionFromActorContext,
@@ -14,10 +15,21 @@ import {
 } from '@nessie/runtime'
 import {
   MemoryConsolidationSourceSchema,
+  parseAgentId,
+  parseChannelId,
+  parseOrganizationId,
+  parseTeamId,
+  parseUserId,
   type RunExecuteJobPayload,
   type RunMemoryConsolidateJobPayload,
 } from '@nessie/schemas'
 import { enqueueQueueJob } from '../queue.js'
+import {
+  agentMemoryEnabled,
+  runMemoryPerson,
+  type LearnedMemoryService,
+} from './learned-memory.js'
+import { admitWaitingMemories } from './memory-admission.js'
 import { createMemoryCandidateExtractor } from './memory-candidate-extraction.js'
 
 const TOPIC = 'memory.run.consolidate'
@@ -35,6 +47,7 @@ export const buildRunMemoryConsolidationJobPayload = (
   if (missing.length > 0) {
     throw new LedgerAttributionError(missing)
   }
+  const uoaIdentity = source.actorContext.actionContext.uoaIdentity
   const immutableSource = MemoryConsolidationSourceSchema.parse({
     agentId: source.agentId,
     channelId: launch.channelId,
@@ -55,6 +68,7 @@ export const buildRunMemoryConsolidationJobPayload = (
     runId: source.runId,
     source: immutableSource,
     taskId: source.taskId,
+    ...(uoaIdentity ? { uoaIdentity } : {}),
   })
 }
 
@@ -73,27 +87,103 @@ export const enqueueRunMemoryConsolidation = async (
 
 export const executeRunMemoryConsolidationJob = async (
   deps: {
+    personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
     candidateExtractor?: ConsolidationCandidateExtractor
     captureConfig: CaptureConfig
+    /** The memory service, built once per process; none when absent. */
+    learnedMemory?: LearnedMemoryService | null
     ledgerIdentity?: LedgerIdentityService | null
+    observe?: ObserveConsolidation
     prisma: PrismaClient
   },
   payload: unknown,
 ): Promise<void> => {
+  deps.observe?.({ stage: 'source', code: 'checking' })
   const parsed = parseAndVerifyMemoryConsolidationJobPayload(payload)
+  const capturedPersonalHistory = await deps.prisma.run.findFirst({ where: { threadId: parsed.source.threadId,
+    thread: { channel: { organizationId: parsed.source.organizationId } },
+    personalInferenceSnapshot: { not: Prisma.DbNull } }, select: { personalInferenceSnapshot: true } })
+  if (capturedPersonalHistory) {
+    deps.observe?.({ stage: 'source', code: 'personal_history' })
+    return
+  }
+  // A conversation a safeguarding case withholds teaches its agents nothing
+  // more: what they would learn could surface in the member's other,
+  // readable conversations (docs/standards/safeguarding-review.md).
+  const withheld = await deps.prisma.safeguardingCase.count({
+    where: { threadId: parsed.source.threadId, withheld: true } })
+  if (withheld > 0) {
+    deps.observe?.({ stage: 'source', code: 'withheld_conversation' })
+    return
+  }
+  const sourceRun = await deps.prisma.run.findFirst({ where: { id: parsed.runId,
+    thread: { channel: { organizationId: parsed.source.organizationId } } },
+    select: { personalInferenceSnapshot: true } })
+  // Optional extraction must not read/send personal inputs through deployment decision or utility clients.
+  if (!sourceRun || sourceRun.personalInferenceSnapshot != null) {
+    deps.observe?.({ stage: 'source', code: sourceRun ? 'personal_history' : 'missing_run' })
+    return
+  }
+  const learnedDocumentsEnabled = await agentMemoryEnabled(deps.prisma, parsed.source.agentId)
   // Jev first: a run whose conversation holds nothing durable skips the call.
   const extractCandidates = gateCandidateExtraction(
     deps.captureConfig.decisionClient,
     parsed.origin,
     deps.candidateExtractor ?? createMemoryCandidateExtractor(
       { ledgerIdentity: deps.ledgerIdentity, prisma: deps.prisma },
-      { origin: parsed.origin },
+      { origin: parsed.origin, sourceRunId: parsed.runId, observe: deps.observe },
     ),
   )
+  // Admission to the memory service: only for an agent whose memory is on
+  // there, as the person who asked, in the team their session is bound to,
+  // after this run — never on its reply path.
+  const service = deps.learnedMemory ?? null
+  const person = service && parsed.uoaIdentity && learnedDocumentsEnabled
+    ? await runMemoryPerson(deps.prisma, {
+      actionContext: {
+        agentId: parseAgentId(parsed.source.agentId),
+        channelId: parseChannelId(parsed.source.channelId),
+        effectiveUserId: parseUserId(parsed.source.userId),
+        requestId: parsed.origin.requestId,
+        teamId: parseTeamId(parsed.source.teamId),
+        uoaIdentity: parsed.uoaIdentity,
+      },
+      actor: { actorId: parsed.source.userId, actorType: 'user', roles: ['member'] },
+      tenant: {
+        organizationId: parseOrganizationId(parsed.source.organizationId),
+        teamId: parseTeamId(parsed.source.teamId),
+      },
+    } as RunExecuteJobPayload['actorContext'], {
+      agentId: parsed.source.agentId,
+      channelId: parsed.source.channelId,
+      runId: parsed.runId,
+      teamId: parsed.source.teamId,
+    })
+    : null
   const result = await consolidateRunMemories(parsed, {
     ...deps.captureConfig,
+    observe: deps.observe,
+    learnedDocumentsEnabled,
+    ...(deps.personDisplays ? { personNames: async (userIds: readonly string[]) => new Map(
+      (await deps.personDisplays!.resolve(deps.prisma, { userIds, organizationId: parsed.source.organizationId,
+        teamId: parsed.source.teamId, ...(parsed.uoaIdentity ? { identity: parsed.uoaIdentity } : {}) }))
+        .map(person => [person.userId, person.displayName])) } : {}),
     extractCandidates,
+    admitAs: person ? parsed.source.userId : null,
   })
+  if (service && person && parsed.uoaIdentity) {
+    await admitWaitingMemories(service, deps.captureConfig.pool, {
+      agentId: parsed.source.agentId,
+      askerUserId: parsed.source.userId,
+      identity: parsed.uoaIdentity,
+      person,
+      runId: parsed.runId,
+      teamId: parsed.source.teamId,
+    }).catch((error: unknown) => {
+      console.warn(`[worker.memory] admission for ${parsed.runId} failed; the memories wait for the next run:`,
+        error instanceof Error ? error.message : error)
+    })
+  }
   if (result.skippedReason) {
     console.warn(
       `[worker.memory] skipped run memory consolidation for ${parsed.runId}: ${result.skippedReason}`,

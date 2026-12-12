@@ -1,4 +1,5 @@
 import { ApiClientError } from '@nessie/client-core'
+import { isSmsCreditRefusal } from '../../../facades/sms/errors'
 
 /*
  * What a refused reply means for the person and for their draft. Each code the
@@ -24,6 +25,9 @@ export type ReplyFailureMessage =
   | 'replyUnavailable'
   | 'replyChanged'
   | 'replyError'
+  | 'filesUnavailable'
+  | 'filesTooLarge'
+  | 'filesUnsupported'
 
 export type ReplyFailure = {
   /** The sentence's key under `reader`. */
@@ -31,6 +35,7 @@ export type ReplyFailure = {
   draft: 'reset' | 'failed' | 'delivery_unknown'
   /** The sentence sends the person to the channel's page to repair it. */
   channelLink: boolean
+  billingRecovery?: boolean
 }
 
 const byCode = new Map<string, ReplyFailure>([
@@ -43,9 +48,15 @@ const byCode = new Map<string, ReplyFailure>([
   ['REPLY_UNAVAILABLE', { message: 'replyUnavailable', draft: 'reset', channelLink: true }],
   // The request key was already used for other words: a fresh key and a fresh read.
   ['SEND_KEY_REUSED', { message: 'replyChanged', draft: 'reset', channelLink: false }],
+  // Refused before the claim: nothing was sent, and the files can be changed.
+  ['ATTACHMENTS_UNAVAILABLE', { message: 'filesUnavailable', draft: 'reset', channelLink: false }],
+  ['ATTACHMENTS_TOO_LARGE', { message: 'filesTooLarge', draft: 'reset', channelLink: false }],
+  ['ATTACHMENTS_UNSUPPORTED', { message: 'filesUnsupported', draft: 'reset', channelLink: false }],
 ])
 
 export const classifyReplyFailure = (cause: unknown): ReplyFailure => {
+  if (isSmsCreditRefusal(cause)) return { message: 'replyError', draft: 'reset',
+    channelLink: false, billingRecovery: true }
   if (!(cause instanceof ApiClientError)) {
     return { message: 'deliveryUnknown', draft: 'delivery_unknown', channelLink: false }
   }

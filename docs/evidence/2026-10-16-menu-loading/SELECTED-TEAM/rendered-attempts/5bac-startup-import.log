@@ -1,0 +1,31 @@
+
+> @nessie/admin@0.0.0 test:e2e:selected-team-recovery C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin
+> node e2e/selected-team-recovery/run.mjs
+
+[admin] 
+  VITE v7.3.2  ready in 573 ms
+
+[admin]   ➜  Local:   http://localhost:5925/
+  ➜  Network: http://192.168.1.165:5925/
+  ➜  Network: http://192.168.56.1:5925/
+  ➜  Network: http://172.28.0.1:5925/
+{"viewport":"desktop","scenario":"resume","calls":[],"unknown":[],"errors":["SyntaxError: The requested module '/@fs/C:/Users/ondre/Projects/Nessie/.worktrees/menu-d-projects/packages/schemas/dist/index.js' does not provide an export named 'KnowledgePageSummarySchema'"],"url":"http://127.0.0.1:5925/projects/directory"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('table').filter({ visible: true }).getByText('Selected B project', { exact: true }) to be visible
+
+    at C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin\e2e\selected-team-recovery\run.mjs:69:35 {
+  log: [
+    "  - waiting for getByRole('table').filter({ visible: true }).getByText('Selected B project', { exact: true }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.17.0
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nessie/admin@0.0.0 test:e2e:selected-team-recovery: `node e2e/selected-team-recovery/run.mjs`
+Exit status 1

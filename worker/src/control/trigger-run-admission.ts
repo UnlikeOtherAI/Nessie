@@ -1,10 +1,13 @@
-import type { PrismaClient } from '@prisma/client'
+import { HumanAuthorityDeferredError } from '../run/human-authority.js'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  activeTeamMatchesAttribution,
+  prepareActorHumanAuthority,
+  activeTeamMatchesAttribution, createUoaHumanAdmission, type HumanAuthorityAdmission,
   loadLedgerIdentitySettings,
   loadLedgerUoaIdentity,
 } from '@nessie/runtime'
-import type { AgentTriggerType } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, type AgentTriggerType } from '@nessie/schemas'
+import { canReadDashboardConversation } from '@nessie/dashboard'
 
 import {
   assertTriggerExecutionOriginTenant,
@@ -34,6 +37,8 @@ export type TriggerRunAdmissionInput = {
 export type TriggerRunAdmission = {
   executionOrigin: TriggerExecutionOrigin
   isPersonalAssistantTrigger: boolean
+  hosted: boolean
+  consumeHostedAuthority?: (tx: Prisma.TransactionClient) => Promise<boolean>
 }
 
 /**
@@ -48,6 +53,8 @@ export type TriggerRunAdmission = {
 export const assertTriggerRunAdmission = async (
   prisma: PrismaClient,
   input: TriggerRunAdmissionInput,
+  humanAuthorityAdmission?: HumanAuthorityAdmission,
+  options: { prepareForCommit?: boolean } = {},
 ): Promise<TriggerRunAdmission> => {
   const isPersonalAssistantTrigger = input.agent.agentKind === 'personal_assistant'
   const thread = await prisma.thread.findUnique({
@@ -56,6 +63,7 @@ export const assertTriggerRunAdmission = async (
       channel: {
         select: {
           deletedAt: true,
+          dashboardId: true,
           organizationId: true,
           systemChannelType: true,
           type: true,
@@ -101,7 +109,59 @@ export const assertTriggerRunAdmission = async (
     config: input.config,
     triggerType: input.triggerType,
   })
-  await assertTriggerExecutionOriginTenant(prisma, executionOrigin)
+  // A local member who lost org or team access needs that access restored.
+  // Classify it before identity admission, which otherwise reports every
+  // local membership denial as a reauthorization problem.
+  const organization = await prisma.organization.findUnique({
+    where: { id: executionOrigin.organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) throw new TriggerLaunchOriginError('launch_origin_invalid',
+    'its saved organization no longer exists')
+  const hosted = Boolean(organization.externalOrgId)
+  if (!hosted) await assertTriggerExecutionOriginTenant(prisma, executionOrigin)
+  // The payer proves standing independently of the effective resource user.
+  const payer = executionOrigin.authorizer
+  const authorityUserId = executionOrigin.userId ?? payer?.userId
+  const scope = authorityUserId && executionOrigin.teamId
+    ? {
+      organizationId: executionOrigin.organizationId, teamId: executionOrigin.teamId,
+      userId: authorityUserId, uoaIdentity: executionOrigin.uoaIdentity ?? payer?.uoaIdentity,
+    } : null
+  const admission = scope ? humanAuthorityAdmission ?? createUoaHumanAdmission(prisma) : null
+  const prepared = scope && admission && hosted && options.prepareForCommit
+    ? await admission.prepare(scope, { fresh: true }) : null
+  const authority = prepared?.decision ?? (scope && admission ? await admission(scope) : null)
+  if (authority?.status === 'unavailable') throw new HumanAuthorityDeferredError('unavailable')
+  if (authorityUserId && authority?.status !== 'allowed') {
+    throw new TriggerLaunchOriginError('uoa_identity_unverifiable', payer
+      ? 'the person who set it up can no longer authorize it' : 'its original authorization is no longer valid')
+  }
+  if (hosted) await assertTriggerExecutionOriginTenant(prisma, executionOrigin,
+    authority?.status === 'allowed' ? authority.entitlements : undefined)
+  if (thread.channel.dashboardId && !await prisma.dashboard.findFirst({
+    where: { id: thread.channel.dashboardId, organizationId: executionOrigin.organizationId, archivedAt: null },
+    select: { id: true },
+  })) {
+    throw new TriggerLaunchOriginError('channel_access_lost',
+      'its dashboard is archived or no longer exists')
+  }
+  const dashboardActor = thread.channel.dashboardId && executionOrigin.userId && executionOrigin.teamId
+    ? AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: executionOrigin.userId },
+      tenant: { organizationId: executionOrigin.organizationId, teamId: executionOrigin.teamId },
+      actionContext: { requestId: 'dashboard-trigger-admission',
+        ...(executionOrigin.uoaIdentity ? { uoaIdentity: executionOrigin.uoaIdentity } : {}) } }) : undefined
+  const carriedDashboardActor = dashboardActor && humanAuthorityAdmission
+    ? (await prepareActorHumanAuthority(humanAuthorityAdmission, dashboardActor)).actorContext : dashboardActor
+  if (thread.channel.dashboardId && (!executionOrigin.userId
+    || !await canReadDashboardConversation(prisma, {
+      sourceActor: carriedDashboardActor,
+      dashboardId: thread.channel.dashboardId, userId: executionOrigin.userId,
+      organizationId: executionOrigin.organizationId, teamId: executionOrigin.teamId ?? '',
+      uoaIdentity: executionOrigin.uoaIdentity,
+    }))) {
+    throw new TriggerLaunchOriginError('channel_access_lost',
+      'its saved user can no longer open the dashboard')
+  }
 
   // Pre-flight exactly the Ledger identity the run would sign with. A schedule
   // that can never authenticate stops here instead of creating a doomed run.
@@ -156,7 +216,14 @@ export const assertTriggerRunAdmission = async (
     }
   }
 
-  return { executionOrigin, isPersonalAssistantTrigger }
+  const receipt = prepared?.receipt
+  return { executionOrigin, isPersonalAssistantTrigger, hosted,
+    ...(scope && admission && receipt ? { consumeHostedAuthority: async (tx: Prisma.TransactionClient) => {
+      const current = await admission.consume(tx, scope, receipt)
+      if (current.status === 'unavailable' || current.status === 'expired') throw new HumanAuthorityDeferredError('unavailable')
+      return current.status === 'allowed'
+    } } : {}),
+  }
 }
 
 export const isAgentChannelAdmissionError = (error: unknown): boolean =>

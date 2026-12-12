@@ -4,7 +4,9 @@ import test, { type TestContext } from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
-import { DocumentChangedStoredConfigSchema, TRIGGER_DOCUMENT_DISPATCH_TOPIC } from '@nessie/schemas'
+import {
+  documentTriggerPendingKey, DocumentChangedStoredConfigSchema, TRIGGER_DOCUMENT_DISPATCH_TOPIC,
+} from '@nessie/schemas'
 
 import {
   documentTriggerOnPagePublished,
@@ -50,7 +52,7 @@ const seed = async (prisma: PrismaClient) => {
   await prisma.organizationMember.createMany({
     data: [
       { organizationId: organization.id, role: 'owner', userId: owner.id },
-      { organizationId: organization.id, role: 'owner', userId: outsider.id },
+      { organizationId: organization.id, role: 'member', userId: outsider.id },
       { organizationId: organization.id, role: 'member', userId: stranger.id },
     ],
   })
@@ -64,6 +66,9 @@ const seed = async (prisma: PrismaClient) => {
     ],
   })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  // Another project of the same team: a space there is readable, and refused
+  // for being in another project rather than read as missing.
+  await prisma.project.update({ where: { id: other.id }, data: { teamId: team.id } })
   const channel = (label: string, data: Record<string, unknown> = {}) =>
     prisma.channel.create({
       data: {
@@ -74,7 +79,9 @@ const seed = async (prisma: PrismaClient) => {
     })
   const eng = await channel('eng')
   const secret = await channel('secret', { visibility: 'protected' })
-  const agent = await prisma.agent.create({ data: { name: 'CTO', organizationId: organization.id, projectId: project.id } })
+  const agent = await prisma.agent.create({
+    data: { name: 'CTO', organizationId: organization.id, projectId: project.id, teamId: team.id },
+  })
   for (const channelId of [eng.id, secret.id]) await prisma.agentBinding.create({ data: { agentId: agent.id, channelId } })
   const space = (name: string, data: Record<string, unknown> = {}) => prisma.knowledgeSpace.create({
     data: { createdBy: owner.id, name, organizationId: organization.id, projectId: project.id, visibility: 'project', ...data },
@@ -190,6 +197,36 @@ runDatabaseTest('a document trigger resolves its space on the server and stores 
   assert.deepEqual([after.spaceId, after.folderPageId, after.labels, after.fireOn], [s.techId, s.specsId, ['Spec'], 'publish'])
 })
 
+runDatabaseTest('organisation managers can configure project document triggers without project membership', async (t) => {
+  localIdentity(t)
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(() => s.cleanup().then(() => prisma.$disconnect()))
+
+  for (const role of ['owner', 'admin'] as const) {
+    await prisma.organizationMember.updateMany({
+      where: { organizationId: s.organizationId, userId: s.outsiderId }, data: { role },
+    })
+    const named = await create(prisma, s, { spaceId: s.techId }, {}, s.outsiderId)
+    const implied = await create(prisma, s, {}, {}, s.outsiderId)
+    assert.ok(named && implied, `${role} can read named and project Documents spaces`)
+    const stored = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: implied.id } })
+    assert.equal(DocumentChangedStoredConfigSchema.parse(stored.config).spaceId, s.docsId)
+    assert.ok(await updateAgentTrigger(prisma, { organizationId: s.organizationId, triggerId: named.id },
+      { config: { labels: ['Spec'] } }, { editor: { userId: s.outsiderId } }))
+    const row = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: named.id }, include: { agent: true } })
+    assert.equal(await documentTriggerResumeRefusal(prisma, row, { userId: s.outsiderId }), null)
+    assert.deepEqual(await refusalsOf(create(prisma, s, { spaceId: s.strangerSpaceId }, {}, s.outsiderId)), [
+      'spaceId: no such document space in this organisation',
+    ])
+    await prisma.organizationMember.updateMany({
+      where: { organizationId: s.organizationId, userId: s.outsiderId }, data: { role: 'member' },
+    })
+    assert.match(await documentTriggerResumeRefusal(prisma, row, { userId: s.outsiderId }) ?? '',
+      /spaceId: no such document space in this organisation/)
+  }
+})
+
 runDatabaseTest('every wrong field is refused on its own path, naming what is wrong', async (t) => {
   localIdentity(t)
   const prisma = new PrismaClient()
@@ -242,7 +279,7 @@ runDatabaseTest('every wrong field is refused on its own path, naming what is wr
     'targetThreadId: a document trigger opens one review thread per document in its channel; give targetChannelId only',
     'nextRunAt: a document trigger runs when a document changes, not on a schedule',
   ])
-  // The person setting it up must be able to read the space: an owner outside
+  // The person setting it up must be able to read the space: a member outside
   // the project cannot, and is told of no space at all.
   assert.deepEqual(await refusalsOf(create(prisma, s, { spaceId: s.techId }, {}, s.outsiderId)), [
     'spaceId: no such document space in this organisation',
@@ -308,8 +345,14 @@ runDatabaseTest('a watched save opens one quiet window; everything else opens no
 
   await provider.updatePage(s.specId, { ...s.scope, body: '<p>Login v2</p>' })
   await provider.updatePage(s.specId, { ...s.scope, body: '<p>Login v3</p>' })
+  const pendingKey = async (id: string) => {
+    const { launchRevision } = await prisma.agentTrigger.findUniqueOrThrow({
+      where: { id }, select: { launchRevision: true },
+    })
+    return documentTriggerPendingKey(id, s.specId, launchRevision)
+  }
   const jobs = await pendingJobs(prisma, onSave.id)
-  assert.deepEqual(jobs, [{ key: `doc:${onSave.id}:${s.specId}:pending`, delayed: true }],
+  assert.deepEqual(jobs, [{ key: await pendingKey(onSave.id), delayed: true }],
     'two saves in the window are one job, delayed by the quiet window')
   assert.equal((await pendingJobs(prisma, onPublish.id)).length, 0, 'a publish trigger ignores saves')
   assert.equal((await pendingJobs(prisma, paused.id)).length, 0, 'a paused trigger ignores saves')
@@ -320,5 +363,5 @@ runDatabaseTest('a watched save opens one quiet window; everything else opens no
 
   // A publish opens the publish trigger's window.
   await provider.publishPage({ actorUserId: s.ownerId, organizationId: s.organizationId, pageId: s.specId })
-  assert.deepEqual((await pendingJobs(prisma, onPublish.id)).map((job) => job.key), [`doc:${onPublish.id}:${s.specId}:pending`])
+  assert.deepEqual((await pendingJobs(prisma, onPublish.id)).map((job) => job.key), [await pendingKey(onPublish.id)])
 })

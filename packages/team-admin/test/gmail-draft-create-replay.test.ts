@@ -53,10 +53,13 @@ const existingRow = (): Row => ({
 const makePrisma = (options: {
   createConflictWith?: Row
   failPersistProviderDraft?: boolean
+  retiredAtReservation?: boolean
   existing?: Row
 } = {}) => {
   const state: { creates: number; row: Row | null } = { creates: 0, row: options.existing ?? null }
   const prisma = {
+    $queryRaw: async () => [],
+    $transaction: (run: (tx: PrismaClient) => unknown) => run(prisma),
     gmailDraftAction: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
         state.creates += 1
@@ -81,8 +84,13 @@ const makePrisma = (options: {
         return { count: 1 }
       },
     },
+    // No signature settings stored: these drafts carry none.
+    mailboxSignatureSetting: { findUnique: async () => null },
+    emailSignatureTemplate: { findUnique: async () => null },
     commsConnection: {
-      findMany: async () => [{ id: CONN, status: 'active', grantedScopes: [SCOPE], disabledCapabilities: [] }],
+      findFirst: async () => ({ externalUserId: 'me@example.com' }),
+      findMany: async (query: { where: { id?: string } }) => options.retiredAtReservation && query.where.id
+        ? [] : [{ id: CONN, status: 'active', grantedScopes: [SCOPE], disabledCapabilities: [] }],
       findUnique: async () => ({
         id: CONN, organizationId: ORG, ownerUserId: USER, provider: 'google',
         externalTenantId: 'me@example.com', externalUserId: 'me@example.com',
@@ -164,4 +172,12 @@ test('invalid local MIME never creates an ambiguous Gmail draft action', async (
   assert.equal(providerCalls, 0)
   assert.equal(state.creates, 0)
   assert.equal(state.row, null)
+})
+
+test('a transfer between credential lookup and draft reservation prevents the Google request', async () => {
+  const { prisma, state } = makePrisma({ retiredAtReservation: true })
+  await assert.rejects(composeDraftForUser(prisma, composeInput(), deps(() => {
+    assert.fail('Google was called after the mailbox changed hands')
+  })), (error: unknown) => error instanceof GmailDraftError && error.code === 'GOOGLE_NOT_CONNECTED')
+  assert.equal(state.creates, 0)
 })

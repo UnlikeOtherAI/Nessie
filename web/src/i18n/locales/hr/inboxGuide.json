@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "<strong>Pristigla pošta</strong> na jednom mjestu okuplja vašu e-poštu i nepročitane razgovore u Nessieju. Čitate, razvrstavate i odgovarate na poštu, nadoknađujete odgovore i pretvarate poruku u posao bez promjene alata."
+    ]
+  },
+  "where": {
+    "title": "Gdje je pronaći",
+    "items": [
+      "Otvorite <strong>Kanali</strong>. <strong>Pristigla pošta</strong> prvi je odjeljak izbornika, iznad stavki <strong>Sa zvjezdicom</strong>, <strong>Projekti</strong>, <strong>Kanali</strong> i <strong>Izravne poruke</strong>.",
+      "<strong>Niti</strong> i nepročitane poruke sada su unutar <strong>Pristigle pošte</strong>, a ne u zasebnim redcima na vrhu izbornika. Stare poveznice na poštu, niti i nepročitano otvaraju se ondje.",
+      "U <strong>Vaše postavke</strong> → <strong>Povezani računi</strong> ili <strong>Administracija</strong> → <strong>Adrese e-pošte</strong> odaberite <strong>Otvori poštu</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Povezivanje računa e-pošte",
+    "steps": [
+      "Uz <strong>Pristiglu poštu</strong> pritisnite <strong>+</strong> i odaberite <strong>Poveži sandučić</strong>.",
+      "Odaberite Gmail, Microsoft 365 ili drugu adresu. Gmail i Microsoft 365 traže prijavu kod davatelja usluge. Druge adrese koriste svoje IMAP i SMTP poslužitelje i lozinku.",
+      "Sandučić se pojavljuje pod <strong>Pristiglom poštom</strong>. U njegovu izborniku <strong>⋯</strong> nalaze se <strong>Postavke sandučića</strong> i <strong>Sinkroniziraj sada</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Osobni i timski sandučići",
+    "items": [
+      "Osobni sandučić ima lokot i oznaku <strong>Samo vi</strong>. Kolege ne vide njegovu poštu, datoteke, skice, rezultate pretraživanja ni brojače nepročitanog.",
+      "Timski sandučić otvoren je osobama iz odabranog tima koje imaju pristup.",
+      "Kanali za klijente i odgovori na poruke iz Izlazne pošte poslane s osobnog sandučića obrađuju se u <clients>Klijenti › Pristigla pošta</clients> kako bi se odgovori dodijelili i pratili; ostala osobna pošta ostaje privatna.",
+      "Prije nego što se išta iz sandučića <strong>Samo vi</strong> kopira onamo gdje to tim vidi, Nessie traži potvrdu."
+    ]
+  },
+  "organise": {
+    "title": "Čitanje i razvrstavanje pošte",
+    "items": [
+      "Uz dva ili više sandučića <strong>Svi sandučići</strong> prikazuju poštu zajedno, najnoviju prvu. Otvaranjem razgovora najnovija poruka je na vrhu.",
+      "Strelica uz sandučić prikazuje mape: <strong>Pristiglo</strong>, <strong>Označeno</strong>, <strong>Skice</strong>, <strong>Poslano</strong>, <strong>Arhiva</strong>, <strong>Neželjeno</strong>, <strong>Smeće</strong> i vaše mape ili oznake. Poruke koje pošaljete bez odgovora ostaju u Poslano dok netko ne odgovori.",
+      "Prikažite <strong>Sve</strong>, <strong>Nepročitano</strong>, <strong>Označeno</strong> ili <strong>Datoteke</strong>. U pretraživanju suzite rezultate s <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ili <code>since:2026-01-31</code>.",
+      "Odaberite više razgovora da ih zajedno označite pročitanima, istaknete, arhivirate, premjestite ili bacite."
+    ]
+  },
+  "shortcuts": {
+    "title": "Tipkovni prečaci",
+    "text": [
+      "Rade na računalu i s tipkovnicom spojenom na iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Sljedeći ili prethodni razgovor"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Odgovori, odgovori svima, proslijedi"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Arhiviraj, premjesti u smeće"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Istakni, pročitano ili nepročitano, premjesti u mapu"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Nova poruka, pretraži"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Pošalji"
+      },
+      {
+        "term": "Razmaknica",
+        "meaning": "Pregled odabrane datoteke"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Poništi odabir ili zatvori"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Praćenje razgovora u Nessieju",
+    "items": [
+      "<strong>Niti</strong> prikazuju niti odgovora koje pratite. Ostaju u izborniku i kad nema ničega nepročitanog.",
+      "Redak se pojavljuje za svaki projekt s nepročitanim porukama te za <strong>Izravne</strong> i <strong>Zajedničke</strong> kanale. Nestaje kad sve pročitate.",
+      "Otvorite redak da vidite nepročitane razgovore uz onaj koji čitate, od prve nepročitane poruke. Odgovorite ondje.",
+      "Desnim klikom ili dugim pritiskom označite redak pročitanim."
+    ]
+  },
+  "compose": {
+    "title": "Pisanje i slanje",
+    "steps": [
+      "Odaberite <strong>Nova poruka</strong> ili na poruci <strong>Odgovori</strong>, <strong>Odgovori svima</strong> ili <strong>Proslijedi</strong>.",
+      "Provjerite <strong>Od</strong>, dodajte primatelje i pišite. Možete oblikovati tekst, dodati slike i potpis ili diktirati.",
+      "Datoteku dodajte povlačenjem, odabirom s uređaja ili putem <strong>Priloži iz Nessie dokumenata</strong>. Priložite kopiju ili umetnite poveznicu na dokument.",
+      "Pritisnite <strong>Pošalji</strong>. Imate 15 sekundi za <strong>Poništi</strong>, što vraća skicu."
+    ]
+  },
+  "files": {
+    "title": "Datoteke i udaljene slike",
+    "items": [
+      "Otvorite privitak za pregled. Na iPhoneu i iPadu otvara se u Quick Looku, a na Androidu u pregledniku sustava.",
+      "Preuzmite datoteku ili odaberite <strong>Spremi u Dokumente</strong> da kopiju stavite u mapu u <documents>Dokumentima</documents>.",
+      "Udaljene slike u e-porukama drugih blokirane su kako pošiljatelj ne bi znao da ste otvorili poruku; ako mu vjerujete, odaberite <strong>Učitaj slike</strong>. Vaše vlastite poslane poruke uvijek prikazuju slike."
+    ]
+  },
+  "actions": {
+    "title": "Pretvorite poruku u posao",
+    "terms": [
+      {
+        "term": "Izradi zadatak",
+        "meaning": "Izrađuje zadatak s predmetom, sažetkom, poveznicom na poruku i odabranim datotekama."
+      },
+      {
+        "term": "Pošalji u Financije",
+        "meaning": "Prosljeđuje račun ili potvrdu Financijama na pregled. Potreban vam je pristup Financijama u timu."
+      },
+      {
+        "term": "Prihvati, Možda, Odbij",
+        "meaning": "Odgovara na kalendarsku pozivnicu (datoteka .ics) i pokazuje preklapa li se s vašim kalendarom."
+      },
+      {
+        "term": "Podijeli u kanalu",
+        "meaning": "Objavljuje u kanalu ili izravnoj poruci poveznicu na poruku ili izvadak koji potvrdite."
+      },
+      {
+        "term": "Pitaj agenta",
+        "meaning": "Traži od agenta s pristupom sandučiću sažetak, skicu odgovora ili popis radnji."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Pošta iz Claudea ili Codexa",
+    "text": [
+      "Povezana AI aplikacija može koristiti dva odjeljka alata, <strong>Mail</strong> i <strong>Channels · Inbox</strong>. Dohvaća samo ono što i vi, s dopuštenjima i sandučićima koje označite u <strong>Vaše postavke</strong> → <strong>Sigurnost</strong> → <strong>Nessie MCP</strong>. Čitanje, izmjene i slanje zasebna su dopuštenja.",
+      "Aplikacija koja smije slati ne pita svaki put. Svaka poruka čeka 15 sekundi i tada se može poništiti. Pogledajte <connect>povezivanje AI aplikacije</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Na telefonu i računalu",
+    "items": [
+      "iPhone i iPad: izvorni zasloni pošte s povlačenjem i Quick Lookom. iPad prikazuje izbornik, popis i poruku jedno uz drugo.",
+      "Android: izvorni zasloni s povlačenjem i poništavanjem, popis i poruka usporedno na širokim zaslonima te sustavno otvaranje i spremanje datoteka.",
+      "Aplikacija za računalo: izbornik <strong>Mail</strong> s prečacima za novu poruku, odgovor, odgovor svima, arhiviranje i sinkronizaciju svih sandučića."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Agent čita sandučić tek nakon što mu se da pristup.",
+      "Ono što agent pročita iz sandučića <strong>Samo vi</strong> ne prikazuje se kolegama.",
+      "Bacanje u smeće može se poništiti iz mape <strong>Smeće</strong>."
+    ]
+  }
+}

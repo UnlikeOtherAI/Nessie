@@ -1,6 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
-import { exponentialBackoffMs } from '@nessie/runtime'
+import { privateTicketOwnerGrantForActor, resolvePrivateTicketWorkAuthority, exponentialBackoffMs, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { CheckpointEvidenceUnavailable, claimCheckpointForRun, inheritRunContextFields, runContinuationContextSelect } from '@nessie/team-admin'
 import {
+  CLIENTS_SERVICE_PURPOSE,
   parseAgentId,
   parseChannelId,
   parseRunId,
@@ -11,30 +13,44 @@ import {
   type RunAutoContinuationJobPayload,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
+import { assertContinuationSource } from './continuation-authority.js'
+import { consumePreparedWorkerAuthority, createWorkerHumanAuthority } from '../human-authority.js'
 import { enqueueQueueJob, enqueueRunExecution } from '../../queue.js'
-import { isThreadRunSlotBusy } from '../thread-serialization.js'
-import { resolveAutoContinuations } from '../run-budget.js'
-import { claimCheckpointForRun } from './checkpoint.js'
+import { isThreadRunSlotBusy, lockThreadRunSlot } from '../thread-serialization.js'
+import { checkpointEvidenceFor } from '../../checkpoint-admission.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 // Non-interactive continuation (spec §5).
 //
 // A trigger, schedule, workflow, or drained batch has nobody to ask "shall I
 // keep going?", so the worker answers for it: the checkpointed work is picked
-// up by a fresh run, up to NESSIE_RUN_AUTO_CONTINUATIONS generations. An
-// interactive run never auto-continues — it stops and offers the affordance.
+// up by a fresh run for as long as each run makes progress. A run that
+// stopped without calling a single tool made none, so its checkpoint waits
+// for a person's Continue press or reply instead of starting another run that
+// would stop the same way. A Goal's runs follow the same rule: a goal-bound run
+// continues even from a live turn, but only after progress. No generation
+// count ends the chain. Any other interactive run never auto-continues — it
+// stops and offers the affordance.
 
 // A live human conversational turn is the ONLY interactive case; automation
-// leaves `interactive` unset, matching the budget gate's own exemption test.
+// leaves `interactive` unset.
 export const isInteractiveRun = (payload: RunExecuteJobPayload): boolean =>
   payload.interactive === true
 
 export const shouldAutoContinue = (input: {
-  generation: number
+  /**
+   * The stopped run called at least one tool (every write is one), so a fresh
+   * run is not a replay of the same stop.
+   */
+  madeProgress: boolean
+  goalBound?: boolean
   payload: RunExecuteJobPayload
 }): boolean =>
-  !isInteractiveRun(input.payload)
-  && input.generation <= resolveAutoContinuations()
+  // A customer service request is bound to one run, whose end settles it: a
+  // continuation would hold none of the service's capability.
+  input.payload.actorContext?.actionContext.purpose !== CLIENTS_SERVICE_PURPOSE
+  && input.madeProgress
+  && (input.goalBound === true || !isInteractiveRun(input.payload))
 
 // How many times a continuation tries for a busy slot before it leaves the
 // stopped work to a person's Continue press or reply, and how long it waits
@@ -42,6 +58,24 @@ export const shouldAutoContinue = (input: {
 const AUTO_CONTINUATION_ATTEMPTS = 12
 const autoContinuationWaitMs = (attempt: number): number =>
   exponentialBackoffMs({ attempt: attempt - 1, baseMs: 15_000, capMs: 5 * 60_000 })
+
+const deferAutoContinuation = async (
+  db: Pick<PrismaClient, '$executeRaw'>, continuation: RunAutoContinuationJobPayload,
+): Promise<null> => {
+  if (continuation.attempt < AUTO_CONTINUATION_ATTEMPTS) {
+    const attempt = continuation.attempt + 1
+    await enqueueQueueJob(db, {
+      delayMs: autoContinuationWaitMs(continuation.attempt),
+      idempotencyKey: `run:continue:wait:${continuation.checkpointId}:${attempt}`,
+      payload: { ...continuation, attempt },
+      topic: RUN_AUTO_CONTINUATION_TOPIC,
+    })
+  } else {
+    console.warn(`[worker] run ${continuation.stoppedRun.id} stopped waiting to auto-continue; `
+      + 'its checkpoint stays for a Continue press or reply')
+  }
+  return null
+}
 
 /** The continuation a stopped run plans for itself, from its own job and context. */
 export const enqueueAutoContinuation = async (
@@ -63,7 +97,7 @@ export const enqueueAutoContinuation = async (
       replyPlacement: context.run.replyPlacement,
       threadId: context.run.threadId,
     },
-  })
+  }, deps.humanAuthorityAdmission)
 
 /**
  * Start the continuation run: run + task + queue job + checkpoint claim in one
@@ -80,39 +114,54 @@ export const enqueueAutoContinuation = async (
 export const startAutoContinuation = async (
   prisma: PrismaClient,
   continuation: RunAutoContinuationJobPayload,
-): Promise<string | null> =>
-  prisma.$transaction(async (tx) => {
+  humanAuthorityAdmission?: HumanAuthorityAdmission,
+): Promise<string | null> => {
+  const originalActor = structuredClone(continuation.source.actorContext)
+  await assertContinuationSource(prisma, continuation)
+  const prepared = await createWorkerHumanAuthority({ prisma, humanAuthorityAdmission }, originalActor)()
+  return prisma.$transaction(async (tx) => {
+    // Keep the existing claim/drain lock order before source/custody row locks.
+    await lockThreadRunSlot(tx, { agentId: continuation.stoppedRun.agentId,
+      threadId: continuation.stoppedRun.threadId,
+      ...(continuation.stoppedRun.principalUserId
+        ? { principalUserId: continuation.stoppedRun.principalUserId } : {}) })
+    await assertContinuationSource(tx, continuation, true)
+    await consumePreparedWorkerAuthority(tx, originalActor, prepared)
     const { source, stoppedRun } = continuation
     const checkpoint = await tx.runCheckpoint.findUnique({
       where: { id: continuation.checkpointId },
-      select: { consumedByRunId: true },
+      select: { id: true, consumedByRunId: true, reason: true, sources: true },
     })
     if (!checkpoint || checkpoint.consumedByRunId !== null) return null
+
+    const prior = await tx.run.findUniqueOrThrow({ where: { id: stoppedRun.id },
+      select: { ...runContinuationContextSelect, goalOwnerId: true, goalOwnerKind: true } })
+    if (prior.ticketWorkId) {
+      const agent = await tx.agent.findUnique({ where: { id: stoppedRun.agentId }, select: { visibility: true } })
+      if (agent?.visibility === 'private') {
+        const work = await tx.agentTicketWork.findUnique({
+          where: { id: prior.ticketWorkId }, select: { taskId: true },
+        })
+        if (!work || !await resolvePrivateTicketWorkAuthority(tx, {
+          organizationId: stoppedRun.organizationId, agentId: stoppedRun.agentId, runId: stoppedRun.id,
+          threadId: stoppedRun.threadId, ticketWorkId: prior.ticketWorkId, taskId: work.taskId, mode: 'resume',
+        }, { ownerGrant: privateTicketOwnerGrantForActor(originalActor) })) return null
+      }
+    }
+    if (prior.goalOwnerId && prior.goalOwnerKind) return null // The existing Goal dispatcher owns this checkpoint.
 
     if (await isThreadRunSlotBusy(tx, {
       agentId: stoppedRun.agentId,
       ...(stoppedRun.principalUserId ? { principalUserId: stoppedRun.principalUserId } : {}),
       threadId: stoppedRun.threadId,
     })) {
-      if (continuation.attempt < AUTO_CONTINUATION_ATTEMPTS) {
-        await enqueueQueueJob(tx, {
-          delayMs: autoContinuationWaitMs(continuation.attempt),
-          idempotencyKey: `run:continue:wait:${continuation.checkpointId}:${continuation.attempt + 1}`,
-          payload: { ...continuation, attempt: continuation.attempt + 1 },
-          topic: RUN_AUTO_CONTINUATION_TOPIC,
-        })
-      } else {
-        console.warn(
-          `[worker] run ${stoppedRun.id} stopped waiting to auto-continue; `
-          + 'its checkpoint stays for a Continue press or reply',
-        )
-      }
-      return null
+      return deferAutoContinuation(tx, continuation)
     }
 
     const run = await tx.run.create({
       data: {
         agentId: stoppedRun.agentId,
+        ...inheritRunContextFields(prior, stoppedRun.id),
         continuationOfRunId: stoppedRun.id,
         principalUserId: stoppedRun.principalUserId,
         // A continuation has the same conversation delivery contract as the
@@ -138,7 +187,14 @@ export const startAutoContinuation = async (
       select: { id: true },
     })
 
-    if (!await claimCheckpointForRun(tx, { checkpointId: continuation.checkpointId, runId: run.id })) {
+    const actorContext = withActionContext(source.actorContext, {
+      agentId: parseAgentId(stoppedRun.agentId),
+      channelId: parseChannelId(stoppedRun.channelId),
+      taskId: parseTaskId(task.id),
+      threadId: parseThreadId(stoppedRun.threadId),
+    })
+    const verify = checkpointEvidenceFor(originalActor)
+    if (!await claimCheckpointForRun(tx, checkpoint, run.id, receipts => verify(tx, receipts, actorContext))) {
       // Someone else already claimed the checkpoint; there is nothing for this
       // continuation to resume from, so roll the whole unit back.
       throw new Error('CHECKPOINT_ALREADY_CONSUMED')
@@ -151,12 +207,7 @@ export const startAutoContinuation = async (
     await enqueueRunExecution(
       tx,
       {
-        actorContext: withActionContext(source.actorContext, {
-          agentId: parseAgentId(stoppedRun.agentId),
-          channelId: parseChannelId(stoppedRun.channelId),
-          taskId: parseTaskId(task.id),
-          threadId: parseThreadId(stoppedRun.threadId),
-        }),
+        actorContext,
         agentId: source.agentId,
         ...(stoppedRun.principalUserId ? { principalUserId: stoppedRun.principalUserId } : {}),
         interactive: false,
@@ -183,4 +234,10 @@ export const startAutoContinuation = async (
     })
 
     return run.id
+  }).catch((error: unknown) => {
+    if (error instanceof CheckpointEvidenceUnavailable && prepared.status === 'allowed') {
+      return deferAutoContinuation(prisma, continuation)
+    }
+    throw error
   })
+}

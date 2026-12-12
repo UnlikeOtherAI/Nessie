@@ -1,81 +1,64 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { UoaBillingCreditsPanel } from '../components/features/billing/UoaBillingCreditsPanel'
-import { UoaBillingRecurringAddonsPanel } from '../components/features/billing/UoaBillingRecurringAddonsPanel'
-import {
-  UoaBillingPlanSummary,
-  UoaBillingStatementPanel,
-} from '../components/features/billing/UoaBillingStatementPanel'
+import { UoaOrganisationBillingOverview } from '../components/features/billing/UoaOrganisationBillingOverview'
+import { UoaTeamUsageOverview } from '../components/features/billing/UoaTeamUsageOverview'
+import { BillingFundingRequest } from '../components/features/billing/BillingFundingRequest'
 import { Notice } from '../components/primitives/Notice'
+import { billingActionErrorMessage } from '../facades/billing/action-errors'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { PageBody } from '../components/shared/PageBody'
+import { QueryState } from '../components/shared/QueryState'
+import { BillingRegionChoice } from '../components/features/billing/BillingRegionChoice'
+import { BILLING_REGION_INTENT, useBillingRegion } from '../facades/billing/region'
+import { clearBillingReturn, readBillingReturn } from '../navigation/billing-return'
+import { useBillingReturnRefresh } from '../facades/billing/useBillingReturnRefresh'
 import {
   parseUoaBillingCheckoutReturn,
   UOA_BILLING_CHECKOUT_RETURN_PARAMETER,
 } from '../facades/billing/checkout-return'
 import {
-  billingCreditsKey,
-  billingRecurringAddonsKey,
-  billingStatementKey,
   useUoaBillingCapability,
 } from '../facades/billing/hooks'
 import { useConsumedIntent } from '../navigation/intent'
 import { useAuthSession } from '../providers/AuthSessionProvider'
+import { isAppStoreApp } from '../lib/app-store-app'
+import { RedirectRoute } from '../navigation/RedirectRoute'
 
 /**
- * The billing service's own page for this organisation, at two addresses: Admin ›
- * Credits and billing for the people who manage billing, and Your settings ›
- * Usage for everyone else. The service decides the projection each reader gets
- * — a member sees their own usage and the team totals — so the screen is one
- * component and only its name changes. Local telemetry is never rendered here
- * (Admin › Usage and limits is that).
+ * One organisation billing home. UOA admits current organisation owners/admins;
+ * the selected team identifies the actor, never the financial aggregation.
+ * Legacy personal addresses reach this same gate and disclose no member finances.
  */
-const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey: string }) => {
+export const BillingPage = () => {
   const { t } = useTranslation('billing')
   const { me } = useAuthSession()
   const billingCapability = useUoaBillingCapability()
-  const queryClient = useQueryClient()
-  const refreshedCheckoutSerial = useRef(0)
-  const canReadStatement = billingCapability.data?.canReadStatement === true
-  // The prototype's two-view navigation ("Usage & billing" ↔ "Statement")
-  // mapped onto this one route: both views read the same real queries, this
-  // just changes which panels are on screen.
-  const [view, setView] = useState<'statement' | 'usage'>('usage')
-  // UOA sends the person back here with the outcome; it is a consumed intent
+  const canManage = billingCapability.isSuccess && billingCapability.data.canManageBilling
+  const canReadTeam = billingCapability.isSuccess && billingCapability.data.canReadTeamUsage === true
+  // A return from UOA prompts verification; its URL does not prove payment. The intent
   // (docs/navigation/overview.md §8), so the notice shows for this visit and a
   // refresh or Back lands on the plain address without re-announcing it.
   const checkoutIntent = useConsumedIntent(UOA_BILLING_CHECKOUT_RETURN_PARAMETER)
   const checkoutReturn = parseUoaBillingCheckoutReturn(checkoutIntent.value)
-  const checkoutNotice = checkoutReturn
-    ? {
-      title: t('checkout.title'),
-      message: checkoutReturn === 'checkout_cancelled'
-        ? t('checkout.cancelled') : t('checkout.complete'),
-    }
-    : null
-
-  useEffect(() => {
-    if (
-      !checkoutReturn
-      || refreshedCheckoutSerial.current === checkoutIntent.serial
-    ) {
-      return
-    }
-    refreshedCheckoutSerial.current = checkoutIntent.serial
-    const scope = billingCapability.data?.scope
-    if (!scope) return
-    for (const queryKey of [
-      billingCreditsKey(scope),
-      billingRecurringAddonsKey(scope),
-      ...(canReadStatement ? [billingStatementKey(scope)] : []),
-    ]) {
-      void queryClient.refetchQueries({
-        exact: true,
-        queryKey,
-        type: 'all',
-      })
-    }
-  }, [billingCapability.data?.scope, canReadStatement, checkoutIntent.serial, checkoutReturn, queryClient])
+  const paymentRefresh = useBillingReturnRefresh(checkoutReturn ? checkoutIntent.serial : null)
+  const purchaseStatus = paymentRefresh.purchaseStatus
+  const needsAttention = paymentRefresh.status === 'failed'
+    || paymentRefresh.status === 'purchaseProjectionRefreshFailed'
+    || (purchaseStatus && ['requires_action', 'failed', 'expired', 'needs_review'].includes(purchaseStatus.state))
+  const returnTone = needsAttention ? 'warning' : purchaseStatus?.state === 'succeeded' ? 'success' : 'info'
+  const continuePaymentError = billingActionErrorMessage(paymentRefresh.continuePaymentError)
+  const returnPath = readBillingReturn()
+  const showReturn = checkoutReturn !== null || paymentRefresh.status !== 'idle'
+  // A new organisation whose region could not be set as it was created lands here once with this intent: the
+  // region comes first, under an alert saying why until it is chosen.
+  const regionIntent = useConsumedIntent(BILLING_REGION_INTENT, { enabled: canManage })
+  const regionFirst = regionIntent.value === 'unset'
+  const regionView = useBillingRegion({ enabled: canManage }).data
+  const regionSection = !regionView?.region && <BillingRegionChoice title={t('region.title')} unsetNotice={regionFirst
+    ? <Notice padding="lg" role="alert" tone="warning">
+      <div className="font-semibold text-[color:var(--tx)]">{t('region.unsetTitle')}</div>
+      <p className="mt-1 text-sm">{t('region.unsetBody')}</p>
+    </Notice> : undefined} />
 
   if (!me) {
     return (
@@ -87,49 +70,66 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
 
   return (
     <section className="flex h-full min-h-0 flex-col">
-      <ScreenHeader
-        flowOwnsBack={view === 'statement'}
-        onBack={view === 'statement' ? () => setView('usage') : undefined}
-        eyebrow={view === 'statement' ? t(titleKey) : t(eyebrowKey)}
-        title={view === 'statement' ? t('statement.title') : t(titleKey)}
-      />
+      <ScreenHeader title={t(canReadTeam ? 'teamUsage.title' : 'page.creditsAndBillingTitle')} />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-10 py-9">
-        {/* The prototype reads as a single dense column, not the admin's
-            usual edge-to-edge body — this page caps its own content width
-            rather than using the shared full-width `PageBody`. */}
-        <div className="mx-auto grid w-full max-w-[1040px] gap-8">
-          {checkoutNotice && (
+      <PageBody>
+        <QueryState query={billingCapability} errorLabel={t('recovery.unavailable')} loadingLabel={t('credits.loading')}>
+          {() => canManage ? <>
+          {showReturn && (
             <div data-testid="uoa-billing-checkout-return">
-              <Notice padding="lg" role="status" tone="info">
+              <Notice padding="lg" role={needsAttention ? 'alert' : 'status'} tone={returnTone}>
                 <div className="font-semibold text-[color:var(--tx)]">
-                  {checkoutNotice.title}
+                  {purchaseStatus?.title ?? t('checkout.title')}
                 </div>
                 <p className="mt-1 text-sm">
-                  {checkoutNotice.message}
+                  {purchaseStatus?.message ?? t(paymentRefresh.status === 'failed' ? 'checkout.refreshFailed'
+                    : paymentRefresh.status === 'refreshed' ? 'checkout.refreshed' : 'checkout.refreshing')}
                 </p>
+                {purchaseStatus && (paymentRefresh.status === 'failed'
+                  || paymentRefresh.status === 'purchaseProjectionRefreshFailed') && (
+                  <p className="mt-1 text-sm">{t(paymentRefresh.status === 'purchaseProjectionRefreshFailed'
+                    ? 'checkout.detailsRefreshFailed' : 'checkout.refreshFailed')}</p>
+                )}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {/* An App Store app sells nothing, so it never resumes a payment either. */}
+                  {paymentRefresh.canContinuePayment && !isAppStoreApp() && (
+                    <button className="admin-button admin-button-primary" type="button"
+                      disabled={paymentRefresh.continuePaymentPending}
+                      onClick={() => { void paymentRefresh.continuePayment() }}>
+                      {t('checkout.continuePayment')}
+                    </button>
+                  )}
+                  <button className="admin-button admin-button-secondary" type="button"
+                    disabled={paymentRefresh.status === 'refreshing'} onClick={paymentRefresh.refresh}>
+                    {t('checkout.refresh')}
+                  </button>
+                </div>
+                {continuePaymentError && (
+                  <p className="mt-2 text-sm text-[color:var(--danger-text)]" role="alert">
+                    {continuePaymentError}
+                  </p>
+                )}
               </Notice>
             </div>
           )}
-          {view === 'usage' ? (
-            <>
-              <UoaBillingCreditsPanel
-                onViewStatement={canReadStatement ? () => setView('statement') : undefined}
-              />
-              {canReadStatement && <UoaBillingPlanSummary />}
-              <UoaBillingRecurringAddonsPanel />
-            </>
-          ) : (
-            canReadStatement && <UoaBillingStatementPanel />
+          {returnPath && (
+            <Link className="admin-button admin-button-secondary justify-self-start"
+              to={returnPath} onClick={clearBillingReturn}>{t('recovery.back')}</Link>
           )}
-        </div>
-      </div>
+          {regionSection}
+          {regionView?.region && <p className="mb-4 text-sm text-[color:var(--tx2)]" data-testid="billing-region">
+            {t('region.title')}: {t(`region.names.${regionView.region}`)} · {regionView.currency}
+          </p>}
+          <UoaOrganisationBillingOverview />
+          </> : canReadTeam ? <UoaTeamUsageOverview /> : <div className="grid justify-items-start gap-3">
+            <p role="alert">{t('overview.managerOnly')}</p>
+            <BillingFundingRequest primary />
+          </div>}
+        </QueryState>
+      </PageBody>
     </section>
   )
 }
 
-/** Admin › Credits and billing — where a billing checkout returns. */
-export const BillingPage = () => <CreditsScreen eyebrowKey="page.organisationEyebrow" titleKey="page.creditsAndBillingTitle" />
-
-/** Your settings › Usage — the member's projection of the same page. */
-export const PersonalUsagePage = () => <CreditsScreen eyebrowKey="page.yourSettingsEyebrow" titleKey="page.usageTitle" />
+/** Retained deep links use the organisation home and its current manager gate. */
+export const PersonalUsagePage = () => <RedirectRoute to="/admin/billing" />

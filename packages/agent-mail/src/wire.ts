@@ -22,6 +22,17 @@ export class MailWireError extends Error {
   }
 }
 
+/**
+ * The caller cancelled the operation. Distinct from every provider failure so
+ * a cancelled login or read is never mistaken for a rejected credential.
+ */
+export class MailReadAbortedError extends Error {
+  constructor() {
+    super('The mail operation was cancelled.')
+    this.name = 'MailReadAbortedError'
+  }
+}
+
 export type MailWireOptions = {
   /** Per-read deadline. A stalled server fails here, not on the run's budget. */
   timeoutMs: number
@@ -87,14 +98,14 @@ export class MailWire {
     notify?.()
   }
 
-  private async waitForData(): Promise<void> {
+  private async waitForData(timeoutMs = this.options.timeoutMs): Promise<void> {
     if (this.failure) throw this.failure
     if (this.ended) throw new MailWireError('The mail server closed the connection.')
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.notify = null
         reject(new MailWireError('The mail server did not respond in time.'))
-      }, this.options.timeoutMs)
+      }, timeoutMs)
       this.notify = () => {
         clearTimeout(timer)
         resolve()
@@ -104,15 +115,20 @@ export class MailWire {
   }
 
   /** One CRLF-terminated line, without its terminator. */
-  async readLine(): Promise<string> {
+  async readLine(timeoutMs = this.options.timeoutMs): Promise<string> {
+    return (await this.readLineBytes(timeoutMs)).toString('utf8')
+  }
+
+  /** Preserve exact SMTP acknowledgement bytes for a caller retaining the provider observation. */
+  async readLineBytes(timeoutMs = this.options.timeoutMs): Promise<Buffer> {
     for (;;) {
       const index = this.buffered.indexOf('\r\n')
       if (index >= 0) {
-        const line = this.buffered.subarray(0, index).toString('utf8')
+        const line = this.buffered.subarray(0, index)
         this.buffered = this.buffered.subarray(index + 2)
         return line
       }
-      await this.waitForData()
+      await this.waitForData(timeoutMs)
     }
   }
 
@@ -132,6 +148,12 @@ export class MailWire {
   write(data: string | Buffer): void {
     if (this.failure) throw this.failure
     this.socket.write(data)
+  }
+
+  /** Fail every pending and later read, and release the socket now. */
+  abort(): void {
+    this.fail(new MailReadAbortedError())
+    this.socket.destroy()
   }
 
   close(): void {

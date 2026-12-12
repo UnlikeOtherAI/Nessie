@@ -1,0 +1,215 @@
+{
+  "shelf": {
+    "title": "Forniti da Nessie",
+    "description": "Agenti che Nessie ha preparato per un lavoro. Assumerne uno lo aggiunge a questo team come tuo agente, e puoi modificarlo come qualsiasi altro.",
+    "hire": "Assumi",
+    "hiring": "Assunzione…",
+    "inTeam": "In questo team",
+    "hired": "Si è unito al team. La sua pagina mostra cosa gli serve ancora.",
+    "hireError": "Non è stato possibile assumere l’agente. Riprova.",
+    "nameTaken": "Questo team ha già un agente chiamato {{name}}. Rinominalo, poi assumi di nuovo.",
+    "beforeHire": "Dopo l’assunzione scegli dove lavora e cosa può usare. Risponde ai clienti solo sui canali a cui lo aggiungi.",
+    "cannotHire": "Possono assumerlo solo le persone che possono creare agenti in questo team.",
+    "accessRequired": "Chiedi l’accesso al proprietario di questo agente.",
+    "openSkill": "Apri la competenza",
+    "loading": "Caricamento degli agenti forniti da Nessie…",
+    "error": "Non è stato possibile caricare gli agenti forniti da Nessie.",
+    "comesWith": "Include {{count}} sottoagenti.",
+    "comesWith_one": "Include {{count}} sottoagente.",
+    "comesWith_other": "Include {{count}} sottoagenti.",
+    "hiredWith": "Assunto con {{count}} sottoagenti.",
+    "hiredWith_one": "Assunto con {{count}} sottoagente.",
+    "hiredWith_other": "Assunto con {{count}} sottoagenti.",
+    "unavailable": "{{name}} non è ancora disponibile. Nessie deve prima pubblicare il suo metodo.",
+    "beforeHireGeneric": "Dopo l’assunzione, è l’agente del tuo team. Tu scegli dove lavora e cosa può usare.",
+    "firstMessage": "Ti sei appena unito a noi. Rivedi con me INSTALL.md e IMPORT.md nei tuoi documenti: cosa devo collegare e cosa devi fare per primo.",
+    "firstMessageSent": "Nessie ha inviato per te il suo primo messaggio, chiedendogli di rivedere con te le sue note."
+  },
+  "recruit": {
+    "advertising": {
+      "name": "Agente pubblicitario",
+      "summary": "Gestisce le campagne del cliente che selezioni in AdGoes.live."
+    },
+    "salesDirector": {
+      "name": "Direttore commerciale",
+      "summary": "Trova lavoro per l’azienda e aiuta a ottenerlo. Lavora dalla conversazione di un progetto e dai tuoi canali Clienti.",
+      "unavailable": "Il Direttore commerciale non è ancora disponibile. Nessie deve prima pubblicare il suo metodo di vendita."
+    }
+  },
+  "setup": {
+    "title": "Per iniziare",
+    "description": "Cosa serve ancora a questo agente per fare il suo lavoro. Un passaggio con un interruttore si imposta qui; ogni altro apre il punto in cui si imposta.",
+    "projectChannel": {
+      "todo": "Aggiungilo alla conversazione di un progetto, così il team può affidargli lavoro",
+      "done": "Lavora nella conversazione di un progetto",
+      "ask": "Chiedi a un proprietario o amministratore del team di aggiungerlo alla conversazione di un progetto"
+    },
+    "clientsRole": {
+      "todo": "Dagli un ruolo su un canale Clienti",
+      "done": "Ha un ruolo su un canale Clienti",
+      "renew": "Il suo ruolo su un canale Clienti va rinnovato: apri il canale e rinnovalo",
+      "ask": "Chiedi al responsabile di un canale Clienti di dargli un ruolo lì",
+      "askRenew": "Il suo ruolo su un canale Clienti va rinnovato: chiedi al responsabile di quel canale di rinnovarlo"
+    },
+    "research": {
+      "todo": "Permettigli di fare ricerche",
+      "done": "Può fare ricerche",
+      "unavailable": "Attiva la ricerca per questo team, poi permettila all’agente",
+      "ask": "Chiedi a un proprietario o amministratore del team di consentire le ricerche a questo agente"
+    },
+    "clientRecords": {
+      "todo": "Permetti a questo agente di leggere le schede clienti",
+      "done": "Questo agente può leggere le schede clienti",
+      "ask": "Chiedi a un proprietario o amministratore del team di permettere a questo agente di leggere le schede clienti"
+    },
+    "skillPublished": {
+      "todo": "Pubblica la competenza richiesta."
+    },
+    "loading": "Caricamento di ciò che serve ancora a questo agente…",
+    "error": "Non è stato possibile caricare ciò che serve ancora a questo agente.",
+    "ready": "Pronto.",
+    "readyOpen": "Apri la conversazione del suo progetto per dargli lavoro.",
+    "clientRecordsConnected": {
+      "todo": "Collega le schede clienti del tuo team",
+      "done": "Le schede clienti del tuo team sono collegate",
+      "ask": "Chiedi a un proprietario o amministratore del team di collegare le schede clienti del tuo team"
+    }
+  },
+  "doorway": {
+    "hireSalesDirector": "Oppure assumi il direttore commerciale fornito da Nessie",
+    "hiredOnChannel": "Il Direttore commerciale è assunto. Dagli un ruolo su questo canale."
+  },
+  "access": {
+    "heading": "Assumendolo, gli permetti anche di:",
+    "adminLater": "(lo concede un proprietario o un amministratore del team)",
+    "whoCanGive": "Entra senza ciò che non puoi concedere. Un proprietario o un amministratore del team può concederlo più tardi nella sua pagina.",
+    "failed": "Non è stato possibile modificarlo. Riprova.",
+    "lists": {
+      "offer": "Leggere e modificare i ticket sulle bacheche del progetto in cui lavora",
+      "todo": "Permettergli di leggere e modificare i ticket sulle bacheche del suo progetto",
+      "done": "Legge e modifica i ticket sulle bacheche del suo progetto",
+      "ask": "Chiedi al suo proprietario o a un proprietario o amministratore del team di permettergli di leggere e modificare i ticket sulle bacheche del suo progetto"
+    },
+    "calendarRead": {
+      "offer": "Leggere i calendari, per quanto ciascuno condivide il proprio con il team",
+      "todo": "Permettergli di leggere i calendari come ciascuno li condivide",
+      "done": "Legge i calendari come ciascuno li condivide",
+      "ask": "Chiedi a un proprietario o amministratore del team di permettergli di leggere i calendari"
+    },
+    "calendarWrite": {
+      "offer": "Modificare gli eventi del calendario per chi lo chiede",
+      "todo": "Permettergli di modificare gli eventi del calendario per chi lo chiede",
+      "done": "Modifica gli eventi del calendario per chi lo chiede",
+      "ask": "Chiedi a un proprietario o amministratore del team di permettergli di modificare gli eventi del calendario"
+    },
+    "browser": {
+      "offer": "Usare un browser",
+      "todo": "Permettergli di usare un browser",
+      "done": "Usa un browser",
+      "ask": "Chiedi a un proprietario o amministratore del team di permettergli di usare un browser"
+    },
+    "emailRead": {
+      "offer": "Leggere le email di chi lo chiede",
+      "todo": "Permettergli di leggere le email di chi lo chiede",
+      "done": "Legge le email di chi lo chiede",
+      "ask": "Chiedi a un proprietario o amministratore del team di permettergli di leggere le email"
+    },
+    "emailSubscribers": {
+      "offer": "Inviare email alle persone del team che le attivano",
+      "todo": "Permettergli di inviare email a chi le attiva",
+      "done": "Invia email a chi le ha attivate",
+      "ask": "Chiedi a un proprietario o amministratore del team di permettergli di inviare email"
+    }
+  },
+  "advertising": {
+    "writeApproval": "Ogni modifica richiede la tua approvazione.",
+    "read": "Legge i dati accessibili al tuo account.",
+    "exact": "Prima di approvare, verifica il cliente e le modifiche esatte riportate qui sotto.",
+    "spend": "Questa operazione può comportare spese per l’account pubblicitario selezionato. Prima di approvare, verifica l’account, il budget giornaliero, la valuta e il fuso orario.",
+    "operations": {
+      "adgoes_team_alerts_list": "Elenca gli avvisi del team",
+      "adgoes_team_alert_acknowledge": "Conferma la presa visione di un avviso del team",
+      "adgoes_team_audit_decisions_list": "Elenca le decisioni nel registro di audit del team",
+      "adgoes_team_audit_decision_get": "Visualizza una decisione nel registro di audit del team",
+      "adgoes_workspace_get": "Visualizza lo spazio di lavoro",
+      "adgoes_projects_list": "Elenca i clienti",
+      "adgoes_provider_capabilities": "Visualizza le funzioni dei fornitori",
+      "adgoes_project_get": "Visualizza il profilo del cliente",
+      "adgoes_campaigns_list": "Elenca le campagne",
+      "adgoes_campaign_get": "Visualizza la campagna",
+      "adgoes_settings_get": "Visualizza le impostazioni della campagna",
+      "adgoes_budget_history": "Visualizza la cronologia del budget",
+      "adgoes_ads_list": "Elenca gli annunci",
+      "adgoes_ad_get": "Visualizza l’annuncio",
+      "adgoes_targeting_get": "Visualizza il targeting",
+      "adgoes_launch_readiness": "Verifica i requisiti per il lancio",
+      "adgoes_report_performance": "Visualizza i risultati",
+      "adgoes_platform_accounts_list": "Elenca gli account pubblicitari collegati",
+      "adgoes_deployment_get": "Visualizza la ricevuta di pubblicazione",
+      "adgoes_project_create": "Crea un cliente",
+      "adgoes_project_update": "Modifica il profilo del cliente",
+      "adgoes_campaign_create": "Crea una campagna in bozza",
+      "adgoes_draft_geography": "Cerca paesi e lingue per la bozza",
+      "adgoes_campaign_details_update": "Modifica i dettagli della campagna",
+      "adgoes_campaign_copy_update": "Modifica i testi della campagna per lingua",
+      "adgoes_campaign_update": "Modifica il brief della campagna",
+      "adgoes_settings_update": "Modifica il budget e le impostazioni della bozza",
+      "adgoes_ad_create": "Crea una bozza di annuncio",
+      "adgoes_creative_update": "Sostituisci il contenuto dell’annuncio",
+      "adgoes_targeting_set": "Sostituisci il targeting della campagna",
+      "adgoes_targeting_approve": "Approva il targeting",
+      "adgoes_ad_review": "Registra la revisione dell’annuncio",
+      "adgoes_platform_account_connect": "Avvia l’autorizzazione dell’account pubblicitario",
+      "adgoes_platform_account_disconnect": "Scollega l’account pubblicitario",
+      "adgoes_deploy_paused_ad": "Pubblica un annuncio in pausa",
+      "adgoes_deployment_refresh": "Aggiorna la ricevuta di pubblicazione",
+      "adgoes_deployment_set_status": "Modifica lo stato di erogazione",
+      "adgoes_deployment_update_budget": "Modifica il budget giornaliero presso il fornitore",
+      "adgoes_ad_performance": "Visualizza il rendimento dell’annuncio",
+      "adgoes_budget_ledger": "Visualizza i movimenti di budget",
+      "adgoes_budget_export": "Esporta i movimenti di budget",
+      "adgoes_audit_decisions_list": "Elenca le decisioni registrate",
+      "adgoes_audit_decision_get": "Visualizza una decisione registrata",
+      "adgoes_alerts_list": "Elenca gli avvisi",
+      "adgoes_replacement_targeting_get": "Visualizza il targeting dell’annuncio sostitutivo",
+      "adgoes_alert_acknowledge": "Conferma la ricezione di un avviso",
+      "adgoes_replacement_create": "Crea una bozza sostitutiva",
+      "adgoes_replacement_targeting_set": "Modifica il targeting dell’annuncio sostitutivo",
+      "adgoes_replacement_targeting_approve": "Approva il targeting dell’annuncio sostitutivo",
+      "adgoes_provider_options": "Cerca le opzioni del fornitore",
+      "adgoes_deployment_market_check": "Verifica l’idoneità per il mercato",
+      "adgoes_assets_list": "Elenca le risorse creative",
+      "adgoes_asset_get": "Visualizza una risorsa creativa",
+      "adgoes_asset_upload_begin": "Richiedi il caricamento di un file",
+      "adgoes_deployment_budget_terms": "Leggi le condizioni di budget del fornitore"
+    },
+    "amazonPolicySource": "Regole sul budget giornaliero di Amazon Ads",
+    "microsoftPolicySource": "Regole sul budget di Microsoft Advertising",
+    "terms": {
+      "alert": "Avviso",
+      "campaign": "Campagna",
+      "client": "Cliente",
+      "account": "Account pubblicitario",
+      "daily": "Budget giornaliero",
+      "maximum": "Importo massimo per l’intera durata",
+      "zone": "Fuso orario",
+      "start": "Inizio",
+      "end": "Fine",
+      "status": "Nuovo stato",
+      "creative": "Contenuto pubblicitario da verificare",
+      "targeting": "Targeting effettivo",
+      "asset": "Risorsa selezionata",
+      "reservation": "Importo riservato localmente",
+      "exclusiveEnd": "Fine (esclusa)",
+      "deliveryDates": "Date di pubblicazione (estremi inclusi)",
+      "providerTerms": "Condizioni di budget del fornitore"
+    },
+    "openAssets": "Apri le risorse del cliente",
+    "openProvider": "Continua sul sito del fornitore",
+    "averageDaily": "Il fornitore applica un budget giornaliero medio. La riserva locale copre il periodo programmato. Il fornitore non ha verificato un tetto di spesa per l’intera campagna.",
+    "amazonDelivery": "Amazon può usare il budget non speso per spendere fino al {{percent}}% in più in un giorno. Il limite mensile si basa sul budget giornaliero medio e sui giorni del mese di calendario.",
+    "microsoftDelivery": "Microsoft può spendere di più nei giorni di traffico intenso. Per questo account non è verificata una percentuale massima di superamento giornaliero. L’obiettivo mensile dipende dai giorni di calendario e cambia quando si modifica il budget.",
+    "monthlyLimit": "Limite verificato del periodo di fatturazione: {{amount}} {{currency}}.",
+    "monthlyUnknown": "Il fornitore non ha verificato un limite per periodo di fatturazione per questo account."
+  }
+}

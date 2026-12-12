@@ -1,0 +1,4 @@
+
+> @nessie/admin@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin
+> node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+

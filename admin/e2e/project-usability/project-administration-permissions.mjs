@@ -82,7 +82,7 @@ export const exerciseProjectAdministrationPermissions = async ({
     await withPrisma((prisma) => prisma.projectMember.create({
       data: { projectId: project.id, role: 'viewer', userId: user.id },
     }))
-    const session = await api('/api/v1/identity/auth/session', {
+    const session = await api('/api/auth/session', {
       body: { email, password }, method: 'POST',
     })
     context = await openViewportContext(browser, { name: 'desktop', token: session.token })
@@ -107,10 +107,12 @@ export const exerciseProjectAdministrationPermissions = async ({
       await page.goto(`${adminUrl}/projects/${project.id}/backlog`, { waitUntil: 'domcontentloaded' })
       await page.getByRole('heading', { name: 'Sprints', exact: true }).waitFor()
       const backlogControls = permissionControls(page)
-      await backlogControls.addSprint.waitFor()
-      const sprintName = `Permission sprint ${runId}`
-      await page.getByLabel('Sprint name').fill(sprintName)
       await backlogControls.addSprint.click()
+      const sprintDialog = page.getByRole('dialog', { name: 'Add sprint' })
+      const sprintName = `Permission sprint ${runId}`
+      await sprintDialog.getByLabel('Sprint name').fill(sprintName)
+      await sprintDialog.getByRole('button', { name: 'Add sprint', exact: true }).click()
+      await sprintDialog.waitFor({ state: 'hidden' })
       await waitFor(
         async () => (await api(`/api/v1/tasks/projects/${project.id}/iterations`, { token: session.token }))
           .some((iteration) => iteration.name === sprintName),

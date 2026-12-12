@@ -63,11 +63,14 @@ pending**) → `assignTask` → `moveTask` → clear draft → close. Create sen
 
 - `SectionLabel` **Description** with, on the right, an icon button
   `aria-label="Edit description"` (`faPen`) in read mode, or a secondary
-  compact **Done** button in edit mode. Create mode starts in edit mode with
-  no toggle (there is nothing to read yet).
+  compact **Done** button in edit mode. An empty description a person may edit
+  (a new ticket, or an open one with none yet) rests in the editor itself, with
+  no toggle: there is nothing to read, so *No description yet.* is never a click
+  target. **Done** appears once they type, and with the text cleared the
+  editor stays. Only a reader who cannot edit sees the muted empty line.
 - **Read view**: `MessageMarkdown` with the new prop
   `resolveAttachmentImages` (below), inside `.admin-message-markdown`; empty
-  → muted *No description yet.* Clicking anywhere in the read view also
+  → muted *No description yet.* (readers only, see above). Clicking anywhere in the read view also
   enters edit mode (`role="button"`, keyboard: Enter), because a pencil alone
   is a small target.
 - **Editor**: `MarkdownEditor` (shared, §5.8) with `ariaLabel="Description"`,

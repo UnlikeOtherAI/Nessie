@@ -28,10 +28,12 @@ export type TeamMemberRecord = {
   userId?: string
   displayName?: string
   email?: string
+  /** UOA discloses only a verified number opted into this exact team's roster. */
+  telephoneNumber?: string
   /** Role inside this team (UOA team role). */
   teamRole?: string
-  /** Role in the owning UOA organisation. */
-  orgRole?: string
+  /** Role in the owning UOA organisation; explicit null means inactive, absent means unknown. */
+  orgRole?: string | null
   /** UOA membership lifecycle: ACTIVE | DEACTIVATED | REMOVED. */
   status?: string
   avatarImageUrl?: string
@@ -45,6 +47,8 @@ export type MemberRosterPermissions = {
   deactivateMember?: boolean
   reactivateMember?: boolean
   viewMemberEmail: boolean
+  /** Only the live canonical owner may hand over ownership. Absent verdicts fail closed. */
+  transferOwnership?: boolean
   searchMemberCandidates?: boolean
   /** UOA's live, assignable team-role vocabulary (never ownership). */
   teamRoleOptions?: string[]
@@ -64,7 +68,7 @@ export type TeamMemberCandidate = {
   displayName?: string
   email?: string
   avatarImageUrl?: string
-  orgRole?: string
+  orgRole?: string | null
 }
 
 /** A team the current UOA caller may explicitly choose for an org invitation. */
@@ -102,6 +106,13 @@ export type TeamInvitationRecord = {
   lastSentAt?: string
   expiresAt?: string
   team?: MemberInvitationTarget
+  /**
+   * Nessie's own: present, for the team's admins, when accepting it makes a
+   * supervised member (docs/standards/member-supervision.md).
+   */
+  supervision?: { ageBand: string | null }
+  /** UOA's: the subject who accepted it, on a read by id. */
+  acceptedUoaSub?: string
 }
 
 /** Per-email outcome of a bulk invite: invited | resent_existing | already_member | … */

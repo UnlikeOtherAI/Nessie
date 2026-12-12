@@ -6,12 +6,12 @@ import { recordExecutorCommandReceipt } from '@nessie/executor-manage'
 import { canonicalExecutorJson, ToolCallEntrySchema } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { RunThinkingLogSchema } from '../src/sections/messaging/contracts/messaging.js'
+import { RunThinkingLogSchema } from '../src/contracts/messaging.js'
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
-import { registerExecutorDaemonRoutes } from '../src/sections/executors/routes/executor-daemon-routes.js'
-import { registerThreadRoutes } from '../src/sections/messaging/routes/threads.js'
-import { registerUploadRoutes } from '../src/sections/knowledge/routes/uploads.js'
-import { loadAgentActivity, loadRunToolCalls } from '../src/sections/agents/services/agent-read-model.js'
+import { registerExecutorDaemonRoutes } from '../src/routes/executor-daemon-routes.js'
+import { registerThreadRoutes } from '../src/routes/threads.js'
+import { registerUploadRoutes } from '../src/routes/uploads.js'
+import { loadAgentActivity, loadRunToolCalls } from '../src/services/agent-read-model.js'
 import {
   ATTACHMENT_SECRET,
   attachmentTestPrisma,
@@ -56,18 +56,12 @@ const withApp = async (run: (harness: Harness) => Promise<void>): Promise<void> 
     requireActorContext: () => ({
       actor: { actorType: 'user', actorId: viewerId, roles: ['member'] },
       actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: world.organizationId },
+      tenant: { organizationId: world.organizationId, teamId: world.teamId },
     }),
   }
-  await app.register(async (scoped) => {
-    registerExecutorDaemonRoutes(scoped, deps as never)
-  }, { prefix: '/api/v1/executors' })
-  await app.register(async (scoped) => {
-    registerUploadRoutes(scoped, deps as never)
-  }, { prefix: '/api/v1/knowledge' })
-  await app.register(async (scoped) => {
-    registerThreadRoutes(scoped, deps as never)
-  }, { prefix: '/api/v1/messaging' })
+  registerExecutorDaemonRoutes(app, deps as never)
+  registerUploadRoutes(app, deps as never)
+  registerThreadRoutes(app, deps as never)
   await app.ready()
   try {
     await run({ app, as: (userId) => { viewerId = userId }, world })
@@ -92,7 +86,7 @@ const screenshotCall = async ({ app, world }: Harness, options: { delivered?: bo
   const screenshot = kelpieScreenshot()
   const uploaded = await app.inject({
     method: 'POST',
-    url: '/api/v1/executors/daemon/commands/attachment',
+    url: '/api/executor-daemon/commands/attachment',
     payload: world.upload(commandId, screenshot) as unknown as Record<string, unknown>,
   })
   assert.equal(uploaded.statusCode, 200, uploaded.body)
@@ -125,6 +119,7 @@ const screenshotCall = async ({ app, world }: Harness, options: { delivered?: bo
 
 const viewer = (world: AttachmentWorld, userId: string) => ({
   organizationId: world.organizationId,
+  teamId: world.teamId,
   uoaIdentity: undefined,
   userId,
 })
@@ -169,8 +164,8 @@ dbTest('a screenshot call reads back with its id and the image it returned, on b
     assert.deepEqual(runCalls.map((call) => [call.id, call.attachments]), [[toolCallId, expected]])
 
     // The ref is the whole of it: its bytes come from the ordinary routes.
-    assert.equal(await attachmentStatusAs(harness, world.colleagueId, `/api/v1/knowledge/attachments/${attachmentId}/thumbnail`), 200)
-    assert.equal(await attachmentStatusAs(harness, world.colleagueId, `/api/v1/knowledge/attachments/${attachmentId}`), 200)
+    assert.equal(await attachmentStatusAs(harness, world.colleagueId, `/api/attachments/${attachmentId}/thumbnail`), 200)
+    assert.equal(await attachmentStatusAs(harness, world.colleagueId, `/api/attachments/${attachmentId}`), 200)
 
     // Without a person reading, nothing is listed.
     const unattended = await loadRunToolCalls(world.prisma, world.agentId, world.runId)
@@ -208,7 +203,7 @@ dbTest('the thought log names a call\'s screenshots on its tool line and nowhere
 
     // Someone outside the room reads neither the log nor the image.
     assert.equal((await thinkingLogAs(harness, world.outsiderId)).statusCode, 404)
-    assert.equal(await attachmentStatusAs(harness, world.outsiderId, `/api/v1/knowledge/attachments/${attachmentId}/thumbnail`), 404)
+    assert.equal(await attachmentStatusAs(harness, world.outsiderId, `/api/attachments/${attachmentId}/thumbnail`), 404)
   })
 })
 
@@ -228,7 +223,7 @@ dbTest('a viewer the image would be refused to reads the call without its ref', 
     })
     await world.prisma.run.update({ where: { id: world.runId }, data: { triggerMessageId: trigger.id } })
 
-    assert.equal(await attachmentStatusAs(harness, world.colleagueId, `/api/v1/knowledge/attachments/${attachmentId}`), 404)
+    assert.equal(await attachmentStatusAs(harness, world.colleagueId, `/api/attachments/${attachmentId}`), 404)
     const colleagueCalls = await loadRunToolCalls(world.prisma, world.agentId, world.runId, {
       visibility: viewer(world, world.colleagueId),
     })
@@ -241,7 +236,7 @@ dbTest('a viewer the image would be refused to reads the call without its ref', 
     )
 
     // Its launching person still sees it in both places.
-    assert.equal(await attachmentStatusAs(harness, world.holderId, `/api/v1/knowledge/attachments/${attachmentId}`), 200)
+    assert.equal(await attachmentStatusAs(harness, world.holderId, `/api/attachments/${attachmentId}`), 200)
     const holderCalls = await loadRunToolCalls(world.prisma, world.agentId, world.runId, {
       visibility: viewer(world, world.holderId),
     })

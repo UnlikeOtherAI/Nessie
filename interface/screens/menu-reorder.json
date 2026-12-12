@@ -1,0 +1,8 @@
+{
+  "component": "MenuReorder",
+  "fields": {
+    "label": "string",
+    "position": "string",
+    "actions": "MenuMove[]"
+  }
+}

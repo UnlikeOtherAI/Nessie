@@ -1,5 +1,21 @@
 # Internal events — a fact in one part of Nessie wakes an agent in a thread of its own
 
+The signed `POST /api/v1/workflows/events` route records the publishing administrator in the
+accepted dispatch job. Each matched agent or workflow delivery retains the job
+ID, authenticated request ID, publisher's organization and team, and hosted
+identity reference when present. Dispatch and failed-delivery retry check the
+publisher's current authority. The Trigger configuration determines the run's
+effective reader. Historical deliveries without a publisher receipt cannot
+authorize a retry.
+
+A caller can supply a `dedupeKey` to retry a public event. Nessie accepts one
+keyed occurrence per organization, selected team, authenticated publisher and
+event type. Signing in again as that publisher preserves the reservation.
+Other publishers, teams and event types can reuse the same key independently.
+An omitted key creates a separate occurrence. During upgrade, an accepted job
+keeps its ID and reservation. After queue retention, a matched delivery with a
+known occurrence still suppresses a duplicate at that Trigger.
+
 Authoritative standard. `AGENTS.md` → "Architecture" carries the one-line
 summary and points here; **this file is the rule.** The design is
 [docs/plans/2026-09-28-comms/event-triggers.md](../plans/2026-09-28-comms/event-triggers.md)
@@ -26,7 +42,9 @@ confinement and run-start
 recheck, `event_result_submit`, the health transition in a caller's
 transaction, the routes' refusals and reader, and the admin's event picker
 and trigger page. `social.page_comment` is the first shipped entry
-([clients-meta-channels.md](clients-meta-channels.md) → "Public comments");
+([clients-meta-channels.md](clients-meta-channels.md) → "Public comments") and
+`newsletter.activity` the second ([newsletter.md](newsletter.md) →
+"Follow-up");
 `clients.customer_message` follows when Clients' responding agent moves onto
 the event. An entry may also declare `excludedTools`, builtins its wake never
 holds whatever its categories admit. Everything is proved end to end with the
@@ -49,7 +67,7 @@ finance example, a test and preview fixture that is never shipped.
   `targetChannel` (`public_project_channel` | `event_owned`), its typed
   `config` fields, a `result` schema or null, `oneLivePerScope`, its
   `skipReasons` with the sentence each reads as, and — required when
-  untrusted — `subjectWakeLimits` (see [Wake limits](#wake-limits)).
+  untrusted, and allowed only then — `subjectWakeLimits` (see [Wake limits](#wake-limits)).
 - **Derived, and read at call time** (`internalEvents()`), so a registered
   fixture is an entry like a shipped one: `internalEventByName`,
   `internalEventByPurpose`, `internalEventPurposes()`, the config union
@@ -71,9 +89,9 @@ finance example, a test and preview fixture that is never shipped.
   required id field, **no summary field that could carry free text** (a
   string over 200 characters, an unbounded one or an untyped record) unless
   `summaryTextFields` says why, a sentence for every skip reason and none
-  named `wake_limit`, `subjectWakeLimits` on every untrusted entry — whole
-  numbers above 0, the hour's no more than the day's, on a `per_subject`
-  event — and across entries, one name and one purpose each.
+  named `wake_limit`, `subjectWakeLimits` on every untrusted entry and on no
+  trusted one — whole numbers above 0, the hour's no more than the day's, on a
+  `per_subject` event — and across entries, one name and one purpose each.
 - **Every entry's purpose drains alone** (`purposeDrainsAlone`,
   `packages/db/src/thread-serialization.ts`): a wake runs as the agent on its
   own payload and is never folded into a person's batch.
@@ -107,7 +125,7 @@ finance example, a test and preview fixture that is never shipped.
   false for every other row and all set for a catalogue trigger of type
   `event` (`agent_triggers_internal_event_shape_chk`). `event_name` matches
   the name pattern and `scope_kind` is the closed vocabulary
-  (`organization`, `comms_endpoint`); both CHECKs are held to the Zod side
+  (`organization`, `comms_endpoint`, `board_source`); both CHECKs are held to the Zod side
   by `api/test/internal-events-contracts-migration.test.ts`. An
   organisation-wide event stores `organization` and the organisation's id,
   so every fire is the same read.
@@ -167,7 +185,14 @@ finance example, a test and preview fixture that is never shipped.
   act for its person, and a wake acts as the agent.
 - **A person is asked only where the event's install hook asks**: its
   `authorize` answers `INTERNAL_EVENT_NEEDS_A_PERSON` on `config` for a create
-  with no person behind it; the default asks for nobody.
+  with no person behind it; the default asks for nobody. `authorize` is told
+  the trigger being edited or resumed (`triggerId`, null for a create), so an
+  event that allows an agent one trigger does not refuse that trigger's own
+  edit.
+- **A feature may install the trigger itself**, in the transaction of the
+  person's own act: `ensureNewsletterFollowUpTrigger` resolves through
+  `resolveInternalEventTrigger` and writes the same columns
+  (`internalEventTriggerColumns`) the Triggers routes write.
 
 ## The fire path
 
@@ -227,10 +252,13 @@ clears `nextRetryAt` for `source = 'internal_event'`: a guard, not a path).
 
 A stranger who writes again and again folds into one waiting kickoff while a
 run works, but reply caps bound what the agent sends, not how often it runs,
-and the stream never has to end. So an entry may declare
-`subjectWakeLimits: { perHour, perDay }`, and **every untrusted entry must**:
-at most that many wakes per subject, per trigger, in any hour and any 24
-hours (`worker/src/control/internal-event-wake-limit.ts`).
+and the stream never has to end. So **every untrusted entry declares**
+`subjectWakeLimits: { perHour, perDay }`: at most that many wakes per subject,
+per trigger, in any hour and any 24 hours
+(`worker/src/control/internal-event-wake-limit.ts`). It is an abuse limit on
+what outsiders can make the agent do, not a budget, so **no trusted entry may
+declare one**: a trusted event's wakes are the agent's own work, and no count
+holds them back (see [run budgets](tech-and-run-budgets.md#advisory-targets-and-authoritative-receipts)).
 
 - **Counted** are the deliveries of this trigger for this `subject_key` whose
   outcome cost a run — `started` or `pended`
@@ -258,8 +286,9 @@ hours (`worker/src/control/internal-event-wake-limit.ts`).
   meanwhile, so an event that sets a limit gives the agent that record.
 - **The trigger's page** says "At most <n> wakes an hour and <m> a day per
   <subject>" (`facts.wakeLimitValue`).
-- **The values**: `clients.customer_message` 12 an hour and 40 a day per
-  conversation; `social.page_comment` 12 an hour and 40 a day per post.
+- **The values**: `social.page_comment` 12 an hour and 40 a day per post;
+  `board.issue_arrived` one per issue. `newsletter.activity` is trusted and has
+  none: its job's ten-minute pace is how often a campaign wakes its agent.
 
 ## The kickoff
 
@@ -348,6 +377,10 @@ naming every field. `POST /api/v1/workflows/triggers/:id/fire` answers 409
 
 ## The admin
 
+- **What it listens to** is the whole organisation for an organisation-wide
+  event, unless its own words (`internalEvents.<name>.listensTo`) say what
+  narrows it: a newsletter's follow-up agent hears only of the campaigns it
+  was chosen for.
 - **The event picker** (`EventTriggerFields.tsx`) offers, for an ordinary
   agent's trigger, "What happens": the catalogue by label with what the
   chosen event does under it and its own form
@@ -454,3 +487,53 @@ with others registers around each of its tests only.
   picker with the finance example, its form, a refusal, the create and its
   page, and an untrusted supplier example's page with its wake limit and a
   skip the limit made, at 1280 and 390 px.
+
+## Original authority in API records
+
+`authorizerOrigin` and `launchOrigin` are server-owned captures. Trigger API
+records omit both, including original UOA proof references; clients cannot write
+or replace them through generic config updates. Event fields and instructions
+remain the configuration shown to the person managing the trigger.
+
+
+## Connected GitHub issue triage
+
+`board.issue_arrived` uses `board_source` scope. Its typed config names the project,
+connected repository source and standing instructions. Its public target channel
+must belong to that source’s project and already contain the shared team agent.
+An owner/admin authorizes setup through the ordinary trigger service.
+
+Conversational project discovery forwards the current actor's UOA identity and
+custody resolver to the shared team directory. The model's server-authored context
+names its own agent ID, so own-trigger setup needs no grant to list other agents.
+The worker passes its instance-owned human admission through the internal-event
+hook context at fire and queued-run admission, and through the attempt context
+at every ticket call and kickoff refresh. This dependency carries custody resolution and bounded
+authorization decisions; it is never serialized into payloads or kickoffs.
+The agent actor carries the trigger's captured authorizer origin for configured
+machine admission, without an effective human or a user-session tool carrier.
+Ledger attribution uses that captured authorizer for configured agent-only paid
+work, including its original UOA subject and epoch. It never looks up a newer
+sign-in or lends the payer tool authority; a different organisation or team is
+refused. Explicit independent billing origins retain precedence.
+
+Project publication first uses the canonical agent-visibility predicate to prove
+that a team-visible instruction source is readable by the whole selected team
+through a public channel binding. That proof requires no human directory read.
+Project/team/organisation-implied sources require no roster either. Individual
+audience enumeration remains necessary for narrower agent sources; an unattended
+run cannot borrow its installer’s directory identity to satisfy it. Private-source
+and selected-team fences remain enforced before ticket mutations.
+
+The source-created TaskEvent and durable dispatch job commit together. The worker
+fires the catalogue event from that outbox, deduplicated by task ID. Provider
+creation time must be newer than the trigger: older imports never wake it.
+Existing `ticket_changed` source-origin rules stay intact.
+
+The untrusted wake holds only explicitly granted triage tools, narrowed by
+`allowedTools` inside the projects category. Reads stay in the channel’s project;
+writes target only the arriving issue’s labels, priority, comments or a done
+column. The source, original captured UOA authorization, channel binding and issue
+are checked again at run start and at every ticket call. It acts as the agent,
+never as the installer. No connector, computer, memory, implementation or setup
+tool is admitted. GitHub closure uses mapped column write-back; priority is local.

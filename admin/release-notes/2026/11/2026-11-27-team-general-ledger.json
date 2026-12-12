@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep a team general ledger",
+  "changes": [
+    "Set up a chart of accounts, post balanced journals and opening balances, and review saved Finance records before posting them.",
+    "Reverse a posted journal in an open period, inspect its audit history, and lock reviewed accounting periods."
+  ]
+}

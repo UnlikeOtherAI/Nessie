@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Verified main merges deploy automatically from Forgejo",
+  "changes": [
+    "Internal work with no visible effect: production pulls the images verified by CI after a merge to main and records the deployed revision when the health checks pass."
+  ]
+}

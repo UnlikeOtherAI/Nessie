@@ -1,4 +1,6 @@
 {
+  "markAllRead": "Marcar todo como leído",
+  "markAllReadFailed": "No se pudieron marcar los elementos como leídos. Inténtalo de nuevo.",
   "alerts": {
     "acceptFailed": "No se pudo aceptar esta invitación. Inténtalo de nuevo.",
     "title": "Alertas",
@@ -21,7 +23,13 @@
     "loadError": "No se pudieron cargar los mensajes no leídos.",
     "loading": "Cargando mensajes no leídos…",
     "allCaughtUp": "Estás al día",
-    "emptyDescription": "Ahora mismo no hay nada que requiera tu atención."
+    "channelsHeading": "Canales no leídos",
+    "emptyDescription": "Ahora mismo no hay nada que requiera tu atención.",
+    "filterBySection": "Filtrar canales no leídos",
+    "markRead": "Marcar leído",
+    "openConversation": "Abrir conversación",
+    "openTriage": "Ver todos los no leídos",
+    "selectPreview": "Selecciona una conversación no leída para verla aquí."
   },
   "threads": {
     "title": "Hilos",
@@ -35,6 +43,12 @@
   },
   "alertRow": {
     "someone": "Alguien",
+    "smsApplicationDecision": {
+      "approved": "Su solicitud de número SMS ({{country}}) se ha aprobado — elija un número",
+      "rejected": "Su solicitud de número SMS ({{country}}) se ha rechazado — vea por qué",
+      "expired": "Su solicitud de número SMS ({{country}}) ha caducado",
+      "unknown": "Se ha decidido una solicitud de número SMS"
+    },
     "teamInvitation": "Te han invitado a un equipo",
     "invitedBy": "{{name}} te ha invitado a {{target}}",
     "invitedTo": "Te han invitado a {{target}}",
@@ -50,6 +64,14 @@
     "clientsAgentHelpUnnamed": "{{agent}} necesita ayuda con un cliente",
     "clientsRepliesPaused": "Las respuestas automáticas a {{customer}} están en pausa",
     "clientsRepliesPausedUnnamed": "Las respuestas automáticas a un cliente están en pausa",
+    "clientsServicePaused": "Un servicio en {{channel}} se ha detenido: quien lo guardó ya no gestiona el canal. Un responsable debe guardarlo de nuevo para reanudarlo",
+    "clientsWebsiteChatBusy": "{{channel}}: las respuestas automáticas de hoy han llegado a tu número de aviso. El agente sigue respondiendo",
+    "clientsHotLead": "{{agent}} marcó a {{customer}} como un cliente potencial caliente",
+    "clientsComplaint": "{{agent}} señaló una queja de {{customer}}",
+    "clientsNeedsReview": "{{agent}} le pide que revise la conversación con {{customer}}",
+    "clientsMessageFlagged": "Un mensaje de {{customer}} no parece un mensaje habitual de un cliente",
+    "clientsScreeningLimit": "{{customer}}: las revisiones de mensajes de este canal se agotaron por hoy, así que las respuestas del agente esperan a una persona hasta mañana",
+    "clientsACustomer": "un cliente",
     "clientsAnAgent": "Un agente",
     "clientsProvider": {
       "facebook": "Facebook",
@@ -93,6 +115,54 @@
     "deepCrmToolsChangedTeam": "DeepCRM añadió o cambió herramientas de {{team}} que necesitan autorización",
     "deepCrmToolsChanged": "DeepCRM añadió o cambió herramientas que necesitan autorización",
     "deepCrmSyncTeam": "La sincronización de DeepCRM de {{team}} necesita que vuelvas a iniciar sesión",
-    "deepCrmSync": "La sincronización de DeepCRM necesita que vuelvas a iniciar sesión"
+    "deepCrmSync": "La sincronización de DeepCRM necesita que vuelvas a iniciar sesión",
+    "billingAttention": {
+      "low_credits": "Al equipo le quedan pocos créditos",
+      "credits_exhausted": "El equipo se ha quedado sin créditos",
+      "payment_action_required": "Un pago del equipo requiere atención",
+      "card_expired": "La tarjeta de pago del equipo ha caducado",
+      "auto_top_up_paused": "La recarga automática se ha detenido",
+      "unknown": "La facturación del equipo requiere atención"
+    },
+    "billingFundingRequest": "Un miembro del equipo pidió al responsable de facturación que revisara los pagos",
+    "taskDue": "Ha llegado un recordatorio de tarea",
+    "folderSyncConflict": "Un archivo sincronizado cambió en dos sitios y espera tu decisión.",
+    "folderSyncAttention": "La sincronización de documentos en uno de tus ordenadores necesita atención.",
+    "folderSyncHealth": {
+      "needs_reauthorization": "La sincronización de documentos se detuvo en uno de tus ordenadores. Permítela de nuevo.",
+      "root_missing": "Uno de tus ordenadores ya no encuentra su carpeta de sincronización.",
+      "disk_full": "Uno de tus ordenadores se quedó sin espacio para los documentos sincronizados.",
+      "held_deletes": "Uno de tus ordenadores retiene eliminaciones hasta que decidas.",
+      "engine_error": "La sincronización de documentos tuvo un problema en uno de tus ordenadores."
+    },
+    "codingSession": {
+      "reason": {
+        "approval": "Necesita tu aprobación",
+        "question": "Tiene una pregunta",
+        "secret": "Pide un secreto",
+        "waiting": "Espera tu respuesta",
+        "turn_finished": "Terminó su turno",
+        "failed": "Falló",
+        "closed": "Cerrada"
+      },
+      "named": "{{reason}}: {{title}} en {{computer}}",
+      "titleOnly": "{{reason}}: {{title}}",
+      "computerOnly": "{{reason}}: una sesión de programación en {{computer}}",
+      "unnamed": "{{reason}}: una sesión de programación",
+      "unknown": "Una sesión de programación necesita tu atención"
+    },
+    "supervisorConcern": "Algo que debes saber sobre {{name}}: {{reason}}",
+    "supervisorConcernUnknown": "Algo que debes saber sobre una conversación de {{name}}",
+    "safeguardingCase": "Un caso de protección espera revisión",
+    "connectionHealth": {
+      "unknown": "Una de tus cuentas de correo o calendario ha dejado de funcionar. Ábrela para volver a conectarla.",
+      "sign_in_again": "Tu cuenta de {{provider}} {{account}} ha dejado de funcionar. Vuelve a iniciar sesión para conectarla.",
+      "calendar_not_allowed": "{{provider}} ya no permite a Nessie leer el calendario de {{account}}. Vuelve a permitir el calendario.",
+      "mailbox": "Tu buzón {{account}} ya no inicia sesión. Vuelve a conectarlo con su contraseña actual.",
+      "provider": {
+        "google": "Google",
+        "microsoft": "Microsoft"
+      }
+    }
   }
 }

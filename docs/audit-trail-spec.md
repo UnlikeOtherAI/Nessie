@@ -295,7 +295,7 @@ A Fastify `onResponse` hook can capture `ipAddress` and `userAgent` for all requ
 
 All endpoints require authentication with `admin` or `owner` role.
 
-### `GET /api/v1/workflows/audit-log`
+### `GET /api/audit-log`
 
 Query audit entries for the caller's organization.
 
@@ -319,7 +319,7 @@ Query audit entries for the caller's organization.
 // Response -- ApiResponse<AuditLogRecord[]> with PaginationMeta
 ```
 
-### `GET /api/v1/workflows/audit-log/:entryId`
+### `GET /api/audit-log/:entryId`
 
 Get a single audit entry.
 
@@ -327,7 +327,7 @@ Get a single audit entry.
 // Response -- ApiResponse<AuditLogRecord>
 ```
 
-### `GET /api/v1/workflows/audit-log/verify`
+### `GET /api/audit-log/verify`
 
 Owner-only. Walk the caller's organization audit hash chain (see section 2a) and
 report whether it is intact.
@@ -345,10 +345,10 @@ report whether it is intact.
 checked: the admin says "All 12,431 entries verified, none altered" of the
 chained entries and names the older ones separately.
 
-### `GET /api/v1/workflows/audit-log/export`
+### `GET /api/audit-log/export`
 
 Owner-only. Every entry the list's filters match (the same query parameters
-as `GET /api/v1/workflows/audit-log`, minus `cursor`, `direction` and `limit`), for the
+as `GET /api/audit-log`, minus `cursor`, `direction` and `limit`), for the
 caller's organisation, as CSV: newest first, streamed in keyset pages of 500
 over `(createdAt, id)`, one header row, the entry's own fields and exact ids
 (no resolved names). A cell beginning with `=`, `+`, `-`, `@`, a tab or a
@@ -359,7 +359,7 @@ record through one function each (`buildAuditLogWhere`, `toAuditLogRecord` in
 another in the file. Taking an export is itself recorded, as `audit.exported`
 with the filters it was taken with.
 
-### `GET /api/v1/workflows/audit-log/summary`
+### `GET /api/audit-log/summary`
 
 Aggregate summary for dashboard use.
 
@@ -439,7 +439,7 @@ people.
   parent Security): what happened in words, its details, the exact record
   (action code, ids, request, address, client), and doorways to the same
   actor's entries and every entry of the same action.
-- **Export** downloads what the filters match (`GET /api/v1/workflows/audit-log/export`).
+- **Export** downloads what the filters match (`GET /api/audit-log/export`).
 - **Verify integrity** runs the chain walk on request and answers in a
   sentence: "All 12,431 entries verified, none altered", the entries older
   than the chain counted separately, or the kind of break and how many
@@ -459,7 +459,7 @@ filters offer), `useAuditVerification` (run on request) and
 
 - audit log read access requires `admin` or `owner` role,
 - audit log has no write API (entries are created internally only),
-- `POST /api/v1/workflows/audit-log` does not exist -- this is deliberate,
+- `POST /api/audit-log` does not exist -- this is deliberate,
 - metadata must never contain secrets, passwords, tokens, or API keys,
 - IP addresses are stored for forensic purposes and are subject to privacy/retention policy in Phase 5.
 

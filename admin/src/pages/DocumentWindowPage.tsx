@@ -1,7 +1,14 @@
+import { Skeleton } from '../components/primitives/Skeleton'
+import { TeamQueryProvider } from '../providers/TeamQueryProvider'
+import { useTeamContentContext } from '../providers/useTeamContentContext'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useParams } from 'react-router-dom'
 import { KnowledgeDocumentPane } from '../components/features/knowledge/KnowledgeDocumentPane'
+import { KnowledgeEditorPane } from '../components/features/knowledge/KnowledgeEditorPane'
+import { KnowledgeHistoryDialog } from '../components/features/knowledge/KnowledgeHistoryDialog'
+import { NestedStage } from '../navigation/NestedStage'
+import { LOCAL_BACK_PRIORITY } from '../navigation/LocalBackContext'
 import { KnowledgeProvider, useKnowledge } from '../components/features/knowledge/KnowledgeProvider'
 import { knowledgePageAncestors } from '../components/features/knowledge/page-ancestors'
 import { QueryState } from '../components/shared/QueryState'
@@ -9,6 +16,8 @@ import { useKnowledgePage } from '../facades/knowledge/hooks'
 import { isDesktopApp } from '../lib/desktop'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { ToastProvider } from '../providers/ToastProvider'
+import { SiteAgentHostProvider } from '../providers/SiteAgentHostProvider'
+import { SiteAgentGlobalRail } from '../components/shared/SiteAgentGlobalRail'
 
 /**
  * One document, in a window of its own.
@@ -19,16 +28,19 @@ import { ToastProvider } from '../providers/ToastProvider'
  * shell-only: it is an ordinary admin route, so the same URL opens in a
  * browser tab, which is where it is verified.
  *
- * There is no sidebar, no rail and no tab bar — a window holding one document
- * has nowhere else to go. What it does keep is the *same* pane the work
- * surface uses, so the document's attachments, versions, comments and editor
- * doorways are the ones the reader already knows, rather than a second
- * rendering of a document that would drift from the first.
+ * There is no navigation sidebar or tab bar — a window holding one document
+ * has nowhere else to go. It keeps the shared Help doorway and the *same*
+ * pane the work surface uses, so the document's attachments, versions,
+ * comments and editor doorways are the ones the reader already knows, rather
+ * than a second rendering of a document that would drift from the first.
  */
 
 const DocumentWindowView = ({ pageId }: { pageId: string }) => {
   const { t } = useTranslation('knowledgeContent')
+  const { t: tFinder } = useTranslation('knowledgeFinder')
   const {
+    closeEditor,
+    editor,
     openPageId,
     openPagePath,
     pageById,
@@ -36,6 +48,7 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
     pagesLoading,
     refetchPages,
     selectedSpace,
+    sharedItemAccess,
     selectedSpaceId,
   } = useKnowledge()
 
@@ -47,6 +60,7 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
     openPagePath([pageId])
   }, [openPagePath, pageId])
 
+  const spaceName = selectedSpace?.name ?? (sharedItemAccess ? tFinder('sharedWithMe') : t('documents'))
   const current = openPageId ? pageById(openPageId) : undefined
 
   // The space-pages list omits page bodies; the body is fetched for the one
@@ -79,7 +93,19 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
         <div aria-hidden="true" className="document-window-titlebar" data-tauri-drag-region />
       ) : null}
       <div className="min-h-0 flex-1">
-      <QueryState
+      {editor && (selectedSpace?.canWrite || sharedItemAccess === 'edit') ? (
+        <NestedStage
+          active
+          id="knowledge:editor"
+          label={t('backFromPageEditor')}
+          onBack={closeEditor}
+          priority={LOCAL_BACK_PRIORITY.knowledgeEditor}
+          swipeable={false}
+        >
+          <KnowledgeEditorPane hideNavigation onBack={closeEditor} screen spaceName={spaceName} />
+        </NestedStage>
+      ) : (
+      <QueryState loadingVariant="detail"
         className="py-16"
         // A document that has been deleted, archived out of view, or was
         // never in this space is a different fact from a fetch that failed,
@@ -101,31 +127,36 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
             <KnowledgeDocumentPane
               bodyQuery={fullPageQuery}
               breadcrumbPages={knowledgePageAncestors(current, pageById)}
-              canWrite={selectedSpace?.canWrite ?? false}
+              canWrite={Boolean(selectedSpace?.canWrite) || sharedItemAccess === 'edit'}
               fullPage={fullPage}
+              hideNavigation
               page={current}
               selectedSpaceId={selectedSpaceId}
-              spaceName={selectedSpace?.name ?? t('documents')}
+              screen
+              spaceName={spaceName}
             />
           ) : null
         }
       </QueryState>
+      )}
+      <KnowledgeHistoryDialog />
       </div>
     </div>
   )
 }
 
 export const DocumentWindowPage = () => {
+  const context = useTeamContentContext()
   const { t } = useTranslation('knowledgeContent')
   const { pageId, spaceId } = useParams<{ pageId: string; spaceId: string }>()
   const { me, sessionState } = useAuthSession()
 
   if (sessionState === 'bootstrap') return <Navigate replace to="/bootstrap" />
 
-  if (sessionState === 'loading') {
+  if (sessionState === 'loading' || (sessionState === 'authenticated' && !context.key)) {
     return (
-      <main className="flex h-screen items-center justify-center bg-[color:var(--main)] px-6 text-sm text-[color:var(--tx3)]">
-          {t('loading')}
+      <main className="h-screen bg-[color:var(--main)] p-6">
+        <Skeleton label={t('loading')} variant="detail" />
       </main>
     )
   }
@@ -137,10 +168,16 @@ export const DocumentWindowPage = () => {
   if (!pageId || !spaceId) return <Navigate replace to="/knowledge-base" />
 
   return (
+    <TeamQueryProvider key={context.generation}>
     <ToastProvider>
-      <KnowledgeProvider spaceId={spaceId}>
-        <DocumentWindowView pageId={pageId} />
-      </KnowledgeProvider>
+      <SiteAgentHostProvider>
+        <SiteAgentGlobalRail>
+          <KnowledgeProvider key={context.generation} spaceId={spaceId}>
+            <DocumentWindowView pageId={pageId} />
+          </KnowledgeProvider>
+        </SiteAgentGlobalRail>
+      </SiteAgentHostProvider>
     </ToastProvider>
+    </TeamQueryProvider>
   )
 }

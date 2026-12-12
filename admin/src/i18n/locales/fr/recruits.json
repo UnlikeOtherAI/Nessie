@@ -1,0 +1,215 @@
+{
+  "shelf": {
+    "title": "Proposés par Nessie",
+    "description": "Des agents que Nessie a conçus pour un travail. En embaucher un l’ajoute à cette équipe comme votre agent, que vous pouvez modifier comme les autres.",
+    "hire": "Embaucher",
+    "hiring": "Embauche…",
+    "inTeam": "Dans cette équipe",
+    "hired": "A rejoint l’équipe. Sa page indique ce qui lui manque encore.",
+    "hireError": "L’agent n’a pas pu être embauché. Réessayez.",
+    "nameTaken": "Cette équipe a déjà un agent nommé {{name}}. Renommez-le, puis embauchez à nouveau.",
+    "beforeHire": "Après l’embauche, vous choisissez où il travaille et ce qu’il peut utiliser. Il ne répond aux clients que sur les canaux où vous l’ajoutez.",
+    "cannotHire": "Seules les personnes qui peuvent créer des agents dans cette équipe peuvent l’embaucher.",
+    "accessRequired": "Demandez l’accès au propriétaire de cet agent.",
+    "openSkill": "Ouvrir la compétence",
+    "loading": "Chargement des agents fournis par Nessie…",
+    "error": "Les agents fournis par Nessie n’ont pas pu être chargés.",
+    "comesWith": "Arrive avec {{count}} sous-agents.",
+    "comesWith_one": "Arrive avec {{count}} sous-agent.",
+    "comesWith_other": "Arrive avec {{count}} sous-agents.",
+    "hiredWith": "Embauché avec {{count}} sous-agents.",
+    "hiredWith_one": "Embauché avec {{count}} sous-agent.",
+    "hiredWith_other": "Embauché avec {{count}} sous-agents.",
+    "unavailable": "{{name}} n’est pas encore disponible. Nessie doit d’abord publier sa méthode.",
+    "beforeHireGeneric": "Une fois embauché, c’est l’agent de votre équipe. Vous choisissez où il travaille et ce qu’il peut utiliser.",
+    "firstMessage": "Tu viens de nous rejoindre. Parcours avec moi INSTALL.md et IMPORT.md dans tes documents : ce que j’ai besoin de connecter et ce que tu dois faire en premier.",
+    "firstMessageSent": "Nessie a envoyé en votre nom son premier message, lui demandant de parcourir ses notes avec vous."
+  },
+  "recruit": {
+    "advertising": {
+      "name": "Agent publicitaire",
+      "summary": "Gère les campagnes du client que vous sélectionnez dans AdGoes.live."
+    },
+    "salesDirector": {
+      "name": "Directeur commercial",
+      "summary": "Trouve du travail pour l’entreprise et aide à le remporter. Travaille depuis la conversation d’un projet et vos canaux Clients.",
+      "unavailable": "Le Directeur commercial n’est pas encore disponible. Nessie doit d’abord publier sa méthode de vente."
+    }
+  },
+  "setup": {
+    "title": "Pour commencer",
+    "description": "Ce dont cet agent a encore besoin pour faire son travail. Une étape avec un interrupteur se règle ici ; toute autre ouvre l’endroit où elle se règle.",
+    "projectChannel": {
+      "todo": "Ajoutez-le à la conversation d’un projet pour que l’équipe puisse lui confier du travail",
+      "done": "Travaille dans la conversation d’un projet",
+      "ask": "Demandez à un propriétaire ou un administrateur de l’équipe de l’ajouter à la conversation d’un projet"
+    },
+    "clientsRole": {
+      "todo": "Donnez-lui un rôle sur un canal Clients",
+      "done": "A un rôle sur un canal Clients",
+      "renew": "Son rôle sur un canal Clients doit être renouvelé : ouvrez le canal et renouvelez-le",
+      "ask": "Demandez au responsable d’un canal Clients de lui y donner un rôle",
+      "askRenew": "Son rôle sur un canal Clients doit être renouvelé : demandez au responsable de ce canal de le renouveler"
+    },
+    "research": {
+      "todo": "Autorisez-le à faire des recherches",
+      "done": "Peut faire des recherches",
+      "unavailable": "Activez la recherche pour cette équipe, puis autorisez-la pour cet agent",
+      "ask": "Demandez à un propriétaire ou un administrateur de l’équipe d’autoriser les recherches pour cet agent"
+    },
+    "clientRecords": {
+      "todo": "Autorisez cet agent à lire les fiches clients",
+      "done": "Cet agent peut lire les fiches clients",
+      "ask": "Demandez à un propriétaire ou un administrateur de l’équipe d’autoriser cet agent à lire les fiches clients"
+    },
+    "skillPublished": {
+      "todo": "Publiez la compétence requise."
+    },
+    "loading": "Chargement de ce dont cet agent a encore besoin…",
+    "error": "Ce dont cet agent a encore besoin n’a pas pu être chargé.",
+    "ready": "Prêt.",
+    "readyOpen": "Ouvrez la conversation de son projet pour lui confier du travail.",
+    "clientRecordsConnected": {
+      "todo": "Connectez les fiches clients de votre équipe",
+      "done": "Les fiches clients de votre équipe sont connectées",
+      "ask": "Demandez à un propriétaire ou un administrateur de l’équipe de connecter les fiches clients de votre équipe"
+    }
+  },
+  "doorway": {
+    "hireSalesDirector": "Ou embauchez le directeur commercial proposé par Nessie",
+    "hiredOnChannel": "Le Directeur commercial est embauché. Donnez-lui un rôle sur ce canal."
+  },
+  "access": {
+    "heading": "En le recrutant, vous lui permettez aussi de :",
+    "adminLater": "(accordé par un propriétaire ou un administrateur de l’équipe)",
+    "whoCanGive": "Il arrive sans ce que vous ne pouvez pas accorder. Un propriétaire ou un administrateur de l’équipe pourra l’accorder plus tard sur sa page.",
+    "failed": "Impossible de modifier ce réglage. Réessayez.",
+    "lists": {
+      "offer": "Lire et modifier les tickets des tableaux du projet où il travaille",
+      "todo": "Lui permettre de lire et modifier les tickets des tableaux de son projet",
+      "done": "Lit et modifie les tickets des tableaux de son projet",
+      "ask": "Demandez à son propriétaire ou à un propriétaire ou administrateur de l’équipe de lui permettre de lire et modifier les tickets des tableaux de son projet"
+    },
+    "calendarRead": {
+      "offer": "Lire les agendas, dans la mesure où chacun partage le sien avec l’équipe",
+      "todo": "Lui permettre de lire les agendas comme chacun les partage",
+      "done": "Lit les agendas comme chacun les partage",
+      "ask": "Demandez à un propriétaire ou administrateur de l’équipe de lui permettre de lire les agendas"
+    },
+    "calendarWrite": {
+      "offer": "Modifier des événements d’agenda pour la personne qui le demande",
+      "todo": "Lui permettre de modifier des événements d’agenda pour la personne qui le demande",
+      "done": "Modifie des événements d’agenda pour la personne qui le demande",
+      "ask": "Demandez à un propriétaire ou administrateur de l’équipe de lui permettre de modifier des événements d’agenda"
+    },
+    "browser": {
+      "offer": "Utiliser un navigateur",
+      "todo": "Lui permettre d’utiliser un navigateur",
+      "done": "Utilise un navigateur",
+      "ask": "Demandez à un propriétaire ou administrateur de l’équipe de lui permettre d’utiliser un navigateur"
+    },
+    "emailRead": {
+      "offer": "Lire les e-mails de la personne qui le demande",
+      "todo": "Lui permettre de lire les e-mails de la personne qui le demande",
+      "done": "Lit les e-mails de la personne qui le demande",
+      "ask": "Demandez à un propriétaire ou administrateur de l’équipe de lui permettre de lire les e-mails"
+    },
+    "emailSubscribers": {
+      "offer": "Envoyer des e-mails aux personnes de l’équipe qui les activent",
+      "todo": "Lui permettre d’envoyer des e-mails à ceux qui les activent",
+      "done": "Envoie des e-mails à ceux qui les ont activés",
+      "ask": "Demandez à un propriétaire ou administrateur de l’équipe de lui permettre d’envoyer des e-mails"
+    }
+  },
+  "advertising": {
+    "writeApproval": "Chaque modification nécessite votre accord.",
+    "read": "Consulte les données accessibles à votre compte.",
+    "exact": "Avant d’approuver, vérifiez le client et le détail des modifications ci-dessous.",
+    "spend": "Cette action peut entraîner des dépenses sur le compte publicitaire sélectionné. Vérifiez le compte, le budget quotidien, la devise et le fuseau horaire avant de l’approuver.",
+    "operations": {
+      "adgoes_team_alerts_list": "Lister les alertes de l’équipe",
+      "adgoes_team_alert_acknowledge": "Accuser réception d’une alerte de l’équipe",
+      "adgoes_team_audit_decisions_list": "Lister les décisions du journal d’audit de l’équipe",
+      "adgoes_team_audit_decision_get": "Consulter une décision du journal d’audit de l’équipe",
+      "adgoes_workspace_get": "Afficher l’espace de travail",
+      "adgoes_projects_list": "Lister les clients",
+      "adgoes_provider_capabilities": "Afficher les fonctions des plateformes",
+      "adgoes_project_get": "Afficher la fiche client",
+      "adgoes_campaigns_list": "Lister les campagnes",
+      "adgoes_campaign_get": "Afficher la campagne",
+      "adgoes_settings_get": "Afficher les paramètres de la campagne",
+      "adgoes_budget_history": "Afficher l’historique du budget",
+      "adgoes_ads_list": "Lister les annonces",
+      "adgoes_ad_get": "Afficher l’annonce",
+      "adgoes_targeting_get": "Afficher le ciblage",
+      "adgoes_launch_readiness": "Vérifier les conditions de lancement",
+      "adgoes_report_performance": "Afficher les performances",
+      "adgoes_platform_accounts_list": "Lister les comptes publicitaires connectés",
+      "adgoes_deployment_get": "Afficher le reçu de déploiement",
+      "adgoes_project_create": "Créer un client",
+      "adgoes_project_update": "Modifier la fiche client",
+      "adgoes_campaign_create": "Créer une campagne en brouillon",
+      "adgoes_draft_geography": "Rechercher les pays et langues du brouillon",
+      "adgoes_campaign_details_update": "Modifier les détails de la campagne",
+      "adgoes_campaign_copy_update": "Modifier les textes de campagne par langue",
+      "adgoes_campaign_update": "Modifier le brief de campagne",
+      "adgoes_settings_update": "Modifier le budget et les paramètres du brouillon",
+      "adgoes_ad_create": "Créer un brouillon d’annonce",
+      "adgoes_creative_update": "Remplacer le contenu de l’annonce",
+      "adgoes_targeting_set": "Remplacer le ciblage de la campagne",
+      "adgoes_targeting_approve": "Approuver le ciblage",
+      "adgoes_ad_review": "Enregistrer la décision sur l’annonce",
+      "adgoes_platform_account_connect": "Lancer l’autorisation du compte publicitaire",
+      "adgoes_platform_account_disconnect": "Déconnecter le compte publicitaire",
+      "adgoes_deploy_paused_ad": "Déployer une annonce en pause",
+      "adgoes_deployment_refresh": "Actualiser le reçu de déploiement",
+      "adgoes_deployment_set_status": "Modifier le statut de diffusion",
+      "adgoes_deployment_update_budget": "Modifier le budget quotidien sur la plateforme",
+      "adgoes_ad_performance": "Consulter les performances de l’annonce",
+      "adgoes_budget_ledger": "Consulter les écritures budgétaires",
+      "adgoes_budget_export": "Exporter les écritures budgétaires",
+      "adgoes_audit_decisions_list": "Lister les décisions du journal d’audit",
+      "adgoes_audit_decision_get": "Consulter une décision du journal d’audit",
+      "adgoes_alerts_list": "Lister les alertes",
+      "adgoes_replacement_targeting_get": "Consulter le ciblage de l’annonce de remplacement",
+      "adgoes_alert_acknowledge": "Accuser réception d’une alerte",
+      "adgoes_replacement_create": "Créer une annonce de remplacement en brouillon",
+      "adgoes_replacement_targeting_set": "Modifier le ciblage de l’annonce de remplacement",
+      "adgoes_replacement_targeting_approve": "Approuver le ciblage de l’annonce de remplacement",
+      "adgoes_provider_options": "Rechercher les options du fournisseur",
+      "adgoes_deployment_market_check": "Vérifier l’éligibilité sur le marché",
+      "adgoes_assets_list": "Lister les ressources créatives",
+      "adgoes_asset_get": "Consulter une ressource créative",
+      "adgoes_asset_upload_begin": "Demander le dépôt d’un fichier",
+      "adgoes_deployment_budget_terms": "Lire les conditions budgétaires du fournisseur"
+    },
+    "amazonPolicySource": "Règles de budget quotidien d’Amazon Ads",
+    "microsoftPolicySource": "Règles de budget de Microsoft Advertising",
+    "terms": {
+      "alert": "Alerte",
+      "campaign": "Campagne",
+      "client": "Client",
+      "account": "Compte publicitaire",
+      "daily": "Budget quotidien",
+      "maximum": "Plafond sur toute la période",
+      "zone": "Fuseau horaire",
+      "start": "Début",
+      "end": "Fin",
+      "status": "Nouveau statut",
+      "creative": "Création publicitaire à vérifier",
+      "targeting": "Ciblage effectif",
+      "asset": "Ressource sélectionnée",
+      "reservation": "Montant réservé localement",
+      "exclusiveEnd": "Fin (exclue)",
+      "deliveryDates": "Dates de diffusion (incluses)",
+      "providerTerms": "Conditions budgétaires du fournisseur"
+    },
+    "openAssets": "Ouvrir les ressources du client",
+    "openProvider": "Continuer chez le fournisseur",
+    "averageDaily": "Le fournisseur utilise un budget quotidien moyen. La réserve locale couvre la période prévue. Le fournisseur ne garantit aucun plafond de dépenses pour toute la campagne.",
+    "amazonDelivery": "Amazon peut utiliser le budget non dépensé et dépasser le budget d’une journée de {{percent}} % au maximum. Le plafond mensuel dépend du budget quotidien moyen et du nombre de jours du mois civil.",
+    "microsoftDelivery": "Microsoft peut dépenser davantage les jours de forte affluence. Aucun pourcentage maximal de dépassement quotidien n’est confirmé pour ce compte. L’objectif mensuel dépend des jours civils et change lors d’une modification du budget.",
+    "monthlyLimit": "Plafond vérifié pour la période de facturation : {{amount}} {{currency}}.",
+    "monthlyUnknown": "Le fournisseur n’a confirmé aucun plafond par période de facturation pour ce compte."
+  }
+}

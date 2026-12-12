@@ -1,10 +1,8 @@
+import type { NavigationSectionId } from '@nessie/schemas';
 import type { ReactNode } from 'react';
-
-// Route prefixes that make up the Admin area: agents and what they use, then
-// the organisation's administration. Shared by the "Admin" rail item and the
-// shell's sidebar selection (useAdminShell imports this so there is a single
-// source of truth).
-export const ADMIN_ROUTE_PREFIXES = ['/admin'];
+import { matchSurface } from './surfaces';
+import { CircleDollarSign } from 'lucide-react';
+import type { FamilySurfaceSection } from './family-sections';
 
 // Your settings — the pages about the person reading them, reached from the
 // avatar menu rather than the rail. No rail item is active there: the sidebar
@@ -14,22 +12,19 @@ export const SETTINGS_ROUTE_PREFIXES = ['/settings'];
 const matchesPrefixes = (prefixes: readonly string[], pathname: string): boolean =>
   prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
-// Pathname normalization for route-family checks lives with the surface
-// registry (`admin/src/navigation/surfaces.ts` → normalizeNavigationPathname);
-// this module keeps only the nav's own section membership.
+// Admin membership follows the registry root, including client configuration
+// under /comms. Your settings shares Admin's wire section but has its own root
+// and intentionally selects no rail item.
 export const matchesAdminRoute = (pathname: string): boolean =>
-  matchesPrefixes(ADMIN_ROUTE_PREFIXES, pathname);
+  matchSurface(pathname)?.surface.root === '/admin';
 
 export const matchesSettingsRoute = (pathname: string): boolean =>
   matchesPrefixes(SETTINGS_ROUTE_PREFIXES, pathname);
 
-export type NavSectionId =
-  | 'channels'
-  | 'comms'
-  | 'projects'
-  | 'knowledge'
-  | 'admin'
-  | 'search';
+export type WorkNavSectionId = Exclude<NavigationSectionId, 'tables'>;
+
+/** A work section, or one of a family team's own (`family-sections.ts`). */
+export type NavSectionId = WorkNavSectionId | FamilySurfaceSection;
 
 export type NavItem = {
   id: NavSectionId;
@@ -37,7 +32,12 @@ export type NavItem = {
   to: string;
   isActive: (pathname: string) => boolean;
   icon: (props: { className?: string }) => ReactNode;
-  showInMobileTab?: boolean;
+};
+
+export type NavigationItem = Omit<NavItem, 'id'> & {
+  id: NavSectionId | `project:${string}`;
+  section?: NavSectionId;
+  project?: { avatarAttachmentId?: string | null; avatarEmoji?: string | null };
 };
 
 const svgProps = {
@@ -61,6 +61,9 @@ const ChannelsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   </svg>
 );
 
+const FinanceIcon = ({ className }: { className?: string }) =>
+  <CircleDollarSign className={className} size={20} strokeWidth={1.8} />;
+
 const ProjectsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   <svg className={className} {...svgProps}>
     <path
@@ -71,7 +74,7 @@ const ProjectsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   </svg>
 );
 
-const CommsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
+export const CommsIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   <svg className={className} {...svgProps}>
     <path d="M4 5h16v11H9l-5 4V5z" strokeLinecap="round" strokeLinejoin="round" />
     <path d="M8 9h8M8 12h5" strokeLinecap="round" />
@@ -82,6 +85,17 @@ const SearchIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   <svg className={className} {...svgProps}>
     <circle cx="11" cy="11" r="7" />
     <path d="M21 21l-4.35-4.35" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+// Dev: a command prompt. The section is the coding work running on the
+// computers the reader can reach, and a prompt is the thing they are looking
+// at when they open it.
+const DevIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
+  <svg className={className} {...svgProps}>
+    <path d="M5 6h14a1 1 0 011 1v10a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1z"
+      strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M8 10l2.5 2L8 14M13 14h3" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -131,9 +145,12 @@ export const NAV_ITEMS: NavItem[] = [
     id: 'comms',
     label: 'Clients',
     to: '/comms',
-    isActive: (pathname) => pathname.startsWith('/comms') || pathname.startsWith('/mail'),
+    isActive: (pathname) => matchSurface(pathname)?.surface.section === 'comms',
     icon: CommsIcon,
-    showInMobileTab: false,
+  },
+  {
+    id: 'finance', label: 'Finance', to: '/finance',
+    isActive: (pathname) => pathname === '/finance' || pathname.startsWith('/finance/'), icon: FinanceIcon,
   },
   {
     id: 'projects',
@@ -141,6 +158,13 @@ export const NAV_ITEMS: NavItem[] = [
     to: '/projects',
     isActive: (pathname) => pathname.startsWith('/projects'),
     icon: ProjectsIcon,
+  },
+  {
+    id: 'dev',
+    label: 'Dev',
+    to: '/dev',
+    isActive: (pathname) => pathname === '/dev' || pathname.startsWith('/dev/'),
+    icon: DevIcon,
   },
   {
     id: 'knowledge',

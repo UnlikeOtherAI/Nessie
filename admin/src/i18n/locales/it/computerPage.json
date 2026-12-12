@@ -1,0 +1,361 @@
+{
+  "back": "Torna a Computer",
+  "fallbackTitle": "Computer",
+  "loading": "Caricamento del computer…",
+  "loadFailed": "Impossibile caricare questo computer.",
+  "staleBuild": "Questa versione di Nessie è più vecchia del server con cui comunica, quindi non riesce a leggere questo computer. Aggiorna o reinstalla Nessie Desktop.",
+  "missing": "Questo computer non è stato trovato, oppure non puoi più vederlo.",
+  "modelsDialog": "Modelli di IA su questo computer",
+  "modelsNone": "Questo computer non esegue modelli di IA propri.",
+  "deviceDialog": "Su questo dispositivo",
+  "ownerConfirmation": {
+    "body": "Nessie non può confermare che questo computer sia ancora tuo, quindi non mostra il suo team e non può usare i suoi piani ChatGPT. Confermalo per risolvere.",
+    "action": "Conferma che è mio",
+    "failed": "Impossibile confermare questo computer."
+  },
+  "lifecycle": {
+    "menu": "Spegni o rimuovi",
+    "pause": "Spegni per ora",
+    "resume": "Accendi",
+    "revoke": "Disconnetti",
+    "remove": "Rimuovi da Nessie"
+  },
+  "status": {
+    "lastSeen": "visto l’ultima volta {{ago}}"
+  },
+  "tabs": {
+    "label": "Sezioni del computer",
+    "overview": "Panoramica",
+    "agents": "Agenti",
+    "people": "Persone",
+    "sessions": "Sessioni",
+    "activity": "Attività",
+    "sync": "Sincronizzazione"
+  },
+  "condition": {
+    "disconnected": {
+      "label": "Disconnesso",
+      "title": "Non è più collegato a Nessie. Ricollegalo da Nessie Computer per usarlo."
+    },
+    "error": {
+      "label": "Problema",
+      "title": "Ha segnalato un problema. Controlla Nessie Computer sul computer."
+    },
+    "finishing": {
+      "label": "In chiusura",
+      "title": "Sta finendo il lavoro in corso e non accetta nulla di nuovo."
+    },
+    "unfinished": {
+      "label": "Non completato",
+      "title": "Nessie Computer su quel computer non si è fatto sentire da quando è stato aggiunto. Lascia l’app aperta lì; questa pagina si aggiorna da sola."
+    }
+  },
+  "overview": {
+    "now": "In questo momento",
+    "lastSeen": "Visto l’ultima volta {{ago}}.",
+    "runningNone": "Non vi è in esecuzione nessuna sessione.",
+    "running_one": "Vi è in esecuzione una sessione.",
+    "running_other": "Vi sono in esecuzione {{count}} sessioni.",
+    "seeSessions": "Vedi le sessioni",
+    "onThisDevice": "Avvia o arresta Nessie Computer su questo dispositivo",
+    "setHere": "Impostato in Nessie",
+    "setHereDescription": "Puoi modificarlo qui.",
+    "setHereReadOnly": "Solo i suoi amministratori possono modificarlo.",
+    "name": "Nome:",
+    "agents": "Agenti che possono usarlo:",
+    "agentsNone": "ancora nessuno",
+    "chooseAgents": "Scegli gli agenti",
+    "who": "Chi può usarlo:",
+    "whoTeam": "tutti nel team {{team}}",
+    "whoPeople": "{{owner}} e {{names}}",
+    "whoOwner": "solo {{owner}}",
+    "whoProjects": ", oltre ai progetti {{names}}",
+    "change": "Modifica",
+    "setThere": "Impostato su {{name}}",
+    "setThereDescription": "Impostato direttamente su {{name}}, in Nessie Computer. Non puoi modificarlo da Nessie.",
+    "allowedHidden": "Solo i suoi amministratori vedono cosa vi è consentito.",
+    "allowedNone": "Ancora niente. Apri Nessie Computer su {{name}} e consenti lì cartelle, programmi o app; questa pagina si aggiorna da sola.",
+    "folders": "Cartelle che gli agenti possono leggere",
+    "foldersNone": "Ancora nessuna cartella",
+    "programs": "Programmi che gli agenti possono eseguire (strumenti da riga di comando)",
+    "programsNone": "Ancora nessun programma",
+    "apps": "App che gli agenti possono usare",
+    "appsNone": "Ancora nessuna app",
+    "models": "IA in esecuzione su questo computer",
+    "modelsNone": "Non c’è ancora nessun modello pronto",
+    "manageModels": "Spegnili o accendili",
+    "renameHint": "Premi il nome in cima alla pagina per cambiarlo.",
+    "syncRequest": "{{name}} chiede di tenere una copia dei tuoi documenti nella sua cartella {{folder}}.",
+    "syncReview": "Controlla e consenti"
+  },
+  "agents": {
+    "title": "Agenti che possono usarlo",
+    "description": "Un agente che attivi può usare {{name}} entro i limiti che Nessie Computer consente lì. Le modifiche vengono salvate subito.",
+    "adminsOnly": "Solo gli amministratori di {{name}} possono vederlo e modificarlo.",
+    "list": "Agenti",
+    "allow": "Consenti a {{agent}} di usare {{name}}",
+    "none": "Non ci sono ancora agenti che potresti consentire.",
+    "pausesWork": "Può mettere in pausa tutto il lavoro",
+    "allowPausesWork": "Consenti a {{agent}} di mettere in pausa tutto il lavoro su {{name}}",
+    "pausesWorkHint": "Un agente che può mettere in pausa tutto il lavoro può fermare e riprendere tutto ciò che è in esecuzione su {{name}}."
+  },
+  "people": {
+    "title": "Chi può usarlo",
+    "description": "Possono avviare qualsiasi agente consentito nella scheda Agenti, per il proprio lavoro. Se lo può usare tutto il team o un progetto, possono gestirlo anche gli amministratori del team.",
+    "adminsOnly": "Solo i suoi amministratori vedono e modificano chi può usarlo.",
+    "everyone": "Tutti nel team {{team}}",
+    "everyoneHint": "Tutti quelli che sono nel team ora o vi entreranno in seguito.",
+    "everyoneLabel": "Tutti nel team {{team}} possono usare {{name}}",
+    "owner": "Proprietario",
+    "canUse": "Può usare",
+    "admin": "Amministratore",
+    "accessFor": "Accesso per {{name}}",
+    "remove": "Rimuovi",
+    "add": "Aggiungi persone",
+    "search": "Cerca persone",
+    "access": "Accesso",
+    "addCount_one": "Aggiungi persona",
+    "addCount_other": "Aggiungi {{count}} persone"
+  },
+  "projects": {
+    "title": "Progetti",
+    "description": "I membri di questi progetti possono usarlo per il lavoro del progetto.",
+    "none": "Ancora nessun progetto.",
+    "choose": "Aggiungi un progetto",
+    "placeholder": "Scegli un progetto",
+    "add": "Aggiungi progetto"
+  },
+  "sessions": {
+    "running": "In esecuzione ora",
+    "runningList": "Sessioni in esecuzione ora",
+    "description": "Una sessione è una finestra di comando o uno strumento di programmazione che un agente ha aperto qui. Aprila per seguirla dal vivo; solo l’agente può scrivere.",
+    "noneRunning": "Su {{name}} non è in esecuzione nulla in questo momento.",
+    "earlier": "In precedenza",
+    "earlierList": "Sessioni precedenti",
+    "earlierDescription": "Aprine una per leggere cosa è successo.",
+    "noneEarlier": "Ancora nessuna sessione.",
+    "active": "attiva {{ago}}",
+    "openToSeeWhy": "aprila per vedere il motivo",
+    "open": "Segui",
+    "openLabel": "Segui {{title}}",
+    "close": "Chiudi",
+    "closing": "Chiusura…",
+    "status": {
+      "done": "Terminata",
+      "failed": "Interrotta da un errore",
+      "unknown": "Salvata",
+      "waiting": "In attesa dell’agente",
+      "working": "Al lavoro"
+    },
+    "existing": "avviata fuori da Nessie",
+    "closeLabel": "Chiudi {{title}}",
+    "ticketAuthor": "lavoro su un ticket con l’accesso permanente di {{author}}",
+    "ticketHidden": "Lavoro su un ticket con l’accesso permanente di {{author}}",
+    "unchecked": "Il computer non ha ancora indicato quali sessioni di programmazione sono aperte.",
+    "ownerCloses": "Solo chi ha collegato {{name}} può chiuderne le sessioni; vengono eseguite a suo nome."
+  },
+  "inUse": {
+    "title": "App in uso",
+    "description": "Agenti che usano le app di questo computer per qualcuno, in una conversazione, fino all’ora indicata.",
+    "detail": "per {{person}} · fino alle {{until}}",
+    "agentHidden": "Un agente che non puoi vedere",
+    "conversationHidden": "In una conversazione che non puoi aprire",
+    "end": "Termina",
+    "endLabel": "Termina questo utilizzo per {{person}}",
+    "none": "Nessuno sta usando le sue app in questo momento."
+  },
+  "drafts": {
+    "title": "In attesa della tua approvazione",
+    "description": "Un agente ha modificato una copia di una cartella. I tuoi file veri restano invariati finché non controlli e approvi le modifiche.",
+    "list": "Modifiche in attesa di approvazione",
+    "files_one": "Modifiche a un file",
+    "files_other": "Modifiche a {{count}} file",
+    "edited": "Modificato {{ago}}",
+    "review": "Controlla le modifiche",
+    "none": "Non c’è niente che ti aspetta."
+  },
+  "history": {
+    "title": "Di recente",
+    "line": "{{work}}: {{state}}",
+    "conversation": "Apri la conversazione",
+    "none": "Non vi è ancora stato eseguito nulla.",
+    "work": {
+      "browser": "Browser nel tuo Chrome",
+      "coding": "Sessione di programmazione",
+      "files": "Lavoro su copie di cartelle"
+    },
+    "state": {
+      "attention": "da controllare",
+      "detached": "connessione persa",
+      "failed": "non riuscita",
+      "running": "in esecuzione",
+      "starting": "in avvio",
+      "stopped": "terminata"
+    }
+  },
+  "rename": {
+    "label": "Rinomina il computer"
+  },
+  "errors": {
+    "agent": "Impossibile modificare l’accesso di questo agente. Riprova.",
+    "close": "Impossibile chiudere questa sessione. Riprova.",
+    "draft": "Impossibile aprire queste modifiche per il controllo. Riprova.",
+    "endUse": "Impossibile terminare questo utilizzo. Riprova.",
+    "lifecycle": "Impossibile avviare questa modifica. Riprova.",
+    "rename": "Impossibile rinominare il computer. Riprova.",
+    "share": "Impossibile modificare chi può usarlo. Riprova."
+  },
+  "sync": {
+    "title": "I tuoi documenti su questo computer",
+    "description": "Conserva una copia dei documenti di questo team in una cartella su {{name}}. I file modificabili si sincronizzano in entrambe le direzioni; alcuni documenti sono di sola lettura su questo computer.",
+    "folderUnknown": "Nessie",
+    "syncingLine": "{{count}} file da aggiornare.",
+    "syncingLine_one": "Un file da aggiornare.",
+    "syncingLine_other": "{{count}} file da aggiornare.",
+    "checkingLine": "Ricerca di modifiche in corso.",
+    "state": {
+      "not_requested": {
+        "label": "Non configurata",
+        "line": "In Nessie Computer su {{name}}, apri Documenti e attiva la copia. La richiesta comparirà qui."
+      },
+      "requested": {
+        "label": "Ti aspetta",
+        "line": "Nessie Computer su {{name}} chiede di tenere i tuoi documenti nella sua cartella {{folder}}."
+      },
+      "starting": {
+        "label": "In avvio",
+        "line": "Consentita. {{name}} non ha ancora inviato il primo rapporto."
+      },
+      "up_to_date": {
+        "label": "Aggiornata",
+        "line": "La cartella su {{name}} corrisponde a Nessie."
+      },
+      "syncing": {
+        "label": "In sincronizzazione"
+      },
+      "needs_attention": {
+        "label": "Ti aspetta",
+        "line": "Alcune modifiche aspettano la tua decisione qui sotto."
+      },
+      "paused": {
+        "label": "In pausa",
+        "line": "Tra Nessie e {{name}} non si sposta nulla finché non riprendi."
+      },
+      "needs_reauthorization": {
+        "label": "Interrotta",
+        "line": "La sincronizzazione non può più agire per te. Consentila di nuovo per continuare."
+      },
+      "error": {
+        "label": "Problema",
+        "line": "La sincronizzazione si è interrotta per un problema su {{name}}."
+      },
+      "disabled": {
+        "label": "Disattivata",
+        "line": "La sincronizzazione è disattivata. I file già su {{name}} restano lì. Per ricominciare, attivala in Documenti di Nessie Computer."
+      },
+      "root_missing": {
+        "label": "Cartella mancante",
+        "line": "{{name}} non trova la cartella {{folder}}. Sceglila di nuovo in Nessie Computer; nel frattempo non viene eliminato nulla."
+      },
+      "disk_full": {
+        "label": "Disco pieno",
+        "line": "{{name}} non ha spazio per nuovi file. Libera spazio e la sincronizzazione riprende."
+      },
+      "offline": {
+        "label": "Offline",
+        "line": "{{name}} non è connesso. Le modifiche aspettano da entrambe le parti finché non torna."
+      }
+    },
+    "health": {
+      "needs_reauthorization": "La sincronizzazione si è interrotta perché non può più agire per te. Premi Consenti di nuovo.",
+      "root_missing": "{{name}} non trova la sua cartella di sincronizzazione.",
+      "disk_full": "Il disco di {{name}} è pieno.",
+      "engine_error": "La sincronizzazione su {{name}} ha avuto un problema. Controlla Nessie Computer su quel computer."
+    },
+    "allow": {
+      "disclosure": "Consentendolo, le copie di tutti i documenti che puoi leggere in questo team, compresi quelli sensibili e riservati, vengono salvate senza crittografia sul disco di {{name}}, nella cartella {{folder}}. Chiunque usi quell’account del computer può leggerle.",
+      "button": "Consenti la sincronizzazione su questo computer"
+    },
+    "facts": {
+      "folder": "Cartella",
+      "files": "File e cartelle",
+      "lastReport": "Ultimo rapporto",
+      "never": "Non ancora"
+    },
+    "notSynced": "{{count}} elementi non vengono sincronizzati: spazi esclusi di proposito, come quelli riservati, documenti che non hanno ancora nulla da copiare e collegamenti.",
+    "notSynced_one": "Un elemento non viene sincronizzato: uno spazio escluso di proposito, un documento che non ha ancora nulla da copiare o un collegamento.",
+    "notSynced_other": "{{count}} elementi non vengono sincronizzati: spazi esclusi di proposito, come quelli riservati, documenti che non hanno ancora nulla da copiare e collegamenti.",
+    "controls": {
+      "pause": "Metti in pausa",
+      "resume": "Riprendi",
+      "reauthorize": "Consenti di nuovo",
+      "turnOff": "Disattiva",
+      "decline": "Rifiuta",
+      "turnOffTitle": "Disattivare la sincronizzazione su {{name}}?",
+      "turnOffBody": "Nessie smette di aggiornare la cartella. I file già su {{name}} restano lì; non viene eliminato nulla."
+    },
+    "ownerOnly": "Solo chi ha collegato {{name}} vede i nomi dei file e decide cosa sincronizzare. Puoi disattivare la sincronizzazione.",
+    "held": {
+      "title": "Eliminazioni in attesa",
+      "reason": {
+        "mass_delete": "Su {{name}} sono stati eliminati {{count}} file in una volta. Nessie li conserva finché non decidi.",
+        "mass_delete_one": "Su {{name}} è stato eliminato un file. Nessie lo conserva finché non decidi.",
+        "mass_delete_other": "Su {{name}} sono stati eliminati {{count}} file in una volta. Nessie li conserva finché non decidi.",
+        "space_folder_missing": "Un’intera cartella di documenti è sparita da {{name}}. Nessie li conserva finché non decidi.",
+        "team_folder_missing": "La cartella di questo team è sparita da {{name}}. Nessie conserva tutti i documenti finché non decidi."
+      },
+      "restore": "Rimetti i file",
+      "delete": "Elimina anche in Nessie",
+      "confirmTitle": "Eliminare {{count}} documenti in Nessie?",
+      "confirmTitle_one": "Eliminare un documento in Nessie?",
+      "confirmTitle_other": "Eliminare {{count}} documenti in Nessie?",
+      "confirmBody": "Vengono archiviati in Nessie per tutti. {{name}} tiene le sue copie per 30 giorni in File eliminati di Nessie Computer."
+    },
+    "conflicts": {
+      "title": "In attesa della tua decisione",
+      "description": "File che la sincronizzazione non ha potuto risolvere da sola. Non si perde nulla: entrambe le versioni restano finché non scegli.",
+      "list": "File che richiedono una decisione",
+      "none": "Niente aspetta la tua decisione.",
+      "more": "Altri sono in attesa; compariranno qui man mano che decidi questi.",
+      "keepMine": "Tieni la mia",
+      "keepMineHint": "Tieni la versione di {{name}}",
+      "keepNessie": "Tieni quella di Nessie",
+      "keepNessieHint": "Tieni la versione in Nessie",
+      "dismiss": "Ignora",
+      "open": "Apri documento",
+      "applying": "In attesa che {{name}} applichi la tua scelta…"
+    },
+    "notes": {
+      "title": "Note della sincronizzazione",
+      "description": "Ciò che la sincronizzazione ha sistemato da sola o non può ancora sincronizzare. Qui non c’è niente da decidere; ignora una nota dopo averla letta.",
+      "list": "Note della sincronizzazione"
+    },
+    "reason": {
+      "edited_on_both_sides": "Modificato in Nessie e su {{name}} nello stesso momento. Entrambe le versioni restano: la tua come copia in conflitto.",
+      "created_on_both_sides": "Creato in entrambi i posti con lo stesso nome. Restano entrambi: il tuo come copia in conflitto.",
+      "deleted_in_nessie_edit_kept": "Eliminato in Nessie mentre lo modificavi su {{name}}. La tua modifica è stata tenuta come nuovo documento.",
+      "deleted_here_restored": "Eliminato su {{name}} mentre cambiava in Nessie. La versione di Nessie è stata rimessa.",
+      "folder_deleted_here_child_restored": "La sua cartella è stata eliminata su {{name}}, ma questo file è cambiato in Nessie, quindi sono stati rimessi entrambi.",
+      "folder_deleted_in_nessie_child_recreated": "La sua cartella è stata eliminata in Nessie mentre modificavi questo file. Sono stati ricreati entrambi.",
+      "renamed_in_nessie": "Rinominato o spostato in Nessie mentre lo rinominavi. È stato tenuto il nome di Nessie.",
+      "moved_to_other_space": "Su {{name}} i file non si possono spostare tra spazi, quindi è stato rimesso al suo posto. Spostalo nell’altro spazio in Nessie.",
+      "type_changed": "Un file e una cartella avevano lo stesso nome. Quello su {{name}} è stato rinominato.",
+      "read_only_document_formatting": "Questo documento ha una formattazione che un file non può contenere, quindi su {{name}} è di sola lettura. La tua modifica è tenuta accanto.",
+      "read_only_spreadsheet": "Gli spreadsheet su {{name}} sono di sola lettura; modificali in Nessie. La tua modifica è tenuta accanto.",
+      "read_only_published": "Puoi leggere questo documento ma non modificarlo. La tua modifica è tenuta accanto.",
+      "read_only_no_write_access": "Non puoi modificare questo documento. La tua modifica è tenuta accanto.",
+      "access_removed": "Non hai più accesso a questo spazio in Nessie, quindi la sua cartella è stata spostata in File eliminati su {{name}}.",
+      "access_removed_edit_kept": "Hai perso l’accesso durante la modifica. La tua modifica non è stata caricata e resta su {{name}}.",
+      "too_large": "Troppo grande per la sincronizzazione. Resta su {{name}}.",
+      "storage_full": "Lo spazio della tua organizzazione è pieno. La sincronizzazione riproverà più tardi.",
+      "link_not_synced": "Un collegamento o un link. I link non vengono mai sincronizzati.",
+      "file_in_use": "Aperto in un’altra app. Si sincronizza appena l’app lo rilascia.",
+      "name_not_supported": "Il suo nome non può essere usato su {{name}}."
+    },
+    "cancel": "Annulla",
+    "errors": {
+      "change": "Non è stato possibile fare questa modifica. Riprova.",
+      "stale": "È cambiato mentre guardavi. La schermata ora mostra lo stato attuale; scegli di nuovo."
+    }
+  }
+}

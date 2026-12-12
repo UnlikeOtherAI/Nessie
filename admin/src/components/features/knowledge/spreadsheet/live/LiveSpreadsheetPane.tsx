@@ -40,6 +40,8 @@ type LiveSpreadsheetPaneProps = {
    * authority: see `mayWrite` below.
    */
   canWrite: boolean
+  screen?: boolean
+  hideNavigation?: boolean
   onBack?: () => void
   page: KnowledgePageRecord
 }
@@ -61,7 +63,7 @@ const useOverlayLayer = (host: HTMLElement | null): HTMLDivElement | null => {
   return layer
 }
 
-export const LiveSpreadsheetPane = ({ canWrite, onBack, page }: LiveSpreadsheetPaneProps) => {
+export const LiveSpreadsheetPane = ({ canWrite, hideNavigation, onBack, page, screen }: LiveSpreadsheetPaneProps) => {
   // Whether this viewer may write *this page* — the server's own verdict, from
   // the bootstrap it already fetched (same query key, so no second request).
   // A space-membership check is the wrong question once a page can be shared
@@ -70,10 +72,10 @@ export const LiveSpreadsheetPane = ({ canWrite, onBack, page }: LiveSpreadsheetP
   // they can otherwise edit. The prop stands in only until the answer lands.
   const bootstrap = useSpreadsheetBootstrap(page.id).data
   const mayWrite = bootstrap ? bootstrap.viewer.canWrite : canWrite
-  const live = useSpreadsheetLive({ canWrite: mayWrite, pageId: page.id })
+  const [host, setHost] = useState<HTMLElement | null>(null)
+  const live = useSpreadsheetLive({ canWrite: mayWrite, element: host, pageId: page.id })
   const rootRef = useRef<HTMLDivElement>(null)
   const [session, setSession] = useState<WorkbookSession | null>(null)
-  const [host, setHost] = useState<HTMLElement | null>(null)
   const [container, setContainer] = useState<HTMLElement | null>(null)
   const [sheet, setSheet] = useState(0)
   const layer = useOverlayLayer(host)
@@ -125,6 +127,22 @@ export const LiveSpreadsheetPane = ({ canWrite, onBack, page }: LiveSpreadsheetP
 
   useDraftObserver({ enabled: mayWrite, host, onDraft: live.onDraft })
 
+  // The strip's "Go to": select the participant's sheet and cell, through the
+  // same session the find box steps with.
+  const { registerScrollTo } = live.presence
+  useEffect(() => {
+    if (!session) return undefined
+    return registerScrollTo((location) => {
+      const { anchor } = location
+      if (!anchor || anchor.kind !== 'cells') return
+      if (anchor.sheet !== session.model.getSelectedView().sheet) session.model.setSelectedSheet(anchor.sheet)
+      const cell = anchor.cursor ?? { r: anchor.selection.r0, c: anchor.selection.c0 }
+      session.model.setSelectedCell(cell.r, cell.c)
+      session.redraw()
+      setSheet(anchor.sheet)
+    })
+  }, [registerScrollTo, session])
+
   // `touch-action: none` on the scroll element while a range is being dragged.
   // It is set on the element rather than in a class so it can be lifted the
   // instant the finger goes up: leaving it on would stop the sheet scrolling.
@@ -155,6 +173,7 @@ export const LiveSpreadsheetPane = ({ canWrite, onBack, page }: LiveSpreadsheetP
       <div className="relative min-h-0 flex-1">
       <SpreadsheetPane
         canWrite={mayWrite}
+        hideNavigation={hideNavigation}
         engineMigrating={live.engineMigrating}
         liveStatus={live.liveStatus}
         onBack={onBack}
@@ -162,7 +181,8 @@ export const LiveSpreadsheetPane = ({ canWrite, onBack, page }: LiveSpreadsheetP
         onPresence={onPresence}
         onSession={onSession}
         page={page}
-        peers={live.peers}
+        presence={live.presence}
+        screen={screen}
         versionNotice={live.versionNotice}
       />
       </div>
@@ -172,7 +192,7 @@ export const LiveSpreadsheetPane = ({ canWrite, onBack, page }: LiveSpreadsheetP
               bounds={host}
               container={container}
               model={session?.model ?? null}
-              peers={live.peerFrames}
+              peers={live.presence.frames}
               revision={live.revision}
               sheet={sheet}
               touchHandles={touch.handles}

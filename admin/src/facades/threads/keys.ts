@@ -10,7 +10,8 @@ export const threadKeys = {
   activityRoot: ['threads', 'activity'] as const,
   activity: (unreadOnly = false) =>
     ['threads', 'activity', { unreadOnly }] as const,
-  unreadDirectMessages: ['threads', 'unread-direct-messages'] as const,
+  unreadMessages: ['threads', 'unread-messages'] as const,
+  unreadMessagesInChannel: (channelId: string) => ['threads', 'unread-messages', channelId] as const,
   // One thread read as a conversation record — the read behind a conversation
   // card and the conversation header's title. Several cards pointing at the
   // same thread share this key, so a feed full of references polls once.
@@ -21,7 +22,10 @@ export const threadKeys = {
     ['threads', threadId, 'documentStreams'] as const,
   message: (threadId?: string, messageId?: string) =>
     ['threads', threadId, 'message', messageId] as const,
+  cardText: (threadId: string, messageId: string, generation: string, revision: string, locale: string) =>
+    ['threads', threadId, 'message', messageId, 'card-text', generation, revision, locale] as const,
   messages: (threadId?: string) => ['threads', threadId, 'messages'] as const,
+  reminders: (threadId?: string) => ['threads', threadId, 'reminders'] as const,
   replies: (threadId?: string) => ['threads', threadId, 'replies'] as const,
   repliesOf: (threadId?: string, rootMessageId?: string) =>
     ['threads', threadId, 'replies', rootMessageId] as const,

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Connect a program to all your teams in one approval",
+  "changes": [
+    "Choosing All my teams returns you directly to the program, even when you share a mailbox. You can add mailboxes from another team later in Your settings › Security › Nessie MCP."
+  ]
+}

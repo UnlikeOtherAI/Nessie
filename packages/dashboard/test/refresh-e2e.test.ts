@@ -16,6 +16,9 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import https from 'node:https'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import type { AddressInfo } from 'node:net'
 import { fetchDashboardSource, type DashboardEgressPolicy } from '../src/source-fetch.js'
 import { normalizeDashboardDocument } from '../src/normalize.js'
@@ -27,6 +30,7 @@ let server: https.Server
 let origin: string
 let lastHeaders: Record<string, string | string[] | undefined> = {}
 let mode: 'ok' | 'etag' | 'huge' | 'html' = 'ok'
+let certificateDirectory: string | undefined
 
 const payload = {
   points: [
@@ -45,19 +49,19 @@ const columns = [
 
 before(async () => {
   const selfsigned = await import('node:child_process')
-  // openssl is present on macOS and every CI image used here.
-  const key = '/tmp/nessie-dash-test-key.pem'
-  const cert = '/tmp/nessie-dash-test-cert.pem'
+  // Put OpenSSL on PATH; Git for Windows also provides it in usr/bin.
+  certificateDirectory = mkdtempSync(join(tmpdir(), 'nessie-dashboard-https-'))
+  const key = join(certificateDirectory, 'key.pem')
+  const cert = join(certificateDirectory, 'cert.pem')
   selfsigned.execFileSync('openssl', [
     'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
     '-keyout', key, '-out', cert, '-days', '1',
     '-subj', '/CN=localhost',
     '-addext', 'subjectAltName=DNS:localhost,IP:127.0.0.1',
-  ], { stdio: 'ignore' })
+  ], { stdio: 'ignore', windowsHide: true })
 
-  const fs = await import('node:fs')
   server = https.createServer(
-    { key: fs.readFileSync(key), cert: fs.readFileSync(cert) },
+    { key: readFileSync(key), cert: readFileSync(cert) },
     (request, response) => {
       lastHeaders = request.headers
       if (mode === 'html') {
@@ -90,6 +94,7 @@ before(async () => {
 
 after(() => {
   server?.close()
+  if (certificateDirectory) rmSync(certificateDirectory, { recursive: true, force: true })
 })
 
 /**

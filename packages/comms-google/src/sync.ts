@@ -16,7 +16,7 @@ import {
   type HistoryCursor,
   type IncrementalCursor,
 } from './config.js'
-import { GmailHistoryExpiredError } from './errors.js'
+import { GmailApiError, GmailHistoryExpiredError } from './errors.js'
 import { normalizeGmailDeletion, normalizeGmailMessage } from './normalize.js'
 
 const minIso = (a: string | undefined, b: string): string =>
@@ -36,6 +36,16 @@ const boundsOf = (
     newest = maxIso(newest, event.occurredAt)
   }
   return { oldestImportedAt: oldest, newestImportedAt: newest }
+}
+
+/** A listed message can disappear before its full read. Only that message's
+ * 404 is absence; auth, transport and history-cursor failures still propagate. */
+const readListedMessage = async (client: GmailClient, access: string, id: string) => {
+  try { return await client.getMessage(access, id) }
+  catch (error) {
+    if (error instanceof GmailApiError && error.status === 404) return null
+    throw error
+  }
 }
 
 /**
@@ -69,7 +79,8 @@ export const runGmailInitialSync = async (
 
   const events: NormalizedEvent[] = []
   for (const ref of list.messages ?? []) {
-    const message = await client.getMessage(access, ref.id)
+    const message = await readListedMessage(client, access, ref.id)
+    if (!message) continue
     events.push(normalizeGmailMessage(emailAddress, message))
   }
 
@@ -97,29 +108,63 @@ const collectHistoryEvents = async (
 ): Promise<NormalizedEvent[]> => {
   const events: NormalizedEvent[] = []
   const seenAdded = new Set<string>()
+  const seenDeleted = new Set<string>()
+  const deleted = (ref: GmailMessageRef) => {
+    if (seenDeleted.has(ref.id)) return
+    seenDeleted.add(ref.id)
+    events.push(normalizeGmailDeletion(emailAddress,
+      { threadId: ref.threadId, messageId: ref.id }, deletionAt))
+  }
   for (const record of records ?? []) {
     for (const added of record.messagesAdded ?? []) {
       const ref = added.message
       if (ref && !seenAdded.has(ref.id)) {
         seenAdded.add(ref.id)
-        const message = await client.getMessage(access, ref.id)
-        events.push(normalizeGmailMessage(emailAddress, message))
+        const message = await readListedMessage(client, access, ref.id)
+        if (message) events.push(normalizeGmailMessage(emailAddress, message))
+        else deleted(ref)
       }
     }
-    for (const deleted of record.messagesDeleted ?? []) {
-      const ref: GmailMessageRef | undefined = deleted.message
-      if (ref) {
-        events.push(
-          normalizeGmailDeletion(
-            emailAddress,
-            { threadId: ref.threadId, messageId: ref.id },
-            deletionAt,
-          ),
-        )
-      }
-    }
+    for (const entry of record.messagesDeleted ?? []) if (entry.message) deleted(entry.message)
   }
   return events
+}
+
+/** Recover only the received-time gap after an expired history token. List
+ * pagination stays explicitly distinct from history pagination. Capturing a
+ * new historyId before the scan closes arrivals that race its final page. */
+const runGmailArrivalRecovery = async (
+  client: GmailClient,
+  deps: GoogleConnectorDeps,
+  connection: ConnectorConnectionContext,
+  checkpoint: SyncCheckpoint,
+  cursor: IncrementalCursor,
+): Promise<SyncResult> => {
+  const sinceMs = cursor.arrivalSince ? Date.parse(cursor.arrivalSince) : NaN
+  if (!Number.isFinite(sinceMs)) throw new Error('[comms-google] invalid arrival recovery cutoff')
+  const access = connection.credential.accessToken
+  const historyId = cursor.historyId ?? (await client.getProfile(access)).historyId
+  const list = await client.listMessages(access, {
+    // Gmail after: is second-granularity and exclusive; filter exact receipt
+    // milliseconds below so the boundary itself is covered without old wakes.
+    q: `after:${Math.floor(sinceMs / 1000) - 1}`,
+    pageToken: cursor.pageToken,
+    maxResults: resolvePageSize(deps),
+  })
+  const events: NormalizedEvent[] = []
+  for (const ref of list.messages ?? []) {
+    const message = await readListedMessage(client, access, ref.id)
+    if (!message) continue
+    const receivedAt = message.internalDate ? Number(message.internalDate) : NaN
+    if (Number.isFinite(receivedAt) && receivedAt >= sinceMs) {
+      events.push(normalizeGmailMessage(connection.externalTenantId, message))
+    }
+  }
+  const next: IncrementalCursor = list.nextPageToken
+    ? { ...cursor, historyId, pageToken: list.nextPageToken } : { historyId }
+  return { events, checkpoint: { ...checkpoint, cursor: encodeCursor(next), ...boundsOf(events, checkpoint) },
+    // Run history from the scan's starting baseline even after the last page.
+    hasMore: true }
 }
 
 /**
@@ -138,6 +183,7 @@ export const runGmailIncrementalSync = async (
   const access = connection.credential.accessToken
   const emailAddress = connection.externalTenantId
   const cursor = decodeIncrementalCursor(checkpoint.cursor)
+  if (cursor.kind === 'recovery') return runGmailArrivalRecovery(client, deps, connection, checkpoint, cursor)
 
   if (!cursor.historyId) {
     const { historyId } = await client.getProfile(access)

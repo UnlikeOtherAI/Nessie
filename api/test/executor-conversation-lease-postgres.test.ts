@@ -16,9 +16,9 @@ import {
 } from '@nessie/schemas'
 import { createSystemAuthoredMessage } from '@nessie/team-admin'
 
-import { CreateThreadMessageBodySchema } from '../src/sections/messaging/contracts/messaging.js'
-import { launchExecutorRun } from '../src/sections/executors/public.js'
-import { createThreadMessage } from '../src/sections/messaging/services/message-create.js'
+import { CreateThreadMessageBodySchema } from '../src/contracts/messaging.js'
+import { launchExecutorRun } from '../src/services/executor-run-launch.js'
+import { createThreadMessage } from '../src/services/message-create.js'
 
 /**
  * The two api halves of the executor conversation lease, against real rows:
@@ -66,7 +66,8 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   await prisma.agentBinding.create({ data: { agentId, channelId: channel.id } })
   await prisma.executor.create({
     data: {
-      id: executorId, organizationId, pairingOwnerUserId: userId, label: 'Minis', scopeKind: 'organization',
+      id: executorId,
+      pairingTeamId: team.id, organizationId, pairingOwnerUserId: userId, label: 'Minis', scopeKind: 'organization',
       status: 'online', lastSeenAt: new Date(), profiles: ['workspace_sandbox'],
     },
   })
@@ -88,10 +89,12 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     })),
   })
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId: team.id },
     actionContext: { requestId: randomUUID() },
   })
   const cleanup = async () => {
+    await prisma.queueJob.deleteMany({ where: { topic: 'orchestrate.decide',
+      payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: organizationId } } })
     const messages = await prisma.message.findMany({ where: { threadId: thread.id }, select: { id: true } })
     await prisma.queueJob.deleteMany({
       where: { idempotencyKey: { in: messages.map((message) => `run:${message.id}:${agentId}`) } },
@@ -167,6 +170,7 @@ runDatabaseTest('only a composer send is stamped as the person’s own message',
   const world = await seed(prisma)
   try {
     const composed = await createThreadMessage(prisma, {
+      actorContext: world.actor,
       authorship: PERSON_MESSAGE_AUTHORSHIP, content: 'Deploy it', threadId: world.threadId, userId: world.userId,
     })
     assert.equal(composed.kind, 'created')
@@ -174,6 +178,7 @@ runDatabaseTest('only a composer send is stamped as the person’s own message',
     assert.equal((root?.metadata as Record<string, unknown>).authorship, 'person')
 
     const reply = await createThreadMessage(prisma, {
+      actorContext: world.actor,
       alsoSendToChannel: true, authorship: PERSON_MESSAGE_AUTHORSHIP, content: 'and tell the team',
       rootMessageId: root!.id, threadId: world.threadId, userId: world.userId,
     })
@@ -186,6 +191,7 @@ runDatabaseTest('only a composer send is stamped as the person’s own message',
     // The voice hand-off calls the same service without the marker: the text
     // is the voice model's tool call, not something the person typed.
     const handedOff = await createThreadMessage(prisma, {
+      actorContext: world.actor,
       content: 'Remind me tomorrow', threadId: world.threadId, userId: world.userId,
     })
     assert.equal(handedOff.kind, 'created')

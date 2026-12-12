@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Team switching on iOS",
+  "changes": [
+    "Tap your team in the header to choose another team or respond to an invitation in the native sheet. Your current team appears first with a checkmark."
+  ]
+}

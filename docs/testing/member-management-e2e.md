@@ -1,22 +1,46 @@
 # Member management browser evaluation
 
+The current-team journey verifies both a seat-payment refusal and a missing
+billing-setup refusal on Resend in both
+team and organisation rosters at desktop and phone widths: the dialog stays open,
+no sent toast appears, and only a billing manager gets the recovery doorway.
+The UOA setup code survives the API relay as BILLING_SETUP_REQUIRED and asks
+to add or update a payment method, distinct from an outstanding seat payment.
+The resend journey follows Billing, uses Back and reopens the pending invitation.
+The same cases cover a billing refusal without a detailed reason: the notice
+asks managers to review billing without claiming an unpaid seat or missing card.
+
+The current-team journey also submits an invitation against a fixed seat cap.
+On desktop and phone the refusal keeps the draft, explains the limit and lets a
+billing manager open Credits and billing. The same journey covers a known outstanding seat payment and a billing refusal without a detailed reason. The latter does not claim that a card is missing. A member without billing access sees only a neutral request to contact their administrator. Card and payment details are hidden. Organisation billing authority also applies when inviting into another team in the same organisation; the selected team does not narrow that financial authority.
+
+`pnpm --filter @nessie/admin test:e2e:invite-current-team` is the focused
+desktop and phone check for the invitation dialog. It records the fixed team
+in the organisation request and the named team in a team roster request, and
+saves the open dialog and pending invitation in `e2e/screenshots/member-management/`.
+
 `pnpm --filter @nessie/admin test:e2e:member-management` renders the real
 People roster and its facades against a stateful, in-browser UOA boundary. It
 never contacts UOA or sends email. The fixture answers the people read model
-(`GET /api/v1/identity/people`, with each person's teams on the organisation's roster) and
+(`GET /api/people`, with each person's teams on the organisation's roster) and
 records every write by its path and the team it named (`?team=`). It proves
 desktop and phone flows for role changes, organisation activation, team
 removal, adding an existing organisation member, invitations (including an
-organisation invitation to several teams chosen by checkbox, with Select all /
-Deselect all and a refused empty selection, and a same-email, same-team
+organisation invitation to the current team without a team picker, and a same-email, same-team
 resubmission sent through to UOA), explicit resend and cancellation, team
 access, live permission withdrawal, request refusal and list refreshes.
+Member details save as they change: choosing a role writes it at once,
+pressing a team's switch writes the member's teams, a refusal draws the
+control back to what UOA holds and is said on the dialog's one status line,
+and the dialog has only Close.
 
 A team roster is a named team: every team-scoped write carries it, and the
 confirmations name it ("Ondřej Novák is now in Design."). `?otherTeam=1` shows
 a team the viewer reads without working in it — its roster read, a role
-change and an invitation all name that team. Every case runs signed out except
-`&signedIn=1`, which gives the fixture a session on an instance with automatic
+change and an invitation all name that team. A team's roster runs signed out.
+The organisation's roster is handed no team and always carries a session, so
+its invitation form sends to the working team that session names.
+`&signedIn=1` gives the fixture a session on an instance with automatic
 team access switched on: on that other team the Automatic team access tab is
 offered, its rules read and the repair of its own rule both name the team, and
 the working team's rule is not shown under its name. The working team's repair
@@ -36,6 +60,13 @@ The pending-approval case deliberately exposes no resend, cancellation, or
 approval decision. An invitation awaiting UOA approval has not been sent, and
 approval belongs to UOA's organisation approval workflow rather than Nessie's
 member roster.
+
+At both widths, the signed-in team roster exercises inherited Finance access, an
+explicit personal allow and restoring inheritance. A restricted member follows
+a Finance deep link, reads the denial, returns to Channels and opens Docs and
+Dev. The fixture supplies session and roster responses. For the PostgreSQL
+authority and payroll checks, export the isolated `DATABASE_URL` and run
+`pnpm exec turbo run test:team-section-access test:finance-payroll-records --filter=@nessie/api`.
 
 Run this fixture manually through the existing managed API/admin lifecycle;
 the runner opens the fixture on this worktree's admin port

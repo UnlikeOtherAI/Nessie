@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   activeTeamMatchesAttribution,
   resolveLiveEntitlementDecision,
@@ -84,10 +85,10 @@ export const resolveChannelPolicyAuthorizer = async (
     where: { organizationId_userId: { organizationId: input.organizationId, userId: userId.data } },
     select: { role: true, deactivatedAt: true },
   }) : null
-  if (entitlements.kind === 'local' && (!membership || membership.deactivatedAt)) {
+  if (entitlements.kind === 'local' && (!membership || membership.deactivatedAt || !membership.role)) {
     throw new ChannelDecisionPolicyError('The decision policy authorizer is no longer an active organisation member')
   }
-  const role = entitlements.kind === 'uoa' ? entitlements.organizationRole : membership!.role
+  const role = entitlements.kind === 'uoa' ? entitlements.organizationRole : membership!.role!
   if (entitlements.kind === 'uoa') {
     const identity = context.actionContext.uoaIdentity
     const teamId = context.tenant.teamId
@@ -98,8 +99,10 @@ export const resolveChannelPolicyAuthorizer = async (
       throw new ChannelDecisionPolicyError('The decision policy authorizer has lost its authenticated team scope')
     }
   }
+  // The team the authorizer had selected when they saved the policy: a channel
+  // that is not in it is not theirs to authorize work in.
   const manageable = await canModifyChannel(prisma, {
-    ...input, userId: userId.data, isOrganizationAdmin: isAdminRole(role),
+    ...input, userId: userId.data, isOrganizationAdmin: isAdminRole(role), teamId: selectedTeamIdOf(context.tenant),
   })
   if (!manageable || manageable.channel.type !== 'standard' || manageable.channel.archivedAt) {
     throw new ChannelDecisionPolicyError('The decision policy authorizer can no longer manage this active channel')

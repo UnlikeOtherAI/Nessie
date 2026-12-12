@@ -1,10 +1,10 @@
 # Live document streaming
 
-The mechanics behind `CLAUDE.md` → "Live document streaming". The
+The mechanics behind `AGENTS.md` → "Live document streaming". The
 invariants themselves are in [standards/live-document-streaming.md](standards/live-document-streaming.md),
 and the spec is
-[plans/2026-08-13-live-document-streaming/overview.md](plans/2026-08-13-live-document-streaming/overview.md).
-Split out of `CLAUDE.md` when that file passed its structure-lint cap; no
+[done/2026-08-13-live-document-streaming/overview.md](done/2026-08-13-live-document-streaming/overview.md).
+Split out of the former `CLAUDE.md` when that file passed its structure-lint cap; no
 content changed in the move.
 
 ## Live document streaming — watch a document being written
@@ -18,7 +18,7 @@ identity `(runId, invocationId, toolCallId)`, partial-JSON scanner, byte-match
 save, interruption saves nothing, edits are deltas with independent
 preview/save implementations):
 [standards/live-document-streaming.md](standards/live-document-streaming.md). Spec:
-[docs/plans/2026-08-13-live-document-streaming/overview.md](plans/2026-08-13-live-document-streaming/overview.md).
+[docs/done/2026-08-13-live-document-streaming/overview.md](done/2026-08-13-live-document-streaming/overview.md).
 
 Mechanics beyond those invariants:
 
@@ -76,8 +76,9 @@ Mechanics beyond those invariants:
   `InferenceAbortedError` converted in `executeStage` where the signal is still
   in scope (lower layers re-wrap the error so only its message survives, and
   `callInferenceWithRetry` would otherwise *re-run the whole generation*).
-  `document-cancel-poll.ts` watches `cancelRequestedAt` on its own timer only
-  while a session is open, so ordinary runs pay nothing. The save claims its
+  The run's one Stop/Pause watch (`worker/src/run/execute/run-control.ts`)
+  aborts every model call of the loop, a document's included, within its
+  one-second poll; the loop then ends the run as stopped. The save claims its
   session with a conditional `streaming → saving` update, so cancel and save
   always have one winner.
 - **Every worker-side session write rides the session's own claim.**

@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — AI 직원과 함께 팀을 키우세요",
+    "homeDescription": "Nessie는 팀의 사람들과 같은 채팅에서 일하는 AI 직원을 제공합니다. 새로운 사업 기회를 찾고, 귀사의 컴퓨터에서 소프트웨어를 만들고, 전용 브라우저로 마케팅을 운영하고, 귀사의 문서를 바탕으로 고객에게 답합니다. 유럽산 Slack 대안이며, 기업 고객은 저희의 지원을 받아 자체 인프라에서 운영할 수도 있습니다. 내 컴퓨터를 연결하려면 Nessie Computer를 설치하세요.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "주 메뉴",
+    "team": {
+      "label": "우리 팀",
+      "items": {
+        "employees": {
+          "label": "AI 직원",
+          "summary": "직원들이 조사하고, 답변하고, 보고하는 모습을 지켜보세요."
+        },
+        "teamwork": {
+          "label": "팀워크",
+          "summary": "팀처럼 움직이는 에이전트 팀입니다."
+        },
+        "people": {
+          "label": "팀원",
+          "summary": "고객, 집중이 필요한 업무, 창의적인 일에 더 많은 시간을 쓰세요."
+        },
+        "control": {
+          "label": "관리",
+          "summary": "더 큰 팀, 완전한 통제."
+        }
+      }
+    },
+    "solutions": {
+      "label": "솔루션",
+      "areas": {
+        "sales": {
+          "label": "영업",
+          "summary": "저희가 일감을 찾습니다. 계약 성사는 영업팀이 합니다."
+        },
+        "development": {
+          "label": "개발",
+          "summary": "티켓 작성부터 구현까지, 귀사의 컴퓨터에서."
+        },
+        "marketing": {
+          "label": "마케팅",
+          "summary": "브라우저를 쓰는 에이전트가 귀사의 계정에서 일합니다."
+        },
+        "communication": {
+          "label": "커뮤니케이션",
+          "summary": "에이전트도 함께 일하는 팀 채팅."
+        },
+        "support": {
+          "label": "고객 지원",
+          "summary": "귀사의 문서를 바탕으로, 모든 채널에서 답합니다."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "신규 수주 확보",
+          "summary": "귀사 시장의 모든 입찰과 구매자를 지켜보고, 영업 담당자에게 잡힌 미팅을 넘깁니다."
+        },
+        "sales": {
+          "label": "영업 부서"
+        },
+        "crm": {
+          "label": "CRM과 고객 채널"
+        },
+        "development": {
+          "label": "소프트웨어 개발"
+        },
+        "projectManagement": {
+          "label": "프로젝트 관리"
+        },
+        "localAi": {
+          "label": "나만의 AI 모델"
+        },
+        "marketing": {
+          "label": "소셜 미디어와 캠페인"
+        },
+        "browsers": {
+          "label": "브라우저를 쓰는 에이전트"
+        },
+        "communication": {
+          "label": "팀 채팅"
+        },
+        "agents": {
+          "label": "AI 에이전트"
+        },
+        "support": {
+          "label": "고객 지원"
+        },
+        "sharedDocuments": {
+          "label": "공유 문서"
+        },
+        "employees": {
+          "label": "디지털 직원"
+        },
+        "industries": {
+          "label": "업종",
+          "summary": "방탈출, 음식점, 건축가, 건설사, 양조장 등."
+        },
+        "teamFinance": {
+          "label": "팀 재무"
+        }
+      }
+    },
+    "pricing": "요금제",
+    "docs": "문서",
+    "why": "Nessie를 선택하는 이유",
+    "download": "다운로드"
+  },
+  "header": {
+    "search": "검색",
+    "menu": "메뉴",
+    "signIn": "로그인",
+    "account": "내 계정"
+  },
+  "language": {
+    "button": "언어: {{language}}",
+    "search": "언어 검색",
+    "list": "언어",
+    "noMatch": "검색과 일치하는 언어가 없습니다."
+  },
+  "cookie": {
+    "label": "쿠키 동의",
+    "text": "이 사이트를 운영하기 위해 필수 쿠키를 사용합니다. 허락해 주시면 어떤 페이지가 도움이 되는지 알아보기 위해 분석 쿠키도 사용합니다.",
+    "policy": "쿠키 정책",
+    "essential": "<strong>필수</strong> 로그인과 보안에 필요합니다. 항상 켜져 있습니다.",
+    "analytics": "<strong>분석</strong> 어떤 페이지가 유용한지 파악하는 데 도움이 됩니다.",
+    "save": "선택 사항 저장",
+    "preferences": "설정",
+    "reject": "필수 외 거부",
+    "accept": "모두 수락"
+  },
+  "footer": {
+    "product": {
+      "title": "제품",
+      "employees": "AI 직원",
+      "teamwork": "팀워크",
+      "people": "팀원",
+      "control": "관리",
+      "pricing": "요금제",
+      "download": "다운로드"
+    },
+    "solutions": {
+      "title": "솔루션",
+      "sales": "영업 부서",
+      "crm": "CRM과 고객 채널",
+      "development": "소프트웨어 개발",
+      "projectManagement": "프로젝트 관리",
+      "localAi": "나만의 AI 모델",
+      "marketing": "소셜 미디어와 캠페인",
+      "browsers": "브라우저를 쓰는 에이전트",
+      "communication": "팀 채팅",
+      "agents": "AI 에이전트",
+      "support": "고객 지원",
+      "sharedDocuments": "공유 문서",
+      "employees": "디지털 직원",
+      "industries": "업종",
+      "teamFinance": "팀 재무"
+    },
+    "documentation": {
+      "title": "문서"
+    },
+    "why": {
+      "title": "Nessie를 선택하는 이유",
+      "eu": "EU 제작 및 데이터 보관 위치",
+      "contact": "문의"
+    },
+    "privacy": "개인정보처리방침",
+    "terms": "이용약관",
+    "cookiePreferences": "쿠키 설정",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "사이트 에이전트 설정",
+      "title": "Site Agent Toolbox",
+      "summary": "디지털 직원을 설치하는 방법을 설명합니다. 출처, 스크립트, 허용되는 작업 범위, 그리고 AI 사용 비용을 누가 부담하는지 다룹니다."
+    },
+    "eu": {
+      "navLabel": "EU 제작 및 데이터 보관 위치",
+      "title": "EU에서 만들어졌고, 데이터가 머무는 곳",
+      "summary": "Nessie가 어디에서 만들어지는지, 데이터가 어디에 저장되는지, 기업용 배포에서 무엇을 직접 관리할 수 있는지 설명합니다."
+    },
+    "contact": {
+      "navLabel": "문의",
+      "title": "문의하기",
+      "summary": "Nessie에 대해 처음 살펴보는 단계부터 회사 전체에서 운영하는 단계까지 무엇이든 물어보세요."
+    },
+    "terms": {
+      "navLabel": "이용약관",
+      "title": "이용약관",
+      "summary": "Nessie Cloud를 이용할 때 동의하게 되는 약관입니다."
+    },
+    "privacy": {
+      "navLabel": "개인정보처리방침",
+      "title": "개인정보처리방침",
+      "summary": "Nessie가 처리하는 개인정보의 종류, 처리 목적, 그리고 개인정보에 대해 요청할 수 있는 사항을 설명합니다."
+    }
+  },
+  "legal": {
+    "translationNotice": "이 페이지는 번역본으로, 한국어로 읽을 수 있도록 제공됩니다. 영어 버전과 내용이 다르면 영어 버전이 적용됩니다."
+  },
+  "notFound": {
+    "title": "찾으시는 페이지가 없습니다.",
+    "lede": "주소가 바뀌었거나 원래 없었을 수 있습니다. 아래에서 현재 존재하는 페이지를 확인하세요.",
+    "home": "홈페이지"
+  }
+}

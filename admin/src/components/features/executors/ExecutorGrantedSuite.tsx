@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { Skeleton } from '../../primitives/Skeleton'
 import { executorWholeSuiteOperationKeys } from '@nessie/schemas'
 import { useExecutorAccess } from '../../../facades/executors/hooks'
 import { ExecutorPermissionDetails } from './ExecutorReviewedPolicy'
@@ -6,6 +8,7 @@ export type ExecutorGrantedSuiteProps = { change: Record<string, unknown>; execu
 
 /** Enumerates the same current permission set the server will grant. */
 export const ExecutorGrantedSuite = ({ change, executorId }: ExecutorGrantedSuiteProps) => {
+  const { t } = useTranslation('common')
   const whole = change.kind === 'agent_executor_grant' || change.kind === 'agent_executor_access'
   const accessQuery = useExecutorAccess(whole ? executorId : undefined)
   if (!whole || change.state !== 'allowed') return null
@@ -17,7 +20,7 @@ export const ExecutorGrantedSuite = ({ change, executorId }: ExecutorGrantedSuit
       <ExecutorPermissionDetails revision={{ ...latest, operationKeys: operations }} />
       {latest?.operationKeys.includes('workspace.promote') ? <p>Applying draft changes to the machine still requires a person’s approval.</p> : null}
     </div>
-  ) : <p className="text-sm text-[color:var(--tx3)]">
-    {accessQuery.isError ? 'The machine’s permissions could not be loaded.' : accessQuery.isPending ? 'Loading permissions…' : 'Approve the machine’s permissions before adding an agent.'}
+  ) : accessQuery.isPending ? <Skeleton label={t('loading')} variant="detail" /> : <p className="text-sm text-[color:var(--tx3)]">
+    {accessQuery.isError ? 'The machine’s permissions could not be loaded.' : 'Approve the machine’s permissions before adding an agent.'}
   </p>
 }

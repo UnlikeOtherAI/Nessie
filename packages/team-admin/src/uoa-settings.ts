@@ -34,13 +34,20 @@ const requireEnv = (name: string): string => {
 }
 
 /**
+ * Where UOA is: `UOA_BASE_URL`, or the hosted service. Needs no other UOA
+ * setting, so a deployment without SSO still has an answer.
+ */
+export const resolveUoaBaseUrl = (): string =>
+  (process.env.UOA_BASE_URL ?? 'https://authentication.unlikeotherai.com').replace(/\/$/, '')
+
+/**
  * Load UOA settings from the environment. The private key is provided base64 to
  * keep the PEM on a single line (docker compose env_file cannot carry multiline
  * values). `UOA_CLIENT_SECRET` may be empty until the integration is approved —
  * the authorize step (onboarding) does not need it; only token exchange does.
  */
 export const loadUoaSettings = (): UoaSettings => ({
-  baseUrl: (process.env.UOA_BASE_URL ?? 'https://authentication.unlikeotherai.com').replace(/\/$/, ''),
+  baseUrl: resolveUoaBaseUrl(),
   domain: requireEnv('UOA_DOMAIN'),
   configUrl: requireEnv('UOA_CONFIG_URL'),
   jwksUrl: requireEnv('UOA_JWKS_URL'),

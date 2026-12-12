@@ -11,6 +11,7 @@ import {
   NATIVE_LIST_SURFACE_EVENT,
   NATIVE_LIST_SURFACE_SELECTOR,
   readNativeBackdrop,
+  readNativeChatColors,
   readNativeChromeTheme,
   readNativeListPalette,
 } from '../src/lib/native-chrome-theme.js'
@@ -30,6 +31,39 @@ const NESSIE_CHROME = palette({
   '--tx': '#ffffff',
   '--tx2': '#d5deea',
   '--tx3': '#9fb0c8',
+})
+
+test('native chat uses work-surface links and controls alongside navigation selection', () => {
+  const work = palette({ '--accent-soft': '#f9e6ef', '--main': '#fffafa', '--tx': '#351932', '--tx2': '#725470', '--line': '#eadce7',
+    '--overlay-weak': 'rgba(60,30,40,.08)', '--overlay-strong': 'rgba(60,30,40,.16)', '--scrim': '#422c42',
+    '--lnk': '#85445f', '--danger-text': '#971a37', '--warning-text': '#894b20' })
+  const navigation = palette({ '--main': '#241a22', '--accent-soft': '#524052' })
+  assert.deepEqual(readNativeChatColors(work, navigation), {
+    surface: '#fffafa', text: '#351932', textMuted: '#725470', divider: '#eadce7',
+    controlSurface: 'rgba(60,30,40,.08)', controlPressed: 'rgba(60,30,40,.16)', scrim: '#422c42',
+    link: '#85445f', danger: '#971a37', warning: '#894b20', contentSelection: '#f9e6ef', selection: '#524052',
+    contentAccent: '', contentOnAccent: '',
+    navDanger: '', navWarning: '', navDivider: '', navControlSurface: '', navControlPressed: '',
+    success: '', warningFill: '', dangerFill: '', navSuccess: '', navWarningFill: '', navDangerFill: '',
+    navDangerSoft: '', navMuted: '',
+  })
+})
+
+test('native lists read presence and unread fills from the navigation scope, conversations from the work surface', () => {
+  const work = palette({ '--success': '#15803d', '--warning': '#d97706', '--danger': '#dc2626' })
+  const navigation = palette({
+    '--success': '#4ade80', '--warning': '#fbbf24', '--danger': '#f87171', '--danger-soft': 'rgba(248,113,113,.16)',
+    '--muted': '#9fb0c8',
+  })
+  const colors = readNativeChatColors(work, navigation)
+  assert.deepEqual({
+    success: colors.success, warningFill: colors.warningFill, dangerFill: colors.dangerFill,
+    navSuccess: colors.navSuccess, navWarningFill: colors.navWarningFill, navDangerFill: colors.navDangerFill,
+    navDangerSoft: colors.navDangerSoft, navMuted: colors.navMuted,
+  }, {
+    success: '#15803d', warningFill: '#d97706', dangerFill: '#dc2626', navSuccess: '#4ade80',
+    navWarningFill: '#fbbf24', navDangerFill: '#f87171', navDangerSoft: 'rgba(248,113,113,.16)', navMuted: '#9fb0c8',
+  })
 })
 
 test('the theme message carries the chrome palette, not the work surface', () => {
@@ -103,17 +137,24 @@ const ruleSelectorsContaining = (declaration: string): string[] => {
 }
 
 test('every rule that re-scopes chrome tokens also reaches the native palette element', () => {
-  const nessieChrome = ruleSelectorsContaining('--rail: #0b172a;')
+  const nessieChrome = ruleSelectorsContaining('--rail: var(--navigation-rail);')
     .find((selectors) => selectors.includes('.admin-frame > .admin-topbar'))
-  assert.ok(nessieChrome, 'the Nessie chrome rule was not found')
-  assert.match(nessieChrome, /:where\(\[data-theme="nessie"\]\) \.admin-frame > \.native-chrome-palette/)
+  assert.ok(nessieChrome, 'the shared navigation chrome rule was not found')
+  assert.match(nessieChrome, /\[data-theme="nessie"\]/)
+  assert.match(nessieChrome, /\[data-theme="nebula"\]/)
+  assert.match(nessieChrome, /\[data-theme\^="custom:"\]/)
+  assert.match(nessieChrome, /\.admin-frame > \.native-chrome-palette/)
+  assert.match(nessieChrome, /\.phone-contextual-root/)
+  assert.match(styles, /\.phone-contextual-root > header \{\s+background: var\(--rail\);/)
+  assert.match(nessieChrome, /\.focus-mode, \.focus-mode \*, \.overlays-focus-mode, \.overlays-focus-mode \*/)
+  assert.match(styles, /--navigation-rail: #0b172a;/)
 
   const focusChrome = ruleSelectorsContaining('--rail: #242424;')
     .find((selectors) => selectors.includes('.focus-mode > .admin-topbar'))
   assert.ok(focusChrome, 'the focus-mode chrome rule was not found')
   assert.match(focusChrome, /\.focus-mode > \.native-chrome-palette/)
 
-  // Focus wins on equal specificity only by coming later.
+  // Focus is excluded from the navigation palette and declared after it.
   assert.ok(styles.indexOf(nessieChrome) < styles.indexOf(focusChrome))
 })
 

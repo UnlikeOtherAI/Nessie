@@ -5,7 +5,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { UserAlertRecordSchema } from '@nessie/schemas'
 
-import { listUserAlerts } from '../src/sections/messaging/services/alerts.js'
+import { listUserAlerts } from '../src/services/alerts.js'
 
 // Plan §10.9: a budget alert is a bell row, so the owner reads which budget,
 // what happened and how far along — named by the scope's current name, since

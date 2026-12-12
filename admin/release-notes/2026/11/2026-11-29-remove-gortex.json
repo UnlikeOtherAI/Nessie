@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Use ripgrep for code search",
+  "changes": ["Nessie’s contributor setup now uses ripgrep directly and no longer starts the Gortex code indexer in Codex or Claude Code."]
+}

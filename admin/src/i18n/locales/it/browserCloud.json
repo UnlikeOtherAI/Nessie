@@ -6,24 +6,20 @@
     "close": "Chiudi",
     "done": "Fatto",
     "cancel": "Annulla",
-    "save": "Salva",
-    "saving": "Salvataggio…",
-    "clear": "Cancella",
     "notAvailable": "Non disponibile",
     "unknown": "Sconosciuto",
     "agent": "Agente"
   },
   "agent": {
     "loadFailed": "Impossibile caricare il browser di questo agente.",
-    "empty": "Questo agente non ha ancora un browser. Verrà creato al primo accesso, tuo o dell’agente, e manterrà gli accessi tra un’esecuzione e l’altra.",
     "importLink": "per importare gli accessi di Chrome selezionati.",
     "companyAccount": "Viene eseguito con l’account Browserbase aziendale.",
     "personalAccount": "Viene eseguito con l’account Browserbase personale del proprietario.",
     "lastUsed": "Ultimo utilizzo: {{date}}.",
     "neverUsed": "Non è ancora stato usato.",
     "openNow": "Aperto ora",
-    "privateLegacyTitle": "Questo browser condiviso resta privato finché non viene reimpostato.",
-    "privateLegacyBody": "Potrebbe contenere l’accesso di una persona effettuato prima dell’introduzione degli spazi browser privati. Le sue pagine non possono essere aperte né visualizzate. Reimpostalo, poi usa un agente privato o il browser dell’Assistente personale per accedere.",
+    "privateLegacyTitle": "Questo browser del team resta privato finché non viene reimpostato.",
+    "privateLegacyBody": "Contiene un accesso che nessuno ha confermato per tutto il team. Le sue pagine non possono essere aperte né visualizzate. Reimpostalo per far ripartire il browser del team.",
     "signedOut": "Nessun accesso attivo. Quando ne servirà uno, l’agente lo chiederà in chat e sarai tu a inserirlo nel browser.",
     "signedInTo": "Accesso a",
     "someone": "Qualcuno",
@@ -36,7 +32,17 @@
     "resetFailed": "Impossibile reimpostare il browser.",
     "resetError": "Impossibile reimpostare il browser.",
     "lastState": "Accessi del browser",
-    "loginsDescription": "Servizi a cui hai effettuato l’accesso dal browser di un agente. Reimposta il browser dalla scheda Accesso dell’agente per cancellarli."
+    "loginsDescription": "Servizi a cui hai effettuato l’accesso in questo team, nel tuo browser personale o in quello del team. Per cancellarli, reimposta quel browser dal Browser della conversazione con te stesso o dalla scheda Browser di un agente.",
+    "emptyTeam": "Questo team non ha ancora un browser condiviso. Verrà creato la prima volta che lo apre uno degli agenti del team, o tu, e manterrà gli accessi tra un’esecuzione e l’altra.",
+    "teamBrowser": "Questo è il browser del team: ogni agente di questo team lo usa con i suoi accessi, ciascuno nelle proprie schede.",
+    "signedOutTeam": "Nessun accesso attivo.",
+    "resetWarningTeam": "Tutti gli accessi nel browser del team verranno cancellati per ogni agente di questo team, insieme alle loro schede salvate. Gli agenti dovranno accedere di nuovo prima di poter raggiungere questi servizi.",
+    "resetTitleTeam": "Reimpostare il browser del team?",
+    "emptyPersonal": "Non hai ancora un browser personale in questo team. Verrà creato la prima volta che lo apri tu, o uno dei tuoi agenti nella tua conversazione privata con lui, e manterrà i tuoi accessi tra un’esecuzione e l’altra.",
+    "personalBrowser": "Questo è il tuo browser personale in questo team: i tuoi agenti personali e gli agenti globali lo usano con i tuoi accessi, solo nelle tue conversazioni private con loro, ciascuno nelle proprie schede.",
+    "loginPersonal": "Il tuo browser personale",
+    "loginTeam": "Browser del team",
+    "platformAccount": "Nessie fornisce l’account del browser cloud."
   },
   "cloud": {
     "section": "Browser cloud",
@@ -76,7 +82,7 @@
     "disconnectHelp": "La disconnessione elimina la chiave salvata, ma mantiene gli accessi su Browserbase. Chiudi prima tutti i browser ancora aperti: in seguito non sarà possibile chiedere a Browserbase di arrestarli.",
     "disconnectWarning": "Gli agenti non potranno aprire un browser con questo account finché non verrà ricollegato. Gli accessi salvati restano su Browserbase.",
     "disconnectTitle": "Disconnettere questo account Browserbase?",
-    "disconnectFailed": "Impossibile disconnettere.",
+    "disconnectFailed": "Disconnessione non riuscita. Controlla i browser attivi, la fatturazione in sospeso e la pulizia dei browser salvati.",
     "saveFailed": "Impossibile salvare.",
     "openNow_one": "{{count}} aperto ora",
     "openNow_other": "{{count}} aperti ora",
@@ -86,7 +92,7 @@
     "openNow_many": "{{count}} aperti ora",
     "minutesUsed": "Usati {{count}} minuti di browser",
     "openNow": "{{count}} aperti ora",
-    "ownerOnly": "Solo il proprietario dell’organizzazione può collegare, sostituire o scollegare questo account.",
+    "ownerOnly": "Solo il proprietario o amministratore dell’organizzazione può collegare, sostituire o scollegare questo account.",
     "accountsLoadFailed": "Impossibile verificare gli account browser salvati. Riprova prima di riconnetterti."
   },
   "connection": {
@@ -109,10 +115,9 @@
     "label": "Pagina iniziale",
     "help": "La pagina iniziale del browser aperto con questo account, prima che l’agente navighi. Lascia vuoto il campo per seguire l’indirizzo disattivato: quello del livello superiore o il valore predefinito di Nessie se nessuno ne ha scelto uno.",
     "placeholderUrl": "https://example.com",
-    "cleared": "Pagina iniziale cancellata.",
-    "saved": "Pagina iniziale salvata.",
     "invalidAddress": "Inserisci un indirizzo pubblico http:// o https:// senza nome utente né password.",
-    "saveFailed": "Impossibile salvare."
+    "saveFailed": "Impossibile salvare questo indirizzo.",
+    "clear": "Cancella la pagina iniziale"
   },
   "navigation": {
     "back": "Indietro",
@@ -136,7 +141,8 @@
       "wide": "Ampio",
       "tablet": "Tablet",
       "phone": "Telefono"
-    }
+    },
+    "invalidAddress": "Inserisci un indirizzo HTTPS valido."
   },
   "viewer": {
     "status": {
@@ -159,14 +165,13 @@
     "pillLive": "In diretta",
     "pillClosed": "Chiuso",
     "controlPaused": "Connessione di controllo in pausa",
-    "stopping": "Interruzione…",
-    "stopPrivateAccess": "Interrompi accesso privato",
     "saving": "Salvataggio…",
     "done": "Fatto",
     "handBack": "Restituisci il controllo",
     "reconnect": "Riconnetti",
     "takeControl": "Prendi il controllo",
     "claimFailed": "Impossibile prendere il controllo: riprova con il pulsante qui sopra.",
+    "resizeShared": "In questo momento qualcun altro sta usando questo browser. Potrai cambiarne le dimensioni quando sarai l’unico a usarlo.",
     "inputConnectionStopped": "La connessione di controllo si è interrotta prima che il browser accettasse l’input. Riconnettiti per continuare.",
     "inputExpired": "Il controllo è scaduto prima che il browser accettasse l’input. Riprendilo per continuare.",
     "watchOnly": "Puoi guardare questo browser, ma solo il suo proprietario privato può controllarlo.",
@@ -174,39 +179,51 @@
     "liveTakeControl": "Anteprima in diretta. Prendi il controllo per usare il browser.",
     "agentBrowser": "Browser di {{agent}}"
   },
+  "handoff": {
+    "signInTo": "Accedi a: {{sites}}",
+    "thenHandBack": "Quando hai finito, restituisci il computer a {{agent}}.",
+    "handBackTo": "Restituisci a {{agent}}"
+  },
   "preview": {
     "closing": "Il browser si sta chiudendo.",
     "closesIn": "Si chiude tra {{time}}.",
     "keeping": "Estensione…",
-    "continue": "Continua"
+    "continue": "Continua",
+    "keepFailed": "Impossibile tenere aperto il browser."
   },
   "lastState": {
     "seen": "Visto il {{date}}",
     "opening": "Apertura…",
-    "tapToOpen": "Tocca per aprire a schermo intero e prendere il controllo",
+    "tapToOpen": "Premi riproduci per aprirlo a schermo intero",
     "notOpened": "Non ancora aperto",
     "openBrowser": "Apri browser",
-    "quarantined": "Questo browser condiviso potrebbe contenere un accesso personale, quindi le sue pagine restano private. Reimpostalo qui sotto prima di aprire un browser per questo agente.",
+    "quarantined": "Questo browser del team contiene un accesso che nessuno ha confermato per tutto il team, quindi le sue pagine restano private. Reimpostalo qui sotto prima di aprirlo.",
     "rememberedTabs": "Schede ricordate",
     "tab": "Scheda",
     "openOn": "Apri il browser su {{page}}{{seen}}",
     "open": "Apri browser",
-    "noPicture": "Nessuna immagine di questa pagina",
-    "nothingOpen": "Non c’è ancora nulla di aperto",
-    "seenAndInstruction": "{{seen}} · {{instruction}}"
+    "seenAndInstruction": "{{seen}} · {{instruction}}",
+    "startPagePicture": "La pagina iniziale su cui si apre questo browser"
   },
   "resume": {
     "connect": "Collega Browserbase",
     "reconnect": "Ricollega Browserbase",
-    "askOwner": "Chiedi a un proprietario dell’organizzazione di collegare o ricollegare Browserbase.",
-    "noConnection": "È necessario collegare un account Browserbase prima che si possa aprire il browser di questo agente.",
-    "authFailed": "La connessione a Browserbase deve essere ripristinata prima di aprire questo browser.",
-    "alreadyOpen": "L’agente sta usando il browser. Attendi che abbia finito e riprova.",
+    "askOwner": "Chiedi a un superutente dell’intera istanza di Nessie di configurare o riparare l’account condiviso del browser.",
+    "noConnection": "Un superutente dell’intera istanza Nessie deve configurare i browser cloud prima di poter aprire questo browser.",
+    "authFailed": "Chiedi a un superutente dell’intera istanza Nessie di riparare la connessione condivisa dei browser.",
+    "alreadyOpen": "Questo agente sta già usando il browser, oppure il browser si sta avviando o chiudendo. Riprova tra un momento.",
     "capacity": "Tutti i browser di questo team sono in uso. Chiudine uno e riprova.",
     "signedInBySomeoneElse": "In questo browser ha effettuato l’accesso un’altra persona, quindi solo lei può aprirlo.",
     "unreachable": "Browserbase non è raggiungibile. Prova ad aprire di nuovo il browser.",
     "tryAgain": "Riprova",
-    "failed": "Impossibile aprire il browser."
+    "failed": "Impossibile aprire il browser.",
+    "billingUnavailable": "La fatturazione del browser cloud è temporaneamente non disponibile. Riprova più tardi.",
+    "openBilling": "Apri fatturazione",
+    "billingSetupRequired": "Chiedi a un superutente dell’istanza Nessie di controllare la tariffa del browser e il collegamento alla fatturazione in UnlikeOtherAI.",
+    "billingAccessRequired": "Accedi di nuovo e verifica di avere accesso al team selezionato.",
+    "insufficientCredits": "I crediti prepagati non sono sufficienti per questo browser. Aggiungi o richiedi crediti in Fatturazione.",
+    "budgetExceeded": "Un limite di spesa blocca questo browser. Controlla il budget interessato in Fatturazione.",
+    "billingPaymentRequired": "Prima di aprire questo browser, occorre verificare la fatturazione. Apri Fatturazione o contatta l’amministratore della tua organizzazione."
   },
   "recovery": {
     "status": {
@@ -227,12 +244,12 @@
     "destination": "Destinazione: {{agent}} nel suo spazio privato.",
     "retention": "I cookie selezionati restano in questo browser privato finché non li reimposti o revochi.",
     "expiry": "La richiesta scade tra cinque minuti. A Chrome verranno offerti solo i siti elencati qui sotto.",
-    "executorLabel": "Executor privato",
-    "executorPlaceholder": "Seleziona il tuo executor privato",
+    "executorLabel": "Il tuo computer",
+    "executorPlaceholder": "Scegli uno dei tuoi computer",
     "originsLabel": "Siti HTTPS esatti",
     "originsPlaceholder": "https://accounts.example.com",
     "originsHelp": "Un’origine esatta per riga, fino a 20. Reindirizzamenti e altri siti non vengono selezionati qui.",
-    "helperNotVerified": "Nessie non ha ancora verificato questo helper. Dopo aver inviato la richiesta, apri l’estensione Chrome installata su questo executor privato. Se non è installata o non risponde, annulla la richiesta di cinque minuti e accedi manualmente.",
+    "helperNotVerified": "Nessie non ha ancora verificato questo helper. Dopo la richiesta, apri l’estensione Chrome installata su questo computer. Se non è installata o non risponde, annulla la richiesta di cinque minuti e accedi manualmente.",
     "waiting": "In attesa dell’helper di Chrome · scade tra {{time}}.",
     "imported": "I cookie di Chrome selezionati sono stati importati in questo browser privato.",
     "failed": "L’importazione non è stata completata{{error}}. Controlla l’helper e aggiorna.",
@@ -242,5 +259,85 @@
     "requesting": "Invio della richiesta…",
     "request": "Richiedi importazione da Chrome",
     "requestFailed": "La richiesta di importazione non è riuscita. Controlla l’helper di Chrome e riprova."
+  },
+  "grant": {
+    "label": "Browser",
+    "description": "Consente a questo agente di aprire e usare un browser cloud. Un solo interruttore per tutte le azioni del browser: aprire, leggere, agire, scaricare, chiudere e chiedere un accesso.",
+    "descriptionReader": "Se questo agente può usare un browser cloud. Lo cambia un proprietario o un amministratore dell’organizzazione.",
+    "error": "Impossibile modificare l’accesso al browser."
+  },
+  "direct": {
+    "you": "Tu",
+    "yourBrowser": "Il tuo browser",
+    "pickerLabel": "Quale browser aprire",
+    "session": {
+      "personal": "Personale",
+      "team": "Team",
+      "private": "Privato"
+    },
+    "about": {
+      "personal": "Il tuo browser personale. Sui siti a cui accedi qui resti connesso per il tuo assistente personale e i tuoi agenti personali nelle tue conversazioni private di questo team, e per nessun altro.",
+      "team": "Il browser del team. I siti a cui accedi qui sono condivisi con tutto il team: ogni agente di questo team può usarli.",
+      "private": "Una finestra privata per un sito di cui non ti fidi. Non viene salvato nulla: né accessi né schede."
+    },
+    "resetWhoPersonal": "Solo tu puoi reimpostare il tuo browser personale.",
+    "resetWhoTeam": "Il browser del team può essere reimpostato da chiunque vi abbia effettuato l’accesso, o da un proprietario o amministratore dell’organizzazione.",
+    "resetTitlePersonal": "Reimpostare il tuo browser personale?",
+    "resetWarningPersonal": "Tutti gli accessi del tuo browser personale vengono cancellati, insieme alle schede salvate. I tuoi agenti avranno bisogno che tu acceda di nuovo prima di poter raggiungere quei servizi.",
+    "alreadyOpen": "Il tuo browser è già aperto qui, oppure si sta avviando o chiudendo. Riprova tra un momento.",
+    "teamShare": {
+      "title": "Condividere i tuoi accessi con tutto il team?",
+      "body": "Tutto ciò a cui accedi mentre controlli il browser del team viene salvato lì, e ogni agente di questo team può usarlo.",
+      "removal": "Resta finché tu, o un proprietario o amministratore dell’organizzazione, non reimpostate il browser del team con Esci e reimposta in questa colonna Browser.",
+      "confirm": "Condividi con il team"
+    }
+  },
+  "control": {
+    "you": "Hai il controllo",
+    "youElsewhere": "Hai il controllo in un’altra finestra",
+    "agent": "{{agent}} ha il controllo",
+    "someone": "Qualcun altro ha il controllo",
+    "nobody": "Nessuno ha il controllo",
+    "viewOnly": "Sola lettura",
+    "closed": "Browser chiuso",
+    "takeHere": "Prendi il controllo qui",
+    "takeFailed": "Impossibile prendere il controllo.",
+    "takeHint": "{{agent}} aspetta finché non gli restituisci il controllo."
+  },
+  "pip": {
+    "region": "Browser di {{agent}}",
+    "open": "Apri il browser di {{agent}}",
+    "restore": "Mostra il browser di {{agent}}",
+    "windowControls": "Controlli della finestra di anteprima",
+    "close": "Nascondi anteprima",
+    "minimise": "Riduci anteprima",
+    "popOut": "Apri in una finestra separata",
+    "waiting": "In attesa della prima immagine…",
+    "tabs": "Schede",
+    "openOwn": "Apri il tuo browser",
+    "restoreOwn": "Mostra il tuo browser"
+  },
+  "platform": {
+    "title": "Browser cloud",
+    "available": "I browser cloud sono connessi.",
+    "memberHelp": "Nessie fornisce il servizio browser e paga il canone mensile fisso del fornitore. Gli accessi personali e del team ai siti restano separati.",
+    "operatorHelp": "Configura Browserbase una sola volta per tutti gli utenti di questa installazione Nessie. Solo i superutenti dell’istanza possono modificare questa connessione.",
+    "keyHelp": "Inserisci la chiave Browserbase per questa installazione.",
+    "disconnectWarning": "La disconnessione impedisce a tutti di aprire nuovi browser cloud. Prima chiudi i browser attivi, attendi il completamento della fatturazione e reimposta i browser salvati.",
+    "projectId": "ID del progetto Browserbase",
+    "verifyHelp": "Verifica l’accesso al progetto senza avviare una sessione a pagamento.",
+    "price": "Tempo del browser prepagato: {{price}} al minuto.",
+    "perMinute": "Fatturazione per ogni minuto iniziato.",
+    "usageStatus": "{{running}} attivi · {{pending}} in attesa di fatturazione · {{review}} da verificare",
+    "billingHelp": "Imposta la tariffa del fornitore in UnlikeOtherAI, in Nessie → Cloud browsers. Per avviare un browser a pagamento servono una tariffa valida e crediti prepagati.",
+    "manageTariff": "Gestisci la tariffa del browser in UnlikeOtherAI"
+  },
+  "availability": {
+    "ready": "I browser cloud sono connessi.",
+    "provider_setup_required": "I browser cloud non sono disponibili. Chiedi a un superutente dell’istanza Nessie di configurarli.",
+    "provider_attention": "Chiedi a un superutente dell’intera istanza Nessie di riparare la connessione condivisa dei browser.",
+    "billing_setup_required": "Chiedi a un superutente dell’istanza Nessie di controllare la tariffa del browser e il collegamento alla fatturazione in UnlikeOtherAI.",
+    "billing_access_required": "Accedi di nuovo e verifica di avere accesso al team selezionato.",
+    "billing_unavailable": "La fatturazione del browser cloud è temporaneamente non disponibile. Riprova più tardi."
   }
 }

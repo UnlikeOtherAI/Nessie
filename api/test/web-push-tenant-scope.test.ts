@@ -6,11 +6,11 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerWebPushRoutes } from '../src/sections/messaging/routes/web-push.js'
+import { registerWebPushRoutes } from '../src/routes/web-push.js'
 import {
   MAX_WEB_PUSH_SUBSCRIPTIONS_PER_USER,
   trimWebPushSubscriptionCap,
-} from '../src/sections/messaging/services/web-push-subscriptions.js'
+} from '../src/services/web-push-subscriptions.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 const endpoint = 'https://push.example.test/subscription'
@@ -49,13 +49,11 @@ test('current-tenant config and removal never expose another user or tenant enro
     },
   } as unknown as PrismaClient
   const app = Fastify({ logger: false })
-  await app.register(async (scoped) => {
-    registerWebPushRoutes(scoped, {
-      config: { webPush: { privateKey: 'private', publicKey: 'public', subject: 'mailto:ops@example.test' } },
-      prisma,
-      requireActorContext: () => current,
-    } as never)
-  }, { prefix: '/api/v1/messaging' })
+  registerWebPushRoutes(app, {
+    config: { webPush: { privateKey: 'private', publicKey: 'public', subject: 'mailto:ops@example.test' } },
+    prisma,
+    requireActorContext: () => current,
+  } as never)
 
   try {
     const first = await app.inject({ method: 'GET', url: '/api/v1/messaging/push/web/config' })

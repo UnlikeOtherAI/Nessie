@@ -46,7 +46,7 @@ test('registers Google when client id + secret are present (pubsub optional)', (
   assert.equal(hasConnector('google'), true)
   assert.deepEqual(listIncrementalPollingConnectors(), [{
     provider: 'google',
-    intervalMs: 5 * 60 * 1000,
+    intervalMs: 10 * 60 * 1000,
   }])
 })
 
@@ -56,6 +56,10 @@ test('registers Microsoft with PKCE client id (client secret optional)', () => {
   })
   assert.deepEqual(registered, ['microsoft'])
   assert.equal(hasConnector('microsoft'), true)
+  assert.deepEqual(listIncrementalPollingConnectors(), [{
+    provider: 'microsoft',
+    intervalMs: 10 * 60 * 1000,
+  }])
 })
 
 test('registers both providers together and never throws on missing env', () => {

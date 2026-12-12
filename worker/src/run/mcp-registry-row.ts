@@ -1,8 +1,9 @@
 import {
-  fingerprintMcpToolDescriptor,
+  connectorToolInMode,
+  mcpRegistryDescriptorName,
+  mcpRegistryDescriptorFingerprint,
   isMcpRegistryRowExposed,
   loadMcpRunScopeContext,
-  mcpToolDescriptorAnnotationsFromMetadata,
 } from '@nessie/mcp-manage'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, McpCatalogAuthMethod } from '@nessie/schemas'
@@ -30,13 +31,21 @@ export type RegistryRow = {
   grants: Array<{ agentId: string | null; config: unknown; state: string }>
   mcpInstanceId: string | null
   mcpInstance: {
+    catalogEntryId?: string
+    fullToolset?: boolean
+    accountLabel?: string
+    createdAt?: Date
     credentialRef: string | null
     scopeType: string
     scopeId: string
     transportConfig: unknown
+    catalogueRevision?: string | null
     catalogEntry: {
+      purposeDescriptor?: unknown
       label: string
       name: string
+      /** Null for an instance-wide entry, which no tenant can author. */
+      organizationId: string | null
       visibility: string
       integratedProducts: Array<{ slug: string }>
       authMethod: McpCatalogAuthMethod
@@ -58,27 +67,14 @@ export const isManagedDeepWaterRow = (row: RegistryRow): boolean =>
 export const isManagedDeepCrmRow = (row: RegistryRow): boolean =>
   Boolean(row.mcpInstance && isManagedDeepCrmCatalog(row.mcpInstance.catalogEntry))
 
-export const extractOriginalToolName = (row: RegistryRow): string | null => {
-  const tc = stringRecord(row.transportConfig)
-  if (typeof tc.toolName === 'string' && tc.toolName.length > 0) {
-    return tc.toolName
-  }
-  // Fallback: toolId is `mcp:${instanceId}:${toolName}` — take everything after the last `:`.
-  const idx = row.toolId.lastIndexOf(':')
-  if (idx >= 0 && idx < row.toolId.length - 1) {
-    return row.toolId.slice(idx + 1)
-  }
-  return null
-}
+// Fallback: toolId is `mcp:${instanceId}:${toolName}` — take everything after the last `:`.
+export const extractOriginalToolName = mcpRegistryDescriptorName
 
 export const descriptorFingerprint = (row: RegistryRow, originalToolName: string): string =>
-  fingerprintMcpToolDescriptor({
-    annotations: mcpToolDescriptorAnnotationsFromMetadata(row.metadata),
-    description: row.description, inputSchema: row.inputSchema,
-    name: originalToolName, outputSchema: row.outputSchema,
-  })
+  mcpRegistryDescriptorFingerprint(row, originalToolName)
 
 export const selectedCredentialScope = (instance: { scopeType: string; scopeId: string }) => ({
+  expectedInstanceScope: { scopeType: instance.scopeType, scopeId: instance.scopeId },
   channelId: instance.scopeType === 'channel' ? instance.scopeId : null,
   teamId: instance.scopeType === 'team' ? instance.scopeId : null,
   projectId: instance.scopeType === 'project' ? instance.scopeId : null,
@@ -102,8 +98,10 @@ export const mcpRegistryRowSelect = (agentId: string) => ({
   mcpInstanceId: true,
   mcpInstance: {
     select: {
-      credentialRef: true, scopeType: true, scopeId: true, transportConfig: true,
-      catalogEntry: { select: { label: true, name: true, visibility: true,
+      catalogEntryId: true, fullToolset: true, accountLabel: true, createdAt: true, credentialRef: true,
+      scopeType: true, scopeId: true, transportConfig: true, catalogueRevision: true,
+      catalogEntry: { select: { label: true, name: true, organizationId: true, visibility: true,
+        purposeDescriptor: true,
         integratedProducts: { select: { slug: true } }, authMethod: true,
         authConfig: true, defaultTransportConfig: true } },
     },
@@ -142,6 +140,7 @@ export const loadFreshRegistryRow = async (
     ? freshAgent.toolPolicy as Record<string, boolean> : null
   const instance = fresh?.mcpInstance
   const current = Boolean(fresh && instance && freshAgent
+    && connectorToolInMode(instance.catalogEntryId, instance.fullToolset === true, expected.tool)
     && extractOriginalToolName(fresh) === expected.tool
     && descriptorFingerprint(fresh, expected.tool) === expected.fingerprint)
   const exposed = Boolean(current && fresh && instance && isMcpRegistryRowExposed(freshPolicy, fresh.id,

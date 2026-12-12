@@ -14,7 +14,43 @@ export const SCOPE_ORDER: AgentAccessScope[] = [
   'boards_write',
   'documents_read',
   'documents_write',
+  'clients_read',
+  'clients_write',
+  'clients_send',
+  'mail_read',
+  'mail_write',
+  'mail_send',
+  'channels_read',
+  'channels_write',
+  'website_tools',
+  'coding_sessions_read',
+  'coding_sessions_execute',
+  'agents_read',
+  'agents_write',
+  'calendar_read',
+  'calendar_write',
+  'finance_read',
+  'finance_write',
 ]
+
+export const MAIL_SCOPES: readonly AgentAccessScope[] = ['mail_read', 'mail_write', 'mail_send']
+export const hasMailScope = (scopes: readonly AgentAccessScope[]): boolean =>
+  scopes.some((scope) => MAIL_SCOPES.includes(scope))
+
+export const mailboxProviderLabel = (
+  source: 'gmail' | 'mailbox' | 'microsoft',
+  t: TFunction<'settings'>,
+): string => {
+  if (source === 'gmail') return t('pairedAgents.mail.providers.gmail')
+  if (source === 'microsoft') return t('pairedAgents.mail.providers.microsoft')
+  return t('pairedAgents.mail.providers.mailbox')
+}
+
+/** Finance is a platform superuser's pilot: only they are offered its permissions. */
+export const FINANCE_SCOPES: readonly AgentAccessScope[] = ['finance_read', 'finance_write']
+/** The displayed and submitted permissions share the same eligibility filter. */
+export const offeredScopes = (requested: readonly AgentAccessScope[]): AgentAccessScope[] =>
+  SCOPE_ORDER.filter((scope) => requested.includes(scope))
 
 export type CredentialLifecycle = 'active' | 'expired' | 'revoked'
 
@@ -76,7 +112,40 @@ export const describeScopes = (
     : scopes.includes('documents_read')
       ? t('pairedAgents.scopeSummary.documentsRead')
       : null
-  const labels = [boards, documents].filter((part): part is string => part !== null)
+  const clients = scopes.includes('clients_write')
+    ? t('pairedAgents.scopeSummary.clientsWrite')
+    : scopes.includes('clients_read')
+      ? t('pairedAgents.scopeSummary.clientsRead')
+      : null
+  const send = scopes.includes('clients_send') ? t('pairedAgents.scopeSummary.clientsSend') : null
+  const mailRead = scopes.includes('mail_read') ? t('pairedAgents.scopeSummary.mailRead') : null
+  const mailWrite = scopes.includes('mail_write') ? t('pairedAgents.scopeSummary.mailWrite') : null
+  const mailSend = scopes.includes('mail_send') ? t('pairedAgents.scopeSummary.mailSend') : null
+  const channels = scopes.includes('channels_write')
+    ? t('pairedAgents.scopeSummary.channelsWrite')
+    : scopes.includes('channels_read')
+      ? t('pairedAgents.scopeSummary.channelsRead')
+      : null
+  const website = scopes.includes('website_tools') ? t('pairedAgents.scopeSummary.websiteTools') : null
+  const codingRead = scopes.includes('coding_sessions_read') ? t('pairedAgents.scopeSummary.codingSessionsRead') : null
+  const codingExecute = scopes.includes('coding_sessions_execute') ? t('pairedAgents.scopeSummary.codingSessionsExecute') : null
+  const agents = scopes.includes('agents_write')
+    ? t('pairedAgents.scopeSummary.agentsWrite')
+    : scopes.includes('agents_read')
+      ? t('pairedAgents.scopeSummary.agentsRead')
+      : null
+  const calendar = scopes.includes('calendar_write')
+    ? t('pairedAgents.scopeSummary.calendarWrite')
+    : scopes.includes('calendar_read')
+      ? t('pairedAgents.scopeSummary.calendarRead')
+      : null
+  const financeRead = scopes.includes('finance_read') ? t('pairedAgents.scopeSummary.financeRead') : null
+  const financeWrite = scopes.includes('finance_write') ? t('pairedAgents.scopeSummary.financeWrite') : null
+  const labels = [
+    boards, documents, clients, send, mailRead, mailWrite, mailSend, channels,
+    website, codingRead, codingExecute, agents, calendar, financeRead, financeWrite,
+  ]
+    .filter((part): part is string => part !== null)
   return labels.length === 0
     ? t('pairedAgents.scopeSummary.none')
     : labels.join(t('pairedAgents.scopeSummary.separator'))

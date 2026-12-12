@@ -9,8 +9,8 @@ import {
   loadAgentActivity,
   loadAgentChildren,
   loadAgentStatus,
-} from '../src/sections/agents/services/agent-read-model.js'
-import { buildSnapshotForScopes } from '../src/sections/agents/services/agent-read-snapshot.js'
+} from '../src/services/agent-read-model.js'
+import { buildSnapshotForScopes } from '../src/services/agent-read-snapshot.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000002'
@@ -25,6 +25,7 @@ const now = new Date('2026-07-19T12:00:00.000Z')
 const visibility = {
   includeAllOrgChannels: true,
   organizationId,
+  teamId: '00000000-0000-4000-8000-000000000009',
   uoaIdentity: undefined,
   userId,
 }

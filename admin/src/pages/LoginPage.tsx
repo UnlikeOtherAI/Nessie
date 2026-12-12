@@ -1,28 +1,45 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { faLock } from '@fortawesome/free-solid-svg-icons'
+import { SkeletonBlock } from '../components/primitives/Skeleton'
+import { useOpenRoute } from '../navigation/useOpenRoute'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { faArrowRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
-import {
-  AppDownloads, SignInShowcase, SignInSurface, SIGN_IN_SHOWCASE_SLIDES,
-  type AppDownloadsCopy, type ShowcaseSlide,
-} from '@nessie/sign-in-surface'
+import { SsoIntentSchema } from '@nessie/schemas'
+import { SignInSurface } from '@nessie/sign-in-surface'
+import { SignInHeadline } from '../components/primitives/SignInHeadline'
 import { useRedirect } from '../navigation/redirect'
+import { useConsumedIntents } from '../navigation/intent'
+import { signInContinuationOf } from '../lib/sign-in-continuation'
 import { Input } from '../components/shared/FormControls'
+import { fieldErrorAria, renderFieldError } from '../components/shared/FormFieldError'
 import { LoginSessionImportButton } from '../components/shared/LoginSessionImportButton'
 import { useAuthProviders } from '../facades/auth/hooks'
-import { LANGUAGES, type Language } from '../i18n/languages'
-import { getBaseUrl } from '../lib/api-client'
+import { useEnterpriseBrowserEntry } from '../facades/auth/enterprise-browser-entry'
 import { startAddAccount, startExternalSignIn } from '../lib/external-auth'
 import { desktopPlatform, isDesktopApp } from '../lib/desktop'
-import { isReactNativeWebView } from '../lib/native-shell'
+import { isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell'
+import { loadStoredAccountSlot } from '../lib/storage'
 import { clearPendingExternalAuth } from '../lib/pkce'
 import { subscribeToNativeExternalAuthResults } from '../lib/native-external-auth'
 import { useAuthSession } from '../providers/AuthSessionProvider'
-import { useLocalization } from '../providers/LocalizationProvider'
 import { useTheme } from '../providers/ThemeProvider'
-import { SignedInAccountsChooser } from './login/SignedInAccountsChooser'
+import { isAccountBlockedReason, type AccountBlockedReason } from '../providers/session-startup'
+import { LoginFooterLinks, LoginLanguageControl } from './login/LoginFooter'
+import { useSignedInAside } from './login/SignedInAside'
+import { TEAM_CHOOSER_INTENT } from '../lib/tenant-return'
+import { chatMessageEntryPath, readChatMessageTarget } from '../lib/chat-message-link'
+import { invitationReturnPath, readInvitationTarget } from '../lib/invitation-return'
+import {
+  CHOOSE_USE_INTENT, FAMILY_SIGN_UP_INTENT, FAMILY_SIGN_UP_PATH, keepFamilySignUpAnswers, markFamilySignUpLaunched,
+  readFamilySignUpAnswers,
+} from '../lib/family-sign-up'
+import { FamilyEntryStep } from './login/FamilyEntrySteps'
+import { FamilyLoginLogo, LoginLogo } from './login/LoginLogo'
+import { FamilySignInHeadline } from './login/FamilySignInHeadline'
+import { useSignInBrand } from './login/sign-in-brand'
+import { interfaceLanguages } from '../i18n/interface-languages'
 
 const LOCAL_DEMO_EMAIL = 'owner@example.com'
 const LOCAL_DEMO_PASSWORD = 'Password123!'
@@ -43,17 +60,49 @@ export const SSO_LAUNCH_VALUE = 'sso'
  * sign-in (which never replaces an account either).
  */
 const ADD_ACCOUNT_INTENT = 'add-account'
+const LOGIN_ENTRY_INTENTS = ['launch', 'sso_intent'] as const
 const hasAddAccountIntent = (search: string): boolean =>
   new URLSearchParams(search).get('intent') === ADD_ACCOUNT_INTENT
 
 export const LoginPage = () => {
   const { t } = useTranslation('auth')
-  const { language, setLanguage } = useLocalization()
-  const navigate = useNavigate()
+  const { t: tCommon } = useTranslation('common')
+  const navigate = useOpenRoute()
   const location = useLocation()
+  const entryIntent = useConsumedIntents(LOGIN_ENTRY_INTENTS)
+  const [cancelledEntry, setCancelledEntry] = useState<number | null>(null)
+  const rawSsoIntent = entryIntent.serial === cancelledEntry ? null : entryIntent.values.sso_intent
+  const parsedIntent = rawSsoIntent === null ? null : SsoIntentSchema.safeParse(rawSsoIntent)
+  const ssoIntent = parsedIntent?.success ? parsedIntent.data : undefined
+  const intentInvalid = parsedIntent !== null && !parsedIntent.success
+  const enterpriseEntry = rawSsoIntent !== null || entryIntent.pending
+  const nativeEnterpriseEntry = enterpriseEntry && (isDesktopApp() || isReactNativeWebView())
+  const browserEntry = useEnterpriseBrowserEntry()
   const redirect = useRedirect()
-  const { addAccount, devLogin, login, me, sessionState } = useAuthSession()
+  const { addAccount, devLogin, login, me, sessionState, signedOutReason } = useAuthSession()
   const addingAccount = sessionState === 'authenticated' && hasAddAccountIntent(location.search)
+  const choosingTeam = new URLSearchParams(location.search).get('intent') === TEAM_CHOOSER_INTENT
+  // The family website's sign-up, and a new person's "family or work" question
+  // (login/FamilyEntrySteps.tsx). Signed in, each replaces the usual redirect.
+  const appInterface = nativeTeamInterface()
+  const familySignUp = appInterface !== 'work'
+    && new URLSearchParams(location.search).get('intent') === FAMILY_SIGN_UP_INTENT
+  const choosingUse = appInterface === null && new URLSearchParams(location.search).get('intent') === CHOOSE_USE_INTENT
+  const entryStep = sessionState === 'authenticated' && !addingAccount
+    ? familySignUp ? 'family' as const : choosingUse ? 'use' as const : null : null
+  const chat = readChatMessageTarget(location.search)
+  const invitation = chat ?? readInvitationTarget(location.search)
+  // A program's sign-in link that sent a signed-out person here; signing in
+  // returns them to its decision rather than to the home screen.
+  const continuation = signInContinuationOf(location.state)
+  const afterSignIn = chat ? chatMessageEntryPath(chat)
+    : invitation ? invitationReturnPath(invitation) : continuation ?? '/channels'
+  // Only genuine account/organisation blocks explain why this account cannot
+  // enter and offer the provider's account chooser; routine expired or
+  // signed-out sessions land cleanly on the sign-in screen.
+  const blockedReason: AccountBlockedReason | null = isAccountBlockedReason(signedOutReason)
+    ? signedOutReason : null
+  const refused = blockedReason !== null
   const { signInTheme } = useTheme()
   const {
     data: providers = [],
@@ -61,6 +110,9 @@ export const LoginPage = () => {
     isPending: providersPending,
     refetch: refetchProviders,
   } = useAuthProviders()
+  // Read at launch, so the launcher does not change identity with every providers render.
+  const providersRef = useRef(providers)
+  providersRef.current = providers
   // Pre-filled dev credentials for convenience (local mode only).
   // Adding an account is for somebody else's credentials, never the demo owner's.
   const [email, setEmail] = useState(() => hasAddAccountIntent(location.search) ? '' : LOCAL_DEMO_EMAIL)
@@ -68,14 +120,28 @@ export const LoginPage = () => {
     () => hasAddAccountIntent(location.search) ? '' : LOCAL_DEMO_PASSWORD,
   )
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const showMobileSessionImport = sessionState === 'unauthenticated' && isReactNativeWebView()
   const showWindowsSessionImport = sessionState === 'unauthenticated'
     && desktopPlatform() === 'linux'
-  // Someone already inside the desktop or mobile shell has the app.
-  const showDownloads = !isDesktopApp() && !isReactNativeWebView()
-  const launchRequested =
-    new URLSearchParams(location.search).get(SSO_LAUNCH_PARAM) === SSO_LAUNCH_VALUE
+  // Someone already inside the desktop or mobile shell has the app. That app is
+  // a store release, so it carries no beta label either: App Review reads one
+  // on the first screen as an unfinished app (guideline 2.2).
+  const insideAppShell = isDesktopApp() || isReactNativeWebView()
+  const showDownloads = !insideAppShell
+  // The family address is Nessie Family's doorway (login/sign-in-brand.ts):
+  // its logo, welcome lines and two languages, and no work team's address.
+  const family = useSignInBrand() === 'family'
+  const { t: tFamily } = useTranslation('family-sign-in', { useSuspense: false })
+  // Already signed in somewhere on this browser: the teams to go back to, or
+  // the accounts to continue as. An organisation's link, an invitation and a
+  // team choice each name their own destination, so they list nothing else.
+  const aside = useSignedInAside({
+    accountsEnabled: sessionState === 'unauthenticated' && !enterpriseEntry,
+    // The ended sign-in's slot is kept beside the cleared bearer.
+    hiddenSlot: refused ? loadStoredAccountSlot() : undefined,
+    teamsEnabled: !family && !insideAppShell && !enterpriseEntry && !refused && !invitation && !choosingTeam,
+  })
 
   // The API only advertises a `local-bootstrap` provider when running in local
   // mode. Internal email/password + dev login are therefore local-only; in
@@ -85,24 +151,40 @@ export const LoginPage = () => {
     (provider) => provider.enabled && provider.type !== 'local-bootstrap',
   )
 
+  // After a refusal the provider shows its account chooser, so "sign in with a
+  // different account" is one the person can actually pick.
   const beginSsoSignIn = useCallback(
-    (providerId: string): Promise<void> => addingAccount
+    (providerId: string): Promise<void> => familySignUp
+      // Back to this screen on this origin: the answers wait in its storage.
+      ? (markFamilySignUpLaunched(), startExternalSignIn(providerId, signInTheme, { returnPath: FAMILY_SIGN_UP_PATH }))
+      : ssoIntent
+      ? startExternalSignIn(providerId, signInTheme, {
+        ssoIntent, ...(addingAccount ? { addAccount: true } : {}),
+        ...(continuation ? { returnPath: continuation } : {}),
+      })
+      : invitation
+      ? startExternalSignIn(providerId, signInTheme, {
+        organizationId: invitation.organizationId, teamHint: invitation.teamId, returnPath: afterSignIn,
+      })
+      : addingAccount || refused
       ? startAddAccount({ providerId, theme: signInTheme })
-      : startExternalSignIn(providerId, signInTheme),
-    [addingAccount, signInTheme],
+      : startExternalSignIn(providerId, signInTheme, continuation ? { returnPath: continuation }
+        // An ordinary sign-in may finish on the team's own address when the provider offers it.
+        : { teamSignIn: providersRef.current.find((provider) => provider.providerId === providerId)?.teamSignIn }),
+    [addingAccount, afterSignIn, continuation, familySignUp, invitation, refused, signInTheme, ssoIntent],
   )
 
+  // What the family website asked, kept for this tab across the provider's round trip.
   useEffect(() => {
-    if (sessionState === 'authenticated' && !addingAccount) {
-      redirect('/channels')
-    }
-  }, [addingAccount, redirect, sessionState])
+    const answers = readFamilySignUpAnswers(location.search)
+    if (answers) keepFamilySignUpAnswers(answers)
+  }, [location.search])
 
   useEffect(() => {
-    if (launchRequested) {
-      void navigate({ pathname: location.pathname }, { replace: true })
+    if (sessionState === 'authenticated' && !addingAccount && !enterpriseEntry && !choosingTeam && !entryStep) {
+      redirect(afterSignIn)
     }
-  }, [launchRequested, location.pathname, navigate])
+  }, [addingAccount, afterSignIn, choosingTeam, enterpriseEntry, entryStep, redirect, sessionState])
 
   // Native cancel/failure results settle this screen's submitting state; the
   // successful callback URL continues through the always-mounted external-auth
@@ -138,8 +220,9 @@ export const LoginPage = () => {
     return () => window.removeEventListener('pageshow', cancelReturnedWebSignIn)
   }, [])
 
-  if (sessionState === 'authenticated' && !addingAccount) {
-    return <Navigate to="/channels" replace />
+  if (entryStep) return <FamilyEntryStep step={entryStep} />
+  if (sessionState === 'authenticated' && !addingAccount && !enterpriseEntry && !choosingTeam) {
+    return <Navigate to={afterSignIn} replace />
   }
 
   if (sessionState === 'bootstrap') {
@@ -148,13 +231,21 @@ export const LoginPage = () => {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    const emailInput = event.currentTarget.elements.namedItem('email') as HTMLInputElement | null
+    const nextErrors = {
+      ...(!email.trim() ? { email: tCommon('required') }
+        : emailInput?.validity.typeMismatch ? { email: tCommon('forms.invalidEmail') } : {}),
+      ...(!password ? { password: tCommon('required') } : {}),
+    }
+    setFieldErrors(nextErrors)
+    if (Object.keys(nextErrors).length) return
     setError(null)
     setIsSubmitting(true)
 
     try {
       if (addingAccount) await addAccount({ email, password })
       else await login({ email, password })
-      void navigate('/channels', { replace: true })
+      void navigate(addingAccount ? '/channels' : afterSignIn, { replace: true })
     } catch (submitError) {
       setError(submitError instanceof ApiClientError && submitError.code === 'INVALID_CREDENTIALS'
         ? t('login.invalidCredentials') : t('login.loginFailed'))
@@ -169,7 +260,7 @@ export const LoginPage = () => {
 
     try {
       await devLogin()
-      void navigate('/channels', { replace: true })
+      void navigate(afterSignIn, { replace: true })
     } catch {
       setError(t('login.devLoginFailed'))
     } finally {
@@ -178,6 +269,7 @@ export const LoginPage = () => {
   }
 
   const handleProviderSignIn = async (providerId: string): Promise<void> => {
+    if (intentInvalid || nativeEnterpriseEntry || entryIntent.pending) return
     setError(null)
     setIsSubmitting(true)
 
@@ -197,132 +289,64 @@ export const LoginPage = () => {
     clearPendingExternalAuth()
     setError(null)
     setIsSubmitting(false)
+    setCancelledEntry(entryIntent.serial)
   }
 
-  const downloadCopy: AppDownloadsCopy = {
-    heading: t('downloads.heading'),
-    androidDetail: t('downloads.androidDetail'),
-    comingSoon: t('downloads.comingSoon'),
-    iphoneAndIpad: t('downloads.iphoneAndIpad'),
-    appleSilicon: t('downloads.appleSilicon'),
-    intel: t('downloads.intel'),
-    windowsDetail: t('downloads.windowsDetail'),
-    macM1AndLater: t('downloads.macM1AndLater'),
-    intelProcessors: t('downloads.intelProcessors'),
-    executorLabel: t('downloads.executorLabel'),
-    executorNote: t('downloads.executorNote'),
-    releases: t('downloads.releases'),
+  // Only real account/organisation blocks need a notice explaining why this
+  // account cannot enter and what to do next.
+  const blockedNotes: Record<AccountBlockedReason, string> = {
+    'access-deactivated': t('login.accessDeactivated'),
+    'membership-ended': t('login.membershipEnded'),
   }
-
-  const sourceSlides = SIGN_IN_SHOWCASE_SLIDES
-  const showcaseSlides: ShowcaseSlide[] = [
-    {
-      ...sourceSlides[0]!,
-      title: t('showcase.draft.title'),
-      body: t('showcase.draft.body'),
-      members: t('showcase.draft.members'),
-      messages: [
-        { ...sourceSlides[0]!.messages[0]!, text: t('showcase.draft.first') },
-        {
-          ...sourceSlides[0]!.messages[1]!, text: t('showcase.draft.second'),
-          action: t('showcase.draft.action'),
-        },
-        { ...sourceSlides[0]!.messages[2]!, text: t('showcase.draft.third') },
-      ],
-    },
-    {
-      ...sourceSlides[1]!,
-      title: t('showcase.handoffs.title'),
-      body: t('showcase.handoffs.body'),
-      members: t('showcase.handoffs.members'),
-      messages: [
-        { ...sourceSlides[1]!.messages[0]!, text: t('showcase.handoffs.first') },
-        {
-          ...sourceSlides[1]!.messages[1]!, text: t('showcase.handoffs.second'),
-          action: t('showcase.handoffs.action'),
-        },
-        { ...sourceSlides[1]!.messages[2]!, text: t('showcase.handoffs.third') },
-      ],
-    },
-    {
-      ...sourceSlides[2]!,
-      title: t('showcase.followUps.title'),
-      body: t('showcase.followUps.body'),
-      members: t('showcase.followUps.members'),
-      messages: [
-        {
-          ...sourceSlides[2]!.messages[0]!, text: t('showcase.followUps.first'),
-          action: t('showcase.followUps.action'), time: t('showcase.followUps.time'),
-        },
-        { ...sourceSlides[2]!.messages[1]!, text: t('showcase.followUps.second') },
-        { ...sourceSlides[2]!.messages[2]!, text: t('showcase.followUps.third') },
-      ],
-    },
-  ]
 
   return (
     <>
       <SignInSurface
-        after={showDownloads ? <AppDownloads copy={downloadCopy} /> : null}
-        badge={t('surface.badge')}
-        // Clear the floating session-import control in the mobile WebView so it
-        // never covers the last row of the column.
-        columnStyle={showMobileSessionImport ? {
-          paddingBottom: 'calc(3.5rem + env(safe-area-inset-bottom, 0px))',
-        } : undefined}
-        logo={(
-          <img
-            alt=""
-            className="signin-wordmark-mark"
-            onError={(event) => {
-              const img = event.currentTarget
-              if (img.src.endsWith('/icon-1024.png')) return
-              img.src = '/icon-1024.png'
-            }}
-            src={`${getBaseUrl()}/api/v1/identity/brand/logo`}
-          />
-        )}
-        productName="Nessie"
-        showcase={<SignInShowcase
-          agentLabel={t('showcase.agent')}
-          slides={showcaseSlides}
-          slidesLabel={t('showcase.slidesLabel')}
-        />}
+        aside={aside}
+        footerLabel={t('footer.label')}
+        // The mobile shell opens no outside page, so it has no link to offer.
+        // The links are the work app's download and documentation.
+        footerLinks={isReactNativeWebView() || family ? undefined : <LoginFooterLinks showDownloads={showDownloads} />}
+        languageControl={<LoginLanguageControl languages={family ? interfaceLanguages('family') : undefined} />}
+        logo={family ? <FamilyLoginLogo name={tFamily('brand', { defaultValue: 'Nessie Family' })} /> : <LoginLogo />}
+        productName={family ? '' : 'Nessie'}
+        // The session import below floats in the bottom-right corner, over the
+        // footer's band: the footer ends before it, in a browser and in a shell.
+        reserveCornerControl={!enterpriseEntry}
+        reserveWindowControls={isDesktopApp()}
         signInLabel={t('surface.signInRegion')}
-        title={addingAccount ? t('accounts.addTitle') : t('surface.title')}
-        lede={addingAccount && me
-          ? t('accounts.addLede', { email: me.user.email })
-          : t('surface.lede')}
+        title={addingAccount ? t('accounts.addTitle') : family ? <FamilySignInHeadline /> : <SignInHeadline />}
+        lede={addingAccount && me ? t('accounts.addLede', { email: me.user.email }) : undefined}
       >
-        <label className="signin-field mb-4">
-          <span>{t('login.language')}</span>
-          <select
-            aria-label={t('login.language')}
-            className="admin-input"
-            onChange={(event) => {
-              const next = event.target.value as Language
-              setLanguage(next)
-            }}
-            value={language}
-          >
-            {LANGUAGES.map((option) => (
-              <option key={option.code} value={option.code}>
-                {option.emoji} {option.nativeName}
-              </option>
-            ))}
-          </select>
-        </label>
+        {blockedReason ? (
+          <p className="signin-notice mb-4" role="status">{blockedNotes[blockedReason]}</p>
+        ) : null}
+        {enterpriseEntry && <p className="signin-notice mb-4" role={intentInvalid ? 'alert' : 'status'}>
+          {t(intentInvalid ? 'sso.invalidLink' : nativeEnterpriseEntry ? 'sso.browserRequired' : 'sso.continue')}
+        </p>}
+        {nativeEnterpriseEntry && ssoIntent && <button className="signin-cta signin-cta-primary"
+          disabled={browserEntry.isPending} onClick={() => browserEntry.mutate(ssoIntent)} type="button">
+          {t(browserEntry.isPending ? 'sso.browserOpening' : 'sso.browserContinue')}
+        </button>}
+        {browserEntry.isError && <p className="signin-alert" role="alert">{t('sso.browserFailed')}</p>}
+        {(intentInvalid || nativeEnterpriseEntry) && <button className="signin-cta signin-cta-secondary"
+          disabled={browserEntry.isPending} onClick={cancelProviderSignIn} type="button">{t('login.cancelSignIn')}</button>}
+        {enterpriseEntry && !providersPending && !providersError && !ssoProviders.some((provider) => provider.type === 'uoa')
+          ? <p className="signin-alert" role="alert">{t('sso.providerUnavailable')}</p> : null}
         {ssoProviders.length > 0 ? (
-          ssoProviders.map((provider) => (
+          ssoProviders.filter((provider) => !intentInvalid && !nativeEnterpriseEntry
+            && (!enterpriseEntry || provider.type === 'uoa')).map((provider) => (
             <button
               className="signin-cta signin-cta-primary"
-              disabled={isSubmitting}
+              disabled={isSubmitting || entryIntent.pending || intentInvalid || nativeEnterpriseEntry}
               key={provider.providerId}
               onClick={() => void handleProviderSignIn(provider.providerId)}
               type="button"
             >
-              <FontAwesomeIcon aria-hidden="true" className="signin-cta-icon" icon={faLock} />
-              {isSubmitting ? t('login.signingIn') : provider.label}
+              {isSubmitting ? t('login.signingIn')
+                : ssoProviders.length === 1 && provider.type === 'uoa' && !enterpriseEntry && !addingAccount
+                  ? t('login.getIn') : provider.label}
+              <FontAwesomeIcon aria-hidden="true" className="signin-cta-icon" icon={faArrowRight} />
             </button>
           ))
         ) : providersError ? (
@@ -339,13 +363,9 @@ export const LoginPage = () => {
               {t('login.retryOptions')}
             </button>
           </div>
-        ) : (
-          <p className="signin-note">
-            {providersPending
-              ? t('login.loadingOptions')
-              : t('login.noProviders')}
-          </p>
-        )}
+        ) : providersPending ? (
+          <div aria-label={t('login.loadingOptions')} role="status"><SkeletonBlock className="h-12 w-full" /></div>
+        ) : <p className="signin-note">{t('login.noProviders')}</p>}
         {error ? <p className="signin-alert" role="alert">{error}</p> : null}
         {isSubmitting ? (
           <p className="signin-note">
@@ -362,9 +382,7 @@ export const LoginPage = () => {
           </p>
         ) : null}
 
-        <SignedInAccountsChooser enabled={sessionState === 'unauthenticated'} />
-
-        {showWindowsSessionImport ? (
+        {showWindowsSessionImport && !enterpriseEntry ? (
           <div className="signin-section">
             <p className="signin-note">
               {t('login.windowsSessionNote')}
@@ -376,28 +394,41 @@ export const LoginPage = () => {
           </div>
         ) : null}
 
-        {localModeEnabled ? (
-          <form className="signin-section" onSubmit={handleSubmit}>
+        {localModeEnabled && !enterpriseEntry ? (
+          <form className="signin-section" noValidate onSubmit={handleSubmit}>
             <p className="signin-section-title">{t('login.localDevelopment')}</p>
             <label className="signin-field">
               <span>{t('login.email')}</span>
               <Input
+                {...fieldErrorAria('local-login-email', fieldErrors.email)}
                 autoComplete="username"
-                onChange={(event) => setEmail(event.target.value)}
+                id="local-login-email"
+                name="email"
+                onChange={(event) => {
+                  setEmail(event.target.value)
+                  setFieldErrors((current) => ({ ...current, email: undefined }))
+                }}
                 required
                 type="email"
                 value={email}
               />
+              {renderFieldError('local-login-email', fieldErrors.email)}
             </label>
             <label className="signin-field">
               <span>{t('login.password')}</span>
               <Input
+                {...fieldErrorAria('local-login-password', fieldErrors.password)}
                 autoComplete="current-password"
-                onChange={(event) => setPassword(event.target.value)}
+                id="local-login-password"
+                onChange={(event) => {
+                  setPassword(event.target.value)
+                  setFieldErrors((current) => ({ ...current, password: undefined }))
+                }}
                 required
                 type="password"
                 value={password}
               />
+              {renderFieldError('local-login-password', fieldErrors.password)}
             </label>
             <button className="signin-cta signin-cta-primary" disabled={isSubmitting} type="submit">
               {isSubmitting ? t('login.signingIn') : t('login.signIn')}
@@ -416,9 +447,7 @@ export const LoginPage = () => {
         ) : null}
       </SignInSurface>
 
-      {showMobileSessionImport ? (
-        <LoginSessionImportButton />
-      ) : null}
+      {!enterpriseEntry ? <LoginSessionImportButton /> : null}
     </>
   )
 }

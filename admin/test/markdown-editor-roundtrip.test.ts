@@ -15,7 +15,7 @@ import type { Editor as EditorType } from '@tiptap/core'
  * here rather than in a browser.
  */
 
-const ATTACHMENT = '/api/v1/knowledge/attachments/11111111-1111-4111-8111-111111111111'
+const ATTACHMENT = '/api/attachments/11111111-1111-4111-8111-111111111111'
 
 const FIXTURES: Record<string, string> = {
   'headings 2 and 3': '## Heading two\n\n### Heading three\n\nBody under it.',
@@ -63,19 +63,20 @@ const withDom = <T>(run: () => T): T => {
 }
 
 let Editor: typeof EditorType
-let extensions: () => ReturnType<typeof import('../src/components/shared/markdown-editor/MarkdownEditor.js').createMarkdownEditorExtensions>
+let extensions: typeof import('../src/components/shared/markdown-editor/MarkdownEditor.js').createMarkdownEditorExtensions
 let serialize: typeof import('../src/components/shared/markdown-editor/markdown-editor-upload.js').serializeEditorMarkdown
 
 before(async () => {
   Editor = (await import('@tiptap/core')).Editor
   const editorModule = await import('../src/components/shared/markdown-editor/MarkdownEditor.js')
-  extensions = () => editorModule.createMarkdownEditorExtensions({ placeholder: '' })
+  extensions = editorModule.createMarkdownEditorExtensions
   serialize = (await import('../src/components/shared/markdown-editor/markdown-editor-upload.js')).serializeEditorMarkdown
 })
 
-const withEditor = <T>(markdown: string, read: (editor: EditorType) => T): T =>
+const withEditor = <T>(markdown: string, read: (editor: EditorType) => T, media = false): T =>
   withDom(() => {
-    const editor = new Editor({ content: markdown, contentType: 'markdown', extensions: extensions() })
+    const editor = new Editor({ content: markdown, contentType: 'markdown',
+      extensions: extensions({ pictureControls: media, documentCards: media }) })
     try {
       return read(editor)
     } finally {
@@ -110,7 +111,7 @@ test('the constructs survive as themselves, not as lookalikes', () => {
 
 test('an attachment image keeps the one inline form, alt text included', () => {
   const out = roundTrip(FIXTURES['attachment image between paragraphs']!)
-  assert.match(out, /!\[Screen shot\]\(\/api\/v1\/knowledge\/attachments\/11111111-1111-4111-8111-111111111111\)/)
+  assert.match(out, /!\[Screen shot\]\(\/api\/attachments\/11111111-1111-4111-8111-111111111111\)/)
   withEditor(`![shot](${ATTACHMENT})`, (editor) => {
     const image = editor.getJSON().content?.[0]
     const node = image?.type === 'paragraph' ? image.content?.[0] : image
@@ -139,4 +140,65 @@ test('an upload placeholder is never content', () => {
 
 test('the empty field is the empty string', () => {
   assert.equal(roundTrip(''), '')
+})
+
+const DOCUMENT = '/documents/11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222'
+
+test('escaped descriptions and document titles retain their displayed spelling on repeated saves', () => {
+  const label = 'a_b *c* \\ <d> [e]'
+  const encoded = String.raw`a\_b \*c\* \\ \<d\> \[e\]`
+  const cases = [
+    { make: (text: string) => `![${text}](${ATTACHMENT})`, attr: 'alt' },
+    { make: (text: string) => `[![${text}](${ATTACHMENT})](https://example.com)`, attr: 'alt' },
+    { make: (text: string) => `[${text}](${DOCUMENT})`, attr: 'title' },
+  ]
+  for (const { make, attr } of cases) {
+    const initial = make(encoded)
+    const save = (markdown: string) => withEditor(markdown, (editor) => {
+      const first = editor.getJSON().content?.[0]
+      const media = first?.type === 'paragraph' ? first.content?.[0] : first
+      assert.equal(media?.attrs?.[attr], label)
+      return serialize(editor)
+    }, true)
+    const once = save(initial)
+    assert.equal(once, initial)
+    assert.equal(save(once), once)
+  }
+})
+
+test('pasted media link and picture titles are discarded', () => {
+  const fixtures = [
+    [`![Picture](${ATTACHMENT} "Photo title")`, `![Picture](${ATTACHMENT})`],
+    [`[![Picture](${ATTACHMENT} "Photo title")](https://example.com "Link title")`,
+      `[![Picture](${ATTACHMENT})](https://example.com)`],
+    [`[Trade list](${DOCUMENT} "Link title")`, `[Trade list](${DOCUMENT})`],
+    ['[Website](https://example.com "Website title")', '[Website](https://example.com)'],
+  ]
+  for (const [pasted, expected] of fixtures) {
+    withEditor(pasted!, (editor) => assert.equal(serialize(editor), expected), true)
+  }
+})
+
+test('rich email media round-trips in the actual editor schema', () => {
+  const fixtures = [
+    `![Description](${ATTACHMENT})`,
+    `![Description](${ATTACHMENT}#play)`,
+    `[![Description](${ATTACHMENT})](https://example.com)`,
+    `[![Description](${ATTACHMENT}#play)](http://example.com)`,
+    `[![Description](${ATTACHMENT}#play)](${DOCUMENT})`,
+    `[![Description](${ATTACHMENT})](mailto:sales@example.com)`,
+    `[![Description](${ATTACHMENT})](tel:+44123456789)`,
+    `[Trade list](${DOCUMENT})`,
+    `See [the trade list](${DOCUMENT}) for prices.`,
+    `Before ![Description](${ATTACHMENT}) after`,
+  ]
+  for (const fixture of fixtures) {
+    withEditor(fixture, (editor) => assert.equal(serialize(editor), fixture), true)
+  }
+  withEditor(`[Trade list](${DOCUMENT})`, (editor) => {
+    assert.equal(editor.getJSON().content?.[0]?.type, 'emailDocument')
+  }, true)
+  withEditor(`See [the trade list](${DOCUMENT}) for prices.`, (editor) => {
+    assert.equal(editor.getJSON().content?.[0]?.type, 'paragraph')
+  }, true)
 })

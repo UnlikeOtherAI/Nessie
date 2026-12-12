@@ -53,6 +53,7 @@ const detail = (overrides: Partial<AppDetailRecord> = {}): AppDetailRecord => ({
   agentsWithAccess: [],
   aliases: [],
   appSource: 'nessie',
+  canEditTransport: false,
   capabilities: { tools: [] },
   categories: ['development'],
   connectionCount: 0,
@@ -110,6 +111,13 @@ test('Accounts appears only once there is an account to list', () => {
   )
 })
 
+test('a custom-app owner can reach Manage without organisation administration', () => {
+  const custom = detail({ appSource: 'custom', canEditTransport: true })
+  assert.equal(appDetailTabs(custom, { administers: false }).some((tab) => tab.id === 'manage'), true)
+  assert.equal(appDetailTabs(detail({ appSource: 'custom' }), { administers: false })
+    .some((tab) => tab.id === 'manage'), false)
+})
+
 test('Manage is an organisation administrator\u2019s tab and nobody else\u2019s', () => {
   assert.equal(appDetailTabs(detail()).some((tab) => tab.id === 'manage'), false)
   assert.equal(appDetailTabs(detail(), { administers: false }).some((tab) => tab.id === 'manage'), false)
@@ -158,6 +166,10 @@ test('a connected-account row offers only its own server-authorized recovery act
     ['reconnect', 'refresh_capabilities'],
   )
   assert.deepEqual(
+    connectionRecoveryActions(connection({ status: 'connecting' })),
+    ['reconnect', 'refresh_capabilities'],
+  )
+  assert.deepEqual(
     connectionRecoveryActions(connection({ canReconnect: false, status: 'error' })),
     ['refresh_capabilities'],
   )
@@ -195,11 +207,12 @@ test('Connect runs the flow on this page instead of linking at the install route
   // GitHub" wherever there was room; the person is on GitHub's page, under
   // GitHub's name and icon, having clicked GitHub's card.
   //
-  // A failed connection is the same handshake again, so it runs here too.
+  // Recovery chooses an existing account instead of reviewing a new connection.
   assert.deepEqual(appDetailCta(detail({ state: 'error' })), {
-    kind: 'connect',
+    kind: 'link',
+    href: '/admin/apps/github?tab=accounts',
     label: 'Retry',
-    tone: 'primary',
+    tone: 'secondary',
   })
 })
 
@@ -221,13 +234,12 @@ test('the hero offers exactly the card action — navigations link, connects con
     label: 'Manage',
     tone: 'secondary',
   })
-  // Reconnecting runs the flow in place like every other connect. It used to
-  // link out to the Connectors install page, which is exactly the bounce the
-  // store must never do — connecting happens where the person is standing.
-  assert.deepEqual(appDetailCta(detail({ state: 'auth_expired' })), {
-    kind: 'connect',
+  // Even after withdrawal, the owning Accounts surface can recover this account.
+  assert.deepEqual(appDetailCta(detail({ state: 'auth_expired', availableForNewConnections: false })), {
+    kind: 'link',
+    href: '/admin/apps/github?tab=accounts',
     label: 'Reconnect',
-    tone: 'primary',
+    tone: 'secondary',
   })
   assert.deepEqual(appDetailCta(detail({ state: 'unavailable' })), { kind: 'none' })
 })

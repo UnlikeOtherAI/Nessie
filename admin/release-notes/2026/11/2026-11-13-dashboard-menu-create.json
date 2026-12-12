@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Create a dashboard from an empty project menu",
+  "changes": [
+    "When a project's Dashboards menu is empty, choose New dashboard beside the plus icon to create and open a dashboard."
+  ]
+}

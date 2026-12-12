@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Fai crescere il tuo team con i dipendenti AI",
+    "homeDescription": "Nessie dà al tuo team dipendenti AI che lavorano nella stessa chat delle tue persone. Trovano nuovi clienti, sviluppano software sui tuoi computer, gestiscono il tuo marketing con browser propri e rispondono ai clienti a partire dai tuoi documenti. Un’alternativa europea a Slack; i clienti enterprise possono anche eseguirlo sulla propria infrastruttura, con il nostro supporto. Installa Nessie Computer per collegare la tua macchina.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Principale",
+    "team": {
+      "label": "Il tuo team",
+      "items": {
+        "employees": {
+          "label": "Dipendenti AI",
+          "summary": "Guardali cercare, rispondere e riferire."
+        },
+        "teamwork": {
+          "label": "Lavoro di squadra",
+          "summary": "Un team di agenti che lavora come un vero team."
+        },
+        "people": {
+          "label": "Le tue persone",
+          "summary": "Più tempo per i clienti, per la concentrazione e per il lavoro creativo."
+        },
+        "control": {
+          "label": "Controllo",
+          "summary": "Un team più grande. Pieno controllo."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Soluzioni",
+      "areas": {
+        "sales": {
+          "label": "Vendite",
+          "summary": "Troviamo noi le commesse. I tuoi venditori chiudono la trattativa."
+        },
+        "development": {
+          "label": "Sviluppo",
+          "summary": "Ticket scritti e realizzati sui tuoi computer."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Agenti con browser che lavorano nei tuoi account."
+        },
+        "communication": {
+          "label": "Comunicazione",
+          "summary": "La chat del team in cui lavorano anche i tuoi agenti."
+        },
+        "support": {
+          "label": "Assistenza",
+          "summary": "Risposte dai tuoi documenti, su ogni canale."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Nuovi clienti e commesse",
+          "summary": "Seguiamo ogni gara e ogni acquirente del tuo mercato; i tuoi venditori ricevono incontri già fissati."
+        },
+        "sales": {
+          "label": "Reparto vendite"
+        },
+        "crm": {
+          "label": "CRM e canali con i clienti"
+        },
+        "teamFinance": {
+          "label": "Finanze del team"
+        },
+        "development": {
+          "label": "Sviluppo software"
+        },
+        "projectManagement": {
+          "label": "Gestione dei progetti"
+        },
+        "localAi": {
+          "label": "Modelli di IA propri"
+        },
+        "marketing": {
+          "label": "Social media e campagne"
+        },
+        "browsers": {
+          "label": "Agenti con browser"
+        },
+        "communication": {
+          "label": "Chat del team"
+        },
+        "agents": {
+          "label": "Agenti IA"
+        },
+        "support": {
+          "label": "Assistenza clienti"
+        },
+        "sharedDocuments": {
+          "label": "Documenti condivisi"
+        },
+        "employees": {
+          "label": "Dipendenti digitali"
+        },
+        "industries": {
+          "label": "Settori",
+          "summary": "Escape room, ristoranti, architetti, edili, birrifici e altro."
+        }
+      }
+    },
+    "pricing": "Prezzi",
+    "docs": "Documentazione",
+    "why": "Perché Nessie",
+    "download": "Scarica"
+  },
+  "header": {
+    "search": "Cerca",
+    "menu": "Menu",
+    "signIn": "Accedi",
+    "account": "Il tuo account"
+  },
+  "language": {
+    "button": "Lingua: {{language}}",
+    "search": "Cerca lingue",
+    "list": "Lingue",
+    "noMatch": "Nessuna lingua corrisponde alla ricerca."
+  },
+  "cookie": {
+    "label": "Consenso ai cookie",
+    "text": "Usiamo cookie essenziali per far funzionare questo sito. Con il tuo permesso usiamo anche cookie di analisi per capire quali pagine sono utili alle persone.",
+    "policy": "Informativa sui cookie",
+    "essential": "<strong>Essenziali</strong> Necessari per l’accesso e la sicurezza. Sempre attivi.",
+    "analytics": "<strong>Analisi</strong> Ci aiuta a capire quali pagine sono utili.",
+    "save": "Salva le scelte",
+    "preferences": "Preferenze",
+    "reject": "Rifiuta i non essenziali",
+    "accept": "Accetta tutti"
+  },
+  "footer": {
+    "product": {
+      "title": "Prodotto",
+      "employees": "Dipendenti AI",
+      "teamwork": "Lavoro di squadra",
+      "people": "Le tue persone",
+      "control": "Controllo",
+      "pricing": "Prezzi",
+      "download": "Scarica"
+    },
+    "solutions": {
+      "title": "Soluzioni",
+      "sales": "Reparto vendite",
+      "crm": "CRM e canali con i clienti",
+      "teamFinance": "Finanze del team",
+      "development": "Sviluppo software",
+      "projectManagement": "Gestione dei progetti",
+      "localAi": "Modelli di IA propri",
+      "marketing": "Social media e campagne",
+      "browsers": "Agenti con browser",
+      "communication": "Chat del team",
+      "agents": "Agenti IA",
+      "support": "Assistenza clienti",
+      "sharedDocuments": "Documenti condivisi",
+      "employees": "Dipendenti digitali",
+      "industries": "Settori"
+    },
+    "documentation": {
+      "title": "Documentazione"
+    },
+    "why": {
+      "title": "Perché Nessie",
+      "eu": "Realizzato in UE e residenza dei dati",
+      "contact": "Contatti"
+    },
+    "privacy": "Privacy",
+    "terms": "Termini",
+    "cookiePreferences": "Preferenze sui cookie",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Configurazione degli agenti del sito",
+      "title": "Site Agent Toolbox",
+      "summary": "Come si installa un dipendente digitale: l’origine, lo script, cosa può fare e chi paga il suo utilizzo di AI."
+    },
+    "eu": {
+      "navLabel": "Realizzato in UE e residenza dei dati",
+      "title": "Realizzato in UE, e dove stanno i tuoi dati",
+      "summary": "Dove viene sviluppato Nessie, dove stanno i tuoi dati e cosa controlla un’installazione enterprise."
+    },
+    "contact": {
+      "navLabel": "Contatti",
+      "title": "Contattaci",
+      "summary": "Chiedici qualsiasi cosa su Nessie, da una prima occhiata fino a farlo funzionare per tutta la tua azienda."
+    },
+    "terms": {
+      "navLabel": "Termini",
+      "title": "Termini e condizioni",
+      "summary": "I termini che accetti quando usi Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Privacy",
+      "title": "Informativa sulla privacy",
+      "summary": "Quali dati personali tratta Nessie, perché, e cosa puoi chiederci di farne."
+    }
+  },
+  "legal": {
+    "translationNotice": "Questa pagina è una traduzione, offerta perché tu possa leggerla nella tua lingua. Se differisce dalla versione inglese, prevale la versione inglese."
+  },
+  "notFound": {
+    "title": "La pagina non c’è.",
+    "lede": "L’indirizzo potrebbe essere cambiato, oppure non essere mai esistito. Queste sono le pagine che ci sono.",
+    "home": "Pagina iniziale"
+  }
+}

@@ -1,8 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
 import { IpadNativeChromeSurface } from './IpadNativeChromeSurface'
-import { NativeTeamAvatar } from './NativeTeamAvatar'
+import { NativeTeamAvatar, NativeTeamName } from './NativeTeamAvatar'
 import { type IpadNativeChromeTheme } from '../lib/ipad-native-chrome'
 import { useNativeCopy } from '../i18n/native'
 
@@ -10,6 +10,7 @@ type IpadNativeTeamSwitcherProps = {
   left: number
   maxWidth: number
   name: string
+  showName: boolean
   accessibilityLabel?: string
   imageUrl: string | null
   onPress: () => void
@@ -23,11 +24,13 @@ export const IpadNativeTeamSwitcher = ({
   left,
   maxWidth,
   name,
+  showName,
   onPress,
   theme,
   top,
 }: IpadNativeTeamSwitcherProps): React.JSX.Element => {
   const copy = useNativeCopy()
+  const showChevron = maxWidth >= 8 + 8 + 28 + 8 + 20
   return (
   <View pointerEvents="box-none" style={[styles.layer, { left, top }]}>
     <IpadNativeChromeSurface theme={theme}>
@@ -49,10 +52,9 @@ export const IpadNativeTeamSwitcher = ({
           size={28}
           textColor={theme.activeTintColor}
         />
-        <Text numberOfLines={1} style={[styles.name, { color: theme.inactiveTintColor }]}>
-          {name}
-        </Text>
-        <MaterialIcons color={theme.inactiveTintColor} name="keyboard-arrow-down" size={20} />
+        {showName && showChevron && <NativeTeamName name={name} width={maxWidth - 88}
+          style={{ ...styles.name, color: theme.inactiveTintColor }} />}
+        {showChevron && <MaterialIcons color={theme.inactiveTintColor} name="keyboard-arrow-down" size={20} />}
       </Pressable>
     </IpadNativeChromeSurface>
   </View>

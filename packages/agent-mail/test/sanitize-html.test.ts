@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { buildSnippet, htmlToText, sanitizeEmailHtml } from '../src/sanitize-html.js'
+import { buildSnippet, emailPlainText, htmlToText, looksLikeEmailHtml, sanitizeEmailHtml } from '../src/sanitize-html.js'
 
 test('script elements are removed with their content', () => {
   const result = sanitizeEmailHtml('<p>hi</p><script>alert(document.cookie)</script>')
@@ -64,6 +64,21 @@ test('style blocks and svg are removed with their content', () => {
   assert.equal(result.html.includes('background'), false)
   assert.equal(result.html.includes('svg'), false)
   assert.match(result.html, /<p>k<\/p>/)
+})
+
+test('isolated email CSS retains layouts and responsive typography without resource loads', () => {
+  const { html } = sanitizeEmailHtml('<head><style>@import "https://tracker.test/x.css"; '
+    + '.brand{background-color:#123456;color:white;padding:20px;width:600px;position:fixed;'
+    + 'background-image:url(https://tracker.test/pixel)}'
+    + '@media screen and (max-width:500px){.brand{width:100%;padding:10px}}</style>'
+    + '</head><table class="brand" width="600" border="0" cellpadding="0"><tr><td>Body</td></tr></table>')
+  assert.match(html, /<style type="text\/x-nessie-email">/)
+  assert.match(html, /\.brand/)
+  assert.match(html, /@media screen and \(max-width:500px\)/)
+  assert.match(html, /width:600px/)
+  assert.match(html, /class="brand"/)
+  assert.doesNotMatch(html, /@import|position|background-image|tracker\.test/)
+  assert.equal(htmlToText(html), 'Body')
 })
 
 test('htmlToText produces readable plain text for the snippet', () => {
@@ -188,4 +203,26 @@ test('metadata elements are removed with their content', () => {
   )
   assert.equal(result.html, '<p>body</p>')
   assert.equal(result.blockedRemoteContent, false)
+})
+test('email typography and table structure survive without remote CSS or application overlays', () => {
+  const result = sanitizeEmailHtml('<h2 style="font-size:24px;text-align:center;color:#123456;position:fixed;z-index:999">Title</h2>'
+    + '<table><tr><td colspan="2" style="padding:12px;background-image:url(https://tracker.test/pixel)">Cell</td></tr></table>'
+    + '<a href="https://example.test" style="color:white;text-decoration:none">Link</a>')
+  assert.match(result.html, /font-size:24px/)
+  assert.match(result.html, /text-align:center/)
+  assert.match(result.html, /colspan="2"/)
+  assert.match(result.html, /padding:12px/)
+  assert.doesNotMatch(result.html, /position|z-index|background-image|tracker\.test/)
+  assert.doesNotMatch(result.html, /<a[^>]+style=/)
+})
+
+test('emailPlainText strips stored x-nessie-email styles, layout tables, and entities while keeping plain text', () => {
+  const styled = `<style type="text/x-nessie-email">body{margin:0;color:#111}${'.x{padding:1px}'.repeat(220)}</style>`
+    + '<table style="width:700px;border:0"><tr><td>IARC Live Rating Notice:&nbsp;Fermentea &#8212; Approved!</td></tr></table>'
+  assert.equal(looksLikeEmailHtml(styled), true)
+  assert.equal(emailPlainText(styled), 'IARC Live Rating Notice: Fermentea — Approved!')
+  assert.equal(looksLikeEmailHtml('<ondrej@unlikeotherai.com> Update? 2 < 3 and 5 > 4'), false)
+  assert.equal(emailPlainText('<ondrej@unlikeotherai.com> Don&#39;t stop!'), '<ondrej@unlikeotherai.com> Don\'t stop!')
+  assert.equal(htmlToText('<style type="text/x-nessie-email">body{color:red}'), '')
+  assert.equal(buildSnippet('<table style="width:700px;border:0"><tr><td>Hello world</td></tr></table>'), 'Hello world')
 })

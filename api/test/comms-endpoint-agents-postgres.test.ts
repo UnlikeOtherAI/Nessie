@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { registerCustomerCommsEndpointAgentRoutes } from '../src/sections/comms/routes/customer-comms-endpoint-agents.js'
+import { registerCustomerCommsEndpointAgentRoutes } from '../src/routes/customer-comms-endpoint-agents.js'
 import { metaApp, metaRouteDeps, mutation, withMetaFixture, type MetaFixture } from './comms-meta-fixture.js'
 
 /*
@@ -15,9 +15,15 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const agentsApp = (fixture: MetaFixture, userId = fixture.memberId) => {
   const app = metaApp()
-  void app.register(async (scoped) => {
-    registerCustomerCommsEndpointAgentRoutes(scoped, metaRouteDeps(fixture, userId))
-  }, { prefix: '/api/v1/comms' })
+  const deps = metaRouteDeps(fixture, userId)
+  // The viewer stands in the fixture's team, where its agents are.
+  registerCustomerCommsEndpointAgentRoutes(app, {
+    ...deps,
+    requireActorContext: (...args: Parameters<typeof deps.requireActorContext>) => {
+      const context = deps.requireActorContext(...args)
+      return { ...context, tenant: { ...context.tenant, teamId: fixture.teamId } }
+    },
+  })
   return app
 }
 
@@ -28,7 +34,9 @@ const withAgents = (run: (fixture: MetaFixture, agents: Seeded) => Promise<void>
     const { prisma, organizationId, memberId, outsiderId } = fixture
     const other = await addOrganization()
     const make = (data: Record<string, unknown>) => prisma.agent.create({
-      data: { organizationId, ownerUserId: memberId, visibility: 'team', ...data } as never, select: { id: true },
+      data: { organizationId, ownerUserId: memberId, teamId: fixture.teamId, visibility: 'team', ...data } as never,
+      select: { id: true },
+
     }).then((agent) => agent.id)
     const agents: Seeded = {
       juno: await make({ name: 'Juno' }),
@@ -69,8 +77,10 @@ databaseTest('a manager lists, adds, changes and removes the channel\'s agents',
       const listed = (await app.inject({ method: 'GET', url: `${base(fixture)}/agents` })).json().data
       assert.ok(listed.roomChannelId)
       assert.deepEqual(listed.agents, [
-        { agentId: agents.juno, name: 'Juno', visibility: 'team', mode: 'auto', authorized: true },
-        { agentId: agents.mira, name: 'Mira', visibility: 'team', mode: 'on_request', authorized: true },
+        { agentId: agents.juno, name: 'Juno', visibility: 'team', mode: 'auto', authorized: true, instructions: null,
+          questionChannelId: null, questionChannels: [], questionToolPolicy: 'default' },
+        { agentId: agents.mira, name: 'Mira', visibility: 'team', mode: 'on_request', authorized: true,
+          instructions: null, questionChannelId: null, questionChannels: [], questionToolPolicy: 'default' },
       ])
       assert.deepEqual((await app.inject({ method: 'GET', url: `${base(fixture)}/agent-candidates` })).json().data,
         { agents: [] })
@@ -108,7 +118,8 @@ databaseTest('the refusal table: not found, unavailable, not eligible, and malfo
       return [answered.statusCode, answered.json().error?.code]
     }
     try {
-      assert.deepEqual(await code(put(agents.juno, email.id)), [409, 'AGENT_ACCESS_UNAVAILABLE'])
+      assert.deepEqual(await code(put(agents.juno, email.id)), [404, 'NOT_FOUND'],
+        'an unattached email endpoint has no shared-mail authority; its manager grant alone cannot add a role')
       assert.deepEqual(await code(put(agents.system)), [409, 'AGENT_NOT_ELIGIBLE'])
       assert.deepEqual(await code(put(agents.archived)), [409, 'AGENT_NOT_ELIGIBLE'])
       assert.deepEqual(await code(put(agents.foreign)), [404, 'NOT_FOUND'], 'another organisation\'s agent')
@@ -126,14 +137,63 @@ databaseTest('the refusal table: not found, unavailable, not eligible, and malfo
         payload: JSON.stringify({ mode: 'auto' }),
       })
       assert.deepEqual([foreignOrigin.statusCode, foreignOrigin.json().error.code], [403, 'ORIGIN_FORBIDDEN'])
-      await prisma.commsEndpoint.update({ where: { id: fixture.instagramEndpointId }, data: { status: 'disconnected' } })
-      assert.deepEqual(await code(put(agents.juno, fixture.instagramEndpointId)), [409, 'AGENT_ACCESS_UNAVAILABLE'])
-      assert.equal(await prisma.commsEndpointAgentAccess.count({ where: { organizationId: fixture.organizationId } }), 0)
+      await prisma.commsEndpoint.update({ where: { id: fixture.instagramEndpointId },
+        data: { status: 'disconnected' } })
+      assert.deepEqual(await code(put(agents.juno, fixture.instagramEndpointId)),
+        [409, 'AGENT_ACCESS_UNAVAILABLE'])
+      assert.equal(await prisma.commsEndpointAgentAccess.count({
+        where: { organizationId: fixture.organizationId },
+      }), 0)
     } finally {
       await app.close()
     }
   })
 })
+
+databaseTest('a channel\'s instructions save with the role, and the agent\'s page lists its channels in this team only',
+  async () => {
+    await withAgents(async (fixture, agents) => {
+      const app = agentsApp(fixture)
+      try {
+        const saved = await app.inject(mutation('PUT', `${base(fixture)}/agents/${agents.juno}`,
+          { mode: 'auto', instructions: 'Odpovídejte stručně; ceny pro skupiny jen po domluvě.' }))
+        assert.equal(saved.statusCode, 200, saved.body)
+        const tooLong = await app.inject(mutation('PUT', `${base(fixture)}/agents/${agents.juno}`,
+          { mode: 'auto', instructions: 'a'.repeat(4001) }))
+        assert.equal(tooLong.statusCode, 400)
+        const listed = await app.inject({ method: 'GET', url: `/api/v1/comms/agents/${agents.juno}/clients-channels` })
+        assert.equal(listed.statusCode, 200, listed.body)
+        assert.deepEqual(listed.json().data, { channels: [{
+          endpointId: fixture.facebookEndpointId, label: 'Harbour Books', provider: 'facebook', status: 'active',
+          mode: 'auto', authorized: true, hasInstructions: true, websiteChat: null,
+        }] })
+        // A teammate without a grant on the channel reads where the agent works, as the agent's page shows it.
+        const teammate = agentsApp(fixture, fixture.outsiderId)
+        try {
+          const read = await teammate.inject({ method: 'GET', url: `/api/v1/comms/agents/${agents.juno}/clients-channels` })
+          assert.equal(read.json().data.channels.length, 1, read.body)
+        } finally {
+          await teammate.close()
+        }
+        // Standing in another team, nothing of this team's is listed.
+        const otherTeam = metaApp()
+        const deps = metaRouteDeps(fixture, fixture.memberId)
+        registerCustomerCommsEndpointAgentRoutes(otherTeam, { ...deps,
+          requireActorContext: (...args: Parameters<typeof deps.requireActorContext>) => {
+            const context = deps.requireActorContext(...args)
+            return { ...context, tenant: { ...context.tenant, teamId: randomUUID() } }
+          } })
+        try {
+          const other = await otherTeam.inject({ method: 'GET', url: `/api/v1/comms/agents/${agents.juno}/clients-channels` })
+          assert.ok(other.statusCode === 404 || other.json().data.channels.length === 0, other.body)
+        } finally {
+          await otherTeam.close()
+        }
+      } finally {
+        await app.close()
+      }
+    })
+  })
 
 databaseTest('someone who does not manage the channel is told it does not exist', async () => {
   await withAgents(async (fixture, agents) => {

@@ -267,3 +267,81 @@ runDatabaseTest('a patch merges rather than replacing the whole bag', async () =
     await prisma.$disconnect()
   }
 })
+
+runDatabaseTest('user custom field validates UUIDs, checks selected-team roster, and clears with null', async () => {
+  const prisma = new PrismaClient()
+  const seeded = await seed(prisma)
+  const suffix = randomUUID()
+  const [teamMember, siblingMember] = await Promise.all([
+    prisma.user.create({ data: { displayName: 'Team Person', email: `tf-team-${suffix}@example.test` } }),
+    prisma.user.create({ data: { displayName: 'Sibling Person', email: `tf-sib-${suffix}@example.test` } }),
+  ])
+  try {
+    await prisma.organizationMember.createMany({
+      data: [
+        { organizationId: seeded.organizationId, userId: teamMember.id, role: 'member' },
+        { organizationId: seeded.organizationId, userId: siblingMember.id, role: 'member' },
+      ],
+    })
+    const teamA = await prisma.team.create({ data: { name: `team-a-${suffix}`, projectId: seeded.projectId } })
+    const siblingProject = await prisma.project.create({
+      data: { name: `sib-proj-${suffix}`, organizationId: seeded.organizationId },
+    })
+    const teamB = await prisma.team.create({ data: { name: `team-b-${suffix}`, projectId: siblingProject.id } })
+    await prisma.teamMember.createMany({
+      data: [
+        { teamId: teamA.id, userId: teamMember.id },
+        { teamId: teamB.id, userId: siblingMember.id },
+      ],
+    })
+    const actorContext = {
+      actor: { actorType: 'user' as const, actorId: teamMember.id, role: 'member' as const },
+      tenant: { organizationId: seeded.organizationId, teamId: teamA.id },
+      actionContext: { requestId: randomUUID() },
+    }
+    const project = { id: seeded.projectId, organizationId: seeded.organizationId }
+    const ownerField = await createTaskFieldDefinition(prisma, project, { name: 'Reviewer', type: 'user' })
+    assert.ok('id' in ownerField)
+
+    // Non-UUID strings return FIELD_VALUE_INVALID without hitting Postgres UUID cast errors.
+    const malformed = await updateProjectTask(prisma, {
+      taskId: seeded.taskId,
+      organizationId: seeded.organizationId,
+      actorContext,
+      fields: { fieldValues: { [ownerField.id]: 'not-a-uuid' } },
+    })
+    assert.ok('error' in malformed && malformed.error === 'FIELD_VALUE_INVALID')
+
+    // Sibling-team organization member is refused under selected-team authority.
+    const sibling = await updateProjectTask(prisma, {
+      taskId: seeded.taskId,
+      organizationId: seeded.organizationId,
+      actorContext,
+      fields: { fieldValues: { [ownerField.id]: siblingMember.id } },
+    })
+    assert.ok('error' in sibling && sibling.error === 'FIELD_VALUE_INVALID')
+
+    // Selected-team member succeeds, and null clears cleanly.
+    const accepted = await updateProjectTask(prisma, {
+      taskId: seeded.taskId,
+      organizationId: seeded.organizationId,
+      actorContext,
+      fields: { fieldValues: { [ownerField.id]: teamMember.id } },
+    })
+    assert.ok(!('error' in accepted))
+    assert.equal(accepted.fieldValues[ownerField.id], teamMember.id)
+
+    const cleared = await updateProjectTask(prisma, {
+      taskId: seeded.taskId,
+      organizationId: seeded.organizationId,
+      actorContext,
+      fields: { fieldValues: { [ownerField.id]: null } },
+    })
+    assert.ok(!('error' in cleared))
+    assert.equal(cleared.fieldValues[ownerField.id], undefined)
+  } finally {
+    await cleanup(prisma, seeded)
+    await prisma.user.deleteMany({ where: { id: { in: [teamMember.id, siblingMember.id] } } })
+    await prisma.$disconnect()
+  }
+})

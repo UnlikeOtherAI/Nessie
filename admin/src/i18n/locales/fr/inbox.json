@@ -1,4 +1,6 @@
 {
+  "markAllRead": "Tout marquer comme lu",
+  "markAllReadFailed": "Impossible de marquer ces éléments comme lus. Réessayez.",
   "alerts": {
     "acceptFailed": "Impossible d’accepter cette invitation. Réessayez.",
     "title": "Alertes",
@@ -21,7 +23,13 @@
     "loadError": "Impossible de charger les messages non lus.",
     "loading": "Chargement des messages non lus…",
     "allCaughtUp": "Vous êtes à jour",
-    "emptyDescription": "Rien ici ne demande votre attention pour le moment."
+    "channelsHeading": "Canaux non lus",
+    "emptyDescription": "Rien ici ne demande votre attention pour le moment.",
+    "filterBySection": "Filtrer les canaux non lus",
+    "markRead": "Marquer comme lu",
+    "openConversation": "Ouvrir la conversation",
+    "openTriage": "Voir tout ce qui n’est pas lu",
+    "selectPreview": "Sélectionnez une conversation non lue pour l’afficher ici."
   },
   "threads": {
     "title": "Fils de discussion",
@@ -35,6 +43,12 @@
   },
   "alertRow": {
     "someone": "Quelqu’un",
+    "smsApplicationDecision": {
+      "approved": "Votre demande de numéro SMS ({{country}}) a été approuvée — choisissez un numéro",
+      "rejected": "Votre demande de numéro SMS ({{country}}) a été refusée — voir pourquoi",
+      "expired": "Votre demande de numéro SMS ({{country}}) a expiré",
+      "unknown": "Une demande de numéro SMS a reçu une décision"
+    },
     "teamInvitation": "Vous avez été invité à rejoindre une équipe",
     "invitedBy": "{{name}} vous a invité à rejoindre {{target}}",
     "invitedTo": "Vous êtes invité à rejoindre {{target}}",
@@ -50,6 +64,14 @@
     "clientsAgentHelpUnnamed": "{{agent}} a besoin d’aide avec un client",
     "clientsRepliesPaused": "Les réponses automatiques à {{customer}} sont en pause",
     "clientsRepliesPausedUnnamed": "Les réponses automatiques à un client sont en pause",
+    "clientsServicePaused": "Un service sur {{channel}} s’est arrêté : la personne qui l’a enregistré ne gère plus le canal. Un responsable doit l’enregistrer à nouveau pour le relancer",
+    "clientsWebsiteChatBusy": "{{channel}} : les réponses automatiques d’aujourd’hui ont atteint votre seuil d’alerte. L’agent continue de répondre",
+    "clientsHotLead": "{{agent}} a marqué {{customer}} comme un prospect chaud",
+    "clientsComplaint": "{{agent}} signale une réclamation de {{customer}}",
+    "clientsNeedsReview": "{{agent}} vous demande de regarder la conversation avec {{customer}}",
+    "clientsMessageFlagged": "Un message de {{customer}} ne ressemble pas à un message client ordinaire",
+    "clientsScreeningLimit": "{{customer}} : les vérifications de messages de ce canal sont épuisées pour aujourd’hui, donc les réponses de l’agent attendent une personne jusqu’à demain",
+    "clientsACustomer": "un client",
     "clientsAnAgent": "Un agent",
     "clientsProvider": {
       "facebook": "Facebook",
@@ -93,6 +115,54 @@
     "deepCrmToolsChangedTeam": "DeepCRM a ajouté ou modifié des outils pour {{team}} qui nécessitent une autorisation",
     "deepCrmToolsChanged": "DeepCRM a ajouté ou modifié des outils qui nécessitent une autorisation",
     "deepCrmSyncTeam": "La synchronisation DeepCRM de {{team}} nécessite que vous vous reconnectiez",
-    "deepCrmSync": "La synchronisation DeepCRM nécessite que vous vous reconnectiez"
+    "deepCrmSync": "La synchronisation DeepCRM nécessite que vous vous reconnectiez",
+    "billingAttention": {
+      "low_credits": "L’équipe manque de crédits",
+      "credits_exhausted": "L’équipe n’a plus de crédits",
+      "payment_action_required": "Un paiement de l’équipe nécessite votre attention",
+      "card_expired": "La carte de paiement de l’équipe a expiré",
+      "auto_top_up_paused": "Le rechargement automatique est arrêté",
+      "unknown": "La facturation de l’équipe nécessite votre attention"
+    },
+    "billingFundingRequest": "Un membre de l’équipe a demandé une vérification de la facturation",
+    "taskDue": "Un rappel de tâche est arrivé à échéance",
+    "folderSyncConflict": "Un fichier synchronisé a changé à deux endroits et attend votre décision.",
+    "folderSyncAttention": "La synchronisation des documents sur l’un de vos ordinateurs demande votre attention.",
+    "folderSyncHealth": {
+      "needs_reauthorization": "La synchronisation des documents s’est arrêtée sur l’un de vos ordinateurs. Autorisez-la à nouveau.",
+      "root_missing": "L’un de vos ordinateurs ne trouve plus son dossier de synchronisation.",
+      "disk_full": "L’un de vos ordinateurs n’a plus de place pour les documents synchronisés.",
+      "held_deletes": "L’un de vos ordinateurs retient des suppressions jusqu’à votre décision.",
+      "engine_error": "La synchronisation des documents a rencontré un problème sur l’un de vos ordinateurs."
+    },
+    "codingSession": {
+      "reason": {
+        "approval": "Attend votre validation",
+        "question": "A une question",
+        "secret": "Demande un secret",
+        "waiting": "Attend votre réponse",
+        "turn_finished": "A terminé son tour",
+        "failed": "A échoué",
+        "closed": "Fermée"
+      },
+      "named": "{{reason}} : {{title}} sur {{computer}}",
+      "titleOnly": "{{reason}} : {{title}}",
+      "computerOnly": "{{reason}} : une session de programmation sur {{computer}}",
+      "unnamed": "{{reason}} : une session de programmation",
+      "unknown": "Une session de programmation requiert votre attention"
+    },
+    "supervisorConcern": "À savoir au sujet de {{name}} : {{reason}}",
+    "supervisorConcernUnknown": "À savoir au sujet d’une conversation de {{name}}",
+    "safeguardingCase": "Un dossier de protection attend d’être examiné",
+    "connectionHealth": {
+      "unknown": "L'un de vos comptes de messagerie ou d'agenda ne fonctionne plus. Ouvrez-le pour le reconnecter.",
+      "sign_in_again": "Votre compte {{provider}} {{account}} ne fonctionne plus. Reconnectez-vous pour le rétablir.",
+      "calendar_not_allowed": "{{provider}} ne permet plus à Nessie de lire l'agenda de {{account}}. Autorisez de nouveau l'agenda.",
+      "mailbox": "Votre boîte aux lettres {{account}} ne se connecte plus. Reconnectez-la avec son mot de passe actuel.",
+      "provider": {
+        "google": "Google",
+        "microsoft": "Microsoft"
+      }
+    }
   }
 }

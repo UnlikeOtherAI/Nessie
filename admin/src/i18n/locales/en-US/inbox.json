@@ -1,4 +1,6 @@
 {
+  "markAllRead": "Mark all as read",
+  "markAllReadFailed": "Could not mark items as read. Try again.",
   "alerts": {
     "acceptFailed": "Could not accept this invitation. Try again.",
     "title": "Alerts",
@@ -21,7 +23,13 @@
     "loadError": "Unread messages could not be loaded.",
     "loading": "Loading unread messages…",
     "allCaughtUp": "You are all caught up",
-    "emptyDescription": "Nothing here needs your attention right now."
+    "channelsHeading": "Unread channels",
+    "emptyDescription": "Nothing here needs your attention right now.",
+    "filterBySection": "Filter unread channels",
+    "markRead": "Mark read",
+    "openConversation": "Open conversation",
+    "openTriage": "See all unread",
+    "selectPreview": "Select an unread conversation to preview it here."
   },
   "threads": {
     "title": "Threads",
@@ -35,6 +43,12 @@
   },
   "alertRow": {
     "someone": "Someone",
+    "smsApplicationDecision": {
+      "approved": "Your {{country}} SMS number application was approved — choose a number",
+      "rejected": "Your {{country}} SMS number application was rejected — see why",
+      "expired": "Your {{country}} SMS number application has expired",
+      "unknown": "An SMS number application was decided"
+    },
     "teamInvitation": "You’ve been invited to a team",
     "invitedBy": "{{name}} invited you to {{target}}",
     "invitedTo": "You’re invited to {{target}}",
@@ -50,6 +64,14 @@
     "clientsAgentHelpUnnamed": "{{agent}} needs help with a customer",
     "clientsRepliesPaused": "Automatic replies to {{customer}} are paused",
     "clientsRepliesPausedUnnamed": "Automatic replies to a customer are paused",
+    "clientsServicePaused": "A service on {{channel}} stopped: whoever saved it no longer manages the channel. A manager saves it again to resume it",
+    "clientsWebsiteChatBusy": "{{channel}}: today’s automatic replies reached your alert number. The agent keeps answering",
+    "clientsHotLead": "{{agent}} marked {{customer}} as a hot lead",
+    "clientsComplaint": "{{agent}} flagged a complaint from {{customer}}",
+    "clientsNeedsReview": "{{agent}} asks you to look at the conversation with {{customer}}",
+    "clientsMessageFlagged": "A message from {{customer}} did not read as an ordinary customer message",
+    "clientsScreeningLimit": "{{customer}}: today’s message checks on this channel are used up, so the agent’s replies wait for a person until tomorrow",
+    "clientsACustomer": "a customer",
     "clientsAnAgent": "An agent",
     "clientsProvider": {
       "facebook": "Facebook",
@@ -93,6 +115,54 @@
     "deepCrmToolsChangedTeam": "DeepCRM added or changed tools for {{team}} that need a grant",
     "deepCrmToolsChanged": "DeepCRM added or changed tools that need a grant",
     "deepCrmSyncTeam": "DeepCRM sync for {{team}} needs you to sign in again",
-    "deepCrmSync": "DeepCRM sync needs you to sign in again"
+    "deepCrmSync": "DeepCRM sync needs you to sign in again",
+    "billingAttention": {
+      "low_credits": "Team credits are running low",
+      "credits_exhausted": "The team has run out of credits",
+      "payment_action_required": "A billing payment needs attention",
+      "card_expired": "The team's payment card has expired",
+      "auto_top_up_paused": "Automatic top-up has stopped",
+      "unknown": "Team billing needs attention"
+    },
+    "billingFundingRequest": "A team member asked the billing manager to review billing",
+    "taskDue": "A task reminder is due",
+    "folderSyncConflict": "A synced file changed in two places and needs your decision.",
+    "folderSyncAttention": "Document sync on one of your computers needs a look.",
+    "folderSyncHealth": {
+      "needs_reauthorization": "Document sync on one of your computers stopped. Allow it again.",
+      "root_missing": "One of your computers can no longer find its sync folder.",
+      "disk_full": "One of your computers ran out of disk space for synced documents.",
+      "held_deletes": "One of your computers is holding deletions until you decide.",
+      "engine_error": "Document sync on one of your computers hit a problem."
+    },
+    "codingSession": {
+      "reason": {
+        "approval": "Needs your approval",
+        "question": "Has a question",
+        "secret": "Asks for a secret",
+        "waiting": "Needs your answer",
+        "turn_finished": "Finished its turn",
+        "failed": "Failed",
+        "closed": "Closed"
+      },
+      "named": "{{reason}}: {{title}} on {{computer}}",
+      "titleOnly": "{{reason}}: {{title}}",
+      "computerOnly": "{{reason}}: a coding session on {{computer}}",
+      "unnamed": "{{reason}}: a coding session",
+      "unknown": "A coding session needs your attention"
+    },
+    "supervisorConcern": "Something to know about {{name}}: {{reason}}",
+    "supervisorConcernUnknown": "Something to know about a conversation of {{name}}",
+    "safeguardingCase": "A safeguarding case is waiting for review",
+    "connectionHealth": {
+      "unknown": "One of your email or calendar accounts stopped working. Open it to reconnect.",
+      "sign_in_again": "Your {{provider}} account {{account}} stopped working. Sign in again to reconnect it.",
+      "calendar_not_allowed": "{{provider}} no longer lets Nessie read the calendar of {{account}}. Allow the calendar again.",
+      "mailbox": "Your mailbox {{account}} stopped signing in. Connect it again with its current password.",
+      "provider": {
+        "google": "Google",
+        "microsoft": "Microsoft"
+      }
+    }
   }
 }

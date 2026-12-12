@@ -13,14 +13,15 @@ import {
   buildAuthorizeUrl,
   getCommsOAuthConfig,
   isCommsProviderConnectable,
-} from '../src/sections/comms/routes/comms/oauth-config.js'
+  SLACK_POSTING_SCOPE,
+} from '../src/routes/comms/oauth-config.js'
 import {
   callbackErrorCode,
   callbackQueryErrorCode,
-} from '../src/sections/comms/routes/comms/oauth-routes.js'
+} from '../src/routes/comms/oauth-routes.js'
 
 test('Microsoft start uses PKCE, nonce and least-privilege Graph mail scopes', () => {
-  const config = getCommsOAuthConfig('microsoft')
+  const config = getCommsOAuthConfig('microsoft', { slackPostingEnabled: false })
   assert.ok(config)
   assert.equal(config.usePkce, true)
   assert.equal(config.useNonce, true)
@@ -32,13 +33,13 @@ test('Microsoft start uses PKCE, nonce and least-privilege Graph mail scopes', (
   const url = new URL(buildAuthorizeUrl({
     config,
     clientId: 'client-id',
-    redirectUri: 'https://api.example.test/api/v1/comms/connections/microsoft/callback',
+    redirectUri: 'https://api.example.test/api/comms/connections/microsoft/callback',
     state: 'server-state',
     codeChallenge: 'challenge',
     nonce: 'nonce',
     loginHint: 'me@example.com',
   }))
-  assert.equal(url.searchParams.get('redirect_uri'), 'https://api.example.test/api/v1/comms/connections/microsoft/callback')
+  assert.equal(url.searchParams.get('redirect_uri'), 'https://api.example.test/api/comms/connections/microsoft/callback')
   assert.equal(url.searchParams.get('code_challenge_method'), 'S256')
   assert.equal(url.searchParams.get('nonce'), 'nonce')
   assert.equal(url.searchParams.get('login_hint'), 'me@example.com')
@@ -90,4 +91,24 @@ test('a provider is connectable only when both its adapter and its client id exi
   // Slack has start configuration but no client id in this process; Apple has
   // no start configuration at all and is not a comms provider.
   assert.equal(isCommsProviderConnectable('slack'), false)
+})
+
+test('Slack asks for chat:write only once the operator has enabled posting', () => {
+  const off = getCommsOAuthConfig('slack', { slackPostingEnabled: false })
+  const on = getCommsOAuthConfig('slack', { slackPostingEnabled: true })
+  assert.ok(off && on)
+  for (const config of [off, on]) {
+    assert.equal(config.scopeParam, 'user_scope')
+    for (const scope of ['channels:history', 'groups:history', 'im:history', 'mpim:history', 'search:read']) {
+      assert.ok(config.scopes.includes(scope), scope)
+    }
+    assert.ok(!config.scopes.some((scope) => scope.startsWith('chat:write.')), 'no customize or public posting')
+  }
+  // Slack refuses a sign-in asking for a scope its app registration does not list.
+  assert.equal(off.scopes.includes(SLACK_POSTING_SCOPE), false)
+  assert.equal(on.scopes.includes(SLACK_POSTING_SCOPE), true)
+  const url = (config: typeof off) => new URL(buildAuthorizeUrl({ config, clientId: 'client-1',
+    redirectUri: 'https://api.nessie.example/api/comms/connections/slack/callback', state: 'state-1' }))
+  assert.equal(url(off).searchParams.get('user_scope')?.split(' ').includes('chat:write'), false)
+  assert.equal(url(on).searchParams.get('user_scope')?.split(' ').includes('chat:write'), true)
 })

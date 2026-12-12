@@ -1,3 +1,4 @@
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { OverviewList } from '../../components/features/overview/OverviewList'
 import {
   creditsRow,
@@ -11,11 +12,14 @@ import { EmptyState } from '../../components/shared/EmptyState'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { useAdminOverview } from '../../facades/admin-overview/hooks'
-import { useIsOwner } from '../../facades/auth/hooks'
-import { useUoaBillingCapability, useUoaBillingCredits } from '../../facades/billing/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
+import { useUoaBillingCapability } from '../../facades/billing/hooks'
+import { useUoaOrganisationBilling } from '../../facades/billing/organisation'
 import { useOrganizationAdministration } from '../../facades/organization/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useTranslation } from 'react-i18next'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 
 /**
  * Admin › Overview: only what needs a decision, each a doorway to the page that
@@ -28,24 +32,33 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  */
 export const OverviewPage = () => {
   const { text, t } = useOverviewCopy()
+  const { t: billingText } = useTranslation('billing')
+  const open = useOpenRoute()
   const { me } = useAuthSession()
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const administration = useOrganizationAdministration()
-  const isAdmin = isOwner || (me?.user.roleIds.includes('admin') ?? false)
+  const isAdmin = isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
   const allowed = isAdmin || administration === 'allowed'
   const overview = useAdminOverview(allowed)
   const teams = useTeams()
   const billing = useUoaBillingCapability()
-  const credits = useUoaBillingCredits()
+  const credits = useUoaOrganisationBilling()
 
   const teamName = (teamId: string) => teams.data?.find((team) => team.id === teamId)?.name
     ?? t('overview.teamPlaceholder')
-  const credit = billing.data?.canManageBilling ? creditsRow(credits.data) : null
+  const credit = billing.isSuccess && billing.data.canManageBilling && credits.isSuccess
+    ? creditsRow(credits.data?.sections.attention) : null
   const rows: OverviewRow[] = [
     ...(overview.data?.items ?? []).map((item) => overviewRow(item, teamName)),
     ...(credit ? [credit] : []),
   ]
   const unchecked = uncheckedCopy(overview.data?.unavailable ?? [])
+  const attention = credits.data?.sections.attention
+  const canReadBilling = billing.isSuccess && billing.data.canManageBilling
+  const billingPending = me?.auth.providerType === 'uoa'
+    && (billing.isPending || (canReadBilling && credits.isPending))
+  const billingUnchecked = me?.auth.providerType === 'uoa' && (billing.isError
+    || (canReadBilling && !credits.isPending && (credits.isError || attention?.state !== 'confirmed')))
 
   return (
     <SettingsPanel
@@ -68,13 +81,20 @@ export const OverviewPage = () => {
           {() => (
             <div className="grid gap-4">
               {unchecked ? <Notice tone="warning">{text(unchecked)}</Notice> : null}
-              {rows.length === 0 ? (
+              {billingUnchecked && <Notice tone="warning">
+                <p>{attention && attention.state !== 'confirmed' ? attention.message
+                  : billingText('overview.attentionUnavailable')}</p>
+                <button className="mt-2 min-h-11 text-[color:var(--lnk)] hover:underline" type="button"
+                  onClick={() => { void open('/admin/billing') }}>{billingText('page.creditsAndBillingTitle')}</button>
+              </Notice>}
+              {billingPending && <Skeleton label={t('overview.loading')} variant="list" />}
+              {rows.length === 0 && !billingPending && !billingUnchecked ? (
                 <EmptyState title={t('overview.emptyTitle')}>
                   {t('overview.emptyDetail')}
                 </EmptyState>
-              ) : (
+              ) : rows.length > 0 ? (
                 <OverviewList rows={rows} />
-              )}
+              ) : null}
             </div>
           )}
         </QueryState>

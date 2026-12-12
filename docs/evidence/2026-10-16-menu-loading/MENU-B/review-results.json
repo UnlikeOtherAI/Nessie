@@ -1,0 +1,22 @@
+{
+  "productSha": "a027297f4765c4ff575a17a6d21b0bb8377ad0e0",
+  "focusedVerificationSha": "97cb5305c7e98fba91906a4e7fc50bf7d76eb187",
+  "browserSourceSha": "2a60ee33a59c12f26d0f2d5ad5e76f24b6d7cb39",
+  "host": "MINIS Windows 11, direct local agent session",
+  "focusedAdminTests": { "passed": 35, "failed": 0, "skipped": 0 },
+  "turboTasks": { "successful": 10, "total": 10, "cached": 9 },
+  "adminTypecheck": "passed",
+  "scopedTypeScriptAndMjsLint": "passed",
+  "sevenLocaleTranslationLint": "passed",
+  "loadingViewports": [1280, 390],
+  "loading": "passed",
+  "lifecycleEditor": { "providers": ["deepcrm", "hubspot"], "widths": [1280, 390], "passed": 4, "failed": 0 },
+  "priorAttempts": [
+    "Invalid Contact fixture fields and generated row-label assertions failed before final fixture correction.",
+    "Previous exec session could not be resumed; loading had passed, lifecycle had only started and its processes had exited. Lifecycle alone was restarted."
+  ],
+  "omissions": [
+    "No repeated API/schema tests: correction changes no server/schema code; baseline 66-test result remains documented separately.",
+    "No live CRM, production latency, native bundle or unrelated full-workspace build."
+  ]
+}

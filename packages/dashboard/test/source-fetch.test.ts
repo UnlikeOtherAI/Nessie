@@ -45,7 +45,7 @@ test('refuses credentials embedded in the URL', () => {
 
 test("refuses this deployment's own origin even though it is publicly routable", () => {
   assert.throws(
-    () => buildSourceUrl({ origin: 'https://api.nessie.works', path: '/api/runs' }, policy),
+    () => buildSourceUrl({ origin: 'https://api.nessie.works', path: '/api/v1/agents/runs' }, policy),
     (error: DashboardFetchError) => error.code === 'SOURCE_URL_REJECTED',
   )
 })

@@ -1,32 +1,55 @@
-import { useState } from 'react'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { Skeleton, SkeletonBlock } from '../../primitives/Skeleton'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useTranscriptRowState } from '../../primitives/transcript-row-state'
+import { Suspense, useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useNavigate } from 'react-router-dom'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
+
+import { ApiClientError } from '@nessie/client-core'
 import { APPROVAL_ACTIONS, ApprovalGateMetadataSchema } from '@nessie/schemas'
 
 import {
-  useApprovalRequest,
+  useApprovalPresentation,
   useMailSendApprovalDraft,
   useResolveApproval,
+  useTicketPublicationDraft,
 } from '../../../facades/approvals/hooks'
 import {
   useGrantFromApproval,
   type ApprovalDuration,
 } from '../../../facades/approvals/gate-hooks'
 import { useToasts } from '../../../providers/ToastProvider'
-import { TabBar } from '../../primitives/TabBar'
-import { Dialog } from '../../shared/Dialog'
-import { DeepCrmApprovalCard } from '../deep-crm/DeepCrmApprovalCard'
 import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
+import { AdvertisingApprovalTerms } from './AdvertisingApprovalTerms'
+import { TicketPublicationApprovalPreview } from './TicketPublicationApprovalPreview'
 import type { ApprovalGateMetadata } from '@nessie/schemas'
 import { ActorName, useActorNames } from '../../shared/ActorName'
+import { ChatCardShell } from '../../shared/ChatCardShell'
+
+// The gate is part of every conversation, so a request and its Approve and
+// Cancel are never waited for. A request of another feature's own kind — a
+// DeepCRM decision, an outreach batch, a customer record, an email to send —
+// is drawn by that feature's form, which loads when such a request is shown
+// (docs/standards/admin/first-load.md). The two previews drawn inside the
+// ordinary card stay here: its Approve must never be live before the email or
+// the ticket comment it approves can be seen.
+const DeepCrmApprovalCard = lazyDoorway(() => import('../deep-crm/DeepCrmApprovalCard')
+  .then((module) => module.DeepCrmApprovalCard))
+const OutreachApprovalCard = lazyDoorway(() => import('../comms/outreach/OutreachApprovalCard')
+  .then((module) => module.OutreachApprovalCard))
+const CommsRecordApprovalCard = lazyDoorway(() => import('../comms/CommsRecordApprovalCard')
+  .then((module) => module.CommsRecordApprovalCard))
+const MailApprovalForm = lazyDoorway(() => import('./MailApprovalForm')
+  .then((module) => module.MailApprovalForm))
+
+/** Holds a feature's request card open while its code loads; the card then shows its own waiting state. */
+const requestCardFallback = <SkeletonBlock className="mt-2 h-16 w-full max-w-2xl rounded-lg" />
+/** The email form's own waiting shape: one card around the frozen draft's skeleton. */
+const mailFormFallback = <ChatCardShell><Skeleton variant="detail" /></ChatCardShell>
 
 type Resolution = 'approved' | 'rejected'
-
-const resolutionKeys: Record<Resolution, { action: string; title: string }> = {
-  approved: { action: 'approveAction', title: 'approveTitle' },
-  rejected: { action: 'rejectAction', title: 'rejectTitle' },
-}
 
 const readApprovalGate = (
   metadata: Record<string, unknown> | undefined,
@@ -75,39 +98,95 @@ const readString = (
  * decide on. Mail sends are the exception: their pinned approver sees the full
  * frozen draft before approval, because a truncated argument summary cannot
  * provide informed consent for blind copies or the body.
+ *
+ * The card is the question, so it is answered here, once: one primary button
+ * named for the action — Send for an email, Approve otherwise — and Cancel.
  */
 export const ApprovalGate = ({
-  metadata,
+  metadata, messageContent = null, projectedReceipt = false,
 }: {
   metadata: Record<string, unknown> | undefined
+  projectedReceipt?: boolean
+  messageContent?: ReactNode
 }) => {
   const { t } = useTranslation('channels')
+  const { me } = useAuthSession()
+  const { t: recruits } = useTranslation('recruits')
+  const { t: comms } = useTranslation('comms')
   const gate = readApprovalGate(metadata)
-  const approval = useApprovalRequest(gate?.approvalId)
-  const active = gate?.status === 'pending' && approval.data?.status === 'pending'
-  const mailSendTool = gate?.toolName === 'mailbox_send' || gate?.toolName === 'gmail_draft_send'
+  const { approval, clients } = useApprovalPresentation(gate)
+  const active = !projectedReceipt && gate?.status === 'pending' && approval.data?.status === 'pending'
+  // An email to an agent's subscribers is shown whole, like any send, on the ordinary card
+  // (docs/standards/agent-email-subscribers.md).
+  const mailSendTool = gate?.toolName === 'email_send' || gate?.toolName === 'mailbox_send'
+    || gate?.toolName === 'gmail_draft_send' || gate?.toolName === 'email_subscribers_send'
+    || (gate?.toolName === 'clients_reply' && clients.kind === 'email')
     ? gate.toolName : undefined
   const isMailSend = Boolean(mailSendTool)
   const isGmailSend = mailSendTool === 'gmail_draft_send'
+  const usesMailForm = mailSendTool === 'clients_reply' || mailSendTool === 'email_send'
   const mailDraft = useMailSendApprovalDraft(
     mailSendTool, isMailSend ? gate?.approvalId : undefined, Boolean(active),
   )
+  const isTicketPublication = gate?.toolName === 'ticket_comment_add'
+    && approval.data?.context?.['publicationPreview'] === true
+  // Server-set for a write whose details are the exact content being approved
+  // (a Google Doc's text, a Sheet's cells): shown open, never behind a toggle.
+  const isContentPreview = approval.data?.context?.['contentPreview'] === true
+  const ticketDraft = useTicketPublicationDraft(isTicketPublication ? gate?.approvalId : undefined,
+    Boolean(!projectedReceipt && isTicketPublication && ['pending', 'approved'].includes(approval.data?.status ?? '')))
+  const [readyFiles, setReadyFiles] = useState<{ approvalId?: string; ids: string[] }>({ ids: [] })
+  const onFileState = useCallback((id: string, ready: boolean) => {
+    setReadyFiles((previous) => {
+      const ids = previous.approvalId === gate?.approvalId ? previous.ids : []
+      if (previous.approvalId === gate?.approvalId && ids.includes(id) === ready) return previous
+      const next = ready ? [...new Set([...ids, id])] : ids.filter((value) => value !== id)
+      return { approvalId: gate?.approvalId, ids: next }
+    })
+  }, [gate?.approvalId])
   const resolve = useResolveApproval()
   const { pushToast } = useToasts()
   const grant = useGrantFromApproval()
-  // Deliberately NOT a `useTabParam` host (docs/navigation/overview.md §1, "Tab
-  // hosts"): this strip is a field of the card's form, not a section of a
-  // screen. A feed renders one gate per pending approval, so a single URL param
-  // could not hold the answers apart; and the answer is submitted and thrown
-  // away, so putting it in the URL would outlive the approval it decided.
-  const [resolution, setResolution] = useState<Resolution>('approved')
-  const [confirmOpen, setConfirmOpen] = useState(false)
-  const [duration, setDuration] = useState<ApprovalDuration>('30d')
-  const [showDetails, setShowDetails] = useState(false)
-  const navigate = useNavigate()
+  const [duration, setDuration] = useTranscriptRowState<ApprovalDuration>('approval:duration', '30d')
+  const [showDetails, setShowDetails] = useTranscriptRowState('approval:details', false)
+  const navigate = useOpenRoute()
   const resolveActor = useActorNames({ people: false })
 
-  if (!gate) return null
+  if (!gate) return messageContent
+  const context = approval.data?.context ?? null
+  const pageId = readString(context, 'pageId')
+  const spaceId = readString(context, 'spaceId')
+  const openable = gate.action === 'knowledge.page.publish' && pageId && spaceId
+    ? { href: `/knowledge-base?spaceId=${spaceId}&pageId=${pageId}`, label: t('child.approvalGate.openPage') }
+    : gate.action === 'agent.todo_template.publish' && approval.data?.agentId
+      ? { href: `/admin/agents/${approval.data.agentId}?tab=activity`, label: t('child.approvalGate.openTodos') }
+      : null
+
+  const openSubject = openable ? (
+    <div className="mt-2">
+      <button
+        className="admin-button admin-button-secondary admin-button-compact"
+        data-testid="approval-gate-open-subject"
+        onClick={() => navigate(openable.href)}
+        type="button"
+      >
+        {openable.label}
+      </button>
+    </div>
+  ) : null
+  const status = approval.data?.status ?? gate.status
+  const publication = approval.data?.documentPublicationOutcome
+  const publicationResult = publication ? t(`child.approvalGate.document.${publication}`) : null
+  const statusLabel = t(`child.approvalGate.status${status.replace(/^./, (char) => char.toUpperCase())}`)
+  if (projectedReceipt) {
+    // A read here can authorize the subject link. Answering the request belongs to its original conversation.
+    return <div className="mt-2 text-sm" data-testid="approval-receipt">
+      {approval.data && clients.kind !== 'unknown' && <p>{readString(context, 'headline') ?? approval.data.reason}</p>}
+      <span>{approval.isError || clients.kind === 'unknown' ? t('child.approvalGate.approvalUnavailable') : statusLabel}</span>
+      {publicationResult && <p>{publicationResult}</p>}
+      {openSubject}
+    </div>
+  }
   // DeepCRM decides who may answer its own requests, and records a note with
   // the decision: its rows, viewer states and buttons are its own card's. The
   // request row's action decides as well as the card's, because a worker of
@@ -116,79 +195,138 @@ export const ApprovalGate = ({
     gate.action === APPROVAL_ACTIONS.deepCrmToolContinue
     || approval.data?.action === APPROVAL_ACTIONS.deepCrmToolContinue
   ) {
-    return (
-      <DeepCrmApprovalCard
-        approval={approval.data ?? null}
-        gateStatus={gate.status}
-        isError={approval.isError}
-      />
-    )
+    return <>{messageContent}
+      <Suspense fallback={requestCardFallback}>
+        <DeepCrmApprovalCard
+          approval={approval.data ?? null}
+          gateStatus={gate.status}
+          isError={approval.isError}
+          isRetrying={approval.isFetching}
+          onRetry={() => { void approval.refetch() }}
+        />
+      </Suspense>
+    </>
   }
 
-  const copy = resolutionKeys[resolution]
-  const context = approval.data?.context ?? null
+  if (gate.action === APPROVAL_ACTIONS.clientsBatchSend) {
+    return <>{messageContent}<Suspense fallback={requestCardFallback}>
+      <OutreachApprovalCard active={Boolean(active)} approval={approval.data}
+        failed={approval.isError} onRetry={() => { void approval.refetch() }} />
+    </Suspense></>
+  }
+
+  // A customer run's proposal is drawn from its entry as the viewer reads it, never from the stored sentence.
+  if (gate.action === APPROVAL_ACTIONS.clientsRecordApply) {
+    return <Suspense fallback={requestCardFallback}>
+      <CommsRecordApprovalCard context={approval.data?.context} fallback={comms('records.cardFallback')} />
+    </Suspense>
+  }
+
   // Server-authored: a plain-language description beats the tool id, and the
   // audience line is what the person is really being asked about.
-  const headline = readString(context, 'headline')
-  const audience = readString(context, 'audience')
-  const details = isMailSend ? null : readString(context, 'inputSummary')
+  const advertising = readString(context, 'advertisingOperation')
+  const uploadClient = readString(context, 'advertisingHandoffProjectId')
+  const showAssets = advertising === 'adgoes_asset_upload_begin' && approval.data?.status === 'approved' &&
+    context?.['advertisingUploadReady'] === true &&
+    Boolean(me?.user.id && readString(context, 'advertisingHandoffOwner') === me.user.id) &&
+    uploadClient && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/iu.test(uploadClient)
+  const providerAuthorization = advertising === 'adgoes_platform_account_connect' && approval.data?.status === 'approved' &&
+    me?.user.id && readString(context, 'advertisingHandoffOwner') === me.user.id
+    ? readString(context, 'advertisingAuthorizationUrl') : null
+  const headline = advertising ? recruits('advertising.operations.' + advertising) : readString(context, 'headline')
+  const audience = advertising ? recruits('advertising.' + (context?.['advertisingSpend'] === true ? 'spend' : 'exact'))
+    : readString(context, 'audience')
+  const details = isMailSend || isTicketPublication ? null : readString(context, 'inputSummary')
   const boundaryReason = readString(context, 'boundaryReason')
   const reason = approval.data?.reason
-  const canApprove = !isMailSend || Boolean(mailDraft.data)
+  const canApprove = clients.kind !== 'unknown' && (!isMailSend || Boolean(mailDraft.data))
+    && (!isTicketPublication || (ticketDraft.isSuccess && ticketDraft.data.state === 'pending'
+      && ticketDraft.data.files.every((file) => readyFiles.approvalId === gate?.approvalId
+        && readyFiles.ids.includes(file.id))))
   // Which agent is asking. The same resolution the audit trail uses, for the
-  // same reason: an id answers nothing about whether to say yes.
-  const asker = approval.data?.agentId
-    ? resolveActor('agent', approval.data.agentId)
-    : null
-  const pageId = readString(context, 'pageId')
-  const spaceId = readString(context, 'spaceId')
-  const openable = gate.action === 'knowledge.page.publish' && pageId && spaceId
-    ? { href: `/knowledge-base?spaceId=${spaceId}&pageId=${pageId}`, label: t('child.approvalGate.openPage') }
-    : gate.action === 'agent.todo_template.publish' && approval.data?.agentId
-      ? { href: `/admin/agents/${approval.data.agentId}?tab=activity`, label: 'Open to-dos' }
-      : null
-
-  const submit = () => {
+  // same reason: an id answers nothing about whether to say yes, so an agent the
+  // surface cannot name (a family chat has no agent directory) is left out.
+  const resolvedAsker = approval.data?.agentId ? resolveActor('agent', approval.data.agentId) : null
+  const asker = resolvedAsker?.named ? resolvedAsker : null
+  const submit = (resolution: Resolution) => {
     resolve.mutate(
       { id: gate.approvalId, resolution },
       {
         onError: (error) => {
+          if (error instanceof ApiClientError && error.code === 'DOCUMENT_REVIEW_REQUIRED') {
+            pushToast({ title: t('child.approvalGate.statusExpired'), body: t('child.approvalGate.document.review_required') })
+            return
+          }
           pushToast({ body: formErrorMessage(error, t('child.approvalGate.resolveError')), title: t('child.approvalGate.resolveError') })
         },
-        onSuccess: () => {
-          setConfirmOpen(false)
+        onSuccess: (row) => {
           pushToast({
-            body: resolution === 'approved' ? t('child.approvalGate.agentContinue') : t('child.approvalGate.actionRejected'),
-            title: resolution === 'approved' ? t('child.approvalGate.actionApproved') : t('child.approvalGate.actionRejectedTitle'),
+            body: resolution === 'approved' ? '' : t('child.approvalGate.actionRejected'),
+            title: row?.documentPublicationOutcome ? t(`child.approvalGate.document.${row.documentPublicationOutcome}`)
+              : resolution === 'approved' ? t('child.approvalGate.actionApproved') : t('child.approvalGate.actionRejectedTitle'),
           })
         },
       },
     )
   }
 
-  return (
+  if (usesMailForm) {
+    // The card names its kind before the request itself is read, so the email
+    // form loads beside that read and is there when the request can be answered.
+    if (gate.status === 'pending') MailApprovalForm.preload()
+    if (!active) return null
+    return <><Suspense fallback={mailFormFallback}>
+      <MailApprovalForm draft={mailDraft.data} loading={mailDraft.isLoading} failed={mailDraft.isError}
+        pending={resolve.isPending} error={resolve.isError ? t('child.approvalGate.resolveError') : null}
+        onSend={() => resolve.mutate({ id: gate.approvalId, resolution: 'approved' })}
+        onCancel={() => resolve.mutate({ id: gate.approvalId, resolution: 'rejected' })} />
+    </Suspense>
+      {clients.conversationPath ? <button className="admin-button admin-button-secondary mt-2" type="button"
+        onClick={() => navigate(clients.conversationPath!)}>{comms('sender.openConversation')}</button> : null}</>
+  }
+
+  return <>
+    {clients.kind === 'unknown' ? null : messageContent}
     <section
       className="mt-2 max-w-2xl rounded-lg border border-[color:var(--warning-border)] bg-[color:var(--warning-soft)] p-3"
       data-testid="approval-gate"
     >
       <p className="text-[11px] font-semibold uppercase text-[color:var(--tx3)]">
-        {t('child.approvalGate.needsApproval')}
+        {status === 'approved' ? t('child.approvalGate.actionApproved')
+          : status === 'pending' ? t('child.approvalGate.needsApproval') : statusLabel}
         {asker ? <span className="ml-1 normal-case font-normal">· <ActorName actor={asker} /></span> : null}
       </p>
       <p className="mt-1 text-sm font-semibold text-[color:var(--tx)]">
-        {headline ?? reason ?? fallbackHeadline(gate, t)}
+        {clients.kind === 'unknown' ? t('child.approvalGate.approvalUnavailable')
+          : publicationResult ?? headline ?? reason ?? (status === 'pending' ? fallbackHeadline(gate, t) : null)}
       </p>
       {audience ? (
         <p className="mt-1 text-sm font-semibold leading-5 text-[color:var(--tx2)]">
           {audience}
         </p>
       ) : null}
+      {advertising && context ? <AdvertisingApprovalTerms context={context} /> : null}
+      {advertising && context ? ([
+        ['creative', context['advertisingCreative']], ['targeting', context['advertisingTargeting']], ['asset', context['advertisingAsset']],
+        ['providerTerms', context['advertisingBudgetTerms']],
+      ] as const).map(([key, value]) => value && typeof value === 'object' ? <div className="mt-2" key={key}>
+        <p className="text-sm font-semibold">{recruits('advertising.terms.' + key)}</p>
+        <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-xs">{JSON.stringify(value, null, 2)}</pre>
+      </div> : null) : null}
       {boundaryReason ? (
         <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
-          {t('child.approvalGate.boundaryPrompt')} {boundaryReason}
+          {/* A send's reason is its own sentence; the prompt belongs to a note's automated review. */}
+          {isMailSend ? boundaryReason : `${t('child.approvalGate.boundaryPrompt')} ${boundaryReason}`}
         </p>
       ) : null}
-      {details ? (
+      {details && isContentPreview ? (
+        <pre
+          className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded border border-[color:var(--sep)] bg-[color:var(--overlay-weak)] p-2 text-[11px] leading-4 text-[color:var(--tx2)]"
+          data-testid="approval-gate-content"
+        >
+          {details}
+        </pre>
+      ) : details ? (
         <div className="mt-2">
           <button
             className="text-[11px] font-semibold text-[color:var(--tx3)]"
@@ -208,23 +346,36 @@ export const ApprovalGate = ({
       {/* The doorway to the thing being decided. It used to sit on the
           approvals list; it belongs with the question, because "should this be
           published" is not answerable without being able to open it. */}
-      {openable ? (
-        <div className="mt-2">
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            data-testid="approval-gate-open-subject"
-            onClick={() => navigate(openable.href)}
-            type="button"
-          >
-            {openable.label}
-          </button>
-        </div>
-      ) : null}
+      {providerAuthorization?.startsWith('https://') && <a className="admin-button admin-button-secondary admin-button-compact"
+        href={providerAuthorization} target="_blank" rel="noopener noreferrer">{recruits('advertising.openProvider')}</a>}
+      {showAssets && uploadClient && <a className="admin-button admin-button-secondary admin-button-compact"
+        href={'https://app.adgoes.live/assets?projectId=' + encodeURIComponent(uploadClient)}
+        target="_blank" rel="noopener noreferrer">{recruits('advertising.openAssets')}</a>}
+      {openSubject}
       {active && isMailSend && mailDraft.data ? (
         <MailboxSendApprovalPreview draft={mailDraft.data} />
       ) : null}
+      {isTicketPublication && context?.['publicationUnconfirmed'] === true && !ticketDraft.isSuccess ? (
+        <p className="mt-2 text-xs text-[color:var(--danger-text)]" role="status">
+          {t('child.approvalGate.publicationUnknown')}
+        </p>
+      ) : null}
+      {isTicketPublication && context?.['publicationPosted'] === true && !ticketDraft.isSuccess ? (
+        <p className="mt-2 text-xs text-[color:var(--tx3)]">
+          {t(context?.['publicationNotCopied'] === true
+            ? 'child.approvalGate.publicationNotCopied' : 'child.approvalGate.publicationPosted')}
+        </p>
+      ) : null}
+      {isTicketPublication && ticketDraft.isSuccess
+        ? <TicketPublicationApprovalPreview draft={ticketDraft.data} onFileState={onFileState} /> : null}
+      {active && isTicketPublication && ticketDraft.isLoading ? (
+        <Skeleton className="mt-2" label={t('child.approvalGate.ticketDraftLoading')} variant="detail" />
+      ) : null}
+      {active && isTicketPublication && ticketDraft.isError ? (
+        <p className="mt-2 text-xs text-[color:var(--danger-text)]">{t('child.approvalGate.ticketDraftUnavailable')}</p>
+      ) : null}
       {active && isMailSend && mailDraft.isLoading ? (
-        <p className="mt-2 text-xs text-[color:var(--tx3)]">{t('child.approvalGate.loadingFullEmail')}</p>
+        <Skeleton className="mt-2" label={t('child.approvalGate.loadingFullEmail')} variant="detail" />
       ) : null}
       {active && isMailSend && mailDraft.isError ? (
         <p className="mt-2 text-xs text-[color:var(--danger-text)]">
@@ -236,37 +387,30 @@ export const ApprovalGate = ({
       ) : null}
       {active ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <TabBar<Resolution>
-            ariaLabel={t('child.approvalGate.decision')}
-            items={[
-              { label: t('child.approvalGate.approve'), value: 'approved' },
-              { label: t('child.approvalGate.reject'), value: 'rejected' },
-            ]}
-            onChange={setResolution}
-            role="radiogroup"
-            size="sm"
-            value={resolution}
-          />
           <button
-            className={[
-              'inline-flex h-8 items-center justify-center rounded-md px-3 text-xs font-semibold',
-              resolution === 'approved'
-                ? 'bg-[var(--accent)] text-[var(--on-accent)]'
-                : 'border border-[var(--danger-border)] bg-[var(--panel)] text-[var(--danger-text)]',
-            ].join(' ')}
-            data-testid="approval-gate-open-confirm"
-            disabled={resolve.isPending || (resolution === 'approved' && !canApprove)}
-            onClick={() => setConfirmOpen(true)}
+            className="admin-button admin-button-primary"
+            data-testid="approval-gate-approve"
+            disabled={resolve.isPending || !canApprove}
+            onClick={() => submit('approved')}
             type="button"
           >
-            {t(`child.approvalGate.${copy.action}`)}
+            {t(isMailSend ? 'child.approvalGate.send' : 'child.approvalGate.approve')}
+          </button>
+          <button
+            className="admin-button admin-button-secondary"
+            data-testid="approval-gate-cancel"
+            disabled={resolve.isPending}
+            onClick={() => submit('rejected')}
+            type="button"
+          >
+            {t('child.approvalGate.cancel')}
           </button>
         </div>
-      ) : (
+      ) : status === 'pending' || isTicketPublication ? (
         <p className="mt-2 text-xs font-semibold text-[color:var(--tx3)]">
-          {t(`child.approvalGate.status${(approval.data?.status ?? gate.status).replace(/^./, (char) => char.toUpperCase())}`)}
+          {statusLabel}
         </p>
-      )}
+      ) : null}
       {/* Stopping the asking belongs here, not on a separate settings trip:
           somebody who wants their assistant running their diary should not
           confirm every entry. It never applies to a schedule or an automation. */}
@@ -276,7 +420,7 @@ export const ApprovalGate = ({
             <span>{t('child.approvalGate.stopEmailAsking')}</span>
             <select
               aria-label={t('child.approvalGate.durationAria')}
-              className="rounded border border-[color:var(--sep)] bg-[color:var(--panel)] px-1.5 py-0.5 text-[11px] text-[color:var(--tx)]"
+              className="admin-select rounded border border-[color:var(--sep)] bg-[color:var(--panel)] px-1.5 py-0.5 text-[11px] text-[color:var(--tx)]"
               disabled={!canApprove || grant.isPending || resolve.isPending}
               onChange={(event) =>
                 setDuration(event.target.value as ApprovalDuration)
@@ -327,37 +471,6 @@ export const ApprovalGate = ({
           </p>
         </div>
       ) : null}
-      <Dialog
-        description={reason ?? t('child.approvalGate.agentWaiting', { tool: gate.toolName })}
-        dismissDisabled={resolve.isPending}
-        onClose={() => setConfirmOpen(false)}
-        open={confirmOpen}
-        title={t(`child.approvalGate.${copy.title}`)}
-      >
-        <div className="text-sm text-[color:var(--tx2)]">
-          {resolution === 'approved'
-            ? t('child.approvalGate.approveResume')
-            : t('child.approvalGate.rejectEnd')}
-        </div>
-        <div className="flex justify-end gap-2 pt-5">
-          <button
-            className="admin-button admin-button-secondary"
-            disabled={resolve.isPending}
-            onClick={() => setConfirmOpen(false)}
-            type="button"
-          >
-            {t('child.approvalGate.cancel')}
-          </button>
-          <button
-            className={['admin-button', resolution === 'approved' ? 'admin-button-primary' : 'admin-button-danger'].join(' ')}
-            disabled={resolve.isPending || (resolution === 'approved' && !canApprove)}
-            onClick={submit}
-            type="button"
-          >
-            {resolve.isPending ? t('child.approvalGate.resolving') : t(`child.approvalGate.${copy.action}`)}
-          </button>
-        </div>
-      </Dialog>
     </section>
-  )
+  </>
 }

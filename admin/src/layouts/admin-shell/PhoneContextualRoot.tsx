@@ -5,8 +5,9 @@ import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { getPhoneTabRootPath } from '../../navigation/phone-navigation'
 
 const ROOT_TITLES: Record<string, string> = {
+  '/finance': 'finance',
   '/channels': 'channels', '/comms': 'comms', '/admin': 'admin', '/settings': 'settings',
-  '/knowledge-base': 'knowledge', '/projects': 'projects',
+  '/knowledge-base': 'knowledge', '/projects': 'projects', '/dev': 'dev',
 }
 
 // Contextual lists are root screens on every single-column host.
@@ -15,7 +16,7 @@ export const PhoneContextualRoot = ({ children }: { children: ReactNode }) => {
   const { pathname } = useLocation()
   const root = getPhoneTabRootPath(pathname) ?? pathname
   return (
-    <div className="flex h-full min-w-0 flex-1 flex-col overflow-clip bg-[color:var(--main)] [&>aside]:w-full [&>aside]:border-r-0">
+    <div className="phone-contextual-root flex h-full min-w-0 flex-1 flex-col overflow-clip bg-[color:var(--main)] [&>aside]:w-full [&>aside]:border-r-0">
       <ScreenHeader title={t(`screenRoots.${ROOT_TITLES[root] ?? 'channels'}`)} />
       {children}
     </div>

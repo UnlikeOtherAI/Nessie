@@ -1,0 +1,192 @@
+import { z } from 'zod'
+
+import { DevEnvironmentSchema } from './dev-work.js'
+import { WorkingHoursSchema } from './working-hours.js'
+
+/**
+ * Dev › Machines: what a computer may be used for, when, and how much of it is
+ * taken (docs/plans/2026-12-07-dev-on-t3/overview.md). A machine here is a
+ * paired computer (`Executor`); the same record carries its Dev settings.
+ */
+
+const time = z.string().datetime()
+const percent = z.number().finite().min(0).max(100)
+const bytes = z.number().finite().nonnegative()
+
+/** A person's own workstation, or a machine the team keeps for its work. */
+export const DevMachineKindSchema = z.enum(['personal', 'team'])
+export type DevMachineKind = z.infer<typeof DevMachineKindSchema>
+
+/** The two things a machine can be made available for, switched separately. */
+export const DevUseSchema = z.enum(['sessions', 'builds'])
+export type DevUse = z.infer<typeof DevUseSchema>
+
+export const DevPlatformSchema = z.enum(['macos', 'windows', 'linux'])
+export type DevPlatform = z.infer<typeof DevPlatformSchema>
+
+/**
+ * When a use applies. `within` means inside the listed hours; `outside` means
+ * every other time, which is how "20:00 to 07:00 and weekends" is written:
+ * outside Monday to Friday 07:00 to 20:00. In `outside` mode a day with no
+ * hours is usable all day.
+ */
+export const DevHoursSchema = z.object({
+  mode: z.enum(['within', 'outside']),
+  hours: WorkingHoursSchema,
+}).strict()
+export type DevHours = z.infer<typeof DevHoursSchema>
+
+/** One use: on or off, and its hours; `hours: null` is any time. */
+export const DevUseAvailabilitySchema = z.object({
+  enabled: z.boolean(),
+  hours: DevHoursSchema.nullable(),
+}).strict()
+export type DevUseAvailability = z.infer<typeof DevUseAvailabilitySchema>
+
+export const DEV_MAX_SESSIONS_LIMIT = 64
+
+/** What the machine's owner (or a team admin, for a team machine) decides. */
+export const DevMachineSettingsSchema = z.object({
+  kind: DevMachineKindSchema,
+  sessions: DevUseAvailabilitySchema,
+  builds: DevUseAvailabilitySchema,
+  /** Coding sessions that may run here at once, sub-agent threads included. */
+  maxSessions: z.number().int().min(1).max(DEV_MAX_SESSIONS_LIMIT),
+  /** A personal computer takes team tickets only while this is on. */
+  lendToTeam: z.boolean(),
+}).strict()
+export type DevMachineSettings = z.infer<typeof DevMachineSettingsSchema>
+
+export const DevMachineSettingsUpdateSchema = DevMachineSettingsSchema.partial().strict()
+  .refine((value) => Object.keys(value).length > 0, { message: 'EMPTY_UPDATE' })
+export type DevMachineSettingsUpdate = z.infer<typeof DevMachineSettingsUpdateSchema>
+
+/**
+ * Why a machine is not taking a use right now. One vocabulary for the Machines
+ * page, the "Run on…" list, a refused start and the agent's capacity read.
+ */
+export const DevAdmissionReasonSchema = z.enum([
+  'offline',
+  'turned_off',
+  'owner_paused',
+  'work_paused',
+  'sessions_off',
+  'builds_off',
+  'outside_hours',
+  'slots_full',
+  'not_lent',
+  'platform_mismatch',
+  'pinned_elsewhere',
+  'no_access',
+])
+export type DevAdmissionReason = z.infer<typeof DevAdmissionReasonSchema>
+
+/** A use right now: open, or closed for one reason, and when that next changes. */
+export const DevUseNowSchema = z.object({
+  available: z.boolean(),
+  reason: DevAdmissionReasonSchema.nullable(),
+  /** The next instant hours or a timed pause change the answer; null when none is scheduled. */
+  changesAt: time.nullable(),
+}).strict()
+export type DevUseNow = z.infer<typeof DevUseNowSchema>
+
+/** "Pause everything now": who paused all work on the machine, and until when. */
+export const DevPauseSchema = z.object({
+  pausedAt: time,
+  /** Null means until somebody resumes it. */
+  until: time.nullable(),
+  by: z.object({ kind: z.enum(['person', 'agent']), name: z.string().max(200) }).strict().nullable(),
+}).strict()
+export type DevPause = z.infer<typeof DevPauseSchema>
+
+export const DevPauseBodySchema = z.object({ until: time.nullable() }).strict()
+export type DevPauseBody = z.infer<typeof DevPauseBodySchema>
+
+/** One thing running on a machine, named by its ticket where it has one. */
+export const DevMachineWorkSchema = z.object({
+  sessionId: z.string().min(1).max(200),
+  source: z.enum(['t3', 'native']),
+  title: z.string().max(300),
+  ticket: z.object({
+    taskId: z.string().uuid(),
+    key: z.string().max(40),
+    title: z.string().max(300),
+  }).strict().nullable(),
+}).strict()
+export type DevMachineWork = z.infer<typeof DevMachineWorkSchema>
+
+/** An account's remaining allowance, without its name: the agent never sees who it is. */
+export const DevAllowanceSchema = z.object({
+  label: z.string().max(100),
+  provider: z.string().max(40),
+  remainingPercent: percent,
+  resetsAt: time.nullable(),
+}).strict()
+export type DevAllowance = z.infer<typeof DevAllowanceSchema>
+
+export const DevMachineSchema = z.object({
+  id: z.string().uuid(),
+  label: z.string().max(200),
+  os: DevPlatformSchema.nullable(),
+  /** The computer's own status, as the Computers list says it. */
+  status: z.string().max(40),
+  viewer: z.object({ owns: z.boolean(), canManage: z.boolean() }).strict(),
+  settings: DevMachineSettingsSchema,
+  pause: DevPauseSchema.nullable(),
+  sessions: z.object({ running: z.number().int().nonnegative(), limit: z.number().int().positive() }).strict(),
+  now: z.object({ sessions: DevUseNowSchema, builds: DevUseNowSchema }).strict(),
+  /** The latest reading the computer sent; null when it has sent none or it is stale. */
+  load: z.object({
+    cpu: percent.nullable(),
+    memoryUsedBytes: bytes.nullable(),
+    memoryTotalBytes: bytes.positive().nullable(),
+    cores: z.number().int().positive().nullable(),
+    capturedAt: time,
+  }).strict().nullable(),
+  /** What runs here. Empty for a personal computer the viewer does not own. */
+  work: z.array(DevMachineWorkSchema).max(DEV_MAX_SESSIONS_LIMIT),
+}).strict()
+export type DevMachine = z.infer<typeof DevMachineSchema>
+
+export const DevMachinesResponseSchema = z.object({ machines: z.array(DevMachineSchema).max(200) }).strict()
+export type DevMachinesResponse = z.infer<typeof DevMachinesResponseSchema>
+
+// ─── Placement: which machine works a ticket ─────────────────────────────
+
+/** What a person said about where a ticket's work may run. Absent means no preference. */
+export const DevPlacementSchema = z.object({
+  platform: DevPlatformSchema.nullable(),
+  pinnedMachineId: z.string().uuid().nullable(),
+}).strict()
+export type DevPlacement = z.infer<typeof DevPlacementSchema>
+
+export const DevPlacementOptionSchema = z.object({
+  machineId: z.string().uuid(),
+  label: z.string().max(200),
+  kind: DevMachineKindSchema,
+  os: DevPlatformSchema.nullable(),
+  eligible: z.boolean(),
+  reason: DevAdmissionReasonSchema.nullable(),
+  changesAt: time.nullable(),
+  sessions: z.object({ running: z.number().int().nonnegative(), limit: z.number().int().positive() }).strict(),
+}).strict()
+export type DevPlacementOption = z.infer<typeof DevPlacementOptionSchema>
+
+/** `GET /api/v1/executors/dev/placement/:taskId`: the preference and every machine with its reason. */
+export const DevPlacementViewSchema = z.object({
+  placement: DevPlacementSchema,
+  canEdit: z.boolean(),
+  /** Team machines first, then the viewer's own, then lent ones; eligible before not. */
+  options: z.array(DevPlacementOptionSchema).max(200),
+}).strict()
+export type DevPlacementView = z.infer<typeof DevPlacementViewSchema>
+
+export const DevCapacityEnvironmentSchema = DevEnvironmentSchema.pick({ id: true, projects: true })
+export const DevAgentCapacitySchema = z.object({
+  machines: z.array(DevMachineSchema.pick({ id: true, label: true, sessions: true, now: true, load: true }).extend({
+    kind: DevMachineKindSchema, platform: DevPlatformSchema.nullable(), allowances: z.array(DevAllowanceSchema),
+    environments: z.array(DevCapacityEnvironmentSchema),
+  })),
+  unassignedEnvironments: z.array(DevCapacityEnvironmentSchema),
+  placement: DevPlacementSchema.nullable(),
+}).strict()

@@ -5,6 +5,9 @@ import {
   A1Schema,
   SPREADSHEET_LIMITS,
   SpreadsheetBatchSummarySchema,
+  SpreadsheetAppliedBatchSchema,
+  SpreadsheetBootstrapSchema,
+  SpreadsheetOpBatchInputSchema,
   SpreadsheetPresenceFrameSchema,
   SpreadsheetSelectionSchema,
   columnIndexToLabel,
@@ -14,6 +17,49 @@ import {
   presenceColorFor,
   selectionCellCount,
 } from '../spreadsheet.js'
+
+describe('spreadsheet binary transport', () => {
+  const snapshot = SpreadsheetBootstrapSchema.shape.snapshot
+  const diffs = SpreadsheetOpBatchInputSchema.shape.diffs
+
+  it('accepts multi-megabyte snapshots and diffs without regexp exhaustion', () => {
+    const encoded = Buffer.alloc(7 * 1024 * 1024, 0xa5).toString('base64')
+    assert.equal(snapshot.parse({ seq: 1, bytes: encoded }).bytes, encoded)
+    assert.equal(diffs.parse(encoded), encoded)
+    assert.equal(SpreadsheetAppliedBatchSchema.shape.diffs.parse(encoded), encoded)
+    assert.equal(SpreadsheetAppliedBatchSchema.shape.diffs.parse(null), null)
+  })
+
+  it('retains empty payloads, both padding lengths and the complete alphabet', () => {
+    for (const encoded of ['', 'Zg==', 'Zm8=', 'Zm9v', '+/8=', '////', 'Zh==']) {
+      assert.equal(diffs.parse(encoded), encoded)
+    }
+  })
+
+  it('refuses malformed length, alphabet and padding with a base64 issue', () => {
+    for (const encoded of [
+      'A', 'AA', 'AAA', 'A===', '====', 'AA=A', 'AA==AAAA', 'AAAA====',
+      'AAAA\n', 'AAA\n', 'AA=\n', 'AAA\r', 'AAA\u2028', 'AAA ', 'AA-_', 'éAAA', 'AAA\0',
+    ]) {
+      const parsed = snapshot.safeParse({ seq: 1, bytes: encoded })
+      assert.equal(parsed.success, false, JSON.stringify(encoded))
+      if (!parsed.success) {
+        assert.deepEqual(parsed.error.issues[0], {
+          code: 'invalid_string', validation: 'base64', message: 'Invalid base64', path: ['bytes'],
+        })
+      }
+    }
+  })
+
+  it('still rejects corruption at either end and inside a large payload', () => {
+    const encoded = Buffer.alloc(7 * 1024 * 1024, 0xa5).toString('base64')
+    for (const offset of [0, Math.floor(encoded.length / 2), encoded.length - 1]) {
+      const corrupted = `${encoded.slice(0, offset)}!${encoded.slice(offset + 1)}`
+      assert.equal(diffs.safeParse(corrupted).success, false)
+    }
+    assert.equal(diffs.safeParse(encoded.slice(1)).success, false)
+  })
+})
 
 describe('A1 addressing', () => {
   it('round-trips column labels', () => {

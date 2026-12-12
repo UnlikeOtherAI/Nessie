@@ -60,9 +60,7 @@ Requires SSH access to the host and the Cloudflare full-token env var.
    docker compose -f infrastructure/compose/docker-compose.prod.yml \
      run --rm --no-deps nessie-api pnpm --filter @nessie/api prisma:migrate:deploy
    docker compose -f infrastructure/compose/docker-compose.prod.yml \
-     run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:connectors
-   docker compose -f infrastructure/compose/docker-compose.prod.yml \
-     run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:apps
+     run --rm --no-deps nessie-api pnpm --filter @nessie/api sync:apps
    docker compose -f infrastructure/compose/docker-compose.prod.yml \
      run --rm --no-deps nessie-api pnpm --filter @nessie/api reconcile
    docker compose -f infrastructure/compose/docker-compose.prod.yml up -d
@@ -96,13 +94,13 @@ Requires SSH access to the host and the Cloudflare full-token env var.
    ```sh
    docker compose -f infrastructure/compose/docker-compose.prod.yml logs nessie-api 2>&1 | grep bootstrap
    ```
-   Open `https://app.nessie.works/bootstrap?token=<token>` and create the
+   Open `https://nessie.works/bootstrap?token=<token>` and create the
    owner account. The token has a 15-minute TTL; restart the `api` service to
    mint a fresh one.
 
 ### Granting the first super-admin
 
-The `/api/v1/billing-platform/push/*` credential-management endpoints, and the
+The `/api/platform/push/*` credential-management endpoints, and the
 push-credentials admin page that uses them, are gated by the platform-level
 `users.super_admin` flag. After the owner account exists, grant that tier from
 the deployed tree:
@@ -121,9 +119,14 @@ docker compose -f infrastructure/compose/docker-compose.prod.yml run --rm nessie
   pnpm --filter @nessie/cli exec tsx src/index.ts revoke-super-admin owner@example.com
 ```
 
+For a bound UOA account, grant or revoke with `uoa:<subject>` or
+`user:<local-id>`. Plain email selectors only match unbound local accounts.
+`list-super-admins` prints a copyable `uoa:<subject>` for bound accounts. The CLI does not read copied profile fields or fetch a profile without
+an original scoped human proof. Local accounts retain their local display.
+
 ### Branding the sign-in screen
 
-`GET /api/v1/identity/brand/logo` is public and unauthenticated: it paints the sign-in
+`GET /api/brand/logo` is public and unauthenticated: it paints the sign-in
 screen for everybody reaching the instance, whatever organisation they belong
 to. That makes it **instance** state, so the organisation whose logo it carries
 is designated out of band by the instance operator — the same reasoning, and
@@ -153,7 +156,7 @@ and known. Before sign-in nobody knows which organisation the visitor belongs
 to — and an instance routinely holds many — so `/login` renders the visitor's
 own last built-in theme, or Sandstone. That is the same claim on the same
 shared screen the instance brand exists to keep out of one tenant's hands. See
-[docs/plans/2026-09-05-organisation-custom-theme.md](../plans/2026-09-05-organisation-custom-theme.md)
+[docs/done/2026-09-05-organisation-custom-theme.md](../done/2026-09-05-organisation-custom-theme.md)
 §4.3. Migration
 `20260816100000_organization_instance_brand` backfills the designation on a
 single-organisation instance, replacing the earlier implicit rule ("the

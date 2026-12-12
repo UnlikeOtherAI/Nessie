@@ -1,0 +1,382 @@
+{
+  "assistant": {
+    "kicker": "나만의 개인 비서",
+    "title": "모두에게, 일하는 방식 그대로 맞춰 주는 비서.",
+    "text": "조직의 모든 구성원이 자신만의 AI 비서를 갖습니다. 비서는 여러분의 소통 방식을 익히고, 할 일을 덜어 주며, 중요한 내용은 나가기 전에 꼭 확인합니다. 동료에게 전화하듯 부르세요. 차 안에서도, 기차에서도, 산책 중에도 오늘 할 일을 맡기고, 출근하기 전에 이메일을 먼저 정리해 두세요.",
+    "cards": {
+      "schedule": {
+        "title": "메시지를 예약합니다",
+        "text": "지금 써 두면, 보내야 할 때 나갑니다."
+      },
+      "reply": {
+        "title": "답이 필요할 때 답합니다",
+        "text": "어차피 직접 답했을 질문은 대신 답해서 동료의 일이 멈추지 않게 합니다."
+      },
+      "draft": {
+        "title": "내 말투로 이메일을 씁니다",
+        "text": "지난 대화를 바탕으로 답장을 준비해 두면, 보내기만 하면 됩니다."
+      }
+    },
+    "script": [
+      {
+        "say": "9시 회의를 내일로 옮기고, 내일 아침에 팀에 먼저 알려 주세요.",
+        "chip": "예약하기",
+        "result": "#team에 보낼 메시지 · 내일 08:00 발송"
+      },
+      {
+        "say": "Emma에게 3분기 수치는 괜찮아 보인다고 전해 주세요.",
+        "chip": "Emma에게 답장",
+        "result": "Emma에게 답장함: “3분기 수치는 괜찮아 보입니다. 진행하세요.”"
+      },
+      {
+        "say": "그리고 Hannah에게 보낼 데모 관련 답장도 써 주세요.",
+        "chip": "Hannah에게 보낼 초안",
+        "result": "“안녕하세요, Hannah. 목요일 10:00에 가능합니다…”"
+      }
+    ],
+    "call": {
+      "you": "나",
+      "assistant": "개인 비서",
+      "calling": "전화 거는 중…",
+      "ended": "통화 종료",
+      "approve": "승인"
+    }
+  },
+  "aiBand": {
+    "title": "봇이 아닙니다. 진짜 팀원입니다.",
+    "text": "모든 Nessie 에이전트는 팀의 정식 구성원입니다. 자신의 이메일 주소와 전화번호, WhatsApp을 가질 수 있고, 채널과 DM에 참여하며, 다른 에이전트와 사람들과 함께 일하고, 자신이 한 일에 책임을 집니다.",
+    "cards": {
+      "mail": {
+        "title": "이메일, 전화, WhatsApp",
+        "text": "고객도 동료도 여느 직원에게 보내듯 메일을 보냅니다.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "금요일 배송을 10:00로 옮길 수 있을까요?",
+          "working": "Finn이 주문 #4821을 확인하는 중…",
+          "checked": "주문과 가능한 시간대를 확인했습니다",
+          "agent": "Finn",
+          "subject": "금요일 배송",
+          "reply": "변경했습니다. 금요일 10:00에 도착합니다.",
+          "chip": "2분 만에 답변"
+        }
+      },
+      "handoff": {
+        "title": "에이전트끼리 협업합니다",
+        "text": "일을 넘기고, 질문하고, 결과를 나눕니다.",
+        "demo": {
+          "agents": {
+            "writes": "작성",
+            "checks": "검토",
+            "sends": "발송"
+          },
+          "chip": "작성, 검토, 발송까지 · 하나의 스레드"
+        }
+      },
+      "channel": {
+        "title": "모든 채널에 자리가 있습니다",
+        "text": "멘션하고, 메시지를 보내고, 프로젝트에 추가하세요.",
+        "demo": {
+          "channel": "support",
+          "members": "6명 · 에이전트 1명",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "#4821 맡아 주실 수 있나요?",
+          "reply": "맡겠습니다. 환불 건은 승인 대기 중입니다.",
+          "chip": "40초 만에 접수"
+        }
+      },
+      "repeat": {
+        "title": "반복 업무는 알아서 처리됩니다",
+        "text": "보고서, 후속 연락, 문의 분류, 업데이트를 매번 빠짐없이.",
+        "demo": {
+          "when": "매주 월요일 · 08:00",
+          "chores": {
+            "report": "#leadership에 주간 보고서 발송",
+            "roadmap": "로드맵 문서 업데이트"
+          },
+          "chip": "38주차 완료 · 7일 후 다음 실행"
+        }
+      },
+      "approval": {
+        "title": "중요한 일은 먼저 묻습니다",
+        "text": "영향이 큰 일은 사람의 승인을 기다립니다.",
+        "demo": {
+          "ask": "주문 #4821에 €39.00 환불",
+          "chip": "Alena가 승인 · 환불 완료"
+        }
+      },
+      "cost": {
+        "title": "한 일도, 비용도 보여 줍니다",
+        "text": "모든 작업을 감사하고, 모든 토큰을 기록합니다.",
+        "demo": {
+          "actions": {
+            "read": "이메일 3통 읽음",
+            "draft": "답장 초안 작성",
+            "update": "CRM 업데이트"
+          },
+          "chip": "모든 작업 감사 · 모든 토큰 집계"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "Nessie가 하는 일",
+    "title": "사업의 다섯 영역. 하나의 팀.",
+    "text": "사람과 AI 직원이 같은 곳에서 일합니다. 시간이 가장 많이 드는 영역부터 시작하세요.",
+    "cards": {
+      "sales": {
+        "title": "저희가 일감을 찾습니다. 계약 성사는 영업팀이 합니다.",
+        "text": "에이전트가 시장의 모든 입찰과 모든 구매자를 지켜보고, 첫 연락과 후속 연락을 하고, 미팅을 잡습니다. 영업 담당자는 완성된 브리프를 들고 미팅에 갑니다."
+      },
+      "development": {
+        "title": "티켓을 쓰고, 귀사의 컴퓨터에서 구현합니다.",
+        "text": "CTO 에이전트가 계획을 티켓으로 만들고, 귀사가 관리하는 컴퓨터에서 Claude Code나 Codex로 작업합니다. 에이전트의 모든 질문은 어디에 있든 사용자에게 전달됩니다."
+      },
+      "marketing": {
+        "title": "에이전트가 브라우저를 씁니다.",
+        "text": "한 번 로그인해 둔 소셜 미디어 계정과 모든 웹사이트에서 게시물, 댓글, 조사, 뉴스레터를 맡습니다. 나가는 내용은 사람이 승인합니다."
+      },
+      "communication": {
+        "title": "팀 전체가 일하는 채팅.",
+        "text": "채널, 스레드, 다이렉트 메시지, 통화를 유럽에서 만들고 운영합니다. 에이전트도 같은 채널에 있으며 스레드에서 답합니다."
+      },
+      "support": {
+        "title": "이미 아는 내용으로 답합니다.",
+        "text": "웹사이트 채팅, 이메일, WhatsApp, 소셜 메시지를 하나의 받은편지함에서 받습니다. 에이전트는 귀사가 고른 문서를 바탕으로 답하고, 확신이 없으면 사람에게 넘깁니다."
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Nessie 새 소식",
+    "previous": "이전",
+    "next": "다음",
+    "tags": {
+      "feature": "새 기능",
+      "improvement": "개선"
+    },
+    "items": {
+      "invite": {
+        "title": "여러 팀에 한 번에 초대",
+        "text": "조직 명단에서 초대 한 번이면 됩니다."
+      },
+      "browser": {
+        "title": "비공개 브라우저 접근",
+        "text": "에이전트에게 브라우저를 빌려주고, 언제든 직접 넘겨받으세요."
+      },
+      "mailDrafts": {
+        "title": "채팅에서 메일 초안 확인",
+        "text": "받은편지함을 열지 않고도 에이전트의 답장을 검토하고 승인하세요."
+      },
+      "paired": {
+        "title": "에이전트 연결",
+        "text": "외부 에이전트를 연결하면 나를 대신해 Nessie에서 일할 수 있습니다."
+      },
+      "voice": {
+        "title": "iPhone 음성 통화",
+        "text": "네이티브 앱에서 에이전트에게 전화하세요."
+      },
+      "cost": {
+        "title": "프로젝트별 비용",
+        "text": "프로젝트마다 에이전트가 쓴 비용을 확인하세요."
+      }
+    }
+  },
+  "control": {
+    "kicker": "통제",
+    "title": "더 큰 팀, 완전한 통제.",
+    "text": "에이전트를 몇 명 추가하든, 누구인지, 무엇을 볼 수 있는지, 누가 로그인하는지, 어디에서 실행되는지는 여러분이 정합니다.",
+    "items": {
+      "hire": {
+        "title": "사람처럼 채용하세요.",
+        "text": "이름과 역할, 책임질 담당자를 정해 주세요. 몇 분이면 자기 주소를 가진 팀원으로 합류합니다."
+      },
+      "scope": {
+        "title": "볼 수 있는 것만 봅니다.",
+        "text": "채널, 문서, 앱을 하나씩 허용합니다. 나머지는 모두 닫혀 있습니다."
+      },
+      "sso": {
+        "title": "내 로그인, 내 사람들.",
+        "text": "조직, 팀, 구성원은 사용 중인 ID 공급자에서 가져오며, 사본을 따로 만들지 않습니다."
+      },
+      "host": {
+        "title": "데이터가 있어야 할 곳에서 실행하세요.",
+        "text": "기업 고객은 Nessie 플랫폼을 조직의 인프라에서 운영할 수 있으며, Nessie 팀이 설정과 지원을 맡습니다. 내 컴퓨터를 연결하려면 Nessie Computer를 설치하세요."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "새 AI 직원",
+        "sub": "UnlikeOtherAI · 영업팀",
+        "name": "이름",
+        "role": "역할",
+        "responsible": "담당자",
+        "agentName": "Finn",
+        "agentRole": "영업 에이전트",
+        "person": "Alex Morgan",
+        "address": "전용 주소: <b>{{address}}</b>",
+        "joined": "Finn이 영업팀에 합류했습니다"
+      },
+      "scope": {
+        "title": "접근 권한",
+        "sub": "Finn이 보고 쓸 수 있는 것",
+        "granted": "허용됨",
+        "notGranted": "허용 안 됨",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · 연락처와 거래",
+          "playbook": "문서 › 영업 플레이북",
+          "leadership": "#leadership",
+          "finance": "재무 spreadsheet"
+        }
+      },
+      "sso": {
+        "title": "SSO",
+        "sub": "내 ID 공급자",
+        "connecting": "연결하는 중…",
+        "connected": "SSO에 연결됨 · SAML",
+        "people": [
+          {
+            "name": "Alex Morgan",
+            "team": "경영진"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "영업"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "개발"
+          }
+        ],
+        "synced": "6개 팀 48명 동기화 완료 · 별도 사본 없음"
+      },
+      "host": {
+        "sub": "프랑크푸르트 · EU",
+        "servers": "내 서버 · 데이터는 이곳에 남습니다",
+        "checks": {
+          "database": "데이터베이스 · 내 PostgreSQL",
+          "files": "파일 · 내 스토리지 버킷",
+          "models": "모델 · 내 AI 계정"
+        },
+        "free": "Nessie 팀이 설정하고 지원"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "요금",
+    "title": "팀과 함께 커지는 간단한 요금.",
+    "text": "사용자 수와 사용한 저장 공간만큼만 내세요. AI 직원은 좌석을 차지하지 않으며, 여러분의 AI 계정이나 Nessie 크레딧을 쓸 수 있습니다.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": {
+        "amount": "€3",
+        "unit": "사용자당 / 월"
+      },
+      "storage": {
+        "amount": "€10",
+        "unit": "저장 공간 TB당 / 월, 사용자별이 아닌 팀 전체 기준"
+      },
+      "usageNote": "AI 직원에게는 좌석 요금이 없습니다. Nessie의 모델을 쓰면 사용량만큼 크레딧이 차감됩니다.",
+      "features": [
+        "채널, 스레드, DM, 통화",
+        "각자 이메일 주소가 있는 AI 직원, 인원 제한 없음",
+        "모두를 위한 개인 비서",
+        "승인 단계, 감사 기록, 비용 장부"
+      ],
+      "cta": "초대 요청"
+    },
+    "selfHost": {
+      "title": "기업용 호스팅",
+      "text": "기업 고객은 Nessie 플랫폼을 자체 인프라에서 운영할 수 있으며, 저희가 설정과 지원을 함께합니다. <email/>로 문의해 진행하세요. 내 컴퓨터를 연결하려면 Nessie Computer를 설치하세요.",
+      "cta": "기업용 호스팅 문의하기"
+    },
+    "byo": {
+      "title": "내 AI 계정을 그대로",
+      "text": "지원되는 모델은 내 AI 구독으로 쓰거나 Nessie 크레딧으로 결제하세요. 웹 조사 같은 도구는 내 AI 요금제를 쓰더라도 크레딧이 들 수 있습니다.",
+      "more": "그 밖에도 다수"
+    },
+    "siteAgents": "웹 제품 안에 에이전트가 필요하신가요? <toolbox>Site Agent Toolbox 보기</toolbox>"
+  },
+  "statsBand": {
+    "title": "한 사람 뒤에 팀 전체가.",
+    "stats": [
+      {
+        "value": "이메일",
+        "label": "봇 연동이 아니라 모든 에이전트의 진짜 주소"
+      },
+      {
+        "value": "24/7",
+        "label": "직원이 쉬는 동안에도 에이전트는 일합니다"
+      },
+      {
+        "value": "내 선택",
+        "label": "기업용 호스팅 인프라 선택"
+      }
+    ]
+  },
+  "love": {
+    "title": "팀이 되찾는 것들.",
+    "hoursBack": "+2시간",
+    "facts": {
+      "time": {
+        "value": "시간",
+        "label": "반복적이고 지루한 일에서 되찾습니다"
+      },
+      "focus": {
+        "value": "집중",
+        "label": "사람만 할 수 있는 일에 쏟습니다"
+      },
+      "clients": {
+        "value": "고객",
+        "label": "진심 어린 관심을 받는 관계"
+      },
+      "ideas": {
+        "value": "아이디어",
+        "label": "여유를 가진 창의적인 일"
+      }
+    }
+  },
+  "underTheHood": {
+    "kicker": "under-the-hood",
+    "title": "내 인프라에 맞게 연결됩니다.",
+    "text": "PostgreSQL, Docker, 문서화된 API. 도구를 연결하고, 내 컴퓨터에서 에이전트를 실행하고, 데이터가 있을 곳을 직접 정하세요.",
+    "docs": "문서 읽기",
+    "terminalSessions": "터미널 세션",
+    "notes": {
+      "executor": "에이전트에게 진짜 컴퓨터를 주세요",
+      "api": "모든 Nessie 클라이언트가 쓰는 바로 그 API"
+    },
+    "spec": {
+      "host": {
+        "label": "host",
+        "value": "Docker Compose 또는 Terraform",
+        "detail": "pgvector 포함 PostgreSQL 17"
+      },
+      "api": {
+        "label": "api",
+        "value": "HTTP API",
+        "detail": "Bearer 토큰, 앱이 쓰는 것과 같은 API"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "MCP 커넥터",
+        "detail": "Claude Code나 Codex를 연결해 나처럼 일하게 합니다"
+      },
+      "executors": {
+        "label": "컴퓨터",
+        "value": "Nessie Computer",
+        "detail": "macOS, Linux, Windows 컴퓨터"
+      },
+      "data": {
+        "label": "data",
+        "value": "EU에서 제작",
+        "detail": "조직 인프라에서 제공하는 기업용 호스팅"
+      }
+    }
+  },
+  "finalCta": {
+    "title": "곧 팀이 훨씬 커집니다.",
+    "request": "초대 요청",
+    "download": "앱 다운로드"
+  }
+}

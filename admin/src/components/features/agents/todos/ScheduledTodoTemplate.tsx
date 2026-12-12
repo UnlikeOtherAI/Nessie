@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../../../lib/api-client'
 import { useCreateAgentTrigger } from '../../../../facades/triggers/hooks'
 import { triggerUrl } from '../../../../facades/alerts/trigger-url'
+import { triggerStateSentence } from '../../../../lib/status-sentences'
 
 type ScheduledTodoTemplateProps = {
   agent: AgentRecord
@@ -31,7 +32,7 @@ export const ScheduledTodoTemplate = ({
       >
         {trigger.status === 'error' || trigger.status === 'needs_reauthorization'
           ? t('todos.scheduleNeedsRepair', { status: t(`triggerStatus.${trigger.status}`, { ns: 'agents' }) })
-          : t('todos.scheduleRepeats', { name: trigger.name ?? t('todos.schedule', { ns: 'agents' }), status: t(`triggerStatus.${trigger.status}`, { ns: 'agents' }) })}
+          : t('todos.scheduleRepeats', { name: trigger.name ?? t('todos.schedule', { ns: 'agents' }), status: trigger.done ? triggerStateSentence(trigger).label : t(`triggerStatus.${trigger.status}`, { ns: 'agents' }) })}
       </Link>
     )
   }
@@ -91,21 +92,33 @@ const ScheduledTodoTemplateForm = ({
   }
 
   return (
-    <div className="flex flex-wrap items-end gap-2 rounded-lg border border-[color:var(--sep)] p-2">
-      <label className="grid gap-1 text-xs text-[color:var(--tx2)]">
+    <div className="grid min-w-0 gap-3 border-t border-[color:var(--sep)] pt-3 sm:flex sm:flex-wrap sm:items-end sm:gap-2">
+      <label className="grid min-w-0 gap-1 text-xs text-[color:var(--tx2)]">
         {t('todos.scheduleChannel')}
-        <select className="admin-input admin-input-compact" onChange={(event) => setChannelId(event.target.value)} value={channelId}>
+        <select
+          className="admin-input admin-input-compact w-full min-w-0 max-w-full sm:w-auto"
+          onChange={(event) => setChannelId(event.target.value)}
+          value={channelId}
+        >
           {boundChannels.map((channel) => <option key={channel.id} value={channel.id}>{channel.label}</option>)}
         </select>
       </label>
-      <label className="grid gap-1 text-xs text-[color:var(--tx2)]">
+      <label className="grid min-w-0 gap-1 text-xs text-[color:var(--tx2)] sm:w-auto">
         {t('todos.scheduleEveryHours')}
-        <input className="admin-input admin-input-compact w-24" min="1" onChange={(event) => setIntervalHours(event.target.value)} type="number" value={intervalHours} />
+        <input
+          className="admin-input admin-input-compact w-full min-w-0 sm:w-24"
+          min="1"
+          onChange={(event) => setIntervalHours(event.target.value)}
+          type="number"
+          value={intervalHours}
+        />
       </label>
-      <button className="admin-button admin-button-primary" disabled={!channelId || createTrigger.isPending} onClick={() => void create()} type="button">
-        {createTrigger.isPending ? t('todos.scheduling') : t('todos.schedule')}
-      </button>
-      <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">{t('todos.editor.cancel')}</button>
+      <div className="flex flex-wrap gap-2">
+        <button className="admin-button admin-button-primary" disabled={!channelId || createTrigger.isPending} onClick={() => void create()} type="button">
+          {createTrigger.isPending ? t('todos.scheduling') : t('todos.createSchedule')}
+        </button>
+        <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">{t('todos.editor.cancel')}</button>
+      </div>
       {error ? <p className="basis-full text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
     </div>
   )

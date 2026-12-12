@@ -7,10 +7,10 @@ import type { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 
 import { issueSessionToken } from '../src/auth/session.js'
-import { registerAuthLogoutRoute } from '../src/sections/identity/routes/auth-logout.js'
+import { registerAuthLogoutRoute } from '../src/routes/auth-logout.js'
 
 /**
- * Origin posture for `DELETE /api/v1/identity/auth/session` — the same rule the refresh
+ * Origin posture for `DELETE /api/auth/session` — the same rule the refresh
  * route already enforces, and the route that needs it most: logout is a
  * body-less DELETE, so no preflight ever runs, and the SameSite=None refresh
  * cookie (admin and API are sibling subdomains — deliberate) rides along on
@@ -29,7 +29,7 @@ const USER_ID = randomUUID()
 const SESSION_ID = randomUUID()
 const ALLOWED_ORIGIN = 'https://app.nessie.works'
 
-const bearer = issueSessionToken({
+const bearer = (await issueSessionToken({
   org: randomUUID(),
   proj: randomUUID(),
   providerId: 'uoa',
@@ -38,7 +38,7 @@ const bearer = issueSessionToken({
   sub: USER_ID,
   team: randomUUID(),
   tv: 1,
-}, AUTH_SECRET, 3600, SESSION_ID).token
+}, AUTH_SECRET, 3600, SESSION_ID)).token
 
 const buildApp = async (
   revoked: string[],
@@ -46,8 +46,7 @@ const buildApp = async (
 ) => {
   const app = Fastify({ logger: false })
   await app.register(cookie)
-  void app.register(async (scoped) => {
-    registerAuthLogoutRoute(scoped, {
+  registerAuthLogoutRoute(app, {
     authSecret: AUTH_SECRET,
     getAuthorizationToken: (request) => {
       const header = request.headers.authorization
@@ -71,7 +70,6 @@ const buildApp = async (
       return 1
     },
   } as never)
-  }, { prefix: '/api/v1/identity' })
   await app.ready()
   return app
 }
@@ -82,7 +80,7 @@ const logout = (
 ) =>
   app.inject({
     method: 'DELETE',
-    url: '/api/v1/identity/auth/session',
+    url: '/api/auth/session',
     headers: {
       authorization: `Bearer ${bearer}`,
       ...(origin ? { origin } : {}),

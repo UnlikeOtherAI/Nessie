@@ -1,0 +1,104 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "23B7GTLBN7.com.unlikeotherai.nessie",
+          "23B7GTLBN7.com.unlikeotherai.nessie.desktop"
+        ],
+        "components": [
+          {
+            "/": "/admin"
+          },
+          {
+            "/": "/admin/*"
+          },
+          {
+            "/": "/alerts"
+          },
+          {
+            "/": "/alerts/*"
+          },
+          {
+            "/": "/channels"
+          },
+          {
+            "/": "/channels/*"
+          },
+          {
+            "/": "/comms"
+          },
+          {
+            "/": "/comms/*"
+          },
+          {
+            "/": "/dev"
+          },
+          {
+            "/": "/dev/*"
+          },
+          {
+            "/": "/documents"
+          },
+          {
+            "/": "/documents/*"
+          },
+          {
+            "/": "/finance"
+          },
+          {
+            "/": "/finance/*"
+          },
+          {
+            "/": "/knowledge-base"
+          },
+          {
+            "/": "/knowledge-base/*"
+          },
+          {
+            "/": "/mail"
+          },
+          {
+            "/": "/mail/*"
+          },
+          {
+            "/": "/news"
+          },
+          {
+            "/": "/news/*"
+          },
+          {
+            "/": "/projects"
+          },
+          {
+            "/": "/projects/*"
+          },
+          {
+            "/": "/search"
+          },
+          {
+            "/": "/search/*"
+          },
+          {
+            "/": "/settings"
+          },
+          {
+            "/": "/settings/*"
+          },
+          {
+            "/": "/threads"
+          },
+          {
+            "/": "/threads/*"
+          },
+          {
+            "/": "/unread-messages"
+          },
+          {
+            "/": "/unread-messages/*"
+          }
+        ]
+      }
+    ]
+  }
+}

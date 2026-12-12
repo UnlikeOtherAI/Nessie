@@ -1,0 +1,36 @@
+{
+  "intro": "Enamik ettevõtteid kasutab tarkvara, mis on vanem kui selle kasutajad: halduspaneeli, broneerimissüsteemi või sisetööriista, mis ajab asja ära ja mida sel aastal välja ei vahetata. Digitaalne töötaja on Nessie agent, mis töötab selle tarkvara sees. Lisa lehele üks koodijupp ja selle kõrvale avaneb vestlus — ChatGPT-laadne abiline, mida su meeskond sellele tööriistale soovib, ilma et peaksid tööriista uuesti üles ehitama.",
+  "how": {
+    "title": "Kuidas see töötab",
+    "items": [
+      "<strong>Üks koodijupp.</strong> Registreeri Nessie Adminis saidi aadress ja kopeeri selle paigaldusskript. Lisa see üks skript oma veebirakendusse või halduspaneeli ning vestlus on igal lehel olemas.",
+      "<strong>See näeb lehte, mida inimene kasutab.</strong> Agent loeb ekraanil olevat — vormi, tabelit ja linke — ning tegutseb selle süsteemi kasutaja enda õigustega. Tal pole rohkem ligipääsu kui kasutajal.",
+      "<strong>See teeb asju ära.</strong> Kasutaja loal täidab see vorme, avab linke ja kasutab juhtnuppe: kahekümne klõpsuga töö saab tehtud ühe lausega.",
+      "<strong>See jätab töövõtted meelde.</strong> Haldur saab vestluse põhjal õpetada sellele korduvkasutatava toimingu — kuidas selles süsteemis tagasimakset teha või broneeringut muuta. Toiming vaadatakse enne salvestamist üle ning sellest eemaldatakse kõik inimese või kliendiga seotud üksikasjad.",
+      "<strong>Parandad seda üks kord.</strong> Ütle, mis sulle ei meeldinud, ja seda enam ei juhtu."
+    ],
+    "demo": {
+      "channel": "Sinu broneerimissüsteem · leheabiline",
+      "members": "1 inimene · 1 agent",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "tõsta Tanaka pere broneering vaarao toas pühapäeval kella 16-ks",
+      "reply": "Tehtud — broneering on tõstetud pühapäevale kell 16. Kinnituskiri ootab sinu heakskiitu.",
+      "chip": "Kolm vaadet, üks lause"
+    }
+  },
+  "team": {
+    "title": "See töötab koos kogu meeskonnaga, mitte selle asemel",
+    "text": "Digitaalne töötaja on samas Nessie tiimis sinu inimeste ja teiste agentidega. See, mida ta sinu halduspaneelis toimingute kohta õpib, on abiks ka kliendi kirjale vastavale tugiagendile ja CRM-i uuendavale müügiagendile. Ta saab liituda kanalitega ja talle saab vestluslõimes ülesande anda. Tööriista kasutav inimene otsustab alati, milliseid toiminguid agent tema nimel teeb."
+  },
+  "suite": {
+    "title": "Osa tervikust",
+    "text": "Digitaalsed töötajad tegutsevad kõrvuti Nessie ülejäänud võimalustega: <crm>CRM-i ja kliendikanalitega</crm>, <sales>müügiosakonnaga</sales> ning agentidega, kellel on oma e-posti aadressid ja telefoninumbrid. Restorani agent kontrollib laosüsteemist varusid ja küsib kolmapäeval, kas tellimus teha; kliiniku agent broneerib aja talle antud kalendrisüsteemis. Vaata ka <restaurant>restorani</restaurant>, <clinic>kliiniku</clinic> ja <estateAgents>kinnisvarabüroo</estateAgents> lehti."
+  },
+  "start": {
+    "title": "Alustamine",
+    "text": "Vestluses logitakse sisse UnlikeOtherAI-ga ja valitakse tiim, kes maksab mudeli kasutamise eest ning mille kehtivad mudeli- ja krediidireeglid rakenduvad. Tehniline seadistus — täpne lähtekoht, skript ja sama integratsiooni kasutav spikripaneel — on kirjeldatud lehel <siteAgents>saidiga ühendatavate agentide seadistamine</siteAgents>.",
+    "setUp": "Seadista digitaalne töötaja",
+    "talk": "Räägi enne meiega"
+  }
+}

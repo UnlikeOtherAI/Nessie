@@ -36,18 +36,21 @@
     "allAgents": "All agents",
     "allProjects": "All projects",
     "on": "On",
-    "turnedOff": "Turned off"
+    "turnedOff": "Turned off",
+    "done": "Done"
   },
   "detail": {
-    "takeOverOwner": "This schedule belongs to somebody else. Take it over explicitly to run it as yourself.",
-    "takeOverTeam": "Your active team differs from the one that created this schedule. Switch back to reauthorise it, or take it over here.",
+    "privateManualStart": "Private manual start",
+    "privateManualStartDescription": "Only you can see this start receipt in this team.",
+    "takeOverOwner": "Someone else authorised this trigger. Take over its authorisation to restart it with the agent’s access.",
+    "takeOverTeam": "Switch to the team where this trigger was set up to reauthorise it.",
     "back": "Back to Triggers",
     "trigger": "Trigger",
     "notFound": "This trigger could not be found. It may have been deleted.",
     "loadFailed": "Triggers could not be loaded.",
-    "accessDenied": "This trigger could not be opened. Only owners and the person who set it up can open it.",
+    "accessDenied": "This trigger could not be opened. It may have been deleted or you may not have access.",
     "loading": "Loading trigger…",
-    "reauthorizeFailed": "Failed to reauthorise this schedule.",
+    "reauthorizeFailed": "This trigger could not be reauthorised.",
     "fireFailed": "Failed to fire trigger.",
     "deleteFailed": "Failed to delete trigger.",
     "deleteBlocked": "This trigger has delivery history and cannot be deleted. Pause it instead.",
@@ -61,13 +64,18 @@
     "reauthorize": "Reauthorise",
     "firing": "Firing…",
     "runNow": "Run now",
-    "readOnly": "Only an organisation owner can change this trigger. You can set up its machine access below.",
-    "stopped": "This schedule has stopped",
+    "readOnly": "Only an organisation owner or admin can change this trigger.",
+    "stopped": "This trigger has stopped",
     "takeOver": "Take over and reauthorise",
     "fired": "Trigger fired — the run appears under recent deliveries below.",
+    "ticketTriggerRemoved": "Trigger removed",
+    "noAssignmentTrigger": "No trigger was configured for this assignment.",
+    "ticketStartQueued": "Ticket start queued.",
+    "deleteTicketWarning": "This stops the ticket automation and keeps its work history.",
     "deleteWarning": "Deleting a trigger cannot be undone. A trigger with delivery history cannot be deleted; pause it instead.",
     "deleteTitle": "Delete this trigger?",
-    "backToAutomations": "Back to Automations"
+    "backToAutomations": "Back to Automations",
+    "takeOverSentry": "Someone else authorised this Sentry webhook. Take over its authorisation to let it use your access to the destination project."
   },
   "relative": {
     "soon": "in <1 min",
@@ -105,18 +113,19 @@
     "once": "Once {{time}}",
     "oneOffUnscheduled": "One-off (no run scheduled)",
     "rolling": "Roll quiet runs into one status message",
-    "eachRun": "Post each run as a new message"
+    "eachRun": "Post each run as a new message",
+    "oneOff": "One-off"
   },
   "target": {
     "workflow": "Workflow {{id}}",
-    "agentInChannel": "{{agent}} in #{{channel}}",
+    "agentInChannel": "{{agent}} in {{channel}}",
     "agent": "agent {{id}}",
     "workflowLower": "workflow {{id}}",
     "unassigned": "unassigned"
   },
   "health": {
-    "uoaIdentityUnverifiable": "This schedule can no longer prove the UnlikeOtherAI identity it was created with, so it has stopped running. Reauthorise it to resume.",
-    "memberInactive": "The person this schedule runs as is no longer an active member of this organisation, so it has stopped running.",
+    "uoaIdentityUnverifiable": "Nessie could not verify who authorised this trigger. Reauthorise it to resume.",
+    "memberInactive": "The person who authorised this trigger is no longer an active member of the organisation.",
     "teamUnreachable": "The team this schedule runs in is no longer reachable for that person, so it has stopped running.",
     "channelAccessLost": "The person this schedule runs as is no longer in its target channel. Add them back, then resume this schedule.",
     "agentChannelAccessLost": "The agent is no longer in its target channel. Add the agent back, then resume this schedule.",
@@ -141,7 +150,8 @@
     "status": "Status",
     "type": "Type",
     "nextRun": "Next run",
-    "open": "Open"
+    "open": "Open",
+    "lastRan": "Last ran"
   },
   "picker": {
     "triggerType": "Trigger type",
@@ -164,6 +174,10 @@
     "webhookInstructions": "POST to this endpoint with the API key as a bearer token to fire the trigger.",
     "endpoint": "Endpoint",
     "apiKey": "API key",
+    "createSecret": "Create a secret",
+    "regenerateSecret": "Regenerate",
+    "secret": "Secret",
+    "secretFailed": "Could not save the secret.",
     "noApiKey": "No API key generated yet.",
     "recentDeliveries": "Recent deliveries",
     "noDeliveries": "No deliveries yet.",
@@ -213,7 +227,9 @@
     "pended": "Woke the agent in its thread; it runs after the run already working there.",
     "folded": "Added to a wake already waiting.",
     "wakeLimit": "Woken too often for this {{subject}}; the next wake after the limit covers what arrived meanwhile.",
-    "subject": "subject"
+    "subject": "subject",
+    "result": "Result",
+    "when": "When"
   },
   "fields": {
     "scheduleMode": "Schedule mode",
@@ -271,7 +287,16 @@
     "commentChannelNone": "No Facebook Page or Instagram account you may put an agent on is connected. Connect one in Clients › Channels.",
     "commentChannelHelp": "The agent answers new public comments on this channel’s posts. Everyone who can see a post sees its replies.",
     "commentModeSuggestHelp": "A person approves every public reply and hide on its card in the post’s thread.",
-    "commentModeAutomaticHelp": "The agent replies and hides on its own while whoever set it up still manages the channel."
+    "commentModeAutomaticHelp": "The agent replies and hides on its own while whoever set it up still manages the channel.",
+    "issueProject": "Project",
+    "issueProjectPlaceholder": "Choose a project",
+    "issueSource": "GitHub source",
+    "issueSourcePlaceholder": "Choose a connected repository",
+    "issueArrivalHelp": "Labels, comments and closing are written back to GitHub. Priority is kept in Nessie only.",
+    "issueSourceNone": "Connect a GitHub repository in this project’s Board settings → Connected sources, with Read & write.",
+    "issueOpenBoard": "Open project board in a new tab",
+    "issueInstructionsHelp": "The agent reads this each time a new issue arrives.",
+    "issueInstructionsExample": "For example: Label bugs and feature requests, set priority, and close clear duplicates with a link. Leave uncertain duplicates open."
   },
   "meta": {
     "bindAgentChannel": "Bind this agent to a channel first",
@@ -289,7 +314,9 @@
     "addAgentToPublicChannel": "Add this agent to a public project channel first",
     "documentChannelHint": "Only public project channels are listed: the agent reviews each change in a thread here, so everyone who can read the channel has to be able to read the documents it watches.",
     "ticketChannelHint": "Only public project channels are listed: every ticket gets its own work thread here, and everyone who can read a ticket has to be able to open it.",
-    "internalEventChannelHint": "Only public project channels are listed: the agent opens a thread here for every {{subject}}, and everyone who can read the channel can open it."
+    "internalEventChannelHint": "Only public project channels are listed: the agent opens a thread here for every {{subject}}, and everyone who can read the channel can open it.",
+    "privateHomeUnavailable": "Private agent home is unavailable",
+    "privateTicketHomeHint": "Work runs in your private agent home. Ticket readers see delegated progress, not this conversation."
   },
   "errors": {
     "nameRequired": "Trigger name is required.",
@@ -318,9 +345,7 @@
     "enableTrigger": "Enable trigger",
     "enabled": "Enabled",
     "cancel": "Cancel",
-    "saving": "Saving…",
     "creating": "Creating…",
-    "saveChanges": "Save changes",
     "createTrigger": "Create trigger"
   },
   "machineAccess": {
@@ -353,7 +378,7 @@
     "prepareAgain": "Prepare it again…",
     "setupDescription": "Your own machines, as you: pick one or two, then review the one card that says what you agree to.",
     "setupTitle": "Set up machine access",
-    "noPrivateMachine": "You have paired no private machine in this organisation. Pair one from Executors first.",
+    "noPrivateMachine": "You have not added a computer of your own in this organisation. Add one under Computers first.",
     "machinesLoadFailed": "Your machines could not be loaded.",
     "loadingMachines": "Loading your machines…",
     "machineCount": "Machines (one or two)",
@@ -431,7 +456,6 @@
       "working": "working",
       "position": ": position {{position}}",
       "machinesOffline": "the machines are offline",
-      "dailyLimit": "today’s spending limit is used up",
       "machinesBusy": "every machine is busy",
       "queued": "queued{{position}}, {{reason}}",
       "offline": "paused: {{machine}} is offline{{since}}",
@@ -449,24 +473,20 @@
       "not_administrator": "You no longer administer {{machine}}.",
       "no_reviewed_coding_sessions": "{{machine}} has no reviewed coding sessions. Configure Claude Code and approve the revision.",
       "offline": "{{machine}} is offline or paused. Bring it online first.",
-      "older_executor": "{{machine}} needs an executor update and an approved revision before it can work tickets.",
-      "no_turn_budget": "{{machine}} needs a Claude Code per-turn spending limit.",
-      "turn_budget_above_ticket": "{{machine}}’s per-turn budget exceeds the ticket limit.",
+      "older_executor": "{{machine}} needs a Nessie Computer update, approved on it, before it can work on tickets.",
+      "no_claude": "{{machine}} offers only Codex; unattended ticket work needs Claude Code.",
       "bypass_not_allowed": "{{machine}} may run commands without asking. Allow this explicitly to use it.",
       "root_missing": "{{machine}} lacks a selected coding folder.",
       "noFacts": "{{machine}} has no reviewed coding-sessions bridge.",
       "anyCommand": "Claude Code on {{machine}} runs any command without asking, which needs “{{option}}” ticked.",
-      "overBudget": "Claude Code on {{machine}} may spend {{turnUsd}} a turn, more than the {{ticketUsd}} a ticket may spend. Raise the ticket limit or lower its budget.",
       "missingRoot": "{{machine}} has no coding folder named {{roots}}."
     },
     "facts": {
-      "noTurnBudget": "no per-turn budget",
-      "turnBudget": "at most {{amount}} a turn",
       "canMerge": "can merge",
       "cannotMerge": "cannot merge, so tickets stop at an open pull request",
       "folder": "folder",
       "folders": "folders",
-      "summary": "Claude Code, {{budget}}, {{folders}} {{roots}}; {{merge}}"
+      "summary": "Claude Code, {{folders}} {{roots}}; {{merge}}"
     },
     "hourUnit_one": "hour",
     "hourUnit_other": "hours",
@@ -491,10 +511,6 @@
     "endWorkTitle": "Work ends when a ticket enters",
     "anyTodoColumn": "Any To do column",
     "anyDoneColumn": "Any Done column",
-    "limitsTitle": "Limits",
-    "wakesPerTicket": "Wakes per ticket",
-    "startsPerDay": "Tickets started per day",
-    "limitsHelp": "When a ticket uses its wakes the work stops; a person restarts it by moving the ticket out of and back into a start-work column.",
     "waitingMachineHours": "Hours to wait for an offline machine",
     "waitingMachineHelp": "Work whose machine goes offline pauses until it reconnects. After this many hours it is queued for another machine of its machine access, where a new coding session starts.",
     "quietWakeHint": "A safety net for work nothing else will wake: CI finishing, say, when the agent forgot to set a reminder.",
@@ -520,8 +536,8 @@
       "assignee": "A changed assignee"
     },
     "instructions": {
-      "hint": "Every wake shows the first section, then the one that matches why the agent woke.",
-      "title": "Instructions",
+      "hint": "Describe the process once: starting work, handling changes, checking progress and finishing.",
+      "title": "Workflow instructions",
       "moreSections": "More sections",
       "fillExamples": "Fill empty sections with the example",
       "labels": {
@@ -596,7 +612,8 @@
         "trigger_failed": "This trigger could not start work and was switched off. Its owner can see why and fix it on the Triggers page.",
         "machine_offline": "The machine working this ticket is offline, so the agent was not woken. Work resumes when it reconnects.",
         "limit_hours": "The ticket used all the hours allowed by machine access, so work stopped. Move it out of and back into a start-work column to continue.",
-        "limit_cost": "The ticket used its machine-access budget, so work stopped. Move it out of and back into a start-work column to continue."
+        "limit_cost": "The ticket used its machine-access budget, so work stopped. Move it out of and back into a start-work column to continue.",
+        "research_owned": "This agent still owns another company or an uncertain action. Resolve that work first."
       },
       "reentry": {
         "agent_origin": "Moved back by an agent, so work did not resume. A person who can edit the board can resume it.",
@@ -623,7 +640,8 @@
         "session_closed": "a coding session closed",
         "reminder": "a reminder",
         "quiet": "nothing else was scheduled",
-        "machine_back_online": "the machine came back online"
+        "machine_back_online": "the machine came back online",
+        "research_resumed": "the same company research resumed after pause"
       },
       "machineRefusal": {
         "policy_not_live": "Ran without a machine: the machine access for this trigger is no longer active.",
@@ -675,7 +693,11 @@
         "merged": "the ticket was merged",
         "mover_lost_access": "the person who moved it lost access",
         "trigger_disabled": "the trigger was turned off",
-        "identity_unverifiable": "the identity could not be verified"
+        "identity_unverifiable": "the identity could not be verified",
+        "goal_completed": "the explicit goal was completed",
+        "goal_stopped": "the person stopped the goal",
+        "research_complete": "the research evidence was handed over",
+        "research_effect_uncertain": "a CRM action is uncertain; this company stays held"
       },
       "headline": "{{agent}} · {{status}} · started {{time}}",
       "limitRemedy": "Move the ticket out of and back into a start-work column to continue.",
@@ -724,6 +746,7 @@
       "cancelling": "Cancelling…",
       "cancel": "Cancel",
       "startedBy": "Started by {{name}}",
+      "assignAgent": "Assign to {{agent}}",
       "openThread": "Open the work thread",
       "workHistory": "Work history ({{count}})",
       "ariaLabel": "Agent work on this ticket",
@@ -742,8 +765,8 @@
         "trigger_disabled": "This ticket’s trigger is off, so a message here wakes nobody.",
         "config_invalid": "This ticket’s trigger no longer matches its board, so a message here wakes nobody."
       },
-      "columnStartsTitle": "Moving a ticket here starts work with {{agents}}",
-      "columnStarts": "Moving here starts work: {{agents}}",
+      "columnStartsTitle": "Matching tickets moved here start work with {{agents}}",
+      "columnStarts": "Agent workflow: {{agents}}",
       "columnActions": "{{column}} column actions",
       "startWorkWithAgent": "Start work with an agent…",
       "triggerName": "Start work from {{column}}",
@@ -753,6 +776,34 @@
       "wakeCount_other": "· {{count}} of {{limit}} wakes",
       "stoppedWakes_few": "Stopped: {{count}} wakes used. {{remedy}}",
       "wakeCount_few": "· {{count}} of {{limit}} wakes"
+    },
+    "onAssignment": "Start when a ticket is assigned to this agent",
+    "typesTitle": "Ticket types",
+    "typesHint": "Leave all unchecked to include every ticket type.",
+    "workProject": "Work project",
+    "chooseWorkProject": "Choose a work project",
+    "privateAssignmentHint": "Work starts only when a person explicitly assigns this agent to a ticket.",
+    "research": {
+      "title": "One company at a time",
+      "hint": "Optional. Let a named coordinator queue company tickets for this researcher.",
+      "enable": "Enable sponsored company research",
+      "authority": "The person who authorises this workflow sponsors these CRM actions. Their current access is checked for each action. Pause the rule to hold its company.",
+      "coordinator": "Coordinator",
+      "chooseAgent": "Choose the coordinator",
+      "reviewColumn": "Ready for review column",
+      "chooseColumn": "Choose a Review column",
+      "reviewRule": "Coordinator’s review rule",
+      "chooseRule": "Choose its ticket rule",
+      "unnamedRule": "Unnamed ticket rule",
+      "toolsHint": "Choose only existing granted CRM actions. This approval does not turn tools on. Mark read-only actions explicitly so they can check uncertain results.",
+      "readbackTool": "Read-only action: may check an uncertain result",
+      "loadFailed": "Current agents, rules or CRM actions could not be loaded. Retry before saving.",
+      "indexing": "Dossiers keep their full text and links. This workflow skips AI embeddings for its dossier saves. Open the full document from its ticket or CRM link; automatic semantic recall is not promised.",
+      "local": "Set this researcher’s own local model in Settings first. Missing or offline local inference holds the company without a cloud fallback.",
+      "incomplete": "Choose the coordinator, Review column, review rule, permitted CRM actions and at least one read-only action.",
+      "authorityRefused": "The original sponsor and current team, board, local model and CRM permissions must be available. Sign in as that sponsor or correct the marked choices.",
+      "authorityUnavailable": "The original sponsor’s authority is unavailable. This company stays held; retry when the authority service is available.",
+      "authorityMissing": "A person must explicitly sponsor this board workflow. Agents and paired credentials cannot opt in."
     }
   },
   "document": {
@@ -928,6 +979,143 @@
           "limit_reached": "The agent already replied as often as a post allows in this window, so it was not woken."
         }
       }
+    },
+    "newsletter": {
+      "activity": {
+        "label": "Recipients open, click or unsubscribe from a newsletter",
+        "description": "Wakes the agent with what the recipients of a newsletter it follows up on did since it was last told: who clicked which link, who opened, who unsubscribed and why. Each campaign has its own thread.",
+        "subject": "campaign",
+        "listensTo": "The newsletters this agent follows up on, chosen in Clients › Newsletter"
+      }
+    },
+    "board": {
+      "issue_arrived": {
+        "label": "New GitHub issue",
+        "description": "Wakes the agent to label, prioritise and check new issues for duplicates. Existing issues are skipped.",
+        "subject": "issue",
+        "skip": {
+          "backlog": "The issue predates this trigger; imported backlog is skipped.",
+          "issue_unavailable": "The issue is no longer open on this board."
+        }
+      }
     }
+  },
+  "managedSource": {
+    "title": "Connected sources",
+    "guestBooking": "Guest booking",
+    "responder": "Clients channel responder",
+    "service": "Clients service request",
+    "inbound": "Incoming agent email"
+  },
+  "emailReceived": {
+    "readAccessRequired": "This agent needs mailbox read access and enabled mail tools before it can review arrivals.",
+    "openAccountAccess": "Open account Access",
+    "label": "Email received",
+    "intro": "Choose a mailbox and what {{name}} does when email arrives.",
+    "mailbox": "Mailbox",
+    "chooseMailbox": "Choose a mailbox",
+    "action": "What happens next",
+    "review": "Review email",
+    "draft": "Prepare a reply",
+    "automatic": "Reply automatically",
+    "correspondent": "Reply only to emails from",
+    "chooseCorrespondent": "Choose the address that gets replies.",
+    "correspondentHelp": "Replies are sent from {{address}}.",
+    "sourceUnavailable": "Mailbox no longer available",
+    "sourceError": "The current email source could not be checked.",
+    "retry": "Try again",
+    "routingConflict": "New email in this mailbox’s Inbox already goes somewhere else.",
+    "clientsRoles": "Clients roles",
+    "clientsInstructions": "Clients replies use the agent’s saved instructions.",
+    "instructionsLink": "Open Instructions",
+    "legacy": "Existing notification. Its saved mailbox filter and instructions are preserved; no automatic-reply approval is added.",
+    "sourceLocked": "This trigger keeps its saved mailbox and address.",
+    "sourceActive": "Receives Inbox email",
+    "sourceInactive": "Not receiving Inbox email",
+    "sourceDraft": "Clients prepares customer replies for review.",
+    "sourceAutomatic": "Clients replies to customer email automatically.",
+    "readOnly": "This Clients account is read-only. It cannot send replies.",
+    "sourceBlocked": "A generic incoming reader owns Inbox arrivals. Review Incoming mail actions in this account.",
+    "managedInClients": "Manage this source in Clients",
+    "anotherAgent": "Another agent",
+    "destinationConflict": "This watch already posts in another private conversation. Open its trigger to change it.",
+    "automaticUnavailable": "Automatic replies are not available for this provider.",
+    "loading": "Loading triggers…",
+    "loadError": "Triggers could not be loaded.",
+    "destinationUnavailable": "Choose a readable channel in this team where the agent is already present.",
+    "destinationJoinRequired": "The person who set up this email trigger needs to join this channel. Open the channel, then try again.",
+    "openChannelToJoin": "Open channel to join",
+    "chooseAddress": "Choose an address",
+    "answeredBy": "{{name}} already answers new email in Inbox.",
+    "inboxOff": "New email in Inbox is set to No action.",
+    "answerInstead": "Let {{name}} answer instead"
+  },
+  "personal": {
+    "description": "Your computer sends this task’s AI requests to OpenAI on your ChatGPT plan. Nessie adds no inference fee.",
+    "error": "Couldn’t change this permission. Check the current account and try again.",
+    "status": {
+      "source_unavailable": "Your ChatGPT computer, account or permissions need attention.",
+      "not_connected": "This agent no longer has your ChatGPT connection selected."
+    },
+    "label": "Let {{name}} use your ChatGPT plan for this scheduled task while your computer is on",
+    "labelNoName": "Use your ChatGPT plan for this scheduled task while your computer is on",
+    "waiting": "Waiting for you to allow it on {{computer}}",
+    "waitingNoName": "Waiting for you to allow it on your computer",
+    "openComputer": "Open computer"
+  },
+  "sentry": {
+    "name": "Sentry",
+    "source": "Webhook source",
+    "generic": "Other service",
+    "mode": "Send to Nessie",
+    "newIssues": "New and regressed issues",
+    "everyEvent": "Every error event",
+    "costHint": "One ticket and initial analysis per Sentry issue. Repeat events update its evidence without another model run; regressions get at most one follow-up per day.",
+    "businessHint": "Every error event requires Sentry Business or Enterprise. Use new issues to keep webhook traffic low.",
+    "organisation": "Sentry organisation",
+    "project": "Nessie project",
+    "chooseProject": "Choose a project",
+    "board": "Board",
+    "chooseBoard": "Choose a board",
+    "type": "Ticket type",
+    "chooseType": "Choose a ticket type",
+    "routes": "Route Sentry projects to epics",
+    "projectSlug": "Sentry project",
+    "addRoute": "Add a Sentry project",
+    "removeRoute": "Remove route",
+    "secret": "Sentry client secret",
+    "secretSaved": "Client secret saved. Paste a new one to replace it.",
+    "secretNeeded": "Paste the client secret from your Sentry internal integration.",
+    "saveSecret": "Save client secret",
+    "secretUpdated": "Client secret updated.",
+    "secretFailed": "Could not save the client secret.",
+    "endpoint": "Webhook URL",
+    "endpointAfterSave": "Create the trigger to get its webhook URL.",
+    "setup": "In Sentry, create an internal integration and subscribe to issue webhooks. For every-event mode, also subscribe to error webhooks. Paste this URL into the integration.",
+    "invalid": "Choose an organisation, project, board, ticket type and an epic for each Sentry project.",
+    "secretRequired": "Enter the Sentry client secret."
+  },
+  "visibility": {
+    "label": "Who it is for",
+    "private": "Private",
+    "team": "Team-wide",
+    "privateHelp": "Only you see this trigger. It runs as you, so the agent can use the files and connected accounts you can.",
+    "teamHelp": "Organisation owners and admins with access to this agent can see this trigger. Automatic runs and Run now use the agent’s access in this team.",
+    "privateTitle": "Only you see this trigger, and it runs with your access",
+    "privateFact": "Private. Only you see it, and it runs with your access to files and connected accounts.",
+    "teamFact": "Team-wide. Automatic runs use the agent’s access in this team.",
+    "teamRunNowFact": "Team-wide. Automatic runs and Run now use the agent’s access in this team.",
+    "sentryFact": "Team-wide. Nessie checks the authoriser’s access to the destination project before filing Sentry issues.",
+    "webhookReconnect": "This webhook is now private. Create a secret on its page. The previous key no longer works.",
+    "webhookSignedReconnect": "This webhook is now private. Update your integration with the new signing secret. The previous secret no longer works.",
+    "webhookSigningSecret": "New signing secret",
+    "webhookSigningSecretHelp": "Enter a different signing secret with at least 16 characters. After saving, update the sending integration with it.",
+    "webhookSigningSecretReused": "Enter a different signing secret to make this webhook private."
+  },
+  "weeklyProjection": {
+    "label": "Post my weekly calendar count",
+    "description": "{{cron}} ({{zone}}). Publish only the number of events starting in the preceding 168 hours on my personal calendar to the protected channel {{channel}}. This replaces the scheduled run. Turning it off stops future posts. Existing posts stay in the channel.",
+    "stale": "This permission no longer matches the task. Turn it off before granting permission again.",
+    "error": "Permission could not be changed. Review the task and try again."
   }
 }

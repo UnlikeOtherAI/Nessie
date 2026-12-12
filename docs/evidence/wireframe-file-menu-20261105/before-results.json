@@ -1,0 +1,26 @@
+[
+  {
+    "width": 1440,
+    "baseline": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "baseline": true,
+    "errors": []
+  },
+  {
+    "scope": "project",
+    "baseline": true,
+    "fileNavigation": false,
+    "reload": false,
+    "errors": []
+  },
+  {
+    "scope": "readonly",
+    "baseline": true,
+    "fileNavigation": false,
+    "reload": false,
+    "errors": []
+  }
+]

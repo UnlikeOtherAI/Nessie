@@ -7,7 +7,7 @@ one-line summary and points here; **this file is the rule.**
 
 ## Reply threads (#233)
 
-`Thread` is a conversation *container* (channel → named threads); Slack-style *reply threads* live one level deep on messages: `Message.rootMessageId` (nullable self-FK; replies to replies attach to the same root), with materialized per-root `replyCount`/`lastReplyAt`/`replyParticipantIds` updated atomically via `@nessie/runtime` `applyReplyBookkeeping` in the message-create transaction, and `MessageThreadFollow` per (user, root) with auto-follow on participate (author the root, reply, or be mentioned in a reply) plus explicit unfollow. Reply visibility inherits the container; deleted roots tombstone and keep their replies; "Also send to #channel" posts an inline top-level copy carrying `metadata.replyBroadcast.rootMessageId`. Message-create accepts `rootMessageId` (validated same-container top-level root); list defaults to top-level posts and takes `?rootMessageId=` for paginated replies; realtime adds `message.reply` + `message.reply.meta`. In a room with other people in it, a run triggered by a message replies **into that message's reply thread** by default (root = `triggerMessage.rootMessageId ?? triggerMessage.id`) — a room whose only person is the one talking answers in its main chat instead (see "One-on-one rooms" below) — and thread-following scopes to that reply thread; the legacy DeepWater launcher handoff and external-agent paths stay top-level and byte-identical. **A DeepWater research lives under its research card:** its results, notices and hidden wake kickoffs are posted at `card.rootMessageId ?? card.id` (`deepWaterReplyRoot`), so a woken agent's run answers in that reply thread, because placement follows its kickoff's root. The one exception is a notice about a person's brief that was never launched: the room was never shown it, so it goes top-level to the requester's own Personal Assistant conversation ([deepwater.md](deepwater.md) → "Delivery"). **Where a run replies and what it reads are separate questions** (`resolveReplyRootMessageId` vs `resolveConversationRootMessageId`): the conversation window narrows to a reply thread only when the trigger message is *itself* a reply. A run answering a top-level message is starting a reply thread, not sitting in one, so it reads the channel thread — scoping it to its own trigger would leave it a one-message window with no history. Admin: reply-summary bar under roots and a deep-linkable right-hand thread panel (`/channels/:id/threads/:threadId/replies/:rootId`); how it presents per layout, and how it closes, is the navigation framework's call ([docs/navigation/overview.md](../navigation/overview.md) §7, "The reply thread panel on `split`"). Reply-unread counters (#212) and the Threads inbox (#213) build on `MessageThreadFollow`.
+`Thread` is a conversation *container* (channel → named threads); Slack-style *reply threads* live one level deep on messages: `Message.rootMessageId` (nullable self-FK; replies to replies attach to the same root), with materialized per-root `replyCount`/`lastReplyAt`/`replyParticipantIds` updated atomically via `@nessie/runtime` `applyReplyBookkeeping` in the message-create transaction, and `MessageThreadFollow` per (user, root) with auto-follow on participate (author the root, reply, or be mentioned in a reply) plus explicit unfollow. Reply visibility inherits the container; deleted roots tombstone and keep their replies; "Also send to #channel" posts an inline top-level copy carrying `metadata.replyBroadcast.rootMessageId`. Message-create accepts `rootMessageId` (validated same-container top-level root); list defaults to top-level posts and takes `?rootMessageId=` for paginated replies; realtime adds `message.reply` + `message.reply.meta`. In a room with other people in it, a run triggered by a message replies **into that message's reply thread** by default (root = `triggerMessage.rootMessageId ?? triggerMessage.id`) — a room whose only person is the one talking answers in its main chat instead (see "One-on-one rooms" below) — and thread-following scopes to that reply thread; the legacy DeepWater launcher handoff and external-agent paths stay top-level and byte-identical. **A DeepWater research lives under its research card:** its results, notices and hidden wake kickoffs are posted at `card.rootMessageId ?? card.id` (`deepWaterReplyRoot`), so a woken agent's run answers in that reply thread, because placement follows its kickoff's root. The one exception is a notice about a person's brief that was never launched: the room was never shown it, so it goes top-level to the requester's own Personal Assistant conversation ([deepwater.md](deepwater.md) → "Delivery"). **Where a run replies and what it reads are separate questions, and the reply root answers only the first** (`resolveReplyRootMessageId`): the exchange it names is always read, and the room is read besides. Every run reads its conversation through two windows, one transcript (`loadConversation`): the *room window* is the container thread — its main chat and every reply thread in it, `system` rows excluded — under the step rule (`conversationWindowSize`), and a run with a reply root also reads that root's *exchange window* — the root, its replies, and a main-chat message that answered one of its cards — sized by its own count through the same rule, so a thread returned to after sixty messages is still read whole. The union is deduplicated by id in time order, a `ticket.work` run narrows both windows alike, and disclosure runs once over it. The window is where a run's reading starts, not where it stops: everything that arrives in the conversation after it is appended at the run's next boundary through the same admission and the same labels — extended, never rebuilt ([working-run-messages.md](working-run-messages.md)). Every turn opens with a content-free **thread token**, `#` and the first six hex characters of its root message's id (`worker/src/run/execute/thread-token.ts`): `[#a3f9c1 Sun 2026-10-25 14:38]` on a top-level message, which is its own root, and `[in #a3f9c1 Sun 2026-10-25 14:38]` on a reply. The stamp is when that message was written (its own `createdAt`) in the zone the run keeps ([person settings](person-settings.md#time-zone): its person's, else the team's or organisation's default, else UTC), so the model can tell how long ago a turn was and an old turn from another thread reads as old; a caller with no creation date gets the undated `[#a3f9c1]` / `[in #a3f9c1]` rather than an invented time. A withheld turn keeps its placeholder and no label; a visible reply under a withheld root still names its thread. The label is a function of the message and the run's zone alone — its ids and creation time, never a window or the clock — so it reads the same in every run, window and continuation that keeps that zone, keeps the provider's cached prefix matching, and stays valid for a root the window never held. The delivery fact names it too: the answer is posted "inside thread #a3f9c1 of this conversation", or "inside the thread #a3f9c1 that opens under the message you were asked in" when it opens a thread under its top-level trigger. Admin: reply-summary bar under roots and a deep-linkable right-hand thread panel (`/channels/:id/threads/:threadId/replies/:rootId`); how it presents per layout, and how it closes, is the navigation framework's call ([docs/navigation/overview.md](../navigation/overview.md) §7, "The reply thread panel on `split`"). Reply-unread counters (#212) and the Threads inbox (#213) build on `MessageThreadFollow`.
 
 Server-authored rows (`packages/team-admin/src/system-authored-message.ts`) are their
 own door beside `createThreadMessage`, because none of a person's send
@@ -39,7 +39,41 @@ every acknowledgement. If that newest page is entirely withheld by
 disclosure, the cursor stays at the root — under-marking rather than
 over-marking, the safe direction for a read receipt.
 
+**What a reader is shown, the acknowledgement accepts.** `markThreadRead`
+decides whether the caller may read the root and the reply with the request's
+own admitted authority (`sourceActor`), for the viewer and for grants alike —
+the authority `listThreadMessages` and the Threads inbox use. Where sign-in is
+UOA's, a viewer rebuilt from the session's identity fields reads as an outage,
+so every reply with a disclosure basis was listed as unread and then refused by
+`POST /api/v1/messaging/threads/:threadId/read` with `404 REPLY_ROOT_NOT_FOUND`; its badge
+could never clear. The unread direct-message previews and the inbox's grant
+lookups take the same authority. Coverage:
+`api/test/mark-read-authority-postgres.test.ts` (in `test:boot-queries`).
+
+Read badges count live, non-self messages that the chat renders; hidden
+system kickoffs and deleted rows contribute nothing. Visible ticket-work event
+rows remain eligible. The channel, conversation, native push badge and direct-message inbox use
+the same cursor predicate (`packages/team-admin/src/message-unread.ts`), including
+message-id ordering when reply timestamps tie. Opening the main chat reads its
+roots and keeps replies unread; every collapsed reply summary carries its own
+`unreadReplyCount` badge, batched with the message page from the same cursors.
+Opening that reply panel clears only its badge, including live replies under a
+tombstoned root. Successful acknowledgements and
+recipient-private `thread.read` events refresh the channel totals, conversation
+lists/cards, reply summaries and unread DM inbox together. The headless
+`pnpm --filter @nessie/admin test:e2e:unread-badges` evaluation checks chat reads,
+sibling reply badges and Classic/Tree conversation lists on desktop and phone.
+
 ## Container threads as conversations
+
+The Threads inbox pages followed activity in SQL and hydrates message bodies
+only for that page. Private-message admission is bound to the preflight
+message's disclosure scopes, sources, agent and channel. A newly private reply
+or changed disclosure record cannot contribute a preview, reply count or
+unread count using earlier admission. Page hydration repeats the current room
+and disclosure checks using the request's admitted human authority. If a
+selected message loses access, the read retries once; continued changes return
+HTTP 409 so a later read can recover without exposing stale content.
 
 A `Thread` whose `agent_id` is set is a **conversation with that agent** — a
 second, isolated context inside the same room, with its own model window, its
@@ -69,7 +103,11 @@ itself, so a rename made meanwhile wins. A conversation started *with* its
 first message (the home's suggestions, `POST …/conversations` with `message`)
 was named at creation and enqueues the same job when that message lands.
 With no model, no session identity where Ledger signs, or an answer that is
-not a title, the interim title stays. Every title change — the model's and a
+not a title, the interim title stays. So does a conversation with an agent on
+a model on somebody's own computer — its own pin, or a built-in's private
+choice for the person who started it (`agentAnswersOnLocalModel`): the shared
+model is a cloud one, which would move that conversation off the computer and
+spend credits on work that is otherwise free. Every title change — the model's and a
 rename — publishes the content-free `conversation.updated` on the room's
 channel scope (`publishConversationUpdated`), so an open header and the agent's
 lists refetch it through their own entitled reads. After that only the person
@@ -140,9 +178,9 @@ the new thing is inside a conversation, and an agent DM whose talk is all in
 conversations counts as started and stays in Direct messages — it is also the
 agent's own doorway (`isStartedConversation`).
 
-**The doors.** `GET`/`POST /api/agents/:agentId/conversations`,
-`PATCH /api/threads/:threadId` (rename; refused for a General thread with
-`THREAD_TITLE_FIXED`) and `GET /api/threads/:threadId/conversation`, all in
+**The doors.** `GET`/`POST /api/v1/agents/:agentId/conversations`,
+`PATCH /api/v1/agents/threads/:threadId` (rename; refused for a General thread with
+`THREAD_TITLE_FIXED`) and `GET /api/v1/agents/threads/:threadId/conversation`, all in
 `api/src/routes/agent-conversations.ts` and all UUID-guarding the path id
 before it reaches a `uuid` column. The assistant reaches the same functions
 through `agent_conversation_start` / `agent_conversations_list`
@@ -151,9 +189,25 @@ can point at one with `conversation_reference`; what those write is the
 `metadata.conversationRef` doorway ([agent-cards.md](agent-cards.md)). The
 browser proof is `admin/e2e/agent-conversations/`.
 
+**Agent communication history.** The DM's existing conversation browser lists
+all conversations and agent exchanges the caller may read in the selected team.
+An exchange row names the other agents beside its topic, so exchanges about
+the same topic remain distinct. A row outside the current DM names its room; choosing an ordinary conversation
+opens the existing chat. Historical specialist briefs and peer requests open a
+read-only exchange, rendered by the same chat feed with each sender's name,
+full text and time. Copy is available; projected messages have no reaction,
+reply, edit or delete actions. Activity's Conversations section and the existing
+Conversations tool reuse this same list. Direct history links open a clean history
+page with the agent's name, Back, search and this same browser. The Channels menu
+lists the DM's own conversations without a separate history link. History excludes empty
+room placeholders and administrative status/designer panels.
+No second DM panel or new agent tab is added. Search and Show more reach the server's authorized history. Hidden
+system instructions remain outside this view. Exchange Back returns to the
+originating screen; a cold link returns to this clean conversation history.
+
 **Navigation style.** Where the DM's list lives is the reader's choice
 (`User.preferences.navigationStyle`, made in Appearance; absent is Classic;
-[the plan](../plans/2026-09-29-navigation-style-preference.md)). In **Tree** an
+[the plan](../done/2026-09-29-navigation-style-preference.md)). In **Tree** an
 agent DM is the parent of its conversations in the left navigation tree; in
 **Classic** its row is a plain row with nothing under it and the DM lists its
 conversations itself, as described below. Never both: the same list twice is
@@ -163,8 +217,7 @@ its DM page resolves no agent and draws neither the column nor the home, and
 the tree is the only doorway to its conversations and to a new one. The
 converse is a group DM of people and one agent (`conversationListStyle`): the
 menu lists it among the groups, with no agent row that could carry a tree, so
-its page keeps its column or section in Tree too. Either way the list is **the DM's own conversations
-and nothing else**: it asks for one room (`GET /api/agents/:agentId/conversations?channelId=`,
+its page keeps its column or section in Tree too. The sidebar tree remains **the DM's own conversations**: it asks for one room (`GET /api/v1/agents/:agentId/conversations?channelId=`,
 `listAgentConversationsForUser`'s `channelId`), so the rooms the agent merely
 works in — the second arm of the list rule, a `#random` it posts jokes to or a
 channel since retired — never appear under the DM as if they were
@@ -184,7 +237,14 @@ holds until Load more is pressed, then holds; closing the row forgets it. Until
 the DM holds a conversation the tree is its **New conversation** row alone,
 and that row leads to the DM's session home instead of opening an empty thread
 — the home is where a first conversation starts; standing on it already, the
-press goes nowhere. An empty list is an empty page, never a 404, for any agent the reader
+press goes nowhere. Selecting a tree child or **New conversation** from the
+Channels menu carries that menu as its return address. Back and the edge swipe
+return directly to the menu on a phone, even when the menu was opened over an
+Agent detail or another conversation; the desktop and iPad history controls
+use the same return address. The agent row does this too when **Start with the
+latest conversation** opens the latest thread. Conversations opened from the
+room itself still return to the room. An empty list is an empty page, never a
+404, for any agent the reader
 may be told exists: `listAgentConversationsForUser` and `startAgentConversation`
 ask one question (`isAgentVisibleForConversations` — the agent entitlement, or
 the caller's own DM with the agent), because the entitlement alone refuses
@@ -196,8 +256,8 @@ its first section, Conversations, which the home opens on — one component,
 `AgentConversationBrowser`, with New
 conversation, a server-side search (`?q=`) and 30 rows a page
 (`isConversationsColumnShown`, `isConversationsTabAvailable`). In Tree the page
-draws neither, at any width, and its home says where the list is ("Pick a
-conversation under CTO in the menu"). Tree has no search of its own — the
+draws neither, at any width: the list is under the agent in the menu, which is
+how the reader got there. Tree has no search of its own — the
 column's `?q=` search is Classic's — and Load more reaches every conversation.
 The placement rule, the search and its
 disclosure boundary are in the plan's "The agent DM's own column"
@@ -206,36 +266,80 @@ The column and the section reuse `AgentConversationList` (`roomId`) and the
 tree reads the same rows through `useAgentConversationRows` (`limit`,
 `pageSize`), so what is listed and in what order cannot differ; all of them use
 the access scoped query. Selecting the agent's bare DM opens its session
-home — New conversation and example requests — and selecting a child opens
-that exact thread. The existing Conversations tool remains a doorway inside
+home — a message box that starts a conversation, and example requests — and
+selecting a child opens that exact thread. The existing Conversations tool remains a doorway inside
 shared rooms, where agents do not have a dedicated DM row in the sidebar, and
 it still lists every room's. In an agent DM the Conversations rail, phone
 header action and info action are hidden; Browser remains available when the
 agent has that grant.
 
-**Where the agent's entry lands.** The home's bottom-right switch, **Start
-with the latest conversation**, is the reader's own choice for that DM,
+**Where the agent's entry lands.** Once the DM holds a conversation, the
+home's bottom-right switch, **Start with the latest conversation**, is the
+reader's own choice for that DM,
 stored on their membership beside `muted`
 (`channel_members.start_with_latest_conversation`, projected as
 `ChannelRecord.startWithLatestConversation`, written by
-`PATCH /api/channels/:channelId/conversation-start` through
+`PATCH /api/v1/agents/channels/:channelId/conversation-start` through
 `setConversationStartForUser`, which refuses a room with no agent in it). On,
 pressing the agent's sidebar entry — every layout's, the phone's list
-included — opens the DM's latest conversation instead of its home: the first
-row of the DM's own list, asked for afresh and skipping a ticket's or a
+included — reads that choice afresh from the team's Channels API, then opens
+the DM's latest conversation instead of its home: the first row of the DM's
+own list, asked for afresh and skipping a ticket's or a
 document's thread (`useAgentDmEntry`, `useLatestAgentConversation`), as one
 page of fifteen under a key of its own (`agentKeys.latestConversation`), so a
 list a reader has paged deep is never re-read page by page for the press to wait
 on. With nothing said in the DM yet it opens the home. Pressed while already in that
-DM, the entry opens the home, which is where the choice is unmade; on a phone,
-Back from the conversation reaches it too. Only the newest press navigates, so
-a slow answer never pulls the reader back from somewhere they went since.
+DM, the entry opens the home, which is where the choice is unmade. A menu
+selection returns to Channels with one Back on every layout, including when
+the setting opened the latest conversation. Only the newest press navigates,
+so a slow answer never pulls the reader back from somewhere they went since.
+
+### The home's message box
+
+The home starts a conversation with the conversation composer, not a button:
+what a person writes there is the first message of a conversation that does
+not exist yet (`AgentSessionHome`, `ConversationSurfaceComposer`). It is the
+workspace's one composer with its send handed to the home
+(`useChannelComposer` → `deliver`, `composer-delivery.ts`,
+`useAgentSessionHome`), so the draft, files, mentions, dictation, credential
+capture, oversize paste and retry are the ones every conversation has.
+
+- **Two doors, both existing.** Sending calls the bare start
+  (`POST /api/v1/agents/:agentId/conversations` with the DM's `channelId`), which
+  hands back the person's still-empty conversation rather than stacking a
+  second, and then the thread's own `POST /api/v1/messaging/threads/:threadId/messages`.
+  The opener therefore carries whatever a message can — files, mentions, a
+  goal — is named by the same first-message rule (see "Titles"), and has one
+  idempotency key. The start route's own `message` field carries text only
+  and is no longer used by the home. A suggestion is sent the same way, and
+  leaves whatever is typed in the box alone.
+- **A retry is the same message in the same conversation.** The conversation
+  the start opened is kept with the attempt before the message goes
+  (`sendAttempt.threadId`, stored with the draft), so Retry — after a reload
+  too — says it there instead of opening another.
+- **Nothing typed is lost.** A start that fails has said nothing anywhere, so
+  the words stay editable with the reason above the box
+  (`MessageNotSentError`). Only a message whose answer was lost locks into the
+  composer's "could not confirm … Retry". The conversation opens after the
+  composer has let the sent draft go, so coming back to the home never finds a
+  sent message waiting to be sent again. The unsent first message is the
+  home's own draft (`draft:agent-home:<channelId>`), never the General
+  thread's.
+- **Where it stands.** With room it stands open in the middle of the page, a
+  little above the centre, and takes the caret when the page opens on a fine
+  pointer; standing open means focus and blur move nothing under it. On the
+  single-column (phone) layout it is the surface's bottom composer, one line
+  at rest like any chat's, and is never focused on arrival, so the keyboard
+  does not cover the page.
+- **What it leaves out.** A research brief, Run on a computer, a browser and a
+  lease chip each act on a conversation that exists, so the home's box does
+  not offer them; they are in the conversation's box a moment later.
 
 ## One-on-one rooms
 
 Reply threads keep an exchange from interrupting the other people in a room. A
 **single-person room** — a DM whose only member is the person talking
-(`isSinglePersonRoom` in `worker/src/run/orchestrate-one-on-one.ts`:
+(`isSinglePersonRoom` in `packages/runtime/src/one-on-one-room.ts`:
 `channel.type === 'dm'` and one `channel_members` row), which covers the
 Personal Assistant's DM, a global agent's home, a private agent's home, a
 shared agent's per-person DM and every conversation inside them — has nobody to
@@ -306,7 +410,18 @@ own room.
 
 ## Reply placement + thinking bubbles
 
-([docs/plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md](../plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md)): where a run's reply lands is decided **before** the run starts — engagement decisions carry a model-judged `replyPlacement` (`thread` = answer owed to the asker's exchange; `channel` = standalone message to the room; @mentions stamp `thread` and system DMs `channel` structurally, and a one-on-one room takes Jev's placement or the main chat — never content heuristics) persisted on `Run.replyPlacement`; `resolveReplyRootMessageId` (`worker/src/run/execute/reply-placement.ts`) applies it after the DeepWater-handoff/external-agent/PA-delegation carve-outs and persists the resolved anchor on `Run.replyRootMessageId`. While a run thinks, a per-run `ThinkingRecorder` coalesces visible reasoning deltas (2 KiB/250 ms) plus tool-activity lines into durable `run_thinking_chunks` rows, each also published on the thread SSE stream with its chunk id (`stream.reasoning` / `stream.thinking.tool`; `stream.start` now carries the reply anchor, and `stream.done` is always published last). A tool line can be rewritten in place — the same row, republished under the same chunk id — so a call that watches something for minutes (a coding-session wait) keeps one current line rather than one per look, and still names the ToolCall its call became (`ThinkingRecorder.replaceToolLine`); the admin replaces that entry where it stands (`appendThinkingEntry`). The admin renders a dashed, full-width **thinking bubble** with a live thought ticker (one row — name, the latest line truncated, Stop — on a `split` layout and in the compact marker; two ticker lines under the name only on a phone, `single`) wherever the reply will land — bottom of the channel feed for top-level replies; compact under the root row plus full bubble in the thread panel for threaded ones (reply text streams only where the reply will land) — and clicking it opens a centered thought-process dialog that streams live and merges the durable log (`GET /api/v1/messaging/threads/:id/thinking` bootstrap for mid-run joiners, `GET /api/v1/messaging/threads/:id/runs/:runId/thinking` full log, both thread-visibility-gated; `stream.*` stays excluded from SSE backlog replay). The dialog always reads the full log, and again each time another tool line is known to have returned, because only the full log carries a tool line's screenshots: the recorder names the `ToolCall` a line became once its call ends (`run_thinking_chunks.tool_call_id`), and a line whose call returned a local program's images carries their refs, drawn as thumbnails under it ([executor-local-mcp.md](executor-local-mcp.md) → "People see a call's screenshots where they read the call").
+([docs/plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md](../plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md)): where a run's reply lands is decided **before** the run starts — engagement decisions carry a model-judged `replyPlacement` (`thread` = answer owed to the asker's exchange; `channel` = standalone message to the room; @mentions stamp `thread` and system DMs `channel` structurally, and a one-on-one room takes Jev's placement or the main chat — never content heuristics) persisted on `Run.replyPlacement`; `resolveReplyRootMessageId` (`worker/src/run/execute/reply-placement.ts`) applies it after the DeepWater-handoff/external-agent/PA-delegation carve-outs and persists the resolved anchor on `Run.replyRootMessageId`. While a run thinks, a per-run `ThinkingRecorder` coalesces visible reasoning deltas (2 KiB/250 ms) plus tool-activity lines into durable `run_thinking_chunks` rows, each also published on the thread SSE stream with its chunk id (`stream.reasoning` / `stream.thinking.tool`; `stream.start` now carries the reply anchor, and `stream.done` is always published last). A tool line can be rewritten in place — the same row, republished under the same chunk id — so a call that watches something for minutes (a coding-session wait) keeps one current line rather than one per look, and still names the ToolCall its call became (`ThinkingRecorder.replaceToolLine`); the admin replaces that entry where it stands (`appendThinkingEntry`). The admin renders a dashed, full-width **thinking bubble** with a live thought ticker (one row — name, the latest line truncated, its Pause and Stop — on a `split` layout and always in the compact marker; two ticker lines under the name for the full bubble on a phone, `single`) wherever the reply will land — bottom of the channel feed for top-level replies; compact under the root row plus full bubble in the thread panel for threaded ones (reply text streams only where the reply will land) — and clicking it opens a centered thought-process dialog that streams live and merges the durable log (`GET /api/v1/messaging/threads/:id/thinking` bootstrap for mid-run joiners, `GET /api/v1/messaging/threads/:id/runs/:runId/thinking` full log, both thread-visibility-gated; `stream.*` stays excluded from SSE backlog replay). The dialog always reads the full log, and again each time another tool line is known to have returned, because only the full log carries a tool line's screenshots: the recorder names the `ToolCall` a line became once its call ends (`run_thinking_chunks.tool_call_id`), and a line whose call returned a local program's images carries their refs, drawn as thumbnails under it ([executor-local-mcp.md](executor-local-mcp.md) → "People see a call's screenshots where they read the call").
+
+**The thought process outlives the run.** Every message a run writes into its
+own thread records the run that posted it (`metadata.postedByRunId`, stamped by
+`createAgentMessage`: the reply, a stop, pause, failure or waiting notice, a
+card; the rolling watch line names the sweep whose words it holds). So the log
+stays reachable from the reply it posted once the bubble is gone: the message's
+action strip reopens the same thought-process dialog on its finished record,
+read from the full log through the message's thread behind the same two gates,
+with the people's rows that directed the run. A run's post into another
+conversation records nothing, because that conversation cannot answer for the
+run's log; a message written before the record existed has no doorway.
 
 ## Liveness (client only, no server events)
 
@@ -340,6 +455,14 @@ Historical tool lines are presented as action labels, and JSON/code blocks are
 omitted from visible reasoning while surrounding prose and screenshot links
 remain. Progress prompts request short, human-readable sentences. These are
 presentation rules, not changes to tool authorization or disclosure gates.
+A message a working run read mid-run is a `message` entry where it read it —
+its person's steer, and any other message that arrived in its conversation,
+from any thread and any sender, which it read as context
+([working-run-messages.md](working-run-messages.md)) — and the bubble, the
+compact marker and the panel draw every
+such entry as the one fixed line "Reading new messages…"; only the
+thought-process dialog shows the message itself, a turn the run was withheld
+has no entry, and only a steer gets 👀 in the feed.
 
 For model-judged placement of top-level human messages, an explicitly requested
 destination wins over the usual exchange/thread default, including a later retry
@@ -347,3 +470,25 @@ that refers to that request. All three room judges use the same guidance (see
 [channel decision policy](channel-decision-policy.md#requested-reply-destination)).
 The reply panel's root is a separate single-message cache: live reaction mutations
 update it alongside channel and reply pages, so its 👀 does not wait for a remount.
+
+Switching reply roots or container conversations retires the panel's transient
+state and pending close timer. Root and reply queries use only the requested
+identity's cache; a slow or refused root read cannot show the previous root's
+card beside the new conversation's replies.
+
+The human **Open conversation** doors on an agent page and Agents list use the
+same per-person DM opener as an agent mention (`POST /api/v1/messaging/channels/conversations`).
+The server resolves the stable DM within the selected team and verifies the
+caller's live authority. This permits meeting an entitled newly created agent
+without first placing it in a shared room. Named conversation threads start
+from that DM's existing New conversation door. The generic
+`agent_conversation_start` remains a container-thread operation over existing
+permitted rooms; these human doors do not alter its placement authority.
+
+The focused headless renderer proof is
+`pnpm --filter @nessie/admin test:e2e:conversation-ui`. It reuses the finance
+cards fixture and records desktop/phone required-field focus, human DM success
+and refusal, and same-mounted-hook root changes under slow and failed reads.
+Its stubbed client proves rendered routing and state, not production DM
+entitlement, server persistence, or phone reachability of its external fixture
+navigation buttons. Normal server authorization tests retain those boundaries.

@@ -29,7 +29,7 @@ import { judgeStandingPolicyTermsChange } from './standing-policy-terms.js'
  */
 export type StandingPolicyTriggerEditEffect =
   | { kind: 'limits_lowered' }
-  | { authorName: string; fields: string[]; kind: 'suspended' }
+  | { fields: string[]; kind: 'suspended' }
 
 export const applyTriggerEditToStandingPolicyInTransaction = async (
   tx: Prisma.TransactionClient,
@@ -75,12 +75,12 @@ export const applyTriggerEditToStandingPolicyInTransaction = async (
     policyId: policy.id,
     reason: 'trigger_changed',
   })
-  return { authorName: policy.author.displayName, fields, kind: 'suspended' }
+  return { fields, kind: 'suspended' }
 }
 
 /** What an edit that suspended machine access tells whoever saved it. */
 export const standingPolicyTriggerEditSentence = (effect: StandingPolicyTriggerEditEffect): string =>
   effect.kind === 'limits_lowered'
     ? 'Machine access stays on: lowering a limit needs no new confirmation.'
-    : `Saving paused ${effect.authorName}'s machine access for this trigger until they confirm it again `
+    : 'Saving paused machine access for this trigger until its author confirms it again '
       + `(changed: ${effect.fields.join(', ')}). Tickets being worked wait for it.`

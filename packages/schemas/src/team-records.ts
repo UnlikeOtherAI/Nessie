@@ -1,11 +1,9 @@
+import { AgentAvatarOriginSchema } from './agent-avatar-style.js'
 import { z } from 'zod'
-
+import { AgentContextStrategySchema } from './agent-context.js'
 import {
   AgentEffortSchema,
-  AgentRunLimitsSchema,
   AgentStatusSchema,
-  AgentTriggerTypeSchema,
-  RunStatusSchema,
   SystemChannelTypeSchema,
 } from './lifecycle.js'
 import {
@@ -17,11 +15,14 @@ import {
   TeamIdSchema,
   ThreadIdSchema,
   UserIdSchema,
-} from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+} from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { AgentSpeakingStyleSchema } from './agent-speech.js'
 import { VoiceNameSchema } from './voice.js'
 import { ChannelDecisionPolicySchema } from './channel-decisions.js'
+import { RunCreditLimitSchema } from './jobs.js'
+import { AgentModelTierSchema } from './model-tier-plan.js'
+import { StoredAgentThinkingSchema } from './agent-thinking.js'
 
 /**
  * Records the API returns for channels, agents, and triggers.
@@ -54,6 +55,10 @@ export type PersonalAssistantPresenceParticipant = z.infer<
 >
 
 export const ChannelRecordSchema = z.object({
+  /** Integrated conversation: access and lifetime belong to this dashboard. */
+  dashboardId: z.string().uuid().nullish(),
+  /** Clients owns navigation for this internal activity room. */
+  clientsEndpointId: z.string().uuid().optional(),
   decisionPolicy: ChannelDecisionPolicySchema.nullish(),
   adminOnlyPosting: z.boolean().optional(),
   mandatoryAnnouncements: z.boolean().optional(),
@@ -71,14 +76,14 @@ export const ChannelRecordSchema = z.object({
   isGroupDm: z.boolean().optional(),
   visibility: z.enum(['public', 'protected', 'private']),
   organizationId: OrganizationIdSchema,
-  // Standalone channels are organization-wide. Their hidden system container
+  // Standalone channels live in the selected team. Their hidden system container
   // exists only to preserve the channel/team relational model; it is never a
   // user-visible project.
-  scope: z.enum(['project', 'standalone']).optional(),
-  projectId: ProjectIdSchema,
-  projectName: NonEmptyStringSchema,
+  scope: z.enum(['project', 'standalone', 'clients']).optional(),
+  projectId: ProjectIdSchema.nullable(),
+  projectName: NonEmptyStringSchema.nullable(),
   teamId: TeamIdSchema,
-  teamName: NonEmptyStringSchema,
+  teamName: NonEmptyStringSchema.nullable(),
   defaultThreadId: ThreadIdSchema,
   // How many messages in this room the viewer has not read, and when its
   // default thread last received one (`null` when it has none).
@@ -118,7 +123,7 @@ export const ChannelRecordSchema = z.object({
   // Server-computed: may the viewer add or remove an AGENT in this channel
   // right now? Deliberately separate from `viewerCanManage`, because the two
   // authorities genuinely differ — adding a person is any member of the
-  // channel, while `POST/DELETE /api/agents/:agentId/bindings` require an
+  // channel, while `POST/DELETE /api/v1/agents/:agentId/bindings` require an
   // organisation OWNER or ADMIN on a standard, non-system, non-group-DM
   // channel. The client drew the agent "Add" control unconditionally while the
   // server refused every non-owner, which is the control-that-403s Rule zero
@@ -149,16 +154,26 @@ export const ChannelRecordSchema = z.object({
   personalAssistantPresences: PersonalAssistantPresenceParticipantSchema.array().optional(),
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,
-})
+}).refine((record) => record.systemChannelType === 'client_channel'
+  ? record.scope === 'clients' && record.projectId === null && record.projectName === null
+  : record.scope !== 'clients' && record.projectId !== null && record.projectName !== null,
+{ message: 'Only Clients activity rooms are project-free' })
 export type ChannelRecord = z.infer<typeof ChannelRecordSchema>
+
+/** Ordinary channel navigation requires the real project owner. */
+export type ProjectOwnedChannelRecord = ChannelRecord & { projectId: string; projectName: string }
+export const isProjectOwnedChannelRecord = (channel: ChannelRecord): channel is ProjectOwnedChannelRecord =>
+  channel.systemChannelType !== 'client_channel' && channel.scope !== 'clients'
+  && channel.projectId !== null && channel.projectName !== null
 
 /**
  * A project and a team, produced by `@nessie/team-admin` for both
- * `POST /api/v1/tasks/projects` / `POST /api/teams` and the Agent Designer's
+ * `POST /api/v1/tasks/projects` / `POST /api/v1/identity/teams` and the Agent Designer's
  * `project_create` / `team_create` tools — so, like `ChannelRecord`, the shape
  * has to live where both processes can see it.
  */
 export const ProjectRecordSchema = z.object({
+  archivedAt: TimestampSchema.nullable().optional(),
   id: ProjectIdSchema,
   name: NonEmptyStringSchema,
   avatarEmoji: z.string().min(1).max(32).nullable(),
@@ -166,6 +181,7 @@ export const ProjectRecordSchema = z.object({
   // Optional on the wire so an older API build that omits it still parses.
   description: z.string().nullable().optional(),
   organizationId: OrganizationIdSchema,
+  teamId: TeamIdSchema.optional(),
   // Optional on the wire so an older API build that omits it still parses.
   // Present for projects read through routes that know the viewer.
   visibility: z.enum(['public', 'protected']).optional(),
@@ -182,7 +198,7 @@ export type ProjectRecord = z.infer<typeof ProjectRecordSchema>
  */
 export const ProjectDirectoryMemberSchema = z.object({
   userId: UserIdSchema,
-  displayName: z.string(),
+  displayName: z.string().nullable(),
   avatarUrl: z.string().nullable(),
   avatarAttachmentId: z.string().uuid().nullable(),
 })
@@ -224,11 +240,14 @@ export type ProjectDirectoryEntry = z.infer<typeof ProjectDirectoryEntrySchema>
 
 /**
  * One row of a channel directory or single-channel read for a non-member.
- * Matches the project-directory pattern: a non-member of a protected standard
- * channel sees name, description, visibility and members and nothing else.
- * A member (or an admin who can manage the channel) receives the full
- * ChannelRecord instead.
+ * A protected standard channel exposes its name and the viewer's request state.
+ * Members and viewers of public standard channels receive a full record.
  */
+export const LockedChannelDoorSchema = z.object({
+  id: ChannelIdSchema, label: NonEmptyStringSchema, projectId: ProjectIdSchema.nullable(),
+}).strict()
+export type LockedChannelDoor = z.infer<typeof LockedChannelDoorSchema>
+
 export const ChannelDirectoryEntrySchema = z.discriminatedUnion('access', [
   z.object({
     access: z.literal('limited'),
@@ -236,9 +255,10 @@ export const ChannelDirectoryEntrySchema = z.discriminatedUnion('access', [
     label: NonEmptyStringSchema,
     description: z.string().nullable(),
     visibility: z.enum(['public', 'protected']),
+    accessRequestState: z.enum(['available', 'pending', 'archived']).optional(),
     members: z.array(ProjectDirectoryMemberSchema),
     projectName: NonEmptyStringSchema,
-    teamName: NonEmptyStringSchema,
+    teamName: NonEmptyStringSchema.nullable(),
   }).strict(),
   z.object({
     access: z.literal('full'),
@@ -263,7 +283,10 @@ export const TeamRecordSchema = z.object({
   // *configured* on this deployment is answered by the API alone, so it is not
   // part of the record.
   callProvider: TeamCallProviderSchema,
-  memberCount: z.number().int().nonnegative().optional(),
+  memberCount: z.number().int().nonnegative().nullable().optional(),
+  // An organisation-wide team: everyone in the organisation is in it, and its
+  // owners and admins are the organisation's (docs/standards/team-model.md).
+  organizationWide: z.boolean().optional(),
   // Whether the person asking is a member of this team — the placement
   // `createProjectForUser` requires of anybody but an organisation owner or
   // admin. Present when the reader was asked on a viewer's behalf.
@@ -354,7 +377,7 @@ export type AgentVisibility = z.infer<typeof AgentVisibilitySchema>
 /**
  * The display projection for an agent's steward. It exists because there is no
  * guarantee that a steward still appears in the people directory — `GET
- * /api/users` omits deactivated people from a member's view and the UOA roster
+ * /api/v1/identity/users` omits deactivated people from a member's view and the UOA roster
  * is keyed by subject — so without this an owner cell could render an id and
  * nothing else.
  *
@@ -371,6 +394,8 @@ export const AgentOwnerSchema = z.object({
 export type AgentOwner = z.infer<typeof AgentOwnerSchema>
 
 export const AgentRecordSchema = z.object({
+  recruitKey: z.string().optional(),
+  teamId: TeamIdSchema.optional(),
   id: AgentIdSchema,
   name: NonEmptyStringSchema,
   role: NonEmptyStringSchema,
@@ -413,6 +438,19 @@ export const AgentRecordSchema = z.object({
   provider: z.string().optional(),
   model: z.string().optional(),
   /**
+   * The tier of the organisation's models this agent runs on. It is what
+   * applies whenever `provider` and `model` are absent — an agent on a
+   * person's own model (a signed-in plan or a local model, which do carry a
+   * `provider`) ignores it. The model behind a tier is the installation's
+   * plan under the team's residency, read from `GET /api/v1/inference/tiers`.
+   */
+  modelTier: AgentModelTierSchema.optional(),
+  /**
+   * Thinking on the organisation's models, relative to the level: `quick`,
+   * `deep`, or null/absent for Standard. Ignored on a person's own model.
+   */
+  thinking: StoredAgentThinkingSchema.optional(),
+  /**
    * WHICH linked personal subscription this agent spends, when `provider` is a
    * `subscription/<key>` value. Read-only here and absent on a Ledger agent.
    *
@@ -424,11 +462,9 @@ export const AgentRecordSchema = z.object({
   modelSubscriptionId: z.string().uuid().optional(),
   /** Exact local-device consent selected by the Designer Save transaction. */
   localInferenceBindingId: z.string().uuid().optional(),
-  effort: AgentEffortSchema.optional(),
-  // Explicit per-run caps. Absent = every dimension governed by the deployment
-  // backstop; `effort` carries no spend meaning (see
-  // docs/plans/2026-08-05-run-budgets-context-and-research-routing.md §1).
-  runLimits: AgentRunLimitsSchema.optional(),
+  effort: AgentEffortSchema.optional(), contextStrategy: AgentContextStrategySchema.optional(),
+  /** Customer default enforced in UOA for each newly admitted paid run. */
+  defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   todosEnabled: z.boolean(),
   /**
    * The Gemini Live voice this agent speaks in on a call. Absent = the
@@ -445,6 +481,8 @@ export const AgentRecordSchema = z.object({
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
   avatarAttachmentId: z.string().uuid().nullish(),
   avatarBackgroundColor: AgentAvatarBackgroundColorSchema.optional(),
+  /** Where the portrait came from; drawing a new one is charged to the team. */
+  avatarOrigin: AgentAvatarOriginSchema.nullish(),
   // No `routingProfileId`: `mapAgentRecord` has never emitted the column, no
   // client reads it, and no write path sets it. It was the read-side half of
   // the same lie as the create body — see `CreateAgentBodySchema`.
@@ -454,89 +492,4 @@ export const AgentRecordSchema = z.object({
 })
 export type AgentRecord = z.infer<typeof AgentRecordSchema>
 
-export const AgentTriggerStatusSchema = z.enum([
-  'active',
-  'paused',
-  'error',
-  // Non-runnable, but repairable by an authorized person re-proving identity
-  // rather than by editing the trigger — the surface offers a different
-  // action for it, which is why it is a state and not a flavour of `error`.
-  'needs_reauthorization',
-])
-export type AgentTriggerStatus = z.infer<typeof AgentTriggerStatusSchema>
-
-export const AgentTriggerRecordSchema = z.object({
-  id: z.string().uuid(),
-  agentId: AgentIdSchema.optional(),
-  workflowInstallationId: z.string().uuid().optional(),
-  type: AgentTriggerTypeSchema,
-  status: AgentTriggerStatusSchema,
-  enabled: z.boolean(),
-  name: z.string().optional(),
-  description: z.string().optional(),
-  config: z.record(z.unknown()),
-  // Why a non-runnable schedule stopped: a stable code the surface turns into
-  // copy, plus the sentence the fire path composed. Without these the page can
-  // show that a trigger failed but never what to do about it.
-  healthReason: z.string().optional(),
-  healthDetail: z.string().optional(),
-  webhookApiKey: z.string().optional(),
-  targetChannelId: ChannelIdSchema.optional(),
-  targetThreadId: ThreadIdSchema.optional(),
-  lastFiredAt: TimestampSchema.optional(),
-  nextRunAt: TimestampSchema.optional(),
-  createdAt: TimestampSchema,
-  updatedAt: TimestampSchema,
-})
-export type AgentTriggerRecord = z.infer<typeof AgentTriggerRecordSchema>
-
-export const CreateAgentTriggerBodySchema = z.object({
-  type: AgentTriggerTypeSchema,
-  name: z.string().min(1).optional(),
-  description: z.string().min(1).optional(),
-  enabled: z.boolean().optional(),
-  config: z.record(z.unknown()).optional(),
-  nextRunAt: TimestampSchema.optional(),
-  targetChannelId: ChannelIdSchema.optional(),
-  targetThreadId: ThreadIdSchema.optional(),
-})
-export type CreateAgentTriggerBody = z.infer<typeof CreateAgentTriggerBodySchema>
-
-/**
- * What a trigger is doing *right now*, kept apart from the trigger record
- * itself: one is configuration a person edits, the other is run state that
- * changes under them, and folding the second into the first would make every
- * trigger read pay for a run aggregate.
- *
- * `running` is a list rather than a flag, and that is the whole answer to
- * "what if two are executing at once". A trigger fires by writing an
- * `AgentTriggerDelivery`, and `Run.triggerDeliveryId` is unique — so one
- * delivery carries at most one run, two concurrent executions are two entries
- * with two delivery ids, and nothing has to be inferred from timestamps. A
- * surface renders the count it is given; it never decides whether "running"
- * means one thing or two.
- */
-export const AgentTriggerRunSchema = z.object({
-  // Plain uuids, like the trigger record's own `id` beside it: this is a
-  // read-only projection, not an identity the type system routes on.
-  runId: z.string().uuid(),
-  // Null only for a run predating delivery correlation; the run is still real.
-  deliveryId: z.string().uuid().nullable(),
-  startedAt: TimestampSchema.nullable(),
-  status: RunStatusSchema,
-})
-export type AgentTriggerRun = z.infer<typeof AgentTriggerRunSchema>
-
-export const AgentTriggerActivityRecordSchema = z.object({
-  triggerId: z.string().uuid(),
-  running: AgentTriggerRunSchema.array(),
-  /**
-   * How this trigger's most recent *finished* run ended — what turns a row
-   * green once its spinner stops. Deliberately the run's outcome and not the
-   * delivery's status: a delivery is `delivered` the moment the run is
-   * enqueued, which says the trigger fired, not that the work succeeded.
-   */
-  lastOutcome: z.enum(['completed', 'failed', 'cancelled']).nullable(),
-  lastFinishedAt: TimestampSchema.nullable(),
-})
-export type AgentTriggerActivityRecord = z.infer<typeof AgentTriggerActivityRecordSchema>
+export * from './agent-trigger-records.js'

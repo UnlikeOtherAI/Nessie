@@ -1,0 +1,96 @@
+{
+  "home": {
+    "kicker": "Industritë",
+    "title": "Në cilën industri punoni?",
+    "text": "Prekni industrinë tuaj për të parë çfarë bën një ekip agjentësh atje gjatë gjithë ditës, çfarë bën më pas pa u kërkuar, dhe ku njerëzit tuaj mbeten përgjegjës.",
+    "other": "Industri të tjera"
+  },
+  "suite": {
+    "sales": "Departamenti i shitjeve",
+    "research": "Kërkimi dhe ndjekja e tenderëve",
+    "crm": "CRM",
+    "phone": "Numrat e telefonit, WhatsApp dhe SMS",
+    "mailboxes": "Kutitë e përbashkëta postare",
+    "newsletter": "Buletinet dhe fushatat",
+    "social": "Rrjetet sociale",
+    "support": "Mbështetja e klientëve nga dokumentet tuaja",
+    "translation": "Çdo gjuhë",
+    "documents": "Dokumentet tuaja",
+    "employees": "Punonjës digjitalë në softuerin tuaj",
+    "browser": "Agjentë me shfletues"
+  },
+  "items": {
+    "breweries": {
+      "label": "Birraritë dhe prodhuesit e pijeve",
+      "subtitle": "Çdo pab në vend, i gjetur, i kontaktuar dhe i ndjekur.",
+      "title": "Një birrari që arrin çdo pab me birrë artizanale në vend",
+      "summary": "Agjentë që ndërtojnë listën e çdo pabi që vlen të furnizohet, hapin bisedën me SMS ose email, ndjekin pa harruar, dhe ofrojnë vetëm birrën që keni në magazinë."
+    },
+    "escapeRooms": {
+      "label": "Dhomat e arratisjes dhe atraksionet",
+      "subtitle": "Rezervime, pyetje dhe buletine, në gjuhën e çdo vizitori.",
+      "title": "Një dhomë arratisjeje që u përgjigjet çdo vizitori, në gjuhën e tij",
+      "summary": "Formulari i kontaktit, kalendari i rezervimeve dhe lista e buletinit, të gjitha të trajtuara nga agjentë që kujtojnë çdo vizitor dhe i shkruajnë atij në gjuhën e tij."
+    },
+    "hotels": {
+      "label": "Hotelet dhe banesat me qira për pushime",
+      "subtitle": "Mysafirët marrin përgjigje ditë e natë, në gjuhën e tyre.",
+      "title": "Një recepsion që nuk mbyllet kurrë",
+      "summary": "Agjentë që u përgjigjen mysafirëve me email, WhatsApp dhe telefon, në gjuhën e tyre, bazuar në atë që u keni thënë për dhomat, zonën dhe rregullat."
+    },
+    "restaurants": {
+      "label": "Restorantet dhe kafenetë",
+      "subtitle": "Stoku, rezervimet, vlerësimet dhe porosia e së mërkurës.",
+      "title": "Një restorant që porosit para se rafti të zbrazet",
+      "summary": "Agjentë që shohin sistemin tuaj të stokut, rezervimet dhe vlerësimet, dhe pyesin të mërkurën nëse duhet të bëjnë porosinë, që të mos ju mungojë asgjë për fundjavë."
+    },
+    "accountants": {
+      "label": "Kontabilistët dhe këshilluesit",
+      "subtitle": "Dokumentet e kërkuara, afatet e respektuara, klientët të integruar.",
+      "title": "Një zyrë ku çdo afat ndiqet përpara se të vonohet",
+      "summary": "Agjentë që ndjekin klientët për dokumentet që po prisni, mbajnë në tabelë çdo afat deklarimi, integrojnë një klient të ri dhe u përgjigjen pyetjeve që klientët bëjnë çdo tremujor."
+    },
+    "charities": {
+      "label": "Organizatat bamirëse dhe jofitimprurëse",
+      "subtitle": "Grantet të gjetura dhe të përgatitura, dhuruesit të falënderuar, vullnetarë të organizuar.",
+      "title": "Një organizatë bamirësie me pesë aplikime për grante gati në mëngjes",
+      "summary": "Agjentë që gjejnë çdo grant për të cilin jeni të përshtatshëm, përgatitin aplikimin nga dokumentet tuaja, falënderojnë çdo dhurues dhe i mbajnë vullnetarët të informuar."
+    },
+    "clinics": {
+      "label": "Klinikat, sallonet dhe studiot",
+      "subtitle": "Agjenda plot, kujtesat të dërguara, mungesat të zëvendësuara.",
+      "title": "Një agjendë që plotësohet vetvetiu dhe mbetet e plotë",
+      "summary": "Agjentë që rezervojnë takime nga çdo kanal, dërgojnë kujtesat, zëvendësojnë një termin të anuluar nga lista e pritjes dhe u përgjigjen pyetjeve që merrni çdo ditë."
+    },
+    "recruiters": {
+      "label": "Agjencitë e rekrutimit",
+      "subtitle": "Kandidatët të gjetur, të filtruar dhe të caktuar në orar; klientët të mbajtur afër.",
+      "title": "Një zyrë rekrutimi që kërkon kandidatë ndërkohë që ju i vendosni të tjerët në punë",
+      "summary": "Agjentë që gjejnë kandidatë, bëjnë selektimin e parë, caktojnë intervistat dhe mbajnë çdo klient dhe kandidat të ndjekur, që konsulentët të kalojnë ditën duke vendosur kandidatët në punë."
+    },
+    "architects": {
+      "label": "Studiot e arkitekturës",
+      "subtitle": "Bashkitë dhe klientët e mëdhenj që emërtoni, të monitoruar për tenderin e radhës.",
+      "title": "Një studio arkitekture me katër propozime që ju presin çdo mëngjes",
+      "summary": "Thojini një agjenti të monitorojë çdo bashki dhe kompanitë më të mëdha për punë arkitekturore, dhe ofertat janë të përgatitura para se të arrini."
+    },
+    "builders": {
+      "label": "Ndërtuesit dhe zanatet",
+      "subtitle": "Tenderët të gjetur, ofertat të përgatitura, klientët të informuar.",
+      "title": "Një kompani ndërtimi që ofron për çdo punë që duhet",
+      "summary": "Agjentë që monitorojnë tenderët publikë dhe kërkesat private, përgatitin ofertat nga lista juaj e çmimeve, dhe mbajnë çdo klient të informuar për atë që ndodh në vend."
+    },
+    "estateAgents": {
+      "label": "Agjentët e pasurive të paluajtshme dhe të qirave",
+      "subtitle": "Vizitat e caktuara, blerësit të ndjekur, pronarët të informuar.",
+      "title": "Një agjenci pasurish ku asnjë vizitë nuk harrohet",
+      "summary": "Agjentë që u përgjigjen çdo kërkese nga portali, caktojnë vizitat, ndjekin çdo blerës dhe mbajnë pronarët dhe shitësit të informuar pa pasur nevojë që një negociator të ngrejë telefonin."
+    },
+    "shops": {
+      "label": "Dyqanet dhe shitja online",
+      "subtitle": "Përditësime stoku për klientët e rregullt, mbështetje nga dokumentet tuaja, fushata.",
+      "title": "Një dyqan ku klientët e rregullt gjithmonë dinë çfarë ka të re",
+      "summary": "Agjentë që u tregojnë klientëve tuaj të rregullt çfarë sapo ka mbërritur, me WhatsApp ose SMS, u përgjigjen pyetjeve nga dokumentet tuaja, dhe realizojnë fushatat që ekipi juaj miraton."
+    }
+  }
+}

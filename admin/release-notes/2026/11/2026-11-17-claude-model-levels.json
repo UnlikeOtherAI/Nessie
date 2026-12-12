@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Use Claude in AI model levels",
+  "changes": [
+    "Claude model levels use the correct connection, and testing a model uses its own provider.",
+    "Higher reasoning effort reaches models that support it; other connections receive a supported level.",
+    "Claude and OpenAI calls include the output limit required for prepaid model use."
+  ]
+}

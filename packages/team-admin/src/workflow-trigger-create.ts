@@ -1,5 +1,6 @@
+import { selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { AgentTriggerRecord, AgentTriggerType } from '@nessie/schemas'
+import type { AgentTriggerRecord, AgentTriggerType, AuthorizedActionContext } from '@nessie/schemas'
 
 import {
   ensureWebhookConfig,
@@ -33,7 +34,7 @@ export const createWorkflowTrigger = async (
     nextRunAt?: string
     type: AgentTriggerType
   },
-  trusted: { authorUserId?: string } = {},
+  trusted: { authorUserId?: string; actorContext: AuthorizedActionContext },
 ): Promise<AgentTriggerRecord | null> => {
   // The surfaces refuse an agent-only type with its own sentence first; this
   // is the floor under them, before anything is read or written.
@@ -55,8 +56,9 @@ export const createWorkflowTrigger = async (
     return null
   }
 
-  const installation = await prisma.workflowInstallation.findUnique({
-    where: { id: workflowInstallationId },
+  const installation = await prisma.workflowInstallation.findFirst({
+    where: { id: workflowInstallationId, organizationId: trusted.actorContext.tenant.organizationId,
+      ...workflowInstallationInTeamWhere(selectedTeamIdOf(trusted.actorContext.tenant)) },
     select: { id: true },
   })
   if (!installation) return null

@@ -1,4 +1,27 @@
 {
+  "boardSharing": {
+    "share": "Share board",
+    "first": "Share with your first team",
+    "sharedTeams": "Teams with access",
+    "edit": "Edit access",
+    "editTeam": "Edit access for {{team}}",
+    "notShared": "This board hasn’t been shared with any teams yet.",
+    "title": "Sharing",
+    "intro": "Share this live board with another team you belong to. Only the original team can change sharing.",
+    "team": "Team",
+    "choose": "Choose a team",
+    "access": "Access",
+    "none": "No access",
+    "read": "Can view",
+    "comment": "Can view and comment",
+    "assignedTicketsHelp": "People can edit tickets assigned to them. On other tickets they can view and comment.",
+    "contribute": "Can create and edit own tickets",
+    "write": "Can edit",
+    "empty": "You have no other teams to share with.",
+    "received": "Boards shared with this team",
+    "unavailable": "This shared board is unavailable.",
+    "conflict": "Could not save this ticket. Reopen it to see its current version."
+  },
   "createDialog": {
     "title": "Create a project",
     "name": "Name",
@@ -31,8 +54,7 @@
     "photo": "Photo",
     "uploadPhoto": "Upload photo",
     "uploadFailed": "Failed to upload project photo",
-    "saveFailed": "Failed to update project",
-    "saveChanges": "Save changes"
+    "saveFailed": "Failed to update project"
   },
   "membersDialog": {
     "changeFailed": "That change could not be made.",
@@ -104,6 +126,7 @@
     "archiveCompleted": "Archive completed tasks",
     "archiveAllDone": "Archive all done",
     "archiveOlderThanWeek": "Archive older than a week",
+    "archiveDoneHelp": "Moves finished tickets out of Done; they stay done and come back with Show archived",
     "noCancelledOrFailedWork": "No cancelled or failed work.",
     "openExternal": "Open {{key}} in {{provider}}",
     "reorderNamed": "Reorder {{name}}",
@@ -120,7 +143,7 @@
       "board": "Boards",
       "dashboards": "Dashboards",
       "docs": "Docs",
-      "executors": "Executors",
+      "executors": "Computers",
       "insights": "Insights",
       "settings": "Settings",
       "channels": "Channels",
@@ -281,6 +304,7 @@
     "sections": "Task details sections",
     "detailsTab": "Details",
     "checklistTab": "Checklist",
+    "activityTab": "Activity",
     "title": "Title",
     "titlePlaceholder": "What needs doing?",
     "excerpt": "Excerpt",
@@ -300,7 +324,6 @@
     "unarchive": "Unarchive",
     "restoreStatus": "Restore ({{status}})",
     "close": "Close",
-    "saveChanges": "Save changes",
     "createTask": "Create task",
     "priority": {
       "label": "Priority",
@@ -343,7 +366,12 @@
     "typeEpicHolds_other": "Remove its {{count}} tickets first",
     "typeLeavesEpic": "It will leave “{{title}}”",
     "typeLeavesEpicAndSprint": "It will leave “{{title}}” and its sprint",
-    "typeLeavesSprint": "It will leave its sprint"
+    "typeLeavesSprint": "It will leave its sprint",
+    "assigneeNotLinked": "The assignment could not be confirmed: this account is not linked to the source. Check the current assignee, then choose a linked person or ask the source connection owner to check Settings → Sources → People.",
+    "titleRequired": "A ticket needs a title. Until it has one, it keeps the old title.",
+    "fromConversation": "Created from a Clients conversation",
+    "openConversation": "Open conversation",
+    "openInDev": "Open in Dev"
   },
   "comments": {
     "connectionOwner": "the connection owner",
@@ -389,33 +417,76 @@
       "days_few": "{{count}} d ago",
       "days_many": "{{count}} d ago",
       "days_other": "{{count}} d ago"
-    }
+    },
+    "attachDocument": "Upload file as document",
+    "attachFile": "Upload file as attachment",
+    "documentError": "Could not upload the document.",
+    "documentProgress": "Uploading {{name}} · {{percent}}%"
   },
   "checklist": {
     "loading": "Loading checklist…",
     "loadError": "The checklist could not be loaded.",
     "empty": "This task has no checklist yet.",
-    "applyError": "The checklist could not be applied.",
-    "applyReusable": "Apply a reusable checklist",
-    "template": "Checklist template",
-    "chooseTemplate": "Choose a template",
-    "manageTemplates": "Manage this agent’s templates",
-    "apply": "Apply checklist",
-    "saved": "Saved.",
-    "savedEarlier": "Saved an earlier version. Save again to keep your latest edit.",
-    "saveError": "The checklist result could not be saved.",
+    "saveError": "The checklist could not be saved.",
     "completeStep": "Complete {{title}}",
     "resultFor": "Result for {{title}}",
     "resultPlaceholder": "What did you find?",
-    "saving": "Saving…",
-    "saveResult": "Save result"
+    "title": "Checklist title",
+    "create": "Create checklist",
+    "newStep": "New step",
+    "addStep": "Add step",
+    "editStep": "Edit step",
+    "stepTitle": "Step title",
+    "instructions": "Instructions",
+    "moveUp": "Move {{title}} up",
+    "moveDown": "Move {{title}} down",
+    "removeStep": "Remove {{title}}",
+    "remove": "Remove",
+    "removeChecklist": "Remove empty checklist",
+    "titleRequired": "A checklist needs a title. Until it has one, it keeps the old title.",
+    "stepTitleRequired": "A step needs a title. Until it has one, it keeps the old title."
+  },
+  "evals": {
+    "title": "Evals",
+    "progress": "{{checked}} of {{total}} ticked · {{percent}}%",
+    "progressNamed": "Evals: {{checked}} of {{total}} ticked",
+    "empty": "No evals yet. Add the checks that tell you this ticket is done.",
+    "loading": "Loading evals…",
+    "loadError": "The evals could not be loaded.",
+    "saveError": "The evals could not be saved.",
+    "newEval": "New eval",
+    "newEvalPlaceholder": "How will you know it’s done?",
+    "add": "Add eval",
+    "noDetails": "No description or links yet.",
+    "edit": "Edit",
+    "doneEditing": "Done",
+    "moveUp": "Move {{title}} up",
+    "moveDown": "Move {{title}} down",
+    "remove": "Remove",
+    "removeNamed": "Remove {{title}}",
+    "evalTitle": "Eval",
+    "titleRequired": "An eval needs a title. Until it has one, it keeps the old title.",
+    "description": "Description",
+    "descriptionPlaceholder": "What to check, and how. Markdown works here.",
+    "links": "Links",
+    "linkLabel": "Name",
+    "linkLabelFor": "Name of link {{number}}",
+    "linkUrl": "Address",
+    "linkUrlFor": "Address of link {{number}}",
+    "linkUrlPlaceholder": "https://… or /knowledge-base/…",
+    "linkUrlInvalid": "Use an address in Nessie that starts with /, or a web address that starts with https://.",
+    "removeLink": "Remove link {{number}}",
+    "linkDocument": "Link a document",
+    "documentLink": "Document",
+    "chooseDocument": "Document",
+    "addLink": "Add link",
+    "cancel": "Cancel"
   },
   "taskDescription": {
     "title": "Description",
     "done": "Done",
     "edit": "Edit description",
     "placeholder": "Describe the work — paste or drop images to include them.",
-    "selectToEdit": "Description — select to edit",
     "empty": "No description yet."
   },
   "attachments": {
@@ -510,7 +581,21 @@
       "published": "Published",
       "archived": "Archived",
       "draft": "Draft"
-    }
+    },
+    "linkExisting": "Link document or folder",
+    "selectDocument": "Document or folder",
+    "link": "Link",
+    "cancelLink": "Cancel",
+    "noBoardAccess": "This board doesn’t have access.",
+    "copyWarning": "Make a copy of “{{name}}” in this ticket’s project? Everyone with access to the project will be able to read the copy. It will contain the current contents, including files inside a folder. Later changes to the original and its version history won’t carry over.",
+    "makeCopy": "Make a copy",
+    "copying": "Copying…",
+    "copyError": "Could not make a copy. Please try again.",
+    "linkError": "Could not update this document link. Please try again.",
+    "loadLinksError": "Could not load linked documents.",
+    "linkUnavailable": "Unavailable",
+    "linked": "Linked",
+    "removeLink": "Remove link to {{name}}"
   },
   "taskFields": {
     "noOptions": "No options yet.",
@@ -558,7 +643,7 @@
     "permission": "Only members of this project, or an organisation owner or admin, can change board settings.",
     "sourcesError": "Couldn't load project sources.",
     "sourcesLoading": "Loading project sources…",
-    "columnsDescription": "Each column maps to a lifecycle stage so agents and approvals keep working.",
+    "columnsDescription": "Name your columns and drag the three-bar handles to change their order.",
     "readOnlyGeneralDescription": "These values describe this board for everyone in the project.",
     "columnsMemberDescription": "Columns are managed by the project's members.",
     "watchersPermission": "Only members of this project, or an organisation owner or admin, can view or change who receives source updates.",
@@ -566,8 +651,6 @@
     "renameColumnError": "Could not rename column",
     "changeCategoryError": "Could not change column category",
     "bindingError": "Could not change what this column shows",
-    "moveUp": "Move up",
-    "moveDown": "Move down",
     "columnName": "Column name",
     "columnCategory": "Column category",
     "shows": "Shows",
@@ -592,12 +675,19 @@
     "watchersTell": "Tell",
     "watchersPlaceholder": "Type a name",
     "watchersAgentHint": "Agents start work from the column menu: “Start work with an agent…” on a board column.",
-    "watchersSaving": "Saving…",
-    "watchersSave": "Save watchers",
     "openBoard": "Open board",
-    "backToBoards": "Back to boards"
+    "backToBoards": "Back to boards",
+    "projectManager": "Project Manager",
+    "projectManagerDescription": "Describe which tickets agents should work on and how. Project Manager will set up the workflow with you.",
+    "askProjectManager": "Set up with Project Manager",
+    "projectManagerError": "Could not open Project Manager. Try again.",
+    "columnsMappingDescription": "Map each column to a stage and choose which connected states it shows.",
+    "reorderError": "Could not reorder columns. Try again."
   },
   "projectSettings": {
+    "navigationShortcutLimit": "Remove another project shortcut in this team to add this one.",
+    "navigationShortcut": "Add to sidebar/tab bar",
+    "navigationShortcutError": "Could not save the shortcut. Please try again.",
     "permission": "Only members of this project, or an organisation owner or admin, can change its settings.",
     "sections": "Project settings sections",
     "fields": "Fields",
@@ -648,7 +738,7 @@
       "people": "People",
       "boards": "Boards",
       "fields": "Fields",
-      "sources": "Connected tools",
+      "sources": "Connected sources",
       "computers": "Computers"
     },
     "visibility": {
@@ -664,30 +754,36 @@
       "teamNameManaged": "The team name is managed by your sign-in provider.",
       "membershipManaged": "Project membership is managed by your sign-in provider.",
       "generic": "Could not save the project changes. Try again."
-    }
+    },
+    "nameRequired": "A project needs a name. Until it has one, it keeps the old name."
   },
   "sourceSettings": {
     "signInError": "Could not start sign-in",
     "keyError": "Could not use that key",
     "attachError": "Could not attach that container",
-    "connectDescription": "Its work appears on this project’s boards as ordinary tasks.",
+    "connectDescription": "Work from this source appears on this board.",
     "connectTitle": "Connect a source",
     "noToolsTitle": "No project tools are available on this deployment.",
     "noToolsBody": "No connector is registered. An operator enables one in the server configuration.",
     "checking": "Checking…",
     "connectProvider": "Connect {{provider}}",
-    "accountHelp": "Connect the account whose work should appear here. The sync runs as you.",
+    "accountHelp": "Choose or connect the account whose work should appear here. The sync runs as you.",
     "account": "Account",
     "noAccount": "You have not connected an account yet.",
+    "githubTokenLabel": "Personal access token",
+    "githubTokenCreate": "GitHub token settings",
+    "githubTokenHelp": "Use a classic token with repo, read:project and read:org scopes. Add admin:repo_hook for live updates; otherwise Nessie checks periodically.",
+    "anotherProviderWithToken": "Connect another {{provider}} account with a token",
+    "providerWithToken": "Connect {{provider}} with a token",
     "providerWithKey": "{{provider}} with a key…",
     "signInProvider": "Sign in to {{provider}}…",
     "whatToBringIn": "What to bring in",
     "loading": "Loading…",
     "choose": "Choose…",
     "addSource": "Add source",
-    "description": "Work from another system, mirrored onto this project’s boards as ordinary tasks. Agents, approvals and search treat them exactly like native work.",
+    "description": "Work from this source appears on this board.",
     "noneTitle": "No sources connected.",
-    "noneBody": "Connect Jira, Linear, Trello or GitHub to bring their work onto this project’s boards.",
+    "noneBody": "Bring work from Jira, Linear, Trello or GitHub onto this board.",
     "itemsByOwner": "{{count}} items · as {{owner}}",
     "unknown": "unknown",
     "liveUpdates": "Live updates",
@@ -745,6 +841,46 @@
     "readOnly": "Read only",
     "makeOneAt": "Make one at",
     "remotePersonTooltip": "{{displayName}} is a {{provider}} user without a Nessie account. Link them in Settings → Sources → People."
+  },
+  "linearBoards": {
+    "title": "Linear boards",
+    "description": "Choose where Linear work appears. This uses the connection already saved for this source.",
+    "ownerOnly": "Only the person who connected this Linear account can configure its boards.",
+    "loading": "Loading Linear projects…",
+    "loadError": "Could not load Linear setup.",
+    "projectsError": "Could not load destination projects.",
+    "importScope": "What to import",
+    "wholeTeam": "Whole Linear team",
+    "selectedProjects": "Selected Linear projects",
+    "automaticStates": "Linear manages every workflow column, including new states, names and order. Moves use the exact Linear state.",
+    "noActiveProjects": "No Linear projects are In Progress. Whole-team work can still use General.",
+    "retained": "This project is no longer In Progress. Its historical board and route are retained.",
+    "destinationProject": "Nessie project for {{name}}",
+    "destinationBoard": "Board for {{name}}",
+    "boardName": "Board name for {{name}}",
+    "newBoard": "Create a separate board",
+    "boardsError": "Could not load boards. Refresh and try again.",
+    "projectPermission": "Choose a project you can manage.",
+    "all": "All",
+    "general": "General",
+    "generalHelp": "The home for whole-team issues without an active project route. Selected-project import excludes issues outside your selection.",
+    "allHelp": "Shows the same tickets across these boards. Each reader sees only tickets they can access.",
+    "saveError": "Could not save Linear boards.",
+    "invalidMove": "This ticket cannot use this Linear state.",
+    "moveHelp": "Only current states in this ticket’s Linear workflow can be chosen.",
+    "errors": {
+      "nativeDefault": "Keep the default board for native tickets. Choose a separate board.",
+      "nativeTickets": "That board contains native tickets. Choose an empty board or create a separate one.",
+      "changed": "A destination changed. Refresh this setup and choose it again.",
+      "inactive": "A Linear project is no longer In Progress. Refresh the project list.",
+      "publicationPending": "Finish or discard pending screenshot publications before changing routes.",
+      "permission": "You need access to manage every destination project in this team."
+    },
+    "create": "Create Linear boards",
+    "creating": "Creating…",
+    "createHelp": "Creating the boards starts importing Linear work into them. You can change every route afterwards.",
+    "changeHelp": "Each change applies at once: existing mirrored tickets move to the new routes, and work whose project authority changes ends. Historical mirrors are kept.",
+    "held": "Not saved yet: choose at least one Linear project, give every board a name and a project, and use each board only once."
   },
   "fieldSettings": {
     "duplicateOption": "“{{label}}” is already an option of {{name}}.",
@@ -808,6 +944,7 @@
     "ticketCount_many": "{{count}} tickets"
   },
   "dashboardList": {
+    "new": "New dashboard",
     "search": "Search dashboards",
     "untitled": "Untitled dashboard",
     "creating": "Creating…",
@@ -820,7 +957,8 @@
     "emptyBody": "Describe what you want to watch and Dashboard Designer will connect the data and lay out the widgets — the same controls you get here.",
     "openingDesigner": "Opening Dashboard Designer…",
     "startChat": "Start a dashboard chat",
-    "builtByAgent": "built by an agent"
+    "builtByAgent": "built by an agent",
+    "createFailed": "Could not create the dashboard."
   },
   "dashboardDetail": {
     "title": "Dashboard",
@@ -829,12 +967,8 @@
     "loading": "Loading…",
     "history": "History",
     "addWidget": "Add widget",
-    "saving": "Saving…",
     "done": "Done",
     "edit": "Edit",
-    "conflict": "Somebody else rearranged this dashboard while you were editing. Your arrangement is kept.",
-    "keepMine": "Keep mine",
-    "takeTheirs": "Take theirs",
     "noWidgets": "No widgets yet",
     "emptyBody": "Ask your assistant to add one, or connect a data source to get started.",
     "addWidgetYourself": "Add a widget yourself",
@@ -853,12 +987,12 @@
     "startSprint": "Start a sprint with start and end dates to see its burndown."
   },
   "executors": {
-    "share": "Share an executor",
-    "description": "Executors shared with this project or its whole team. Open an executor to manage its agents and sharing.",
-    "title": "Project executors",
-    "loadError": "Couldn't load project executors.",
-    "loading": "Loading executors…",
-    "empty": "No executor is shared with this project. Open an executor’s Permissions tab to share it."
+    "share": "Share a computer",
+    "description": "Computers shared with this project or its whole team. Open one to manage its agents and sharing.",
+    "title": "Project computers",
+    "loadError": "Couldn’t load the project’s computers.",
+    "loading": "Loading computers…",
+    "empty": "No computer is shared with this project. Share one from its People tab."
   },
   "index": {
     "loadFailed": "Projects could not be loaded.",
@@ -1023,7 +1157,8 @@
     "deleteNoEpicLeft_other": "{{count}} of these epics hold tickets. Remove their tickets first, or add another epic type.",
     "deleteTicketsInEpic": "{{count}} of these tickets are in an epic, so they can’t become epics.",
     "deleteTicketsInEpic_one": "{{count}} of these tickets is in an epic, so it can’t become an epic.",
-    "deleteTicketsInEpic_other": "{{count}} of these tickets are in an epic, so they can’t become epics."
+    "deleteTicketsInEpic_other": "{{count}} of these tickets are in an epic, so they can’t become epics.",
+    "edit": "Edit {{name}}"
   },
   "boardTypeFilter": {
     "label": "Filter board by type",
@@ -1051,7 +1186,8 @@
     "search": "Search tickets…",
     "loading": "Loading tickets…",
     "error": "Could not load tickets.",
-    "closedEpic": "This epic is closed, so it takes no new tickets."
+    "closedEpic": "This epic is closed, so it takes no new tickets.",
+    "typeToSearch": "Type at least two characters to search."
   },
   "taskHierarchy": {
     "parentNotFound": "That epic can’t hold this ticket: it may be gone, or not one you can open.",
@@ -1066,5 +1202,25 @@
     "epicHasChildrenMoving_one": "This epic holds {{count}} ticket, so it stays on its board. Move or remove its ticket first.",
     "epicHasChildrenMoving_other": "This epic holds {{count}} tickets, so it stays on its board. Move or remove its tickets first.",
     "epicNotInIteration": "Epics stay out of sprints: plan the epic’s tickets instead."
+  },
+  "ticketGrouping": {
+    "ready": "Release to create or join this epic",
+    "dropHere": "Drop tickets here",
+    "failed": "Could not move this ticket. Try again.",
+    "epicTypeRequired": "Add an Epic type in board settings before grouping tickets.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "ticketCount_one": "{{count}} ticket inside",
+    "ticketCount_other": "{{count}} tickets inside",
+    "ticketCount": "{{count}} tickets inside",
+    "ticketCount_few": "{{count}} tickets inside",
+    "ticketCount_many": "{{count}} tickets inside",
+    "reorderNamed": "Reorder {{title}} in this column"
+  },
+  "columnIcon": {
+    "choose": "Choose column emoji",
+    "chooseNamed": "Emoji for {{name}}",
+    "remove": "Remove emoji",
+    "saveError": "Could not save the column emoji."
   }
 }

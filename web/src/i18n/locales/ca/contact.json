@@ -1,0 +1,25 @@
+{
+  "formLabel": "Formulari de contacte",
+  "writeTo": "Escriu a <mail>{{email}}</mail> i et respondrem en un dia laborable.",
+  "next": {
+    "title": "Què passa després",
+    "text": "Una persona de l’equip de Nessie llegeix cada missatge i respon per correu electrònic. Si demanes novetats, rebràs primer un sol correu per confirmar l’adreça, i res més fins que ho facis.",
+    "direct": "També pots escriure directament a <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Contacta amb nosaltres",
+    "description": "Explica’ns en què et podem ajudar. Et respondrem per correu electrònic.",
+    "required": "indica un camp obligatori",
+    "email": "Adreça electrònica",
+    "firstName": "Nom",
+    "lastName": "Cognoms",
+    "message": "Missatge",
+    "marketing": "Vull rebre novetats i ofertes per correu electrònic. Puc donar-me de baixa en qualsevol moment.",
+    "send": "Envia el missatge",
+    "success": "Gràcies! El teu missatge s’ha enviat.",
+    "invalidEmail": "Introdueix una adreça electrònica vàlida.",
+    "failed": "No s’ha pogut enviar el teu missatge. Torna-ho a provar d’aquí a un moment.",
+    "requiredField": "Aquest camp és obligatori.",
+    "tooLong": "Això és massa llarg."
+  }
+}

@@ -1,0 +1,88 @@
+[
+  {
+    "name": "desktop",
+    "layouts": [
+      {
+        "at": 8755.199999988079,
+        "rect": {
+          "x": 325,
+          "y": 144,
+          "height": 598,
+          "width": 955
+        },
+        "scrollHeight": 598
+      }
+    ],
+    "shifts": [
+      {
+        "at": 10373.899999976158,
+        "score": 0.09887827825546266,
+        "sources": [
+          {
+            "node": "channel-content-scroll",
+            "tag": "DIV",
+            "classes": "",
+            "transcript": "11111111-1111-4111-8111-000000000008:11111111-1111-4111-8111-000000000018:channel",
+            "dy": 144,
+            "dh": 598
+          }
+        ]
+      }
+    ],
+    "score": 0.09887827825546266,
+    "historyScore": 0.09887827825546266,
+    "errors": [],
+    "dateCollapseRetainedTranscript": true,
+    "cachedRevisitShowsNewest": true
+  },
+  {
+    "name": "phone",
+    "layouts": [
+      {
+        "at": 3535,
+        "rect": {
+          "x": 0,
+          "y": 122,
+          "height": 604,
+          "width": 390
+        },
+        "scrollHeight": 604
+      }
+    ],
+    "shifts": [
+      {
+        "at": 3540.399999976158,
+        "score": 0.015136158735808342,
+        "sources": [
+          {
+            "node": "DIV",
+            "tag": "DIV",
+            "classes": "flex flex-shrink-0 items-center gap-2",
+            "transcript": null,
+            "dy": 0,
+            "dh": 0
+          }
+        ]
+      },
+      {
+        "at": 5125,
+        "score": 0.1924235894297073,
+        "sources": [
+          {
+            "node": "channel-content-scroll",
+            "tag": "DIV",
+            "classes": "",
+            "transcript": "11111111-1111-4111-8111-000000000008:11111111-1111-4111-8111-000000000018:channel",
+            "dy": 122,
+            "dh": 604
+          }
+        ]
+      }
+    ],
+    "score": 0.20755974816551565,
+    "historyScore": 0.1924235894297073,
+    "errors": [],
+    "dateCollapseRetainedTranscript": true,
+    "cachedRevisitShowsNewest": true
+  }
+]

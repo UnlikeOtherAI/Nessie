@@ -47,6 +47,11 @@ the harness has no Jev, so every text answer still reaches it.
 One JSON file = one scripted multi-turn conversation. The next turn is selected
 by counting assistant messages in the incoming request, so a single engine
 serves any number of concurrent runs deterministically with no shared state.
+For sequential phase fixtures, `mainScenarioResolver({messages, isMain})` can
+select the declared scenario using structural request facts. A continuation's
+first main-request assistant count includes its durable tool interactions, so
+derive a phase's starting offset from that request rather than from persisted
+chat replies. Utility requests have `isMain: false` and must not advance a phase.
 
 ```json
 {

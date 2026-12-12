@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient, type User } from '@prisma/client'
 import { parseUserId } from '@nessie/schemas'
 import { ensureSharedChannelRootInTransaction, seedDefaultBoard } from '@nessie/team-admin'
-import { seedDefaultPolicies } from '../sections/workflows/public.js'
+import { seedDefaultPolicies } from '../services/policy-seed.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from '../services/user-session-lock.js'
 import { createBootstrapSeedPlan, type BootstrapUserSeedInput } from './bootstrap.js'
 
@@ -96,6 +96,9 @@ export const seedBootstrapRecordsInTransaction = async (
       projectId: plan.team.projectId,
     },
   })
+  // The bootstrap project is its team's own (`Project.teamId`), like every
+  // project a team is created with.
+  await transaction.project.update({ where: { id: plan.project.id }, data: { teamId: plan.team.id } })
 
   await transaction.channel.upsert({
     where: { id: plan.channel.id },
@@ -118,9 +121,11 @@ export const seedBootstrapRecordsInTransaction = async (
     },
   })
 
-  // #general and #random in "Shared channels" from the first sign-in. After
-  // the default team, so "the organisation's first team" stays that team.
-  await ensureSharedChannelRootInTransaction(transaction, plan.organization.id)
+  // #general and #random in the default team's "Shared channels" from the
+  // first sign-in: its own channel root.
+  await ensureSharedChannelRootInTransaction(transaction, {
+    organizationId: plan.organization.id, teamId: plan.team.id,
+  })
 
   await transaction.organizationMember.create({
     data: {

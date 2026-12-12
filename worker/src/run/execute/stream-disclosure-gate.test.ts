@@ -98,6 +98,15 @@ test('in a person\'s own assistant DM, reading their mail keeps the reply open',
   assert.equal(runReplyIsRestricted(contextWith(sink)), true)
 })
 
+test('personal mail stays owner-bound in an assistant DM that a supervisor could open later', () => {
+  const sink = createConsumedSourceSink()
+  sink.assembled().add({ scopeType: 'user', scopeId: 'user-owner' })
+  const ownerDm = contextWith(sink, [], 'user-owner')
+  assert.deepEqual(runReplyBasis(ownerDm), [{ scopeType: 'user', scopeId: 'user-owner' }])
+  assert.equal(runReplyIsRestricted(ownerDm), true)
+  assert.equal(runReplyIsRestricted(contextWith(sink)), true)
+})
+
 test('in a person\'s own assistant DM, another person\'s material still restricts', () => {
   const sink = createConsumedSourceSink()
   sink.addAll([
@@ -153,7 +162,7 @@ test('a post shared into this room keeps the room\'s reply open; reading its sou
 
   // The reply is still stamped with its source, and shared into the room by its sharer.
   assert.deepEqual(runReplyBasis(context), [privateRoom])
-  assert.deepEqual(roomShareOf(context), { restriction: [], sharedBy: 'user-sharer' })
+  assert.deepEqual(roomShareOf(context), { requestedBy: null, restriction: [], sharedBy: 'user-sharer' })
   assert.equal(runReplyIsRestricted(context), false)
 
   // Reading the private room itself is not reading what was shared, and it
@@ -164,7 +173,7 @@ test('a post shared into this room keeps the room\'s reply open; reading its sou
   assert.equal(runReplyIsRestricted(context), true)
 })
 
-test('a room share needs one person who shared all of it and wrote all of its private source', () => {
+test('a room share needs one person who shared all of it, whoever wrote its private source', () => {
   const lineage = (room: string, author: string) => ({
     basisScopes: [{ scopeId: room, scopeType: 'channel' }],
     disclosureSources: [{ sourceAuthorUserId: author, sourceChannelId: room }],
@@ -174,6 +183,13 @@ test('a room share needs one person who shared all of it and wrote all of its pr
   twoSharers.addRoomSharedTurn(lineage('room-b', 'user-b'), 'user-b')
   assert.equal(roomShareOf(contextWith(twoSharers)).sharedBy, null)
   assert.equal(runReplyIsRestricted(contextWith(twoSharers)), true)
+
+  // The share's read already required its sharer to read the conversation;
+  // somebody else's words in it do not stop the reply built on it.
+  const memberShared = createConsumedSourceSink()
+  memberShared.addRoomSharedTurn(lineage('room-a', 'user-b'), 'user-a')
+  assert.equal(roomShareOf(contextWith(memberShared)).sharedBy, 'user-a')
+  assert.equal(runReplyIsRestricted(contextWith(memberShared)), false)
 
   // A scope another person also shared is covered by whoever shared all of it.
   const overlap = createConsumedSourceSink()

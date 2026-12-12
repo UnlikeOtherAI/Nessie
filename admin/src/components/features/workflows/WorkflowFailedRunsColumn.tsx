@@ -6,7 +6,7 @@ import { ColumnBrowserColumn } from '../../shared/column-browser/ColumnBrowserCo
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
-import { formatRelativeTime, formatTimestamp, getRunTone } from './presentation'
+import { formatRelativeTime, formatTimestamp, getRunTone, workflowReasonText } from './presentation'
 
 type WorkflowFailedRunsColumnProps = {
   failedRuns: WorkflowRunRecord[]
@@ -25,7 +25,18 @@ export const WorkflowFailedRunsColumn = ({
 }: WorkflowFailedRunsColumnProps) => {
   const { t } = useTranslation('workflows')
   return (
-  <ColumnBrowserColumn
+  <ColumnBrowserColumn footer={<PaginationFooter
+            canNext={failedRunsList.canNext}
+            canPrevious={failedRunsList.canPrevious}
+            compact
+
+            label={failedRunsList.label}
+            onPageChange={failedRunsList.onPageChange}
+            onPageSizeChange={failedRunsList.onPageSizeChange}
+            page={failedRunsList.page}
+            pageCount={failedRunsList.pageCount}
+            pageSize={failedRunsList.pageSize}
+          />}
     key="failed-runs"
     onBack={onBack}
     showBack
@@ -46,7 +57,7 @@ export const WorkflowFailedRunsColumn = ({
                 key={run.id}
                 onClick={() => onSelectRun(run)}
                 subtitle={
-                  `${run.errorMessage ?? run.summary ?? t('failedRuns')} · `
+                  `${workflowReasonText(run.errorMessage ?? run.summary, t) ?? t('failedRuns')} · `
                   + `${formatRelativeTime(run.finishedAt ?? run.updatedAt)
                     ?? formatTimestamp(run.updatedAt)}`
                 }
@@ -63,18 +74,7 @@ export const WorkflowFailedRunsColumn = ({
               />
             ))}
           </RowList>
-          <PaginationFooter
-            canNext={failedRunsList.canNext}
-            canPrevious={failedRunsList.canPrevious}
-            className="mt-3"
-            hideWhenSinglePage
-            label={failedRunsList.label}
-            onPageChange={failedRunsList.onPageChange}
-            onPageSizeChange={failedRunsList.onPageSizeChange}
-            page={failedRunsList.page}
-            pageCount={failedRunsList.pageCount}
-            pageSize={failedRunsList.pageSize}
-          />
+
         </>
       )}
     </QueryState>

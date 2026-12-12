@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -30,8 +31,8 @@ export const makeExternalAgentPrismaFake = (
   seed: ExternalAgentFakeSeed,
 ) => {
   const projects = new Map<string, string>([[seed.projectId, seed.organizationId]])
-  // The organisation's channel-root project, by organisation — the system
-  // team that hosts the external agent's DMs hangs from it.
+  // Each team's channel-root project, by team — the system team that hosts
+  // the external agent's DMs hangs from it.
   const rootProjects = new Map<string, string>()
   const sharedChannels: Array<{ projectId: string }> = []
   const teams = new Map<string, Team>([
@@ -74,19 +75,25 @@ export const makeExternalAgentPrismaFake = (
     toolRegistryEntries,
     rootProjects,
     $executeRaw: async () => 0,
+    $queryRaw: async (query: TemplateStringsArray) => {
+      assert.match(query.join(''), /pg_advisory_xact_lock/)
+      return [{ '?column?': 1 }]
+    },
     $transaction: async (arg: unknown) =>
       typeof arg === 'function'
         ? (arg as (tx: unknown) => Promise<unknown>)(self)
         : Promise.all(arg as Promise<unknown>[]),
     project: {
-      findFirst: async (args: { where: { channelRoot: boolean; organizationId: string } }) => {
-        const id = rootProjects.get(args.where.organizationId)
+      findFirst: async (args: { where: { channelRoot: boolean; organizationId: string; teamId: string } }) => {
+        const id = rootProjects.get(args.where.teamId)
         return id ? { id } : null
       },
-      create: async (args: { data: { channelRoot: boolean; name: string; organizationId: string } }) => {
+      create: async (args: {
+        data: { channelRoot: boolean; name: string; organizationId: string; teamId?: string }
+      }) => {
         const id = randomUUID()
         projects.set(id, args.data.organizationId)
-        if (args.data.channelRoot) rootProjects.set(args.data.organizationId, id)
+        if (args.data.channelRoot && args.data.teamId) rootProjects.set(args.data.teamId, id)
         return { id }
       },
     },
@@ -98,9 +105,11 @@ export const makeExternalAgentPrismaFake = (
           id?: string
           project?: { organizationId: string }
           projectId?: string
+          OR?: Array<{ project?: { organizationId: string } }>
         }
       }) => {
         const orgId = args.where.project?.organizationId
+          ?? args.where.OR?.[0]?.project?.organizationId
           ?? projects.get(args.where.projectId ?? '')
         if (args.where.name !== undefined) {
           const found = [...teams.values()].find(
@@ -117,6 +126,7 @@ export const makeExternalAgentPrismaFake = (
           ? {
               externalOrgId: seedTeam.externalOrgId,
               externalTeamId: seedTeam.externalTeamId,
+              id: seedTeam.id,
               projectId: seedTeam.projectId,
             }
           : null
@@ -244,6 +254,7 @@ export const makeExternalAgentPrismaFake = (
         if (!existing) channelMembers.push({ ...args.create })
         return {}
       },
+      findMany: async () => [],
       deleteMany: async (args: {
         where: { channelId: string; userId: { not: string } }
       }) => {
@@ -347,6 +358,7 @@ export const makeExternalAgentPrismaFake = (
       findMany: async () => [],
     },
     mcpServerInstance: {
+      findMany: async () => [],
       findFirst: async (args: {
         where: {
           organizationId: string
@@ -441,10 +453,15 @@ export const makeExternalAgentPrismaFake = (
       }) => {
         const key = args.where.organizationId_userId
         return key.organizationId === seed.organizationId
-          ? { id: `${key.organizationId}:${key.userId}` }
+          ? { id: `${key.organizationId}:${key.userId}`, role: 'member', deactivatedAt: null }
           : null
       },
     },
+    // An unbound local organisation: personal scopes are checked against the local member resolver.
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    teamMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
     toolRegistryEntry: {
       deleteMany: async (args: { where: { mcpInstanceId: string } }) => {
         for (let i = toolRegistryEntries.length - 1; i >= 0; i -= 1) {

@@ -41,14 +41,30 @@ export const throwIfTypeRefused = (outcome: { error?: string }): void => {
 /**
  * An epic rule the shared writer refused (docs/standards/ticket-types-and-epics.md):
  * a parent that is not an epic, an epic in an epic, another board's epic, a
- * closed one, an epic that still holds tickets, an epic in a sprint.
+ * closed one, an epic that still holds tickets, an epic in a sprint, or a
+ * board whose task pool changed during the placement transaction.
  */
 export const throwIfHierarchyRefused = (
   outcome: { error?: string; count?: number },
   options: { moving?: boolean } = {},
 ): void => {
+  if (outcome.error === 'GROUP_CHANGED') {
+    throw new Error('The board changed while ordering tickets. Read it with ticket_board_read before retrying.')
+  }
   if (isTaskHierarchyErrorCode(outcome.error)) {
     const refusal = { error: outcome.error, ...(outcome.count === undefined ? {} : { count: outcome.count }) }
     throw new Error(taskHierarchyRefusalSentence(refusal, options))
   }
+}
+
+/** Creation may only land a native ticket on a regular board. */
+export const throwTaskCreateRefusal = (outcome: { error: string; count?: number }): never => {
+  if (outcome.error === 'BOARD_MANAGED') {
+    throw new Error('Create native tickets on a regular board; this board is managed by its source.')
+  }
+  throwIfLabelRefused(outcome)
+  throwIfTypeRefused(outcome)
+  throwIfHierarchyRefused(outcome)
+  throw new Error(['PROJECT_NOT_FOUND', 'ITERATION_NOT_FOUND', 'BOARD_NOT_FOUND'].includes(outcome.error)
+    ? 'Project, board or iteration not found.' : 'Assignee or owner is not available to you.')
 }

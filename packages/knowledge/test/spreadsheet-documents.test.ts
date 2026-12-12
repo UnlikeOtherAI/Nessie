@@ -133,7 +133,7 @@ dbTest('a saved spreadsheet reports the indexing state its chunks actually have'
     // This fixture has no embedding queue hook. The saved sheet has chunks,
     // but nothing is working on them, so it must offer retry instead of
     // showing an endless spinner. The sibling arms would incorrectly call
-    // its `.xlsx` rendition unsupported or its never-published page a draft.
+    // its `.xlsx` rendition unsupported or wait for a separate publication step.
     assert.deepEqual(saved, { state: 'failed', stage: 'embed' })
     const chunks = await seed.prisma.knowledgePageChunk.count({ where: { pageId: savedId } })
     assert.ok(chunks > 0, 'the save wrote the chunks the state is reporting on')

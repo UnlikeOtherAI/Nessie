@@ -1,18 +1,16 @@
-import {
-  type InfiniteData, keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient,
-} from '@tanstack/react-query'
-import { useMemo } from 'react'
+import { type InfiniteData, useInfiniteQuery, useQuery, useQueryClient, } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
+import { useCallback, useMemo } from 'react'
 import type { AgentConversationRecord, RenameThreadBody } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../lib/api-client'
 import { agentKeys } from '../agents/keys'
-import { channelKeys } from '../channels/keys'
+import { invalidateThreadReadProjections } from './read-invalidation'
 import { threadKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { flattenThreadMessagePages, threadMessagesInfiniteQueryOptions } from './queries'
+import { fetchThreadMessage, flattenThreadMessagePages, threadMessagesInfiniteQueryOptions } from './queries'
 import { markThreadActivityReadInCache, type ThreadActivityResponse } from './activity-hooks'
-import type { RunThinkingLog } from './thinking'
 
-export const useThreadMessages = (threadId?: string) => {
+export const useThreadMessages = (threadId?: string, options?: { refetchInterval?: number }) => {
   const apiClient = useApiClient()
 
   const query = useInfiniteQuery({
@@ -20,6 +18,8 @@ export const useThreadMessages = (threadId?: string) => {
     // Reuse this thread's cache; never paint another conversation's messages.
     placeholderData: undefined,
     enabled: Boolean(threadId),
+    refetchInterval: options?.refetchInterval,
+    refetchIntervalInBackground: false,
   })
   const messages = useMemo(() => flattenThreadMessagePages(query.data), [query.data])
   return {
@@ -61,11 +61,28 @@ export const useThreadMessage = (threadId?: string, messageId?: string) => {
   const apiClient = useApiClient()
 
   return useQuery<ThreadMessageDetail>({
-    placeholderData: keepPreviousData,
+    // Root identity changes must never borrow another reply thread's message.
+    placeholderData: undefined,
     queryKey: threadKeys.message(threadId, messageId),
-    queryFn: () => apiClient.get(`/api/v1/messaging/threads/${threadId}/messages/${messageId}`),
+    queryFn: () => fetchThreadMessage(apiClient, threadId ?? '', messageId ?? ''),
     enabled: Boolean(threadId) && Boolean(messageId),
   })
+}
+
+/**
+ * Reads one message on demand, through the same cache entry `useThreadMessage`
+ * fills — how a surface that holds only a message's id learns where it lives.
+ */
+export const useLocateThreadMessage = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useCallback(
+    (threadId: string, messageId: string) => queryClient.fetchQuery({
+      queryFn: () => fetchThreadMessage(apiClient, threadId, messageId),
+      queryKey: threadKeys.message(threadId, messageId),
+    }),
+    [apiClient, queryClient],
+  )
 }
 
 /**
@@ -81,7 +98,7 @@ export const useRenameThread = () => {
     mutationFn: (input: { threadId: string } & RenameThreadBody) => {
       const { threadId, ...body } = input
       return apiClient.patch<AgentConversationRecord>(
-        `/api/v1/agents/threads/${encodeURIComponent(threadId)}/conversation`,
+        `/api/v1/agents/threads/${encodeURIComponent(threadId)}`,
         body,
       )
     },
@@ -93,16 +110,26 @@ export const useRenameThread = () => {
   })
 }
 
-export const useMarkThreadRead = () => {
+export const useMarkThreadRead = (threadId?: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: { rootMessageId?: string; lastReadMessageId?: string; threadId: string }) =>
-      apiClient.post(`/api/v1/messaging/threads/${input.threadId}/read`, input.rootMessageId
-        ? { rootMessageId: input.rootMessageId, lastReadMessageId: input.lastReadMessageId }
-        : {}),
+    scope: threadId ? { id: `read-state:${threadId}` } : undefined,
+    mutationFn: (input: {
+      rootMessageId?: string; lastReadMessageId?: string; threadId: string; unread?: true; preserveUnreadMarks?: true
+    }) =>
+      apiClient.post(`/api/v1/messaging/threads/${input.threadId}/read`, {
+        ...(input.rootMessageId && { rootMessageId: input.rootMessageId, lastReadMessageId: input.lastReadMessageId }),
+        ...(input.unread && { unread: true }),
+        ...(input.preserveUnreadMarks && { preserveUnreadMarks: true }),
+      }),
     onSuccess: (_result, input) => {
+      if (input.unread || input.preserveUnreadMarks) {
+        invalidateThreadReadProjections(queryClient, input.threadId, input.rootMessageId)
+        void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
+        return
+      }
       for (const unreadOnly of [false, true]) {
         const key = threadKeys.activity(unreadOnly)
         queryClient.setQueryData<InfiniteData<ThreadActivityResponse>>(
@@ -110,30 +137,14 @@ export const useMarkThreadRead = () => {
           (cache) => markThreadActivityReadInCache(cache, { ...input, unreadOnly }),
         )
       }
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
-      void queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })
+      invalidateThreadReadProjections(queryClient, input.threadId, input.rootMessageId)
+      void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot,
+        predicate: (query) => query.queryKey.length > 3 })
     },
-    onError: () => {
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+    onError: (_error, input) => {
+      invalidateThreadReadProjections(queryClient, input.threadId, input.rootMessageId)
       void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
-      void queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })
     },
-  })
-}
-
-// Full durable thought log for one run. The bubble's own state is lossy (and
-// starts mid-run for anyone who joined late), so the dialog reads the record.
-export const useRunThinkingLog = (
-  threadId: string | undefined,
-  runId: string | null,
-) => {
-  const apiClient = useApiClient()
-
-  return useQuery<RunThinkingLog>({
-    placeholderData: keepPreviousData,
-    queryKey: threadKeys.runThinking(threadId, runId),
-    queryFn: () => apiClient.get(`/api/v1/messaging/threads/${threadId}/runs/${runId}/thinking`),
-    enabled: Boolean(threadId) && Boolean(runId),
   })
 }
 

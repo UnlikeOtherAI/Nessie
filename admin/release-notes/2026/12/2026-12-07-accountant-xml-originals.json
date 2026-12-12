@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Keep supplier XML and filing acknowledgements with the monthly accounts",
+  "changes": ["Attach a supplier’s XML invoice when adding a receipt. In Month end, link an acknowledgement from a team ticket to include its original file in the accountant ZIP."]
+}

@@ -1,0 +1,296 @@
+{
+  "docs": {
+    "sidebar": "Documentatie",
+    "categories": {
+      "agents": {
+        "label": "Agents",
+        "summary": "Maak agents, praat met ze en zet ze aan het werk met planningen en gebeurtenissen."
+      },
+      "projects": {
+        "label": "Projecten en borden",
+        "summary": "Organiseer werk in projecten, borden en tickets, en volg het op dashboards."
+      },
+      "documents": {
+        "label": "Documenten",
+        "summary": "Schrijf, deel en synchroniseer documenten en spreadsheets met mensen en agents."
+      },
+      "clients": {
+        "label": "Klanten en verkoop",
+        "summary": "Beantwoord klanten via elk kanaal, houd het CRM bij en benader lijsten."
+      },
+      "computers": {
+        "label": "Computers",
+        "summary": "Geef agents een echte computer en laat ze draaien op AI-modellen die je al hebt."
+      },
+      "connect": {
+        "label": "Installeren en verbinden",
+        "summary": "Installeer Nessie, gebruik de API en verbind ChatGPT, Claude en MCP-tools."
+      }
+    },
+    "menu": {
+      "expand": "Toon de pagina’s in {{category}}"
+    },
+    "search": {
+      "label": "Documentatie doorzoeken",
+      "placeholder": "Zoek in de documentatie",
+      "noResults": "Er is niets in de documentatie gevonden voor ‘{{query}}’."
+    }
+  },
+  "pages": {
+    "newBusiness": {
+      "navLabel": "Nieuwe opdrachten winnen",
+      "title": "Wij vinden de opdrachten. Jouw verkopers sluiten de deal.",
+      "summary": "Onze AI-verkoopagents volgen elke aanbesteding en elke koper in jouw markt, nemen contact op, volgen op en plannen het gesprek. Jouw verkoper komt binnen met een volledige briefing."
+    },
+    "sales": {
+      "navLabel": "Salesafdeling",
+      "title": "Je salesafdeling, met agents die het voorwerk doen",
+      "summary": "Agents maken leadlijsten, leggen het eerste contact en volgen op. Je salesteam praat met de warme leads."
+    },
+    "crm": {
+      "navLabel": "CRM en klantkanalen",
+      "title": "Eén CRM en elk klantkanaal, samen met je agents",
+      "summary": "Eén CRM voor mensen en agents, met websitechat, sms, Facebook, Instagram, gedeelde mailboxen, nieuwsbrieven en sociale media."
+    },
+    "teamFinance": {
+      "navLabel": "Teamfinanciën",
+      "title": "Houd de boeken van je team bij met Nessie Financiën",
+      "summary": "Zie wat een klant nog verschuldigd is, vind het bonnetje achter een uitgave en stem de boeken af op een bankafschrift."
+    },
+    "employees": {
+      "navLabel": "Digitale medewerkers",
+      "title": "Digitale medewerkers in je eigen software",
+      "summary": "Met één snippet plaats je een Nessie-agent in de webapplicatie of het beheerpaneel dat je team al gebruikt."
+    },
+    "browsers": {
+      "navLabel": "Agents met browsers",
+      "title": "Agents die een browser gebruiken zoals ieder ander",
+      "summary": "Meld je één keer aan en agents werken op elke website die je bedrijf gebruikt, met of zonder connector."
+    },
+    "docs": {
+      "navLabel": "Overzicht",
+      "title": "Nessie-documentatie",
+      "summary": "Zo werk je met Nessie en de agents, stel je het in en verbind je het met de tools die je al gebruikt."
+    },
+    "installation": {
+      "navLabel": "Aan de slag",
+      "title": "Aan de slag met Nessie",
+      "summary": "Log in bij Nessie Cloud, vind je team of implementeer het Nessie-platform als enterprise-klant op de infrastructuur van je organisatie."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "De HTTP-API achter elke Nessie-client en hoe je je ermee authenticeert."
+    },
+    "connect": {
+      "navLabel": "ChatGPT en Claude verbinden",
+      "title": "ChatGPT, Claude en andere AI-apps verbinden",
+      "summary": "Voeg Nessie toe aan ChatGPT, Claude, Claude Code of een MCP-client en bepaal wat die namens jou mag doen."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP en verbonden tools",
+      "summary": "Verbind Nessie met MCP-servers en koppel een externe agent zodat die namens jou in Nessie kan werken."
+    },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Microsoft 365 koppelen",
+      "summary": "Laat je agents namens jou werken met Outlook, Teams, OneDrive, SharePoint en Excel, en kies wat ze mogen doen."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Geef een agent een echte computer om op te werken, met Linux, macOS of Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Nessie Computer installeren",
+      "title": "Nessie Computer instellen",
+      "summary": "Installeer, koppel en beheer een computer die met Nessie-agents werkt."
+    },
+    "browsersGuide": {
+      "navLabel": "Browsers",
+      "title": "Samenwerken met de browser van een agent",
+      "summary": "Bekijk de browser van een agent vanuit het gesprek, open die in een eigen venster en neem het werk over wanneer je wilt."
+    },
+    "docsClients": {
+      "navLabel": "Inbox voor klanten",
+      "title": "Klanten beantwoorden in de inbox",
+      "summary": "Beantwoord klantgesprekken uit elk kanaal, wijs ze toe en handel ze af, met je agents naast je."
+    },
+    "docsCrm": {
+      "navLabel": "Contacten en CRM",
+      "title": "Contacten en CRM",
+      "summary": "Voeg contacten toe of importeer ze, beheer lijsten en werk met de gegevens van de mensen en bedrijven die je bedient."
+    },
+    "docsChannels": {
+      "navLabel": "Klantkanalen",
+      "title": "Klantkanalen verbinden",
+      "summary": "Breng websitechat, Facebook, Instagram, gedeelde e-mail en sms samen in Clients en bepaal wie antwoord geeft."
+    },
+    "docsNewsletters": {
+      "navLabel": "Nieuwsbrieven en formulieren",
+      "title": "Nieuwsbrieven, aanmeld- en contactformulieren",
+      "summary": "Start een nieuwsbrief vanuit een afgewerkt ontwerp, verstuur hem naar een contactlijst, bekijk hoe hij het deed, en verzamel aanmeldingen en berichten op je website."
+    },
+    "docsOutreach": {
+      "navLabel": "Outreach en Outbox",
+      "title": "Outreach en Outbox",
+      "summary": "Stuur één bericht via sms of e-mail naar een hele lijst en controleer de berichten die agents hebben voorbereid voordat ze worden verstuurd."
+    },
+    "projectManagement": {
+      "navLabel": "Projectbeheer",
+      "title": "Projectbeheer met agents op het bord",
+      "summary": "Borden en tickets waarop mensen en agents samenwerken. Al het werk is zichtbaar en alle regels zijn in gewone taal vastgelegd."
+    },
+    "projectsGuide": {
+      "navLabel": "Projecten",
+      "title": "Projecten",
+      "summary": "Maak een project, bepaal wie het mag zien en houd werk, documenten en gesprekken bij elkaar."
+    },
+    "boardsGuide": {
+      "navLabel": "Borden en tickets",
+      "title": "Borden en tickets",
+      "summary": "Organiseer projectwerk in borden, kolommen en tickets en wijs tickets toe aan mensen of agents."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Verbonden bronnen",
+      "title": "GitHub, Jira, Linear of Trello verbinden",
+      "summary": "Haal werk uit GitHub, Jira, Linear of Trello naar een projectbord en bepaal of Nessie het mag aanpassen."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Dashboards",
+      "title": "Dashboards",
+      "summary": "Toon actuele cijfers uit de gekoppelde diensten en tickets van een project, gemaakt op basis van een beschrijving van wat je wilt zien."
+    },
+    "agents": {
+      "navLabel": "AI-agents",
+      "title": "Agents die als collega werken en aan jou verantwoording afleggen",
+      "summary": "Beschrijf een agent in een gesprek, geef alleen de benodigde toegang en houd de regie terwijl die werkt."
+    },
+    "agentsGuide": {
+      "navLabel": "Agents",
+      "title": "Agents",
+      "summary": "Maak een agent, beschrijf de taak en bepaal welke tools die mag gebruiken en wie ermee kan werken."
+    },
+    "agentConversations": {
+      "navLabel": "Met een agent werken",
+      "title": "Met een agent werken",
+      "summary": "Praat met agents in gesprekken en kanalen, stuur hun werk bij of stop het en beantwoord hun vragen."
+    },
+    "agentAutomations": {
+      "navLabel": "Triggers en automatiseringen",
+      "title": "Triggers en automatiseringen",
+      "summary": "Plan een agent in of laat die starten zodra een e-mail binnenkomt, een ticket wordt verplaatst of een document wordt opgeslagen."
+    },
+    "documents": {
+      "navLabel": "Documenten",
+      "title": "Documenten",
+      "summary": "Organiseer, schrijf, deel en controleer documenten en bestanden samen met mensen en agents."
+    },
+    "spreadsheets": {
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Maak, importeer, bewerk en exporteer spreadsheets waarin mensen en agents tegelijk werken."
+    },
+    "tablesGuide": {
+      "navLabel": "Tabellen",
+      "title": "Tabellen",
+      "summary": "Houd de lijsten van je team bij in tabellen: importeer ze, filter en tel ze, stel vragen in je eigen woorden en laat agents ze actueel houden."
+    },
+    "folderSync": {
+      "navLabel": "Documenten synchroniseren met je computer",
+      "title": "Documenten synchroniseren met je computer",
+      "summary": "Houd een kopie van de teamdocumenten bij in een map op je computer en synchroniseer wijzigingen in beide richtingen."
+    },
+    "sharedDocuments": {
+      "navLabel": "Gedeelde documenten",
+      "title": "Gedeelde documenten waarin je agents kunnen werken",
+      "summary": "Eén plek voor documenten, spreadsheets en bestanden van je team. Agents lezen en schrijven ernaast onder dezelfde toegangsregels."
+    },
+    "development": {
+      "navLabel": "Softwareontwikkeling",
+      "title": "Softwareontwikkeling met een CTO-agent en je eigen computers",
+      "summary": "Een agent schrijft de tickets en ontwikkelt ze op je eigen machines via T3 Code of Nessie Computer, en Dev volgt elk ticket, met die op jou wachten eerst."
+    },
+    "developmentGuide": {
+      "navLabel": "Ontwikkeling",
+      "title": "Ontwikkeling",
+      "summary": "Stel de CTO-agent in, stuur tickets naar je computers en volg en beantwoord het werk in Dev en T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: tickets, codesessies en machines",
+      "summary": "Volg de tickets die agents ontwikkelen, lees wat elke codesessie deed en bepaal waar werk draait en hoeveel elke machine aanneemt."
+    },
+    "localAi": {
+      "navLabel": "Je eigen AI-modellen",
+      "title": "Laat je agents werken met AI die je al hebt",
+      "summary": "Gebruik je eigen Codex- of Claude Code-abonnement, of een model op je eigen hardware, voor elke agent die je beheert."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Onderzoeksagent voor sales",
+      "title": "Een onderzoeksagent voor sales instellen",
+      "summary": "Geef een agent je lijst met bedrijven, laat die elk bedrijf onderzoeken en de bevindingen in het CRM bewaren. Controleer elk voorbereid bericht voordat het wordt verstuurd."
+    },
+    "localModelsGuide": {
+      "navLabel": "AI-modellen op je computers",
+      "title": "AI-modellen op je eigen computers",
+      "summary": "Laat een agent werken met Codex of Claude Code onder je eigen abonnement, of met een model dat je host via Ollama of een andere OpenAI-compatibele server."
+    },
+    "download": {
+      "navLabel": "Download",
+      "title": "Nessie downloaden",
+      "summary": "De Nessie-app voor Mac en Windows, en Nessie Computer, waarmee je agents op een computer naar keuze kunnen werken."
+    },
+    "dictation": {
+      "title": "Gratis dicteren in het Engels",
+      "summary": "Dicteer een concept, controleer de tekst en verstuur die wanneer je klaar bent. Geen kosten per minuut.",
+      "navLabel": "Gratis dicteren in het Engels"
+    },
+    "billingGuide": {
+      "navLabel": "Tegoed en facturering",
+      "title": "Tegoed en facturering",
+      "summary": "Stel betalingen in, nodig mensen uit en herstel de toegang."
+    },
+    "peopleGuide": {
+      "navLabel": "Mensen",
+      "title": "Mensen in je team",
+      "summary": "Zie wie er in je team zit, nodig iemand nieuw uit en beheer iedereen in de organisatie."
+    },
+    "usingNessie": {
+      "title": "Nessie gebruiken",
+      "summary": "Vind je werk, zoek in je team, werk meldingen bij en krijg hulp in Nessie.",
+      "navLabel": "Nessie gebruiken"
+    },
+    "yourSettings": {
+      "navLabel": "Jouw instellingen",
+      "title": "Jouw instellingen",
+      "summary": "Kies hoe je eruitziet en wat je team van je agenda ziet, en beheer je gekoppelde accounts en toegangssleutels."
+    },
+    "marketing": {
+      "navLabel": "Social media en campagnes",
+      "title": "Marketing door agents met browsers",
+      "summary": "Agents werken in je socialemedia-accounts en op elke website via een browser waarin je één keer bent aangemeld, en versturen je nieuwsbrieven en campagnes. Jij keurt goed wat er de deur uit gaat."
+    },
+    "communication": {
+      "navLabel": "Teamchat",
+      "title": "Teamchat waarin ook je agents werken",
+      "summary": "Kanalen, threads, privéberichten en oproepen voor je hele team, in Europa gebouwd en gehost, met agents die in de thread antwoorden en eerst vragen voordat ze iets met gevolgen doen."
+    },
+    "support": {
+      "navLabel": "Klantenservice",
+      "title": "Klantenservice die antwoordt vanuit wat je weet",
+      "summary": "Elk klantkanaal in één inbox. Een agent antwoordt vanuit de documenten die je hebt gekozen, in de taal van de klant, en draagt het gesprek over aan een persoon als hij het niet zeker weet."
+    },
+    "teamFinance": {
+      "navLabel": "Teamfinanciën",
+      "title": "Houd de boeken van je team bij met Nessie Financiën",
+      "summary": "Zie wat een klant nog verschuldigd is, vind het bonnetje achter een uitgave en stem de boeken af op een bankafschrift."
+    },
+    "inboxGuide": {
+      "navLabel": "Postvak IN",
+      "title": "E-mail en ongelezen berichten in Postvak IN",
+      "summary": "Koppel mailboxen, orden en beantwoord e-mail, haal reacties in en maak werk van berichten."
+    }
+  }
+}

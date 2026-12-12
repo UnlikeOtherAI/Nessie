@@ -39,6 +39,7 @@ export const KeyboardConversation = () => {
               invitingAgentId={null}
               inviteErrors={{}}
               isSendPending={false}
+              hasUnresolvedAttempt={false}
               mentionEntities={[]}
               mentionInvite={NO_MENTION_INVITE}
               mentionRef={mentionRef}

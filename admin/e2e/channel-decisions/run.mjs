@@ -14,17 +14,24 @@ const browser = await launchBrowser()
 const errors = []
 const at = (page) => decodeURIComponent(new URL(page.url()).searchParams.get('at') ?? '')
 const writeCount = (page) => page.evaluate(() => window.__channelDecisionsFixture.writes.length)
-/** Press Save and wait for that save to land, never for a banner an earlier one left. */
+/** Press a control that saves itself and wait for that save to land, never for a line an earlier one left. */
 const saveAndLand = async (page, button) => {
   const before = await writeCount(page)
   await button.click()
+  await page.waitForFunction((count) => window.__channelDecisionsFixture.writes.length > count, before)
+}
+/** Leave a typed field and wait for what it saved to land. */
+const leaveAndLand = async (page, field) => {
+  const before = await writeCount(page)
+  await field.blur()
   await page.waitForFunction((count) => window.__channelDecisionsFixture.writes.length > count, before)
 }
 try {
   const html = await (await fetch(ADMIN_URL)).text()
   if (adminMode() === 'dev') assert.ok(html.includes('@vite/client'), 'verification must use the worktree dev server')
   await mkdir(screenshots, { recursive: true })
-  const page = await browser.newPage({ viewport: { width: 1100, height: 900 } })
+  // The assertions read the en-GB catalogue, whatever the host browser's language.
+  const page = await browser.newPage({ locale: 'en-GB', viewport: { width: 1100, height: 900 } })
   page.on('pageerror', (error) => errors.push(String(error)))
   await page.goto(`${ADMIN_URL}/e2e/channel-decisions/index.html`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: 'Details', exact: true }).waitFor({ timeout: 120_000 })
@@ -63,11 +70,18 @@ try {
   await details.waitFor({ timeout: 120_000 })
   assert.equal(await shownSection(), 'How agents respond', 'the section survives a reload')
 
-  const enable = page.getByRole('checkbox', { name: 'Use these decisions in this channel' })
+  const enable = page.getByRole('switch', { name: 'Use Jev for this channel' })
   assert.equal(await enable.isChecked(), false)
-  await enable.check()
+  // The switch saves as it is pressed: the saved policy, switched on.
+  await saveAndLand(page, enable)
+  const switchedOn = await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1))
+  assert.equal(switchedOn.decisionPolicy.enabled, true)
+  assert.equal('topic' in switchedOn, false, 'the switch sends the policy and nothing of the room')
+  // Words save when typing rests or the field is left; there is no Save button.
   await page.getByLabel('Channel guidance').fill('Keep the conversation useful. Record settled decisions once.')
+  await leaveAndLand(page, page.getByLabel('Channel guidance'))
   await page.getByLabel('Minimum confidence (%)').fill('85')
+  await leaveAndLand(page, page.getByLabel('Minimum confidence (%)'))
   await page.getByText('Acknowledgements (4)', { exact: true }).click()
   const reaction = page.getByRole('group', { name: 'Reaction 1', exact: true })
   await reaction.getByLabel('When to use it').fill('Rozumím aktualizaci a není potřeba odpověď.')
@@ -90,15 +104,23 @@ try {
     await outcome(index).getByLabel('Outcome name').fill(name)
     await outcome(index).getByLabel('When to choose this outcome').fill(description)
   }
-  // Invalid enums must never reach the API, and the error stays by its field.
+  // An invalid policy is held: it never reaches the API, and the rule is said by its field.
   await outcome(4).getByLabel('Outcome name').fill('confirmed')
-  const save = page.getByRole('button', { name: 'Save', exact: true })
-  await save.click()
+  await outcome(4).getByLabel('Outcome name').blur()
   await page.getByRole('alert').filter({ hasText: 'Option IDs must be unique' }).waitFor()
-  assert.equal(await page.evaluate(() => window.__channelDecisionsFixture.writes.length), 0)
+  await page.waitForTimeout(1_200)
+  assert.equal(await page.evaluate(() => window.__channelDecisionsFixture.writes.some((write) => {
+    const ids = write.decisionPolicy?.questions?.[0]?.options?.map((option) => option.id) ?? []
+    return new Set(ids).size !== ids.length
+  })), false, 'an invalid policy never reaches the API')
+  assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).count(), 0, 'and there is no Save')
+  // Put right, the policy holds again: what is stored is the valid one, and the
+  // field's rule goes when the field is left.
   await outcome(4).getByLabel('Outcome name').fill('superseded')
-  await saveAndLand(page, save)
-  await page.getByRole('status').filter({ hasText: 'Saved.' }).waitFor()
+  await outcome(4).getByLabel('Outcome name').blur()
+  await page.getByRole('alert').filter({ hasText: 'Option IDs must be unique' }).waitFor({ state: 'detached' })
+  await page.waitForFunction(() => window.__channelDecisionsFixture.saved().decisionPolicy?.questions?.[0]?.options
+    ?.some((option) => option.id === 'superseded'))
   const saved = await page.evaluate(() => window.__channelDecisionsFixture.saved())
   assert.equal(saved.topic, 'Weekly product decisions')
   assert.equal(saved.decisionPolicy.minimumProbability, 0.85)
@@ -115,44 +137,56 @@ try {
   await page.getByLabel('Channel guidance').fill('My unfinished channel guidance')
   await page.evaluate(() => window.__channelDecisionsFixture.refresh({ topic: 'A refreshed topic' }))
   assert.equal(await page.getByLabel('Channel guidance').inputValue(), 'My unfinished channel guidance')
+  // Somebody else saves the policy meanwhile: the editor takes theirs, says so,
+  // and the words still waiting here are never sent over it.
   await page.evaluate(() => {
     const fixture = window.__channelDecisionsFixture
     fixture.refresh({ decisionPolicy: { ...fixture.saved().decisionPolicy, instructions: 'Updated by another editor' } })
   })
-  await page.getByRole('button', { name: 'Load latest decisions', exact: true }).click()
+  await page.getByRole('alert').filter({ hasText: 'Updated by someone else just now.' }).waitFor()
   assert.equal(await page.getByLabel('Channel guidance').inputValue(), 'Updated by another editor')
-  await enable.uncheck()
+  await page.waitForTimeout(1_200)
+  assert.equal(await page.evaluate(() => window.__channelDecisionsFixture.saved().decisionPolicy.instructions),
+    'Updated by another editor', 'the unfinished words did not overwrite the other editor')
+  // A refused press draws the switch back; pressed again, it saves.
   await page.evaluate(() => window.__channelDecisionsFixture.failNextSave())
-  await save.click()
-  await page.getByRole('alert').filter({ hasText: 'Unable to save channel. Try again.' }).waitFor()
+  await enable.click()
+  await page.getByRole('alert').filter({ hasText: 'The decisions could not be saved.' }).waitFor()
+  assert.equal(await enable.isChecked(), true, 'a refused press draws the switch back')
+  await saveAndLand(page, enable)
   assert.equal(await enable.isChecked(), false)
-  await saveAndLand(page, save)
   assert.equal(await page.evaluate(() => window.__channelDecisionsFixture.saved().decisionPolicy.enabled), false)
   assert.equal(await page.evaluate(() => window.__channelDecisionsFixture.saved().topic), 'A refreshed topic',
     'saving decisions must not overwrite channel metadata refreshed during editing')
 
-  // General has its own Save, and a metadata-only save never replaces the policy.
+  // General saves its own fields as they change, and a metadata-only save never replaces the policy.
   await chooseSection('General')
   await page.getByLabel('Topic', { exact: true }).fill('A metadata-only edit')
+  await leaveAndLand(page, page.getByLabel('Topic', { exact: true }))
+  assert.deepEqual(await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1)),
+    { topic: 'A metadata-only edit' }, 'a topic edit sends the topic alone, never the policy')
   const saveGeneral = page.getByRole('button', { name: 'Save', exact: true })
-  await saveAndLand(page, saveGeneral)
-  assert.equal(await page.evaluate(() => 'decisionPolicy' in window.__channelDecisionsFixture.writes.at(-1)), false,
-    'metadata-only saves must not replace the policy')
+  assert.equal(await saveGeneral.count(), 0, 'General has no Save button')
+  // What a visibility choice does is said before it is chosen.
+  await page.getByText('Choosing Protected applies at once', { exact: false }).waitFor()
 
-  // The announcement settings share General's Save, and send only themselves.
+  // The announcement switches save as they are pressed, and send only themselves.
   const readOnly = page.getByRole('switch', { name: 'Read-only for members', exact: true })
   const mandatory = page.getByRole('switch', { name: 'Mandatory admin announcements', exact: true })
-  await readOnly.click()
-  await mandatory.click()
   await page.evaluate(() => window.__channelDecisionsFixture.failNextSave())
-  await saveGeneral.click()
-  await page.getByRole('alert').filter({ hasText: 'Unable to save channel. Try again.' }).waitFor()
-  assert.equal(await readOnly.getAttribute('aria-checked'), 'true', 'a refused save keeps what was chosen')
-  await saveAndLand(page, saveGeneral)
-  const announcementSave = await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1))
+  await readOnly.click()
+  // The fixture's refusal is no API error, so the form says its own words.
+  await page.getByRole('alert').filter({ hasText: 'The channel could not be saved.' }).waitFor()
+  assert.equal(await readOnly.getAttribute('aria-checked'), 'false', 'a refused press draws the switch back')
+  await saveAndLand(page, readOnly)
+  const readOnlySave = await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1))
+  assert.deepEqual(readOnlySave, { adminOnlyPosting: true }, 'a switch sends only its own field')
+  await saveAndLand(page, mandatory)
+  const announcementSave = await page.evaluate(() => window.__channelDecisionsFixture.saved())
   assert.equal(announcementSave.adminOnlyPosting, true)
   assert.equal(announcementSave.mandatoryAnnouncements, true)
-  assert.equal('topic' in announcementSave, false, 'announcement settings must not replace metadata')
+  assert.equal('topic' in (await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1))), false,
+    'announcement settings must not replace metadata')
   await readOnly.scrollIntoViewIfNeeded()
   await page.screenshot({ path: resolve(screenshots, 'desktop-announcement-settings.png') })
 
@@ -182,8 +216,8 @@ try {
   await page.getByText('Only members of this channel, or an organisation owner or admin, can change it.').waitFor()
   assert.equal(await page.getByRole('textbox', { name: /^Name/u }).isDisabled(), true)
   assert.equal(await readOnly.isEnabled(), true, 'a team admin keeps the announcement settings')
-  await readOnly.click()
-  await saveAndLand(page, saveGeneral)
+  assert.equal(await saveGeneral.count(), 0, 'with only the switches theirs, there is nothing to Save')
+  await saveAndLand(page, readOnly)
   const teamAdminSave = await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1))
   assert.equal(teamAdminSave.adminOnlyPosting, false)
   assert.equal('label' in teamAdminSave, false)
@@ -196,11 +230,11 @@ try {
   }))
   await page.getByText('Only an organisation owner or admin, or an owner or admin of this channel’s team, can change these.').waitFor()
   assert.equal(await readOnly.isDisabled(), true)
-  assert.equal(await saveGeneral.isDisabled(), true)
+  assert.equal(await saveGeneral.count(), 0)
   await open()
   await page.getByText('Only members of this channel, or an organisation owner or admin, can change how its agents respond.').waitFor()
   assert.equal(await enable.isDisabled(), true, 'a viewer cannot change the decisions')
-  assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).isDisabled(), true)
+  assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).count(), 0)
   assert.deepEqual(errors, [], 'the settings flow must not throw browser errors')
   console.log(`Channel decision settings passed. Screenshots: ${screenshots}`)
 } catch (error) {

@@ -1,4 +1,9 @@
-// One `/api/v1/workflows/events/stream` connection per signed-in session, fanned out in the
+import {
+  isCurrentTeamContent,
+  readTeamContentContext,
+  type TeamContentContext,
+} from '../../lib/team-content-context'
+// One `/api/v1/messaging/events/stream` connection per signed-in session, fanned out in the
 // client.
 //
 // The route takes no query parameters: it derives the subscription from the
@@ -11,9 +16,11 @@
 
 import { useEffect, useRef } from 'react'
 import { decodeJwtPayload } from '@nessie/client-core'
+import { accessTokenTiming } from '../../lib/access-token-timing'
 import { getBaseUrl } from '../../lib/api-client'
 import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import {
   classifyStreamResponse,
   runStreamConnectionLoop,
@@ -30,6 +37,8 @@ const baseUrl = getBaseUrl()
 const fanout = createFrameFanout()
 
 type ActiveConnection = {
+  /** The team content the connection was opened for; replacing it ends the connection. */
+  context: TeamContentContext
   stop: () => void
   token: string
 }
@@ -70,13 +79,15 @@ const sessionScopeKey = (token: string): string | null => {
 }
 
 const openConnection = (token: string): ActiveConnection => {
+  const context = readTeamContentContext()
   let cancelled = false
   let controller: AbortController | null = null
 
   // Adopt this token's scope before the first attempt: a different scope
   // inherits nothing and starts cold, a renewal of the same scope resumes
   // after the last delivered event.
-  const scope = sessionScopeKey(token)
+  const tokenScope = sessionScopeKey(token)
+  const scope = tokenScope ? JSON.stringify([context.key, context.generation, tokenScope]) : null
   if (scope !== lastEventScope) {
     lastEventScope = scope
     lastEventId = ''
@@ -99,7 +110,7 @@ const openConnection = (token: string): ActiveConnection => {
         headers['Last-Event-ID'] = resumeId
       }
 
-      const response = await fetch(`${baseUrl}/api/v1/workflows/events/stream`, {
+      const response = await fetch(`${baseUrl}/api/v1/messaging/events/stream`, {
         headers,
         signal: request.signal,
       })
@@ -113,7 +124,8 @@ const openConnection = (token: string): ActiveConnection => {
         await readSseStream(response.body, async (frame) => {
           // A stopped connection may still flush a frame its successor has
           // already replayed; it must not move the shared cursor back.
-          if (frame.id && !cancelled) {
+          if (cancelled || !isCurrentTeamContent(context)) return
+          if (frame.id) {
             lastEventId = frame.id
           }
           await fanout.deliver(frame, connection)
@@ -133,6 +145,7 @@ const openConnection = (token: string): ActiveConnection => {
   }
 
   const handle: ActiveConnection = {
+    context,
     stop: () => {
       cancelled = true
       controller?.abort()
@@ -140,11 +153,13 @@ const openConnection = (token: string): ActiveConnection => {
     token,
   }
 
+  context.signal.addEventListener('abort', handle.stop, { once: true })
   void runStreamConnectionLoop({
     attempt,
-    isCancelled: () => cancelled,
+    isCancelled: () => cancelled || !isCurrentTeamContent(context),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   }).then(() => {
+    context.signal.removeEventListener('abort', handle.stop)
     // The loop ends only on cancellation or on a response reconnecting cannot
     // fix. Either way this handle is spent, so drop it: the next subscriber to
     // mount opens a fresh connection rather than inheriting a dead one.
@@ -167,14 +182,16 @@ const stopConnection = (): void => {
  * The first subscriber opens the connection and the last one to leave closes
  * it; a rotated token reopens it — resuming after the last event it delivered
  * when the new token is the same session scope, cold when it is not — because
- * the bearer travels as a request header.
+ * the bearer travels as a request header. So does a team content context
+ * that replaced the connection's: replacing it aborted that connection, and
+ * one left in `active` until its loop unwinds is no connection to join.
  */
 export const attachEventStream = (
   token: string,
   listener: EventStreamListener,
 ): (() => void) => {
   const unsubscribe = fanout.subscribe(listener)
-  if (active?.token !== token) {
+  if (active?.token !== token || !isCurrentTeamContent(active.context)) {
     stopConnection()
     active = openConnection(token)
   }
@@ -197,12 +214,19 @@ export const forgetEventStreamPosition = (): void => {
  * Attach to the shared event stream for as long as `enabled` holds.
  * `onFrame` is read through a ref, so a subscriber may rebuild its handler
  * every render without churning the socket.
+ *
+ * The stream belongs to one admitted team (`team-content-context.ts`): none
+ * before a session is admitted, none while a switch retires the old one, and
+ * a fresh connection for the team that replaces it. A subscriber that mounted
+ * before the session was admitted used to keep the connection that admission
+ * aborted, and heard nothing again until the token changed.
  */
 export const useEventStream = (input: {
   enabled: boolean
   onFrame: EventStreamListener
 }): void => {
   const { token } = useAuthSession()
+  const content = useTeamContentContext()
   const latestOnFrame = useRef(input.onFrame)
   latestOnFrame.current = input.onFrame
 
@@ -211,7 +235,9 @@ export const useEventStream = (input: {
       forgetEventStreamPosition()
       return
     }
-    if (!input.enabled) {
+    // A bearer already past its `exp` is refused; the startup or return
+    // renewal replaces it, and the new token opens the connection.
+    if (!input.enabled || content.key === null || accessTokenTiming(token) === 'expired') {
       return
     }
 
@@ -219,5 +245,5 @@ export const useEventStream = (input: {
       token,
       (frame, connection) => latestOnFrame.current(frame, connection),
     )
-  }, [input.enabled, token])
+  }, [content.generation, content.key, input.enabled, token])
 }

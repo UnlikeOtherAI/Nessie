@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Link an existing debit to a supplier bill",
+  "changes": [
+    "Choose a debit already recorded for the supplier when recording a bill payment. Finance links it to the bill and keeps the original cash entry.",
+    "Detach the payment link to restore the bill balance while keeping the original cash entry and the bill’s history."
+  ]
+}

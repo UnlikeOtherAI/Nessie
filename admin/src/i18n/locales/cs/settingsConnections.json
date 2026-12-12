@@ -2,19 +2,16 @@
   "sendAuthorization": {
     "saveError": "Nepodařilo se uložit změnu. Zkuste to znovu.",
     "revoke": "Odvolat",
-    "judged": "Rozhoduje se podle vašich pokynů a při nejistotě se zeptá",
-    "onRequest": "Odesílá, kdykoli ho požádáte",
+    "judged": "Rozhoduje o kalendáři podle vaší poznámky a při nejistotě se ptá",
+    "onRequest": "Pracuje s kalendářem, kdykoli požádáte",
     "untilRevoked": "Dokud povolení neodvoláte",
     "untilDate": "Do {{date}}",
     "noDecisions": "Zatím nic",
     "sentCount": "Odesláno: {{count}}",
     "askedCount": "Dotazů na vás: {{count}}",
-    "edit": "Upravit",
-    "save": "Uložit",
-    "cancel": "Zrušit",
-    "description": "Tito agenti mohou jednat vaším jménem, když je o to požádáte, bez schvalování každé akce. Nikdy tak nesmějí jednat z automatizace ani podle plánu a mohou pracovat jen s tím, co jste viděli.",
+    "description": "Tato oprávnění platí pro akce kalendáře na požádání, nikdy pro plány ani automatizace. Tato oprávnění ke kalendáři neopravňují k odesílání e-mailů.",
     "empty": "Zatím nic.",
-    "listLabel": "Trvalá oprávnění k odesílání",
+    "listLabel": "Oprávnění k akcím kalendáře",
     "revokeError": "Oprávnění se nepodařilo odvolat."
   },
   "page": {
@@ -66,7 +63,7 @@
     "chatDescription": "Připojte Slack odděleně od svých e-mailových účtů.",
     "ticketsDescription": "Připojte účty pro nástroje projektů na úkoly a kód. Sdílejí se v rámci práce v projektu.",
     "browsersTab": "Prohlížeče",
-    "browsersDescription": "Připojte cloudový prohlížeč pro běhy agentů a zobrazte weby, ke kterým jste je přihlásili.",
+    "browsersDescription": "Zobrazte připojené prohlížeče, cenu cloudového prohlížeče a uložená přihlášení k webům.",
     "appsTab": "Aplikace",
     "appsDescription": "Aplikace připojené pro vás, které může používat každý agent, se kterým mluvíte.",
     "accountListLoading": "Načítání účtů…",
@@ -133,7 +130,8 @@
     "resourcesSomeIncluded": "Zahrnuto {{included}} z {{total}}",
     "disconnectPreservesImported": "Importovaná data zůstanou, dokud je nesmažete.",
     "statusData": "Stav a data",
-    "signInAgain": "Znovu se přihlásit ke službě {{provider}}"
+    "signInAgain": "Znovu se přihlásit ke službě {{provider}}",
+    "providerManaged": "Název, adresu a heslo tohoto účtu spravuje {{provider}}, takže se mění u něj. Pokud je potřeba se znovu přihlásit, použijte tlačítko níže."
   },
   "table": {
     "label": "Tabulka připojených účtů",
@@ -160,7 +158,9 @@
     "grant": "Udělit",
     "requestError": "Žádost o povolení nelze spustit. Zkuste to prosím znovu.",
     "blockedDescription": "V Nessie zablokováno. Google neumí odebrat jednotlivá oprávnění. Chcete-li oprávnění odebrat také u Googlu, odpojte tento účet.",
-    "rowLabel": "Oprávnění"
+    "rowLabel": "Oprávnění",
+    "notAvailable": "Zatím není k dispozici",
+    "notEnabled": "Provozovatel této instalace Nessie musí toto oprávnění nejdřív povolit, než ho půjde udělit."
   },
   "google": {
     "dialogDescription": "Vyberte pouze to, co chcete, aby vaši agenti používali. To neuděluje přístup ke službě Gmail.",
@@ -181,23 +181,23 @@
     "untilRevoke": "Dokud to neodvoláte",
     "until": "Do {{date}}",
     "nothingYet": "Zatím nic",
-    "decidesWithin": "Rozhoduje podle vaší poznámky a při nejistotě se zeptá",
-    "sendsWhenAsked": "Odesílá, když o to požádáte",
-    "acting": "Jednání vaším jménem",
-    "description": "Tito agenti mohou jednat vaším jménem, když je o to požádáte, bez schvalování každé akce. Nikdy nemohou jednat na základě automatizace nebo plánu ani s obsahem, který jste neviděli.",
-    "rowLabel": "Trvalá oprávnění k odesílání",
+    "decidesWithin": "Rozhoduje o kalendáři podle vaší poznámky a při nejistotě se ptá",
+    "sendsWhenAsked": "Pracuje s kalendářem, kdykoli požádáte",
+    "acting": "Pomoc s kalendářem",
+    "description": "Tato oprávnění platí pro akce kalendáře na požádání, nikdy pro plány ani automatizace. Tato oprávnění ke kalendáři neopravňují k odesílání e-mailů.",
+    "rowLabel": "Oprávnění k akcím kalendáře",
     "revoke": "Zrušit",
     "edit": "Upravit",
     "save": "Uložit",
     "cancel": "Zrušit",
-    "add": "Povolit agentovi jednat bez dalšího dotazu…",
+    "add": "Povolit agentovi práci s kalendářem…",
     "agent": "Agent",
     "chooseAgent": "Vyberte agenta…",
-    "allowedWith": "Co smí dělat s účtem {{account}}",
+    "allowedWith": "Akce kalendáře v účtu {{account}}",
     "judged": "Rozhodovat podle mé poznámky",
     "judgedDescription": "Agent provede to, co popíšete, a se vším ostatním se nejprve poradí.",
     "always": "Jednat na mou žádost bez dalšího potvrzení",
-    "alwaysDescription": "Bez žádostí o schválení, včetně událostí kalendáře s hosty.",
+    "alwaysDescription": "Bez schvalování akcí kalendáře včetně událostí s hosty. Každý e-mail stále vyžaduje vaše Odeslat.",
     "scopeNotice": "Toto oprávnění platí pouze při vaší žádosti, nikdy pro plán ani automatizaci a pouze pro tento účet.",
     "chooseAgentError": "Vyberte agenta.",
     "saveError": "To se nepodařilo uložit. Zkuste to prosím znovu.",
@@ -205,14 +205,14 @@
   },
   "boundary": {
     "routine": "Pouze běžné záležitosti",
-    "routineText": "Sám řeš plánování, potvrzení a odpovědi v interních vláknech. Než odešleš cokoli zákazníkovi nebo někomu novému, zeptej se mě.",
+    "routineText": "Běžné změny kalendáře vyřizuj samostatně. Před pozváním někoho nového se mě zeptej.",
     "exceptCommitments": "Vše kromě závazků",
-    "exceptCommitmentsText": "Odesílej bez dotazu, ale před zprávami o penězích, termínech, slibech nebo odmítnutí se mě zeptej.",
+    "exceptCommitmentsText": "Spravuj můj kalendář, ale před zrušením schůzky nebo novým časovým závazkem se mě zeptej.",
     "scheduling": "Pouze plánování",
-    "schedulingText": "Sám odesílej jen pozvánky na schůzky a návrhy termínů. U ostatních e-mailů se mě zeptej.",
+    "schedulingText": "Na požádání vytvářej nebo upravuj události kalendáře a odkazy na schůzky. Před pozváním hostů se mě zeptej.",
     "ariaLabel": "Co může váš asistent rozhodovat za vás",
-    "placeholder": "Běžné záležitosti vyřeš sám. Než odešleš cokoli mimo firmu, zeptej se mě.",
-    "help": "Napište to tak, jak byste zadali úkol člověku. Můžete použít jakýkoli jazyk. Pokud si asistent nebude jistý, zeptá se.",
+    "placeholder": "Vyřizuj běžné změny kalendáře. Před pozváním někoho nového se mě zeptej.",
+    "help": "Popište, o čem smí asistent v kalendáři rozhodovat. Každý e-mail stále vyžaduje vaše Odeslat.",
     "emptyError": "Pokud má asistent rozhodovat za vás, napište, s čím souhlasíte."
   },
   "projectTools": {
@@ -237,7 +237,7 @@
   },
   "subscription": {
     "title": "Osobní předplatná modelů",
-    "description": "Propojte tarif, za který už platíte. Vaši agenti ho pak mohou používat místo kreditů organizace. Klíč bezpečně uložíme, aby agenti mohli pracovat, i když nejste přítomni.",
+    "description": "Připojte svůj AI tarif a přiřaďte jej agentovi. Vaše připojení zůstává soukromé; ostatní mohou používat přiřazeného agenta nebo nahradit jeho model, ale nemohou spravovat ani znovu použít vaše připojení.",
     "loadError": "Osobní předplatná se nepodařilo načíst.",
     "loading": "Načítání předplatných…",
     "notAvailable": "V tomto nasazení není k dispozici",
@@ -260,7 +260,16 @@
     "subscriptionsLoading": "Načítání odběrů…",
     "linkTitle": "Propojit {{provider}}",
     "keyLabel": "Klíč předplatného",
-    "disconnectTitle": "Odpojit {{provider}}?"
+    "disconnectTitle": "Odpojit {{provider}}?",
+    "models": "Modely",
+    "listingNotice": "Seznam poskytovatele nezaručuje přístup. Neověřené modely se kontrolují při použití.",
+    "contextUnknown": "Limit kontextu nebyl uveden",
+    "modelListed": "V seznamu poskytovatele",
+    "modelUnavailable": "Pro tento účet nedostupný",
+    "modelUnverified": "Přístup neověřen",
+    "noModels": "Pro tento účet nebyly uvedeny žádné modely.",
+    "refreshModels": "Obnovit modely",
+    "refreshingModels": "Obnovování modelů…"
   },
   "device": {
     "startFailed": "Přihlášení se nepodařilo spustit.",
@@ -285,13 +294,13 @@
   },
   "localOllama": {
     "title": "Místní Ollama",
-    "description": "Spouštějte vlastní agenty na modelu nainstalovaném ve vašem počítači. Nessie Desktop nebo spárovaný vykonavatel najde Ollamu, jakmile tomuto počítači udělíte oprávnění. Tento prohlížeč vaše zařízení nikdy neprohledává.",
+    "description": "Spouštějte vlastní agenty na modelu nainstalovaném ve vašem počítači. Nessie Desktop nebo Nessie Computer tam najde Ollamu, jakmile tomuto počítači udělíte oprávnění. Tento prohlížeč vaše zařízení nikdy neprohledává.",
     "looking": "Hledání místních modelů Ollama v tomto počítači. Nechte Nessie Desktop a Ollamu spuštěné. Připojení se zobrazí, až bude ověřen místní chatovací model.",
     "finding": "Hledání Ollamy…",
     "find": "Najít Ollamu v tomto počítači",
-    "pairedExecutors": "Otevřít spárované vykonavatele",
+    "pairedExecutors": "Otevřít vaše počítače",
     "prepareFailed": "Nessie nemohla tento počítač připravit.",
-    "notConnected": "Zatím není připojen žádný místní počítač. Na tomto počítači připravte Nessie Desktop, případně na jiném počítači otevřete spárovaný vykonavatel. Až nahlásí místní model, vyberte ho v části Model některého agenta.",
+    "notConnected": "Zatím není připojen žádný počítač. Na tomto počítači nastavte Nessie Desktop; na jiném tam otevřete Nessie Computer. Až nahlásí místní model, vyberte ho v části Model některého agenta.",
     "desktopLabel": "Nessie Desktop"
   },
   "googleCapability": {
@@ -330,6 +339,88 @@
     "contacts.read": {
       "label": "Vyhledat kontakty",
       "description": "Převést zmíněné jméno na e-mailovou adresu pomocí vašich kontaktů a firemního adresáře."
+    },
+    "drive.read": {
+      "label": "Vyhledávat a číst soubory na Disku Google",
+      "description": "Prohledávat váš Disk, zobrazit podrobnosti souborů a číst jejich text. Na Disku se nic nemění."
+    },
+    "docs.read": {
+      "label": "Číst vaše Dokumenty Google",
+      "description": "Číst text dokumentu, který uvedete nebo na který pošlete odkaz."
+    },
+    "docs.write": {
+      "label": "Vytvářet Dokumenty Google a přidávat do nich",
+      "description": "Vytvářet dokumenty a přidávat do nich text. Toto oprávnění zahrnuje také čtení vašich dokumentů; Nessie se vás před každou změnou zeptá."
+    },
+    "sheets.read": {
+      "label": "Číst vaše Tabulky Google",
+      "description": "Číst buňky a listy tabulky, kterou uvedete nebo na kterou pošlete odkaz."
+    },
+    "sheets.write": {
+      "label": "Přidávat a měnit řádky ve vašich Tabulkách Google",
+      "description": "Přidávat řádky do tabulky a nahrazovat hodnoty v rozsahu. Toto oprávnění zahrnuje také čtení vašich tabulek; Nessie se vás před každou změnou zeptá."
+    },
+    "slides.read": {
+      "label": "Číst vaše Prezentace Google",
+      "description": "Číst text a poznámky řečníka prezentace, kterou uvedete nebo na kterou pošlete odkaz."
+    }
+  },
+  "microsoftCapability": {
+    "mail.read": {
+      "label": "Číst poštu v Outlooku",
+      "description": "Importovat novou poštu, aby ji asistent mohl projít, jakmile dorazí. Nic se neodesílá, nepřesouvá ani nemaže."
+    },
+    "mail.write": {
+      "label": "Třídit a připravovat koncepty v Outlooku",
+      "description": "Označovat zprávy jako přečtené nebo s hvězdičkou, přesouvat či archivovat konverzace a ukládat koncepty."
+    },
+    "mail.send": {
+      "label": "Odesílat poštu z Outlooku vaším jménem",
+      "description": "Odesílat nové e-maily a odpovědi z vašeho připojeného účtu Microsoft 365."
+    },
+    "calendar.read": {
+      "label": "Číst kalendář Outlooku",
+      "description": "Zobrazit kalendáře a podrobnosti událostí."
+    },
+    "calendar.write": {
+      "label": "Spravovat události kalendáře",
+      "description": "Vytvářet, upravovat a rušit události a zvát hosty. Toto oprávnění zahrnuje také čtení podrobností událostí."
+    },
+    "teams.teams.read": {
+      "label": "Vidět vaše týmy a kanály",
+      "description": "Vypsat týmy v Teams, do kterých patříte, a jejich kanály. Ne jejich zprávy."
+    },
+    "teams.channels.read": {
+      "label": "Číst zprávy v kanálech",
+      "description": "Číst nedávné zprávy v kanálech Teams, do kterých patříte."
+    },
+    "teams.channels.send": {
+      "label": "Psát do kanálů",
+      "description": "Napsat vaším jménem zprávu do kanálu Teams. Nessie se vás před každou zeptá."
+    },
+    "teams.chats.read": {
+      "label": "Číst vaše chaty",
+      "description": "Vypsat vaše chaty v Teams a číst jejich nedávné zprávy."
+    },
+    "teams.chats.send": {
+      "label": "Posílat zprávy do chatu",
+      "description": "Poslat vaším jménem zprávu do chatu v Teams. Nessie se vás před každou zeptá."
+    },
+    "teams.meetings.create": {
+      "label": "Vytvářet odkazy na schůzky Teams",
+      "description": "Vytvořit schůzku Teams, aby šlo za vás zahájit hovor."
+    },
+    "onedrive.read": {
+      "label": "Číst soubory na OneDrivu",
+      "description": "Hledat, vypisovat a číst soubory na vašem OneDrivu včetně sešitů Excelu."
+    },
+    "sharepoint.read": {
+      "label": "Číst weby SharePointu",
+      "description": "Najít weby SharePointu, které můžete otevřít, vypsat jejich knihovny dokumentů a číst jejich soubory."
+    },
+    "excel.write": {
+      "label": "Měnit vaše sešity Excelu",
+      "description": "Přidávat řádky a měnit buňky v sešitech na vašem OneDrivu. Microsoft tím dovolí měnit jakýkoli váš soubor na OneDrivu; Nessie zapisuje jen do buněk a před každou změnou se vás zeptá."
     }
   },
   "userTabs": {
@@ -347,6 +438,9 @@
     "custom": "Vlastní poskytovatel"
   },
   "pairedAgents": {
+    "inheritanceTitle": "Povolit spárovaným aplikacím používat můj přístup",
+    "inheritanceDescription": "Stávající i budoucí spárované aplikace mohou používat vaše aktuální oprávnění v rámci povolených týmů a omezení OAuth. Přístup vypnete zde nebo níže odeberete přístup jednotlivé aplikaci.",
+    "inheritanceError": "Dědění přístupu MCP se nepodařilo načíst nebo uložit.",
     "allowPairing": "Povolit párování",
     "saveFailed": "Toto nastavení nebylo možné uložit. Nic se nezměnilo.",
     "organisation": "Organizace",
@@ -364,69 +458,30 @@
     "pairAgent": "Spárovat agenta",
     "programsSignedInAsYou": "Programy přihlášené jako vy",
     "pairDescription": "Claude Code, Codex a další programy pracují v Nessie vaším jménem. Program má přesně stejný přístup jako vy, nikdy větší, a nemůže sám publikovat dokument — k tomu je potřeba vaše schválení. Veškerý přístup, který zde udělíte, můžete zase odebrat.",
-    "nothingPairedDescription": "Zatím není spárováno nic. Žádný program nemá přihlašovací údaj k vašemu účtu."
+    "nothingPairedDescription": "Zatím není spárováno nic. Žádný program nemá přihlašovací údaj k vašemu účtu.",
+    "connectApps": {
+      "title": "Připojit ChatGPT nebo Claude",
+      "description": "AI aplikace potřebuje jen tuto adresu. Otevře Nessie, kde zvolíte, co smí dělat a ke kterým týmům má přístup, a pak se objeví v seznamu výše.",
+      "address": "Adresa MCP serveru",
+      "chatgpt": "ChatGPT: v pluginech přidejte vlastní MCP server, vložte adresu a jako ověření zvolte OAuth.",
+      "claude": "Claude: v konektorech přidejte vlastní konektor a vložte adresu. Pokud se zeptá, zvolte automatickou registraci.",
+      "claudeCode": "Claude Code",
+      "guide": "Postup krok za krokem pro každou aplikaci"
+    }
   },
   "models": {
     "catalogueFailed": "Katalog modelů nelze přečíst.",
     "changeFailed": "Model se nepodařilo změnit. Nic se neuložilo.",
     "testFailed": "Test se nepodařilo odeslat. Nic nebylo účtováno.",
-    "answered": "Model odpověděl.",
-    "providerNoReason": "Poskytovatel neuvedl žádný důvod.",
-    "bulkChangeFailed": "Odpovídající modely se nepodařilo změnit. Nic se neuložilo.",
-    "bulkEnabled_one": "V celém katalogu povolen {{count}} model.",
-    "bulkEnabled_few": "V celém katalogu povoleny {{count}} modely.",
-    "bulkEnabled_other": "V celém katalogu povoleno {{count}} modelů.",
-    "bulkEnabled_many": "V celém katalogu povoleno {{count}} modelu.",
-    "bulkDisabled_one": "V celém katalogu zakázán {{count}} model.",
-    "bulkDisabled_few": "V celém katalogu zakázány {{count}} modely.",
-    "bulkDisabled_other": "V celém katalogu zakázáno {{count}} modelů.",
-    "bulkDisabled_many": "V celém katalogu zakázáno {{count}} modelu.",
-    "filtering": "Filtrování…",
-    "matchingModels_one": "{{count}} odpovídající model",
-    "matchingModels_few": "{{count}} odpovídající modely",
-    "matchingModels_other": "{{count}} odpovídajících modelů",
-    "matchingModels_many": "{{count}} odpovídajícího modelu",
-    "team": "Tým",
-    "organisation": "Organizace",
     "title": "Modely",
-    "filterName": "Filtrovat podle názvu modelu",
-    "nameContains": "Název modelu obsahuje…",
-    "filterProvider": "Filtrovat podle poskytovatele inference",
-    "providerContains": "Poskytovatel obsahuje…",
-    "enableAll": "Povolit všechny výsledky",
-    "disableAll": "Zakázat všechny výsledky",
-    "memberPolicyPrefix": "Politiku člena zvolte v jeho",
-    "memberDetails": "podrobnostech",
-    "memberPolicyMiddle": "nebo nastavte zděděnou politiku pro celý",
-    "teamLink": "tým",
     "noMatches": "Žádné modely nasazení neodpovídají těmto filtrům.",
-    "noChatModels": "Služba modelů pro toto nasazení nenabízí žádné chatovací modely.",
-    "bulkDialogBody": "Tím se změní všechny {{count}} odpovídající modely v celém katalogu, nejen řádky na této stránce. Agenti, kteří již používají zakázaný model, nadále běží.",
-    "disableTitle": "Zakázat všechny odpovídající modely?",
-    "enableTitle": "Povolit všechny odpovídající modely?",
-    "matchingModels": "Počet odpovídajících modelů: {{count}}",
     "table": {
       "model": "Model",
       "provider": "Poskytovatel",
       "inUse": "Používá se",
       "test": "Test",
-      "available": "Dostupné",
-      "label": "Tabulka modelů nasazení",
-      "agents_one": "{{count}} agent",
-      "agents_few": "{{count}} agenti",
-      "agents_other": "{{count}} agentů",
-      "agents_many": "{{count}} agenta",
-      "testing": "Testování…",
-      "disableModel": "Zakázat {{model}}",
-      "enableModel": "Povolit {{model}}",
-      "answeredIn": "Odpověď za {{latency}} ms",
-      "didNotAnswer": "Bez odpovědi"
+      "label": "Tabulka modelů nasazení"
     },
-    "ownComputersChecking": "Ověřuje se, kdo smí nastavovat AI na vlastních počítačích…",
-    "ownComputersUnavailable": "Nepodařilo se ověřit, kdo smí nastavovat AI na vlastních počítačích. Zkuste to za chvíli znovu.",
-    "ownComputersAdminOnly": "O tom, zda lidé smějí používat AI modely na vlastních počítačích, rozhoduje pouze správce organizace.",
-    "ownComputersChoose": "Zásady pro konkrétní osobu vyberte v jejích",
-    "ownComputersTeam": " nebo pro tým ve výběru rozsahu výše.",
     "agentCount_one": "{{count}} agent",
     "agentCount_few": "{{count}} agenti",
     "agentCount_other": "{{count}} agentů",
@@ -453,6 +508,10 @@
     "privateAgents": "Dalších {{count}} jsou soukromí agenti svých vlastníků, proto se zde nezobrazují."
   },
   "localInference": {
+    "usingChatgptPlan": "Používá váš tarif ChatGPT",
+    "manageChatgptUsage": "Spravovat využití",
+    "personalPlanDisclosure": "Tyto požadavky zpracovává OpenAI v rámci vašeho tarifu ChatGPT. Nessie za AI požadavky neúčtuje nic navíc. Tarif mohou využívat pouze vaši soukromí agenti.",
+    "personalPlanUnavailable": "Váš počítač nebo účet ChatGPT není dostupný. Otevřete Nessie na tomto počítači a připojte účet znovu.",
     "policy": {
       "allow": "Povolit místní Ollamu",
       "descriptionOrganisation": "Umožnit lidem v této organizaci používat model nainstalovaný na vlastním počítači. Tím se povolí pouze nastavení; Nessie nebude ničí počítač vyhledávat, kontrolovat ani aktivovat.",
@@ -481,11 +540,11 @@
     },
     "host": {
       "revoked": "Přístup byl zrušen — než ho agent bude moci použít, připojte počítač znovu.",
-      "needsRebinding": "Než bude moci spustit agenta, je potřeba znovu udělit souhlas.",
+      "needsRebinding": "Než ho bude tento počítač moci spustit, vyberte model znovu v nastavení agenta.",
       "terminationUncertain": "Před obnovením místních modelů na tomto počítači ověřte, že se předchozí požadavek na Ollamu zastavil.",
       "paused": "Pozastaveno — až bude počítač připraven přijmout požadavek agenta, obnovte provoz.",
       "unknown": "Neznámý stav — Nessie teď nemůže toto připojení ověřit.",
-      "offline": "Offline — spusťte na tomto počítači Nessie Desktop nebo jeho executor.",
+      "offline": "Offline: na tomto počítači otevřete Nessie Desktop nebo Nessie Computer.",
       "onlineNoModels": "Online — zatím nebyl zveřejněn žádný ověřený místní chatovací model.",
       "onlineReady": "Online — připraveno pro vybraný místní model.",
       "onlineLabel": "Online",
@@ -494,33 +553,81 @@
       "actionFailed": "Nessie nemohla aktualizovat toto připojení k místní Ollamě. Zkuste to znovu.",
       "loadFailed": "Nepodařilo se načíst vaše připojení k místní Ollamě.",
       "loading": "Načítání připojení k místní Ollamě…",
-      "pairedExecutor": "Spárovaný executor",
-      "sharedCapacity": "Sdílená kapacita: {{count}}. Pozastavení platí pro všechny místní modely využívající tento prostředek.",
-      "parallelRequests": "Souběžné sdílené požadavky",
+      "sharedCapacity": "Tyto požadavky sdílejí všechny místní modely na tomto počítači. Pozastavení zastaví všechny.",
       "capacityFailed": "Nepodařilo se aktualizovat sdílenou kapacitu. Zkuste to znovu.",
-      "openExecutor": "Otevřít executor",
       "resume": "Obnovit místní modely",
       "pause": "Pozastavit místní modely",
       "disconnect": "Odpojit místní modely",
-      "disconnectBody": "Agenti přestanou používat místní modely na tomto počítači. Spárování executoru a další oprávnění počítače zůstanou zachována.",
+      "disconnectBody": "Agenti přestanou používat místní modely tohoto počítače. Počítač zůstane připojený k Nessie se svými dalšími oprávněními.",
       "disconnectConfirm": "Odpojit",
       "disconnectTitle": "Odpojit místní modely?"
     },
     "binding": {
-      "createWithHostedModel": "Nejprve tohoto agenta vytvořte s hostovaným modelem. Poté znovu otevřete jeho sekci Model a schvalte model na vlastním počítači.",
-      "modelUnavailable": "Tento místní model už není dostupný. Obnovte Připojené účty a vyberte ho znovu.",
-      "confirmFailed": "Nessie nemohla potvrdit, že schválení tohoto místního modelu je připravené k uložení.",
-      "prepareFailed": "Nepodařilo se připravit schválení místního modelu.",
-      "approved": "Tento počítač vybraný místní model schválil. Uložte agenta, abyste ho aktivovali.",
-      "approveBeforeSave": "Vybraný model zůstává na vašem počítači. Před aktivací tlačítkem Uložit schvalte tohoto konkrétního agenta a model.",
-      "preparing": "Příprava schválení…",
-      "approve": "Schválit místní model",
-      "openDesktop": "Na počítači s Ollamou otevřete Nessie Desktop a schvalte toto propojení; prohlížeč nemůže použít jeho klíč.",
-      "approveInExecutor": "Schvalte toto propojení ve spárovaném executoru a pak se vraťte sem k závěrečnému uložení v návrháři.",
-      "openExecutorControls": "Otevřít ovládání executoru",
-      "checking": "Kontrola schválení…",
-      "check": "Zkontrolovat schválení v executoru",
-      "waiting": "Nessie stále čeká na podepsané schválení od tohoto executoru."
+      "modelUnavailable": "Tento místní model už není dostupný. Obnovte Připojené účty a vyberte ho znovu."
+    },
+    "chatgpt": {
+      "setup": "Přidejte plán ChatGPT v Nessie Computer na některém ze svých počítačů v části AI a pak ho vyberte pro své soukromé agenty.",
+      "unavailableHere": "Plány ChatGPT nelze k této službě Nessie připojit. Agenti zde používají modely AI týmu nebo vaše další plány AI.",
+      "terminationUncertain": "Předchozí požadavek může u OpenAI stále běžet. Před obnovením jej zkontrolujte na tomto počítači.",
+      "actionFailed": "Připojení ChatGPT se nepodařilo změnit. Zkuste to znovu.",
+      "loadFailed": "Počítače s ChatGPT se nepodařilo načíst.",
+      "loading": "Načítání počítačů s ChatGPT…",
+      "capacityFailed": "Souběžné požadavky se nepodařilo změnit. Zkuste to znovu.",
+      "resume": "Obnovit ChatGPT",
+      "pause": "Pozastavit ChatGPT",
+      "disconnect": "Odpojit ChatGPT od Nessie",
+      "disconnectBody": "Vaši soukromí agenti přestanou toto připojení používat. Místní přihlášení k ChatGPT odstraníte odhlášením na počítači.",
+      "disconnectTitle": "Odpojit ChatGPT od Nessie?",
+      "title": "Plány ChatGPT",
+      "model": "Model",
+      "chooseModel": "Vyberte model",
+      "modelHelp": "Použije se pro vaše agenty využívající toto připojení.",
+      "modelSaving": "Ukládání modelu…",
+      "modelUnavailable": "{{model}} — nedostupný",
+      "modelBusy": "Počkejte na dokončení úloh využívajících toto připojení a pak model vyberte znovu.",
+      "modelChanged": "Připojení nebo seznam modelů se změnil. Obnovte stránku a vyberte znovu.",
+      "modelDenied": "Váš tým vypnul generování odpovědí přes počítače. Požádejte správce týmu o jeho zapnutí.",
+      "modelFailed": "Model se nepodařilo uložit. Zkontrolujte připojení počítače a zkuste to znovu."
+    },
+    "openComputer": "Otevřít počítač",
+    "advanced": "Pokročilé",
+    "requestsAtOnce": "Požadavky najednou",
+    "teamShare": {
+      "shared": "Počítač {{computer}} je sdílený s celým týmem, takže s tímto agentem na něm může mluvit každý. Odpovídá vždy na jednu zprávu; ostatní počkají, až na ně přijde řada.",
+      "notShared": "Na počítači {{computer}} můžete s tímto agentem mluvit jen vy. Aby ho mohl používat i tým, sdílejte počítač s celým týmem.",
+      "share": "Sdílet {{computer}}"
+    },
+    "context": {
+      "missing": "Váš počítač neuvádí kontextové okno tohoto modelu. Zadejte ho, abyste model mohli používat.",
+      "edit": "Změňte kontextové okno, které jste pro tento model zadali.",
+      "label": "Kontextové okno (tokeny)",
+      "save": "Uložit kontext",
+      "entered": "Kontextové okno: {{tokens}} tokenů, zadali jste ho vy.",
+      "change": "Změnit",
+      "invalid": "Zadejte celé číslo tokenů, nejvýše 1 000 000.",
+      "failed": "Kontextové okno se nepodařilo uložit. Zkuste to znovu.",
+      "required": "Abyste mohli model používat, zadejte níže jeho kontextové okno."
+    },
+    "cli": {
+      "option": "{{engine}} na počítači {{computer}}",
+      "optionSubtitle": "Váš vlastní tarif · požadavky zpracuje {{vendor}}",
+      "disclosure": "{{engine}} na počítači {{computer}} odpovídá v rámci vašeho vlastního tarifu {{vendor}}. Požadavky i odpovědi putují k {{vendor}}; nezůstávají na počítači. Nessie za AI požadavky neúčtuje nic navíc.",
+      "ready": "Online — agenti, pro které ho vyberete, posílají požadavky k {{vendor}} v rámci vašeho tarifu.",
+      "notReady": "Online — {{engine}} zatím nehlásí, že je připraven.",
+      "switchedOff": "Vypnuto na počítači {{computer}}. Chcete-li ho znovu používat, zapněte tam v Nessie Computer volbu Zpřístupnit pro {{engine}}.",
+      "signedOut": "{{engine}} na počítači {{computer}} je odhlášen. Přihlaste se spuštěním `{{command}}` na tom počítači.",
+      "notInstalled": "{{engine}} na počítači {{computer}} není. Chcete-li ho používat, nainstalujte ho tam a přihlaste se.",
+      "terminationUncertain": "Předchozí požadavek může v {{engine}} stále běžet. Před obnovením to na tomto počítači zkontrolujte.",
+      "actionFailed": "Nessie nemohla tento program upravit. Zkuste to znovu.",
+      "loadFailed": "Programy AI na vašich počítačích se nepodařilo načíst.",
+      "loading": "Načítání programů AI na vašich počítačích…",
+      "capacityFailed": "Počet souběžných požadavků se nepodařilo změnit. Zkuste to znovu.",
+      "resume": "Obnovit {{engine}}",
+      "pause": "Pozastavit {{engine}}",
+      "disconnect": "Odpojit {{engine}}",
+      "disconnectBody": "Agenti přestanou {{engine}} na tomto počítači používat. Zůstane odpojený, dokud počítač znovu nespárujete.",
+      "disconnectTitle": "Odpojit {{engine}}?",
+      "sharedCapacity": "Kolik požadavků {{engine}} na tomto počítači zpracovává současně."
     }
   },
   "accountsPresentation": {
@@ -529,6 +636,7 @@
     "statusAttention": "Vyžaduje pozornost",
     "statusNotFinished": "Nedokončeno",
     "statusOff": "Vypnuto",
+    "sharedMailboxSetup": "Nastavte přístup agentů a určete akce pro příchozí poštu",
     "noAgentMayUse": "Zatím to nemůže použít žádný agent",
     "oneAgentMayUse": "1 agent to může použít",
     "agentsMayUse": "Mohou použít {{count}} agenti",
@@ -550,7 +658,7 @@
     "teamMailbox": "Připojeno. Vyberte, který sdílený agent může tuto schránku používat.",
     "mailbox": "Připojeno. Vyberte, kteří agenti mohou tuto schránku používat.",
     "requester": "Připojeno. Vaši agenti to mohou použít, když je požádáte a mají zapnuté příslušné nástroje.",
-    "ownedAgent": "Připojeno. Vyberte tuto možnost jako model agenta, kterého vlastníte.",
+    "ownedAgent": "Připojeno. Přiřaďte jej agentovi v nastavení jeho modelu.",
     "browser": "Připojeno. Agent může účet použít, jakmile mu vlastník organizace udělí cloudový prohlížeč.",
     "tickets": "Připojeno. Přidejte jeho nástěnky do projektu v nastavení projektu.",
     "automation": "Připojeno. Import může spustit automatizaci.",
@@ -573,6 +681,7 @@
     "hiddenMany": "A ještě {{count}} dalších, které nevidíte.",
     "couldNotLoadAgents": "Agenty se nepodařilo načíst.",
     "loadingAgents": "Načítání agentů…",
+    "gmailSwitchRule": "Tuto schránku Gmail mohou vaším jménem používat jen agenti, kterým to zde povolíte. Každý z nich také potřebuje zapnutý příslušný nástroj Gmailu.",
     "switchRule": "Účet mohou používat pouze zapnutí agenti.",
     "noAgents": "Žádní agenti",
     "noAgentsBody": "Zatím nejsou žádní agenti, kterým by bylo možné udělit přístup.",
@@ -635,12 +744,14 @@
     "companyAccounts": "Firemní účty",
     "accountsLoadError": "Tyto účty se nepodařilo načíst.",
     "accountsLoading": "Načítání účtů…",
-    "teamEmpty": "Tento tým zatím nemá nic připojeného.",
     "companyEmpty": "Zatím není připojen žádný firemní účet.",
-    "sharedMailboxes": "Sdílené schránky",
     "sharedMailboxDescription": "Připojte sdílenou schránku, například support@ nebo hello@, a vyberte, kteří agenti s ní mohou pracovat. Čtou a odpovídají živě; do Nessie se nic nekopíruje.",
     "mailboxConnectedNotice": "Připojeno. Vyberte, který sdílený agent může schránku používat: otevřete ji výše.",
-    "companyConnectionsOnlyAdmins": "Firemní připojení spravují pouze vlastníci a správci organizace."
+    "companyConnectionsOnlyAdmins": "Firemní připojení spravují pouze vlastníci a správci organizace.",
+    "companySubtitle": "Co firma připojila pro své agenty: pro tým {{team}} a pro celou organizaci.",
+    "sharedMailboxesFor": "Sdílené schránky týmu {{team}}",
+    "homepageOrganisation": "Domovská stránka pro celou organizaci",
+    "homepageTeam": "Domovská stránka pro tým {{team}}"
   },
   "mailboxAccountControls": {
     "live": "{{address}} · zprávy se čtou živě a do Nessie se nekopírují",
@@ -697,8 +808,8 @@
     "googleSignInFailed": "Přihlášení přes Google nelze zahájit. Zkuste to znovu.",
     "permissions": "Oprávnění",
     "googlePermissionsBody": "U každého účtu Google uvidíte udělená oprávnění i ta, která jste zablokovali. O další můžete požádat po jednom, nebo je zablokovat bez žádosti Googlu.",
-    "googleActingTitle": "Povolit agentovi jednat bez dotazu",
-    "googleActingBody": "V nastavení „Jednání vaším jménem“ účtu Google můžete jednomu agentovi povolit odesílat zprávy bez schvalování každé z nich. Neplatí to pro naplánovanou práci ani zprávy, které jste nezkontrolovali.",
+    "googleActingTitle": "Pomoc s kalendářem",
+    "googleActingBody": "Akce kalendáře povolíte v nastavení Pomoc s kalendářem u účtu Google. U každého e-mailu musí člověk stisknout Odeslat.",
     "otherEmail": "Jiný poskytovatel e-mailu",
     "otherEmailDescription": "Pro adresu, kterou Google nepodporuje, se připojte heslem přes poskytovatele s IMAP a SMTP. Nessie najde poštovní servery a čte zprávy živě, aniž by je kopírovala.",
     "services": {
@@ -719,13 +830,13 @@
       "deep-water": {
         "name": "Výzkum DeepWater",
         "about": "Hloubkový výzkum, který si s vámi nejprve upřesní zadání a vrátí se do původní konverzace.",
-        "company": "Vlastník ji níže zapne pro jednotlivé týmy a poté ji zpřístupní agentům.",
+        "company": "Vlastník nebo správce ji níže zapne pro jednotlivé týmy a poté ji zpřístupní agentům.",
         "project": "Není k dispozici: výzkum se zapíná pro celý tým.",
         "you": "Není co připojovat. Jakmile tým výzkum zapne, požádejte o něj v konverzaci."
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "Vaše pošta Google, kalendář a Meet pro agenty, se kterými mluvíte; každé oprávnění se uděluje zvlášť.",
+        "about": "Vaše pošta Google, kalendář, Meet, Disk, Dokumenty, Tabulky a Prezentace pro agenty, se kterými mluvíte; každé oprávnění se uděluje zvlášť.",
         "community": "Komunitní aplikace Gmail je také v nabídce Aplikace. Pro účet Google připojený zde ji nepotřebujete.",
         "company": "Sdílená schránka se připojuje jako firemní poštovní schránka v části Firemní připojení.",
         "project": "Není k dispozici: účet Google patří jedné osobě a používá se jen na její žádost.",
@@ -740,7 +851,7 @@
       },
       "microsoft-365": {
         "name": "Microsoft 365",
-        "about": "Pošta Microsoft se importuje, aby s ní mohly pracovat automatizace a váš Chief of Staff.",
+        "about": "Váš účet Microsoft 365 pro vaše agenty: pošta a kalendář Outlooku, Teams, OneDrive, SharePoint a Excel.",
         "community": "Komunitní aplikace Outlook může být také v nabídce Aplikace. Pro účet připojený zde ji nepotřebujete.",
         "company": "Sdílená schránka se připojuje jako firemní poštovní schránka v části Firemní připojení.",
         "project": "Není k dispozici: účet Microsoft patří jedné osobě.",
@@ -748,12 +859,41 @@
       },
       "slack": {
         "name": "Slack",
-        "about": "Zprávy ze Slacku se importují, aby s nimi mohly pracovat automatizace a váš Chief of Staff.",
+        "about": "Nessie importuje vaše zprávy ze Slacku, aby je agenti, se kterými mluvíte, mohli prohledávat a číst. Napsat za vás mohou jen zprávu, kterou předem schválíte.",
+        "aboutPostingOff": "Nessie importuje vaše zprávy ze Slacku, aby je agenti, se kterými mluvíte, mohli prohledávat a číst. Psaní zpráv za vás zatím není k dispozici: musí ho nejdřív zapnout provozovatel Nessie.",
         "community": "Komunitní aplikace Slack je také v nabídce Aplikace. Pro účet připojený zde ji nepotřebujete.",
         "company": "Zatím není k dispozici: každý si připojuje vlastní účet Slack.",
         "project": "Není k dispozici: účet Slack patří jedné osobě.",
         "you": "Níže připojte svůj účet Slack."
+      },
+      "memory": {
+        "name": "Paměť",
+        "about": "Co se agenti naučí, uchovává paměťová služba a ukazuje to v Dokumentech › Vzpomínkách každého agenta.",
+        "company": "Paměťovou službu připojuje správce pro celé toto Nessie. Připojení ověříte níže.",
+        "project": "Nenabízí se: vzpomínky patří lidem a týmům, ne projektu.",
+        "you": "Není co připojovat. Co se agent naučil s vámi, najdete v jeho Dokumentech › Vzpomínkách."
       }
+    },
+    "openAgents": "Otevřít agenty",
+    "memory": {
+      "title": "Připojení",
+      "service": "Paměťová služba: {{service}}",
+      "notConfigured": "Tento Nessie nemá paměťovou službu. Provozovatel nastaví v nasazení NESSIE_REMEMBER_URL a NESSIE_REMEMBER_SECRET; tady ani v UnlikeOtherAI se nic nenastavuje.",
+      "identityRequired": "Pro ověření připojení se v tomto týmu přihlaste přes UnlikeOtherAI.",
+      "check": "Ověřit připojení",
+      "checking": "Ověřuje se…",
+      "read": "Čtení vzpomínek",
+      "write": "Ukládání vzpomínek",
+      "works": "Funguje",
+      "failures": {
+        "not_configured": "Na tomto Nessie není nastavená",
+        "identity_required": "Potřebuje vaše přihlášení UnlikeOtherAI v tomto týmu",
+        "not_paired": "Nespárováno s tímto Nessie: paměťová služba je vypnutá nebo má jiný tajný klíč",
+        "refused": "Paměťová služba to odmítla",
+        "unavailable": "Paměťová služba neodpověděla; zkuste to za chvíli"
+      },
+      "checkedAt": "Ověřeno v {{time}}",
+      "checkFailed": "Ověření nešlo spustit. Zkuste to znovu."
     }
   },
   "googlePage": {
@@ -763,65 +903,147 @@
     "back": "Zpět na Google",
     "grantAll": "Udělit všechna oprávnění",
     "grantSelected": "Udělit vybraná oprávnění",
-    "description": "Připojte Gmail, Kalendář, Meet a Kontakty a vyberte, k čemu má Nessie přístup.",
+    "description": "Připojte Gmail, Kalendář, Meet, Kontakty, Disk, Dokumenty, Tabulky a Prezentace a vyberte, k čemu má Nessie přístup.",
     "localBlocks": "Oprávnění zablokovaná v Nessie zůstávají zablokovaná i po souhlasu v Googlu. Níže je můžete jednotlivě odblokovat.",
     "title": "Google"
   },
-  "curatedProfiles": {
-    "title": "Spravované profily modelů",
-    "description": "Určete modelové trasy, které může pracovní tým vybrat, a kdy jsou užitečné. Vybraný model musí být dostupný a povolený.",
-    "new": "New profile",
-    "empty": "Zatím nejsou schválené žádné profily. Začněte navrženou rolí nebo vytvořte vlastní.",
-    "suggested": "Suggested profiles",
-    "loading": "Loading profiles…",
-    "unavailable": "Profily se nepodařilo načíst.",
-    "noGuidance": "Zatím žádné pokyny.",
-    "revision": "revision {{revision}}",
-    "disabled": "disabled",
-    "lifecycle": {
-      "draft": "draft",
-      "approved": "approved",
-      "deprecated": "deprecated"
+  "microsoftPage": {
+    "connect": "Připojit Microsoft",
+    "manage": "Spravovat Microsoft 365",
+    "grantAll": "Udělit vše, co můžete udělit sami",
+    "adminApproval": "Vyžaduje schválení správcem",
+    "adminApprovalNote": "Oprávnění označené Vyžaduje schválení správcem funguje, až když správce Microsoftu 365 schválí Nessie pro vaši organizaci; do té doby Microsoft přihlášení, které o něj žádá, zastaví. Vaše organizace může vyžadovat schválení i u dalších.",
+    "description": "Vyberte, co mohou vaši agenti používat v Outlooku, Teams, na OneDrivu, v SharePointu a Excelu. Později to můžete změnit na stránce účtu.",
+    "manageBelow": "Každé oprávnění udělíte nebo zablokujete na stránce svého účtu níže.",
+    "connectAnother": "Přihlásit se dalším účtem Microsoft",
+    "declined": "Microsoft neudělil",
+    "blockedDescription": "V Nessie zablokováno. Microsoft neumí odebrat jednotlivá oprávnění. Chcete-li ho odebrat i u Microsoftu, odpojte tento účet a odeberte Nessie ze svého účtu Microsoft.",
+    "localBlocks": "Oprávnění zablokovaná v Nessie zůstanou zablokovaná i po novém přihlášení k Microsoftu. Odblokujte je jednotlivě níže."
+  },
+  "funding": {
+    "failed": "Přiřazení modelu se nepodařilo načíst nebo uložit."
+  },
+  "emailAddresses": {
+    "title": "E-mailové adresy",
+    "subtitle": "Tým: {{team}}",
+    "tabs": {
+      "addresses": "Adresy",
+      "signature": "E-mailové podpisy"
     },
-    "approve": "Approve",
-    "approving": "Approving…",
-    "edit": "Edit",
-    "editTitle": "Upravit profil modelu",
-    "newTitle": "Nový profil modelu",
-    "name": "Name",
-    "route": "Model route",
-    "chooseModel": "Vyberte povolený model z této stránky",
-    "current": "current",
-    "multiStage": "Tato starší trasa má několik fází a nelze ji vybrat pro pracovní tým. Její fáze zůstávají beze změny.",
-    "findModel": "Hledejte podle názvu modelu výše. Povolené modely se zobrazí v seznamu tras.",
-    "guidance": "Guidance",
-    "intendedUses": "Intended uses",
-    "limitations": "Limitations",
-    "costSource": "Cost source",
-    "costUnit": "Cost unit",
-    "costUnitExample": "např. USD za 1 mil. vstupních tokenů",
-    "estimatedUnitCost": "Odhadovaná cena za jednotku",
-    "latency": "Latency expectation",
-    "dataHandling": "Data handling",
-    "enabled": "Enabled",
-    "cancel": "Cancel",
-    "save": "Save profile",
-    "saving": "Saving…",
-    "saveError": "Profil se nepodařilo uložit.",
-    "approveError": "Profil se nepodařilo schválit.",
-    "starterDiscovery": "Quick discovery",
-    "starterDiscoveryGuidance": "Proveďte úsporný, omezený průzkum a uveďte nejistoty.",
-    "starterPlanning": "Plánování a uvažování",
-    "starterPlanningGuidance": "Rozložte cíl, prověřte předpoklady a rozhodněte složité otázky.",
-    "starterProduction": "Psaní a tvorba",
-    "starterProductionGuidance": "Vytvořte požadovaný výstup v jeho upravitelné nativní podobě.",
-    "starterVisual": "Visual understanding",
-    "starterVisualGuidance": "Prozkoumejte obrazové podklady, pokud vybraný model podporuje obrazový vstup.",
-    "starterReview": "Kontrola a ověření",
-    "starterReviewGuidance": "Porovnejte výsledky se zadáním a zdrojovými důkazy.",
-    "pricingCurrency": "Měna ceny",
-    "pricingAsOf": "Cena ověřena dne",
-    "findModelLabel": "Najít model",
-    "findModelPlaceholder": "Hledat název modelu"
+    "add": "Přidat adresu",
+    "connectPersonal": "Připojit osobní e-mail",
+    "back": "Zpět na e-mailové adresy",
+    "empty": "Zatím tu nejsou žádné e-mailové adresy. Připojte osobní e-mail nebo přidejte týmovou adresu.",
+    "adminRequired": "Týmové e-mailové adresy mohou přidávat pouze vlastníci a správci organizace.",
+    "chooseTeam": "Nejdřív vyberte tým: e-mailová adresa patří týmu, ve kterém právě pracujete.",
+    "loading": "Načítání e-mailových adres…",
+    "loadError": "E-mailové adresy se nepodařilo načíst.",
+    "helpTitle": "Jak to funguje",
+    "help": "Vaše připojené e-mailové účty a sdílené adresy tohoto týmu. Osobní pošta zůstává soukromá. Agenti potřebují stávající přístup a směrování nemění oprávnění k odesílání.",
+    "personalHelp": "Připojte vlastní schránku a otevřete její adresu, pokud chcete upravit nastavení. Vaše osobní pošta je soukromá.",
+    "wizard": {
+      "agentsTitle": "Kteří agenti ji mohou používat?",
+      "agentsLead": "Vyberte, kdo bude pracovat v {{address}}. Každý e-mail, který z ní agent odešle, čeká na vaše schválení.",
+      "continue": "Pokračovat",
+      "clientsTitle": "Odpovídat z ní zákazníkům?",
+      "clientsLead": "Přidejte {{address}} do Klientů a váš tým uvidí e-maily zákazníků v jedné sdílené schránce, kde lze každou konverzaci převzít, přiřadit a zodpovědět.",
+      "clientsReadOnly": "Váš tým uvidí její poštu v Klientech hned. Odpovídání ze schránky Klientů je zpočátku vypnuté; zapnete ho volbou Aktivovat odesílání na stránce kanálu. Můžete to udělat i později v Klienti › Přidat kanál.",
+      "restrictedClientsLead": "Přidejte {{address}} do sekce Klienti. Stanete se správcem kanálu a můžete udělit přístup dalším lidem.",
+      "restrictedClientsReadOnly": "Odesílání je zpočátku vypnuté. Otevřete kanál, synchronizujte doručenou poštu a zapněte odesílání.",
+      "notNow": "Teď ne",
+      "addToClients": "Přidat do Klientů"
+    }
+  },
+  "mailShare": {
+    "permissions": "Zkontrolovat oprávnění k poště",
+    "start": "Sdílet s týmem {{team}}",
+    "audience": "Všichni v týmu {{team}} budou moci číst přijaté i odeslané zprávy a přílohy ve schránce {{address}}, včetně starší pošty, a odpovídat z této adresy.",
+    "retention": "Sdílená pošta a kontakty zůstanou týmu i po odpojení. Vaše soukromé poznámky, koncepty a žádosti o schválení zůstanou soukromé. Soukromé akce pro příchozí poštu se vypnou.",
+    "password": "Heslo pro připojení týmu",
+    "verifyStart": "Odeslat ověřovací zprávy",
+    "sent": "Zkontrolujte, že do schránky {{address}} dorazily obě ověřovací zprávy. Jednu posílá váš poštovní server.",
+    "check": "Ověřit doručení",
+    "enable": "Sdílet s týmem {{team}}",
+    "delivery": "Do schránky musí dorazit obě zprávy, včetně té odeslané z této adresy. Za chvíli doručení znovu ověřte.",
+    "existing": "Tato adresa už je připojená. Obnovte nastavení účtu a ověřte její dostupnost.",
+    "unavailable": "Ověřovací e-mail se nepodařilo odeslat. Přístup týmu vyžaduje funkční odesílání ověřovacích zpráv.",
+    "loginFailed": "Poskytovatel pošty odmítl přihlášení. Zkontrolujte heslo pro týmové připojení.",
+    "expired": "Platnost žádosti skončila. Novou žádost můžete vytvořit v nastavení schránky.",
+    "failed": "Schránku se nepodařilo sdílet. Obnovte nastavení účtu a zkuste to znovu.",
+    "googleScope": "Přístup k nové poště v Gmailu závisí na vašem připojení ke Googlu. Štítky, konverzace s agenty, Disk a Kalendář zůstanou soukromé.",
+    "googleConsent": "Pokračovat přes Google",
+    "alreadyShared": "Adresa {{address}} už má v týmu {{team}} svůj kanál. Vaše osobní kopie zůstane soukromá.",
+    "openChannel": "Otevřít týmový kanál",
+    "sendInProgress": "Ze schránky se právě odesílá zpráva. Zkuste ji sdílet, až odesílání skončí.",
+    "membershipRequired": "Schránku mohou sdílet pouze současní členové týmu.",
+    "title": "Sdílet {{address}} s týmem {{team}}?",
+    "oneWay": "Potom ho už nemůžete vrátit na osobní."
+  },
+  "mailboxTransfer": {
+    "googleConsequence": "{{name}} se musí k této adrese Gmail přihlásit do 24 hodin. Do té doby máte přístup vy. Přijetím skončí vaše připojení ke Googlu včetně Kalendáře a Disku. Převede se pouze pošta. Oprávnění agentů a čekající odeslání zaniknou.",
+    "request": "Požádat o převod",
+    "incoming": "Můžete převzít schránku {{address}}. Přihlaste se k tomuto účtu Google a staňte se jejím vlastníkem v Nessie.",
+    "waiting": "Čeká se, až se nový vlastník přihlásí ke schránce {{address}}.",
+    "accept": "Přijmout a přihlásit se",
+    "decline": "Odmítnout",
+    "cancelRequest": "Zrušit žádost",
+    "busy": "Ve schránce probíhá operace. Počkejte, až skončí, a zkuste to znovu.",
+    "scopeMismatch": "K převodu je nutné přihlášení ke Googlu s přístupem pouze k této poště. Původní připojení je stále dostupné.",
+    "open": "Převést schránku",
+    "title": "Převést {{address}}",
+    "description": "Vyberte člověka z tohoto týmu, který bude vlastníkem soukromé schránky.",
+    "loading": "Načítání lidí…",
+    "rosterError": "Adresář týmu se nepodařilo načíst. Zkuste to znovu.",
+    "recipientUnavailable": "Jméno ani e-mail této osoby nejsou dostupné. Vyberte někoho, koho můžete rozpoznat.",
+    "empty": "V týmu není jiný člen, kterému lze schránku převést.",
+    "to": "Komu",
+    "search": "Hledat lidi",
+    "consequence": "{{name}} bude ihned vlastníkem schránky. Ztratíte přístup a současná oprávnění agentů budou odebrána.",
+    "cancel": "Zrušit",
+    "transfer": "Převést",
+    "transferring": "Převádění…",
+    "failed": "Schránku se nepodařilo převést. Ověřte, že tento člověk stále patří do týmu, a zkuste to znovu."
+  },
+  "mailSync": {
+    "title": "Aktualizace pošty",
+    "description": "Pokud je poskytovatel podporuje, přijímejte okamžité aktualizace a pravidelně kontrolujte zmeškanou poštu.",
+    "interval": "Interval kontroly (minuty, volitelné)",
+    "defaultHint": "Prázdné pole znamená kontrolu každých 10 minut. Zvolte 1–1440 minut.",
+    "saveError": "Uložení se nezdařilo. Zkuste to znovu.",
+    "everyMinutes": "Kontrola každých {{minutes}} minut."
+  },
+  "mailAutomation": {
+    "inboxOverride": "Akce složky Doručená pošta má přednost. Chcete-li tyto agenty použít, nastavte níže akci složky na Stejně jako celá schránka.",
+    "inboxReaders": "Agenti pro doručenou poštu",
+    "title": "Akce složek",
+    "description": "Vyberte agenta, který čte nové e-maily. Nevyžádaná pošta, Odeslaná pošta a Koš se přeskakují, pokud pro složku nenastavíte jinak.",
+    "default": "Celá schránka",
+    "inherit": "Stejně jako celá schránka",
+    "none": "Žádná akce",
+    "permissionHint": "K dispozici jsou pouze agenti se stávajícím přístupem. Oprávnění k odesílání a schvalování se nemění.",
+    "clientsResponder": "Odpovědi v Klientech jsou samostatně nastavené pro {{name}}. Výběr příchozího agenta předá nové zprávy této složky tomuto agentovi. Žádná akce zachová nastavené odpovědi v Klientech.",
+    "manageClients": "Spravovat odpovědi v Klientech",
+    "differentForFolder": "Jinak pro složku…",
+    "add": "Přidat"
+  },
+  "calendarSharing": {
+    "title": "Co z vašeho kalendáře vidí tým",
+    "description": "Kolegové a agenti, kteří pro ně pracují, vidí váš připojený kalendář tak, jak zde zvolíte. Vy svůj vidíte vždy celý.",
+    "guests": "Názvy, místa a hosté",
+    "openTeamCalendar": "Otevřít kalendář týmu",
+    "everything": "Názvy a místa",
+    "busy": "Jen obsazené časy",
+    "nothing": "Nic",
+    "guestsHelp": "Kolegové vidí název, čas a místo každé události a také, s kým je. Události, které jste označili jako soukromé, se zobrazí jen jako obsazený čas.",
+    "everythingHelp": "Kolegové vidí název, čas a místo každé události. Události označené jako soukromé uvidí jen jako obsazený čas.",
+    "busyHelp": "Kolegové vidí, kdy máte obsazeno, ale ne co to je.",
+    "nothingHelp": "Kolegové z vašeho kalendáře neuvidí nic.",
+    "alwaysShown": "Vaše pracovní doba a volno se zobrazují vždy.",
+    "saveFailed": "Nepodařilo se uložit. Zkuste to znovu.",
+    "microsoftNeedsCalendar": "Účet {{account}} je připojený jen pro e-mail.",
+    "allowCalendar": "Povolit kalendář",
+    "microsoftReadOnly": "Účet {{account}} dovoluje agentům kalendář číst, ale ne měnit.",
+    "allowChanges": "Povolit změny",
+    "calendarRefused": "Účet {{account}} už Nessie nedovoluje číst svůj kalendář."
   }
 }

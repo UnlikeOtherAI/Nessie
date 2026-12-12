@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Agents on a ticket choose Claude Code or Codex, the model and the effort",
+  "changes": [
+    "An agent working a ticket can start Claude Code or Codex, whichever the computer offers and suits the work, and switches to the other when one is signed out, failing or stuck.",
+    "It can also pick the model and thinking effort from the ones the computer's owner allows. This needs the latest Nessie Computer; older versions keep using the configured model.",
+    "Once the pull request is open, the agent can start a second session to review it, preferably with the other coding agent or a different model, and send real findings back to the first."
+  ]
+}

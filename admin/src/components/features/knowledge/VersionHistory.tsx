@@ -8,6 +8,7 @@ import type {
 import { buildVersionDiff, type VersionDiffOperation } from './version-history-diff'
 
 type VersionHistoryProps = {
+  authorLabel?: (authorType: KnowledgeVersionRecord['authorType']) => string
   canRestore: boolean
   onDownload: (versionId: string) => void
   onRestore: (versionId: string) => void
@@ -60,6 +61,7 @@ const renderSide = (diff: VersionDiffOperation[], side: 'old' | 'current') => (
 )
 
 export const VersionHistory = ({
+  authorLabel,
   canRestore,
   onDownload,
   onRestore,
@@ -98,7 +100,8 @@ export const VersionHistory = ({
           <div className="border-b border-[color:var(--sep)] p-4 text-sm text-[color:var(--tx2)]">
             <div className="font-semibold text-[var(--tx)]">v{selectedVersion.versionNumber}</div>
             <div className="mt-1">
-              {t('versionCreatedBy', { date: new Date(selectedVersion.createdAt).toLocaleString(i18n.language), author: selectedVersion.authorType })}
+              {t('versionCreatedBy', { date: new Date(selectedVersion.createdAt).toLocaleString(i18n.language),
+                author: authorLabel?.(selectedVersion.authorType) ?? selectedVersion.authorType })}
             </div>
             {selectedVersion.changeComment ? (
               <div className="mt-2">{selectedVersion.changeComment}</div>
@@ -127,14 +130,14 @@ export const VersionHistory = ({
           </div>
           {page.kind !== 'file' ? (
             <div className="min-h-0 overflow-auto p-4">
-              <div className="grid min-w-[520px] grid-cols-2 overflow-hidden rounded border border-[color:var(--sep)]">
-                <div className="border-b border-r border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)]">
+              <div className="grid grid-cols-1 overflow-hidden rounded border border-[color:var(--sep)] sm:grid-cols-2">
+                <div className="border-b border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)] sm:border-r">
                   {t('selected')}
                 </div>
-                <div className="border-b border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)]">
+                <div className="row-start-3 border-b border-t border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)] sm:row-start-auto sm:border-t-0">
                   {t('current')}
                 </div>
-                <div className="border-r border-[color:var(--sep)]">
+                <div className="sm:border-r sm:border-[color:var(--sep)]">
                   {renderSide(diff, 'old')}
                 </div>
                 {renderSide(diff, 'current')}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { ScreenBarItem } from '@nessie/screen-bar'
 import {
-  nativeBarMenuRows, nativeBarSheetLabel, nativeBarSheetRows, nativeScreenBarItemSlots,
+  nativeTeamNameVisible, nativeScreenBarItemSlots,
   nativeScreenBarSlotBudget, nativeTabletBarRowWidth, nativeTabletBarSlotBudget, partitionNativeScreenBarItems,
 } from './native-screen-bar'
 
@@ -23,12 +23,12 @@ test('width budgets preserve four root slots and two or three detail slots', () 
   assert.equal(nativeScreenBarSlotBudget(800, null), 3)
 })
 
-test('Channels retains Recents, Alerts, Focus and account; every other root omits Focus', () => {
+test('Channels retains Recents, Alerts, Focus and account; every other root omits Focus and account', () => {
   const channels = partitionNativeScreenBarItems([item('recents'), item('alerts'), account, focus], 4)
   assert.deepEqual(channels.visible.map((entry) => entry.id), ['recents', 'alerts', 'focus', 'account'])
   assert.equal(channels.overflow.length, 0)
-  const projects = partitionNativeScreenBarItems([item('recents'), item('alerts'), account], 4)
-  assert.deepEqual(projects.visible.map((entry) => entry.id), ['recents', 'alerts', 'account'])
+  const projects = partitionNativeScreenBarItems([item('recents'), item('alerts')], 4)
+  assert.deepEqual(projects.visible.map((entry) => entry.id), ['recents', 'alerts'])
 })
 
 test('a root with page tools reserves More and keeps the avatar trailing', () => {
@@ -36,7 +36,7 @@ test('a root with page tools reserves More and keeps the avatar trailing', () =>
     item('recents', { priority: 5 }), item('alerts', { priority: 4 }), account,
     item('sort', { priority: 80 }), item('new', { primary: true, priority: 100 }),
   ], 4)
-  assert.deepEqual(result.visible.map((entry) => entry.id), ['new', 'sort', 'account'])
+  assert.deepEqual(result.visible.map((entry) => entry.id), ['sort', 'new', 'account'])
   assert.deepEqual(result.overflow.map((entry) => entry.id), ['recents', 'alerts'])
 })
 
@@ -48,13 +48,13 @@ test('identity slots follow item kinds while ids remain opaque dispatch keys', (
   assert.deepEqual(result.overflow.map((entry) => entry.id), ['account', 'focus'])
 })
 
-test('primary and collapse ordering stay inside the budget with guaranteed overflow', () => {
+test('primary and collapse retention preserve authored inline and overflow order', () => {
   const result = partitionNativeScreenBarItems([
     item('low', { priority: 1 }), item('pinned', { collapse: 'never', priority: 2 }),
     item('high', { priority: 100 }), item('primary', { primary: true, priority: 0 }),
   ], 3)
-  assert.deepEqual(result.visible.map((entry) => entry.id), ['primary', 'pinned'])
-  assert.deepEqual(result.overflow.map((entry) => entry.id), ['high', 'low'])
+  assert.deepEqual(result.visible.map((entry) => entry.id), ['pinned', 'primary'])
+  assert.deepEqual(result.overflow.map((entry) => entry.id), ['low', 'high'])
   assert.equal(result.visible.reduce((count, entry) => count + nativeScreenBarItemSlots(entry), 1), 3)
 })
 
@@ -75,7 +75,18 @@ test('every item stays reachable, including a disabled primary and all six kinds
     items.map((entry) => entry.id).sort())
   assert.ok(result.visible.some((entry) => entry.id === 'focus'))
   assert.ok(result.visible.some((entry) => entry.id === 'account'))
-  assert.equal(nativeBarSheetRows(result.visible).find((row) => row.id === 'save')?.disabled, true)
+  assert.equal(result.visible.find((row) => row.id === 'save')?.disabled, true)
+})
+
+test('direct Alerts retains its badge when it is the only overflow action', () => {
+  for (const badge of [null, 7]) {
+    const alerts = item('alerts', { badge })
+    const direct = partitionNativeScreenBarItems([alerts, focus, account], 2)
+    assert.deepEqual(direct.visible, [alerts, focus, account])
+    assert.deepEqual(direct.overflow, [])
+    const menu = partitionNativeScreenBarItems([item('recents'), alerts, focus, account], 3)
+    assert.equal(menu.overflow.find(entry => entry.id === 'alerts')?.badge, badge)
+  }
 })
 
 test('every reduced tablet mode retains the pinned controls and a More slot', () => {
@@ -89,23 +100,43 @@ test('every reduced tablet mode retains the pinned controls and a More slot', ()
     nativeTabletBarSlotBudget('full')).overflow.length, 0)
 })
 
-test('sheets preserve separators, notes, checkbox state, disabled rows and details', () => {
-  const rows = nativeBarMenuRows([
-    { kind: 'item', id: 'recent', label: 'Newest', icon: null, checked: true, checkbox: true,
-      disabled: true, detail: 'Created first', href: null, external: false },
-    { kind: 'separator', id: 'sep' }, { kind: 'note', id: 'note', label: 'Visible to the team' },
-  ])
-  assert.equal(nativeBarSheetLabel(rows[0]!), '✓ Newest\nCreated first')
-  assert.equal(rows[0]?.disabled, true)
-  assert.equal(rows[1]?.kind, 'separator')
-  assert.equal(rows[2]?.label, 'Visible to the team')
-  assert.equal(nativeBarSheetRows([item('Alerts', { badge: 3 })])[0]?.label, 'Alerts (3)')
-})
-
 test('tablet chrome has an explicit width for More, Focus, account and surface padding', () => {
   const items = [item('search'), item('alerts'), focus, account]
   assert.equal(nativeTabletBarRowWidth(items, 'icons'), 3 * 44 + 8)
   assert.equal(nativeTabletBarRowWidth(items, 'compact'), 3 * 44 + 8)
   assert.equal(nativeTabletBarRowWidth(items, 'full'), 4 * 44 + 8)
   assert.equal(nativeTabletBarRowWidth([item('save', { primary: true, icon: null }), account], 'full'), 3 * 44 + 8)
+})
+
+test('team identity follows the authenticated shell across tabs and details', () => {
+  for (const path of ['/channels', '/channels/room', '/projects', '/comms', '/knowledge', '/admin']) {
+    assert.equal(nativeTeamNameVisible(path), true)
+  }
+  for (const path of [null, '/login', '/bootstrap']) assert.equal(nativeTeamNameVisible(path), false)
+})
+
+test('all-fit and tied candidates retain declaration order without changing item identity', () => {
+  const items = [item('secondary', { priority: 1 }), item('primary', { primary: true }),
+    item('tie-first'), item('tie-second'), focus, account]
+  const full = partitionNativeScreenBarItems(items, Number.POSITIVE_INFINITY)
+  assert.deepEqual(full.visible, items)
+  assert.deepEqual(full.overflow, [])
+  assert.equal(full.visible[0], items[0])
+  const narrow = partitionNativeScreenBarItems(items, 4)
+  assert.deepEqual(narrow.visible, [items[1], focus, account])
+  assert.deepEqual(narrow.overflow, [items[0], items[2], items[3]])
+})
+
+
+test('each supported finite budget retains the same ranked subset in authored order', () => {
+  const items = [item('low', { priority: 1 }), item('pinned', { collapse: 'never', priority: 2 }),
+    item('high', { priority: 100 }), item('primary', { primary: true, priority: 0 })]
+  const expected = [[], ['primary'], ['pinned', 'primary'], ['low', 'pinned', 'high', 'primary']]
+  for (const budget of [1, 2, 3, 4]) {
+    const result = partitionNativeScreenBarItems(items, budget)
+    assert.deepEqual(result.visible.map((entry) => entry.id), expected[budget - 1])
+    assert.deepEqual([...result.visible, ...result.overflow].map((entry) => entry.id).sort(),
+      items.map((entry) => entry.id).sort())
+    assert.deepEqual(result.overflow, items.filter((entry) => !result.visible.includes(entry)))
+  }
 })

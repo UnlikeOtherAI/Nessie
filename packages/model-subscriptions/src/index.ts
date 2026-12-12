@@ -1,3 +1,5 @@
+export * from './retirement.js'
+export * from './retirement-reconcile.js'
 export {
   classifyOpenAiShapedFailure,
   deviceFlowForAdapter,
@@ -58,3 +60,8 @@ export {
   type SubscriptionProviderAdapter,
   type SubscriptionProviderKey,
 } from './types.js'
+
+export * from './model-catalog.js'
+
+export { assertAgentModelFunding, FUNDING_OWNER_ACCESS_UNCONFIRMED, type AgentFundingPin,
+  type FundingOwnerAuthority } from './agent-funding.js'

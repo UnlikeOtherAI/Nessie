@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import Fastify, { type FastifyInstance } from 'fastify'
-import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
+import { type AuthorizedActionContext } from '@nessie/schemas'
 import { listAccessibleProjectIds } from '@nessie/team-admin'
 
 import { sendApiError } from '../src/lib/api.js'
-import { registerAccessCheckRoutes } from '../src/sections/identity/routes/access-check.js'
-import { registerAccountRoutes } from '../src/sections/identity/routes/accounts.js'
+import { registerAccessCheckRoutes } from '../src/routes/access-check.js'
+import { registerAccountRoutes } from '../src/routes/accounts.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -49,7 +49,9 @@ export type AccountsHarness = {
 
 const GMAIL_READ_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly'
 
-export const createAccountsHarness = async (prisma: PrismaClient): Promise<AccountsHarness> => {
+export const createAccountsHarness = async (prisma: PrismaClient,
+  registerExtras?: (app: FastifyInstance, deps: RouteDeps) => void,
+): Promise<AccountsHarness> => {
   const suffix = randomUUID()
   const people: Person[] = ['owner', 'admin', 'member', 'other']
   const created = await Promise.all(people.map((person) => prisma.user.create({
@@ -103,6 +105,7 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
       data: {
         name: 'Scout',
         organizationId: organization.id,
+        teamId: team.id,
         ownerUserId: users.member,
         toolPolicy: { mailbox_read: true },
         visibility: 'team',
@@ -111,17 +114,27 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
     prisma.agent.create({
       data: {
         modelSubscriptionId: plan.id,
+        model: 'kimi-for-coding',
         name: 'Diary',
         organizationId: organization.id,
+        teamId: team.id,
         ownerUserId: users.member,
         provider: 'subscription/kimi',
         visibility: 'private',
       },
     }),
     prisma.agent.create({
-      data: { name: 'Secret', organizationId: organization.id, ownerUserId: users.other, visibility: 'private' },
+      data: {
+        name: 'Secret', organizationId: organization.id, ownerUserId: users.other, teamId: team.id, visibility: 'private',
+      },
     }),
   ])
+
+  await prisma.modelSubscriptionAgentGrant.create({ data: {
+    organizationId: organization.id, agentId: agentPrivate.id, subscriptionId: plan.id,
+    supplierUserId: users.member, model: 'kimi-for-coding', provider: 'subscription/kimi',
+    version: agentPrivate.modelFundingVersion,
+  } })
 
   const [comms, commsOthers] = await Promise.all([
     prisma.commsConnection.create({
@@ -130,6 +143,7 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
         externalUserId: 'member@example.test',
         grantedScopes: [GMAIL_READ_SCOPE],
         organizationId: organization.id,
+        teamId: team.id,
         ownerUserId: users.member,
         provider: 'google',
       },
@@ -139,6 +153,7 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
         externalTenantId: 'example.test',
         externalUserId: 'other@example.test',
         organizationId: organization.id,
+        teamId: team.id,
         ownerUserId: users.other,
         provider: 'google',
       },
@@ -221,14 +236,16 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
   const actor = (): AuthorizedActionContext => ({
     actionContext: { requestId: randomUUID() },
     actor: { actorId: users[current], actorType: 'user', roles: [roleOf[current]] },
-    tenant: { organizationId: organization.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
   }) as unknown as AuthorizedActionContext
+
   const published: string[] = []
 
   const deps = {
     listAccessibleProjectIds: async () => listAccessibleProjectIds(prisma, {
       isOrganizationAdmin: current === 'owner' || current === 'admin',
       organizationId: organization.id,
+      teamId: team.id,
       userId: users[current],
     }),
     prisma,
@@ -239,26 +256,21 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
       },
     },
     requireActorContext: () => actor(),
+
     requireOrgAdmin: (context: AuthorizedActionContext, reply: Parameters<typeof sendApiError>[0]) => {
-      if (isAdminActor(context)) return true
+      if ((context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
       sendApiError(reply, 403, 'FORBIDDEN', 'Owner or admin access required')
-      return false
-    },
-    requireOwner: (context: AuthorizedActionContext, reply: Parameters<typeof sendApiError>[0]) => {
-      if (context.actor.roles?.includes('owner')) return true
-      sendApiError(reply, 403, 'FORBIDDEN', 'Owner access required')
       return false
     },
     requireUserActor: () => true,
   } as unknown as RouteDeps
 
   const app = Fastify()
-  void app.register(async (scoped) => {
-    registerAccountRoutes(scoped, deps)
-  }, { prefix: '/api/v1/identity' })
-  void app.register(async (scoped) => {
-    registerAccessCheckRoutes(scoped, deps)
-  }, { prefix: '/api/v1/identity' })
+  registerAccountRoutes(app, deps)
+  registerExtras?.(app, deps)
+  // These suites exercise diagnostic behaviour after platform authorization;
+  // the distinct live-UOA gate is pinned by access-check-authorization.test.ts.
+  registerAccessCheckRoutes(app, deps, async () => true)
   await app.ready()
 
   return {

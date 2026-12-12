@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { assertGenericAgentToolPolicyInput, mergeGenericAgentToolPolicy,
+import { assertGenericAgentToolPolicyInput, mergeGenericAgentToolPolicy, mergeAdvertisingAgentToolPolicy,
   stripProtectedAgentToolPolicy } from '../src/agent-tool-policy-core.js'
 
 const personalId = '11111111-1111-4111-8111-111111111111'
@@ -24,4 +24,18 @@ test('generic policy saves personal connector denials while protecting shared ex
   { [personalId]: false, [sharedId]: true })
   assert.deepEqual(await stripProtectedAgentToolPolicy(prisma,
     { [personalId]: false, [sharedId]: true }), { [personalId]: false })
+})
+
+test('two independent advertising switch saves preserve the verdicts from the freshly locked agent', async () => {
+  const first = await mergeAdvertisingAgentToolPolicy(prisma, { [sharedId]: true }, undefined,
+    { adgoes_deployment_get: false })
+  const second = await mergeAdvertisingAgentToolPolicy(prisma, first, undefined, { adgoes_campaign_update: false })
+  const legacy = await mergeAdvertisingAgentToolPolicy(prisma, second,
+    { adgoes_deployment_get: true, list_tasks: false })
+  assert.deepEqual(legacy, { [sharedId]: true, list_tasks: false,
+    adgoes_deployment_get: false, adgoes_campaign_update: false })
+  const enabled = await mergeAdvertisingAgentToolPolicy(prisma, legacy, undefined, { adgoes_campaign_update: true })
+  assert.equal(enabled.adgoes_deployment_get, false)
+  assert.equal(enabled.adgoes_campaign_update, true)
+  await assert.rejects(mergeAdvertisingAgentToolPolicy(prisma, enabled, undefined, { unrelated: true }))
 })

@@ -147,3 +147,28 @@ test('candidate keys fold equivalent Unicode without deleting its identity', () 
   assert.match(normalizeConsolidationCandidateKey(composed), /příliš/u)
 })
 
+
+test('any kind may replace a memory it was shown, and only one it was shown', async () => {
+  const shown = ids[4]!
+  const unshown = ids[5]!
+  let sawExisting: unknown = null
+  const result = await extractConsolidationCandidates({
+    evidence: { existing: [{ descriptor: 'Daily standup is at 9:30 on Zoom.', id: shown, kind: 'knowledge' }],
+      runId: ids[3]!, tools: [] },
+    extract: async (input) => {
+      sawExisting = input.existing
+      return {
+        candidates: [{
+          content: 'Daily standup moved to 10:15 on Google Meet.',
+          importance: 0.7,
+          kind: 'knowledge',
+          sourceMessageIds: [input.messages[0]!.id],
+          supersedes: [shown, unshown],
+        }],
+      }
+    },
+    messages: [{ content: 'Standup is at 10:15 now, on Meet.', id: ids[0]!, role: 'user' }],
+  })
+  assert.deepEqual(sawExisting, [{ descriptor: 'Daily standup is at 9:30 on Zoom.', id: shown, kind: 'knowledge' }])
+  assert.deepEqual(result[0]?.replaces, [shown])
+})

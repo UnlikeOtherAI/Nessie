@@ -3,12 +3,14 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
 
-import { registerCommsOverviewRoutes } from '../src/sections/comms/routes/comms/overview.js'
-import { registerCustomerCommsConversationRoutes } from '../src/sections/comms/routes/customer-comms-conversations.js'
+import { registerCommsOverviewRoutes } from '../src/routes/comms/overview.js'
+import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import { resolveCommsConversationScope } from '../src/sections/comms/services/comms/conversation-query.js'
-import { loadCommsOverviewTrend } from '../src/sections/comms/services/comms/overview-trend.js'
+import { resolveCommsConversationScope } from '../src/services/comms/conversation-query.js'
+import { loadCommsOverviewTrend } from '../src/services/comms/overview-trend.js'
 
 import { createOverviewFixture, overviewActor, type OverviewFixture } from './comms-overview-fixture.js'
 
@@ -22,16 +24,16 @@ const withOverview = async (
   const app = Fastify()
   const deps = {
     prisma,
+    personDisplays: createLivePersonDisplayResolver(),
+    uoaIdentityDirectory: createUoaIdentityDirectory(),
     requireActorContext: () => overviewActor(fixture.org.id, fixture.me.id),
     requireUserActor: () => true,
     // Contact names are read through the CRM reader these routes build.
     encryptionKeyRing: 'isolated-test-encryption-key',
     config: { integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' } },
   } as unknown as RouteDeps
-  await app.register(async (scoped) => {
-    registerCommsOverviewRoutes(scoped, deps, async () => ({ state: 'not_configured' }))
-    registerCustomerCommsConversationRoutes(scoped, deps)
-  }, { prefix: '/api/v1/comms' })
+  registerCommsOverviewRoutes(app, deps, async () => ({ state: 'not_configured' }))
+  registerCustomerCommsConversationRoutes(app, deps)
   try {
     await run(fixture, app)
   } finally {
@@ -86,6 +88,7 @@ databaseTest('a team outside the caller\'s entitlement answers 404 on every read
       `/api/v1/comms/overview/team?teamId=${teamB.id}`,
       `/api/v1/comms/overview/trend?days=7&tz=UTC&teamId=${teamB.id}`,
       `/api/v1/comms/overview/lifecycle?teamId=${teamB.id}`,
+      `/api/v1/comms/overview/stages?teamId=${teamB.id}`,
     ]
     for (const url of paths) {
       assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404, url)
@@ -109,6 +112,7 @@ databaseTest('the Dashboard queue pages the Inbox order and previews only custom
       [ids.routing, ids.mineOldest, ids.mineRecent], 'oldest outstanding reply first')
     const row = open.rows[1]
     assert.equal(row.customerSeed, 'customer.one@example.test')
+    assert.equal(row.pictureUrl, null, 'an email customer wears the generated face')
     assert.equal(row.latestMessage.kind, 'inbound', 'a later internal note is never the preview')
     assert.ok(row.latestMessage.preview.startsWith('Hello there x'))
     assert.ok(row.latestMessage.preview.length <= 120 && row.latestMessage.preview.endsWith('…'))

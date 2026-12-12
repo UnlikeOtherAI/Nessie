@@ -9,6 +9,7 @@
 
 import assert from 'node:assert/strict'
 import test, { beforeEach } from 'node:test'
+import { UoaOrgRequestRejectedError } from '@nessie/runtime'
 
 process.env.UOA_BASE_URL ??= 'https://uoa.example'
 process.env.UOA_DOMAIN ??= 'nessie.test'
@@ -46,6 +47,7 @@ const RULE = {
   authorizedByUoaSub: 'admin-sub',
   authorizedTeamId: 'team-external',
   authorizedTokenVersion: 3,
+  authorizedAssuranceCredentialId: '00000000-0000-4000-8000-000000000123',
   externalOrgId: 'org-external',
   teamName: 'Engineering',
   externalTeamId: 'team-external',
@@ -120,6 +122,7 @@ const fakePrisma = {
 } as unknown as Parameters<typeof grantAutomaticMembership>[0]
 
 beforeEach(() => {
+  custodyReads.length = 0
   grants = []
   rules = [{ healthReason: null, healthRevision: 0, healthState: 'ok', id: RULE.id }]
   addCalls = []
@@ -142,8 +145,11 @@ const upstream = {
   },
 } as unknown as Parameters<typeof grantAutomaticMembership>[5]
 
+const custodyReads: unknown[] = []
+const proofDeps = { assuranceResolver: async (scope: unknown) => { custodyReads.push(scope); return 'original-proof-ref' } }
+
 const grant = (uoaSub: string, source: 'signin' | 'reconcile' = 'signin') =>
-  grantAutomaticMembership(fakePrisma, RULE, uoaSub, source, {}, upstream)
+  grantAutomaticMembership(fakePrisma, RULE, uoaSub, source, proofDeps, upstream)
 
 test('a first grant adds the person and records the outcome', async () => {
   const result = await grant('person-1')
@@ -279,7 +285,7 @@ test('the health transition is reported to the caller exactly once', async () =>
 test('every upstream request is paced, not just one per grant', async () => {
   let paced = 0
   await grantAutomaticMembership(
-    fakePrisma, RULE, 'person-1', 'signin', {},
+    fakePrisma, RULE, 'person-1', 'signin', proofDeps,
     { ...upstream, pace: async () => { paced += 1 } } as typeof upstream,
   )
   // The per-subject pre-read and the add are two requests, so pacing once per
@@ -298,7 +304,40 @@ test('a non-unique database fault is not mistaken for a peer holding the lease',
     },
   } as unknown as typeof fakePrisma
   await assert.rejects(
-    grantAutomaticMembership(brokenPrisma, RULE, 'person-1', 'signin', {}, upstream),
+    grantAutomaticMembership(brokenPrisma, RULE, 'person-1', 'signin', proofDeps, upstream),
     /connection lost/,
   )
+})
+
+test('each upstream request resolves the original authorizer custody after pacing', async () => {
+  const result = await grant('person-original-proof')
+  assert.equal(result.outcome, 'granted')
+  assert.equal(custodyReads.length, 2)
+  for (const read of custodyReads) assert.deepEqual(read, {
+    assuranceCredentialId: RULE.authorizedAssuranceCredentialId, subject: RULE.authorizedByUoaSub,
+    organizationId: RULE.externalOrgId, teamId: RULE.authorizedTeamId, tokenVersion: RULE.authorizedTokenVersion,
+    clientDomain: 'nessie.test',
+  })
+})
+
+test('a legacy rule without original custody requires reauthorization before any upstream call', async () => {
+  const result = await grantAutomaticMembership(fakePrisma, { ...RULE, authorizedAssuranceCredentialId: null },
+    'person-legacy', 'reconcile', proofDeps, upstream)
+  assert.equal(result.outcome, 'unauthorized')
+  assert.equal(addCalls.length, 0)
+  assert.equal(rules[0]?.healthState, 'needs_reauthorization')
+})
+
+test('revocation during pacing prevents the subsequent membership write', async () => {
+  let paced = 0
+  const result = await grantAutomaticMembership(fakePrisma, RULE, 'person-delayed', 'reconcile', {
+    assuranceResolver: async () => {
+      if (paced > 1) throw new UoaOrgRequestRejectedError('UOA_ASSURANCE_REQUIRED', 403)
+      return 'original-proof-ref'
+    },
+  }, { ...upstream, pace: async () => { paced += 1 } } as typeof upstream)
+  assert.equal(result.outcome, 'unauthorized')
+  assert.equal(paced, 2)
+  assert.equal(addCalls.length, 0)
+  assert.equal(rules[0]?.healthState, 'needs_reauthorization')
 })

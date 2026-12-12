@@ -1,21 +1,21 @@
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
+import { ensureInitialPlatformSkills } from '@nessie/knowledge'
+import { INITIAL_PLATFORM_SKILLS } from '../services/platform-skill-seed-data.js'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { pathToFileURL } from 'node:url'
 import { Pool } from 'pg'
+import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
 
-import {
-  createContactServiceDeps,
-  reconcileCommsContacts,
-  type ContactServiceDeps,
-} from '../sections/comms/public.js'
+import { reconcileCommsContacts } from '../services/comms/contacts/backfill.js'
+import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
 
-import { backfillProtectedMcpToolGrants } from '../sections/agents/public.js'
-import { runRefreshCredentialSweep } from '../sections/identity/index.js'
+import { backfillProtectedMcpToolGrants } from '../services/agent-tool-policy-registry.js'
+import { runRefreshCredentialSweep } from '../services/api-maintenance.js'
 import {
   reconcilePersonalAssistantDefaultToolGrantsAtStartup,
-} from '../sections/agents/public.js'
-import { seedDefaultPolicies } from '../sections/workflows/public.js'
+} from '../services/personal-assistant-default-tool-grants.js'
+import { seedDefaultPolicies } from '../services/policy-seed.js'
 
 /**
  * The post-migrate reconcile job. Boot connects and listens — seeding, backfills
@@ -33,6 +33,8 @@ export type ReconcileSummary = {
   protectedGrantsCreated: number
   contactNamesFolded: number
   contactNamesClaimed: number
+  contactStreamsLinked: number
+  contactStreamsUnresolved: number
 }
 
 export type ReconcileLog = (message: string) => void
@@ -43,6 +45,10 @@ export const runReconcile = async (
   /** The CRM reader for the contact backfill's HubSpot evidence; absent, local evidence only. */
   contactCrm: ContactServiceDeps | null = null,
 ): Promise<ReconcileSummary> => {
+  const retirement = await reconcileRetiredServerCodex({ prisma, secretStore: createSubscriptionSecretStoreFromEnv() })
+  log(`retired server Codex: ${retirement.deleted} credential(s) deleted; no active or pending authority`)
+  await ensureInitialPlatformSkills(prisma, INITIAL_PLATFORM_SKILLS)
+  log('platform skills: initial published guides ensured; existing bundles retained')
   // Default policy rules. Every organisation, one advisory-locked transaction
   // each, so the login path that seeds a freshly materialized organisation and
   // this job serialise on the same lock instead of racing.
@@ -100,13 +106,16 @@ export const runReconcile = async (
   // folded names, which only TypeScript may compute (suggestions.md §1.1).
   const contacts = await reconcileCommsContacts(prisma, contactCrm)
   log(
-    `contact names: ${contacts.named} folded, ${contacts.claimed} projection(s) claimed, `
+    `contact identities: ${contacts.linked} stream(s) linked, ${contacts.remaining} still unresolved; `
+    + `${contacts.named} name(s) folded, ${contacts.claimed} projection(s) claimed, `
     + `${contacts.teams} team(s) evaluated`,
   )
 
   return {
     contactNamesClaimed: contacts.claimed,
     contactNamesFolded: contacts.named,
+    contactStreamsLinked: contacts.linked,
+    contactStreamsUnresolved: contacts.remaining,
     assistantGrantAgents: assistantGrants.agentCount,
     assistantGrantsCreated: assistantGrants.grantCount,
     organizations: organizations.length,

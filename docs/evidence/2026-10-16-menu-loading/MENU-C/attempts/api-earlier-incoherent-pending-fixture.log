@@ -1,0 +1,325 @@
+• turbo 2.9.5
+
+   • Packages in scope: @nessie/api
+   • Running test:document-links in 1 packages
+   • Remote caching disabled, using shared worktree cache
+
+@unlikeotherai/billing-statement-protocol:build: cache hit, replaying logs a5dbac39afa66378
+@unlikeotherai/billing-statement-protocol:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@unlikeotherai/billing-statement-protocol:build: 
+@unlikeotherai/billing-statement-protocol:build: > @unlikeotherai/billing-statement-protocol@5.8.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\billing-statement-protocol
+@unlikeotherai/billing-statement-protocol:build: > tsc -p tsconfig.build.json && node scripts/generate-artifacts.mjs --check
+@unlikeotherai/billing-statement-protocol:build: 
+@nessie/push:build: cache hit, replaying logs 38a39a09b2fd3fa0
+@nessie/push:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/push:build: 
+@nessie/push:build: > @nessie/push@0.0.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\.worktrees\save-versions\packages\push
+@nessie/push:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/push:build: 
+@nessie/schemas:build: cache hit, replaying logs 0cba56cba7ffb365
+@nessie/schemas:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/schemas:build: 
+@nessie/schemas:build: > @nessie/schemas@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\schemas
+@nessie/schemas:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/schemas:build: 
+@nessie/config:build: cache hit, replaying logs 46b53bab8990e93e
+@nessie/config:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/config:build: 
+@nessie/config:build: > @nessie/config@0.0.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\config
+@nessie/config:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/config:build: 
+@nessie/connectors:build: cache hit, replaying logs 3a519b996b45eec3
+@nessie/connectors:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/connectors:build: 
+@nessie/connectors:build: > @nessie/connectors@0.0.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\.worktrees\save-versions\packages\connectors
+@nessie/connectors:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/connectors:build: 
+@nessie/local-inference-host:build: cache miss, executing f751c9d4b099069d
+@nessie/local-inference-host:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/local-inference-host:build: 
+@nessie/local-inference-host:build: > @nessie/local-inference-host@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\local-inference-host
+@nessie/local-inference-host:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/local-inference-host:build: 
+@nessie/db:build: cache hit, replaying logs 9e12811243ae2d35
+@nessie/db:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/db:build: 
+@nessie/db:build: > @nessie/db@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\db
+@nessie/db:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/db:build: 
+@nessie/spreadsheet:build: cache hit, replaying logs e7e0efe771d9e1f3
+@nessie/spreadsheet:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/spreadsheet:build: 
+@nessie/spreadsheet:build: > @nessie/spreadsheet@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\spreadsheet
+@nessie/spreadsheet:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/spreadsheet:build: 
+@nessie/retrieval:build: cache hit, replaying logs c38266dfe7fe10d2
+@nessie/retrieval:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/retrieval:build: 
+@nessie/retrieval:build: > @nessie/retrieval@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\retrieval
+@nessie/retrieval:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/retrieval:build: 
+@nessie/runtime:build: cache hit, replaying logs 561f4a0430291558
+@nessie/runtime:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/runtime:build: 
+@nessie/runtime:build: > @nessie/runtime@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\runtime
+@nessie/runtime:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/runtime:build: 
+@nessie/executor-manage:build: cache miss, executing 386c3da274855798
+@nessie/executor-manage:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/executor-manage:build: 
+@nessie/executor-manage:build: > @nessie/executor-manage@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\executor-manage
+@nessie/executor-manage:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/executor-manage:build: 
+@nessie/xero-connect:build: cache miss, executing 2f3029ae4b24fa83
+@nessie/xero-connect:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/xero-connect:build: 
+@nessie/xero-connect:build: > @nessie/xero-connect@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\xero-connect
+@nessie/xero-connect:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/xero-connect:build: 
+@nessie/comms-connect:build: cache miss, executing ebbe2105c3d7feb3
+@nessie/comms-connect:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-connect:build: 
+@nessie/comms-connect:build: > @nessie/comms-connect@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\comms-connect
+@nessie/comms-connect:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-connect:build: 
+@nessie/mock-llm:build: cache miss, executing ae64fdb8ca8ae4e3
+@nessie/mock-llm:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/mock-llm:build: 
+@nessie/mock-llm:build: > @nessie/mock-llm@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\mock-llm
+@nessie/mock-llm:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mock-llm:build: 
+@nessie/browser-cloud:build: cache miss, executing 23bdfcaab152d30d
+@nessie/browser-cloud:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/browser-cloud:build: 
+@nessie/browser-cloud:build: > @nessie/browser-cloud@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\browser-cloud
+@nessie/browser-cloud:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/browser-cloud:build: 
+@nessie/memory:build: cache hit, replaying logs 4891dd2cc83fb6b6
+@nessie/memory:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/memory:build: 
+@nessie/memory:build: > @nessie/memory@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\memory
+@nessie/memory:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/memory:build: 
+@nessie/comms-meta:build: cache miss, executing c57fd2de98956754
+@nessie/comms-meta:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-meta:build: 
+@nessie/comms-meta:build: > @nessie/comms-meta@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\comms-meta
+@nessie/comms-meta:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-meta:build: 
+@nessie/board-sources:build: cache miss, executing d4a2ce6a18b8916a
+@nessie/board-sources:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-sources:build: 
+@nessie/board-sources:build: > @nessie/board-sources@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\board-sources
+@nessie/board-sources:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-sources:build: 
+@nessie/model-subscriptions:build: cache miss, executing 208c7449d8cf4a94
+@nessie/model-subscriptions:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/model-subscriptions:build: 
+@nessie/model-subscriptions:build: > @nessie/model-subscriptions@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\model-subscriptions
+@nessie/model-subscriptions:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/model-subscriptions:build: 
+@nessie/mcp-client:build: cache miss, executing f19fb286f2aa5d67
+@nessie/mcp-client:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/mcp-client:build: 
+@nessie/mcp-client:build: > @nessie/mcp-client@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\mcp-client
+@nessie/mcp-client:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mcp-client:build: 
+@nessie/agent-mail:build: cache miss, executing 4d00de30dd1f909b
+@nessie/agent-mail:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/agent-mail:build: 
+@nessie/agent-mail:build: > @nessie/agent-mail@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\agent-mail
+@nessie/agent-mail:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/agent-mail:build: 
+@nessie/comms-slack:build: cache miss, executing d9856ffb97b76c75
+@nessie/comms-slack:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-slack:build: 
+@nessie/comms-slack:build: > @nessie/comms-slack@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\comms-slack
+@nessie/comms-slack:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-slack:build: 
+@nessie/comms-microsoft:build: cache miss, executing 0f389f073943b774
+@nessie/comms-microsoft:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-microsoft:build: 
+@nessie/comms-microsoft:build: > @nessie/comms-microsoft@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\comms-microsoft
+@nessie/comms-microsoft:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-microsoft:build: 
+@nessie/knowledge:build: cache hit, replaying logs bd6f4a285abd3b9f
+@nessie/knowledge:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/knowledge:build: 
+@nessie/knowledge:build: > @nessie/knowledge@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\knowledge
+@nessie/knowledge:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/knowledge:build: 
+@nessie/board-source-jira:build: cache miss, executing e90d7c16ec8b3541
+@nessie/board-source-jira:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-jira:build: 
+@nessie/board-source-jira:build: > @nessie/board-source-jira@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\board-source-jira
+@nessie/board-source-jira:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-jira:build: 
+@nessie/board-source-linear:build: cache miss, executing c2ee13382f49bcbf
+@nessie/board-source-linear:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-linear:build: 
+@nessie/board-source-linear:build: > @nessie/board-source-linear@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\board-source-linear
+@nessie/board-source-linear:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-linear:build: 
+@nessie/board-source-github:build: cache miss, executing f07ec8b49caee8c2
+@nessie/board-source-github:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-github:build: 
+@nessie/board-source-github:build: > @nessie/board-source-github@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\board-source-github
+@nessie/board-source-github:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-github:build: 
+@nessie/board-source-trello:build: cache miss, executing 854afcd6d7af8a59
+@nessie/board-source-trello:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-trello:build: 
+@nessie/board-source-trello:build: > @nessie/board-source-trello@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\board-source-trello
+@nessie/board-source-trello:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-trello:build: 
+@nessie/comms-google:build: cache miss, executing e3ffe2bc7776dc8e
+@nessie/comms-google:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-google:build: 
+@nessie/comms-google:build: > @nessie/comms-google@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\comms-google
+@nessie/comms-google:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-google:build: 
+@nessie/board-source-providers:build: cache miss, executing 9ef71e1578a51584
+@nessie/board-source-providers:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/board-source-providers:build: 
+@nessie/board-source-providers:build: > @nessie/board-source-providers@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\board-source-providers
+@nessie/board-source-providers:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-providers:build: 
+@nessie/team-admin:build: cache miss, executing 5bdbbe6bdd784bfe
+@nessie/team-admin:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/team-admin:build: 
+@nessie/team-admin:build: > @nessie/team-admin@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\team-admin
+@nessie/team-admin:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/team-admin:build: 
+@nessie/comms-providers:build: cache miss, executing 886155947bbcb601
+@nessie/comms-providers:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/comms-providers:build: 
+@nessie/comms-providers:build: > @nessie/comms-providers@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\comms-providers
+@nessie/comms-providers:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-providers:build: 
+@nessie/mcp-manage:build: cache miss, executing bce6a4b721dce073
+@nessie/mcp-manage:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/mcp-manage:build: 
+@nessie/mcp-manage:build: > @nessie/mcp-manage@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\mcp-manage
+@nessie/mcp-manage:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mcp-manage:build: 
+@nessie/dashboard:build: cache miss, executing 510f3133ffd0259a
+@nessie/dashboard:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/dashboard:build: 
+@nessie/dashboard:build: > @nessie/dashboard@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\packages\dashboard
+@nessie/dashboard:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/dashboard:build: 
+@nessie/worker:build: cache miss, executing c2fa2780bbb6aa2b
+@nessie/worker:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/worker:build: 
+@nessie/worker:build: > @nessie/worker@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\worker
+@nessie/worker:build: > node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/worker:build: 
+@nessie/api:test:document-links: cache bypass, force executing 1c9075bedf5d407f
+@nessie/api:test:document-links:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/api:test:document-links: 
+@nessie/api:test:document-links: > @nessie/api@0.0.0 test:document-links C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\api
+@nessie/api:test:document-links: > node --test --test-concurrency=1 --import tsx test/knowledge-base-access.test.ts test/knowledge-base-routes.test.ts test/knowledge-shares.test.ts test/spreadsheet-sharing.test.ts test/knowledge-body-disclosure.test.ts test/knowledge-root-agent-repair.test.ts
+@nessie/api:test:document-links: 
+@nessie/api:test:document-links: ✔ a demoted local owner cannot manage a space from a stale session role (3.6589ms)
+@nessie/api:test:document-links: ✔ the creator remains able to manage their own space after a role change (0.3732ms)
+@nessie/api:test:document-links: ✔ the API knowledge adapter resolves one live proof and reuses it for the version viewer (28.4439ms)
+@nessie/api:test:document-links: ✔ knowledge routes deny before provider mutation when policy denies (209.6932ms)
+@nessie/api:test:document-links: ✔ knowledge page creation emits audit and provenance envelope (16.7732ms)
+@nessie/api:test:document-links: ✔ a direct page read does not bypass a retained private historical version (9.6329ms)
+@nessie/api:test:document-links: ✔ knowledge routes derive page authorType from actor context, not request body (10.2037ms)
+@nessie/api:test:document-links: ✔ knowledge page creation rejects a project other than its destination space project (9.2557ms)
+@nessie/api:test:document-links: ✔ knowledge page move forwards If-Match as its expected revision (11.819ms)
+@nessie/api:test:document-links: ✔ knowledge page listing verifies the space before listing pages (9.9769ms)
+@nessie/api:test:document-links: ✔ Finder summary route uses its typed provider read after the space gate, without full history reads (8.2072ms)
+@nessie/api:test:document-links: ✔ Finder summaries refuse a missing space before querying any page metadata (7.7076ms)
+@nessie/api:test:document-links: ✔ knowledge publish maps archived page conflicts to a clean 409 (9.1715ms)
+@nessie/api:test:document-links: ✔ human publication requires the displayed version and passes that exact version to the writer (7.1203ms)
+@nessie/api:test:document-links: ✔ knowledge publish rejects an agent actor before touching policy or the provider (5.2753ms)
+@nessie/api:test:document-links: ✔ knowledge search falls back to keyword mode when there is no query text (6.7113ms)
+@nessie/api:test:document-links: ✔ knowledge search uses hybrid mode by default when a query is present (5.7881ms)
+@nessie/api:test:document-links: ✔ knowledge search honors an explicit keyword mode even with a query present (31.984ms)
+@nessie/api:test:document-links: ✔ an autosaving editor states its intent, records changes only, and reloads on a stale revision (12.8737ms)
+@nessie/api:test:document-links: ✔ knowledge mutations map Prisma unique conflicts without leaking constraint text (9.3482ms)
+@nessie/api:test:document-links: ✔ a plain writer cannot widen a shared space, raise its sensitivity, or edit membership (7.2406ms)
+@nessie/api:test:document-links: ✔ agents cannot initiate knowledge space access changes (0.3053ms)
+@nessie/api:test:document-links: ✔ a plain writer may still edit non-administrative space details (8.8388ms)
+@nessie/api:test:document-links: ✔ an entitled administrator can reverse writeRestricted on an agent home they can read (5.9512ms)
+@nessie/api:test:document-links: ✔ knowledge space listing is organization-wide unless a project is requested (7.7251ms)
+@nessie/api:test:document-links: ✔ knowledge space listing forwards pagination direction and explicit personal-space access (5.8047ms)
+@nessie/api:test:document-links: ✔ knowledge search is organization-wide unless a project is requested (6.1158ms)
+@nessie/api:test:document-links: ✔ document release HTTP pins an already published body and refuses agent approval or stale review (2983.9008ms)
+@nessie/api:test:document-links: ✖ root repair has one cheap complete-marker read and retries only entitled incomplete agents (1951.8802ms)
+@nessie/api:test:document-links: ℹ {"completeAgents":24,"before":{"ms":175.7492000000002,"queries":6},"after":{"ms":23.853900000000067,"queries":1}}
+@nessie/api:test:document-links: ✔ a page share reaches one subtree, for one person, and never becomes a space grant (5762.0862ms)
+@nessie/api:test:document-links: ✔ the share routes refuse what is not a personal document, not a member, or already gone (2809.3114ms)
+@nessie/api:test:document-links: ✔ a view share reads everything and writes nothing (3058.6283ms)
+@nessie/api:test:document-links: ✔ an edit share writes, and still may not publish, move or delete (3304.8997ms)
+@nessie/api:test:document-links: ✔ revoking a share closes the page again (2148.4131ms)
+@nessie/api:test:document-links: ✔ a shared folder carries the spreadsheets inside it (1830.4711ms)
+@nessie/api:test:document-links: ✔ the live lane delivers to a share, and stops within the window when it is revoked (1227.8934ms)
+@nessie/api:test:document-links: ℹ tests 36
+@nessie/api:test:document-links: ℹ suites 0
+@nessie/api:test:document-links: ℹ pass 35
+@nessie/api:test:document-links: ℹ fail 1
+@nessie/api:test:document-links: ℹ cancelled 0
+@nessie/api:test:document-links: ℹ skipped 0
+@nessie/api:test:document-links: ℹ todo 0
+@nessie/api:test:document-links: ℹ duration_ms 153102.6065
+@nessie/api:test:document-links: 
+@nessie/api:test:document-links: ✖ failing tests:
+@nessie/api:test:document-links: 
+@nessie/api:test:document-links: test at test\knowledge-root-agent-repair.test.ts:1:552
+@nessie/api:test:document-links: ✖ root repair has one cheap complete-marker read and retries only entitled incomplete agents (1951.8802ms)
+@nessie/api:test:document-links:   AssertionError [ERR_ASSERTION]: an incomplete count is repaired through the same idempotent path
+@nessie/api:test:document-links:   + actual - expected
+@nessie/api:test:document-links:   
+@nessie/api:test:document-links:   + [
+@nessie/api:test:document-links:   +   {
+@nessie/api:test:document-links:   +     agentId: 'b42f8d66-d052-40b9-83de-387fd4470777',
+@nessie/api:test:document-links:   +     error: KnowledgeConflictError: Agent core instructions are incomplete
+@nessie/api:test:document-links:   +         at file:///C:/Users/ondre/Projects/Nessie/.worktrees/menu-c-documents/packages/knowledge/dist/agent-core-migration.js:340:19
+@nessie/api:test:document-links:   +         at async Proxy._transactionWithCallback (C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:722:18)
+@nessie/api:test:document-links:   +         at async ensureCanonicalAgentCore (file:///C:/Users/ondre/Projects/Nessie/.worktrees/menu-c-documents/packages/knowledge/dist/agent-core-write.js:135:19)
+@nessie/api:test:document-links:   +         at async migrateLegacyAgentCoreDocuments (C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\api\src\services\agent-core-documents.ts:43:3)
+@nessie/api:test:document-links:   +         at async Promise.allSettled (index 0)
+@nessie/api:test:document-links:   +         at async provisionVisibleAgentCoreDocuments (C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\api\src\services\agent-core-documents.ts:98:22)
+@nessie/api:test:document-links:   +         at async TestContext.<anonymous> (C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\api\test\knowledge-root-agent-repair.test.ts:122:20)
+@nessie/api:test:document-links:   +         at async Test.run (node:internal/test_runner/test:1313:7)
+@nessie/api:test:document-links:   +         at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+@nessie/api:test:document-links:   +   }
+@nessie/api:test:document-links:   + ]
+@nessie/api:test:document-links:   - []
+@nessie/api:test:document-links:   
+@nessie/api:test:document-links:       at TestContext.<anonymous> (C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\api\test\knowledge-root-agent-repair.test.ts:122:10)
+@nessie/api:test:document-links:       at async Test.run (node:internal/test_runner/test:1313:7)
+@nessie/api:test:document-links:       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+@nessie/api:test:document-links:     generatedMessage: false,
+@nessie/api:test:document-links:     code: 'ERR_ASSERTION',
+@nessie/api:test:document-links:     actual: [
+@nessie/api:test:document-links:       {
+@nessie/api:test:document-links:         agentId: 'b42f8d66-d052-40b9-83de-387fd4470777',
+@nessie/api:test:document-links:         error: KnowledgeConflictError: Agent core instructions are incomplete
+@nessie/api:test:document-links:             at file:///C:/Users/ondre/Projects/Nessie/.worktrees/menu-c-documents/packages/knowledge/dist/agent-core-migration.js:340:19
+@nessie/api:test:document-links:             at async Proxy._transactionWithCallback (C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:722:18)
+@nessie/api:test:document-links:             at async ensureCanonicalAgentCore (file:///C:/Users/ondre/Projects/Nessie/.worktrees/menu-c-documents/packages/knowledge/dist/agent-core-write.js:135:19)
+@nessie/api:test:document-links:             at async migrateLegacyAgentCoreDocuments (C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\api\src\services\agent-core-documents.ts:43:3)
+@nessie/api:test:document-links:             at async Promise.allSettled (index 0)
+@nessie/api:test:document-links:             at async provisionVisibleAgentCoreDocuments (C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\api\src\services\agent-core-documents.ts:98:22)
+@nessie/api:test:document-links:             at async TestContext.<anonymous> (C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\api\test\knowledge-root-agent-repair.test.ts:122:20)
+@nessie/api:test:document-links:             at async Test.run (node:internal/test_runner/test:1313:7)
+@nessie/api:test:document-links:             at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+@nessie/api:test:document-links:       }
+@nessie/api:test:document-links:     ],
+@nessie/api:test:document-links:     expected: [],
+@nessie/api:test:document-links:     operator: 'deepStrictEqual',
+@nessie/api:test:document-links:     diff: 'simple'
+@nessie/api:test:document-links:   }
+@nessie/api:test:document-links:  ELIFECYCLE  Command failed with exit code 1.
+ ERROR  @nessie/api#test:document-links: command (C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\api) C:\Users\ondre\AppData\Local\pnpm\store\v11\links\@\pnpm\10.22.0\a2becbcb7505e9a063c5c23ba6ab466cafa94c787cbb880c01306aeddd376133\bin\pnpm.CMD run test:document-links exited (1)
+
+ Tasks:    35 successful, 36 total
+Cached:    11 cached, 36 total
+  Time:    35m40.388s 
+Failed:    @nessie/api#test:document-links
+
+ ERROR  run failed: command  exited (1)

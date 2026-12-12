@@ -1,6 +1,8 @@
+import type { UoaAssuranceResolver } from './uoa-assurance-custody.js'
 import crypto from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { externalAgentHomeKey } from '@nessie/schemas'
 
 import type { LedgerAttribution } from './ledger.js'
 import {
@@ -24,6 +26,7 @@ export const DEEPSIGNAL_MCP_ORIGIN = 'https://api.deepsignal.live'
 
 type DeepSignalIdentityPrisma = Pick<
   PrismaClient,
+  | '$queryRaw'
   | 'channel'
   | 'productAccountLink'
   | 'productTeamEnablement'
@@ -190,6 +193,7 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
   prisma: DeepSignalIdentityPrisma,
   env: NodeJS.ProcessEnv = process.env,
   options: {
+    assuranceResolver?: UoaAssuranceResolver
     encryptionKeyRing?: EncryptionKeyRingInput
     fetchImpl?: typeof fetch
     now?: () => number
@@ -215,7 +219,7 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
   } = options
   const delegated = createUoaDelegatedIdentityService({
     prisma,
-    settings,
+    settings: { ...settings, assuranceResolver: options.assuranceResolver },
     ...delegatedOptions,
   })
   return {
@@ -341,7 +345,12 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
         })
         const expectedDmKey =
           team?.externalTeamId
-            ? `extagent:${DEEPSIGNAL_PRODUCT_SLUG}:${attribution.organizationId}:${userId}:${team.externalTeamId}`
+            ? externalAgentHomeKey({
+              externalTeamId: team.externalTeamId,
+              organizationId: attribution.organizationId,
+              productSlug: DEEPSIGNAL_PRODUCT_SLUG,
+              userId,
+            })
             : null
         if (!expectedDmKey || channel?.dmKey !== expectedDmKey) {
           throw new DeepSignalMcpIdentityError(

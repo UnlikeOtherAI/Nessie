@@ -8,6 +8,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { Dialog } from './Dialog'
 import { identityTileRadius } from '../../lib/identity-shape'
+import { useImageCropSiteAgent } from './useImageCropSiteAgent'
 
 // On-screen editing stage (square). The crop is inscribed in it, with either a
 // circular or rounded-square mask. The exported image is rendered at a fixed
@@ -52,6 +53,7 @@ export const CircleImageCropper = ({
 }: CircleImageCropperProps) => {
   const { t } = useTranslation('common')
   const imgRef = useRef<HTMLImageElement | null>(null)
+  const stageRef = useRef<HTMLDivElement | null>(null)
   const [url, setUrl] = useState<string | null>(null)
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null)
   const [zoom, setZoom] = useState(1)
@@ -79,20 +81,23 @@ export const CircleImageCropper = ({
     x: clamp(next.x, -mx, mx),
     y: clamp(next.y, -my, my),
   })
+  const applyPan = (next: Offset) => setOffset(clampOffset(next))
+  useImageCropSiteAgent(stageRef, { file, loaded: Boolean(natural), busy, zoom,
+    x: offset.x, y: offset.y, maxX, maxY, pan: applyPan })
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!natural) return
+    if (!natural || busy) return
     event.currentTarget.setPointerCapture(event.pointerId)
     drag.current = { startX: event.clientX, startY: event.clientY, base: offset }
   }
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return
+    if (!drag.current || busy) return
     const next = {
       x: drag.current.base.x + (event.clientX - drag.current.startX),
       y: drag.current.base.y + (event.clientY - drag.current.startY),
     }
-    setOffset(clampOffset(next))
+    applyPan(next)
   }
 
   const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -103,7 +108,7 @@ export const CircleImageCropper = ({
   }
 
   const applyZoom = (nextZoom: number) => {
-    if (!natural) return
+    if (!natural || busy) return
     const z = clamp(nextZoom, MIN_ZOOM, MAX_ZOOM)
     const mx = Math.max(0, (natural.w * coverScale * z - STAGE) / 2)
     const my = Math.max(0, (natural.h * coverScale * z - STAGE) / 2)
@@ -112,7 +117,7 @@ export const CircleImageCropper = ({
   }
 
   const handleWheel = (event: ReactWheelEvent<HTMLDivElement>) => {
-    if (!natural) return
+    if (!natural || busy) return
     event.preventDefault()
     applyZoom(zoom - event.deltaY * 0.0015)
   }
@@ -166,6 +171,7 @@ export const CircleImageCropper = ({
           onPointerMove={handlePointerMove}
           onPointerUp={endDrag}
           onWheel={handleWheel}
+          ref={stageRef}
           style={{ height: STAGE, width: STAGE, cursor: natural ? 'grab' : 'default', touchAction: 'none' }}
         >
           {url && (
@@ -207,7 +213,7 @@ export const CircleImageCropper = ({
         <span className="text-xs text-[color:var(--tx3)]">{t('crop.zoom')}</span>
         <input
           className="flex-1 accent-[color:var(--accent)]"
-          disabled={!natural}
+          disabled={busy || !natural}
           max={MAX_ZOOM}
           min={MIN_ZOOM}
           onChange={(event) => applyZoom(Number(event.target.value))}

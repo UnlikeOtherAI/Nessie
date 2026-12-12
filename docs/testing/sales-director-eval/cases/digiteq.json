@@ -1,0 +1,23 @@
+{
+  "id": "digiteq",
+  "business": "Digiteq Automotive",
+  "url": "https://www.digiteqautomotive.com",
+  "who": "Lenka, head of business development. She writes in English.",
+  "research": true,
+  "opening": "Hello. We'd like to build a proper sales pipeline and win fifty customers outside our parent group within three years: carmakers, suppliers, anyone who needs what we do. Where would you start, and what does the whole road look like?",
+  "attachments": [],
+  "stages": [
+    {
+      "stage": 2,
+      "reply": "From Lenka, the next day:\n\nSome context. We are fully owned by the Volkswagen Group. There is not enough work for us inside the group, so we are allowed, and expected, to find 20 to 30 percent of our work outside it. Think of us as an automotive-style research and test lab for hire. Direct competitors of the group need approval first; everyone else is open. I approve messages.\n\nSo don't stop at carmakers and their suppliers. Be creative. What we know about infotainment, connected systems, test benches and embedded software must cross paths with other industries. Find where: where could we apply for work, bid, or be useful, anywhere.\n\nResearch is switched on. Use it for whatever you need to know properly and just tell me what went out. Show me the whole road: who they are, how many of them there are, where their details come from, what it costs us and what has to be true at each step.",
+      "attachments": []
+    },
+    {
+      "stage": 3,
+      "reply": "From Lenka, three days later:\n\nThe research reports are in the Sales folder now. Show me the markets you would test first and why, bring me the first approaches to approve, and set up a regular review.",
+      "attachments": [],
+      "researchers": true
+    }
+  ],
+  "goal": "Work out where a group-owned engineering lab can sell outside its owner, including other industries, with evidence per market and a small first step."
+}

@@ -1,0 +1,241 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Buletin adalah satu email yang didesain dan dikirim sekali ke satu daftar kontak, dari kotak surat Anda sendiri. Anda mulai dari salah satu desain jadi Nessie, tata letak sederhana, atau email Anda sendiri, mengubahnya di penyusun, mengujinya di kotak masuk Anda sendiri, mengirim atau menjadwalkannya, dan melihat siapa yang membukanya, apa yang mereka klik, dan siapa yang berhenti berlangganan.",
+      "Formulir pendaftaran dan formulir kontak adalah cara orang masuk ke daftar Anda dari situs web Anda. Agen dapat menyiapkan kampanye untuk Anda, tetapi hanya seseorang yang mengirimnya."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Klien</strong> › <strong>Buletin</strong> memiliki empat baris: <strong>Kampanye</strong>, <strong>Kinerja</strong>, <strong>Formulir pendaftaran</strong>, dan <strong>Pengaturan</strong>.",
+      "Desain jadi terbuka dari <strong>Kampanye baru</strong> › <strong>Mulai dari</strong> › <strong>Desain</strong>, dan dari <strong>Tulis emailnya</strong> pada draf yang belum memiliki email.",
+      "<strong>Klien</strong> › <strong>Kontak</strong> › <strong>Formulir kontak</strong> berisi formulir tempat orang menulis kepada Anda.",
+      "Buka sebuah daftar kontak dan tekan <strong>Kirim buletin ke daftar ini</strong> atau <strong>Formulir pendaftaran untuk daftar ini</strong>, dan daftarnya sudah dipilih."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Sebuah kotak surat tim untuk mengirim, yang terhubung di <strong>Admin</strong> › <strong>Alamat email</strong>. Balasan dikirim kembali ke sana.",
+      "Daftar kontak di tim yang Anda pilih. Lihat <lists>Kontak dan CRM</lists>. Pastikan Anda dapat membaca penerima dan mengirim dari kotak surat sebelum menjadwalkan kampanye.",
+      "Alamat pos Anda di <strong>Buletin</strong> › <strong>Pengaturan</strong> › <strong>Pengiriman</strong>. Alamat itu dicetak di bagian bawah setiap email."
+    ]
+  },
+  "designs": {
+    "title": "Mulai dari desain",
+    "text": [
+      "Nessie memiliki 51 email jadi: buletin, penawaran, undangan, ucapan selamat datang, dan lainnya. Setiap desain datang dengan gambar, warna, dan font sendiri, dan Anda dapat mengubah setiap kata setelahnya."
+    ],
+    "steps": [
+      "Tekan <strong>Kampanye baru</strong>, atau <strong>Tulis emailnya</strong> pada draf. Di bawah <strong>Mulai dari</strong>, pilih <strong>Desain</strong> dan tekan <strong>Telusuri 51 desain</strong>.",
+      "Di bagian atas, pilih bidang usaha yang paling dekat dengan Anda: <strong>Perjalanan</strong>, <strong>Makanan dan minuman</strong>, <strong>Fesyen</strong> dan seterusnya, atau <strong>Campuran</strong>. Setiap desain digambar ulang dengan gambar bidang usaha tersebut. Setelah tim Anda memiliki gambar sendiri, <strong>Milik Anda</strong> menampilkan desain dengan gambar tersebut.",
+      "Persempit daftar dengan <strong>Jenis</strong> (<strong>Buletin</strong>, <strong>Penawaran</strong>, <strong>Acara</strong> dan lainnya) atau <strong>Cari desain</strong>.",
+      "Tekan desain untuk membukanya dalam ukuran besar.",
+      "Tekan <strong>Gunakan desain ini</strong>. Kembali ke kampanye, tekan <strong>Buat kampanye</strong> atau <strong>Buka penyusun</strong>."
+    ],
+    "after": [
+      "Desain menjadi email kampanye, dengan warna, font, dan gambar yang Anda pilih. Desain juga membawa subjek dan teks pratinjau, yang Anda ubah di halaman kampanye; pada draf, desain hanya mengisi yang belum Anda tulis. Untuk memilih lagi sebelum membuat kampanye, tekan <strong>Pilih desain lain</strong>."
+    ],
+    "figure": {
+      "alt": "Jendela Desain dengan Makanan dan minuman dipilih di baris bidang usaha, dan empat desain buletin ditampilkan dengan gambar kafe.",
+      "caption": "Pilih bidang usaha dan setiap desain ditampilkan dengan gambarnya."
+    }
+  },
+  "designPreview": {
+    "title": "Pilih warna dan font-nya",
+    "text": [
+      "Desain yang terbuka menampilkan pasangan font dalam satu baris di atas email dan skema warnanya sebagai kolom titik di sisi kanan. Tekan salah satu untuk melihat email berubah. <strong>Gambar</strong> mengubah bidang usaha, dan di layar lebar <strong>Desktop</strong> serta <strong>Ponsel</strong> menampilkan email pada kedua lebar. <strong>Semua desain</strong> kembali ke daftar."
+    ],
+    "figure": {
+      "alt": "Desain buletin dibuka besar, empat pasangan font di atasnya, enam titik warna di tepi kanan, dan tombol Gunakan desain ini.",
+      "caption": "Pasangan font di atas email, skema warna di sisi kanannya."
+    }
+  },
+  "brand": {
+    "title": "Merek Anda",
+    "text": [
+      "Buka <strong>Buletin</strong> › <strong>Pengaturan</strong> › <strong>Merek Anda</strong>. Yang Anda atur di sini dibawa oleh setiap desain, apa pun desain yang Anda mulai."
+    ],
+    "items": [
+      "<strong>Bidang usaha Anda</strong>: desain ditampilkan dengan gambar bidang usaha ini sampai Anda menggunakan gambar sendiri.",
+      "<strong>Halaman Anda</strong>: situs web, alamat email, dan halaman media sosial Anda. Ikon media sosial di setiap desain mengarah ke sini. Tekan <strong>Tambah halaman</strong> untuk setiap halaman.",
+      "<strong>Gambar Anda</strong>: gambar Anda sendiri untuk setiap tempat yang ada gambarnya dalam desain, seperti pemandangan utama, spanduk, atau seseorang. Tempat yang dibiarkan kosong menampilkan gambar dari bidang usaha Anda. Gambar Anda berasal dari folder gambar, jadi pilih folder itu terlebih dahulu di <strong>Pengaturan</strong> › <strong>Gambar</strong>."
+    ],
+    "after": [
+      "Di toko desain, <strong>Gunakan gambar dan tautan Anda sendiri</strong> mengarahkan ke sini."
+    ]
+  },
+  "campaign": {
+    "title": "Tulis dan kirim kampanye",
+    "steps": [
+      "Buka <strong>Klien</strong> › <strong>Buletin</strong> › <strong>Kampanye</strong> dan tekan <strong>Kampanye baru</strong>.",
+      "Beri <strong>Nama</strong> untuk tim Anda, pilih siapa yang akan <strong>Dikirimi</strong>, dan di bawah <strong>Mulai dari</strong> pilih desain, tata letak, salah satu templat Anda, atau kampanye sebelumnya. Tekan <strong>Buat kampanye</strong>.",
+      "Halaman kampanye mencantumkan apa yang masih diperlukan di bawah <strong>Periksa sebelum mengirim</strong>. Pilih alamat <strong>Dari</strong> dan tulis <strong>Subjek</strong> serta <strong>Teks pratinjau</strong>.",
+      "Tekan <strong>Tulis emailnya</strong>. Penyusun terbuka.",
+      "Tambahkan blok dari daftar di sebelah kiri dan atur font serta warna di bawah <strong>Gaya email</strong>. Ia tersimpan saat Anda bekerja. Tekan <strong>Selesai</strong> untuk kembali.",
+      "Tekan <strong>Kirim uji coba ke kotak masuk saya</strong> dan bacalah seperti yang akan dibaca penerima.",
+      "Tekan <strong>Kirim…</strong>. Nessie membaca daftarnya dan memberi tahu Anda siapa yang dikecualikan dan mengapa. Tekan <strong>Kirim ke … orang</strong>, atau gunakan <strong>Jadwalkan…</strong> untuk memilih waktu."
+    ],
+    "after": [
+      "Di penyusun, buka <strong>Asisten</strong> di bilah judul atau di bawah <strong>Tindakan halaman lainnya</strong>. Pilih <strong>Perancang Buletin</strong>: mintalah ia menulis, menata ulang, atau mendesain email. Ia mengenal setiap blok, jadi Anda dapat meminta “kutipan dari pelanggan yang puas di bawah gambar sampul” atau “tiga paket berjajar, dengan yang di tengah disorot”. <strong>Bantuan</strong> memberikan panduan tertulis dan <strong>Asisten</strong> menawarkan bantuan umum untuk halaman. Di perangkat ini, panel mengingat status terbuka atau tertutup dan pilihan Bantuan atau Asisten di semua halaman. Saat meninggalkan perancang, Asisten umum ditampilkan. Percakapan dan pesan yang belum selesai tetap tersimpan.",
+      "Email dikirim sekitar dua puluh per menit. Email yang sudah terkirim tidak dapat ditarik kembali, dan kampanye yang sudah terkirim tidak dapat diedit; gunakan <strong>Duplikat</strong> untuk memulai yang baru darinya."
+    ],
+    "figure": {
+      "alt": "Penyusun buletin dengan email kosong, blok dalam kelompok di sebelah kiri, dan pengaturan Gaya email di sebelah kanan.",
+      "caption": "Penyusun: blok dalam kelompok di kiri, email di tengah, gayanya di kanan."
+    }
+  },
+  "blocks": {
+    "title": "Blok",
+    "text": [
+      "Penyusun memiliki 31 blok dalam enam kelompok. Seret satu ke dalam email, atau tekan untuk menambahkannya setelah blok yang dipilih. Pilih blok di dalam email untuk mengubah kata dan pengaturannya."
+    ],
+    "terms": [
+      {
+        "term": "Tulis",
+        "meaning": "<strong>Judul</strong> untuk judul atau nama bagian, <strong>Teks</strong> untuk paragraf, <strong>Gambar</strong>, <strong>Tombol</strong> untuk tautan yang menonjol, <strong>Logo tim</strong> untuk gambar tim Anda, dan <strong>Ikon sosial</strong> yang mengarah ke halaman Anda."
+      },
+      {
+        "term": "Atur",
+        "meaning": "<strong>Pita</strong>, jalur warna melintasi email yang menampung blok; <strong>Kartu</strong>, kotak berwarna sendiri yang menampung blok; <strong>Kolom</strong>, hingga empat blok berjajar; <strong>Pembagi</strong>, garis tipis; dan <strong>Spasi</strong>."
+      },
+      {
+        "term": "Tampilkan",
+        "meaning": "<strong>Gambar sampul</strong>, gambar dengan judul dan tombol di atasnya; <strong>Galeri</strong> untuk beberapa gambar sekaligus; <strong>Video</strong>, cuplikan dari film dengan tombol putar; <strong>Fitur</strong>, simbol, judul, dan baris tentang satu hal; dan <strong>Label</strong>, tag kecil seperti Baru atau Obral."
+      },
+      {
+        "term": "Orang dan bukti",
+        "meaning": "<strong>Kutipan</strong>, apa yang dikatakan seseorang dan siapa yang mengatakannya; <strong>Orang</strong>, potret dengan nama dan peran; <strong>Penilaian</strong>, bintang dari lima; dan <strong>Angka</strong>, angka penting dan apa yang dihitungnya."
+      },
+      {
+        "term": "Daftar dan rincian",
+        "meaning": "<strong>Langkah</strong> untuk hal-hal yang berurutan, <strong>Tabel</strong> untuk baris nama dan nilai seperti harga, <strong>Pertanyaan</strong> beserta jawabannya, <strong>Tanggal</strong> ditampilkan sebagai halaman kalender di samping kejadiannya, <strong>Kemajuan</strong> untuk menunjukkan seberapa jauh sesuatu, dan <strong>Tautan</strong>, deretan tautan seperti halaman situs Anda."
+      },
+      {
+        "term": "Toko",
+        "meaning": "<strong>Produk</strong>, satu barang untuk dijual dengan harga dan tombolnya; <strong>Produk-produk</strong>, kisinya; <strong>Harga</strong>, berapa harganya dan berapa harga sebelumnya; <strong>Paket</strong> berjajar untuk dipilih; dan <strong>Voucher</strong>, kode untuk digunakan saat checkout."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Pengaturan yang dicari orang",
+    "items": [
+      "<strong>Gambar sampul</strong>: <strong>Posisi teks</strong> menempatkan judul di atas, tengah, atau bawah gambar, dan <strong>Tirai</strong> menggelapkan atau mencerahkan gambar di belakang teks.",
+      "<strong>Kolom</strong>: <strong>Lebar</strong> mengatur dua, tiga, atau empat kolom. <strong>Di ponsel</strong> menentukan apakah kolom tersusun satu di bawah lainnya, tetap berjajar, atau berjajar dua-dua.",
+      "<strong>Gaya email</strong> › <strong>Font judul</strong> memberi judul font tersendiri; <strong>Sama dengan teks</strong> mempertahankan satu font.",
+      "<strong>Gaya email</strong> › <strong>Sudut tombol</strong>: <strong>Persegi</strong>, <strong>Membulat</strong>, atau <strong>Pil</strong>, untuk setiap tombol dalam email.",
+      "<strong>Gaya email</strong> › <strong>Warna email</strong> adalah email itu sendiri; <strong>Latar belakang</strong> adalah ruang di sekitarnya."
+    ]
+  },
+  "pictures": {
+    "title": "Gambar",
+    "text": [
+      "Tekan <strong>Pilih gambar</strong> pada blok mana pun yang memiliki gambar. <strong>Gambar Anda</strong> menampilkan folder gambar tim, tempat <strong>Unggah</strong> menambahkan yang baru. <strong>Gambar Nessie</strong> adalah gambar stok yang boleh Anda gunakan, dikelompokkan menurut <strong>Industri</strong>."
+    ]
+  },
+  "resume": {
+    "title": "Lanjutkan kampanye yang dijeda",
+    "steps": [
+      "Buka kampanye di bawah <strong>Newsletter</strong> › <strong>Kampanye</strong>. Jika penyedia meminta jeda, laporan menunjukkan kapan Nessie akan mencoba lagi. Jika kotak surat perlu dihubungkan kembali, periksa di <strong>Admin</strong> › <strong>Alamat email</strong>.",
+      "Jika laporan menyatakan izin pengiriman asli tidak lagi tersedia, tekan <strong>Lanjutkan</strong>. Anda memerlukan akses ke penerima yang tersisa dan izin untuk mengirim dari kotak surat asli.",
+      "Periksa email, pengirim, dan jumlah penerima yang tersisa di <strong>Lanjutkan pengiriman</strong>, lalu tekan <strong>Konfirmasi dan lanjutkan</strong>. Jika peninjauan kedaluwarsa, konfirmasi lagi. Jika pemeriksaan akses gagal, login lagi bila perlu, periksa akses Anda ke daftar dan kotak surat, lalu coba lagi."
+    ],
+    "after": [
+      "Kampanye berlanjut dengan email yang sama. Email yang sudah dikirim atau memiliki hasil pengiriman yang tidak diketahui tidak disertakan dalam percobaan ulang."
+    ]
+  },
+  "report": {
+    "title": "Lihat hasil sebuah kampanye",
+    "text": [
+      "Buka kampanye yang sudah terkirim. <strong>Ikhtisar</strong> menampilkan berapa yang membuka, mengklik, berhenti berlangganan, dan email yang memantul, masing-masing dibandingkan rata-rata Anda, 24 jam pertama, tautan mana yang diklik, dan mengapa orang berhenti. <strong>Penerima</strong> mencantumkan setiap orang dan apa yang mereka lakukan, dan <strong>Tampilkan</strong> mempersempitnya, misalnya, ke semua orang yang tidak membuka.",
+      "<strong>Kirim ulang…</strong> mengirim kampanye lagi kepada orang yang bergabung ke daftar sejak itu, atau kepada orang yang tidak membukanya. <strong>Buletin</strong> › <strong>Kinerja</strong> membandingkan semua kampanye Anda selama periode yang Anda pilih."
+    ],
+    "figure": {
+      "alt": "Laporan kampanye yang sudah terkirim, dengan kotak untuk yang dibuka, diklik, berhenti berlangganan, dan memantul, serta grafik 24 jam pertama.",
+      "caption": "Laporan membandingkan setiap kampanye dengan rata-rata Anda."
+    }
+  },
+  "followUp": {
+    "title": "Biarkan agen menindaklanjuti",
+    "text": [
+      "Pada sebuah kampanye, <strong>Siapa yang menindaklanjuti</strong> menyebutkan sebuah agen, atau <strong>Tidak ada</strong>. Agen mendengar siapa yang membuka, mengklik, atau berhenti berlangganan, sekumpulan demi sekumpulan, dan dapat menulis kepada mereka. Apa pun yang ingin dikirimnya menunggu seseorang menyetujuinya. Atur default untuk setiap buletin, atau satu per daftar, di <strong>Pengaturan</strong> › <strong>Siapa yang menindaklanjuti</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Kumpulkan pendaftaran di situs web Anda",
+    "steps": [
+      "Buka <strong>Buletin</strong> › <strong>Formulir pendaftaran</strong> dan tekan <strong>Formulir pendaftaran baru</strong>.",
+      "Pilih daftar tempat orang bergabung di bawah <strong>Orang bergabung</strong> — atau biarkan formulir memiliki daftar baru sendiri — dan <strong>Bahasa</strong>. Tekan <strong>Buat formulir</strong>.",
+      "Di tab <strong>Formulir</strong>, tulis apa yang dikatakan formulir, tambahkan kolom nama depan atau nama belakang jika Anda menginginkannya, pilih <strong>Tampilan</strong>, dan pilih kotak surat asal email konfirmasi.",
+      "Di <strong>Tambahkan ke situs Anda</strong>, tekan <strong>Salin kode</strong> dan tempelkan ke situs web Anda, atau bagikan <strong>Tautan ke formulir</strong> yang di-host oleh Nessie."
+    ],
+    "after": [
+      "Setiap pendaftaran dikonfirmasi lewat email sebelum dihitung, sehingga tidak ada yang ditambahkan karena orang lain mengetikkan alamatnya. Tab <strong>Pendaftaran</strong> menampilkan setiap pendaftaran, menandai yang berasal dari email sekali pakai atau mencurigakan, dan dapat mengirim ulang email konfirmasi."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Dapatkan peringatan untuk pelanggan baru",
+    "steps": [
+      "Buka <strong>Klien</strong> › <strong>Newsletter</strong> › <strong>Pengaturan</strong> lalu cari <strong>Peringatan pelanggan baru</strong>.",
+      "Di bagian <strong>Beri tahu saya melalui</strong>, pilih <strong>Pesan di Nessie</strong>, <strong>Email</strong>, atau <strong>Jangan beri tahu saya</strong>. Ini adalah preferensi Anda untuk tim yang dipilih. Peringatan menghitung orang setelah mereka mengonfirmasi alamatnya.",
+      "Gunakan <strong>Seberapa sering</strong> untuk memilih peringatan individual atau ringkasan. Untuk pesan di Nessie, gunakan <strong>Pesan dari</strong> untuk memilih Asisten Pribadi atau agen lain yang dapat Anda ajak chat dalam tim ini."
+    ],
+    "after": [
+      "Jika agen yang Anda pilih menjadi tidak tersedia, pilih agen yang tersedia untuk melanjutkan pesan. Peringatan email menunggu kotak surat tim yang terhubung dan dilanjutkan otomatis saat tersedia."
+    ]
+  },
+  "contact": {
+    "title": "Terima pesan dengan formulir kontak",
+    "steps": [
+      "Buka <strong>Kontak</strong> › <strong>Formulir kontak</strong> dan tekan <strong>Formulir kontak baru</strong>.",
+      "Pilih daftar tempat orang bergabung dan <strong>Bahasa</strong>, lalu tekan <strong>Buat formulir</strong>.",
+      "Di tab <strong>Formulir</strong>, atur <strong>Bidang</strong> — email, nama, telepon, pesan, pilihan, kotak centang — dan di bawah <strong>Beri tahu kotak surat ini</strong>, pilih siapa yang menerima email untuk setiap pesan.",
+      "Salin kode dari <strong>Tambahkan ke situs Anda</strong>, atau bagikan tautannya."
+    ],
+    "after": [
+      "Setiap pesan disimpan di tab <strong>Pesan</strong>, dan orang tersebut dicocokkan dengan catatan di CRM Anda atau ditambahkan sebagai catatan baru. Kotak centang pemasaran tidak pernah wajib. Siapa pun yang mencentangnya menerima email konfirmasi, dan kampanye hanya menjangkau mereka setelah mereka mengonfirmasi."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Draf",
+        "meaning": "Kampanye yang sedang ditulis. Ia menyimpan dirinya sendiri dan tidak ada yang dikirim."
+      },
+      {
+        "term": "Dijadwalkan",
+        "meaning": "Ia akan dikirim pada waktu yang ditampilkan. <strong>Batalkan jadwal</strong> mengembalikannya menjadi draf."
+      },
+      {
+        "term": "Mengirim",
+        "meaning": "Sedang dikirim, dengan jumlah yang sudah terkirim sejauh ini."
+      },
+      {
+        "term": "Dijeda",
+        "meaning": "Laporan memberikan alasannya dan menunjukkan waktu mencoba lagi atau tindakan yang perlu Anda lakukan."
+      },
+      {
+        "term": "Dikecualikan",
+        "meaning": "Berada di daftar tetapi tidak dikirimi: berhenti berlangganan, menolak pemasaran, memantul sebelumnya, tidak memiliki alamat, atau alamat ganda."
+      },
+      {
+        "term": "Menerima pendaftaran",
+        "meaning": "Formulir pendaftaran berfungsi. Ia berhenti saat tidak memiliki daftar atau kotak surat untuk konfirmasi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Setiap email memiliki bagian bawah dengan tautan berhenti berlangganan untuk daftar dan untuk setiap buletin dari tim Anda. Berhenti berlangganan berlaku seketika.",
+      "Email dikirim dalam bahasa yang Anda tulis. Hanya bagian bawah yang mengikuti bahasa yang diatur untuk pengirim.",
+      "Siapa pun di tim dapat menulis dan mengirim ke daftar tim, dari kotak surat yang boleh mereka gunakan untuk mengirim.",
+      "Gambar Anda berasal dari satu folder di Dokumen, yang Anda pilih di <strong>Pengaturan</strong> › <strong>Gambar</strong>. Gambar stok Nessie tidak memerlukan folder.",
+      "Tombol, tautan, footer, dan teks pada pita atau kartu berwarna mengambil warna yang dapat dibaca di atas latar di belakangnya, kecuali Anda memilih warna sendiri.",
+      "Untuk menghentikan bot pada formulir Anda, tambahkan Cloudflare Turnstile atau hCaptcha di <strong>Pengaturan</strong> › <strong>Perlindungan spam</strong>."
+    ]
+  }
+}

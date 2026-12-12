@@ -1,3 +1,5 @@
+import { QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { prepareCapturedExecutorBindingAuthority } from './executor-binding-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import { isPersonAuthoredMessageMetadata, type RunExecuteJobPayload } from '@nessie/schemas'
 
@@ -202,7 +204,7 @@ const recordRefusal = async (
  */
 export const carryForwardExecutorBindings = async (
   prisma: PrismaClient,
-  input: { job: RunExecuteJobPayload; runId: string },
+  input: { job: RunExecuteJobPayload; runId: string; humanAuthorityAdmission?: HumanAuthorityAdmission },
   now = new Date(),
 ): Promise<ExecutorLeaseCarryOutcome> => {
   const { job, runId } = input
@@ -296,9 +298,26 @@ export const carryForwardExecutorBindings = async (
     }),
   ])
   if (!agentBinding) return refused('executor_unavailable')
+  const organization = await prisma.organization.findUnique({ where: { id: lease.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return refused('executor_unavailable')
+  let computerActor = job.actorContext
+  if (organization.externalOrgId) {
+    const originals = await prisma.executorBinding.findMany({ where: { runId: lease.launchRunId,
+      leaseId: lease.id, executorId: lease.executorId }, select: { humanAuthority: true } })
+    const teamId = job.actorContext.tenant.teamId ?? job.actorContext.actionContext.teamId
+    if (!teamId) return refused('executor_unavailable')
+    const prepared = await prepareCapturedExecutorBindingAuthority(originals,
+      { organizationId: lease.organizationId, teamId }, input.humanAuthorityAdmission)
+    if (prepared.status === 'unavailable') {
+      throw new QueueRetryAfterError('Original conversation computer authorization is unavailable.', 30_000)
+    }
+    if (prepared.status !== 'allowed') return refused('executor_unavailable')
+    computerActor = prepared.actorContext
+  }
   try {
     const pinned = await bindPinnedExecutorLocalApps(prisma, {
-      actorContext: job.actorContext,
+      actorContext: computerActor,
       actorUserId: lease.actorUserId,
       agentId: run.agentId,
       executorId: lease.executorId,

@@ -2,17 +2,14 @@ import { createHash, randomUUID } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { loadConfig, type ModelConfig } from '@nessie/config'
-import { enqueueQueueJob } from '@nessie/db'
 import { recordInferenceUsage, type LedgerIdentityService } from '@nessie/runtime'
 import {
-  COMMS_CONTACT_JUDGE_TOPIC,
-  commsContactJudgeJobKey,
   CONTACT_JUDGE_PROMPT_VERSION,
   ContactJudgeVerdictSchema,
   detectSecrets,
-  NAME_JUDGE_TEAM_HOURLY_LIMIT,
   NAME_SHORTLIST_LIMIT,
   NAME_SHORTLIST_MAX_DISTANCE,
+  reasoningEffortForAgentEffort,
   type CommsContactJudgeJobPayload,
   type ContactJudgeVerdict,
 } from '@nessie/schemas'
@@ -52,7 +49,6 @@ export const CONTACT_JUDGE_PROMPT = [
 ].join('\n')
 
 const JUDGE_MAX_OUTPUT_TOKENS = 200
-const HOUR_MS = 60 * 60 * 1000
 const SYSTEM_COMPONENT = 'comms-contact-judge'
 
 export type JudgeSide = { names: string[]; handles: string[]; providers: string[]; endpoints: string[] }
@@ -150,25 +146,6 @@ const parseVerdict = (answer: string | undefined): ContactJudgeVerdict | null =>
   return parsed.success ? parsed.data : null
 }
 
-/** When the team's rolling hour has room again, or null when it has room now. */
-const capReopensAt = async (
-  prisma: PrismaClient,
-  teamId: string,
-  now: Date,
-): Promise<Date | null> => {
-  const windowStart = new Date(now.getTime() - HOUR_MS)
-  const count = await prisma.commsContactJudgement.count({
-    where: { teamId, judgedAt: { gt: windowStart } },
-  })
-  if (count < NAME_JUDGE_TEAM_HOURLY_LIMIT) return null
-  const oldest = await prisma.commsContactJudgement.findFirst({
-    where: { teamId, judgedAt: { gt: windowStart } },
-    orderBy: { judgedAt: 'asc' },
-    select: { judgedAt: true },
-  })
-  return new Date((oldest?.judgedAt ?? now).getTime() + HOUR_MS)
-}
-
 export const executeCommsContactJudgeJob = async (
   deps: JudgeDeps,
   payload: CommsContactJudgeJobPayload,
@@ -194,10 +171,11 @@ export const executeCommsContactJudgeJob = async (
   if (deps.ledgerSigningConfigured && !payload.origin) return
 
   const modelConfig = deps.modelConfig ?? loadConfig().model
-  const fallback = { model: modelConfig.modelName ?? null, provider: modelConfig.serviceId ?? modelConfig.provider }
+  // The team's Low tier; a residency with no model judges nothing.
   const target = await (deps.resolveUtility ?? resolveUtilityModel)(prisma, {
-    organizationId: identity.organizationId, providerKey: fallback.provider,
-  }) ?? fallback
+    organizationId: identity.organizationId, teamId: identity.teamId,
+  }, 'low')
+  if (!target) return
 
   for (const candidate of await shortlist(prisma, identity)) {
     const pairKey = mergeSuggestionPairKey(identity.teamId, identity.contactId, candidate.contact_id)
@@ -214,19 +192,6 @@ export const executeCommsContactJudgeJob = async (
       where: { pairKey_inputHash: { pairKey, inputHash } }, select: { id: true },
     })
     if (judged) continue
-
-    const reopensAt = await capReopensAt(prisma, identity.teamId, now())
-    if (reopensAt) {
-      await enqueueQueueJob(prisma, {
-        topic: COMMS_CONTACT_JUDGE_TOPIC,
-        delayMs: Math.max(1000, reopensAt.getTime() - now().getTime()),
-        idempotencyKey: `${commsContactJudgeJobKey({
-          identityId: identity.id, contentHash, originUserId: payload.origin?.userId,
-        })}:cap:${reopensAt.toISOString()}`,
-        payload,
-      })
-      return
-    }
 
     const judgementId = randomUUID()
     const context = commsContactJobActorContext({
@@ -247,7 +212,7 @@ export const executeCommsContactJudgeJob = async (
       maxOutputTokensOverride: JUDGE_MAX_OUTPUT_TOKENS,
       modelConfig: { ...modelConfig, temperature: 0 },
       organizationId: identity.organizationId,
-      reasoningEffort: 'low',
+      reasoningEffort: reasoningEffortForAgentEffort(target.effort),
       responseFormat: { type: 'json_object' },
       stream: false,
       requestHeadersForProvider: createProviderRequestHeadersResolver({

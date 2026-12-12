@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { MessageEmbedOriginSchema } from './jobs.js'
-import { NonEmptyStringSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema } from '@nessie/executor-protocol/schema-primitives'
 
 // Contact identities' two background jobs
 // (docs/plans/2026-09-28-comms/contact-identities/suggestions.md §6).

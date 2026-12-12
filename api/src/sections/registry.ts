@@ -1,79 +1,52 @@
+import { API_SECTION_NAMES, type ApiSectionName } from '../contracts/api-sections.js'
 import type { FastifyInstance } from 'fastify'
-import type { SweepLockPool } from '@nessie/db'
+import { ServerConfigurationError } from '../lib/server-context.js'
+import type { SectionContext } from './context.js'
 
-import type { RouteDeps } from '../routes/types.js'
-import {
-  registerApiSection,
-  type ApiSectionDefinition,
-  type ApiSectionName,
-} from '../platform/section.js'
-import { agentsSection } from './agents/index.js'
-import { billingPlatformSection } from './billing-platform/index.js'
-import { commsSection } from './comms/index.js'
-import { executorsSection } from './executors/index.js'
-import { identitySection } from './identity/index.js'
-import { inferenceSection } from './inference/index.js'
-import { integrationsSection } from './integrations/index.js'
-import { knowledgeSection } from './knowledge/index.js'
-import { messagingSection } from './messaging/index.js'
-import { tasksSection } from './tasks/index.js'
-import { workflowsSection } from './workflows/index.js'
+type SectionModule = { registerSection: (app: FastifyInstance, context: SectionContext) => void }
 
-type RegisteredApiSection = ApiSectionDefinition<ApiSectionName, unknown, RouteDeps>
+const API_SECTIONS = {
+  identity: () => import('./identity/index.js'),
+  messaging: () => import('./messaging/index.js'),
+  agents: () => import('./agents/index.js'),
+  tasks: () => import('./tasks/index.js'),
+  knowledge: () => import('./knowledge/index.js'),
+  comms: () => import('./comms/index.js'),
+  workflows: () => import('./workflows/index.js'),
+  executors: () => import('./executors/index.js'),
+  integrations: () => import('./integrations/index.js'),
+  inference: () => import('./inference/index.js'),
+  'billing-platform': () => import('./billing-platform/index.js'),
+  finance: () => import('./finance/index.js'),
+  tables: () => import('./tables/index.js'),
+} satisfies Record<ApiSectionName, () => Promise<SectionModule>>
 
-/**
- * Ordered registry of migrated modular API sections.
- *
- * As each bounded-context section moves under `api/src/sections/<section>/`,
- * register it here so both the modular monolith (`buildApp`) and selective
- * single-section deployments (`NESSIE_API_SECTIONS=<section>`) pick it up
- * automatically.
- */
-export const API_SECTIONS: readonly RegisteredApiSection[] = [
-  identitySection as RegisteredApiSection,
-  commsSection as RegisteredApiSection,
-  inferenceSection as RegisteredApiSection,
-  agentsSection as RegisteredApiSection,
-  billingPlatformSection as RegisteredApiSection,
-  executorsSection as RegisteredApiSection,
-  integrationsSection as RegisteredApiSection,
-  knowledgeSection as RegisteredApiSection,
-  messagingSection as RegisteredApiSection,
-  tasksSection as RegisteredApiSection,
-  workflowsSection as RegisteredApiSection,
-]
-
-export const resolveActiveSections = (
-  enabledSections: ReadonlySet<ApiSectionName> | null,
-): readonly RegisteredApiSection[] =>
-  enabledSections === null
-    ? API_SECTIONS
-    : API_SECTIONS.filter((section) => enabledSections.has(section.name))
-
-/**
- * Register all active modular sections on `app` and start their leader-locked
- * maintenance sweeps. Returns one combined teardown callback.
- */
-export const registerApiSections = async (
-  app: FastifyInstance,
-  rootDeps: RouteDeps,
-  options: {
-    enabledSections: ReadonlySet<ApiSectionName> | null
-    lockPool?: SweepLockPool
-  },
-): Promise<() => void> => {
-  const stopCallbacks: Array<() => void> = []
-  for (const section of resolveActiveSections(options.enabledSections)) {
-    const sectionDeps = section.selectDeps(rootDeps)
-    await registerApiSection(app, section, sectionDeps)
-    if (options.lockPool && section.startMaintenance) {
-      const stop = section.startMaintenance(sectionDeps, options.lockPool)
-      if (stop) stopCallbacks.push(stop)
+export function parseEnabledApiSections(value: string | undefined): ReadonlySet<ApiSectionName> | null {
+  if (value === undefined) return null
+  const selected = new Set<ApiSectionName>()
+  for (const item of value.split(',')) {
+    const name = item.trim().toLowerCase()
+    if (!Object.hasOwn(API_SECTIONS, name)) {
+      throw new ServerConfigurationError(`Unknown NESSIE_API_SECTIONS entry. Choose from ${API_SECTION_NAMES.join(', ')}.`)
     }
+    selected.add(name as ApiSectionName)
   }
-  return () => {
-    for (const stop of stopCallbacks) {
-      stop()
-    }
+  return selected
+}
+
+export function registerApiSections(
+  app: FastifyInstance, context: SectionContext, selected: ReadonlySet<ApiSectionName> | null,
+): void {
+  for (const name of API_SECTION_NAMES) {
+    if (selected && !selected.has(name)) continue
+    app.register(async scope => {
+      scope.addHook('onRoute', route => {
+        if (route.url.startsWith('/api/v1/') && route.url.split('/')[3] !== name) {
+          throw new Error(`Section ${name} cannot register ${route.url}`)
+        }
+      })
+      const section = await API_SECTIONS[name]()
+      section.registerSection(scope, context)
+    })
   }
 }

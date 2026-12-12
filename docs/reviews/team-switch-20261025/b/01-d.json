@@ -1,0 +1,46 @@
+{
+  "scenario": "tenant-switch",
+  "width": 1280,
+  "before": true,
+  "passed": true,
+  "documents": [
+    "https://rafiki.nessie.test/rafiki/channels",
+    "https://nessie.test/login",
+    "https://identity.nessie.test/signin",
+    "https://nessie.test/login",
+    "https://unlikeotherai.nessie.test/unlikeotherai/channels",
+    "https://unlikeotherai.nessie.test/unlikeotherai/channels/33333333-3333-4333-8333-000000000020"
+  ],
+  "counters": {
+    "sourceSwitches": 1,
+    "canonicalSwitches": 1,
+    "sourceHandoffs": 1,
+    "targetHandoffs": 1,
+    "sourceRedemptions": 1,
+    "targetRedemptions": 1,
+    "authorizations": 1,
+    "exchanges": 1,
+    "unrelatedReads": 0,
+    "revocations": 0,
+    "wrongTeamReads": 0,
+    "prematureTargetHandoffs": 0
+  },
+  "screenshots": [
+    "tenant-switch-before-source-app-1280.png",
+    "tenant-switch-before-source-picker-1280.png",
+    "tenant-switch-before-source-opening-1280.png",
+    "tenant-switch-before-source-handoff-opening-1280.png",
+    "tenant-switch-before-canonical-restoring-source-1280.png",
+    "tenant-switch-before-canonical-opening-team-1280.png",
+    "tenant-switch-before-provider-1280.png",
+    "tenant-switch-before-callback-opening-team-1280.png",
+    "tenant-switch-before-destination-opening-team-1280.png",
+    "tenant-switch-before-destination-app-1280.png",
+    "tenant-switch-before-destination-reload-1280.png"
+  ],
+  "pendingResources": [],
+  "failedResources": [
+    "403 https://api.nessie.test/api/auth/uoa/team",
+    "403 https://api.nessie.test/api/auth/uoa/team"
+  ]
+}

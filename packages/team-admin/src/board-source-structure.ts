@@ -1,21 +1,29 @@
+import { isGitHubRepositorySource, seedGitHubRepositoryWorkflow } from './github-repository-workflow.js'
+import { sourceInclude, mapBoardSource } from './board-source-records.js'
+export { mapBoardSource, listBoardSources, getBoardSourceDetail } from './board-source-records.js'
+import { consumeBoardSourceMutation } from './board-source-mutation-authority.js'
+import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot } from './team-membership-snapshot.js'
+import { pauseInternalEventTriggersForScope } from './internal-event-scope.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { canActorEditProjectBoards } from './resource-authority.js'
+import { prepareBoardSourceAuthority, type PreparedBoardSourceAuthority } from './board-source-authority.js'
+import { projectOwningTeamId } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { boardSourcePollingIntervalMs, type ContainerDescription } from '@nessie/board-sources'
+import { type ContainerDescription } from '@nessie/board-sources'
 import {
-  type BoardSourceDetailRecord,
   type BoardSourceFieldMapping,
   type BoardSourceStateMapping,
-  type BoardSourceProvider,
   type BoardSourceRecord,
+  type BoardSourceProvider,
   BoardSourceStateMappingsSchema,
   type BoardSourceWriteMode,
-  parseProjectId,
-  parseUserId,
 } from '@nessie/schemas'
 
 import { seedStateMapping, seedFieldMappings } from './board-source-mapping-defaults.js'
 export { seedStateMapping, seedFieldMappings } from './board-source-mapping-defaults.js'
 
-import { parseFieldMappings, parseStateMapping } from './board-source-apply.js'
 import {
   autoMatchIdentitiesByEmail,
   externalTenantKeyFor,
@@ -24,6 +32,7 @@ import {
   tenantSourceProjectIds,
 } from './board-source-identity.js'
 import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
+import { lockSourceMappings, managedStateMappingChanged } from './board-source-mapping-authority.js'
 
 /**
  * Board sources as the API manages them: attach, describe, map, pause, remove.
@@ -40,127 +49,13 @@ export type BoardSourceError =
   | { error: 'CONNECTION_NOT_OWNED' }
   | { error: 'CONTAINER_ALREADY_ATTACHED' }
   | { error: 'INVALID_STATE_MAPPING' }
+  | { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' }
   | { error: 'IDENTITY_MAPPING_FORBIDDEN' }
   | { error: 'IDENTITY_TARGET_INVALID' }
   | { error: 'CONNECTION_IN_USE'; detail: string }
 
 export const isBoardSourceError = <T>(value: T | BoardSourceError): value is BoardSourceError =>
   typeof value === 'object' && value !== null && 'error' in value
-
-const sourceInclude = {
-  connection: {
-    select: {
-      ownerUserId: true,
-      // Carried because it is the identity-mapping tenant for providers whose
-      // tenant is the workspace rather than the container (Linear).
-      externalTenantId: true,
-      owner: { select: { displayName: true } },
-    },
-  },
-  _count: { select: { links: true } },
-} as const
-
-type SourceRow = Prisma.BoardSourceGetPayload<{ include: typeof sourceInclude }>
-
-const pollingMinutes = (provider: BoardSourceProvider): number | null => {
-  const intervalMs = boardSourcePollingIntervalMs(provider)
-  return intervalMs === null ? null : Math.round(intervalMs / 60_000)
-}
-
-export const mapBoardSource = (source: SourceRow): BoardSourceRecord => ({
-  id: source.id,
-  boardId: source.boardId,
-  projectId: parseProjectId(source.projectId),
-  connectionId: source.connectionId,
-  provider: source.provider,
-  name: source.name,
-  container: source.container as Record<string, unknown>,
-  containerKey: source.containerKey,
-  writeMode: source.writeMode,
-  syncWindowDays: source.syncWindowDays,
-  healthState: source.healthState,
-  healthReason: source.healthReason,
-  healthDetail: source.healthDetail,
-  lastSyncCompletedAt: source.lastSyncCompletedAt?.toISOString() ?? null,
-  lastSyncStartedAt: source.lastSyncStartedAt?.toISOString() ?? null,
-  lastErrorCode: source.lastErrorCode,
-  // The registration is the fact: a source holding a vendor webhook id is one
-  // the provider is calling. Nothing here infers it from configuration, which
-  // is how a deployment could believe it had live updates and be wrong.
-  webhookActive: source.webhookExternalId !== null,
-  pollingIntervalMinutes: pollingMinutes(source.provider),
-  connectionOwnerUserId: parseUserId(source.connection.ownerUserId),
-  connectionOwnerDisplayName: source.connection.owner?.displayName ?? null,
-  itemCount: source._count.links,
-  stateMapping: parseStateMapping(source.stateMapping),
-})
-
-export const listBoardSources = async (
-  prisma: PrismaClient,
-  projectId: string,
-  sourceIds?: readonly string[],
-): Promise<BoardSourceRecord[]> => {
-  const sources = await prisma.boardSource.findMany({
-    where: {
-      projectId,
-      OR: [{ boardId: null }, { board: { archivedAt: null } }],
-      ...(sourceIds ? { id: { in: [...sourceIds] } } : {}),
-    },
-    include: sourceInclude,
-    orderBy: { createdAt: 'asc' },
-  })
-  return sources.map(mapBoardSource)
-}
-
-/**
- * One source with everything its mapping page needs: the stored mapping plus
- * the container as last described, so the tables have rows even before a sync.
- */
-export const getBoardSourceDetail = async (
-  prisma: PrismaClient,
-  projectId: string,
-  sourceId: string,
-  description: ContainerDescription | null,
-): Promise<BoardSourceDetailRecord | BoardSourceError> => {
-  const source = await prisma.boardSource.findFirst({
-    where: { id: sourceId, projectId },
-    include: sourceInclude,
-  })
-  if (!source) return { error: 'SOURCE_NOT_FOUND' }
-
-  const identityLinks = await prisma.boardSourceIdentityLink.findMany({
-    where: {
-      organizationId: source.organizationId,
-      provider: source.provider,
-      externalTenantKey: externalTenantKeyFor(source),
-    },
-    orderBy: { externalDisplayName: 'asc' },
-  })
-
-  return {
-    ...mapBoardSource(source),
-    fieldMappings: parseFieldMappings(source.fieldMappings),
-    identityLinks: identityLinks.map((link) => ({
-      id: link.id,
-      externalUserId: link.externalUserId,
-      externalDisplayName: link.externalDisplayName,
-      userId: link.userId ? parseUserId(link.userId) : null,
-      agentId: link.agentId ? (link.agentId as BoardSourceDetailRecord['identityLinks'][number]['agentId']) : null,
-      matchedBy: link.matchedBy === 'email' ? 'email' : 'manual',
-    })),
-    states: (description?.states ?? []).map((state) => ({ id: state.id, name: state.name })),
-    fields: (description?.fields ?? []).map((field) => ({
-      key: field.key,
-      label: field.label,
-      type: field.type,
-    })),
-    members: (description?.members ?? []).map((member) => ({
-      externalUserId: member.externalUserId,
-      displayName: member.displayName,
-      ...(member.email ? { email: member.email } : {}),
-    })),
-  }
-}
 
 /**
  * Attach a container to a project. Seeds the mapping from the adapter's own
@@ -182,6 +77,8 @@ export const createBoardSource = async (
     createdByUserId: string
     description: ContainerDescription
     /** Definition ids created for this source's external fields, by field key. */
+    actorContext?: AuthorizedActionContext
+    sourceAuthority?: PreparedBoardSourceAuthority
     fieldTargets: Record<string, string>
   },
 ): Promise<BoardSourceRecord | BoardSourceError> => {
@@ -195,9 +92,10 @@ export const createBoardSource = async (
   if (!board) return { error: 'BOARD_NOT_FOUND' }
   const connection = await prisma.boardSourceConnection.findFirst({
     where: { id: input.connectionId, organizationId: input.organizationId },
-    select: { id: true, ownerUserId: true, provider: true, externalTenantId: true },
+    select: { id: true, selectedTeamId: true, ownerUserId: true, provider: true, externalTenantId: true },
   })
-  if (!connection || connection.provider !== input.provider) {
+  if (!connection || connection.provider !== input.provider
+    || !connection.selectedTeamId || connection.selectedTeamId !== await projectOwningTeamId(prisma, input.projectId)) {
     return { error: 'CONNECTION_NOT_FOUND' }
   }
   // A source runs on one person's delegated authority, so only that person may
@@ -231,7 +129,7 @@ export const createBoardSource = async (
       organizationId: input.organizationId,
       provider: input.provider,
       externalTenantKey: externalTenantKeyFor({
-        provider: input.provider,
+        provider: input.provider, connectionId: input.connectionId,
         container: input.container,
         connection: { externalTenantId: connection.externalTenantId },
       }),
@@ -243,7 +141,12 @@ export const createBoardSource = async (
     })),
   )
 
-  const source = await prisma.boardSource.create({
+  const source = await prisma.$transaction(async tx => {
+    await consumeBoardSourceMutation(tx, { organizationId: input.organizationId, projectId: input.projectId,
+      connectionId: input.connectionId, actorUserId: input.createdByUserId, actorContext: input.actorContext,
+      authority: input.sourceAuthority })
+    await tx.$queryRaw`SELECT id FROM projects WHERE id = ${input.projectId}::uuid FOR UPDATE`
+    const created = await tx.boardSource.create({
     data: {
       boardId: board.id,
       projectId: input.projectId,
@@ -253,6 +156,7 @@ export const createBoardSource = async (
       name: input.name,
       container: input.container as Prisma.InputJsonValue,
       containerKey: input.containerKey,
+      ...(isGitHubRepositorySource(input) ? { writeMode: 'read_write' as const } : {}),
       stateMapping: stateMapping as unknown as Prisma.InputJsonValue,
       fieldMappings: fieldMappings as unknown as Prisma.InputJsonValue,
       createdByUserId: input.createdByUserId,
@@ -261,6 +165,9 @@ export const createBoardSource = async (
       checkpoint: { phase: 'initial' },
     },
     include: sourceInclude,
+  })
+    if (isGitHubRepositorySource(created)) await seedGitHubRepositoryWorkflow(tx, created, stateMapping)
+    return created
   })
   return mapBoardSource(source)
 }
@@ -275,20 +182,24 @@ export const updateBoardSource = async (
     syncWindowDays?: number
     connectionId?: string
     actorUserId: string
+    actorContext?: AuthorizedActionContext
+    humanAuthority?: HumanAuthorityAdmission
   },
 ): Promise<BoardSourceRecord | BoardSourceError> => {
   const existing = await prisma.boardSource.findFirst({
     where: { id: sourceId, projectId },
-    select: { id: true, organizationId: true, provider: true },
+    select: { id: true, organizationId: true, provider: true, projectId: true, connectionId: true },
   })
   if (!existing) return { error: 'SOURCE_NOT_FOUND' }
 
   if (input.connectionId) {
     const connection = await prisma.boardSourceConnection.findFirst({
       where: { id: input.connectionId, organizationId: existing.organizationId },
-      select: { ownerUserId: true, provider: true },
+      select: { selectedTeamId: true, ownerUserId: true, provider: true },
     })
-    if (!connection || connection.provider !== existing.provider) {
+    if (!connection || connection.provider !== existing.provider
+      || !connection.selectedTeamId || connection.selectedTeamId !== await projectOwningTeamId(prisma,
+        existing.projectId)) {
       return { error: 'CONNECTION_NOT_FOUND' }
     }
     // The same rule as attaching: re-pointing a source is the "connect as me"
@@ -296,7 +207,21 @@ export const updateBoardSource = async (
     if (connection.ownerUserId !== input.actorUserId) return { error: 'CONNECTION_NOT_OWNED' }
   }
 
-  const source = await prisma.boardSource.update({
+  const organization = await prisma.organization.findUniqueOrThrow({ where: { id: existing.organizationId },
+    select: { externalOrgId: true } })
+  const authority = organization.externalOrgId ? await prepareBoardSourceAuthority(prisma,
+    input.connectionId ?? existing.connectionId, { humanAuthority: input.humanAuthority,
+      organizationId: existing.organizationId, teamId: await projectOwningTeamId(prisma,
+        projectId) ?? undefined }) : null
+  const source = await prisma.$transaction(async tx => {
+    await consumeBoardSourceMutation(tx, { organizationId: existing.organizationId, projectId,
+      connectionId: input.connectionId ?? existing.connectionId, actorUserId: input.actorUserId,
+      actorContext: input.actorContext, authority: authority ?? undefined })
+    if (input.writeMode === 'read_only') {
+      await pauseInternalEventTriggersForScope(tx, { kind: 'board_source', ref: sourceId,
+        reason: 'internal_event_scope_gone', message: 'The GitHub source is read only, so issue triage stopped.' })
+    }
+    return tx.boardSource.update({
     where: { id: sourceId },
     data: {
       ...(input.name !== undefined ? { name: input.name } : {}),
@@ -313,6 +238,7 @@ export const updateBoardSource = async (
     },
     include: sourceInclude,
   })
+  })
   return mapBoardSource(source)
 }
 
@@ -326,7 +252,13 @@ export const deleteBoardSource = async (
   projectId: string,
   sourceId: string,
 ): Promise<{ ok: true } | BoardSourceError> => {
-  const result = await prisma.boardSource.deleteMany({ where: { id: sourceId, projectId } })
+  const result = await prisma.$transaction(async (tx) => {
+    const source = await tx.boardSource.findFirst({ where: { id: sourceId, projectId }, select: { id: true } })
+    if (!source) return { count: 0 }
+    await pauseInternalEventTriggersForScope(tx, { kind: 'board_source', ref: sourceId,
+      reason: 'internal_event_scope_gone', message: 'The connected GitHub source was removed.' })
+    return tx.boardSource.deleteMany({ where: { id: sourceId, projectId } })
+  })
   return result.count > 0 ? { ok: true } : { error: 'SOURCE_NOT_FOUND' }
 }
 
@@ -344,6 +276,9 @@ export const putBoardSourceMappings = async (
       agentId?: string | null
     }[]
     actorUserId: string
+    actorContext?: AuthorizedActionContext
+    humanAuthority?: HumanAuthorityAdmission
+    rosterTransport?: Pick<UoaRosterDeps, 'fetchImpl' | 'resolveHost'>
     /**
      * Who is saving. An identity link is keyed by the provider tenant, not the
      * source, and re-projection reassigns tasks in every source of that tenant
@@ -358,8 +293,17 @@ export const putBoardSourceMappings = async (
     include: { connection: { select: { externalTenantId: true } } },
   })
   if (!source) return { error: 'SOURCE_NOT_FOUND' }
+  const organization = await prisma.organization.findUniqueOrThrow({ where: { id: source.organizationId },
+    select: { externalOrgId: true } })
+  const authority = organization.externalOrgId ? await prepareBoardSourceAuthority(prisma, source.connectionId,
+    { humanAuthority: input.humanAuthority, projectId }) : undefined
+  const audience = authority ? await prepareTeamMembershipSnapshot(prisma, authority.actorContext,
+    authority.humanAuthority.assuranceResolver, input.rosterTransport) : undefined
   const stateMapping = BoardSourceStateMappingsSchema.safeParse(input.stateMapping)
   if (!stateMapping.success) return { error: 'INVALID_STATE_MAPPING' }
+  if (managedStateMappingChanged(source, stateMapping.data)) {
+    return { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' }
+  }
   const tenant = {
     organizationId: source.organizationId,
     provider: source.provider,
@@ -391,7 +335,7 @@ export const putBoardSourceMappings = async (
     }
     changed.push({
       externalUserId: link.externalUserId,
-      displayName: link.externalDisplayName ?? null,
+      displayName: authority ? null : link.externalDisplayName ?? null,
       email: null,
       userId,
       agentId,
@@ -403,22 +347,40 @@ export const putBoardSourceMappings = async (
     // in project A would otherwise hand you that person's tickets in project B.
     // Every project that reads this tenant must be one the saver may change;
     // an organisation owner or admin reaches all of them.
-    if (!input.viewer.isOrganizationAdmin) {
+    if (!authority && !input.viewer.isOrganizationAdmin) {
       const [tenantProjectIds, accessible] = await Promise.all([
         tenantSourceProjectIds(prisma, tenant),
         listAccessibleProjectIds(prisma, input.viewer),
       ])
-      const reachable = new Set(accessible === 'all' ? tenantProjectIds : accessible)
+      const reachable = new Set(accessible)
       if (tenantProjectIds.some((id) => !reachable.has(id))) {
         return { error: 'IDENTITY_MAPPING_FORBIDDEN' }
       }
     }
-    if (!(await identityTargetsBelongToOrganization(prisma, tenant.organizationId, changed))) {
+    if (!authority && !(await identityTargetsBelongToOrganization(prisma, tenant.organizationId, changed))) {
       return { error: 'IDENTITY_TARGET_INVALID' }
     }
   }
 
   const updated = await prisma.$transaction(async (tx) => {
+    await consumeBoardSourceMutation(tx, { organizationId: source.organizationId, projectId,
+      connectionId: source.connectionId, actorUserId: input.actorUserId, actorContext: input.actorContext, authority })
+    if (authority && audience) {
+      const people = await consumeTeamMembershipSnapshot(tx, audience,
+        { organizationId: source.organizationId, teamId: authority.epoch.teamId })
+      const members = new Set(people.map(person => person.userId))
+      if (changed.some(link => link.userId && !members.has(link.userId))) return { error: 'IDENTITY_TARGET_INVALID' as const }
+      const agents = [...new Set(changed.flatMap(link => link.agentId ? [link.agentId] : []))]
+      if (agents.length !== await tx.agent.count({ where: { id: { in: agents }, organizationId: source.organizationId,
+        teamId: authority.epoch.teamId, deletedAt: null } })) return { error: 'IDENTITY_TARGET_INVALID' as const }
+      for (const target of await tenantSourceProjectIds(prisma, tenant)) {
+        if (!await canActorEditProjectBoards(tx, input.actorContext!, target)) {
+          return { error: 'IDENTITY_MAPPING_FORBIDDEN' as const }
+        }
+      }
+    }
+    const refusal = await lockSourceMappings(tx, source.id, stateMapping.data)
+    if (refusal) return refusal
     for (const link of changed) {
       const data = {
         externalDisplayName: link.displayName,
@@ -446,6 +408,7 @@ export const putBoardSourceMappings = async (
         update: data,
       })
     }
+    await reprojectIdentityLinks(prisma, tenant, changed, tx)
     return tx.boardSource.update({
       where: { id: sourceId },
       data: {
@@ -460,10 +423,10 @@ export const putBoardSourceMappings = async (
       include: sourceInclude,
     })
   })
+  if ('error' in updated) return updated
   // A mapping a person makes today is about work that already exists: without
   // this, every card already assigned to that provider user would keep showing
   // an unknown name until somebody upstream happened to touch it.
-  await reprojectIdentityLinks(prisma, tenant, changed)
   return mapBoardSource(updated)
 }
 
@@ -491,3 +454,5 @@ const identityTargetsBelongToOrganization = async (
   ])
   return members === userIds.length && agents === agentIds.length
 }
+
+export { initializeGitHubRepositoryWorkflow, isGitHubRepositorySource } from './github-repository-workflow.js'

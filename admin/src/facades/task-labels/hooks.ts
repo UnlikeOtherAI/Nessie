@@ -1,4 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { ApiClientError } from '@nessie/client-core'
 import {
   LABEL_PALETTE,
@@ -67,7 +68,7 @@ const boardLabelsPath = (projectId: string, boardId: string) =>
   `/api/v1/tasks/projects/${projectId}/boards/${boardId}/labels`
 
 /** One board's labels, ordered by name, with `taskCount`. */
-export const useBoardLabels = (projectId?: string, boardId?: string | null) => {
+export const useBoardLabels = (projectId?: string, boardId?: string | null, options: { enabled?: boolean } = {}) => {
   const apiClient = useApiClient()
   return useQuery<LabelListResponse, Error, TaskLabelRecord[]>({
     // Id-keyed, so it holds its previous answer while a refetch runs — but
@@ -78,7 +79,7 @@ export const useBoardLabels = (projectId?: string, boardId?: string | null) => {
     queryKey: projectKeys.boardLabels(projectId ?? '', boardId ?? ''),
     queryFn: () => apiClient.get<LabelListResponse>(boardLabelsPath(projectId ?? '', boardId ?? '')),
     select: (data) => data.labels,
-    enabled: Boolean(projectId && boardId),
+    enabled: Boolean(projectId && boardId) && (options.enabled ?? true),
   })
 }
 

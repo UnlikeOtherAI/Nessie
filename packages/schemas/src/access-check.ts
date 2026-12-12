@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { NonEmptyStringSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * Check access (plan §6.7, §10.13): for one agent, one account and one place

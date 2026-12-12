@@ -12,7 +12,7 @@ const client = {
   get: async () => undefined,
   patch: async () => undefined,
   post: async (path: string) => {
-    if (path === '/api/v1/inference/subscriptions/device/start') {
+    if (path === '/api/v1/inference/model-subscriptions/device/start') {
       return {
         expiresAt: '2026-09-08T12:15:00.000Z',
         intervalMs: 60_000,
@@ -21,10 +21,10 @@ const client = {
         verificationUri: 'https://auth.openai.com/codex/device',
       }
     }
-    if (path === '/api/v1/inference/subscriptions/device/poll') {
+    if (path === '/api/v1/inference/model-subscriptions/device/poll') {
       return { intervalMs: 60_000, status: 'pending' }
     }
-    if (path === '/api/v1/inference/subscriptions/device/cancel') return undefined
+    if (path === '/api/v1/inference/model-subscriptions/device/cancel') return undefined
     throw new Error(`Unexpected POST ${path}`)
   },
   put: async () => undefined,

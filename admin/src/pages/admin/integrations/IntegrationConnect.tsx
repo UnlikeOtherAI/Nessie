@@ -4,30 +4,34 @@ import { useTranslation } from 'react-i18next'
 
 import { CloudBrowserPanel } from '../../../components/features/browser-cloud/CloudBrowserPanel'
 import { DeepWaterTeamControls } from '../../../components/features/deep-water/DeepWaterTeamControls'
+import { MemoryConnectionPanel } from '../../../components/features/memory/MemoryConnectionPanel'
 import { FormError } from '../../../components/shared/FormActions'
 import { Section } from '../../../components/shared/PageBody'
 import { PROVIDER_LABEL, useBoardSourceProviders, useStartConnection } from '../../../facades/board-sources/hooks'
-import { useCommsProviders, useStartCommsConnection } from '../../../facades/connections/hooks'
+import { useCommsProviders } from '../../../facades/connections/hooks'
+import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { LocalOllamaSection } from '../../settings/connections/LocalOllamaSection'
+import { LocalOllamaSection } from '../../../components/features/local-inference/LocalOllamaSection'
 import { GoogleWorkspaceIntegration } from './GoogleWorkspaceIntegration'
+import { MicrosoftIntegration } from './MicrosoftIntegration'
 
 /**
  * How each integration connects, on its page: the existing flow for that
  * service, never a second one — the same sign-in starts, the same key forms,
- * DeepWater's own team controls, the cloud browser's own panel and the local
- * AI section Connected accounts already has.
+ * DeepWater's own team controls, the cloud browser's own panel, the local
+ * AI section Connected accounts already has, and memory's connection check.
  */
 
-const CommsSignIn = ({ provider }: { provider: 'microsoft' | 'slack' }) => {
+const SlackSignIn = () => {
   const { t } = useTranslation('settingsConnections')
   const providers = useCommsProviders()
-  const start = useStartCommsConnection()
+  const start = useAuthorizeCommsConnection()
   const [error, setError] = useState<string | null>(null)
-  const name = provider === 'slack' ? 'Slack' : 'Microsoft'
+  const provider = 'slack'
+  const name = 'Slack'
   const available = providers.data?.providers.some((entry) => entry.provider === provider && entry.available) ?? false
   return (
-    <Section title={t(provider === 'slack' ? 'integrations.connectSlack' : 'integrations.signInMicrosoft')}>
+    <Section title={t('integrations.connectSlack')}>
       {providers.isSuccess && !available ? (
         <p className="text-sm text-[color:var(--tx2)]">
           {t('integrations.notConfigured', { service: name })}
@@ -39,14 +43,11 @@ const CommsSignIn = ({ provider }: { provider: 'microsoft' | 'slack' }) => {
             disabled={start.isPending || !available}
             onClick={() => {
               setError(null)
-              start.mutate(provider, {
-                onError: () => setError(t('integrations.connectFailed', { service: name })),
-                onSuccess: (result) => window.location.assign(result.authorizeUrl),
-              })
+              void start.authorize({ provider }).catch(() => setError(t('integrations.connectFailed', { service: name })))
             }}
             type="button"
           >
-            {t(provider === 'slack' ? 'integrations.connectSlack' : 'integrations.signInMicrosoft')}
+            {t('integrations.connectSlack')}
           </button>
         </div>
       )}
@@ -79,9 +80,6 @@ const TicketsSignIn = ({ provider }: { provider: 'jira' | 'linear' | 'github' | 
               setError(null)
               start.mutate({ provider }, {
                 onError: () => setError(t('integrations.connectFailed', { service: name })),
-                onSuccess: ({ authorizeUrl }) => {
-                  window.open(authorizeUrl, 'nessie-board-source', 'width=620,height=760')
-                },
               })
             }}
             type="button"
@@ -108,9 +106,9 @@ export const IntegrationConnect = ({
     case 'google-workspace':
       return <GoogleWorkspaceIntegration />
     case 'microsoft-365':
-      return <CommsSignIn provider="microsoft" />
+      return <MicrosoftIntegration accounts={accounts} />
     case 'slack':
-      return <CommsSignIn provider="slack" />
+      return <SlackSignIn />
     case 'jira':
     case 'linear':
     case 'github':
@@ -127,8 +125,10 @@ export const IntegrationConnect = ({
       // where the key, the home page and Disconnect live.
       return accounts.some((account) => account.scope === 'person')
         ? null
-        : <CloudBrowserPanel scope="user" teamId={me?.context.teamId ?? null} />
+        : <CloudBrowserPanel levels={[{ scope: 'user', teamId: me?.context.teamId ?? null }]} />
     case 'local-ai':
       return <LocalOllamaSection />
+    case 'memory':
+      return <MemoryConnectionPanel />
   }
 }

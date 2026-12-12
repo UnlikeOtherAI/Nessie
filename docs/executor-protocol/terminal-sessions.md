@@ -2,17 +2,17 @@
 
 The home is **Admin › Computers › Sessions**. It lists the latest 200 sessions the
 person owns or has been explicitly invited to view, across their organisation.
-An executor's **Sessions** tab reuses that list, filtered to that machine, as
-"Sessions you can open". **View session** beside an open Local apps session,
-and the `viewPath` returned by an agent's session tools, open the same detail
-page, whose Back returns to wherever it was opened from (the sessions list for
+A computer's **Sessions** tab reads that list, filtered to that machine, and
+joins it to the machine's own report. **Watch** beside a session, and the
+`viewPath` returned by an agent's session tools, open the same detail page, whose Back returns to wherever it was opened from (the sessions list for
 a pasted link). Opening a page never
 starts a process.
 
-The viewer is read-only. It renders xterm at the session's fixed 120×36 size,
+Raw terminal viewing is read-only. It renders xterm at the session's fixed 120×36 size,
 with up to 500 scrollback lines, and refreshes approximately once a second.
 Different viewers never resize or type into the process. A structured
-Claude/Codex session shows its projected activity; a `terminal` session shows
+Claude/Codex session shows its conversation and owner-only provider-supported input
+under [the computer data contract](../../executor/docs/computer-data.md); a `terminal` session shows
 the interactive program's actual terminal screen, including input echo and
 full-screen terminal interfaces. This is a current screen with bounded
 scrollback, not a recording of every intermediate animation or keystroke.
@@ -23,8 +23,8 @@ The existing detached coding-session host owns one session ID, owner key,
 reviewed configuration, inbox, quota and process tree. It outlives the MCP
 bridge, executor reconnect and viewer. Its program exiting, closing the
 session, losing authority or the existing prolonged-disconnection teardown
-ends it. A terminal has no turns, so the coding agents' `maxTurnMinutes` and
-idle limits never apply, and an interrupt only presses Ctrl-C: a shell that
+ends it. A terminal has no turns, so the coding agents' idle end never
+applies (no turn is cut for its length either), and an interrupt only presses Ctrl-C: a shell that
 handles it stays open. A killed terminal process is never silently restarted
 or replayed; start a new session. A reboot does not preserve a live PTY.
 
@@ -159,9 +159,19 @@ administrator receives no output access just by managing the machine.
 Every list/read checks active membership and the explicit grant; revoked or
 removed executors cannot be viewed. Poll failures hide the previous screen.
 
-The daemon signs and epoch-fences outbound `/api/v1/executors/daemon/session-views`
+The daemon signs and epoch-fences outbound `/api/executor-daemon/session-views`
 exchanges. Its private inventory populates `ExecutorHostSession` metadata;
-the existing heartbeat still reports open sessions for teardown. Viewer demand
+the existing heartbeat still reports open sessions for teardown. The inventory
+lists open sessions (starting, working, waiting) before any other and is cut to
+`EXECUTOR_CODING_SESSION_REPORT_MAXIMUM` (32) only after them
+(`executor/src/coding-session/session-report.ts`), so while fewer than 32 are
+open the report names every one and the API marks an open row it no longer
+carries `closed`. A native Claude session that ends is never reported closed —
+it disappears from `claude agents` — and before this rule its row counted as
+running on the Computers list forever. A late report never ends a session a
+newer one named. `EXECUTOR_CODING_SESSION_OPEN_STATUSES` in `@nessie/schemas`
+is the one definition of "running" for the daemon, the API and both admin
+counts. Viewer demand
 and encrypted snapshots live in Postgres so API instances need no shared
 in-memory terminal connections. At most eight requested screens are returned
 per exchange, prioritising recent viewer demand. Each snapshot is bounded to

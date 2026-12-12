@@ -1,48 +1,38 @@
 import type { PrismaClient } from '@prisma/client'
-import {
-  lockExplanation,
-  resolveScopedSetting,
-  SCOPED_SETTING_ERROR_CODES,
-  ScopedSettingError,
-  writeScopedSetting,
-  type SettingScope,
-} from '@nessie/runtime'
+import { resolveScopedSetting, type SettingScope } from '@nessie/runtime'
 import {
   AGENT_AVATAR_STYLE_SETTING_KEY,
-  AgentAvatarStyleSchema,
+  DEFAULT_AGENT_AVATAR_STYLE,
   parseStoredAgentAvatarStyle,
+  type AgentAvatarStyle,
 } from '@nessie/schemas'
 
 /**
- * The remembered look for generated agent portraits, read and written through
- * the one settings cascade.
+ * The style a team's agent portraits are drawn in, read through the one
+ * settings cascade (docs/standards/agent-portraits.md).
  *
- * Shared here rather than in either process because both faces need it: the
- * worker resolves it when the Agent Designer creates or restyles an agent, and
- * `POST /api/agents` resolves it so an agent created from the form gets the
- * same person's style without their having to say it twice. A second copy
- * would be two answers to "what does this person's portrait look like".
+ * It is the organisation's and the team's setting: an organisation may set a
+ * house style and lock it, a team picks its own on its settings page. There is
+ * no person level — a team's agents are drawn alike whoever made them — so the
+ * cascade is walked with no person in play.
  *
- * The rule the cascade already states applies unchanged: an organisation may
- * set a house style and lock it, in which case `writeAgentAvatarStyle` refuses
- * exactly as the settings route does, and the resolver says which level
- * decided.
+ * Shared here rather than in either process because every face that draws a
+ * portrait needs the same answer: the create route and the Designer's tools,
+ * a hire, an install, the avatar dialog and a team redraw.
  */
 
 export type AgentAvatarStyleTarget = {
   organizationId: string
-  /** The team in play, when the caller knows one. Absent skips that level. */
+  /** The team in play, when the caller knows one. Absent reads the organisation's. */
   teamId?: string | null
-  userId: string
 }
 
 export type ResolvedAgentAvatarStyle = {
-  /** The style in force, or null when nobody has chosen one. */
-  style: string | null
-  /**
-   * The level that pinned it against everything below, or null. A person's own
-   * choice cannot win under an `organization` or `team` lock.
-   */
+  /** The style in force: the default house style when nobody has chosen one. */
+  style: AgentAvatarStyle
+  /** Whether an organisation or team chose it, rather than the default. */
+  chosen: boolean
+  /** The level that locked it against everything below, or null. */
   lockedAtScope: SettingScope | null
 }
 
@@ -54,84 +44,50 @@ export const resolveAgentAvatarStyle = async (
 ): Promise<ResolvedAgentAvatarStyle> => {
   const resolved = await resolveScopedSetting(
     prisma,
-    {
-      organizationId: target.organizationId,
-      teamId: target.teamId ?? null,
-      userId: target.userId,
-    },
+    { organizationId: target.organizationId, teamId: target.teamId ?? null },
     AGENT_AVATAR_STYLE_SETTING_KEY,
   )
+  const style = parseStoredAgentAvatarStyle(resolved.value)
   return {
+    chosen: style !== null,
     lockedAtScope: resolved.lockedAtScope,
-    style: parseStoredAgentAvatarStyle(resolved.value),
+    style: style ?? DEFAULT_AGENT_AVATAR_STYLE,
   }
 }
 
 /**
- * Which style this generation actually draws in.
- *
- * A lock above the person decides the picture, not merely whether their
- * preference may be stored. Enforcing it on the write alone would draw the
- * billed portrait in the style they asked for and then refuse to remember it —
- * the house style pinned in name only, and the two faces disagreeing, because
- * the form path resolves the style server-side and cannot be told otherwise.
+ * Which style one portrait is drawn in. A person may draw a single portrait in
+ * another style, unless a level locked the style: then the lock decides the
+ * picture, not merely what is stored, because a billed portrait drawn in an
+ * unlocked style would defeat the house style it was locked for.
  */
 export const styleForGeneration = (
-  remembered: ResolvedAgentAvatarStyle,
-  requested?: string | null,
-): { pinned: boolean; style: string | null } => {
-  const pinned = remembered.lockedAtScope !== null && remembered.lockedAtScope !== 'user'
-  return {
-    pinned,
-    style: pinned ? remembered.style : requested ?? remembered.style,
-  }
+  inForce: ResolvedAgentAvatarStyle,
+  requested?: AgentAvatarStyle | null,
+): { pinned: boolean; style: AgentAvatarStyle } => {
+  const pinned = inForce.lockedAtScope !== null
+  return { pinned, style: pinned ? inForce.style : requested ?? inForce.style }
 }
 
 /**
- * A style resolved for one generation, or null when a portrait should follow
- * the default look. Never throws: a portrait is not worth failing an agent
- * creation for, and neither is reading the taste behind it.
+ * The style in force, or the default when the cascade cannot be read. Never
+ * throws: a portrait is not worth failing an agent creation for, and neither
+ * is reading the taste behind it.
  */
 export const resolveAgentAvatarStyleSafely = async (
   prisma: ScopedSettingReader,
   target: AgentAvatarStyleTarget,
-): Promise<string | null> => {
+): Promise<AgentAvatarStyle> => {
   try {
     return (await resolveAgentAvatarStyle(prisma, target)).style
   } catch {
-    return null
+    return DEFAULT_AGENT_AVATAR_STYLE
   }
 }
 
-/**
- * Remember this person's style. Mirrors `PUT /api/settings` at the personal
- * scope — a person's own setting is theirs to write — and inherits that
- * route's refusal when a level above has locked the key.
- */
-export const writeAgentAvatarStyle = async (
-  prisma: PrismaClient,
-  target: AgentAvatarStyleTarget & { style: string },
-): Promise<string> => {
-  const style = AgentAvatarStyleSchema.parse(target.style)
-  // The team level of a personal cascade, checked here for the same reason the
-  // route checks it: `writeScopedSetting` is given no team on a personal write
-  // (a person may be in several), so a team lock would otherwise be invisible
-  // to it. The caller's team is the run's own tenant team, already verified.
-  const current = await resolveAgentAvatarStyle(prisma, target)
-  if (current.lockedAtScope !== null && current.lockedAtScope !== 'user') {
-    throw new ScopedSettingError(
-      SCOPED_SETTING_ERROR_CODES.LOCKED_ABOVE,
-      lockExplanation(current.lockedAtScope),
-    )
-  }
-  await writeScopedSetting(prisma, {
-    key: AGENT_AVATAR_STYLE_SETTING_KEY,
-    locked: false,
-    organizationId: target.organizationId,
-    scope: 'user',
-    updatedByUserId: target.userId,
-    userId: target.userId,
-    value: style,
-  })
-  return style
+/** Whether a portrait drawn in `drawn` already matches the style in force. */
+export const sameAgentAvatarStyle = (drawn: unknown, inForce: AgentAvatarStyle): boolean => {
+  const parsed = parseStoredAgentAvatarStyle(drawn)
+  if (!parsed || parsed.preset !== inForce.preset) return false
+  return parsed.preset !== 'custom' || inForce.preset !== 'custom' || parsed.custom === inForce.custom
 }

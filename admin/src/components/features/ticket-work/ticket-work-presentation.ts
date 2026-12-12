@@ -1,3 +1,4 @@
+import { delegatedTicketName, delegatedTicketAccessibleName } from '../../shared/delegated-ticket-presentation'
 import {
   TICKET_WORK_LIVE_STATUSES,
   TicketTriggerBindingRefusalPayloadSchema,
@@ -84,7 +85,6 @@ const machineWaitLine = (record: TicketWorkChipRecord): string | null => {
   if (record.status === 'queued') {
     const why = record.stateReason === 'queued_no_free_machine'
       || record.stateReason === 'queued_machines_offline'
-      || record.stateReason === 'queued_daily_limit'
       ? ticketWorkStateReasonLabel(record.stateReason)
       : null
     if (record.queuePosition) {
@@ -170,10 +170,15 @@ const historyPhrase = (entry: TicketWorkHistoryEntry): string => {
 }
 
 /** One row of the chip's history. */
-export const ticketWorkHistoryLine = (entry: TicketWorkHistoryEntry): string => ui('history.line', {
+export const ticketWorkHistoryLine = (entry: TicketWorkHistoryEntry, accessible = false): string => ui('history.line', {
   time: day(entry.at),
-  what: `${entry.agentName} ${historyPhrase(entry)}`,
-  by: entry.byName ? ui('history.by', { name: entry.byName }) : '',
+  what: `${entry.delegatedOwner
+    ? (accessible ? delegatedTicketAccessibleName : delegatedTicketName)(entry.delegatedOwner)
+    : entry.agentName} ${historyPhrase(entry)}`,
+  by: entry.byName ? ui('history.by', {
+    name: entry.byDelegatedOwner
+      ? (accessible ? delegatedTicketAccessibleName : delegatedTicketName)(entry.byDelegatedOwner) : entry.byName,
+  }) : '',
 })
 
 /** "Last woken 14:32 by a comment · wake 3 of 30" */
@@ -239,3 +244,12 @@ export const ticketWorkReminderLine = (record: TicketWorkChipRecord): string | n
 /** A question pauses quiet wakes until a person answers. */
 export const ticketWorkQuestionLine = (record: TicketWorkChipRecord): string | null =>
   record.awaitingAnswerAt ? ui('waitingAnswer', { time: day(record.awaitingAnswerAt) }) : null
+export const inactiveTicketRuleLabel = (rule: {
+  removed?: boolean | undefined
+  status?: 'error' | 'needs_reauthorization' | undefined
+}) => {
+  if (rule.removed) return 'detail.ticketTriggerRemoved'
+  if (rule.status === 'error') return 'status.error'
+  if (rule.status === 'needs_reauthorization') return 'status.needsReauthorization'
+  return 'status.paused'
+}

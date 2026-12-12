@@ -1,12 +1,14 @@
+import { DeepWaterOutputTierSchema, DeepWaterResearchStagesSchema } from './deep-water-stages.js'
 import { z } from 'zod'
 
 import {
   DeepWaterBriefDepthSchema,
   DeepWaterBriefRecencySchema,
   DeepWaterChapterDepthSchema,
-  DeepWaterLanguageCodeSchema,
+  DeepWaterReportLengthSchema,
   DeepWaterOutputLanguageSchema,
   DeepWaterSearchQualitySchema,
+  DeepWaterSourceLanguagesSchema,
   DeepWaterWritingStyleSchema,
   deepWaterBriefSettingKeyFromWire,
   type DeepWaterBriefSettingKey,
@@ -117,8 +119,9 @@ const LedgerBriefSettingsSchema = z
   .object({
     depth: DeepWaterBriefDepthSchema,
     chapter_depth: DeepWaterChapterDepthSchema,
+    report_length: DeepWaterReportLengthSchema.default('standard'),
     search_quality: DeepWaterSearchQualitySchema,
-    languages: z.array(DeepWaterLanguageCodeSchema),
+    languages: DeepWaterSourceLanguagesSchema,
     output_language: DeepWaterOutputLanguageSchema,
     recency: DeepWaterBriefRecencySchema,
     writing_style: DeepWaterWritingStyleSchema,
@@ -126,6 +129,7 @@ const LedgerBriefSettingsSchema = z
   .transform((settings) => ({
     depth: settings.depth,
     chapterDepth: settings.chapter_depth,
+    reportLength: settings.report_length,
     searchQuality: settings.search_quality,
     languages: settings.languages,
     outputLanguage: settings.output_language,
@@ -273,6 +277,10 @@ const LedgerResearchStatusDtoObject = z.object({
   id: LedgerResearchIdSchema,
   status: LedgerResearchStatusSchema,
   progress: ProgressSchema.optional(),
+  stages: DeepWaterResearchStagesSchema.nullish().transform((value) => value ?? null),
+  output_tier: DeepWaterOutputTierSchema.nullish(),
+  stages_at: z.string().datetime({ offset: true }).nullish().transform((value) => value ?? null),
+  summary_ready: z.boolean().optional().default(false),
   eta_minutes: z.number().nonnegative().optional(),
   title: nullableString,
   error_code: nullableErrorCode,
@@ -289,6 +297,10 @@ const toStatusDto = (dto: z.output<typeof LedgerResearchStatusDtoObject>) => ({
   id: dto.id,
   status: dto.status,
   phase: dto.progress?.phase ?? null,
+  stages: dto.stages,
+  stagesAt: dto.stages_at,
+  outputTier: dto.output_tier ?? null,
+  summaryReady: dto.summary_ready,
   sourcesFound: dto.progress?.sources_found ?? null,
   etaMinutes: dto.eta_minutes ?? null,
   title: dto.title,

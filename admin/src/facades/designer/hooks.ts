@@ -1,25 +1,34 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import type { AgentDesignerActions, AgentFormState } from './types'
-import { getBaseUrl, type AgentModelOption } from '../../lib/api-client'
-import { readSseStream } from '../../lib/sse'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
+import type { AgentModelOption } from '../../lib/api-client'
 import type { DesignerPageContext } from './types'
-import i18n from '../../i18n/i18n'
+import { useChatStream, type ChatMessage, type SetDesignerChatState } from './chat-stream'
 
-export type ChatMessage = {
-  content: string
-  role: 'assistant' | 'user'
+export type { ChatMessage, DesignerChatError, DesignerChatErrorCode } from './chat-stream'
+
+export type DesignerChatDraft = {
+  input: string
+  messages: ChatMessage[]
 }
 
-type DesignerChatState = {
-  error: string | null
-  messages: ChatMessage[]
-  status: string | null
-  streaming: boolean
-  thinking: boolean
+/**
+ * What one send may say beyond the message. `quickSetup` is Simple setup's
+ * "Suggest a setup": the message is the person's description, and the service
+ * tells the Design Assistant to fill the whole draft from it in one turn. It
+ * is a mode the screen is in, never a reading of the message. The models it
+ * may choose from then are the levels, cheapest first.
+ */
+export type DesignerSendOptions = {
+  availableModels?: AgentModelOption[]
+  quickSetup?: boolean
 }
 
 type DesignerChatOptions = {
+  draft: {
+    draft: DesignerChatDraft
+    revision: number
+    setDraft: (value: DesignerChatDraft) => void
+  }
   onToolCall?: (name: string, args: Record<string, unknown>) => boolean
   /** True means the active page handles or refuses this UI change itself. */
   onToolCallStart?: (name: string) => boolean
@@ -94,186 +103,94 @@ const scrollSystemPromptToBottom = (): void => {
 export const useDesignerChat = (
   formState: AgentFormState,
   actions: AgentDesignerActions,
-  availableModels: AgentModelOption[] = [],
-  options: DesignerChatOptions = {},
+  availableModels: AgentModelOption[],
+  options: DesignerChatOptions,
 ) => {
-  const { token } = useAuthSession()
-  const [state, setState] = useState<DesignerChatState>({
-    error: null,
-    messages: [],
-    status: null,
-    streaming: false,
-    thinking: false,
-  })
-  const abortRef = useRef<AbortController | null>(null)
+  const { draft: storedChat, revision: draftRevision, setDraft: setChatDraft } = options.draft
   const activeToolCallsRef = useRef(
     new Map<string, ActiveToolCall>(),
   )
+  const settle = useCallback(() => {
+    actions.dispatch({ type: 'clear_streaming', field: '' })
+    activeToolCallsRef.current.clear()
+  }, [actions])
+  const chat = useChatStream<DesignerSendOptions>({
+    initial: storedChat,
+    request: (messages, sendOptions) => ({
+      path: '/api/v1/agents/designer/chat',
+      body: {
+        messages,
+        formState: {
+          name: formState.name,
+          role: formState.role,
+          systemPrompt: formState.systemPrompt,
+          provider: formState.provider,
+          model: formState.model,
+          tools: formState.tools,
+        },
+        // Sent in picker order, so the prompt's "leading model" and the
+        // form's preselection are the same entry.
+        availableModels: sendOptions.availableModels ?? availableModels,
+        pageContext: options.pageContext,
+        ...(sendOptions.quickSetup ? { quickSetup: true } : {}),
+      },
+    }),
+    onToolEvent: (event, data, setChatState) =>
+      processToolEvent(event, data, setChatState, actions, activeToolCallsRef.current, options),
+    onStart: () => activeToolCallsRef.current.clear(),
+    onSettled: settle,
+  })
+  const { setState, state } = chat
 
+  const restoredRevisionRef = useRef<number | null>(null)
+  const pendingRestoreRef = useRef<DesignerChatDraft | null>(null)
+  useEffect(() => {
+    if (restoredRevisionRef.current === draftRevision) return
+    restoredRevisionRef.current = draftRevision
+    if (draftRevision === 0) return
+    pendingRestoreRef.current = storedChat
+    setState((current) => ({
+      ...current,
+      input: storedChat.input,
+      messages: storedChat.messages,
+    }))
+  }, [draftRevision, setState, storedChat])
+
+  const mirrorDirtyRef = useRef(false)
+  useEffect(() => {
+    const messages = state.messages.filter((message) => message.content.trim().length > 0)
+    // The mount's empty state must not replace a draft before hydration lands.
+    if (draftRevision === 0 && !mirrorDirtyRef.current && !state.input && messages.length === 0) return
+    mirrorDirtyRef.current = true
+    const pendingRestore = pendingRestoreRef.current
+    if (pendingRestore) {
+      const restored = pendingRestore.input === state.input
+        && JSON.stringify(pendingRestore.messages) === JSON.stringify(messages)
+      if (!restored) return
+      pendingRestoreRef.current = null
+    }
+    setChatDraft({ input: state.input, messages })
+  }, [draftRevision, setChatDraft, state.input, state.messages])
+
+  const { send: sendChat, setInput, stop } = chat
   const send = useCallback(
-    async (userMessage: string) => {
-      if (!userMessage.trim() || state.streaming) return
-
-      const userMsg: ChatMessage = { role: 'user', content: userMessage.trim() }
-      const allMessages = [...state.messages, userMsg]
-
-      setState((prev) => ({
-        ...prev,
-        error: null,
-        messages: [
-          ...prev.messages,
-          userMsg,
-          { role: 'assistant', content: '' },
-        ],
-        status: null,
-        streaming: true,
-        thinking: true,
-      }))
-
-      activeToolCallsRef.current.clear()
-      const controller = new AbortController()
-      abortRef.current = controller
-
-      try {
-        const baseUrl = getBaseUrl()
-        const response = await fetch(`${baseUrl}/api/v1/agents/designer/chat`, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            messages: allMessages.filter((m) => m.content.trim() !== ''),
-            formState: {
-              name: formState.name,
-              role: formState.role,
-              systemPrompt: formState.systemPrompt,
-              provider: formState.provider,
-              model: formState.model,
-              tools: formState.tools,
-            },
-            // Sent in picker order, so the prompt's "leading model" and the
-            // form's preselection are the same entry.
-            availableModels,
-            pageContext: options.pageContext,
-          }),
-          signal: controller.signal,
-        })
-
-        if (!response.ok) {
-          const text = await response.text()
-          throw new Error(`Server error ${response.status}: ${text}`)
-        }
-
-        if (!response.body) {
-          throw new Error('No response body')
-        }
-
-        await readSseStream(response.body, (frame) => {
-          if (!frame.data) return
-          try {
-            processEvent(
-              frame.event ?? '',
-              JSON.parse(frame.data) as Record<string, unknown>,
-              setState,
-              actions,
-              activeToolCallsRef.current,
-              options,
-            )
-          } catch {
-            // A malformed frame must not break the stream: the assistant
-            // bubble keeps growing from the frames that do parse.
-          }
-        })
-      } catch (err) {
-        if ((err as Error).name === 'AbortError') return
-        setState((prev) => ({
-          ...prev,
-          error: i18n.t('designer.chatFailed', { ns: 'agents' }),
-          status: null,
-          streaming: false,
-          thinking: false,
-        }))
-      } finally {
-        actions.dispatch({ type: 'clear_streaming', field: '' })
-        activeToolCallsRef.current.clear()
-        setState((prev) => ({
-          ...prev,
-          status: null,
-          streaming: false,
-          thinking: false,
-        }))
-        abortRef.current = null
-      }
-    },
-    [
-      state.messages,
-      state.streaming,
-      formState,
-      actions,
-      token,
-      availableModels,
-      options,
-    ],
+    (userMessage: string, sendOptions: DesignerSendOptions = {}) => sendChat(userMessage, sendOptions),
+    [sendChat],
   )
 
-  const stop = useCallback(() => {
-    abortRef.current?.abort()
-    abortRef.current = null
-    activeToolCallsRef.current.clear()
-    setState((prev) => ({
-      ...prev,
-      status: null,
-      streaming: false,
-      thinking: false,
-    }))
-    actions.dispatch({ type: 'clear_streaming', field: '' })
-  }, [actions])
-
-  return { ...state, send, stop }
+  return { ...state, send, setInput, stop }
 }
 
-const processEvent = (
+/** A tool call of the Designer's answer, written into the form as it streams. */
+const processToolEvent = (
   event: string,
   data: Record<string, unknown>,
-  setState: React.Dispatch<React.SetStateAction<DesignerChatState>>,
+  setState: SetDesignerChatState,
   actions: AgentDesignerActions,
   activeToolCalls: Map<string, ActiveToolCall>,
   options: DesignerChatOptions,
 ): void => {
   switch (event) {
-    case 'reasoning.delta': {
-      // Model is thinking — keep thinking state on (already set at stream start)
-      setState((prev) => (prev.thinking ? prev : { ...prev, thinking: true }))
-      break
-    }
-
-    case 'text.delta': {
-      const content = String(data.content ?? '')
-      setState((prev) => {
-        const msgs = [...prev.messages]
-        const last = msgs[msgs.length - 1]
-        if (last?.role === 'assistant') {
-          msgs[msgs.length - 1] = {
-            ...last,
-            content: last.content + content,
-          }
-        }
-        return { ...prev, messages: msgs, status: null, thinking: false }
-      })
-      break
-    }
-
-    case 'status': {
-      const message = String(data.message ?? '')
-      setState((prev) => ({
-        ...prev,
-        status: message,
-        thinking: true,
-      }))
-      break
-    }
-
     case 'tool_call.start': {
       const name = String(data.name ?? '')
       const id = String(data.id ?? '')
@@ -350,16 +267,6 @@ const processEvent = (
         actions.dispatch({ type: 'clear_streaming', field })
       }
       activeToolCalls.delete(id)
-      break
-    }
-
-    case 'error': {
-      setState((prev) => ({
-        ...prev,
-        error: i18n.t('designer.chatFailed', { ns: 'agents' }),
-        status: null,
-        thinking: false,
-      }))
       break
     }
   }

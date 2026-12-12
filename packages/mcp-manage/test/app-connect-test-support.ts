@@ -1,3 +1,4 @@
+import { localOAuthStanding } from './oauth-local-authority-fixture.js'
 import type {
   McpClientManager,
   McpConnectionId,
@@ -17,14 +18,15 @@ import type { OAuthDiscoveryOptions } from '../src/oauth-discovery.js'
 export const ORG = '00000000-0000-4000-8000-00000000000a'
 export const MEMBER = '00000000-0000-4000-8000-0000000000c1'
 export const OTHER = '00000000-0000-4000-8000-0000000000c2'
+export const TEAM = '00000000-0000-4000-8000-0000000000d2'
 export const PROJECT = '00000000-0000-4000-8000-0000000000d1'
 const ENDPOINT = 'https://93.184.216.34/mcp'
 
 export const actor = (userId: string, roles: string[] = []): AuthorizedActionContext =>
   ({
-    tenant: { organizationId: ORG },
+    tenant: { organizationId: ORG, teamId: TEAM },
     actor: { actorId: userId, actorType: 'user', roles },
-    actionContext: {},
+    actionContext: { requestId: '00000000-0000-4000-8000-0000000000e1' },
   }) as unknown as AuthorizedActionContext
 
 export const catalogEntry = (
@@ -67,12 +69,13 @@ export const instanceRow = (overrides: Partial<McpInstanceRow> = {}): McpInstanc
 })
 
 const managerFactory = (
-  behaviour: { descriptors?: McpToolDescriptor[]; failWith?: string },
+  behaviour: { descriptors?: McpToolDescriptor[]; failWith?: Error | string },
 ) => () =>
   ({
     open: async () => 'connection-1' as McpConnectionId,
     listTools: async () => {
-      if (behaviour.failWith) throw new Error(behaviour.failWith)
+      if (behaviour.failWith) throw typeof behaviour.failWith === 'string'
+        ? new Error(behaviour.failWith) : behaviour.failWith
       return behaviour.descriptors ?? []
     },
     close: async () => undefined,
@@ -85,7 +88,7 @@ type StubOptions = {
   instanceAtScope?: McpInstanceRow | null
   credentialRef?: string | null
   role?: 'owner' | 'admin' | 'member'
-  probe?: { descriptors?: McpToolDescriptor[]; failWith?: string }
+  probe?: { descriptors?: McpToolDescriptor[]; failWith?: Error | string }
   actorId?: string
   appSource?: string
   discoverAuthMethod?: 'none' | 'bearer' | 'api_key' | 'oauth2'
@@ -135,11 +138,15 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
         : null,
     }
   }
+  const standing = localOAuthStanding(ORG, options.actorId ?? MEMBER, TEAM)
   const prisma = {
+    ...standing,
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     mcpCatalogEntry: {
       findFirst: async (args: { where?: { name?: unknown } }) =>
         args.where?.name === undefined ? entry : null,
-      findUnique: async () => ({ appSource: options.appSource ?? 'nessie' }),
+      findUnique: async () => ({ appSource: options.appSource ?? 'nessie', authConfig: entry.authConfig,
+        defaultTransportConfig: entry.defaultTransportConfig }),
       update: async (args: { data: Record<string, unknown> }) => {
         catalogWrites.push(args.data)
         entry = { ...entry, ...args.data } as McpCatalogEntryRow
@@ -149,6 +156,7 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
       updateMany: async () => ({ count: 1 }),
     },
     mcpServerInstance: {
+      findMany: async () => [],
       findFirst: async (args: { where?: { id?: string } }) =>
         args.where?.id === undefined ? options.instanceAtScope ?? null : current,
       findUnique: async () => current,
@@ -167,9 +175,10 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
         options.credentialRef ? { credentialRef: options.credentialRef } : null,
     },
     organizationMember: {
-      findUnique: async () => ({ role: options.role ?? 'member', deactivatedAt: null }),
+      findUnique: async () => ({ id: 'local-member', role: options.role ?? 'member', deactivatedAt: null }),
+      findFirst: async () => ({ id: 'local-member', role: options.role ?? 'member', deactivatedAt: null }),
     },
-    teamMember: { findMany: async () => [] },
+    teamMember: standing.teamMember,
     channelMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
     mcpOAuthState: { create: async () => ({}), deleteMany: async () => ({ count: 0 }) },
@@ -180,10 +189,13 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
     },
     $transaction: async <T>(fn: (tx: unknown) => Promise<T>): Promise<T> =>
       fn({
+        ...standing,
+        organizationMember: prisma.organizationMember,
         $queryRaw: async () => [{ id: current?.id }],
         agent: { findFirst: async () => null },
         mcpCatalogEntry: prisma.mcpCatalogEntry,
         mcpServerInstance: {
+          findMany: async () => [],
           findFirst: async () => current,
           findUnique: async () => current && { ...current, catalogEntry: entry },
           update: async (args: { data: Record<string, unknown> }) => applyUpdate(args.data),
@@ -209,7 +221,7 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
       prisma,
       actorContext: actor(options.actorId ?? MEMBER, options.role === 'owner' ? ['owner'] : []),
       oauth: {
-        callbackUrl: 'https://93.184.216.34/api/v1/integrations/mcp/oauth/callback',
+        callbackUrl: 'https://93.184.216.34/api/mcp/oauth/callback',
         stateStore: createInMemoryStateStore(),
         discovery: options.oauthDiscovery,
       },

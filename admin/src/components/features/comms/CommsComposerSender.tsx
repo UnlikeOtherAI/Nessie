@@ -5,7 +5,7 @@ import type { CommsConversationDetail, CommsEndpoint } from '@nessie/schemas'
 
 import { ContextMenu } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
-import { customerName, isMetaProvider } from './provider-names'
+import { customerName, isMetaProvider } from '../../../facades/comms/provider-names'
 
 type Stream = CommsConversationDetail['conversation']['streams'][number]
 

@@ -3,6 +3,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -12,6 +13,7 @@ import {
 import { OverlayPortal } from './OverlayPortal'
 import { useOverlayOwner } from './overlay-owner'
 import { useOverlay } from './useOverlay'
+import { usePopoverOutsidePress } from './usePopoverOutsidePress'
 import { placePopover, viewportBounds } from './placePopover'
 import type { PopoverAnchorRect, PopoverPlacement } from './placePopover'
 
@@ -32,7 +34,7 @@ import type { PopoverAnchorRect, PopoverPlacement } from './placePopover'
  */
 
 export type PopoverRole = 'menu' | 'listbox' | 'dialog' | 'tooltip'
-export type PopoverLayer = 'popover' | 'modal'
+export type PopoverLayer = 'popover' | 'modal' | 'sheet' | 'native'
 
 type PopoverProps = {
   /**
@@ -52,6 +54,7 @@ type PopoverProps = {
   anchorOrigin?: boolean
   children: ReactNode
   className?: string
+  focusOnOpen?: boolean
   id?: string
   /** The accessible name; also what the Back control announces on `single`. */
   label: string
@@ -91,6 +94,7 @@ export const Popover = ({
   anchorOrigin = false,
   children,
   className,
+  focusOnOpen = false,
   id,
   label,
   layer,
@@ -116,19 +120,32 @@ export const Popover = ({
     : null
   // The layer the call site asked for, else the one its surroundings imply.
   const owner = useOverlayOwner()
-  const effectiveLayer: PopoverLayer = layer ?? (owner === 'modal' ? 'modal' : 'popover')
+  const effectiveLayer: PopoverLayer = layer ?? owner ?? 'popover'
   const overlay = useOverlay({
     id: id ?? generatedId,
     kind: 'popover',
     label,
     onClose,
     open,
-    ownerKind: effectiveLayer === 'modal' ? 'modal' : undefined,
+    ownerKind: effectiveLayer === 'popover' || effectiveLayer === 'native' ? undefined : effectiveLayer,
+    nativeChrome: effectiveLayer === 'native',
     escapeAnchorRef: returnFocusRef ?? anchorRef,
     motionReady: !anchorOrigin || rectPlaced !== null,
     revealOrigin,
   })
   const { panelRef, requestClose } = overlay
+  const focusedOpen = useRef(false)
+  useEffect(() => {
+    if (!open) { focusedOpen.current = false; return }
+    if ((!focusOnOpen && effectiveLayer !== 'native') || !rectPlaced || focusedOpen.current) return
+    // Wait until placement makes the panel visible before moving keyboard focus into it.
+    const selector = focusOnOpen
+      ? 'input:not(:disabled):not([type="hidden"]), select:not(:disabled), '
+        + 'button:not(:disabled):not([tabindex="-1"]), a[href], [tabindex="0"]'
+      : 'button:not(:disabled), a[href], select:not(:disabled), [tabindex="0"]'
+    panelRef.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true })
+    focusedOpen.current = true
+  }, [effectiveLayer, focusOnOpen, open, panelRef, rectPlaced])
 
   const measure = useCallback(() => {
     const panel = panelRef.current
@@ -211,42 +228,13 @@ export const Popover = ({
 
   const placed = rectPlaced
 
-  // Outside press. `mousedown`/`touchstart` rather than `click`, so a press
-  // that starts outside dismisses before the release lands on something else.
-  useEffect(() => {
-    if (!open) return undefined
-    const onPress = (event: Event) => {
-      const target = event.target
-      const panel = panelRef.current
-      const domNode = panel?.ownerDocument.defaultView?.Node
-      if (!panel || !domNode || !(target instanceof domNode)) return
-      if (panel.contains(target)) return
-      if (anchorRef.current?.contains(target)) return
-      // A modal or another popover can be portalled above this one. It is not
-      // an "outside" press for the lower layer: closing this menu would
-      // unmount the control that owns the higher overlay before its button's
-      // click fires (the session-debug Copy action was the visible failure).
-      // Each direct child of the shared host is one overlay's slot, an
-      // independent overlay tree.
-      const ownSlot = panel.parentElement
-      const host = ownSlot?.parentElement
-      if (ownSlot?.classList.contains('admin-overlay-slot') && host?.classList.contains('admin-overlay-root')) {
-        const domElement = panel.ownerDocument.defaultView?.Element
-        let overlayTree = domElement && target instanceof domElement ? target : target.parentElement
-        while (overlayTree && overlayTree.parentElement !== host) {
-          overlayTree = overlayTree.parentElement
-        }
-        if (overlayTree && overlayTree !== ownSlot) return
-      }
-      requestClose()
-    }
-    document.addEventListener('mousedown', onPress)
-    document.addEventListener('touchstart', onPress)
-    return () => {
-      document.removeEventListener('mousedown', onPress)
-      document.removeEventListener('touchstart', onPress)
-    }
-  }, [anchorRef, open, panelRef, requestClose])
+  usePopoverOutsidePress({
+    active: open && !overlay.covered,
+    anchorRef,
+    layer: overlay.layer,
+    onClose: requestClose,
+    panelRef,
+  })
 
   if (!overlay.mounted) return null
 

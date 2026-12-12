@@ -11,8 +11,8 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { registerAdminOverviewRoutes } from '../src/sections/billing-platform/routes/admin-overview.js'
-import { listAccounts } from '../src/sections/identity/services/accounts/account-reads.js'
+import { registerAdminOverviewRoutes } from '../src/routes/admin-overview.js'
+import { listAccounts } from '../src/services/accounts/account-reads.js'
 
 /**
  * Admin › Overview on an install with no sign-in provider, against a real
@@ -183,15 +183,13 @@ const withApp = async (
   try {
     await cleanup(prisma)
     await seed(prisma)
-    await app.register(async (scoped) => {
-      registerAdminOverviewRoutes(scoped, {
-        config: { automaticMembership: { enabled: false } },
-        prisma,
-        requireActorContext: () => actor,
-      } as unknown as Parameters<typeof registerAdminOverviewRoutes>[1])
-    }, { prefix: '/api/v1/billing-platform' })
+    registerAdminOverviewRoutes(app, {
+      config: { automaticMembership: { enabled: false } },
+      prisma,
+      requireActorContext: () => actor,
+    } as unknown as Parameters<typeof registerAdminOverviewRoutes>[1])
     await run(async () => {
-      const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/overview' })
+      const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/admin/overview' })
       return { body: res.json() as { data: AdminOverviewResponse }, status: res.statusCode }
     }, prisma)
   } finally {
@@ -207,12 +205,11 @@ dbTest('the owner is told everything that needs deciding, counted as the pages c
     assert.equal(status, 200)
     assert.deepEqual(body.data.unavailable, [])
     assert.deepEqual(body.data.items, [
+      // The selected team's (Design's) accounts and the organisation's; Sales'
+      // are never counted from Design (docs/standards/team-model.md).
       { count: 2, kind: 'accounts_need_attention', teamId: designId },
-      // Sales' only account needing attention is its cloud browser account.
-      { count: 1, kind: 'accounts_need_attention', teamId: salesId },
-      { count: 1, kind: 'accounts_need_attention' },
-      { agents: 2, kind: 'models_disabled_in_use', models: 1 },
-      { agents: 1, kind: 'models_disabled_in_use', models: 1, teamId: salesId },
+      // Models count the selected team's agents (Design's), never Sales'.
+      { agents: 1, kind: 'models_disabled_in_use', models: 1 },
     ])
   })
 })
@@ -220,10 +217,9 @@ dbTest('the owner is told everything that needs deciding, counted as the pages c
 dbTest('each account count is what Company connections lists as needing attention at that scope', async () => {
   await withApp(actorFor(ownerId, 'owner'), async (inject, prisma) => {
     const { body } = await inject()
-    const viewer = { isManager: true, isOwner: true, organizationId: orgId, userId: ownerId }
+    const viewer = { isManager: true, isOrganizationAdmin: true, organizationId: orgId, teamId: designId, userId: ownerId }
     const scopes = [
       { key: designId, scope: { kind: 'team', teamId: designId } },
-      { key: salesId, scope: { kind: 'team', teamId: salesId } },
       { key: 'organisation', scope: { kind: 'organisation' } },
     ] as const
     for (const { key, scope } of scopes) {
@@ -236,18 +232,15 @@ dbTest('each account count is what Company connections lists as needing attentio
   })
 })
 
-dbTest('an admin is told what an admin can act on; the organisation’s models are the owner’s', async () => {
+dbTest('an admin is told the same operational items as an owner', async () => {
   await withApp(actorFor(adminId, 'admin'), async (inject) => {
     const { body, status } = await inject()
     assert.equal(status, 200)
     assert.deepEqual(body.data.items.map((item) => item.kind), [
       'accounts_need_attention',
-      'accounts_need_attention',
-      'accounts_need_attention',
       'models_disabled_in_use',
     ])
-    // The one models item an admin sees is a team's, which AI models answers them at.
-    assert.deepEqual(body.data.items.at(-1), { agents: 1, kind: 'models_disabled_in_use', models: 1, teamId: salesId })
+    assert.deepEqual(body.data.items.at(-1), { agents: 1, kind: 'models_disabled_in_use', models: 1 })
   })
 })
 

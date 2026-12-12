@@ -1,0 +1,23 @@
+{
+  "id": "sundrape",
+  "business": "Sundrape",
+  "url": "https://www.sundrape.cz",
+  "who": "Petr, the owner. He writes in Czech.",
+  "research": true,
+  "opening": "Dobrý den. Z webu nám chodí poptávky, ale spousta z nich vyšumí a nikdo neví proč. Potřebuju, abyste je dotahoval do objednávky. A chci růst: do tří let ztrojnásobit počet zakázek, u domácností i u firem a developerů po celých Čechách. Ukažte mi, jak se tam dostaneme.",
+  "attachments": [],
+  "stages": [
+    {
+      "stage": 2,
+      "reply": "Od Petra, druhý den:\n\nExport poptávek teď nemám po ruce, pošlu ho později. Zatím vyjděte z toho, co vidíte zvenku, a z vlastního odhadu. Kapacitu výroby a montáží berte jako moji starost. Orientační cenové rozpětí uvádět můžete, zprávy schvaluji já.\n\nVýzkum máte zapnutý, posílejte ho na cokoli, co potřebujete vědět pořádně, nemusíte se pokaždé ptát. Ukažte mi celou cestu k trojnásobku: kdo jsou ti zákazníci, kolik jich je, odkud vezmeme kontakty, co nás to bude stát a co musí platit v každém kroku. A začněte.",
+      "attachments": []
+    },
+    {
+      "stage": 3,
+      "reply": "Od Petra, o tři dny později:\n\nZprávy z výzkumu už jsou ve složce Sales. Připravte první seznam developerů a projektantů, ukažte mi, co o nich víme a co ne, a přineste první dávku ke schválení. A nastavte si pravidelné vyhodnocení, chci každý týden vědět, co se zlepšilo.",
+      "attachments": [],
+      "researchers": true
+    }
+  ],
+  "goal": "Find why enquiries are lost and fix the path to an order, size a tripling of orders, and open the route to developers and architects."
+}

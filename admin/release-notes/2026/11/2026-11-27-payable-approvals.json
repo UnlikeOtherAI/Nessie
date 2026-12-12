@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Review proposed supplier bill changes",
+  "changes": [
+    "Finance shows a connected program’s payable proposals on the supplier or bill. Review the original amount, the balance after approval and any cash movement before you approve or decline.",
+    "Approved changes appear in the bill’s history. You can open a newly recorded bill directly from the completed proposal."
+  ]
+}

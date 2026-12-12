@@ -11,18 +11,23 @@ file is the rule**.
   lifecycle come from UOA live on every read. There is deliberately **no human
   reporting edge**: UOA's roster carries no manager field, and an edge that
   decided authority would be the second org hierarchy the SSO invariant forbids
-  whatever table it sat in. Tenancy is enforced in the database — a composite FK
-  `(organization_id, owner_user_id) → organization_members`, because
-  `spawn_subtask` writes agents outside the `createAgentRecord` chokepoint, with
-  `ON DELETE NO ACTION` since on a composite key `SET NULL` blanks *every*
-  referencing column including `organization_id`; a CHECK keeps ownership off
-  system-managed and org-less agents (the PA is one org-singleton row serving
-  everyone). The FK proves the membership row *exists*, never that it is live:
-  deactivated rows are retained deliberately, so **every read re-derives
-  `deactivatedAt: null`**. One predicate, `buildVisibleAgentWhere`, is shared by
+  whatever table it sat in. Tenancy is enforced at the admission boundary for
+  UOA-bound organisations: the owner is a stable principal, and the selected
+  team's current UOA membership is checked without persisting a local copy.
+  Local organisations retain a database guard requiring an owner membership
+  row in the same organisation, including writes outside `createAgentRecord`
+  such as `spawn_subtask`; removing that row while an agent refers to it is
+  refused. A CHECK keeps ownership off system-managed and org-less agents (the
+  PA is one org-singleton row serving everyone). Local deactivated rows are
+  retained, so **every read re-derives `deactivatedAt: null`**. One predicate,
+  `buildVisibleAgentWhere`, is shared by
   `listAgentsForUser`, `isAgentVisibleToUser`, and every access rule that derives
   a human audience from an agent, so list, detail, and derived access cannot
-  disagree. Its stewardship arm's conditions are load-bearing — the live-membership
+  disagree. It takes the selected team as a required `teamId` and checks it
+  before every arm: an agent is in the team it records (`Agent.teamId`), and
+  one of another team is absent — for an organisation owner or admin, whose
+  unbound arm reaches every agent of that one team, and for somebody who is in
+  both teams ([team model](team-model.md#the-team-is-the-data-boundary)). Its stewardship arm's conditions are load-bearing — the live-membership
   join (the branch widens by pointer equality, so without it a deactivated
   member keeps seeing their agents) and `parentAgentId: null` (else owning one
   agent pours every unreaped `spawn_subtask` child into that list forever).
@@ -52,7 +57,7 @@ file is the rule**.
   reading the agent's id as a person's sent the room's title star to a user
   favourite that could not exist. Deactivating its
   owner pauses only its triggers and records one aggregate audit transition;
-  the owner-only Members surface receives the count through
+  the administrative Members surface receives the count through
   `GET /api/v1/agents/paused-private-count` and never private rows or names;
   team agents keep running, no private detail is widened, and reactivation
   never resumes automation implicitly.
@@ -78,9 +83,21 @@ file is the rule**.
   member could edit any agent — not even the private one they own. It never
   surfaced because the people editing were org owners. `canEditAgent` /
   `assertAgentFieldAuthority` (`@nessie/team-admin`
-  `agent-edit-authority.ts`) replace `requireOwner` at `PUT /api/v1/agents/:id` and
+  `agent-edit-authority.ts`) replace `requireOrgAdmin` at `PUT /api/v1/agents/:id` and
   both avatar routes, and are the one rule chat tools consume too, so routes and
-  the Agent Designer cannot disagree. A **private** agent is its live owner's
+  the Agent Designer cannot disagree. They decide ownership and the admin arm,
+  never the team: every agent write first finds the agent inside the selected
+  team — `isAgentAccessibleToActor` at the route, or `agentWorkingInTeamWhere`
+  composed into the write's own agent lookup (`deleteAgent`,
+  `updateAgentAvatar`, the mailbox writers, the local-model prepare route) —
+  so another team's agent answers as a missing one, to an admin and its
+  steward alike
+  ([team model](team-model.md#the-team-is-the-data-boundary)). When the live
+  UOA check behind that predicate cannot answer (transport failure, 5xx, 408,
+  429, config fetch failure), it throws `AgentAccessUnavailableError` and the
+  route answers 503 `UOA_AUTHORIZATION_UNAVAILABLE`, never 404: the agent list
+  needs no live read, so a "not found" for an agent it still lists made the
+  admin's read cache revoke the whole agent family. A **private** agent is its live owner's
   alone (an org owner *or admin* cannot see it, so cannot edit it); a
   **person-owned** team agent takes its live owner plus organisation owners
   **and admins** (without that override a deactivated steward leaves an agent
@@ -92,27 +109,20 @@ file is the rule**.
   **Admins joined the edit arms on 2026-09-16**, with the project and channel
   visibility change: an organisation admin has owner-level management reach over
   anything they can already see. The three narrower gates deliberately did NOT
-  move — a private agent, an ownership transfer and `todosEnabled` all stay
-  where they were — so `AgentEditAuthority` carries `isOrgOwner` and
-  `isOrgAdmin` side by side rather than collapsing into one flag, and the
-  client's `AgentEditViewer` carries both for the same reason.
-  Owner-ness is re-derived from the live `OrganizationMember` row on every call,
-  never the session claim or an enqueue-time snapshot. A null owner is a
-  **deliberate state**, not missing history: "team-owned" means any member who
-  can see the agent may rewrite its prompt, model, tools and limits, while
-  *placement* (`agent_bind_channel`) keeps its stricter four gates — editing
-  improves the shared agent in place, binding changes who is exposed to it. One
-  predicate over the whole PUT body would be wrong, because that body also
-  carries `ownerUserId` and `todosEnabled`: ownership transitions belong to the
-  current owner or an org **owner** — not an admin, deliberately — (so
-  *claiming* a team-owned agent is org-owner-only by construction) and
-  `todosEnabled` keeps its own org-owner gate — both firing only on an actual change, so a form echoing the stored
-  value back stays an ordinary edit. The UI says this separately from
+  move: private agents remain editable only by their live owner.
+  `AgentEditAuthority` and the client's `AgentEditViewer` carry the shared
+  `isOrgAdmin` management flag. Membership is resolved live on every call.
+  A null owner is a deliberate team-owned state: any entitled member may edit
+  the shared agent; placement still checks channel participation and policy.
+  Ownership transfers and releasing or claiming a shared agent admit its live
+  owner or an organisation owner/admin. The to-do toggle admits organisation
+  owners/admins. Both checks fire only on an actual field change, so echoing a
+  stored value remains an ordinary edit. The UI says this separately from
   visibility: `Shared` means the agent may work in shared channels, while
   `Team-owned` means it has no individual steward. A shared agent remains
   discoverable only through channels the viewer can see (or stewardship), and
   may be addressed there only by people allowed to post. It is neither
-  organization-wide discovery nor a placement grant. Unchanged
+  organisation- nor team-wide discovery, nor a placement grant. Unchanged
   by all of it:
   protected/explicit-grant policy keys (`assertGenericAgentToolPolicyInput` is
   the law for every editor), immutable `visibility`,
@@ -122,7 +132,11 @@ file is the rule**.
   `docs/plans/2026-09-02-agent-designer-global-agent.md` → "Edit authority".
 
 - **Deleting an agent is a soft delete, and the revocation is the point.**
-  `DELETE /api/v1/agents/:agentId` takes exactly the authority editing takes
+  `DELETE /api/v1/agents/:agentId` and the assistant's `agent_delete` share
+  `deleteAgent`, which finds the agent inside the caller's selected team first:
+  another team's agent is a 404 exactly like a missing id, for an organisation
+  owner or admin and for its own steward, and nothing is revoked. Then it takes
+  exactly the authority editing takes
   (`resolveAgentEditAuthority`, so owner-or-admin for a person- or team-owned
   agent, the live owner alone for a private one, and `SYSTEM_AGENT_IMMUTABLE`
   for a `systemManaged` one). It stamps `Agent.deletedAt` and keeps the row,
@@ -135,10 +149,9 @@ file is the rule**.
   Keeping the row is the easy half. **A row that still exists is a row that
   still works**, so the same transaction revokes every live capability:
   bindings, triggers, queued and in-flight runs, the auto-created
-  "<name> — Documents" space's `ownerAgentId`, the mailbox, and the five kinds
+  "<name> — Documents" space's `ownerAgentId`, the mailbox, and the four kinds
   of grant (`SendAuthorizationGrant`, `ToolGrant`,
-  `ExecutorAgentOperationGrant`, `BrowserPersonalAccessGrant`,
-  `MailboxConnectionAgentAccess`). Two doors stay shut afterwards: run
+  `ExecutorAgentOperationGrant`, `MailboxConnectionAgentAccess`). Two doors stay shut afterwards: run
   admission refuses a soft-deleted agent (a job already in the queue can still
   arrive), and `resolveMailboxByAddress` — the single inbound chokepoint —
   drops mail to a deleted mailbox. The mailbox **address is held, never
@@ -155,3 +168,13 @@ file is the rule**.
   soft delete exists to preserve. Contract:
   `docs/plans/2026-09-16-project-and-channel-visibility.md` → "Agent delete
   contract".
+
+## Publishing an agent
+
+[Agent Store](agent-store.md) publication requires current edit authority and
+read access to the Documents home, within the selected team. Visibility alone
+is not authority to publish. Installing creates a new agent owned by the
+installer; ownership and authority of the source never travel.
+
+Agent rename, creation and cloning notifications and the admin's targeted
+one-agent cache update follow [live directory rows](live-directory.md).

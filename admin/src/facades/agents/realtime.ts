@@ -1,17 +1,27 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AgentStatusResponse } from '@nessie/schemas'
-import type { AgentRecord } from '../../lib/api-client'
+import type { AgentRecord, PersonalAssistantStateResponse } from '../../lib/api-client'
+import { specialistTeamKeys } from '../specialist-teams/keys'
+import { outcomeJobKeys } from '../outcome-jobs/keys'
 import { agentCardKeys } from '../agent-cards/keys'
-import { agentTodoKeys } from '../agent-todos/keys'
-import { approvalKeys } from '../approvals/keys'
+import { appConnectionRequestKeys } from '../app-connection-requests/keys'
+import { invalidateAgentTodo, invalidateAgentTodosForRun } from '../agent-todos/realtime'
+import { invalidateApprovalRealtime } from '../approvals/realtime'
+import { knowledgeKeys } from '../knowledge/keys'
 import { channelKeys } from '../channels/keys'
 import { dashboardKeys } from '../dashboards/keys'
+import { personalAssistantKeys } from '../personal-assistant/keys'
 import { invalidateAfterProductUpdate } from '../integrations/deep-crm-events'
 import { projectKeys } from '../projects/keys'
+import { invalidateTaskActivity } from '../tasks/activity-realtime'
 import { taskKeys } from '../tasks/keys'
+import { invalidateTicketRuleReads } from '../ticket-work/realtime'
+import { iterationKeys } from '../iterations/keys'
 import { threadKeys } from '../threads/keys'
 import { agentKeys } from './keys'
+import { refreshAgentRecord } from './record-realtime'
+import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
   subscribeAgentActivity,
@@ -43,11 +53,13 @@ export const useAgentRealtime = (input: {
   threadId?: string
 }): AgentActivityRealtimeState => {
   const queryClient = useQueryClient()
+  const apiClient = useApiClient()
   const { me, token } = useAuthSession()
   const [connectionState, setConnectionState] = useState<RealtimeConnectionState>('disconnected')
   const [records, setRecords] = useState<Record<string, AgentRealtimeRecord>>({})
   const threadIdRef = useRef(input.threadId)
   threadIdRef.current = input.threadId
+  const userId = me?.user.id
   const organizationId = me?.context.organizationId
   const subscriptionChannelIds = useMemo(
     () =>
@@ -72,8 +84,9 @@ export const useAgentRealtime = (input: {
       channelIds: subscriptionKey.split(',').filter((id) => id.length > 0),
       dashboardIds: dashboardSubscriptionKey.split(',').filter((id) => id.length > 0),
       organizationId: organizationId ?? '',
+      userId,
     }),
-    [dashboardSubscriptionKey, organizationId, subscriptionKey],
+    [dashboardSubscriptionKey, organizationId, subscriptionKey, userId],
   )
   const scopeRef = useRef(scope)
   scopeRef.current = scope
@@ -86,7 +99,17 @@ export const useAgentRealtime = (input: {
   }, [queryClient])
 
   const handleServerMessage = useCallback((message: WsServerMessage) => {
+    invalidateApprovalRealtime(queryClient, message)
     if (message.type === 'subscribed') {
+      // Task updates carry invalidations and are not replayed after a disconnect.
+      void queryClient.invalidateQueries({ queryKey: taskKeys.all })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.presentedAll })
+      void queryClient.invalidateQueries({ queryKey: iterationKeys.all })
+      // Reconnect re-reads OAuth results that arrived while this socket was away.
+      void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.all })
+      if (threadIdRef.current) {
+        void queryClient.invalidateQueries({ queryKey: agentCardKeys.waitingIn(threadIdRef.current) })
+      }
       setRecords(snapshotToRecords(message.snapshot))
       queryClient.setQueryData<AgentRecord[] | undefined>(
         agentKeys.all,
@@ -165,16 +188,34 @@ export const useAgentRealtime = (input: {
     // conversation. Re-read the entitled agent records before leaving that
     // stale doorway on another signed-in person's screen.
     if (message.event === 'agent.updated') {
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
+      const assistant = queryClient.getQueryData<PersonalAssistantStateResponse | null>(personalAssistantKeys.all)
+      if (assistant?.agent?.id === message.data.agentId) {
+        void queryClient.invalidateQueries({ queryKey: personalAssistantKeys.all })
+        return
+      }
+      void queryClient.invalidateQueries({ queryKey: agentKeys.retiredIdentities })
+      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.spaces })
+      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.rootNavigation })
+      void queryClient.invalidateQueries({ queryKey: specialistTeamKeys.all })
+      void queryClient.invalidateQueries({ queryKey: agentKeys.all,
+        predicate: (query) => query.queryKey[1] === message.data.agentId && query.queryKey[2] !== 'detail',
+      })
+      void refreshAgentRecord(queryClient, apiClient, message.data.agentId, message.data).catch(() => {
+        // A failed read stays stale; the ordinary detail retry/reconnect owns recovery.
+      })
       return
     }
 
     if (message.event === 'run.updated') {
+      void invalidateAgentTodosForRun(queryClient, message.data.agentId, message.data.status)
+      void queryClient.invalidateQueries({ queryKey: specialistTeamKeys.all })
+      void queryClient.invalidateQueries({ queryKey: outcomeJobKeys.all })
       invalidateAgentCaches(message.data.agentId)
       return
     }
 
     if (message.event === 'task.updated') {
+      void queryClient.invalidateQueries({ queryKey: iterationKeys.all })
       // The socket names no checklist content. Refetching the task and its
       // checklist preserves the REST entitlement check and lets an open
       // Checklist tab stay open while another writer changes a step.
@@ -191,28 +232,21 @@ export const useAgentRealtime = (input: {
     }
 
     if (message.event === 'task.activity') {
-      // Content-free (a task id and its project id), like `board.updated`: a
-      // comment or file changed on this ticket. The refetch is the
-      // entitlement check. `presented` is its own root, so it is named; the
-      // board lists carry the card counts and refresh by project.
-      void queryClient.invalidateQueries({ queryKey: taskKeys.comments(message.data.taskId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.attachments(message.data.taskId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.presented(message.data.taskId) })
-      void queryClient.invalidateQueries({
-        queryKey: taskKeys.forProject(message.data.projectId),
-      })
+      // Content-free (a task id, its project id, and the names of the parts
+      // that changed), like `board.updated`. The refetch is the entitlement
+      // check. Each part refreshes the reads that can hold it: the ticket's
+      // own activity and, only for what a board card counts or lists
+      // (comments, files, epic grouping), the project's lists. A frame
+      // without `changes` (a writer on the previous build) refreshes every
+      // part. `presented` is its own root, so it is named.
+      invalidateTaskActivity(queryClient, message.data)
       return
     }
 
     if (message.event === 'agent.todo.updated') {
       // The event carries no title, step, or note. A to-do card can therefore
       // only repaint after its regular entitled API read succeeds.
-      void queryClient.invalidateQueries({
-        queryKey: agentTodoKeys.instances(message.data.agentId),
-      })
-      void queryClient.invalidateQueries({
-        queryKey: agentTodoKeys.card(message.data.todoId),
-      })
+      void invalidateAgentTodo(queryClient, message.data.agentId, message.data.todoId)
       return
     }
 
@@ -220,12 +254,21 @@ export const useAgentRealtime = (input: {
     // rename elsewhere. Content-free: the header's record and the agent's
     // lists refetch it through their own entitled reads.
     if (message.event === 'conversation.updated') {
+      void queryClient.invalidateQueries({ queryKey: taskKeys.all })
+      void queryClient.invalidateQueries({ queryKey: outcomeJobKeys.all })
+    }
+    if (message.event === 'conversation.updated') {
       void queryClient.invalidateQueries({ queryKey: threadKeys.conversation(message.data.threadId) })
       void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(message.data.agentId) })
       // The Threads inbox names a conversation by its title too; a rename
       // moves no row across a page, so a refetch is enough.
       void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
       return
+    }
+
+    if (message.event === 'message.new' || message.event === 'message.reply' || message.event === 'card.updated'
+      || message.event === 'message.updated' || message.event === 'message.disclosure.changed') {
+      void queryClient.invalidateQueries({ queryKey: agentCardKeys.waitingIn(message.data.threadId) })
     }
 
     if (message.event === 'message.new') {
@@ -250,6 +293,10 @@ export const useAgentRealtime = (input: {
     }
 
     if (message.event === 'board.updated') {
+      if (message.data.ticketRulesChanged) {
+        void invalidateTicketRuleReads(queryClient, message.data)
+        return
+      }
       // Column/name changes must refresh the board shell as well as its cards.
       void queryClient.invalidateQueries({ queryKey: projectKeys.boards(message.data.projectId) })
       // Content-free by design: a project id and nothing else, on the
@@ -282,9 +329,13 @@ export const useAgentRealtime = (input: {
       return
     }
 
-    // A card reached a terminal state. Only the card's own query is invalidated:
-    // the press also wrote a reply, which refreshes the thread through
-    // `message.reply` like any other message.
+    if (message.event === 'app.connection.updated') {
+      void queryClient.invalidateQueries({
+        queryKey: appConnectionRequestKeys.card(message.data.requestId),
+      })
+      return
+    }
+
     if (message.event === 'card.updated') {
       void queryClient.invalidateQueries({
         queryKey: agentCardKeys.card(message.data.cardId),
@@ -292,13 +343,6 @@ export const useAgentRealtime = (input: {
       return
     }
 
-    if (message.event === 'approval.needed' || message.event === 'approval.resolved') {
-      // Both the sidebar badge and an in-thread card are entitlement-scoped
-      // reads. WS carries ids only, so cache invalidation preserves that
-      // server decision instead of projecting approval content into a room.
-      void queryClient.invalidateQueries({ queryKey: approvalKeys.all })
-      return
-    }
 
     // A message changed in place, or its disclosure grant changed. Both are
     // content-free events: refetching the open thread applies the current
@@ -328,7 +372,7 @@ export const useAgentRealtime = (input: {
       })
       return
     }
-  }, [invalidateAgentCaches, queryClient])
+  }, [apiClient, invalidateAgentCaches, queryClient])
 
   // Read through a ref so a screen may rebuild its cache handler every render
   // without churning the shared socket's subscriber list.

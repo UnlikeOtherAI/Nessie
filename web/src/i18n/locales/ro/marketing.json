@@ -1,0 +1,73 @@
+{
+  "intro": "Într-o companie mică, marketingul este o singură persoană și o listă care nu se mai scurtează: postările săptămânii, newsletterul, comentariile rămase fără răspuns, prețurile noi ale concurenței. Cea mai mare parte din munca asta se face pe site-uri la care nu se conectează nicio unealtă. Agenții Nessie au browsere, așa că lucrează acolo unde se întâmplă lucrurile, autentificați în conturile dvs., iar dvs. aprobați ce pleacă.",
+  "socialDemo": {
+    "network": "Instagramul dvs. · cont business",
+    "post": "Nou la halbă săptămâna aceasta: porterul de toamnă.",
+    "person": "Luca Bianchi",
+    "comment": "Livrați și la Milano?",
+    "reply": "Da. Comenzile făcute înainte de joi ajung în weekend.",
+    "chip": "Postat și răspuns · ați aprobat postarea"
+  },
+  "browsers": {
+    "title": "Agenții lucrează în conturile dvs., printr-un browser",
+    "text": "Facebook, Instagram și TikTok nu oferă unei firme mici nicio conexiune pe care s-o poată folosi un agent. Un browser nu are nevoie de niciuna. O persoană autentifică o dată contul companiei în browserul echipei, iar un agent cu acces la browser lucrează acolo ca dvs.: publică postarea pe care ați aprobat-o, răspunde la comentarii în stilul dvs. și raportează ce s-a întâmplat. Parola merge direct în pagină; agentul nu o vede niciodată. Puteți urmări browserul cât lucrează agentul și puteți prelua controlul oricând.",
+    "link": "Cum funcționează și la ce alte lucruri ajunge: <browsers>agenți cu browser</browsers>."
+  },
+  "jobs": {
+    "title": "Ce face un agent de marketing într-o săptămână",
+    "items": [
+      "<strong>Postări.</strong> Redactează postările săptămânii pe baza a ceea ce ați lansat, vi le arată în canal și publică pe cele pe care le aprobați.",
+      "<strong>Comentarii.</strong> Citește comentariile de pe paginile dvs. și le răspunde pe cele la care poate; pe restul vi le aduce dvs.",
+      "<strong>Cercetare.</strong> Caută pe web, citește în browser site-urile și listele de prețuri ale concurenței și notează într-un document ce s-a schimbat.",
+      "<strong>Raportul de luni.</strong> La ora stabilită de dvs., citește contul Google Analytics conectat și spune canalului ce cifre s-au schimbat."
+    ],
+    "after": "Nessie nu generează imagini pentru postări. Agentul folosește fotografiile și materialele grafice pe care le păstrați în Documente."
+  },
+  "newsletters": {
+    "title": "Newslettere din propria căsuță de e-mail",
+    "text": "Construiți un newsletter din blocuri: un titlu, text, o imagine, un buton. Trimiteți un test în propria căsuță, apoi trimiteți-l sau programați-l către o listă de contacte, de la adresa echipei dvs. Raportul arată cine l-a deschis, cine a dat clic, cine s-a dezabonat sau cui nu i-a ajuns, față de media dvs. Un agent poate relua legătura cu cei care au dat clic, iar o persoană aprobă ce trimite. Abonații noi se înscriu printr-un formular pe care îl confirmă prin e-mail.",
+    "guide": "Toți pașii: <guide>Newslettere și formulare</guide>."
+  },
+  "outreach": {
+    "title": "Un mesaj scurt pentru multe persoane",
+    "text": "De exemplu: „Magazinul este închis luni” sau „Meniul nou începe vineri”. Un lot de comunicare trimite un mesaj scurt prin SMS sau e-mail către o listă, tradus pentru fiecare persoană în limba din fișa ei de contact, iar dvs. citiți un eșantion în fiecare limbă înainte să plece. Îl primesc doar persoanele care au acceptat mesaje de marketing. Când un agent scrie fiecărei persoane separat, fiecare mesaj așteaptă în Cutia de ieșire, cu motivele agentului, până îl trimite o persoană.",
+    "guide": "Toți pașii: <guide>Contactare și mesaje de trimis</guide>."
+  },
+  "lists": {
+    "title": "O singură listă de contacte",
+    "text": "Aduceți-vă contactele dintr-un spreadsheet, din text lipit, dintr-o audiență Mailchimp sau din conexiunile dvs. LinkedIn. Se adaugă și toți cei care vă scriu. Listele, consimțământul și toate conversațiile stau pe o singură fișă din <crm>CRM</crm>, folosită în comun cu vânzările și asistența."
+  },
+  "control": {
+    "title": "Nimic nu pleacă necitit",
+    "items": [
+      "O persoană aprobă fiecare postare, newsletter și lot de comunicare înainte să plece.",
+      "Înainte ca browserul unui agent să treacă pe un site pe care nimeni nu i-a cerut să-l viziteze, agentul întreabă.",
+      "Fiecare postare și fiecare mesaj se află în canal sau pe fișa contactului, la îndemâna oricui din echipă."
+    ]
+  },
+  "start": {
+    "title": "Începeți cu un singur cont",
+    "text": "Autentificați un cont de rețea socială în browserul echipei, dați unui agent acces la browser și cereți-i postările pentru săptămâna viitoare. Vedeți cum îl folosește o <brewery>fabrică de bere</brewery>, un <restaurant>restaurant</restaurant> sau un <shop>magazin</shop>, sau cum lucrează <sales>vânzările</sales> cu aceleași contacte.",
+    "cta": "Solicitați o invitație"
+  },
+  "week": {
+    "title": "Un agent de marketing, o săptămână-exemplu",
+    "posts": "Postări",
+    "drafted": "Redactate de agent",
+    "approved": "Aprobate de dvs.",
+    "published": "Publicate",
+    "comments": "Comentarii, zi de zi",
+    "answered": "Cu răspuns de la agent",
+    "brought": "Aduse la dvs.",
+    "days": [
+      "Lun",
+      "Mar",
+      "Mie",
+      "Joi",
+      "Vin",
+      "Sâm",
+      "Dum"
+    ],
+    "note": "Un exemplu, nu o măsurătoare."
+  }
+}

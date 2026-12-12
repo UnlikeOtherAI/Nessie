@@ -1,0 +1,258 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "An agent's answers are written by a model. Usually that is a model your organization offers through Nessie, paid for with team credits. Nessie Computer lets an agent use AI from a computer of yours instead: an AI plan you already pay for, or a model running on your own hardware.",
+      "The agent stays in Nessie either way: its instructions, tools, permissions and conversations do not move. Only the writing of each answer happens elsewhere."
+    ]
+  },
+  "kinds": {
+    "title": "Where the model runs",
+    "text": [
+      "Choose a connection based on where you want the model to process your requests."
+    ],
+    "terms": [
+      {
+        "term": "Your own AI plan: Codex or Claude Code",
+        "meaning": "Install and sign in to Codex or Claude Code on your computer. Nessie Computer hands requests to that program, which sends them to OpenAI or Anthropic for processing under your plan."
+      },
+      {
+        "term": "A model you host: Ollama or another model server",
+        "meaning": "Run Ollama or an OpenAI-compatible model server such as llama.cpp, LM Studio, vLLM or Strata on your hardware. Nessie Computer sends requests directly to that server, on the same machine or on your local network."
+      }
+    ],
+    "after": [
+      "In both cases Nessie still builds the request, so the agent's context — the conversation and what it read for the job — travels to that computer, and with a plan, on to OpenAI or Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Admin</strong> › <strong>AI models</strong> › <strong>AI on people’s own computers</strong>: whether people may use AI on their own computers at all. Organization owners and admins only.",
+      "On Mac and Windows, open Nessie Computer, choose the team at the top, then open the <strong>AI</strong> tab. Find Claude Code and Codex under <strong>On this computer</strong>, and the servers under <strong>Model servers</strong>.",
+      "The agent's <strong>Settings</strong> tab › <strong>Model</strong>, under <strong>Your computers</strong>: where you choose it.",
+      "<strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>AI inference provider</strong>: each computer's local models, with <strong>Pause local models</strong> and <strong>Disconnect local models</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "Nessie Computer installed on the computer and added to the team you work in. See <setup>Set up Nessie Computer</setup>.",
+      "For a plan: Codex or Claude Code installed and signed in on that computer.",
+      "For a model on your hardware, start Ollama or your model server and load the model you want before adding its address.",
+      "An agent you own. Only the computer's owner can choose its AI for their own agents."
+    ]
+  },
+  "allow": {
+    "title": "Allow AI on people’s own computers",
+    "text": [
+      "An organization owner or admin does this once. It allows the setup and nothing more: nobody's computer or model is chosen by it."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>AI models</strong>.",
+      "On <strong>AI on people’s own computers</strong>, switch on <strong>Let people use AI on their own computers</strong>. It now reads <strong>On for everyone</strong>.",
+      "To keep every team from changing it for itself, also switch on <strong>Lock AI on people’s own computers for every team</strong>."
+    ],
+    "after": [
+      "The row below it, named for the team you are working in, sets it for that team alone. To set it for another team, switch to that team first. A team cannot turn on what the organization turned off, and when the organization locks the setting, the team’s row is not shown.",
+      "If Nessie cannot check the setting, the switch is hidden. Select Retry in that row to check again."
+    ]
+  },
+  "plan": {
+    "title": "Use Codex or Claude Code",
+    "steps": [
+      "On the computer, sign in to Codex or Claude Code once: run <code>codex</code> or <code>claude</code> in a terminal.",
+      "Open Nessie Computer, choose the team, and open <strong>AI</strong>. Under <strong>On this computer</strong>, the program shows the account it is signed in to, and its switch is on.",
+      "In Nessie, open the agent's <strong>Settings</strong> › <strong>Model</strong>. Under <strong>Your computers</strong>, choose <strong>Codex on</strong> or <strong>Claude Code on</strong> and the computer's name.",
+      "Read the note under the field — your prompts and replies go to OpenAI or Anthropic under your plan — and save."
+    ],
+    "after": [
+      "More detail, including what to do when it is signed out: <agents>Run it on Codex or Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Nessie Computer's AI tab for one team: Claude Code signed in with its switch on, Codex not installed, no ChatGPT plans, and one model server, Studio GPU, online with the model it reports.",
+      "caption": "The AI tab shows what this computer offers the selected team: Claude Code and Codex on their own sign-ins, and the model servers you added."
+    }
+  },
+  "server": {
+    "title": "Add a model server",
+    "text": [
+      "Ollama on its usual port on the computer itself is found by itself. Any other server — or Ollama somewhere else — you add once, by its address."
+    ],
+    "steps": [
+      "On the computer, open Nessie Computer, choose the team, and open <strong>AI</strong>.",
+      "Under <strong>Model servers</strong>, press <strong>Add a model server</strong>.",
+      "<strong>Name</strong>: any name you will recognize, such as “Studio GPU”. It is the name in the agent's model list.",
+      "<strong>Server address</strong>: the address of its API, usually ending in <code>/v1</code>. A server on this computer at port 8080 is <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Where it runs</strong>: <strong>On this computer</strong>, or <strong>On my local network</strong> for another machine.",
+      "<strong>API key (optional)</strong>: only if your server asks for one.",
+      "Press <strong>Save server</strong>. When the server answers, it shows <strong>Online</strong> with the models it reports."
+    ],
+    "after": [
+      "<strong>Check connections</strong> asks every server again. <strong>Manage</strong> on a server changes its name, address or key, or removes it.",
+      "Nessie uses the models the server says it has, with the context size and image support it reports. The address should be a real model server on your hardware, not a relay to a cloud service; Nessie cannot tell the difference.",
+      "If <strong>Check connections</strong> still shows <strong>Offline</strong>, open the model server and verify that its address and port match. For a server on another computer, check the address from the machine running Nessie Computer."
+    ],
+    "figure": {
+      "alt": "Nessie Computer's AI tab, with the Model server form open: Name, Server address, Where it runs set to On this computer, and an optional API key.",
+      "caption": "Add a model server once per team on that computer. The agent's model list then shows each model it reports."
+    }
+  },
+  "network": {
+    "title": "A server on another machine",
+    "text": [
+      "Choose <strong>On my local network</strong> when the model runs on another machine, for example a GPU box in the office. Only the computer with Nessie Computer needs it; the server machine needs nothing from Nessie, but it must listen on an address that computer can reach, not only on its own loopback."
+    ],
+    "items": [
+      "Accepted: loopback, private addresses (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) and private IPv6 addresses (<code>fc00::/7</code>), or a name that resolves only to those.",
+      "Refused: public addresses, link-local addresses, and VPN ranges outside those, such as Tailscale's <code>100.x.x.x</code>. A name that resolves to a mix of private and public addresses is refused too.",
+      "The computer with Nessie Computer must be on and connected for the agent to use the server."
+    ]
+  },
+  "choose": {
+    "title": "Choose it for an agent",
+    "steps": [
+      "Open the agent's <strong>Settings</strong> tab and go to <strong>Model</strong>.",
+      "Open the model field. Under <strong>Your computers</strong>, choose the model; a model from a server you added is named after the server, such as “Studio GPU · qwen3:8b”. Typing in the field searches by either name.",
+      "Save. The agent's page then says where it runs."
+    ],
+    "after": [
+      "There is no approval on the computer: choosing and saving is the approval, and only the computer's owner can do it."
+    ]
+  },
+  "check": {
+    "title": "Check that it works",
+    "steps": [
+      "Ask the agent something short in its conversation.",
+      "Check that it answers, and that the conversation header or its page names the computer it runs on.",
+      "If it does not answer, read the message under its model field, the computer's <strong>AI that runs on this computer</strong> in <strong>Admin</strong> › <strong>Computers</strong>, and <strong>AI inference provider</strong> in your settings. The words are explained below."
+    ],
+    "after": [
+      "A computer that shows <strong>Online</strong> is not the same as its models being available: the connection and the model servers report separately. While Nessie Computer runs it keeps trying to reconnect by itself, so open it rather than disconnecting the computer or adding it again."
+    ]
+  },
+  "share": {
+    "title": "Let your team use it",
+    "text": [
+      "A team agent running on your computer answers your teammates only while you share that computer with everyone in the team: <strong>Everyone in</strong> your team, in the computer's <strong>Access</strong> menu in the Computers list or on its <strong>People</strong> tab. Your teammates then see “Runs on” the computer, shared with your team. Turn the share off and their next message waits for you.",
+      "Everyone shares the computer's capacity. A model server answers one request at a time unless its owner raises that. Claude Code or Codex on a computer answers four at once, and a ChatGPT plan two. Requests beyond that wait their turn; nobody goes first."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Online",
+        "meaning": "The model server answered and reported its models."
+      },
+      {
+        "term": "Offline",
+        "meaning": "Nessie Computer or the model server is not answering. A brief connection failure recovers automatically when the computer and model server are reachable again; you do not need to reconnect or choose the model again. If it stays offline, open Nessie Computer on that computer and check the server is running."
+      },
+      {
+        "term": "No models reported",
+        "meaning": "The server answered but listed no models. Load a model on it, then press <strong>Check connections</strong>."
+      },
+      {
+        "term": "Local model busy — new messages wait their turn",
+        "meaning": "Someone else's request is running on that computer. Yours runs next."
+      },
+      {
+        "term": "Local model not shared with your team",
+        "meaning": "The agent runs on a teammate's computer they have not shared with the team. Only they can share it."
+      },
+      {
+        "term": "Choose again",
+        "meaning": "The model changed or left the server. Choose it again in the agent's model field and save."
+      },
+      {
+        "term": "Signed out, Turned off on, Not on",
+        "meaning": "For Codex and Claude Code: sign in again, switch the program back on in Nessie Computer’s <strong>AI</strong> tab, or install the program. See <agents>Run it on Codex or Claude Code</agents>."
+      },
+      {
+        "term": "Paused",
+        "meaning": "Someone pressed <strong>Pause local models</strong>, or the computer's owner paused it. Resume it there."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "An agent on your computer never falls back to a cloud model. If the computer is off, the agent tells you why and waits.",
+      "Codex and Claude Code are not local models. They run in OpenAI's and Anthropic's cloud on your plan.",
+      "A computer added to two organizations keeps separate model servers and permissions for each.",
+      "Up to 32 model servers can be saved for each team on a computer.",
+      "Changing a server's address or removing it means choosing the agent's model again; it never moves to another server by itself."
+    ]
+  },
+  "chatgpt": {
+    "title": "Connect a ChatGPT plan",
+    "text": [
+      "If your installed Nessie Computer offers <strong>Add a ChatGPT plan</strong>, you can connect a ChatGPT account you own for your own agents. The sign-in and OpenAI requests stay on your computer. Hosted Nessie schedules the work and receives the replies."
+    ],
+    "steps": [
+      "Open Nessie Computer, choose your team, then open the <strong>AI</strong> tab.",
+      "Choose <strong>Add a ChatGPT plan</strong>. Give the connection a name you recognize, such as “ChatGPT OR Main” or “Work account”.",
+      "Choose <strong>Sign in with ChatGPT</strong> and follow any confirmation shown by your installed version.",
+      "Your browser opens OpenAI’s sign-in. Choose the account with the plan you want to use and finish signing in.",
+      "Return to Nessie Computer. When the plan shows <strong>Signed in</strong>, open Nessie’s <strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>AI plans</strong>.",
+      "Find your named ChatGPT connection and choose its <strong>Model</strong>. The list comes from the account signed in on your computer; for example, Sol, Terra or Luna appear only if that account offers them."
+    ],
+    "after": [
+      "If the browser does not open, read the red message in the dialog. <strong>Check again</strong> keeps the name you typed and retries the check. A computer update, server connection and account problem have different messages.",
+      "The connection works with hosted Nessie too: hosted Nessie does not sign in to OpenAI or receive your ChatGPT credentials. Your computer must remain on and connected.",
+      "Each connection has its own sign-in. Signing out removes that connection’s credentials from this computer. Background work stays off until you allow it explicitly.",
+      "The model choice applies to your private agents already using this connection, including your own Personal Assistant and Designer choices. If a task is using the connection, wait for it to finish and choose again. A connection without a model choice keeps its existing per-agent choices.",
+      "You can reach the same model control from <strong>Admin</strong> › <strong>Computers</strong>: open the computer and its ChatGPT plans. Your account credentials and OpenAI requests remain on Nessie Computer when you change the model in Nessie."
+    ]
+  },
+  "dictation": {
+    "title": "Local English dictation",
+    "text": [
+      "In the native Nessie app, open <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. If <strong>Local English dictation</strong> is available on your device, download its model and allow microphone access when you first record. Use the microphone in a conversation to dictate and review the text before sending.",
+      "On Mac and Windows builds with <strong>Nessie Dictation</strong> in the avatar menu, choose it to open the dictation window. On Mac you can also look under <strong>Nessie</strong> › <strong>Tools</strong> for <strong>Dictation</strong>. Use a native app to set up local dictation from the browser.",
+      "Recognition runs on your device. A download continues while the app is open and resumes when you reopen it. The app checks the files before making the model available."
+    ]
+  },
+  "article": {
+    "caption": "An English recording becomes an editable draft.",
+    "limits": "Check the download size and device requirements in the app. What you send follows the conversation’s usual access rules.",
+    "guide": "Set up local dictation",
+    "cta": "Download Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Dictate into a text field on your phone",
+    "text": [
+      "If your installed Nessie app offers <strong>Keyboard setup</strong> in Dictation, download the model and allow microphone access in Nessie first. Open <strong>Keyboard setup</strong> to enable the keyboard.",
+      "On Android, enable <strong>Nessie Dictation</strong> in the phone’s keyboard settings and select it in a text field. Tap <strong>Dictate</strong>, speak, then tap <strong>Stop and insert</strong>. If you see <strong>Allow microphone</strong> or <strong>Set up dictation</strong>, open it to finish setup in Nessie.",
+      "On iPhone, add <strong>Nessie Dictation</strong> under <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> and turn on <strong>Allow Full Access</strong> for dictation. Select it with the globe key in a normal text field. Choose <strong>Dictate in Nessie</strong>, record in Nessie, then return and tap the transcript within two minutes to insert it."
+    ]
+  },
+  "dictationAppearance": "On Windows and Mac, choose a theme in Your settings → Appearance → Colors. The Dictation window and recording bar update while they’re open. Dictation opened from Nessie on iOS or Android uses the same theme too.",
+  "dictationLibrary": {
+    "title": "Notes, Dictionary and models",
+    "items": [
+      "On Mac or Windows, open <strong>Notes</strong> › <strong>New note</strong> to transcribe what the microphone hears. Choose <strong>Stop and save</strong>, then rename or copy the note. Notes stay on this computer.",
+      "Open <strong>Dictionary</strong> and choose <strong>Add word</strong>. Enter your preferred spelling and, if needed, the spellings dictation usually produces. Dictation and Notes use those replacements on this device.",
+      "Under <strong>Settings</strong> › <strong>Models</strong>, choose <strong>Your languages</strong> and compare the models’ grades. A dash means there is no measurement. Choose <strong>Download</strong> for a compatible model, then <strong>Use</strong>. Phones use the English model."
+    ],
+    "text": [
+      "Open the dictation window on Mac or Windows. Use these tools when they appear in the sidebar or under <strong>Settings</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Use dictation in other desktop apps",
+    "steps": [
+      "On first use, choose <strong>Enable in any app</strong> for the global shortcut or <strong>Only in Nessie</strong>. Change it later under <strong>Settings</strong> › <strong>General</strong> › <strong>Use dictation in any app</strong> in the dictation window.",
+      "On Mac, choose <strong>Open Accessibility settings</strong> and allow Nessie to type into other apps. If recording fails, check microphone access in your system settings.",
+      "Put the cursor in the app you want to type in and use the shortcut shown in Dictation settings. To set a modifier-only shortcut, choose <strong>Change</strong>, press Alt+Shift on Windows or Option+Shift on Mac, then release both keys."
+    ],
+    "after": [
+      "Use <strong>History</strong> to find and copy a transcript. To change how long it’s kept, open <strong>Settings</strong>. On supported Apple builds, the history screen shows whether text is syncing through iCloud. Deletions sync too. Audio stays on the device.",
+      "On Mac and Windows, compatible local apps can use the dictation service. In <strong>Voice and audio</strong> › <strong>Other apps</strong>, turn access off or make a new key."
+    ],
+    "text": [
+      "When you see <strong>Enable in any app</strong> on Mac or Windows, you can set up dictation in the app at your cursor."
+    ]
+  }
+}

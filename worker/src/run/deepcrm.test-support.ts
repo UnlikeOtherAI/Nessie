@@ -1,3 +1,4 @@
+import { prepareActorHumanAuthority, type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   fingerprintMcpToolDescriptor,
@@ -7,6 +8,7 @@ import type { McpToolResult } from '@nessie/mcp-client'
 import type { DeepCrmMcpIdentityService, LedgerAttribution } from '@nessie/runtime'
 import type { AuthorizedActionContext, DeepCrmGuideText } from '@nessie/schemas'
 
+import { matchesScopeWhere } from './channel-scope.test-support.js'
 import type { DeepCrmRunOptions } from './deepcrm-toolset.js'
 import type { DeepCrmToolCaller } from './deepcrm-transport.js'
 
@@ -27,6 +29,9 @@ export const CHANNEL = '10000000-0000-4000-8000-000000000008'
 export const RUN = '10000000-0000-4000-8000-000000000009'
 export const TASK = '10000000-0000-4000-8000-00000000000a'
 export const THREAD = '10000000-0000-4000-8000-00000000000b'
+export const PROJECT = '10000000-0000-4000-8000-00000000000c'
+export const OTHER_PROJECT = '10000000-0000-4000-8000-00000000000d'
+export const OTHER_CHANNEL = '10000000-0000-4000-8000-00000000000e'
 
 export const UOA_ORG = 'uoa-org-1'
 export const UOA_TEAM = 'uoa-team-sales'
@@ -69,6 +74,19 @@ export type FakeDeepCrmDb = {
   toolPolicy: Record<string, boolean> | null
 }
 
+type ProjectScopeQuery = Record<string, unknown>
+type ChannelScopeQuery = Record<string, unknown>
+const fixtureProjects = [{ id: PROJECT, organizationId: ORG, teamId: TEAM, teams: [], deletedAt: null },
+  { id: OTHER_PROJECT, organizationId: ORG, teamId: OTHER_TEAM, teams: [], deletedAt: null }]
+const fixtureChannels = [{ id: CHANNEL, projectId: PROJECT }, { id: OTHER_CHANNEL, projectId: OTHER_PROJECT }]
+  .map(channel => ({ ...channel, organizationId: ORG, deletedAt: null,
+    project: fixtureProjects.find(project => project.id === channel.projectId) }))
+// Evaluate the canonical query, including nested conjunctions and the legacy anchor relation.
+const matchingProjects = (where: ProjectScopeQuery) =>
+  fixtureProjects.filter(project => matchesScopeWhere(project, where))
+const matchingChannels = (where: ChannelScopeQuery) =>
+  fixtureChannels.filter(channel => matchesScopeWhere(channel, where))
+
 /** The rows as `buildMcpToolset` selects them, on the managed public `deep-crm` catalog entry. */
 export const fakeDeepCrmDb = (
   rows: DeepCrmRowSeed[],
@@ -86,14 +104,25 @@ export const fakeDeepCrmDb = (
   const enabledTeams = options.enabledTeams ?? [TEAM]
   const users = options.users ?? { [PERSON]: 'Ondrej', [COLLEAGUE]: 'Jana' }
   db.prisma = {
-    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organization: { findUnique: async () => ({ externalOrgId: UOA_ORG }) },
     organizationMember: {
       findUnique: async () => ({ role: 'member', deactivatedAt: null }),
       findFirst: async () => ({ id: 'member-1' }),
     },
-    teamMember: { findMany: async () => [{ teamId: TEAM }, { teamId: OTHER_TEAM }] },
-    projectMember: { findMany: async () => [] },
-    channelMember: { findMany: async () => [{ channelId: CHANNEL }] },
+    teamMember: { findMany: async ({ where }: { where: {
+      userId: string; teamId?: string | { in: string[] }; team: { project: { organizationId: string } }
+    } }) => users[where.userId] && where.team.project.organizationId === ORG
+      ? [TEAM, OTHER_TEAM].filter(teamId => where.teamId === undefined || where.teamId === teamId
+        || (typeof where.teamId === 'object' && where.teamId.in.includes(teamId))).map(teamId => ({ teamId }))
+      : [] },
+    projectMember: { findMany: async ({ where }: { where: { userId: string; project: ProjectScopeQuery } }) =>
+      users[where.userId] ? matchingProjects(where.project).map(project => ({ projectId: project.id })) : [] },
+    channelMember: { findMany: async ({ where }: { where: { userId: string; channel: ChannelScopeQuery } }) =>
+      users[where.userId] ? matchingChannels(where.channel).map(channel => ({ channelId: channel.id })) : [] },
+    project: { findMany: async ({ where }: { where: ProjectScopeQuery }) =>
+      matchingProjects(where).map(project => ({ id: project.id })) },
+    channel: { findMany: async ({ where }: { where: ChannelScopeQuery }) =>
+      matchingChannels(where).map(channel => ({ id: channel.id })) },
     agent: { findUnique: async () => ({ toolPolicy: db.toolPolicy }) },
     user: {
       findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
@@ -133,7 +162,7 @@ export const fakeDeepCrmDb = (
             scopeId: row.teamId ?? TEAM,
             transportConfig: { transport: 'http', url: MCP_URL },
             catalogEntry: {
-              label: 'DeepCRM', name: 'deep-crm', visibility: 'public',
+              label: 'DeepCRM', name: 'deep-crm', visibility: 'public', organizationId: null,
               integratedProducts: [{ slug: 'deep-crm' }],
               authMethod: 'bearer', authConfig: { method: 'bearer' },
               defaultTransportConfig: { transport: 'http', url: MCP_URL, statelessMcp: true },
@@ -144,6 +173,7 @@ export const fakeDeepCrmDb = (
     connectorUsageEvent: { create: async () => { db.usage += 1; return {} } },
     // A private connector beside DeepCRM resolves its credential the ordinary way.
     mcpServerInstance: {
+      findMany: async () => [],
       findUnique: async ({ where }: { where: { id: string } }) => ({
         id: where.id, credentialRef: null, scopeId: ORG, scopeType: 'organization',
         catalogEntry: { authMethod: 'none', authConfig: { method: 'none' } },
@@ -195,6 +225,29 @@ export const actorContext = (input: {
   ...(input.approval ? { approval: input.approval } : {}),
 }) as unknown as AuthorizedActionContext
 
+/** Explicit live authority boundary for connector unit fixtures. Protocol and
+ * custody verification have their own real-database and runtime suites. */
+export const prepareDeepCrmTestActor = async (
+  input: Parameters<typeof actorContext>[0], selectedTeamId = TEAM,
+): Promise<AuthorizedActionContext> => {
+  const actor = actorContext(input)
+  actor.tenant.teamId = selectedTeamId as AuthorizedActionContext['tenant']['teamId']
+  if (input.identity === undefined && actor.actionContext.uoaIdentity) {
+    actor.actionContext.uoaIdentity.teamId = selectedTeamId === TEAM ? UOA_TEAM : `uoa-${selectedTeamId}`
+  }
+  const userId = actor.actionContext.effectiveUserId
+    ?? (actor.actor.actorType === 'user' ? actor.actor.actorId : null)
+  if (!userId) return actor
+  const allowed = { status: 'allowed' as const, recheckBy: new Date(Date.now() + 60_000),
+    entitlements: { kind: 'uoa' as const, organizationId: ORG, organizationRole: 'member',
+      teamIds: [TEAM, OTHER_TEAM], teamRoles: {}, userId } }
+  const admission = Object.assign(async () => allowed, {
+    prepare: async () => ({ decision: allowed, receipt: {} as HumanAuthorityReceipt }),
+    consume: async () => allowed,
+  }) as HumanAuthorityAdmission
+  return (await prepareActorHumanAuthority(admission, actor)).actorContext ?? actor
+}
+
 export type RecordedCall = { kind: 'tool' | 'list'; call: Record<string, unknown> }
 
 /** A DeepCRM caller that records what it was asked to sign. */
@@ -203,6 +256,7 @@ export const recordingIdentity = (options: { refuse?: Error } = {}) => {
   const identity: DeepCrmMcpIdentityService = {
     appCredentialHeaders: () => ({ Authorization: 'Bearer dck_test_key_000000000000000000000000' }),
     humanToolCallHeaders: async () => { throw new Error('a person\'s own headers are never used here') },
+    subjectToolCallHeaders: () => { throw new Error('a subject’s own act is never an agent’s call') },
     agentToolCallHeaders: async (call) => {
       calls.push({ kind: 'tool', call: call as unknown as Record<string, unknown> })
       if (options.refuse) throw options.refuse
@@ -232,6 +286,8 @@ export const runOptions = (input: {
   callTool?: DeepCrmToolCaller
   extra?: Partial<DeepCrmRunOptions>
 }): DeepCrmRunOptions => ({
+  readPeople: async userIds => new Map(userIds.map(id => [id,
+    id === PERSON ? 'Ondrej' : id === COLLEAGUE ? 'Jana' : null])),
   connection: { identity: input.identity, mcpUrl: MCP_URL },
   run: {
     runId: RUN, taskId: TASK, threadId: THREAD, messageId: 'message-1', interactive: true, agentName: 'Sales Assistant',

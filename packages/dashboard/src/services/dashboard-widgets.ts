@@ -21,6 +21,10 @@ import {
 } from '@nessie/schemas'
 import { assertDashboardAccess } from '../index.js'
 import {
+  dashboardSourceWhere, assertDashboardSourcesFitAudience, assertDashboardSourcesReadableForViewer,
+  assertDashboardContentReadable,
+} from './dashboard-source-access.js'
+import {
   DashboardServiceError,
   readStoredWidgetSpec,
   type DashboardContext,
@@ -87,8 +91,7 @@ export const addWidget = async (
   const source = await prisma.dashboardDataSource.findFirst({
     where: {
       id: definition.sourceId,
-      organizationId: actor.organizationId,
-      archivedAt: null,
+      ...dashboardSourceWhere(context),
     },
     select: { id: true, outputColumns: true },
   })
@@ -99,6 +102,8 @@ export const addWidget = async (
   // A widget may only name fields its source declares — checked here as well as
   // at read time, because the source's columns can change under a stored widget.
   assertBindableWidget(definition, source.outputColumns as unknown as DashboardOutputColumn[])
+  const owner = await prisma.dashboard.findFirstOrThrow({ where: { id: input.dashboardId } })
+  await assertDashboardSourcesFitAudience(context, owner, [definition.sourceId])
 
   return prisma.dashboardWidget.create({
     data: {
@@ -144,13 +149,15 @@ export const updateWidget = async (
 
   const definition = WidgetDefinitionSchema.parse(input.definition)
   const source = await prisma.dashboardDataSource.findFirst({
-    where: { id: definition.sourceId, organizationId: actor.organizationId, archivedAt: null },
+    where: { ...dashboardSourceWhere(context), id: definition.sourceId },
     select: { outputColumns: true },
   })
   if (!source) {
     throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
   }
   assertBindableWidget(definition, source.outputColumns as unknown as DashboardOutputColumn[])
+  const owner = await prisma.dashboard.findFirstOrThrow({ where: { id: existing.dashboardId } })
+  await assertDashboardSourcesFitAudience(context, owner, [definition.sourceId])
 
   return prisma.dashboardWidget.update({
     where: { id: existing.id },
@@ -358,32 +365,54 @@ export const loadWidgetProjection = async (
 
   const widget = await context.prisma.dashboardWidget.findFirst({
     where: { id: input.widgetId, organizationId: context.actor.organizationId },
-    include: { source: true, dashboard: { select: { presentation: true, projectId: true } } },
+    include: { source: true, dashboard: { select: {
+      presentation: true, projectId: true, project: { select: { archivedAt: true } },
+    } } },
   })
   if (!widget) {
     throw new DashboardServiceError(404, 'DASHBOARD_WIDGET_NOT_FOUND', 'widget not found')
   }
 
-  const dataset = widget.source.latestDatasetId
+  await assertDashboardContentReadable(context, {
+    id: widget.dashboardId, organizationId: context.actor.organizationId, ...widget.dashboard,
+  })
+  await assertDashboardSourcesReadableForViewer(context, {
+    id: widget.dashboardId, organizationId: context.actor.organizationId, projectId: widget.dashboard.projectId,
+  }, [widget.sourceId])
+
+  const datasetId = widget.dashboard.project.archivedAt
+    ? widget.archivedProjectDatasetId : widget.source.latestDatasetId
+  const dataset = datasetId
     ? await context.prisma.dashboardDataset.findFirst({
       where: {
-        id: widget.source.latestDatasetId,
+        id: datasetId,
         organizationId: context.actor.organizationId,
+        sourceId: widget.sourceId,
       },
       select: { attachmentId: true, fetchedAt: true },
     })
     : null
 
+  const frozen = widget.dashboard.project.archivedAt && widget.archivedProjectSource
+    ? widget.archivedProjectSource as {
+      outputColumns: unknown; lastValidatedAt: string | null; lastErrorCode: string | null
+      refreshMode: string; intervalMinutes: number | null; kind: string
+    }
+    : null
+  const projectedSource = { ...widget.source, latestDatasetId: datasetId,
+    ...(frozen ? { outputColumns: frozen.outputColumns, lastErrorCode: frozen.lastErrorCode,
+      refreshMode: frozen.refreshMode, intervalMinutes: frozen.intervalMinutes, kind: frozen.kind,
+      lastValidatedAt: frozen.lastValidatedAt ? new Date(frozen.lastValidatedAt) : null } : {}) }
   return buildWidgetProjection(
     {
       widget,
       projectId: widget.dashboard.projectId,
-      source: widget.source,
+      source: projectedSource,
       dataset,
       loadDataset: input.loadDataset,
       dashboardPresentation: widget.dashboard.presentation,
     },
-    options,
+    { ...options, ...(widget.dashboard.project.archivedAt ? { now: widget.dashboard.project.archivedAt } : {}) },
   )
 }
 
@@ -417,17 +446,28 @@ export const loadSnapshotProjection = async (
   if (!snapshot) {
     throw new DashboardServiceError(404, 'DASHBOARD_SNAPSHOT_NOT_FOUND', 'snapshot not found')
   }
+  const datasetOwner = await context.prisma.dashboardDataset.findFirst({
+    where: { id: snapshot.datasetId, organizationId: context.actor.organizationId },
+    select: { sourceId: true },
+  })
+  if (!datasetOwner) throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
   // A snapshot carries a dashboard id, not a relation, so the project is a
   // second read. The frozen data is the snapshot's; the *address* is the
   // dashboard's, and a dashboard can move between projects after a freeze —
   // so this reads the dashboard now rather than trusting a copy taken then.
   const owner = await context.prisma.dashboard.findFirst({
     where: { id: snapshot.dashboardId, organizationId: context.actor.organizationId },
-    select: { projectId: true },
+    select: { projectId: true, presentation: true },
   })
   if (!owner) {
     throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
   }
+  await assertDashboardContentReadable(context, {
+    id: snapshot.dashboardId, organizationId: context.actor.organizationId, ...owner,
+  })
+  await assertDashboardSourcesReadableForViewer(context, {
+    id: snapshot.dashboardId, organizationId: context.actor.organizationId, projectId: owner.projectId,
+  }, [datasetOwner.sourceId])
 
   const base = {
     widgetId: snapshot.widgetId,

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Approve a program's scheduled entry",
+  "changes": [
+    "When a connected program asks to record a due scheduled entry, the schedule page shows the exact date, account and amounts for you to approve or decline.",
+    "Approving records the entry once. A request made before the schedule changed cannot be approved."
+  ]
+}

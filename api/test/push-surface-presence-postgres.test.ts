@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { recordPushSurfacePresence } from '../src/sections/identity/services/push-surface-presence.js'
+import { recordPushSurfacePresence } from '../src/services/push-surface-presence.js'
 
 // Integration test against the local Postgres (see AGENTS.md). The push-surface
 // heartbeat upsert must survive an out-of-order or concurrent heartbeat for the

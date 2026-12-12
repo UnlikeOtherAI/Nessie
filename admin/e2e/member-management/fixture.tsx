@@ -1,7 +1,11 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import type { PropsWithChildren } from 'react'
+import { SectionFeatureGate } from '../../src/layouts/admin-shell/SectionFeatureGate'
+import { useMainNavigation } from '../../src/navigation/useMainNavigation'
+import { BrowserRouter, Link, useLocation } from 'react-router-dom'
+import { configurableTeamSections, type TeamSectionPolicy } from '@nessie/schemas'
 import type {
   AutomaticMembershipResponse,
   TeamMemberRecord,
@@ -10,14 +14,26 @@ import type {
 } from '@nessie/schemas'
 
 import { MembersRosterPanel } from '../../src/components/features/settings/MembersRosterPanel'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import { AlertsBell } from '../../src/layouts/admin-shell/AlertsBell'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
 import { FocusModeProvider } from '../../src/providers/FocusModeProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
 
 const params = new URLSearchParams(location.search)
+
+const SessionReady = ({ children }: PropsWithChildren) => {
+  const { sessionState } = useAuthSession()
+  return sessionState === 'loading' ? null : children
+}
+const MemberNavigation = () => {
+  const entries = useMainNavigation()
+  const { pathname } = useLocation()
+  return <><nav>{entries.map(item => <Link key={item.id} to={item.to}>{item.destination.title}</Link>)}</nav>
+    <SectionFeatureGate><output aria-label="Opened section">{pathname}</output></SectionFeatureGate></>
+}
 const scope = params.get('scope') === 'organization' ? 'organization' : 'team'
 // The team a team-scoped roster shows. By default the session's working team;
 // `?otherTeam` is a team the viewer reads without working in it, whose reads
@@ -26,20 +42,36 @@ const DESIGN_ID = '10000000-0000-4000-8000-000000000017'
 const SALES_ID = '10000000-0000-4000-8000-000000000019'
 const SALES_RULE_ID = '10000000-0000-4000-8000-000000000020'
 
-// Every case but one runs signed out, as it always has. `?signedIn` is the one
-// that needs a session: an instance with automatic team access switched on,
-// which is what offers the Automatic team access tab at all.
+// A team's roster runs signed out, as it always has. `?signedIn` is a session
+// on an instance with automatic team access switched on, which is what offers
+// the Automatic team access tab at all.
+//
+// The organisation's roster always carries a session, as it does in the app:
+// it is handed no team, so its invitation form sends to the working team the
+// session names — Design, from the sign-in provider's directory (`?uoaActive`)
+// or from the person's own memberships.
 const TOKEN_KEY = 'nessie.admin.token'
-if (params.has('signedIn')) {
+const automaticAccess = params.has('signedIn') || params.has('uoaActive')
+if (automaticAccess || scope === 'organization') {
   const me = {
-    auth: { autoRedirectToSso: false, providerId: 'uoa', providerType: 'local-bootstrap' as const },
+    auth: { autoRedirectToSso: false, providerId: 'uoa',
+      providerType: params.has('uoaActive') ? 'uoa' as const : 'local-bootstrap' as const },
     context: {
+      ...(params.has('memberView') ? { allowedSections: ['dev', 'comms'] } : {}),
       bootstrapMode: false,
       organizationId: '10000000-0000-4000-8000-000000000021',
       projectId: '10000000-0000-4000-8000-000000000022',
       teamId: DESIGN_ID,
     },
-    features: { automaticMembership: true },
+    features: { automaticMembership: automaticAccess },
+    ...(params.has('uoaActive') ? { uoaTeams: [{ active: true,
+      label: 'Design', organizationId: '10000000-0000-4000-8000-000000000021',
+      teamId: 'uoa-design-team' }] } : {}),
+    ...(scope === 'organization' && !params.has('uoaActive') ? { memberships: [{
+      organizationId: '10000000-0000-4000-8000-000000000021', organizationName: 'Parity',
+      projects: [{ projectId: '10000000-0000-4000-8000-000000000022', projectName: 'General',
+        teams: [{ teamId: DESIGN_ID, teamName: 'Design' }] }],
+    }] } : {}),
     session: { issuedAt: '2026-09-12T10:00:00.000Z', sessionId: 'member-management-e2e' },
     user: {
       displayName: 'Ada Admin', email: 'ada@example.test', id: '10000000-0000-4000-8000-000000000023',
@@ -50,7 +82,7 @@ if (params.has('signedIn')) {
   window.localStorage.setItem(TOKEN_KEY, 'member-management-e2e')
   window.fetch = async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : String(input), location.origin)
-    if (url.pathname === '/api/v1/identity/auth/me') return Response.json({ data: me })
+    if (url.pathname === '/api/auth/me') return Response.json({ data: me })
     return networkFetch(input, init)
   }
 } else {
@@ -151,10 +183,17 @@ const people = (url: URL) => {
     meta: { hasMore: false, limit: 25, total: rows.length },
   }
 }
+const sectionDefaults = new Set(configurableTeamSections)
+const memberOverrides = new Map<string, TeamSectionPolicy['overrides']>()
+const sectionPolicy = (url: URL) => ({ defaults: [...sectionDefaults],
+  overrides: memberOverrides.get(url.searchParams.get('subject') ?? '') ?? {} })
+
 const getPage = async (path: string) => {
   calls.push({ method: 'GET', path })
   const url = new URL(path, location.origin)
+  if (url.pathname === '/api/v1/identity/team/section-access') return sectionPolicy(url)
   if (url.pathname === '/api/v1/identity/people') return people(url)
+  if (url.pathname === '/api/v1/billing-platform/billing/capability') return { canManageBilling: !params.has('billingReadOnly') }
   if (url.pathname === '/api/v1/messaging/alerts') return alerts
   if (url.pathname === '/api/v1/messaging/alerts/summary') {
     return {
@@ -172,10 +211,6 @@ const getPage = async (path: string) => {
     return page([{ uoaSub: 'subject-ondrej', displayName: 'Ondřej Novák' }],
       { addMember: !readOnly && !noPermissions, searchMemberCandidates: true })
   }
-  if (path.includes('/member-invitation-targets')) return page([
-    { id: 'team-external', name: 'Design' }, { id: 'team-research', name: 'Research' },
-  ],
-    { createInvitation: !readOnly && !noPermissions })
   if (url.pathname.endsWith('/teams')) {
     if (fail === 'access') throw new Error('Directory unavailable')
     return page([{ id: 'team-external', name: 'Design', hasAccess: access }], { changeTeamAccess: !readOnly && !noPermissions })
@@ -188,12 +223,40 @@ const mutate = (method: string) => async (target: string, body?: Record<string, 
   const url = new URL(target, location.origin)
   const path = url.pathname
   calls.push({ method, path, body, team: url.searchParams.get('team') })
+  if (path === '/api/v1/identity/team/section-access' && method === 'PATCH') {
+    const section = configurableTeamSections.find(id => id === body?.section)
+    if (!section || url.searchParams.get('teamId') !== team.id || readOnly) throw new Error('Access denied')
+    const subject = url.searchParams.get('subject')
+    if (subject) {
+      const overrides = memberOverrides.get(subject) ?? {}
+      if (typeof body?.allowed === 'boolean') overrides[section] = body.allowed
+      else delete overrides[section]
+      memberOverrides.set(subject, overrides)
+    } else if (body?.allowed === false) sectionDefaults.delete(section)
+    else sectionDefaults.add(section)
+    return sectionPolicy(url)
+  }
   if (params.has('slow')) await new Promise((done) => window.setTimeout(done, 150))
   if (fail === 'role' && path.endsWith('/role')) {
     throw new ApiClientError('Your permission to change this role has changed. Reload members and try again.', 'FORBIDDEN', 403)
   }
   if (fail === 'invite' && (path.endsWith('/invitations') || path.endsWith('/member-invitations'))) {
     throw new ApiClientError('Your permission to send invitations has changed. Reload members and try again.', 'FORBIDDEN', 403)
+  }
+  if (fail === 'setup' && method === 'POST' &&
+    ['/resend', '/invitations', '/member-invitations', '/members'].some((suffix) => path.endsWith(suffix))) {
+    throw new ApiClientError('Add or update a payment method.', 'BILLING_SETUP_REQUIRED', 402)
+  }
+  if (fail === 'billing' && method === 'POST' && path.endsWith('/resend')) {
+    throw new ApiClientError('Review Credits and billing.', 'MEMBER_BILLING_REQUIRED', 402)
+  }
+  if (fail === 'payment' && method === 'POST' && path.endsWith('/resend')) {
+    throw new ApiClientError('Complete the seat payment.', 'SEAT_PAYMENT_REQUIRED', 402)
+  }
+  if ((fail === 'seats' || fail === 'payment') && method === 'POST' &&
+    ['/invitations', '/member-invitations', '/members'].some((suffix) => path.endsWith(suffix))) {
+    if (fail === 'payment') throw new ApiClientError('Complete the seat payment.', 'SEAT_PAYMENT_REQUIRED', 409)
+    throw new ApiClientError('All seats are in use.', 'SEAT_CAPACITY_EXCEEDED', 409)
   }
   if (path.endsWith('/role')) members = members.map((member) => path.includes('/organization/members/')
     ? { ...member, orgRole: String(body?.role) }
@@ -205,9 +268,9 @@ const mutate = (method: string) => async (target: string, body?: Record<string, 
   else if (path.endsWith('/revoke')) invitations = []
   else if (path.endsWith('/invitations') || path.endsWith('/member-invitations')) {
     const email = String(body?.email)
-    const teams = { 'team-external': 'Design', 'team-research': 'Research' } as Record<string, string>
-    // The organisation form names its teams; the team form invites into the
-    // fixture's one team.
+    const teams = { [DESIGN_ID]: 'Design', 'team-external': 'Design' } as Record<string, string>
+    // The organisation form names the current team; the team form sends to
+    // the roster's named team.
     const teamIds = Array.isArray(body?.teamIds) ? body.teamIds as string[] : ['team-external']
     for (const teamId of teamIds) {
       // UOA, not this fixture or Nessie, owns the one-actionable-invitation rule
@@ -236,16 +299,19 @@ const client = { getPage, get: getPage, post: mutate('POST'), put: mutate('PUT')
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Fixture root missing')
 document.documentElement.dataset.theme = 'sandstone'
+// The roster's words come from the catalogs, which nothing else on this page loads.
+await initializeLocalization()
 createRoot(root).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider><ApiClientProvider client={client}><FocusModeProvider><BrowserRouter>
       {/* The shell's toast surface, which the roster's confirmations go through. */}
-      <ToastProvider>
-        <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
+      <SessionReady><ToastProvider>
+        {params.has('memberView') ? <MemberNavigation /> : <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
           <div className="flex justify-end p-3"><AlertsBell /></div>
-          <MembersRosterPanel scope={scope} {...(scope === 'team' ? { team } : {})} />
-        </main>
-      </ToastProvider>
+          {/* `scope=organization` is the administrator's Everyone tab alone; otherwise the team's roster. */}
+          <MembersRosterPanel organisation={scope === 'organization'} {...(scope === 'team' ? { team } : {})} />
+        </main>}
+      </ToastProvider></SessionReady>
     </BrowserRouter></FocusModeProvider></ApiClientProvider></AuthSessionProvider>
   </QueryClientProvider>,
 )

@@ -6,7 +6,7 @@
  * Two separate problems are solved here:
  *
  *  1. **Script and navigation.** Anything that can execute or exfiltrate is
- *     removed outright: script/style/iframe/object/form and every `on*`
+ *     removed outright: script/iframe/object/form and every `on*`
  *     handler, plus `javascript:`/`data:`/`vbscript:` URLs on the attributes
  *     that survive.
  *  2. **Remote content.** A remote image in an email is a tracking pixel by
@@ -31,23 +31,23 @@
  * DOMPurify.
  */
 import sanitizeHtml from 'sanitize-html'
+import { EMAIL_PRESENTATION_STYLES, sanitizeEmailStylesheet } from './email-presentation.js'
 
 const ALLOWED_TAGS = [
   'a', 'abbr', 'b', 'blockquote', 'br', 'caption', 'code', 'col', 'colgroup',
   'dd', 'div', 'dl', 'dt', 'em', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i',
   'img', 'li', 'ol', 'p', 'pre', 's', 'small', 'span', 'strong', 'sub', 'sup',
-  'table', 'tbody', 'td', 'tfoot', 'th', 'thead', 'tr', 'u', 'ul',
+  'table', 'tbody', 'td', 'tfoot', 'th', 'thead', 'tr', 'u', 'ul', 'style',
 ]
 
 /**
  * Elements whose *content* is removed with them, not just their tags.
- * `script`/`style`/`textarea`/`option`/`xmp` are sanitize-html's default
- * non-text set and must stay; the rest extend the same treatment to the
- * metadata and foreign-content elements the old allowlist already gutted.
+ * Scripts, input text and foreign-content elements lose their content.
+ * Embedded CSS is handled separately by the presentation grammar.
  */
 const NON_TEXT_TAGS = [
-  'script', 'style', 'textarea', 'option', 'xmp',
-  'head', 'title', 'noscript', 'template', 'svg', 'math',
+  'script', 'textarea', 'option', 'xmp',
+  'title', 'noscript', 'template', 'svg', 'math',
 ]
 
 /**
@@ -62,13 +62,13 @@ const SAFE_URL = new RegExp(`^(?:${ALLOWED_SCHEMES.join('|')}):`, 'i')
 
 const stripDangerousElements = (html: string): string => {
   let out = html
-  for (const tag of NON_TEXT_TAGS) {
-    out = out.replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}\\s*>`, 'gi'), '')
-    // An unclosed dangerous element would otherwise survive as a bare tag.
+  for (const tag of [...NON_TEXT_TAGS, 'style', 'head']) {
+    // Strip unclosed trailing style/head/dangerous blocks too, not just complete pairs.
+    out = out.replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?(?:<\\/${tag}\\s*>|$)`, 'gi'), ' ')
     out = out.replace(new RegExp(`<\\/?${tag}\\b[^>]*>`, 'gi'), '')
   }
-  // Comments can hide conditional markup that some clients still evaluate.
-  return out.replace(/<!--[\s\S]*?-->/g, '')
+  // Comments (including truncated conditional comments) must never leak CSS or text.
+  return out.replace(/<!--[\s\S]*?(?:-->|$)/g, '')
 }
 
 export type SanitizeResult = {
@@ -77,13 +77,34 @@ export type SanitizeResult = {
   blockedRemoteContent: boolean
 }
 
-export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeResult => {
+export type SanitizeEmailHtmlOptions = {
+  /**
+   * Outbound HTML Nessie authored itself (the company signature) keeps its
+   * http(s) pictures: withholding them protects a reader from a sender's
+   * tracking pixels, and here Nessie is the sender.
+   */
+  keepRemoteImages?: boolean
+}
+
+export const sanitizeEmailHtml = (
+  input: string | null | undefined,
+  options: SanitizeEmailHtmlOptions = {},
+): SanitizeResult => {
   if (!input) return { blockedRemoteContent: false, html: '' }
 
   let blockedRemoteContent = false
+  const stylesheets: string[] = []
 
   const html = sanitizeHtml(input, {
     allowedTags: ALLOWED_TAGS,
+    // Embedded styles are parsed against the same presentation-only grammar.
+    allowVulnerableTags: true,
+    exclusiveFilter: (frame) => {
+      if (frame.tag !== 'style') return false
+      const css = sanitizeEmailStylesheet(frame.text)
+      if (css) stylesheets.push(css)
+      return true
+    },
     nonTextTags: NON_TEXT_TAGS,
     allowedAttributes: {
       a: ['href', 'title', 'rel', 'target'],
@@ -91,8 +112,13 @@ export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeRes
       // transform below) survives the attribute filter; a sender-supplied
       // one never reaches the filter because the transform deletes it first.
       img: ['alt', 'title', 'width', 'height', 'src', 'data-blocked-src'],
-      '*': ['dir', 'lang'],
+      table: ['width', 'height', 'cellpadding', 'cellspacing', 'border', 'align', 'bgcolor', 'role'],
+      td: ['colspan', 'rowspan', 'width', 'height', 'align', 'valign', 'bgcolor'],
+      th: ['colspan', 'rowspan', 'scope', 'width', 'height', 'align', 'valign', 'bgcolor'],
+      ol: ['start', 'reversed', 'type'], li: ['value'],
+      '*': ['dir', 'lang', 'style', 'class'],
     },
+    allowedStyles: { '*': EMAIL_PRESENTATION_STYLES },
     allowedSchemes: ALLOWED_SCHEMES,
     allowProtocolRelative: false,
     transformTags: {
@@ -101,6 +127,8 @@ export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeRes
         // rel/target are ours to set, never the sender's.
         delete next.rel
         delete next.target
+        // Mail links must retain the reader's visible link styling.
+        delete next.style
         const href = attribs.href?.trim()
         // The scheme allowlist is decided here, not delegated to the generic
         // scheme filter, because that filter waves through schemeless
@@ -124,7 +152,7 @@ export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeRes
         const src = attribs.src?.trim()
         if (src && !SAFE_URL.test(src)) {
           delete next.src
-        } else if (src && /^https?:/i.test(src)) {
+        } else if (src && /^https?:/i.test(src) && !options.keepRemoteImages) {
           // Remote images are withheld until the reader asks for them; `cid:`
           // parts are attachments we already stored and are safe to render.
           delete next.src
@@ -136,28 +164,92 @@ export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeRes
     },
   })
 
-  return { blockedRemoteContent, html }
+  // Inert outside EmailHtmlFrame: older readers must never apply sender CSS
+  // to their own application. Only the isolated document activates this type.
+  const styles = stylesheets.length ? `<style type="text/x-nessie-email">${stylesheets.join('\n')}</style>` : ''
+  return { blockedRemoteContent, html: styles + html }
 }
 
-/** Plain-text fallback used for the snippet when a message carries only HTML. */
+/**
+ * HTML a person (or an agent for them) composed, cleaned before it is sent:
+ * scripts, handlers and unsafe URLs go, their own pictures and styles stay.
+ */
+export const sanitizeComposedEmailHtml = (input: string): string =>
+  sanitizeEmailHtml(input, { keepRemoteImages: true }).html
+    // The reader's inert stylesheet type would disable the styles in other mail apps.
+    .replace(/^<style type="text\/x-nessie-email">/, '<style>')
+
+const BLOCK_ELEMENTS = '!doctype|html|head|body|style|table|tbody|thead|tfoot|tr|td|th|div'
+const INLINE_ELEMENTS = 'p|br|span|a|img|ul|ol|li|h[1-6]|blockquote|hr|center|font|section|article|header|footer'
+const HTML_MARKUP_TAG = new RegExp(`<(?:${BLOCK_ELEMENTS}|${INLINE_ELEMENTS})\\b[^>]*>`, 'i')
+const UNCLOSED_HTML_ELEMENT = new RegExp(`(?:^|\\s)<(?:${BLOCK_ELEMENTS})\\b\\s+[a-z-]+\\s*=`, 'i')
+
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  apos: "'",
+  gt: '>',
+  hellip: '…',
+  ldquo: '“',
+  lsquo: '‘',
+  lt: '<',
+  mdash: '—',
+  nbsp: ' ',
+  ndash: '–',
+  quot: '"',
+  rdquo: '”',
+  rsquo: '’',
+}
+
+/** Decode named and numeric HTML entities in one pass without double-unescaping. */
+export const decodeHtmlEntities = (value: string): string =>
+  value.replace(
+    /&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi,
+    (match, dec?: string, hex?: string, named?: string) => {
+      if (dec) {
+        const code = Number.parseInt(dec, 10)
+        return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match
+      }
+      if (hex) {
+        const code = Number.parseInt(hex, 16)
+        return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match
+      }
+      const mapped = named ? NAMED_ENTITIES[named.toLowerCase()] : undefined
+      return mapped ?? match
+    },
+  )
+
+/** True when a stored body or snippet contains HTML markup rather than plain text. */
+export const looksLikeEmailHtml = (value: string | null | undefined): boolean => {
+  if (!value) return false
+  return value.includes('text/x-nessie-email')
+    || HTML_MARKUP_TAG.test(value)
+    || UNCLOSED_HTML_ELEMENT.test(value)
+}
+
+/** Plain-text fallback used for the snippet when a message carries HTML. */
 export const htmlToText = (html: string | null | undefined): string => {
   if (!html) return ''
-  return stripDangerousElements(html)
+  const stripped = stripDangerousElements(html)
     .replace(/<\s*br\s*\/?\s*>/gi, '\n')
-    .replace(/<\s*\/\s*(p|div|tr|li|h[1-6])\s*>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
+    .replace(/<\s*\/\s*(?:p|div|tr|li|h[1-6]|blockquote)\s*>/gi, '\n')
+    .replace(/<\s*\/\s*(?:td|th)\s*>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    // Strip an incomplete trailing HTML opening tag created when an upstream preview slice cuts mid-attribute.
+    .replace(/<(?:!doctype|html|head|body|style|table|tbody|thead|tfoot|tr|td|th|div|p|span|a|img)\b[^>]*$/i, '')
+  return decodeHtmlEntities(stripped)
+    .replace(/[ \t]{2,}/g, ' ')
     .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n[ \t]+/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
 }
 
+export const emailPlainText = (body: string | null | undefined): string => {
+  if (!body) return ''
+  return looksLikeEmailHtml(body) ? htmlToText(body) : decodeHtmlEntities(body)
+}
+
 export const buildSnippet = (text: string, limit = 240): string => {
-  const collapsed = text.replace(/\s+/g, ' ').trim()
+  const collapsed = emailPlainText(text).replace(/\s+/g, ' ').trim()
   return collapsed.length <= limit ? collapsed : `${collapsed.slice(0, limit - 1)}…`
 }

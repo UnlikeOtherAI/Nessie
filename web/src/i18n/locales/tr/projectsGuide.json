@@ -1,0 +1,163 @@
+{
+  "purpose": {
+    "title": "Projeler ne için",
+    "text": [
+      "A proje brings together boards, tickets, belgeler, konuşmalar ve dashboards for one piece of çalışma."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "Ana gezinmedeki <strong>Projeler</strong>, ekibinizdeki projeleri listeler. Birini genişletin ve <strong>Genel bakış</strong>, <strong>Panolar</strong>, <strong>Belgeler</strong>, <strong>Gösterge panelleri</strong> ve <strong>Ayarlar</strong>’a ulaşın.",
+      "<strong>Browse all projeler</strong>, under list, shows projeler içinde sizin geçerli ekip, including herkese açık projeler siz have not joined.",
+      "Listenin altındaki <strong>Yeni proje</strong> ve <strong>Yeni oluştur</strong> → <strong>Proje</strong>, ikisi de yeni bir proje başlatır.",
+      "On bir telefon, use expanded proje içinde <strong>projeler</strong> içiçinde choose its section."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "text": [
+      "Bir ekibe oturum açmış olmanız gerekir. Bir proje, üzerinde çalıştığınız ekibe aittir ve içindeki hiçbir şey diğer ekiplere gösterilmez.",
+      "Davet e-postasını açın, daveti kabul edin ve Nessie’ye devam edin. İstenirse giriş yapın; Nessie sizi davet eden ekibi açar."
+    ]
+  },
+  "create": {
+    "title": "Bir proje oluşturun",
+    "steps": [
+      "<strong>Projeler</strong>’de <strong>Yeni proje</strong>’yi seçin.",
+      "Bir <strong>Ad</strong> verin.",
+      "<strong>Görünürlüğünü</strong> seçin: <strong>Herkese açık</strong> ya da <strong>Korumalı</strong>. Bunu daha sonra da değiştirebilirsiniz.",
+      "<strong>Proje oluştur</strong>’u seçin."
+    ],
+    "after": [
+      "Yeni projenin Yapılacak, Devam ediyor, İnceleme ve Tamamlandı sütunları ve Bug, Feature ve Epic görev türleriyle birlikte, <strong>Ana pano</strong> adında bir panosu vardır. Bunların herhangi birini yeniden adlandırın ya da değiştirin; bkz. <boards>Panolar ve görevler</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Genel bakış",
+    "text": [
+      "<strong>Overview</strong> olur proje's front sayfa. Its tiles open <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>kanallar</strong>, <strong>kişiler</strong> ve <strong>ayarlar</strong>."
+    ]
+  },
+  "people": {
+    "title": "İnsanlar ve görünürlük",
+    "text": [
+      "Üyeler projede çalışan kişilerdir. Herhangi bir üye ve herhangi bir kuruluş sahibi ya da yöneticisi, projeyi değiştirebilir: ayarlarını, kişilerini, panolarını, sütunlarını ve alanlarını."
+    ]
+  },
+  "addPeople": {
+    "title": "Kişi ekleyin ya da çıkarın",
+    "steps": [
+      "Projenin <strong>Ayarlar</strong>’ını açın ve <strong>İnsanlar</strong>’ı seçin. Çoğu proje sayfasının üstündeki <strong>Üyeler</strong> aynı listeyi açar.",
+      "<strong>Bu projeye ekle</strong> altında kişiyi bulun ve <strong>Ekle</strong>’yi seçin.",
+      "Birini çıkarmak için adının yanındaki <strong>Projeden çıkar</strong>’ı seçin."
+    ],
+    "after": [
+      "Proje, oturum açma sağlayıcınızdaki bir ekibi yansıtıyorsa, kişileri orada yönetilir ve liste bunu söyler."
+    ]
+  },
+  "visibility": {
+    "title": "Herkese açık ya da korumalı",
+    "items": [
+      "<strong>herkese açık</strong> gives kişiler içinde geçerli ekip erişim içiçinde proje, subject içiçinde permissions üzerinde its contents.",
+      "<strong>Protected</strong> gives erişim içiçinde proje members ve kuruluş sahipler ve yöneticiler içinde geçerli ekip. Eğer siz have not joined, use <strong>arama</strong> içiçinde look up proje by ad. The sonuç ebilir göster ad, açıklama ve members so siz know whom içiçinde ask."
+    ],
+    "after": [
+      "<strong>Ayarlar</strong> → <strong>Genel</strong> → <strong>Görünürlük</strong> bölümünde değiştirin. Sayfa, değişikliği yaptığınız anda ne anlama geldiğini söyler."
+    ]
+  },
+  "agents": {
+    "title": "Bir projedeki ajanlar",
+    "text": [
+      "Ajanlar üye değildir; bir projede onlara verdiğiniz şeyler aracılığıyla çalışırlar. Bir görevi bir ajana atayın, bir ajanı projenin kanallarından birine ekleyin ya da ajanların işi kendi başlarına almaları için Project Manager’in bir pano kurmasına izin verin. <boards>Panolar ve görevler</boards> her birini açıklar.",
+      "Ajanların bilgisayarlarınızda yaptığı kodlama işi <development>Geliştirme</development> bölümünde ele alınır. Projeyle paylaşılan bilgisayarlar, <strong>Ayarlar</strong> → <strong>Bilgisayarlar</strong> altında listelenir."
+    ]
+  },
+  "docs": {
+    "title": "Belgeler, sohbetler ve gösterge panelleri",
+    "items": [
+      "Seçiçinde <strong>Docs</strong> under proje içinde sidebar veya şuradan its <strong>Overview</strong> tile içiçinde browse its notes, spreadsheets, dosyalar ve folders. gör <documents>belgeler</documents> for çalışıyor ile them.",
+      "Genel bakıştaki <strong>Kanallar</strong>, projenin en yoğun sohbetini açar. Bir tane eklemek için ana gezinmedeki <strong>Kanallar</strong>’a gidin, projenin satırındaki menüyü açın ve <strong>Projeye kanal ekle</strong>’yi seçin.",
+      "<strong>Gösterge panelleri</strong>, projenin bağlandığı hizmetlerden canlı sayılar gösterir. Bir <strong>Boş gösterge paneli</strong>’nden başlatın ya da <strong>Dashboard Designer’a sor</strong> ile istediğinizi tarif edin; bkz. <dashboards>Gösterge panelleri</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Ad, açıklama ve resim",
+    "text": [
+      "Under <strong>ayarlar</strong> → <strong>General</strong>, change proje's <strong>ad</strong>, <strong>açıklama</strong> veya <strong>proje picture</strong>. Seçiçinde bir emoji veya upload bir picture. Changes save as siz make them."
+    ]
+  },
+  "shortcut": {
+    "title": "Bir kısayol ekleyin",
+    "steps": [
+      "Projenin <strong>Ayarlar</strong> → <strong>Genel</strong> bölümünü açın.",
+      "<strong>Kenar çubuğuna/sekme çubuğuna ekle</strong>’yi açın."
+    ],
+    "after": [
+      "The proje gets its own entry içinde sizin sidebar veya telefon tab bar. Turn switch off içiçinde kaldır it, veya reorder it içinde <strong>Appearance</strong> → <strong>Sections</strong>. On bir telefon, check <strong>More</strong> if tab bar olur full.",
+      "Anyone who ebilir open proje ebilir set their own shortcut. An archived proje veya bir proje siz lose erişim içiçinde drops out of sizin navigation."
+    ]
+  },
+  "archive": {
+    "title": "Bir projeyi arşivleyin",
+    "steps": [
+      "<strong>Projeler</strong>’de projenin satırındaki menüyü açın.",
+      "<strong>Projeyi arşivle</strong>’yi seçin, ardından <strong>Projeyi arşivle</strong> ile onaylayın."
+    ],
+    "after": [
+      "Arşivlenen bir proje, listenin altındaki <strong>Arşivlenmiş projeler</strong>’e taşınır. İçindeki her şey hâlâ okunabilir, ama kimse onu düzenleyemez ya da belge, pano ya da gösterge paneli ekleyemez ve gösterge panelleri sahip oldukları verileri korur. Geri getirmek için orada satırının menüsünü açıp <strong>Geri yükle</strong>’yi seçin."
+    ]
+  },
+  "delete": {
+    "title": "Bir projeyi silin",
+    "steps": [
+      "Projenin <strong>Ayarlar</strong> → <strong>Genel</strong> bölümünü açın.",
+      "<strong>Projeyi sil</strong> altında <strong>Projeyi sil</strong>’i, ardından <strong>Sil</strong>’i seçin."
+    ],
+    "after": [
+      "Silme geri alınamaz. Proje hâlâ belge tutuyorsa ya da onunla paylaşılmış bilgisayarlar varsa Nessie reddeder ve her birine bağlantı verir; böylece hiçbir şey yanlışlıkla kaybolmaz. Bir ekibi yansıtan bir proje silinemez. Yalnızca yolun dışında olmasını istiyorsanız, onun yerine arşivleyin. Kalan belgeleri taşıdıktan veya sildikten sonra projeyi silmeyi tekrar deneyin."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "items": [
+      "<strong>Üye</strong>: projeye eklenmiş bir kişi. Üyeler projeyi değiştirebilir.",
+      "<strong>Herkese açık</strong> ve <strong>Korumalı</strong>: yukarıda anlatıldığı gibi projeyi kimin açabileceği.",
+      "<strong>Yıldızlı</strong>: yıldızladığınız projeler, listenizin en üstünde tutulur.",
+      "<strong>Arşivlenmiş</strong>: biri geri yükleyene kadar salt okunur."
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bir proje tek bir ekibe aittir. Bir kuruluştaki ekipler ayrıdır: başka bir ekip, yöneticileri dâhil, projelerinizi asla görmez.",
+      "Bir projeyi yalnızca üyeler ve kuruluş sahipleri ile yöneticileri değiştirebilir. Onu açabilen diğer herkes okuyabilir ve kendisine verilen görevler üzerinde çalışabilir."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Bir projenin genel bakışı: solda Genel bakış, Panolar, Belgeler, Gösterge panelleri ve Ayarlar’a genişletilmiş Projeler listesi; sağda Panolar, Belgeler, Gösterge panelleri, Kanallar, İnsanlar ve Ayarlar karoları, kişinin işlerinin ve son belgelerin üstünde.",
+      "caption": "Bir projenin genel bakışı, bölümleri Projeler listesinde."
+    },
+    "create": {
+      "alt": "Ad alanı, Herkese açık olarak ayarlı bir Görünürlük seçeneği ve bir Proje oluştur düğmesi olan Proje oluştur iletişim kutusu.",
+      "caption": "Bir proje oluşturma."
+    },
+    "people": {
+      "alt": "Projenin İnsanlar ayarları: e-posta adresleri ve bir kaldır düğmesiyle üç üye, altlarında bir Ekle düğmesiyle Bu projeye ekle.",
+      "caption": "Ayarlar → İnsanlar."
+    },
+    "archive": {
+      "alt": "Her şeye hâlâ göz atılabileceğini ama kimsenin düzenleyemeyeceğini açıklayan, Spring menu launch arşivlensin mi? başlıklı bir iletişim kutusu; İptal ve Projeyi arşivle düğmeleriyle.",
+      "caption": "Arşivlemek, her şeyi okunabilir tutar."
+    }
+  },
+  "activity": {
+    "title": "Bulun recent çalışma ve belgeler",
+    "items": [
+      "Açın <strong>Overview</strong> ve look below tiles. <strong>Sizin çalışma</strong> shows open tickets assigned içiçinde siz. Eğer siz have none, list shows <strong>To do</strong> tickets if there olur any, then <strong>Açın çalışma</strong>.",
+      "Seçiçinde bir ticket içiçinde open it üzerinde its own board. Kullanın board names above list içiçinde gör rest of çalışma. The <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> ve <strong>Awaiting approval</strong> counts flag çalışma that needs attention.",
+      "<strong>en son belgeler</strong> shows most recently changed belgeler. Seçiçinde one içiçinde open it, veya choose <strong>Docs</strong> içiçinde browse proje’s folders."
+    ]
+  }
+}

@@ -17,14 +17,15 @@ import {
   type ImplementedExecutorOperationKey,
 } from '@nessie/schemas'
 
+import { admitFixtureChatRun } from '../../packages/db/test/admitted-chat-run.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { respondToAgentCard } from '../src/sections/agents/services/agent-card-response.js'
-import { loadReadableCard } from '../src/sections/agents/services/agent-cards.js'
-import { resumeRunFromApproval } from '../src/sections/workflows/services/approval-resume.js'
-import { launchExecutorRun } from '../src/sections/executors/public.js'
-import { createThreadMessage } from '../src/sections/messaging/services/message-create.js'
-import { continueRun } from '../src/sections/agents/services/run-continuation.js'
-import { restartRun } from '../src/sections/agents/services/runs.js'
+import { respondToAgentCard } from '../src/services/agent-card-response.js'
+import { loadReadableCard } from '../src/services/agent-cards.js'
+import { resumeRunFromApproval } from '../src/services/approval-resume.js'
+import { launchExecutorRun } from '../src/services/executor-run-launch.js'
+import { createThreadMessage } from '../src/services/message-create.js'
+import { continueRun } from '../src/services/run-continuation.js'
+import { restartRun } from '../src/services/runs.js'
 
 /**
  * Every way a person brings a stopped run back — Continue, Restart, an
@@ -57,6 +58,7 @@ type World = {
   memberId: string
   organizationId: string
   prisma: PrismaClient
+  teamId: string
   threadId: string
 }
 
@@ -83,12 +85,16 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const tools = await ensureExecutorLogicalTools(prisma, organizationId)
   await prisma.agent.create({
-    data: { id: agentId, name: 'CTO', organizationId, toolPolicy: Object.fromEntries(LOCAL_APPS.map((key) => [tools.get(key)!, true])) },
+    data: {
+      id: agentId, name: 'CTO', organizationId, teamId: team.id,
+      toolPolicy: Object.fromEntries(LOCAL_APPS.map((key) => [tools.get(key)!, true])),
+    },
   })
   await prisma.agentBinding.create({ data: { agentId, channelId: channel.id } })
   await prisma.executor.create({
     data: {
-      id: executorId, organizationId, pairingOwnerUserId: holderId, label: 'Minis', scopeKind: 'organization',
+      id: executorId,
+      pairingTeamId: team.id, organizationId, pairingOwnerUserId: holderId, label: 'Minis', scopeKind: 'organization',
       status: 'online', lastSeenAt: new Date(), profiles: ['workspace_sandbox'],
     },
   })
@@ -110,7 +116,7 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
     })),
   })
   const contextFor = (userId: string) => AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId, roles: ['member'] }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId, roles: ['member'] }, tenant: { organizationId, teamId: team.id },
     actionContext: { requestId: randomUUID() },
   })
 
@@ -163,7 +169,7 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
       realtimeHub: { publishWs: async () => undefined },
     } as unknown as World['deps'],
     executorId, holderId, launchMessageId: launched.message.id, leaseId: lease.id, memberId, organizationId,
-    prisma, threadId: thread.id,
+    prisma, teamId: team.id, threadId: thread.id,
   }
 }
 
@@ -180,6 +186,7 @@ const withWorld = async (run: (world: World) => Promise<void>): Promise<void> =>
 /** The holder's own reply in the launch's reply thread — a turn that carries. */
 const holderReply = async (world: World) => {
   const created = await createThreadMessage(world.prisma, {
+    actorContext: world.contextFor(world.holderId),
     authorship: PERSON_MESSAGE_AUTHORSHIP, content: 'Now check the pricing page',
     rootMessageId: world.launchMessageId, threadId: world.threadId, userId: world.holderId,
   })
@@ -192,18 +199,20 @@ const holderReply = async (world: World) => {
 const stoppedRun = async (
   world: World,
   status: 'failed' | 'waiting_approval' | 'waiting_input',
-  triggerMessageId: string,
 ) => {
+  const { id: triggerMessageId } = await holderReply(world)
   const run = await world.prisma.run.create({
     data: { agentId: world.agentId, status, threadId: world.threadId, triggerMessageId },
   })
+  await admitFixtureChatRun(world.prisma, run.id)
   await world.prisma.runCheckpoint.create({
     data: {
       agentId: world.agentId, note: 'Working notes.', organizationId: world.organizationId,
+      sources: { version: 1, links: [], investigationReceipts: [] },
       reason: status === 'failed' ? 'token_limit' : status, runId: run.id, threadId: world.threadId,
     },
   })
-  return run
+  return { run, triggerMessageId }
 }
 
 /** Hand the job the service really enqueued to the carry, as run setup does. */
@@ -227,9 +236,7 @@ const refusedForAnotherPress = (world: World) => ({
 
 dbTest('Continue or Restart pressed by another member carries nothing; the holder’s own Continue does', async () => {
   await withWorld(async (world) => {
-    const reply = await holderReply(world)
-
-    const pressedByMember = await stoppedRun(world, 'failed', reply.id)
+    const { run: pressedByMember } = await stoppedRun(world, 'failed')
     const continued = await continueRun(world.prisma, world.contextFor(world.memberId), {
       organizationId: world.organizationId, runId: pressedByMember.id,
     })
@@ -240,7 +247,7 @@ dbTest('Continue or Restart pressed by another member carries nothing; the holde
       refusedForAnotherPress(world),
     )
 
-    const restartedByMember = await stoppedRun(world, 'failed', reply.id)
+    const { run: restartedByMember } = await stoppedRun(world, 'failed')
     const restarted = await restartRun(world.prisma, world.contextFor(world.memberId), {
       organizationId: world.organizationId, runId: restartedByMember.id,
     })
@@ -251,7 +258,7 @@ dbTest('Continue or Restart pressed by another member carries nothing; the holde
       refusedForAnotherPress(world),
     )
 
-    const pressedByHolder = await stoppedRun(world, 'failed', reply.id)
+    const { run: pressedByHolder } = await stoppedRun(world, 'failed')
     const own = await continueRun(world.prisma, world.contextFor(world.holderId), {
       organizationId: world.organizationId, runId: pressedByHolder.id,
     })
@@ -265,9 +272,8 @@ dbTest('Continue or Restart pressed by another member carries nothing; the holde
 
 dbTest('an approval another member granted resumes the holder’s run without the holder’s machine', async () => {
   await withWorld(async (world) => {
-    const reply = await holderReply(world)
     const approve = async (resolverId: string) => {
-      const parked = await stoppedRun(world, 'waiting_approval', reply.id)
+      const { run: parked, triggerMessageId } = await stoppedRun(world, 'waiting_approval')
       const approval = await world.prisma.approvalRequest.create({
         data: {
           action: 'tool.invoke', agentId: world.agentId, argsHash: 'args-hash',
@@ -279,7 +285,7 @@ dbTest('an approval another member granted resumes the holder’s run without th
           resolverId, resolvedAt: new Date(), status: 'approved',
           // The parked run's own enqueue-time actor: the holder.
           resumeState: {
-            actorContext: world.contextFor(world.holderId), args: {}, interactive: true, messageId: reply.id,
+            actorContext: world.contextFor(world.holderId), args: {}, interactive: true, messageId: triggerMessageId,
           },
           runId: parked.id, toolCallId: `tool-call-${randomUUID()}`, toolName: 'message_send',
         },
@@ -299,9 +305,8 @@ dbTest('an approval another member granted resumes the holder’s run without th
 
 dbTest('a card another member answered resumes the holder’s run without the holder’s machine', async () => {
   await withWorld(async (world) => {
-    const reply = await holderReply(world)
     const answer = async (respondentId: string) => {
-      const parked = await stoppedRun(world, 'waiting_input', reply.id)
+      const { run: parked, triggerMessageId } = await stoppedRun(world, 'waiting_input')
       const cardMessage = await world.prisma.message.create({
         data: {
           agentId: world.agentId, content: 'Which environment?', role: 'assistant',
@@ -315,7 +320,7 @@ dbTest('a card another member answered resumes the holder’s run without the ho
           organizationId: world.organizationId,
           // Empty: anyone in the thread may answer.
           respondentUserIds: [],
-          resumeState: { actorContext: world.contextFor(world.holderId), interactive: true, messageId: reply.id },
+          resumeState: { actorContext: world.contextFor(world.holderId), interactive: true, messageId: triggerMessageId },
           runId: parked.id,
           spec: {
             schemaVersion: 1, title: 'Which environment?',
@@ -326,7 +331,7 @@ dbTest('a card another member answered resumes the holder’s run without the ho
         },
       })
       const loaded = await loadReadableCard(world.prisma, {
-        cardId: card.id, organizationId: world.organizationId, userId: respondentId,
+        cardId: card.id, organizationId: world.organizationId, teamId: world.teamId, userId: respondentId,
       })
       assert.ok(loaded, 'the respondent can read the card')
       await respondToAgentCard(world.deps, {

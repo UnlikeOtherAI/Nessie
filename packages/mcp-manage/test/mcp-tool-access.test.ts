@@ -1,5 +1,5 @@
+import { mcpOriginalAuthorityFixture } from './mcp-tool-authority-fixture.js'
 import assert from 'node:assert/strict'
-import crypto from 'node:crypto'
 import test from 'node:test'
 import { MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY } from '../src/mcp-tool-grant-fingerprint.js'
 
@@ -124,8 +124,18 @@ test('out-of-scope connections stay unavailable even with current grants', () =>
   }
 })
 
-test('requester membership, not ambient session team and project, selects shared scopes', () => {
-  const ctx = run({ teamId: 'system-pa-team', projectId: 'channel-root',
+test('membership of both teams cannot expose the unselected team with a current tool grant', () => {
+  const ctx = run({ accessibleTeamIds: ['team-1', 'team-2'] })
+  const grants = [{ agentId: 'agent-designer',
+    config: { [MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY]: 'fingerprint' }, state: 'allowed' }]
+  assert.equal(exposed({ ctx, instance: { scopeType: 'team', scopeId: 'team-1' }, grants }), true)
+  assert.equal(exposed({ ctx, instance: { scopeType: 'team', scopeId: 'team-2' }, grants }), false)
+  assert.equal(exposed({ ctx: { ...ctx, teamId: 'team-2' },
+    instance: { scopeType: 'team', scopeId: 'team-2' }, grants }), true)
+})
+
+test('selected team and live membership both select shared scopes, without narrowing to the ambient project', () => {
+  const ctx = run({ teamId: 'team-1', projectId: 'channel-root',
     accessibleTeamIds: ['team-1'], accessibleProjectIds: ['project-1'],
     accessibleChannelIds: ['channel-1'] })
   assert.equal(exposed({ ctx, instance: { scopeType: 'team', scopeId: 'team-1' },
@@ -141,21 +151,23 @@ test('a revoked organization membership removes even a previously connected user
     instance: creatorConnection }), false)
 })
 
-test('scope discovery reads the requester memberships and ignores the PA system placement', async () => {
+test('scope discovery uses the owning team of the PA home instead of its system placement', async () => {
   const reads: string[] = []
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }),
       findFirst: async () => ({ id: 'member-1' }) },
     teamMember: { findMany: async () => { reads.push('team'); return [{ teamId: 'team-1' }] } },
     projectMember: { findMany: async () => { reads.push('project'); return [{ projectId: 'project-1' }] } },
     channelMember: { findMany: async () => { reads.push('channel'); return [{ channelId: 'channel-1' }] } },
+    mcpServerInstance: { findMany: async () => [] },
   }
   const actorContext = { actor: { actorType: 'user', actorId: CREATOR },
     tenant: { organizationId: 'org-1', teamId: 'system-team', projectId: 'channel-root' },
     actionContext: { effectiveUserId: CREATOR } }
   const scope = await loadMcpRunScopeContext(prisma as never, actorContext as never,
-    { agentKind: 'personal_assistant', channelId: 'pa-system-channel' })
+    { agentKind: 'personal_assistant', channelId: 'pa-system-channel', selectedTeamId: 'team-1' })
   assert.deepEqual(reads.sort(), ['channel', 'project', 'team'])
   assert.equal(exposed({ ctx: scope, instance: { scopeType: 'team', scopeId: 'team-1' },
     requiresExplicitGrant: false }), true)
@@ -166,6 +178,7 @@ test('scope discovery reads the requester memberships and ignores the PA system 
 test('owner management does not confer unrelated team connector use', async () => {
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }),
       findFirst: async () => ({ id: 'member-1' }) },
     teamMember: { findMany: async () => [] },
@@ -183,7 +196,9 @@ test('owner management does not confer unrelated team connector use', async () =
 })
 
 test('unattended agent uses its bound room scope but no unrelated private scopes', async () => {
-  const scope = await loadMcpRunScopeContext({} as never, {
+  const scope = await loadMcpRunScopeContext({
+    channel: { findMany: async () => [{ id: 'channel-1' }] },
+  } as never, {
     actor: { actorType: 'agent', actorId: 'agent-1' }, tenant: { organizationId: 'org-1',
       teamId: 'ambient-team' }, actionContext: { effectiveUserId: null },
   } as never, { agentKind: 'shared', channelId: 'channel-1' })
@@ -195,41 +210,26 @@ test('unattended agent uses its bound room scope but no unrelated private scopes
     requiresExplicitGrant: false }), false)
 })
 
-// A UOA-bound organisation whose local rows still place the requester in a
-// team UOA has since removed them from, as they stand until the person's next
-// session rotation reconciles them.
-const uoaSettings = {
-  authBaseUrl: 'https://uoa.example.test',
-  clientSecret: 'secret',
-  configUrl: 'https://nessie.example.test/config',
-  kid: 'kid-1',
-  privateKeyPem: crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
-    .export({ format: 'pem', type: 'pkcs1' }).toString(),
-  sourceDomain: 'nessie.example.test',
-}
-const uoaIdentity = { organizationId: 'uoa-org', subject: 'subject-1', teamId: 'uoa-team-a', tokenVersion: 4 }
-const LOCAL_TEAM_BY_UOA_TEAM: Record<string, string> = { 'uoa-team-a': 'team-a', 'uoa-team-x': 'team-x' }
-
-const uoaBoundPrisma = () => ({
-  organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
-  organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
-  productAccountLink: { findUnique: async () => ({
-    status: 'linked', uoaSub: 'subject-1', uoaTokenVersion: 4,
-  }) },
-  team: { findMany: async ({ where }: { where: { externalTeamId: { in: string[] } } }) =>
-    where.externalTeamId.in.flatMap((id) => LOCAL_TEAM_BY_UOA_TEAM[id] ? [{ id: LOCAL_TEAM_BY_UOA_TEAM[id] }] : []) },
-  teamMember: { findMany: async () => [{ teamId: 'team-a' }, { teamId: 'team-x' }] },
-  projectMember: { findMany: async () => [{ projectId: 'project-1' }] },
-  channelMember: { findMany: async () => [{ channelId: 'channel-1' }] },
+test('an unattended agent in no active selected-team channel receives no organisation or system reach', async () => {
+  const scope = await loadMcpRunScopeContext({
+    channel: { findMany: async () => [] }, project: { findMany: async () => [{ id: 'project-1' }] },
+  } as never, { actor: { actorType: 'agent', actorId: 'agent' },
+    tenant: { organizationId: 'org-1', projectId: 'project-1', teamId: 'team-1' },
+    actionContext: {} } as never,
+  { agentKind: 'shared', channelId: 'missing-channel', selectedTeamId: 'team-1' })
+  assert.equal(scope.authorizedOrganization, false)
+  assert.deepEqual(scope.accessibleProjectIds, [])
+  for (const scopeType of ['organization', 'system']) {
+    assert.equal(exposed({ ctx: scope, instance: { scopeType, scopeId: 'org-1' }, requiresExplicitGrant: false }), false)
+  }
 })
 
-const scheduledRunFor = (answer: () => Promise<Response>) => loadMcpRunScopeContext(
-  uoaBoundPrisma() as never,
-  { actor: { actorType: 'agent', actorId: 'agent-1' }, tenant: { organizationId: 'org-1' },
-    actionContext: { effectiveUserId: CREATOR, uoaIdentity } } as never,
-  { agentKind: 'shared', channelId: 'channel-1' },
-  { fetchImpl: answer as never, resolveHost: async () => ['8.8.8.8'] as never, settings: uoaSettings },
-)
+// Scheduled work uses its original carried proof, never reconstructed local memberships.
+const scheduledRunFor = async (answer: () => Promise<Response>) => {
+  const fixture = await mcpOriginalAuthorityFixture(answer)
+  return loadMcpRunScopeContext(fixture.prisma, fixture.actor,
+    { agentKind: 'shared', channelId: 'channel-1' })
+}
 
 const reaches = (ctx: McpRunScopeContext, scopeType: string, scopeId: string) =>
   exposed({ ctx, instance: { scopeType, scopeId }, requiresExplicitGrant: false })
@@ -247,6 +247,25 @@ test('a team UOA no longer places the requester in loses its connector, whatever
   assert.equal(exposed({ ctx: scope, instance: creatorConnection }), true)
 })
 
+test('live UOA membership of both teams stays confined to the selected run team', async () => {
+  const scope = await scheduledRunFor(async () => new Response(JSON.stringify({
+    org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a', 'uoa-team-x'] },
+  }), { status: 200 }))
+  assert.deepEqual(scope.accessibleTeamIds, ['team-a'])
+  assert.equal(reaches(scope, 'team', 'team-a'), true)
+  assert.equal(reaches(scope, 'team', 'team-x'), false)
+  assert.equal(exposed({ ctx: scope, instance: creatorConnection }), true)
+})
+
+test('revoked selected-team authority removes project and channel reach from stale local memberships', async () => {
+  const scope = await scheduledRunFor(async () => new Response(JSON.stringify({
+    org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-x'] },
+  }), { status: 200 }))
+  assert.equal(reaches(scope, 'team', 'team-a'), false)
+  assert.equal(reaches(scope, 'project', 'project-1'), false)
+  assert.equal(reaches(scope, 'channel', 'channel-1'), false)
+})
+
 test('a UOA refusal or outage reaches no connector, not even the requester\'s own', async () => {
   for (const status of [403, 503]) {
     const scope = await scheduledRunFor(async () => new Response('no', { status }))
@@ -257,4 +276,20 @@ test('a UOA refusal or outage reaches no connector, not even the requester\'s ow
     assert.equal(reaches(scope, 'channel', 'channel-1'), false)
     assert.equal(exposed({ ctx: scope, instance: creatorConnection }), false)
   }
+})
+
+test('a bound run cannot serialize or replace its original proof after withdrawal', async () => {
+  const f = await mcpOriginalAuthorityFixture(async () => new Response(JSON.stringify({
+    org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a'] } })))
+  f.assertPrepared()
+  const runtime = { agentKind: 'shared' as const, channelId: 'channel-1' }
+  const initial = await loadMcpRunScopeContext(f.prisma, f.actor, runtime)
+  assert.equal(exposed({ ctx: initial, instance: creatorConnection }), true)
+  const missing = await loadMcpRunScopeContext(f.prisma, f.original, runtime)
+  assert.equal(missing.authorizedOrganization, false)
+  const serialized = await loadMcpRunScopeContext(f.prisma, JSON.parse(JSON.stringify(f.actor)), runtime)
+  assert.equal(serialized.authorizedOrganization, false)
+  f.revoke()
+  const withdrawn = await loadMcpRunScopeContext(f.prisma, f.actor, runtime)
+  assert.equal(exposed({ ctx: withdrawn, instance: creatorConnection }), false)
 })

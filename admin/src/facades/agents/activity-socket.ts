@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 // One `/api/v1/messaging/activity` WebSocket per signed-in tab, fanned out in the client.
 //
 // The socket is scoped: a subscriber says which organisation, channels and
@@ -20,6 +21,7 @@ import {
 } from './realtime-snapshot'
 
 export type ActivityScope = {
+  userId?: string
   executorInventory?: boolean
   channelIds: string[]
   dashboardIds: string[]
@@ -34,6 +36,7 @@ export type ActivitySubscriber = {
 
 /** One scope entry of a `set_subscriptions` frame. */
 type ActivityScopeFrame =
+  | { kind: 'user'; organizationId: string; userId: string }
   | { kind: 'executor_inventory'; organizationId: string }
   | { channelId: string; kind: 'channel' }
   | { dashboardId: string; kind: 'dashboard' }
@@ -56,11 +59,15 @@ const RESUBSCRIBE_DEBOUNCE_MS = 50
  * unchanged set of scopes serialises to an unchanged frame.
  */
 export const unionActivityScopes = (scopes: ActivityScope[]): ActivityScopeFrame[] => {
+  const users = new Map<string, { organizationId: string; userId: string }>()
   const executorOrganizations = new Set<string>()
   const organizationIds = new Set<string>()
   const channelIds = new Set<string>()
   const dashboardIds = new Set<string>()
   for (const scope of scopes) {
+    if (scope.userId && scope.organizationId) {
+      users.set(`${scope.organizationId}:${scope.userId}`, { organizationId: scope.organizationId, userId: scope.userId })
+    }
     if (scope.executorInventory && scope.organizationId) executorOrganizations.add(scope.organizationId)
     if (scope.organizationId) organizationIds.add(scope.organizationId)
     for (const channelId of scope.channelIds) if (channelId) channelIds.add(channelId)
@@ -68,6 +75,7 @@ export const unionActivityScopes = (scopes: ActivityScope[]): ActivityScopeFrame
   }
   const sorted = (values: Set<string>): string[] => [...values].sort()
   return [
+    ...[...users.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, user]) => ({ kind: 'user' as const, ...user })),
     ...sorted(executorOrganizations).map((organizationId) => ({
       kind: 'executor_inventory' as const, organizationId,
     })),
@@ -156,6 +164,7 @@ const scheduleReconnect = (): void => {
 }
 
 function connect(): void {
+  const context = readTeamContentContext()
   const token = activeToken
   if (!token || subscribers.size === 0) return
   // A still-connecting socket is forcibly torn down so we don't wait out the
@@ -175,6 +184,10 @@ function connect(): void {
 
   const opened = new WebSocket(resolveWebSocketUrl(token))
   socket = opened
+  const retire = () => {
+    if (socket === opened) { activeToken = null; teardown() }
+  }
+  context.signal.addEventListener('abort', retire, { once: true })
 
   // Force teardown if the handshake never completes — otherwise a stuck
   // CONNECTING socket can pin us for the browser default (~minutes).
@@ -196,6 +209,7 @@ function connect(): void {
   })
 
   opened.addEventListener('message', (event) => {
+    if (socket !== opened || !isCurrentTeamContent(context)) return
     const parsed = WsServerMessageSchema.safeParse(
       JSON.parse((event as MessageEvent).data as string),
     )
@@ -210,6 +224,7 @@ function connect(): void {
   })
 
   opened.addEventListener('close', () => {
+    context.signal.removeEventListener('abort', retire)
     if (socket !== opened) return
     if (pingInterval !== undefined) {
       clearInterval(pingInterval)

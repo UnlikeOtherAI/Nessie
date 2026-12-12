@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Wireframe menus reach screens in other packages of the same folder",
+  "changes": [
+    "Menu entries, tabs and breadcrumbs in a wireframe that point to a screen in another package of the same folder are now clickable and open that package. Before, only buttons worked, so the submenus of a prototype split across packages did nothing."
+  ]
+}

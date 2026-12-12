@@ -3,8 +3,8 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { registerTaskLabelRoutes } from '../src/sections/tasks/routes/task-labels.js'
-import { registerTaskRoutes } from '../src/sections/tasks/routes/tasks.js'
+import { registerTaskLabelRoutes } from '../src/routes/task-labels.js'
+import { registerTaskRoutes } from '../src/routes/tasks.js'
 import { createRouteHarness } from './task-activity-route-harness.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip

@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Għalxiex isservi",
+    "text": [
+      "Il-<strong>Kaxxa tad-dħul</strong> tiġbor f’post wieħed l-email tiegħek u l-konversazzjonijiet mhux moqrija ta’ Nessie. Taqra, tirranġa u twieġeb il-posta, tilħaq it-tweġibiet u tibdel messaġġ f’xogħol mingħajr ma tbiddel għodda."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibha",
+    "items": [
+      "Iftaħ <strong>Kanali</strong>. <strong>Kaxxa tad-dħul</strong> hija l-ewwel taqsima tal-menu, fuq <strong>Bi stilla</strong>, <strong>Proġetti</strong>, <strong>Kanali</strong> u <strong>Messaġġi diretti</strong>.",
+      "Il-<strong>Ħjut</strong> u l-messaġġi mhux moqrija issa qegħdin fil-<strong>Kaxxa tad-dħul</strong>, mhux f’ringieli separati fil-quċċata tal-menu. Links qodma għall-posta, ħjut u mhux moqrija jinfetħu hemm.",
+      "F’<strong>Is-settings tiegħek</strong> → <strong>Kontijiet imqabbda</strong>, jew <strong>Amministrazzjoni</strong> → <strong>Indirizzi tal-email</strong>, agħżel <strong>Iftaħ il-posta</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Qabbad kont tal-email",
+    "steps": [
+      "Ħdejn <strong>Kaxxa tad-dħul</strong>, agħfas <strong>+</strong> u agħżel <strong>Qabbad kaxxa postali</strong>.",
+      "Agħżel Gmail, Microsoft 365 jew indirizz ieħor. Gmail u Microsoft 365 jitolbuk tidħol mal-fornitur. Indirizzi oħra jużaw is-servers IMAP u SMTP u password.",
+      "Il-kaxxa tidher taħt <strong>Kaxxa tad-dħul</strong>. Il-menu <strong>⋯</strong> fih <strong>Settings tal-kaxxa</strong> u <strong>Sinkronizza issa</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Kaxex personali u tat-tim",
+    "items": [
+      "Kaxxa personali turi katnazz u <strong>Int biss</strong>. Il-kollegi ma jarawx il-posta, fajls, abbozzi, riżultati tat-tfittxija jew l-għadd ta’ mhux moqrija.",
+      "Kaxxa tat-tim hija miftuħa għan-nies fit-tim magħżul li għandhom aċċess.",
+      "Kanali tal-klijenti u tweġibiet għal messaġġi tal-Outbox mibgħuta minn kaxxa personali jitwieġbu f’<clients>Klijenti › Kaxxa tad-dħul</clients>, biex it-tweġibiet jiġu assenjati u segwiti; posta personali oħra tibqa’ privata.",
+      "Qabel xi ħaġa minn kaxxa <strong>Int biss</strong> tiġi kkupjata fejn jaraha t-tim, Nessie jitolbok tikkonferma."
+    ]
+  },
+  "organise": {
+    "title": "Aqra u organizza l-posta",
+    "items": [
+      "B’żewġ kaxex jew aktar, <strong>Il-kaxex kollha</strong> turi l-posta flimkien, l-aktar ġdida l-ewwel. Meta tiftaħ konverżazzjoni, l-aktar messaġġ reċenti jidher fuq nett.",
+      "Il-vleġġa ta’ kaxxa turi l-folders: <strong>Daħlet</strong>, <strong>Immarkati</strong>, <strong>Abbozzi</strong>, <strong>Mibgħuta</strong>, <strong>Arkivju</strong>, <strong>Spam</strong>, <strong>Skart</strong> u l-folders jew tikketti tiegħek. Messaġġi li tibgħat mingħajr tweġiba jibqgħu f’Mibgħuta sakemm xi ħadd iwieġeb.",
+      "Uri <strong>Kollha</strong>, <strong>Mhux moqrija</strong>, <strong>Immarkati</strong> jew <strong>Fajls</strong>. Fit-tfittxija, dejjaq b’<code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> jew <code>since:2026-01-31</code>.",
+      "Agħżel diversi konversazzjonijiet biex timmarkahom bħala moqrija, tqegħdilhom bandiera, tarkivjahom, iċċaqlaqhom jew tarmihom flimkien."
+    ]
+  },
+  "shortcuts": {
+    "title": "Shortcuts tat-tastiera",
+    "text": [
+      "Jaħdmu fuq kompjuter u b’tastiera mqabbda ma’ iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Il-konversazzjoni li jmiss jew ta’ qabel"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Wieġeb, wieġeb lil kulħadd, għaddi"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Arkivja, mexxi għall-iskart"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Bandiera, moqri jew le, mexxi f’folder"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Email ġdida, fittex"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Ibgħat"
+      },
+      {
+        "term": "Spazju",
+        "meaning": "Ara minn qabel il-fajl magħżul"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Neħħi l-għażla jew agħlaq"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Ilħaq il-konversazzjonijiet ta’ Nessie",
+    "items": [
+      "<strong>Ħjut</strong> turi l-ħjut ta’ tweġibiet li ssegwi. Tibqa’ fil-menu anke meta ma jkun hemm xejn mhux moqri.",
+      "Tidher ringiela għal kull proġett b’messaġġi mhux moqrija, u għall-kanali <strong>Diretti</strong> u <strong>Kondiviżi</strong>. Tisparixxi meta taqra kollox.",
+      "Iftaħ ringiela biex tara l-konversazzjonijiet mhux moqrija ħdejn dik li qed taqra, mill-ewwel messaġġ mhux moqri. Wieġeb hemmhekk.",
+      "Ikklikkja bil-lemin jew żomm fuq ringiela biex timmarkaha bħala moqrija."
+    ]
+  },
+  "compose": {
+    "title": "Ikteb u ibgħat",
+    "steps": [
+      "Agħżel <strong>Email ġdida</strong>, jew <strong>Wieġeb</strong>, <strong>Wieġeb lil kulħadd</strong> jew <strong>Għaddi</strong> fuq messaġġ.",
+      "Iċċekkja <strong>Minn</strong>, żid ir-riċevituri u ikteb. Tista’ tifformattja, iżżid stampi u firma, jew tiddetta.",
+      "Biex iżżid fajl, kaxkru, agħżlu mill-apparat jew uża <strong>Ehmeż mid-Dokumenti ta’ Nessie</strong>. Ehmeż kopja jew daħħal link għad-dokument.",
+      "Agħfas <strong>Ibgħat</strong>. Għandek 15-il sekonda biex tagħfas <strong>Annulla</strong>, li ġġib lura l-abbozz."
+    ]
+  },
+  "files": {
+    "title": "Fajls u stampi remoti",
+    "items": [
+      "Iftaħ mehmuż biex tarah minn qabel. Fuq iPhone u iPad jinfetaħ fi Quick Look, fuq Android fil-viewer tas-sistema.",
+      "Niżżel il-fajl, jew agħżel <strong>Salva fid-Dokumenti</strong> biex tqiegħed kopja f’folder fid-<documents>Dokumenti</documents>.",
+      "Stampi remoti f’imejls mingħand ħaddieħor huma mblukkati biex min bagħat ma jkunx jaf li ftaħt il-messaġġ; jekk tafdah, agħżel <strong>Tella’ l-istampi</strong>. L-imejls mibgħuta tiegħek stess dejjem juru l-istampi tagħhom."
+    ]
+  },
+  "actions": {
+    "title": "Ibdel email f’xogħol",
+    "terms": [
+      {
+        "term": "Oħloq biljett",
+        "meaning": "Joħloq biljett bis-suġġett, sommarju, link għall-email u l-fajls li tagħżel."
+      },
+      {
+        "term": "Ibgħat lill-Finanzi",
+        "meaning": "Jgħaddi fattura jew riċevuta lill-Finanzi għar-reviżjoni. Teħtieġ aċċess għall-Finanzi fit-tim."
+      },
+      {
+        "term": "Aċċetta, Forsi, Irrifjuta",
+        "meaning": "Iwieġeb stedina tal-kalendarju (fajl .ics) u juri jekk taħbatx mal-kalendarju tiegħek."
+      },
+      {
+        "term": "Ixxerja f’kanal",
+        "meaning": "Jippubblika f’kanal jew messaġġ dirett link għall-email, jew biċċa li tikkonferma."
+      },
+      {
+        "term": "Staqsi aġent",
+        "meaning": "Jitlob lil aġent b’aċċess għall-kaxxa sommarju, abbozz ta’ tweġiba jew lista ta’ azzjonijiet."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Il-kaxxa tad-dħul minn Claude jew Codex",
+    "text": [
+      "App tal-IA mqabbda tista’ tuża żewġ taqsimiet ta’ għodod, <strong>Mail</strong> u <strong>Channels · Inbox</strong>. Tilħaq biss dak li tilħaq int, bil-permessi u l-kaxex li timmarka f’<strong>Is-settings tiegħek</strong> → <strong>Sigurtà</strong> → <strong>Nessie MCP</strong>. Qari, tibdil u bgħit huma permessi separati.",
+      "App li tista’ tibgħat ma tistaqsix kull darba. Kull email tistenna 15-il sekonda, li fihom tista’ titħassar. Ara <connect>qabbad app tal-IA</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Fuq mowbajl u desktop",
+    "items": [
+      "iPhone u iPad: skrins tal-posta nattivi b’azzjonijiet bi swipe u Quick Look. L-iPad juri menu, lista u messaġġ ħdejn xulxin.",
+      "Android: skrins nattivi bi swipe u annullament, lista u messaġġ ħdejn xulxin fuq skrins wesgħin, u l-viewer u s-salvataġġ tal-fajls tas-sistema.",
+      "App tad-desktop: menu <strong>Mail</strong> b’shortcuts għal email ġdida, tweġiba, tweġiba lil kulħadd, arkivjar u sinkronizzazzjoni tal-kaxex kollha."
+    ]
+  },
+  "good": {
+    "title": "Tajjeb li tkun taf",
+    "items": [
+      "Aġent jaqra kaxxa biss wara li jingħata aċċess għaliha.",
+      "Dak li jaqra aġent minn kaxxa <strong>Int biss</strong> ma jintweriex lill-kollegi.",
+      "Ir-rimi jista’ jitreġġa’ lura mill-<strong>Iskart</strong>."
+    ]
+  }
+}

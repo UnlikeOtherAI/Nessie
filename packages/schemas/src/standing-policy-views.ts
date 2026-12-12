@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { ExecutorCodingMergeCommandSchema } from './executor-coding-sessions.js'
+import { ExecutorCodingMergeCommandSchema } from '@nessie/executor-protocol/executor-coding-sessions'
 import { StandingPolicyMachineRefusalSchema } from './executor-standing-policy.js'
 import {
   ExecutorStandingPolicyEndedReasonSchema,
@@ -58,13 +58,13 @@ export const TriggerMachineAccessTicketSchema = z
   .strict()
 export type TriggerMachineAccessTicket = z.infer<typeof TriggerMachineAccessTicketSchema>
 
-/** `GET /api/triggers/:triggerId/machine-access`. */
+/** `GET /api/v1/workflows/triggers/:triggerId/machine-access`. */
 export const TriggerMachineAccessViewSchema = z
   .object({
     triggerId: uuid,
     state: TriggerMachineAccessStateSchema,
     /** The trigger's author: the only person who can set it up. */
-    author: z.object({ userId: uuid, name: z.string().min(1) }).strict().nullable(),
+    author: z.object({ userId: uuid, name: z.string().min(1).nullable() }).strict().nullable(),
     viewerIsAuthor: z.boolean(),
     /** The policy this section speaks for: the binding one, else the card still out, else the last ended. */
     policy: z
@@ -116,11 +116,10 @@ export const TriggerMachineAccessViewSchema = z
 export type TriggerMachineAccessView = z.infer<typeof TriggerMachineAccessViewSchema>
 
 /**
- * `GET /api/triggers/:triggerId/machine-access/machines`, for the author's
+ * `GET /api/v1/workflows/triggers/:triggerId/machine-access/machines`, for the author's
  * setup form: each private machine they paired, whether it can take the work,
  * and the facts the form re-checks as the author changes the options (the
- * bypass tick, `ticketUsd`, the roots). The server's prepare re-checks all of
- * it.
+ * bypass tick, the roots). The server's prepare re-checks all of it.
  */
 export const StandingPolicyMachineOptionSchema = z
   .object({
@@ -133,7 +132,6 @@ export const StandingPolicyMachineOptionSchema = z
       .object({
         rootNames: z.array(z.string().min(1)),
         permissionMode: z.string().min(1),
-        turnBudgetUsd: z.number().positive().nullable(),
         maxLiveSessionsPerOwner: z.number().int().min(1).nullable(),
         mergeCommands: z.array(ExecutorCodingMergeCommandSchema),
         /** The machine's signed `unaskedCommands`; null from an executor too old to sign it. */
@@ -158,7 +156,7 @@ export const ExecutorStandingPolicyRowSchema = z
     suspendedReason: ExecutorStandingPolicySuspendedReasonSchema.nullable(),
     trigger: z.object({ id: uuid, name: z.string().min(1) }).strict().nullable(),
     agentName: z.string().min(1).nullable(),
-    authorName: z.string().min(1),
+    authorName: z.string().min(1).nullable(),
     confirmedAt: timestamp.nullable(),
     createdAt: timestamp,
     /** Tickets working on this machine under it now. */
@@ -184,19 +182,19 @@ export const ExecutorStandingPolicyRowSchema = z
   .strict()
 export type ExecutorStandingPolicyRow = z.infer<typeof ExecutorStandingPolicyRowSchema>
 
-/** `GET /api/executors/:executorId/standing-policies`: every policy not yet ended whose pool names it. */
+/** `GET /api/v1/workflows/executors/:executorId/standing-policies`: every policy not yet ended whose pool names it. */
 export const ExecutorStandingPolicyListResponseSchema = z
   .object({ policies: z.array(ExecutorStandingPolicyRowSchema).max(100) })
   .strict()
 export type ExecutorStandingPolicyListResponse = z.infer<typeof ExecutorStandingPolicyListResponseSchema>
 
-/** `POST /api/standing-policies/:policyId/end`. */
+/** `POST /api/v1/workflows/standing-policies/:policyId/end`. */
 export const EndStandingPolicyResponseSchema = z.object({ ended: z.boolean() }).strict()
 export type EndStandingPolicyResponse = z.infer<typeof EndStandingPolicyResponseSchema>
 
 /**
  * What saving a ticket trigger did to its standing machine access, as
- * `PUT /api/triggers/:triggerId` answers it beside the trigger: an edit of a
+ * `PUT /api/v1/workflows/triggers/:triggerId` answers it beside the trigger: an edit of a
  * pinned field paused it until its author re-confirms (the fields named as the
  * card names them); lowering a limit moved the pinned terms down instead.
  */

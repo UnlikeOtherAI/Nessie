@@ -1,7 +1,8 @@
 import { z } from 'zod'
 
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { AgentVisibilitySchema } from './team-records.js'
+import { IntegrationSlugSchema } from './integration-pages.js'
 
 /**
  * Accounts: one read model over every login a person or the company holds at
@@ -112,21 +113,7 @@ export const AccountOwnerSchema = z.discriminatedUnion('kind', [
 ])
 export type AccountOwner = z.infer<typeof AccountOwnerSchema>
 
-/** The Integrations pages (`/admin/apps/integrations/:slug`). */
-export const INTEGRATION_SLUGS = [
-  'google-workspace',
-  'microsoft-365',
-  'slack',
-  'jira',
-  'linear',
-  'github',
-  'trello',
-  'deep-water',
-  'cloud-browser',
-  'local-ai',
-] as const
-export const IntegrationSlugSchema = z.enum(INTEGRATION_SLUGS)
-export type IntegrationSlug = z.infer<typeof IntegrationSlugSchema>
+export { INTEGRATION_SLUGS, IntegrationSlugSchema, integrationPath, type IntegrationSlug } from './integration-pages.js'
 
 /**
  * How an account decides which agents may use it. The rule is the store's own
@@ -135,14 +122,14 @@ export type IntegrationSlug = z.infer<typeof IntegrationSlugSchema>
  * - `listed` — one access row per agent decides (a connected mailbox).
  * - `requester` — any agent the owner talks to may use it in the owner's own
  *   conversations (a Google, Microsoft or Slack account; a personal app).
- * - `owned_agents` — the owner's own agents that run on it (an AI plan).
+ * - `assigned_agents` — the owner's own agents that run on it (an AI plan).
  * - `browser_grant` — agents holding the cloud browser grant.
  * - `not_used` — agents never use it directly; projects sync through it.
  */
 export const AccountAgentRuleSchema = z.enum([
   'listed',
   'requester',
-  'owned_agents',
+  'assigned_agents',
   'browser_grant',
   'not_used',
 ])

@@ -1,0 +1,467 @@
+{
+  "scope": "Measurements for matching state names only; focus, scroll and retained/reset choices intentionally differ. No blanket visual parity claim.",
+  "sameStatePairs": 92,
+  "pixelIdenticalPairs": 62,
+  "pairs": [
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-draft-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-draft-form.png",
+      "changedPixels": 8
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-completed-preview.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-completed-preview.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-completed-agent.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-completed-agent.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-completed-back-preview.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-completed-back-preview.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-fresh-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-fresh-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-draft-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-draft-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-completed-preview.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-completed-preview.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-completed-agent.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-completed-agent.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-completed-back-preview.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-completed-back-preview.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-levels-fresh-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-levels-fresh-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-fallback-draft-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-fallback-draft-form.png",
+      "changedPixels": 8
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-fallback-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-fallback-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-fallback-completed-agent.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-fallback-completed-agent.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-new-agent-fallback-fresh-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-new-agent-fallback-fresh-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-draft-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-draft-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-model-menu.png",
+      "changedPixels": 2
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-back-restored-draft.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-back-restored-draft.png",
+      "changedPixels": 358
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-before-reload.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-before-reload.png",
+      "changedPixels": 358
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-closed.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-closed.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-reopened-draft.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-reopened-draft.png",
+      "changedPixels": 54578
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-completed-agent.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-completed-agent.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-completed-back-closed.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-completed-back-closed.png",
+      "changedPixels": 9
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-fresh-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-fresh-form.png",
+      "changedPixels": 8
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-draft-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-draft-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-back-restored-draft.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-back-restored-draft.png",
+      "changedPixels": 348
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-before-reload.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-before-reload.png",
+      "changedPixels": 348
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-closed.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-closed.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-reopened-draft.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-reopened-draft.png",
+      "changedPixels": 54578
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-completed-agent.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-completed-agent.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-completed-back-closed.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-completed-back-closed.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-1280-install-listing-fresh-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-1280-install-listing-fresh-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-draft-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-draft-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-completed-preview.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-completed-preview.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-completed-agent.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-completed-agent.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-completed-back-preview.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-completed-back-preview.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-fresh-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-fresh-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-draft-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-draft-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-completed-preview.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-completed-preview.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-completed-agent.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-completed-agent.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-completed-back-preview.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-completed-back-preview.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-levels-fresh-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-levels-fresh-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-fallback-draft-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-fallback-draft-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-fallback-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-fallback-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-fallback-completed-agent.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-fallback-completed-agent.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-new-agent-fallback-fresh-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-new-agent-fallback-fresh-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-draft-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-draft-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-back-restored-draft.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-back-restored-draft.png",
+      "changedPixels": 540
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-before-reload.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-before-reload.png",
+      "changedPixels": 540
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-closed.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-closed.png",
+      "changedPixels": 63271
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-reopened-draft.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-reopened-draft.png",
+      "changedPixels": 45550
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-completed-agent.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-completed-agent.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-completed-back-closed.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-completed-back-closed.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-fresh-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-fresh-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-draft-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-draft-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-back-restored-draft.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-back-restored-draft.png",
+      "changedPixels": 540
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-before-reload.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-before-reload.png",
+      "changedPixels": 540
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-closed.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-closed.png",
+      "changedPixels": 15
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-reopened-draft.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-reopened-draft.png",
+      "changedPixels": 45550
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-completed-agent.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-completed-agent.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-completed-back-closed.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-completed-back-closed.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-model-390-install-listing-fresh-form.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-model-390-install-listing-fresh-form.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-owned-direct-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-owned-direct-settings.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-owned-direct-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-owned-direct-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-owned-direct-returned-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-owned-direct-returned-settings.png",
+      "changedPixels": 6945
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-owned-more-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-owned-more-settings.png",
+      "changedPixels": 9
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-owned-more-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-owned-more-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-owned-more-returned-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-owned-more-returned-settings.png",
+      "changedPixels": 6937
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-reader-model-only-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-reader-model-only-settings.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-reader-model-only-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-reader-model-only-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-reader-model-only-returned-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-reader-model-only-returned-settings.png",
+      "changedPixels": 10228
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-built-in-model-only-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-built-in-model-only-settings.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-built-in-model-only-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-built-in-model-only-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-1280-built-in-model-only-returned-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-1280-built-in-model-only-returned-settings.png",
+      "changedPixels": 10371
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-owned-direct-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-owned-direct-settings.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-owned-direct-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-owned-direct-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-owned-direct-returned-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-owned-direct-returned-settings.png",
+      "changedPixels": 3018
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-owned-more-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-owned-more-settings.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-owned-more-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-owned-more-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-owned-more-returned-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-owned-more-returned-settings.png",
+      "changedPixels": 2991
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-reader-model-only-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-reader-model-only-settings.png",
+      "changedPixels": 9
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-reader-model-only-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-reader-model-only-model-menu.png",
+      "changedPixels": 359
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-reader-model-only-returned-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-reader-model-only-returned-settings.png",
+      "changedPixels": 3317
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-built-in-model-only-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-built-in-model-only-settings.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-built-in-model-only-model-menu.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-built-in-model-only-model-menu.png",
+      "changedPixels": 0
+    },
+    {
+      "before": "docs/design-system/evidence/navigation/accounts/before/before-settings-390-built-in-model-only-returned-settings.png",
+      "after": "docs/design-system/evidence/navigation/accounts/after/after-settings-390-built-in-model-only-returned-settings.png",
+      "changedPixels": 3197
+    }
+  ]
+}

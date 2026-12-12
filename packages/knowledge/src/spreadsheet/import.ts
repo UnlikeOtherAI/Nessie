@@ -12,7 +12,7 @@ import {
 } from '@nessie/spreadsheet/xlsx-warnings'
 
 import { spreadsheetClientOpId } from './agent-tools.js'
-import { writeSpreadsheetHead } from './create.js'
+import { discardHeadlessSpreadsheetPage, writeSpreadsheetHead } from './create.js'
 import {
   createEmptyWorkbook,
   engineVersion,
@@ -24,6 +24,10 @@ import { lockSpreadsheetPage, loadHead } from './head.js'
 import { createSpreadsheetSnapshot } from './snapshot.js'
 import { toSpreadsheetActor, type SpreadsheetServiceDeps, type SpreadsheetWriteActor } from './deps.js'
 import type { KnowledgePageRecord } from '../types.js'
+import {
+  captureSpreadsheetInferenceOrigin, readSpreadsheetInferenceOrigin, spreadsheetInferenceScope,
+} from './inference-origin.js'
+import { Prisma } from '@prisma/client'
 
 /**
  * Import, and converting an uploaded file node into a spreadsheet.
@@ -174,13 +178,25 @@ export const stageSpreadsheetImport = async (
   })
 
   const workbook = createEmptyWorkbook('Sheet1')
-  await deps.prisma.$transaction((tx) =>
-    writeSpreadsheetHead(tx, {
-      pageId: page.id,
-      organizationId: input.organizationId,
-      workbook,
-    }),
-  )
+  try {
+    await deps.prisma.$transaction(async (tx) =>
+      writeSpreadsheetHead(tx, {
+        pageId: page.id,
+        organizationId: input.organizationId,
+        workbook,
+        inferenceOrigin: captureSpreadsheetInferenceOrigin({
+          attribution: input.attribution, actor: input.actor,
+          page: await spreadsheetInferenceScope(tx, page),
+          seq: 0,
+        }),
+      }),
+    )
+  } catch (error) {
+    // Admission may refuse this import after the placeholder page was made;
+    // do not leave an openable spreadsheet with no head.
+    await discardHeadlessSpreadsheetPage(deps.prisma, input.organizationId, page.id).catch(() => undefined)
+    throw error
+  }
 
   // The upload itself is kept beside the page, so "what did I actually send?"
   // has an answer no import decision can take away — and so the worker has
@@ -229,7 +245,23 @@ export const completeSpreadsheetImport = async (
   const seq = await deps.prisma.$transaction(async (tx) => {
     await lockSpreadsheetPage(tx as never, input.pageId)
     const head = await loadHead(tx as never, input.organizationId, input.pageId)
+    if (head.headSeq !== 0n) {
+      throw invalidRequest('The staged spreadsheet changed before its import was parsed', {
+        pageId: input.pageId,
+      })
+    }
     const next = Number(head.headSeq) + 1
+    const page = await tx.knowledgePage.findFirstOrThrow({
+      where: { id: input.pageId, organizationId: input.organizationId },
+      select: { organizationId: true, spaceId: true },
+    })
+    const stagedOrigin = readSpreadsheetInferenceOrigin(
+      head.inferenceOrigin, await spreadsheetInferenceScope(tx, page), Number(head.headSeq),
+    )
+    if (stagedOrigin && (input.actor.type === 'user' ? stagedOrigin.userId !== input.actor.id
+      : stagedOrigin.agentId !== input.actor.id)) {
+      throw new Error('Spreadsheet import origin does not match its admitted author')
+    }
     await tx.spreadsheetOpBatch.create({
       data: {
         pageId: input.pageId,
@@ -255,6 +287,9 @@ export const completeSpreadsheetImport = async (
       where: { pageId: input.pageId },
       data: {
         headSeq: BigInt(next),
+        inferenceOrigin: stagedOrigin
+          ? { organizationId: input.organizationId, seq: next, origin: stagedOrigin } as Prisma.InputJsonValue
+          : Prisma.DbNull,
         hotSnapshot: bytes,
         hotSnapshotSeq: BigInt(next),
         engineVersion: engineVersion(),

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -8,7 +8,13 @@ import { call, seedTeam } from '../navigation/lib/seed.mjs'
 import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 
 const SESSION_ID = '00000000-0000-4000-8000-000000000002'
-const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/browser-cloud')
+// A caller running the suite from a disposable worktree can keep its evidence
+// outside that checkout. The default remains the repository-local location
+// used by existing developer runs.
+const screenshotRoot = resolve(
+  process.env.NESSIE_BROWSER_CLOUD_ARTIFACTS_DIR?.trim()
+    || resolve(REPO_ROOT, 'e2e/screenshots/browser-cloud'),
+)
 // A real PNG keeps the canvas image path browser-native without a provider URL.
 const FRAME = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9J7YkAAAAASUVORK5CYII='
 
@@ -52,7 +58,7 @@ const detail = (fixture, state) => ({
 })
 
 const installMediatedFixture = async (page, fixture, state) => {
-  await page.route('**/api/v1/executors/browser-sessions/threads/**?active=1', (route) => json(route, {
+  await page.route('**/api/v1/executors/threads/**/browser-sessions?active=1', (route) => json(route, {
     sessions: [{
       agentId: fixture.agentId, agentName: fixture.agentName,
       controlledByUserId: state.controller ? fixture.userId : null,
@@ -163,6 +169,66 @@ const waitForChannelRealtimeSubscription = (page, channelId, timeoutMs = 10_000)
   page.on('websocket', onSocket)
 })
 
+const waitForAgentUpdatedEvent = (socket, agentId, timeoutMs = 10_000) => new Promise((resolve, reject) => {
+  if (!socket) {
+    reject(new Error('activity socket was not available before changing the browser grant'))
+    return
+  }
+  let done = false
+  const finish = (error, event) => {
+    if (done) return
+    done = true
+    clearTimeout(timeout)
+    socket.off('framereceived', onFrame)
+    if (error) reject(error)
+    else resolve(event)
+  }
+  const onFrame = ({ payload }) => {
+    try {
+      const frame = JSON.parse(payload)
+      if (
+        frame.type === 'event'
+        && frame.event === 'agent.updated'
+        && frame.data?.agentId === agentId
+      ) finish(null, frame)
+    } catch {
+      // Shared activity frames are schema-validated by the app; ignore non-JSON data.
+    }
+  }
+  const timeout = setTimeout(
+    () => finish(new Error(`activity socket did not publish agent.updated for ${agentId}`)),
+    timeoutMs,
+  )
+  socket.on('framereceived', onFrame)
+})
+
+const waitForAgentBrowserProjection = (page, agentId, timeoutMs = 10_000) => new Promise((resolve, reject) => {
+  let done = false
+  const finish = (error, agent) => {
+    if (done) return
+    done = true
+    clearTimeout(timeout)
+    page.off('response', onResponse)
+    if (error) reject(error)
+    else resolve(agent)
+  }
+  const onResponse = async (response) => {
+    if (new URL(response.url()).pathname !== '/api/v1/agents' || response.request().method() !== 'GET') return
+    try {
+      const body = await response.json()
+      const agent = body.data?.find((candidate) => candidate.id === agentId)
+      if (agent?.browserEnabled === true) finish(null, agent)
+    } catch {
+      // A failed list response cannot prove the refreshed capability projection.
+    }
+  }
+  const timeout = setTimeout(
+    () => finish(new Error(`mounted page did not refresh browserEnabled for ${agentId}`)),
+    timeoutMs,
+  )
+  page.on('response', onResponse)
+})
+
 const main = async () => {
   const api = await startApi()
   let admin = null
@@ -173,8 +239,9 @@ const main = async () => {
     const seed = await seedTeam(api)
     const agent = await createPrivateAgent(seed.token, 'Browser grant gate E2E')
     assert.ok(agent.homeChannelId, 'private agent creation did not provision its home DM')
-    await rm(screenshots, { force: true, recursive: true })
-    await mkdir(screenshots, { recursive: true })
+    await mkdir(screenshotRoot, { recursive: true })
+    const screenshots = await mkdtemp(resolve(screenshotRoot, 'run-'))
+    console.info(`Browser cloud screenshots: ${screenshots}`)
     const context = await browser.newContext({ viewport: { height: 900, width: 1440 } })
     await context.addInitScript(([key, value]) => window.localStorage.setItem(key, value), ['nessie.admin.token', seed.token])
 
@@ -190,12 +257,12 @@ const main = async () => {
       const browserDoor = page.getByRole('button', { name: 'Browser', exact: true })
       assert.equal(await browserDoor.count(), 0, 'an ungranted agent must not expose a browser doorway')
       await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=access`, { waitUntil: 'domcontentloaded' })
-      await page.getByRole('tab', { name: 'Access', exact: true }).waitFor()
+      await page.getByTestId('agent-tab-access').waitFor()
       await page.getByText('Loading tools…', { exact: true }).waitFor({ state: 'hidden' })
       // An ungranted agent's Cloud browser section says it has none, rather
       // than reading its correctly-refused browser as a failure.
       await page.getByText(
-        'This agent has no browser. An organisation owner turns one on with the browser tools under Tools and apps.',
+        'This agent has no browser. An organisation owner or admin turns it on with the Browser switch above.',
         { exact: true },
       ).waitFor()
       assert.equal(
@@ -279,16 +346,62 @@ const main = async () => {
         const page = await phone.newPage()
         const mobileAgent = await createPrivateAgent(seed.token, 'Mobile browser grant E2E')
         assert.ok(mobileAgent.homeChannelId, 'mobile private agent creation did not provision its home DM')
+        let phoneActivitySocket = null
+        page.on('websocket', (socket) => {
+          if (new URL(socket.url()).pathname === '/api/v1/messaging/activity') phoneActivitySocket = socket
+        })
         const mobileSubscription = waitForChannelRealtimeSubscription(page, mobileAgent.homeChannelId)
         await page.goto(`${ADMIN_URL}/channels/${mobileAgent.homeChannelId}`, { waitUntil: 'domcontentloaded' })
         await mobileSubscription
-        assert.equal(await page.getByRole('button', { name: 'Browser', exact: true }).count(), 0)
+        const mobileBrowserDoorSelector =
+          '[data-phone-navigation-layer="current"] [data-page-header-action="chat-tool-browser"]'
+        const mobileBrowserDoor = () => page.locator(`${mobileBrowserDoorSelector}:visible`)
+        assert.equal(await mobileBrowserDoor().count(), 0, 'an ungranted phone agent must not expose a browser doorway')
+        // Start a real thread before changing its persisted grant so the phone
+        // assertion exercises browser access inside a conversation. The home's
+        // message box opens one by saying something in it; this case wants a
+        // thread nothing was said in, so it comes from the start door that box
+        // calls first, and the page is loaded on it.
+        await page.getByTestId('agent-session-home').last().waitFor()
+        const startedConversation = await call(`/api/v1/agents/${mobileAgent.id}/conversations`, {
+          body: { channelId: mobileAgent.homeChannelId }, method: 'POST', token: seed.token,
+        })
+        const mobileThreadId = startedConversation.conversation.id
+        const conversationSubscription = waitForChannelRealtimeSubscription(page, mobileAgent.homeChannelId)
+        await page.goto(`${ADMIN_URL}/channels/${mobileAgent.homeChannelId}/threads/${mobileThreadId}`, {
+          waitUntil: 'domcontentloaded',
+        })
+        await conversationSubscription
+        await page.waitForURL((url) =>
+          new RegExp(`/${mobileAgent.homeChannelId}/threads/[0-9a-f-]{36}$`, 'u').test(url.pathname),
+        )
+        const mobileConversation = await call(`/api/v1/agents/threads/${mobileThreadId}/conversation`, { token: seed.token })
+        assert.ok(
+          mobileConversation.id === mobileThreadId && mobileConversation.agentId === mobileAgent.id,
+          'the phone conversation route must identify a durable conversation for this agent',
+        )
+        assert.equal(await mobileBrowserDoor().count(), 0, 'an ungranted phone conversation must not expose a browser doorway')
+        const phoneGrantEvent = waitForAgentUpdatedEvent(phoneActivitySocket, mobileAgent.id)
+        const phoneGrantProjection = waitForAgentBrowserProjection(page, mobileAgent.id)
+        const phoneGrantRefresh = Promise.all([phoneGrantEvent, phoneGrantProjection])
+        // Attach a rejection handler before the policy mutation so a failed
+        // mutation cannot leave a timed-out native event waiter unhandled.
+        void phoneGrantRefresh.catch(() => {})
         await grantBrowser(seed.token, mobileAgent.id)
-        // The phone's doorway is the compact header action: its name is its
-        // `aria-label`, not its text, so ask for the accessible name — visible
-        // only, so the header's hidden measuring copy cannot answer for it.
-        await page.getByRole('button', { name: 'Browser', exact: true }).first()
-          .waitFor({ state: 'visible', timeout: 10_000 })
+        const [deliveredPolicyEvent, refreshedAgent] = await phoneGrantRefresh
+        assert.equal(deliveredPolicyEvent.data.agentId, mobileAgent.id)
+        assert.equal(refreshedAgent.browserEnabled, true)
+        await mobileBrowserDoor().waitFor({ state: 'visible', timeout: 10_000 })
+        await page.screenshot({
+          fullPage: true,
+          path: resolve(screenshots, 'mobile-browser-doorway-after-grant.png'),
+        })
+        // The compact header action has a descriptive accessible label, so
+        // use its stable page-header action id rather than guessing that label.
+        await mobileBrowserDoor().click()
+        await page.waitForURL((url) =>
+          url.pathname === `/channels/${mobileAgent.homeChannelId}/tools/browser`,
+        )
         const state = { controller: false, homeFailure: true }
         const fixture = {
           agentId: mobileAgent.id,
@@ -297,10 +410,9 @@ const main = async () => {
           userId: '00000000-0000-4000-8000-000000000001',
         }
         await installMediatedFixture(page, fixture, state)
-        // The temporary-login card leaves its reply/dashboard context for the
-        // existing Browser route, carrying the card's exact thread. A phone
-        // must reach the same full-width panel after that navigation without
-        // needing a second rail press.
+        // A link into the Browser route that carries a thread (`?threadId=`),
+        // as a reply or dashboard context hands over, must reach the same
+        // full-width panel on a phone without needing a second rail press.
         const cardThreadId = '00000000-0000-4000-8000-000000000003'
         await installCanvasSocket(phone)
         await page.goto(
@@ -352,6 +464,22 @@ const main = async () => {
         await page.getByRole('dialog', { name: 'Browser' })
           .getByRole('button', { name: 'Exit full screen', exact: true }).click()
         const panel = page.locator('aside[aria-label="Browser"]')
+        const navigationsBeforeInvalid = await page.evaluate(() =>
+          (window.__browserCanvasInputs ?? []).filter(({ input }) => input?.type === 'navigate').length)
+        const address = page.getByRole('textbox', { name: 'Address' })
+        await address.fill('not a URL')
+        await address.press('Enter')
+        assert.equal(await address.getAttribute('aria-invalid'), 'true')
+        assert.equal(await address.getAttribute('aria-describedby'), 'browser-address-error')
+        await page.locator('#browser-address-error[role="alert"]').waitFor()
+        assert.equal(await page.evaluate(() =>
+          (window.__browserCanvasInputs ?? []).filter(({ input }) => input?.type === 'navigate').length),
+        navigationsBeforeInvalid)
+        await page.screenshot({ fullPage: true, path: resolve(screenshots, 'mobile-390-invalid-address.png') })
+        const mobileViewport = page.viewportSize()
+        await page.setViewportSize({ height: 900, width: 1280 })
+        await page.screenshot({ fullPage: true, path: resolve(screenshots, 'desktop-1280-invalid-address.png') })
+        if (mobileViewport) await page.setViewportSize(mobileViewport)
         const box = await panel.boundingBox()
         assert.ok(box && Math.abs(box.width - 390) < 1, `phone browser should fill 390px, got ${box?.width ?? 'none'}`)
         assert.equal(await page.getByRole('application').count(), 1, 'the current controller can use the live canvas')

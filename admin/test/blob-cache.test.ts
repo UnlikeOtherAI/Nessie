@@ -7,6 +7,8 @@ import {
   blobCacheSize,
   clearBlobCache,
   peekBlobUrl,
+  pendingBlobReadCount,
+  readBlobOnce,
   releaseBlobUrl,
   retainBlobUrl,
   setBlobCacheRevoke,
@@ -35,7 +37,7 @@ const withRevokeLog = (body: (revoked: string[]) => void): void => {
 
 test('a miss becomes a hit, and the hit is the same URL', () => {
   withRevokeLog(() => {
-    const key = blobCacheKey('/api/v1/knowledge/attachments/att-1')
+    const key = blobCacheKey('/api/attachments/att-1')
     assert.equal(retainBlobUrl(key), null, 'nothing cached yet')
 
     assert.equal(storeBlobUrl(key, 'blob:one'), 'blob:one')
@@ -46,14 +48,14 @@ test('a miss becomes a hit, and the hit is the same URL', () => {
 
 test('the pinned MIME is part of identity — the same path re-typed is a different blob', () => {
   assert.notEqual(
-    blobCacheKey('/api/v1/knowledge/attachments/att-1'),
-    blobCacheKey('/api/v1/knowledge/attachments/att-1', 'application/pdf'),
+    blobCacheKey('/api/attachments/att-1'),
+    blobCacheKey('/api/attachments/att-1', 'application/pdf'),
   )
 })
 
 test('a second writer for one key keeps the cached URL and revokes the loser', () => {
   withRevokeLog((revoked) => {
-    const key = blobCacheKey('/api/v1/knowledge/attachments/att-2')
+    const key = blobCacheKey('/api/attachments/att-2')
     storeBlobUrl(key, 'blob:first')
     assert.equal(storeBlobUrl(key, 'blob:second'), 'blob:first', 'the DOM sees one URL per key')
     assert.deepEqual(revoked, ['blob:second'])
@@ -64,7 +66,7 @@ test('eviction revokes, and only what nobody is holding', () => {
   withRevokeLog((revoked) => {
     // Fill to capacity, releasing each so every entry is evictable.
     for (let index = 0; index < BLOB_CACHE_CAPACITY; index += 1) {
-      const key = blobCacheKey(`/api/v1/knowledge/attachments/att-${index}`)
+      const key = blobCacheKey(`/api/attachments/att-${index}`)
       storeBlobUrl(key, `blob:${index}`)
       releaseBlobUrl(key)
     }
@@ -72,13 +74,13 @@ test('eviction revokes, and only what nobody is holding', () => {
     assert.deepEqual(revoked, [], 'nothing is revoked while under capacity')
 
     // A hit refreshes recency, so entry 0 is no longer the oldest.
-    assert.equal(retainBlobUrl(blobCacheKey('/api/v1/knowledge/attachments/att-0')), 'blob:0')
-    releaseBlobUrl(blobCacheKey('/api/v1/knowledge/attachments/att-0'))
+    assert.equal(retainBlobUrl(blobCacheKey('/api/attachments/att-0')), 'blob:0')
+    releaseBlobUrl(blobCacheKey('/api/attachments/att-0'))
 
-    storeBlobUrl(blobCacheKey('/api/v1/knowledge/attachments/overflow'), 'blob:overflow')
+    storeBlobUrl(blobCacheKey('/api/attachments/overflow'), 'blob:overflow')
     assert.deepEqual(revoked, ['blob:1'], 'the least recently used entry goes')
-    assert.equal(peekBlobUrl(blobCacheKey('/api/v1/knowledge/attachments/att-1')), null)
-    assert.equal(peekBlobUrl(blobCacheKey('/api/v1/knowledge/attachments/att-0')), 'blob:0')
+    assert.equal(peekBlobUrl(blobCacheKey('/api/attachments/att-1')), null)
+    assert.equal(peekBlobUrl(blobCacheKey('/api/attachments/att-0')), 'blob:0')
     assert.equal(blobCacheSize(), BLOB_CACHE_CAPACITY)
   })
 })
@@ -87,10 +89,10 @@ test('an entry a mounted component still points at is skipped, never revoked', (
   withRevokeLog((revoked) => {
     // One held entry (the reference from `storeBlobUrl` is never released),
     // then a full cache of releasable ones on top of it.
-    const held = blobCacheKey('/api/v1/knowledge/attachments/held')
+    const held = blobCacheKey('/api/attachments/held')
     storeBlobUrl(held, 'blob:held')
     for (let index = 0; index < BLOB_CACHE_CAPACITY; index += 1) {
-      const key = blobCacheKey(`/api/v1/knowledge/attachments/spare-${index}`)
+      const key = blobCacheKey(`/api/attachments/spare-${index}`)
       storeBlobUrl(key, `blob:spare-${index}`)
       releaseBlobUrl(key)
     }
@@ -103,11 +105,49 @@ test('an entry a mounted component still points at is skipped, never revoked', (
 
 test('clearing revokes everything — the bytes belonged to the session that ended', () => {
   withRevokeLog((revoked) => {
-    storeBlobUrl(blobCacheKey('/api/v1/knowledge/attachments/a'), 'blob:a')
-    storeBlobUrl(blobCacheKey('/api/v1/knowledge/attachments/b'), 'blob:b')
+    storeBlobUrl(blobCacheKey('/api/attachments/a'), 'blob:a')
+    storeBlobUrl(blobCacheKey('/api/attachments/b'), 'blob:b')
     clearBlobCache()
     assert.deepEqual(revoked.sort(), ['blob:a', 'blob:b'])
     assert.equal(blobCacheSize(), 0)
-    assert.equal(peekBlobUrl(blobCacheKey('/api/v1/knowledge/attachments/a')), null)
+    assert.equal(peekBlobUrl(blobCacheKey('/api/attachments/a')), null)
   })
+})
+
+test('mounts that miss at once share one read until it settles', async () => {
+  clearBlobCache()
+  const key = blobCacheKey('/api/v1/identity/users/u-1/avatar')
+  let reads = 0
+  let finish: (blob: Blob) => void = () => undefined
+  const read = () => {
+    reads += 1
+    return new Promise<Blob>((resolve) => { finish = resolve })
+  }
+  const first = readBlobOnce(key, read)
+  const second = readBlobOnce(key, read)
+  const third = readBlobOnce(key, read)
+  assert.equal(reads, 1, 'three mounts, one request')
+  assert.equal(pendingBlobReadCount(), 1)
+  const blob = new Blob(['face'])
+  finish(blob)
+  assert.deepEqual(await Promise.all([first, second, third]), [blob, blob, blob])
+  assert.equal(pendingBlobReadCount(), 0, 'a settled read is forgotten')
+  void readBlobOnce(key, read).catch(() => undefined)
+  assert.equal(reads, 2, 'a later miss reads again')
+  clearBlobCache()
+})
+
+test('a failed read is shared, then forgotten so the next miss retries', async () => {
+  clearBlobCache()
+  const key = blobCacheKey('/api/v1/identity/users/u-2/avatar')
+  let reads = 0
+  const read = () => {
+    reads += 1
+    return Promise.reject(new Error('401'))
+  }
+  await Promise.allSettled([readBlobOnce(key, read), readBlobOnce(key, read)])
+  assert.equal(reads, 1)
+  assert.equal(pendingBlobReadCount(), 0)
+  await readBlobOnce(key, read).catch(() => undefined)
+  assert.equal(reads, 2)
 })

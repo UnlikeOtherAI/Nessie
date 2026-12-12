@@ -2,26 +2,28 @@
 //
 // Phase 3b owns `admin/e2e/spreadsheets/**` and the real two-browser suite;
 // this one only has to answer the three questions 3a is accountable for:
-// does the grid render, does it follow the org theme, and does a phone get an
+// does the grid render, does it stay classic white, and does a phone get an
 // editable one. It also asserts the lazy boundary from the network log, which
 // is the acceptance criterion the bundle numbers alone cannot prove.
 //
 //   NAV_E2E_ADMIN_PORT=5561 node admin/e2e/spreadsheet-shell/run.mjs
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL, REPO_ROOT, VIEWPORTS } from '../navigation/lib/config.mjs'
+import { ADMIN_URL, VIEWPORTS } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import {
+  assertClassicWorkbook, assertThemeSwitchKeepsEdit, setAppTheme, WORKBOOK_APP_THEMES,
+} from './classic-theme.mjs'
 
-const output = resolve(REPO_ROOT, 'e2e/screenshots/spreadsheets')
+const output = process.env.SPREADSHEET_EVIDENCE_DIR
+  ?? resolve(homedir(), '.nessie/testing/spreadsheets/shell')
 const url = `${ADMIN_URL}/e2e/spreadsheet-shell/index.html`
 
-const setTheme = (page, theme) =>
-  page.evaluate((next) => { document.documentElement.dataset.theme = next }, theme)
-
-const admin = await startAdmin()
+const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 const failures = []
 
@@ -51,7 +53,7 @@ try {
     )
 
     await page.getByTestId('open-spreadsheet').click()
-    await page.getByTestId('spreadsheet-action-bar').waitFor()
+    await page.getByRole('toolbar', { name: 'Spreadsheet actions' }).waitFor()
     // IronCalc's own chrome: the toolbar, the formula bar and the sheet tabs.
     await page.locator('.ic-toolbar-container').waitFor()
     await page.locator('.ic-formula-bar-root').waitFor()
@@ -123,9 +125,9 @@ try {
     assert.deepEqual(selected, [1, 1, 5, 3], `the drag selected ${selected.join(':')}`)
 
     // Sort.
-    await page.getByTestId('spreadsheet-action-sort').click()
+    await page.locator('[data-page-header-action="sort"]').filter({ visible: true }).click()
     await page.getByTestId('spreadsheet-sort-dialog').waitFor()
-    await page.getByRole('heading', { name: 'Sort range' }).waitFor()
+    await page.getByRole('heading', { name: 'Sort a range' }).waitFor()
     // The header row is on by default, so the key dropdown is named by the
     // header text rather than by "Column A" — the Sheets behaviour.
     await page.getByLabel('Sort by column').waitFor()
@@ -151,7 +153,7 @@ try {
     await page.getByTestId('spreadsheet-filter-popover').waitFor({ state: 'detached' })
 
     // Find & replace, and its live count.
-    await page.getByTestId('spreadsheet-action-find').click()
+    await page.locator('[data-page-header-action="find"]').filter({ visible: true }).click()
     await page.getByTestId('spreadsheet-find-popover').waitFor()
     await page.getByLabel('Find', { exact: true }).fill('Dana')
     await page.getByTestId('spreadsheet-find-count').filter({ hasText: '1 of 2' }).waitFor()
@@ -185,7 +187,7 @@ try {
     await page.getByTestId('spreadsheet-find-popover').waitFor({ state: 'detached' })
 
     // History, with the agent badge and Restore in two places.
-    await page.getByTestId('spreadsheet-action-history').click()
+    await page.locator('[data-page-header-action="history"]').filter({ visible: true }).click()
     await page.getByTestId('spreadsheet-history').waitFor()
     await page.getByTestId('spreadsheet-version-3').getByText('agent').waitFor()
     await page.getByTestId('spreadsheet-restore-3').waitFor()
@@ -199,21 +201,23 @@ try {
     await page.getByRole('button', { name: 'Close' }).click()
 
     // Export, and the sentence a filtered workbook owes its reader.
-    await page.getByTestId('spreadsheet-action-export').click()
+    await page.locator('[data-page-header-action="export"]').filter({ visible: true }).click()
     await page.getByTestId('spreadsheet-export-dialog').waitFor()
-    await page.getByText('the filter itself is not written', { exact: false }).waitFor()
+    await page.getByText('the filter itself is not saved', { exact: false }).waitFor()
     await page.keyboard.press('Escape')
     await page.getByTestId('spreadsheet-export-dialog').waitFor({ state: 'detached' })
 
     // Save version.
-    await page.getByTestId('spreadsheet-action-save-version').click()
+    await page.locator('[data-page-header-action="save-version"]').filter({ visible: true }).click()
     await page.getByTestId('spreadsheet-save-version-dialog').waitFor()
     await page.keyboard.press('Escape')
     await page.getByTestId('spreadsheet-save-version-dialog').waitFor({ state: 'detached' })
 
     // Fullscreen is an overlay, and Escape closes it.
-    await page.getByTestId('spreadsheet-action-fullscreen').click()
+    await page.locator('[data-page-header-action="fullscreen"]').filter({ visible: true }).click()
     await page.getByTestId('spreadsheet-fullscreen').waitFor()
+    await page.locator('.ic-worksheet-sheet-canvas').waitFor()
+    await assertClassicWorkbook(page, 'fullscreen')
     await page.keyboard.press('Escape')
     await page.getByTestId('spreadsheet-fullscreen').waitFor({ state: 'detached' })
 
@@ -233,11 +237,11 @@ try {
     await page.goto(`${url}?open=1`)
     await page.locator('.ic-worksheet-sheet-canvas').waitFor()
 
-    for (const [theme, file] of [['daylight', 'theme-light.png'], ['midnight', 'theme-dark.png']]) {
-      await setTheme(page, theme)
-      // The canvas repaints from the model's own effect, so give the redraw a
-      // frame before the shutter.
+    for (const theme of WORKBOOK_APP_THEMES) {
+      await setAppTheme(page, theme)
+      // Let the surrounding app settle before checking the fixed workbook.
       await page.waitForTimeout(250)
+      await assertClassicWorkbook(page, `desktop/${theme}`)
       const sampled = await page.evaluate(() => {
         const root = document.querySelector('.ic-root')
         if (!root) return null
@@ -255,9 +259,10 @@ try {
       // token is a surface. Assert the icons are painted, then look.
       const iconVisible = await page.locator('.ic-toolbar-container svg').first().isVisible()
       assert.ok(iconVisible, `${theme}: the toolbar icons are not painted`)
-      await page.screenshot({ path: resolve(output, file) })
+      await page.screenshot({ path: resolve(output, `theme-${theme.replace(':', '-')}.png`) })
       console.log(`  ${theme}: black=${sampled.black} white=${sampled.white} grid=${sampled.grid}`)
     }
+    await assertThemeSwitchKeepsEdit(page)
     assert.equal(errors.length, 0, `Theme errors: ${errors.join(' | ')}`)
     await context.close()
   }
@@ -276,13 +281,12 @@ try {
     await page.goto(`${url}?open=1`)
     await page.locator('.ic-worksheet-sheet-canvas').waitFor()
 
-    // The bar collapses to icons; every label survives in `aria-label`.
-    const sortLabel = await page.getByTestId('spreadsheet-action-sort').innerText()
-    assert.equal(sortLabel.trim(), '', 'the phone bar is icon-only')
+    const fullscreen = page.locator('[data-page-header-action="fullscreen"]').filter({ visible: true })
+    assert.equal(await fullscreen.innerText(), 'Fullscreen', 'fullscreen keeps its label on phone')
     // IronCalc's own toolbar costs grid height a phone cannot spare, so the
     // pane parks it behind "Format" and starts closed. The formula bar and the
     // sheet tabs stay: those are how a value is typed and a sheet is switched.
-    await page.getByTestId('spreadsheet-action-format-bar').waitFor()
+
     assert.equal(
       await page.locator('.ic-toolbar-wrapper').isVisible(),
       false,
@@ -299,9 +303,11 @@ try {
       return area.getBoundingClientRect().top - container.getBoundingClientRect().top
     })
     assert.equal(gridTop, 0, `the collapsed toolbar still reserves ${gridTop}px`)
-    await page.getByTestId('spreadsheet-action-format-bar').click()
+    await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+    await page.getByRole('menuitem', { name: /Format/ }).click()
     assert.equal(await page.locator('.ic-toolbar-wrapper').isVisible(), true, '"Format" reveals it')
-    await page.getByTestId('spreadsheet-action-format-bar').click()
+    await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+    await page.getByRole('menuitem', { name: /Format/ }).click()
     await page.locator('.ic-formula-bar-root').waitFor()
     await page.locator('.ic-sheet-tab-bar-container').waitFor()
 
@@ -312,6 +318,13 @@ try {
     assert.ok(editable, 'a phone gets an editable workbook')
 
     await page.screenshot({ path: resolve(output, 'phone.png') })
+    for (const theme of WORKBOOK_APP_THEMES) {
+      await setAppTheme(page, theme)
+      await page.waitForTimeout(100)
+      await assertClassicWorkbook(page, `phone/${theme}`)
+    }
+    await assertThemeSwitchKeepsEdit(page)
+    await page.screenshot({ path: resolve(output, 'phone-dark.png') })
     assert.equal(errors.length, 0, `Phone errors: ${errors.join(' | ')}`)
     await context.close()
   }

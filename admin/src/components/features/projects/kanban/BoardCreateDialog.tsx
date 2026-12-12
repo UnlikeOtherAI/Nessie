@@ -1,14 +1,13 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BoardRecord, BoardStyle } from '../../../../facades/boards/hooks'
+import type { BoardRecord } from '../../../../facades/boards/hooks'
 import { useCreateBoard } from '../../../../facades/boards/hooks'
-import { ChoiceGroup } from '../../../shared/ChoiceGroup'
 import { Dialog } from '../../../shared/Dialog'
 import { FormError } from '../../../shared/FormActions'
 import { Input, Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { BoardIconField } from './BoardIconField'
-import { projectBoardName } from '../board-name-presentation'
+import { projectBoardName } from '../../../../facades/boards/board-name-presentation'
 
 type BoardCreateDialogProps = {
   boards: BoardRecord[]
@@ -35,23 +34,25 @@ export const BoardCreateDialog = ({
   projectId,
 }: BoardCreateDialogProps) => {
   const { t } = useTranslation('projects')
+  const { t: commonText } = useTranslation('common')
   const createBoard = useCreateBoard(projectId)
   const [name, setName] = useState('')
   const [iconEmoji, setIconEmoji] = useState<string | null>(null)
-  const [style, setStyle] = useState<BoardStyle>('kanban')
   const [columnSource, setColumnSource] = useState<string>(DEFAULT_COLUMNS)
   const [error, setError] = useState<string | null>(null)
+  const [attempted, setAttempted] = useState(false)
 
   const close = () => {
     setName('')
     setIconEmoji(null)
-    setStyle('kanban')
     setColumnSource(DEFAULT_COLUMNS)
     setError(null)
     onClose()
   }
 
-  const submit = () => {
+  const submit = (event?: FormEvent<HTMLFormElement>) => {
+    event?.preventDefault()
+    setAttempted(true)
     const trimmed = name.trim()
     if (!trimmed) return
     setError(null)
@@ -59,7 +60,6 @@ export const BoardCreateDialog = ({
       {
         name: trimmed,
         ...(iconEmoji ? { iconEmoji } : {}),
-        style,
         ...(columnSource === DEFAULT_COLUMNS
           ? {}
           : { copyColumnsFromBoardId: columnSource }),
@@ -81,10 +81,12 @@ export const BoardCreateDialog = ({
       open={open}
       title={t('boards.create.title')}
     >
-      <div className="grid gap-4">
+      <form className="grid gap-4" noValidate onSubmit={submit}>
         <FormField
+          error={attempted && !name.trim() ? commonText('required') : undefined}
           help={t('boards.create.iconHelp')}
           label={t('common.name')}
+          required
         >
           <div className="flex items-center gap-2">
             <BoardIconField
@@ -95,29 +97,10 @@ export const BoardCreateDialog = ({
             <Input
               autoFocus
               onChange={(event) => setName(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') submit()
-              }}
               placeholder={t('boards.create.placeholder')}
               value={name}
             />
           </div>
-        </FormField>
-
-        <FormField
-          help={t('boards.create.styleHelp')}
-          label={t('common.style')}
-        >
-          <ChoiceGroup
-            label={t('boards.create.style')}
-            labelHidden
-            onChange={setStyle}
-            options={[
-              { label: t('boards.style.kanban'), value: 'kanban' },
-              { label: t('boards.style.scrum'), value: 'scrum' },
-            ]}
-            value={style}
-          />
         </FormField>
 
         <FormField label={t('boards.columns.title')}>
@@ -143,14 +126,13 @@ export const BoardCreateDialog = ({
           </button>
           <button
             className="admin-button admin-button-primary"
-            disabled={!name.trim() || createBoard.isPending}
-            onClick={submit}
-            type="button"
+            disabled={createBoard.isPending}
+            type="submit"
           >
             {t('boards.create.submit')}
           </button>
         </div>
-      </div>
+      </form>
     </Dialog>
   )
 }

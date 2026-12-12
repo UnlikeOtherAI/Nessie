@@ -1,0 +1,25 @@
+{
+  "formLabel": "Samskiptaeyðublað",
+  "writeTo": "Skrifaðu á <mail>{{email}}</mail> og við svörum innan eins virks dags.",
+  "next": {
+    "title": "Hvað gerist næst",
+    "text": "Manneskja í Nessie-teyminu les hvert einasta skeyti og svarar með tölvupósti. Ef þú biður um fréttir færðu fyrst einn tölvupóst til að staðfesta netfangið og ekkert meira fyrr en þú gerir það.",
+    "direct": "Þú getur líka skrifað beint á <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Hafðu samband",
+    "description": "Segðu okkur hvernig við getum hjálpað. Við svörum með tölvupósti.",
+    "required": "táknar nauðsynlegan reit",
+    "email": "Netfang",
+    "firstName": "Fornafn",
+    "lastName": "Eftirnafn",
+    "message": "Skilaboð",
+    "marketing": "Sendið mér fréttir og tilboð með tölvupósti. Ég get afskráð mig hvenær sem er.",
+    "send": "Senda skilaboð",
+    "success": "Takk! Skilaboðin þín hafa verið send.",
+    "invalidEmail": "Sláðu inn gilt netfang.",
+    "failed": "Ekki tókst að senda skilaboðin þín. Reyndu aftur eftir augnablik.",
+    "requiredField": "Þennan reit þarf að fylla út.",
+    "tooLong": "Þetta er of langt."
+  }
+}

@@ -2,7 +2,7 @@ import { faBellSlash, faBolt, faCircleStop } from '@fortawesome/free-solid-svg-i
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import {
-  TicketWorkThreadEventSchema,
+  TicketWorkThreadEventSchema, readChatComponents,
   type TicketWorkThreadEvent,
 } from '@nessie/schemas'
 
@@ -20,7 +20,11 @@ import { ticketWorkClock } from './ticket-work-presentation'
 
 /** The event a feed row carries, or null for every other message. */
 export const ticketWorkEventOf = (message: ThreadMessageRecord): TicketWorkThreadEvent | null => {
-  if (message.role !== 'system') return null
+  if (message.role !== 'system' || message.restricted || message.deletedAt) return null
+  if (message.chatSurface !== undefined) {
+    const components = readChatComponents(message.chatSurface, message.id, message.threadId)
+    if (!components?.includes('TicketWorkEvent')) return null
+  }
   const parsed = TicketWorkThreadEventSchema.safeParse(message.metadata?.ticketWorkEvent)
   return parsed.success ? parsed.data : null
 }
@@ -57,6 +61,7 @@ export const TicketWorkEventRow = ({
   return (
     <div
       className="flex items-start gap-2 px-5 py-1 text-xs text-[color:var(--tx3)]"
+      data-message-id={message.id}
       data-testid="ticket-work-event-row"
       data-work-event={event.kind}
       role="status"

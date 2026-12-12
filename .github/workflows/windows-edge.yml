@@ -16,14 +16,28 @@ on:
       - ".github/workflows/windows-edge.yml"
       - ".github/workflows/desktop-windows.yml"
       - "scripts/release-components.mjs"
+      - "scripts/native-build-inputs.mjs"
+      - "scripts/prepare-windows-signing.ps1"
+      - "scripts/sign-windows-artifact.ps1"
       - "desktop/**"
+      - "assets/dictation/**"
+      - "native/dictation/**"
+      - "vendor/kelpie"
+      - "native/kelpie/windows/**"
+      - "scripts/prepare-kelpie-windows.ps1"
+      - "executor"
       - "executor/**"
-      - "assets/**"
-      - "packages/db/**"
-      - "packages/local-inference-host/**"
-      - "packages/runtime/**"
-      - "packages/schemas/**"
+      - "executor/packages/executor-console/**"
+      - "executor/packages/protocol/**"
+      - "executor/packages/support/**"
+      - "executor/packages/local-inference-host/**"
       - "pnpm-lock.yaml"
+      - "package.json"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - "tsconfig.base.json"
+      - "!**/turbo.json"
+      - "!**/turbo.jsonc"
   workflow_dispatch:
 
 # One edge build at a time and never cancelled: under merge traffic a
@@ -35,6 +49,10 @@ concurrency:
 
 permissions:
   contents: read
+
+env:
+  NESSIE_COMPUTER_SENTRY_DSN: ${{ secrets.NESSIE_COMPUTER_SENTRY_DSN }}
+  NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN }}
 
 jobs:
   scope:
@@ -49,6 +67,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ github.sha }}
           fetch-depth: 0
 
@@ -78,6 +97,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           ref: ${{ github.sha }}
           fetch-depth: 0
 

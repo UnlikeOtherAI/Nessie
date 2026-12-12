@@ -1,10 +1,15 @@
+import { beforeEach as beforeTransportTest } from 'node:test'
+import { mockPinnedFetch } from '../../packages/runtime/test/mock-pinned-fetch.js'
+
+beforeTransportTest(mockPinnedFetch)
+
 import assert from 'node:assert/strict'
 import test, { afterEach } from 'node:test'
 
 import type { SafeFetchOptions } from '@nessie/runtime'
 import type { AuthProviderConfig } from '@nessie/schemas'
 
-import { exchangeExternalAuthCode } from '../src/sections/identity/services/external-auth.js'
+import { exchangeExternalAuthCode } from '../src/services/external-auth.js'
 
 // OIDC login egress goes through safeFetch (validated + IP-pinned, no redirect
 // following); stub DNS at that seam so tests stay hermetic while the pinned

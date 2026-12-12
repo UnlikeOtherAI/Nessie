@@ -3,14 +3,15 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { isJsonRecord } from '@nessie/runtime'
 import Fastify, { type FastifyRequest } from 'fastify'
 
-import { registerTriggerIntakeRoutes } from '../src/sections/workflows/routes/trigger-intake.js'
-import { mapTriggerDeliveryRecord } from '../src/sections/workflows/services/trigger-shared.js'
+import { registerTriggerIntakeRoutes } from '../src/routes/trigger-intake.js'
+import { mapTriggerDeliveryRecord } from '../src/services/trigger-shared.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
- * `POST /api/v1/workflows/triggers/webhook` enqueues and acks (audit 9.2,
+ * `POST /api/triggers/webhook` enqueues and acks (audit 9.2,
  * docs/standards/horizontal-scaling/overview.md § 3).
  *
  * It used to dispatch inline: the sender waited out a launch-origin preflight,
@@ -33,6 +34,7 @@ const WEBHOOK_TOPIC = 'trigger.webhook.dispatch'
 
 type Seed = {
   channelId: string
+  launchRevision: string
   organizationId: string
   triggerId: string
   webhookKey: string
@@ -75,6 +77,7 @@ const seedWebhookTrigger = async (
 
   return {
     channelId: channel.id,
+    launchRevision: trigger.launchRevision,
     organizationId: org.id,
     triggerId: trigger.id,
     webhookKey,
@@ -105,25 +108,23 @@ const parseHeaderValue = (value: string | string[] | undefined): string | undefi
 
 const createIntakeApp = async (prisma: PrismaClient) => {
   const app = Fastify()
-  await app.register(async (scoped) => {
-    registerTriggerIntakeRoutes(scoped, {
-      isJsonContentType: () => true,
-      prisma,
-      readFirstHeader: (request: FastifyRequest, names: string[]) => {
-        for (const name of names) {
-          const value = parseHeaderValue(request.headers[name])
-          if (value) return value
-        }
-        return undefined
-      },
-      readWebhookApiKey: (request: FastifyRequest) => {
-        const authorization = parseHeaderValue(request.headers.authorization)
-        return authorization?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim()
-      },
-      requireActorContext: () => null,
-      requireOwner: () => false,
-    } as unknown as RouteDeps)
-  }, { prefix: '/api/v1/workflows' })
+  registerTriggerIntakeRoutes(app, {
+    isJsonContentType: () => true,
+    prisma,
+    readFirstHeader: (request: FastifyRequest, names: string[]) => {
+      for (const name of names) {
+        const value = parseHeaderValue(request.headers[name])
+        if (value) return value
+      }
+      return undefined
+    },
+    readWebhookApiKey: (request: FastifyRequest) => {
+      const authorization = parseHeaderValue(request.headers.authorization)
+      return authorization?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim()
+    },
+    requireActorContext: () => null,
+    requireOrgAdmin: () => false,
+  } as unknown as RouteDeps)
   await app.ready()
   return app
 }
@@ -145,7 +146,7 @@ runDatabaseTest('a webhook delivery is one queued job, and a redelivery is still
       },
       method: 'POST',
       payload: body,
-      url: '/api/v1/workflows/triggers/webhook',
+      url: '/api/triggers/webhook',
     })
 
     assert.equal(first.statusCode, 202)
@@ -165,10 +166,15 @@ runDatabaseTest('a webhook delivery is one queued job, and a redelivery is still
     const jobs = await prisma.queueJob.findMany({ where: jobsForTrigger(seed.triggerId) })
     assert.equal(jobs.length, 1, 'one delivery is one job')
     assert.equal(jobs[0]?.topic, WEBHOOK_TOPIC)
+    const queued = jobs[0]?.payload
+    assert.ok(isJsonRecord(queued) && typeof queued.eventPosition === 'string')
+    const { eventPosition, ...occurrence } = queued
+    assert.match(eventPosition, /^\d{20}$/)
+    assert.ok(eventPosition > seed.launchRevision, 'the occurrence follows its rule in database order')
     assert.deepEqual(
-      jobs[0]?.payload,
-      { dedupeKey: deliveryId, payload: body, triggerId: seed.triggerId },
-      'the job carries the exact bytes the sender posted',
+      occurrence,
+      { dedupeKey: deliveryId, launchRevision: seed.launchRevision, payload: body, triggerId: seed.triggerId },
+      'the job retains the posted payload and the rule revision that accepted it',
     )
 
     // The fire is the worker's: nothing about the run exists yet.
@@ -192,7 +198,7 @@ runDatabaseTest('a webhook delivery is one queued job, and a redelivery is still
       },
       method: 'POST',
       payload: body,
-      url: '/api/v1/workflows/triggers/webhook',
+      url: '/api/triggers/webhook',
     })
 
     assert.equal(second.statusCode, 202)
@@ -201,6 +207,8 @@ runDatabaseTest('a webhook delivery is one queued job, and a redelivery is still
       1,
       'a redelivery collapses into the job already queued',
     )
+    const replayed = await prisma.queueJob.findUniqueOrThrow({ where: { id: jobs[0]!.id } })
+    assert.deepEqual(replayed.payload, queued, 'a replay retains the original occurrence position')
     assert.equal(
       (second.json() as { data: { existing: boolean } }).data.existing,
       true,
@@ -235,7 +243,7 @@ runDatabaseTest('an unusable trigger is refused synchronously and queues nothing
       },
       method: 'POST',
       payload: { event: 'ping' },
-      url: '/api/v1/workflows/triggers/webhook',
+      url: '/api/triggers/webhook',
     })
 
     assert.equal(unbound.statusCode, 409)
@@ -254,7 +262,7 @@ runDatabaseTest('an unusable trigger is refused synchronously and queues nothing
       },
       method: 'POST',
       payload: { event: 'ping' },
-      url: '/api/v1/workflows/triggers/webhook',
+      url: '/api/triggers/webhook',
     })
     assert.equal(paused.statusCode, 409)
     assert.equal(paused.json().error.code, 'TRIGGER_UNAVAILABLE')

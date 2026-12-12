@@ -5,14 +5,15 @@ import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { AgentTriggerRecord, AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerAdminOverviewRoutes } from '../src/sections/billing-platform/routes/admin-overview.js'
+import { registerAdminOverviewRoutes } from '../src/routes/admin-overview.js'
 import {
   companyAccountsNeedingAttention,
   stoppedSchedules,
   workWaitingForComputers,
-} from '../src/sections/billing-platform/services/admin-overview-counts.js'
-import { deepCrmSyncNeedingReauthorization } from '../src/sections/billing-platform/services/admin-overview.js'
+} from '../src/services/admin-overview-counts.js'
+import { deepCrmSyncNeedingReauthorization } from '../src/services/admin-overview.js'
 import {
+  actorContextFor,
   externalOrgId,
   json,
   organizationId,
@@ -111,23 +112,25 @@ const accountStores = (
   cloudBrowserConnection: {
     findMany: async (args: { where: unknown }) => {
       wheres.browsers = args.where
-      return browsers
+      return browsers.filter((browser) => browser.scope === 'organization' || browser.teamId === teamId)
     },
   },
   mailboxConnection: {
     findMany: async (args: { where: unknown }) => {
       wheres.mailboxes = args.where
-      return mailboxes
+      return mailboxes.filter((mailbox) => mailbox.team.id === teamId)
     },
   },
   team: {
-    findMany: async () => [{ id: teamId, name: 'Design' }, { id: OTHER_TEAM, name: 'Sales' }],
+    findMany: async () => [{ id: teamId, name: 'Design' }],
   },
 })
 
-const overviewViewer = { isManager: true, isOwner: true, organizationId, userId: '00000000-0000-4000-8000-00000000000a' }
+const overviewViewer = {
+  isManager: true, isOrganizationAdmin: true, organizationId, teamId, userId: '00000000-0000-4000-8000-00000000000a',
+}
 
-test('a team’s cloud browser account needing attention is counted with that team’s shared accounts', async () => {
+test('retired team browser credentials are absent from company account attention', async () => {
   const wheres: Record<string, unknown> = {}
   const prisma = accountStores(
     [sharedMailbox('m1', 'needs_reauthorization'), sharedMailbox('m2', 'active')],
@@ -135,15 +138,20 @@ test('a team’s cloud browser account needing attention is counted with that te
     wheres,
   ) as unknown as PrismaClient
   assert.deepEqual(await companyAccountsNeedingAttention(prisma, overviewViewer), [
-    { count: 2, kind: 'accounts_need_attention', teamId },
+    { count: 1, kind: 'accounts_need_attention', teamId },
   ])
-  // Only the company's accounts are read — a person's own are theirs to fix,
-  // never an administrator's item.
-  assert.deepEqual(wheres.mailboxes, { organizationId, teamId: { not: null } })
-  assert.deepEqual(wheres.browsers, { organizationId, scope: { in: ['team', 'organization'] } })
+  assert.deepEqual(wheres.mailboxes, {
+    organizationId,
+    AND: [{ teamId }, { OR: [
+      { clientsOnly: false },
+      { teamId, commsEndpoint: null, createdByUserId: overviewViewer.userId },
+      { teamId, commsEndpoint: { grants: { some: { userId: overviewViewer.userId } } } },
+    ] }],
+  })
+  assert.equal(wheres.browsers, undefined)
 })
 
-test('each team gets its own item and the organisation’s own account comes last; a connected one is no item', async () => {
+test('the selected team and organisation have separate items; another team is absent', async () => {
   const prisma = accountStores(
     [sharedMailbox('m1', 'active')],
     [
@@ -152,10 +160,7 @@ test('each team gets its own item and the organisation’s own account comes las
       cloudBrowser('design', 'active', { scope: 'team', teamId }),
     ],
   ) as unknown as PrismaClient
-  assert.deepEqual(await companyAccountsNeedingAttention(prisma, overviewViewer), [
-    { count: 1, kind: 'accounts_need_attention', teamId: OTHER_TEAM },
-    { count: 1, kind: 'accounts_need_attention' },
-  ])
+  assert.deepEqual(await companyAccountsNeedingAttention(prisma, overviewViewer), [])
   assert.deepEqual(
     await companyAccountsNeedingAttention(accountStores([], []) as unknown as PrismaClient, overviewViewer),
     [],
@@ -189,19 +194,16 @@ const makePrisma = (reads: Reads): PrismaClient => {
     organization: {
       findUnique: async () => ({ externalOrgId }),
     },
+    team: {
+      findFirst: async () => ({ name: 'Design', externalOrgId, externalTeamId: 'team_design',
+        project: { organization: { externalOrgId } } }),
+    },
     productTeamEnablement: { findMany: read('productTeamEnablement.findMany', []) },
     teamInferenceModelAvailability: { findMany: read('teamInferenceModelAvailability.findMany', []) },
   } as unknown as PrismaClient
 }
 
-const actor = (roles: string[]): AuthorizedActionContext => ({
-  actionContext: {
-    requestId: 'req-overview',
-    uoaIdentity: { organizationId: externalOrgId, subject: 'usr_ada', teamId: 'team_design', tokenVersion: 7 },
-  },
-  actor: { actorId: '00000000-0000-4000-8000-00000000000a', actorType: 'user', roles },
-  tenant: { organizationId, projectId: null, teamId },
-} as unknown as AuthorizedActionContext)
+const actor = (roles: string[]): AuthorizedActionContext => actorContextFor(roles)
 
 type Provider = { invitationPages?: unknown[]; orgMeStatus?: number; orgRole?: string }
 
@@ -209,34 +211,35 @@ const invitation = (inviteId: string, fields: Record<string, unknown> = {}) => (
   email: `${inviteId}@acme.test`, inviteId, status: 'pending', ...fields,
 })
 
-const makeApp = async (roles: string[], calls: StubCall[], reads: Reads, provider: Provider = {}) => {
+const makeApp = (roles: string[], calls: StubCall[], reads: Reads, provider: Provider = {}) => {
   let page = 0
   const pages = provider.invitationPages ?? [{ data: [], meta: { hasMore: false } }]
   const app = Fastify({ logger: false })
-  await app.register(async (scoped) => {
-    registerAdminOverviewRoutes(
-      scoped,
-      {
-        config: { automaticMembership: { enabled: true } },
-        prisma: makePrisma(reads),
-        requireActorContext: () => actor(roles),
-      } as unknown as Parameters<typeof registerAdminOverviewRoutes>[1],
-      rosterDeps(calls, (call) => {
-        const path = new URL(call.url).pathname
-        if (path === '/org/me') {
-          return provider.orgMeStatus
-            ? json({ error: 'UNAVAILABLE' }, provider.orgMeStatus)
-            : json({ ok: true, org: { org_id: externalOrgId, org_role: provider.orgRole ?? 'admin' } })
-        }
-        if (path.endsWith('/member-invitations')) {
-          const body = pages[Math.min(page, pages.length - 1)]
-          page += 1
-          return json({ permissions: { createInvitation: true, viewPendingInvitations: true }, ...(body as object) })
-        }
-        return json({ error: 'NOT_FOUND' }, 404)
-      }),
-    )
-  }, { prefix: '/api/v1/billing-platform' })
+  registerAdminOverviewRoutes(
+    app,
+    {
+      config: { automaticMembership: { enabled: true } },
+      prisma: makePrisma(reads),
+      requireActorContext: () => actor(roles),
+    } as unknown as Parameters<typeof registerAdminOverviewRoutes>[1],
+    rosterDeps(calls, (call) => {
+      const path = new URL(call.url).pathname
+      if (path === '/org/me') {
+        return provider.orgMeStatus
+          ? json({ error: 'UNAVAILABLE' }, provider.orgMeStatus)
+          : json({ ok: true, org: { org_id: externalOrgId, org_role: provider.orgRole ?? 'admin' } })
+      }
+      if (path.endsWith('/member-invitations')) {
+        const body = pages[Math.min(page, pages.length - 1)]
+        page += 1
+        return json({ permissions: { createInvitation: true, viewPendingInvitations: true }, ...(body as object) })
+      }
+      if (path.endsWith('/teams/team_design')) {
+        return json({ id: 'team_design', orgId: externalOrgId, name: 'Design' })
+      }
+      return json({ error: 'NOT_FOUND' }, 404)
+    }),
+  )
   return app
 }
 
@@ -245,7 +248,7 @@ type Body = { data: { items: Array<Record<string, unknown>>; unavailable: string
 test('an organisation administrator is told how many invitations are waiting, and how many need approval', async () => {
   await withUoaEnv(async () => {
     const calls: StubCall[] = []
-    const app = await makeApp(['member'], calls, [], {
+    const app = makeApp(['member'], calls, [], {
       invitationPages: [
         {
           data: [invitation('a'), invitation('b', { approvalStatus: 'pending' }), invitation('c', { status: 'accepted' })],
@@ -254,7 +257,7 @@ test('an organisation administrator is told how many invitations are waiting, an
         { data: [invitation('d')], meta: { hasMore: false } },
       ],
     })
-    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/overview' })
+    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/admin/overview' })
     assert.equal(res.statusCode, 200)
     const body = res.json() as Body
     assert.deepEqual(body.data.items.find((item) => item.kind === 'invitations_waiting'), {
@@ -269,8 +272,8 @@ test('an organisation administrator is told how many invitations are waiting, an
 test('the provider’s administrator without a local admin role sees only the provider’s items', async () => {
   await withUoaEnv(async () => {
     const reads: Reads = []
-    const app = await makeApp(['member'], [], reads)
-    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/overview' })
+    const app = makeApp(['member'], [], reads)
+    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/admin/overview' })
     assert.equal(res.statusCode, 200)
     // Triggers are the owner's and Company connections an owner's or admin's:
     // neither was even read.
@@ -285,8 +288,8 @@ test('the provider’s administrator without a local admin role sees only the pr
 test('an owner gets every item that is theirs, and nothing shows a zero', async () => {
   await withUoaEnv(async () => {
     const reads: Reads = []
-    const app = await makeApp(['owner'], [], reads)
-    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/overview' })
+    const app = makeApp(['owner'], [], reads)
+    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/admin/overview' })
     const body = res.json() as Body
     assert.deepEqual(body.data.items, [{ count: 2, kind: 'accounts_need_attention', teamId }])
     assert.deepEqual(body.data.unavailable, [])
@@ -303,8 +306,8 @@ test('an owner gets every item that is theirs, and nothing shows a zero', async 
 test('a provider that cannot be asked is named as unchecked, not read as nothing', async () => {
   await withUoaEnv(async () => {
     const reads: Reads = []
-    const app = await makeApp(['admin'], [], reads, { orgMeStatus: 503 })
-    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/overview' })
+    const app = makeApp(['admin'], [], reads, { orgMeStatus: 503 })
+    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/admin/overview' })
     assert.equal(res.statusCode, 200)
     const body = res.json() as Body
     assert.deepEqual(body.data.unavailable.sort(), ['automatic_access', 'invitations'])
@@ -317,8 +320,8 @@ test('a provider that cannot be asked is named as unchecked, not read as nothing
 test('somebody who administers nothing is refused, and nothing is read for them', async () => {
   await withUoaEnv(async () => {
     const reads: Reads = []
-    const app = await makeApp(['member'], [], reads, { orgRole: 'member' })
-    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/overview' })
+    const app = makeApp(['member'], [], reads, { orgRole: 'member' })
+    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/admin/overview' })
     assert.equal(res.statusCode, 403)
     assert.equal((res.json() as Body).error?.code, 'ORGANIZATION_ADMIN_REQUIRED')
     assert.deepEqual(reads, [])
@@ -328,8 +331,8 @@ test('somebody who administers nothing is refused, and nothing is read for them'
 
 test('when the standing cannot be checked, a member is told so rather than refused', async () => {
   await withUoaEnv(async () => {
-    const app = await makeApp(['member'], [], [], { orgMeStatus: 503 })
-    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/overview' })
+    const app = makeApp(['member'], [], [], { orgMeStatus: 503 })
+    const res = await app.inject({ method: 'GET', url: '/api/v1/billing-platform/admin/overview' })
     assert.equal(res.statusCode, 503)
     await app.close()
   })

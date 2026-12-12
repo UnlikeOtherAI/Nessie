@@ -6,48 +6,28 @@ import test from 'node:test'
  * Route-level coverage for the auth brute-force limiter (issue #211):
  * 429 + Retry-After when a limit trips, per-account vs per-IP independence,
  * NESSIE_API_TRUSTED_PROXY_HOPS honoured vs ignored, fail-open on store
- * error, and /ops/health reading limiter snapshots without consulting guard(). Store and DB access are faked; the limiter
+ * error, and /api/health unlimited. Store and DB access are faked; the limiter
  * under test is the real `RateLimiter` wired into the real route registrar.
  */
 
-// --- @nessie/db stub: the route module graph imports it transitively --------
-// The counter statement itself is NOT stubbed: `rate-limit-window.ts` in
-// @nessie/db owns the `rate_limit_buckets` SQL that both this limiter and the
-// worker's outbound UOA pacer issue, and the fake `$queryRaw`/`$executeRaw`
-// below are what assert on it. The stub re-exports the real module by file URL
-// (a data: URL module cannot resolve a bare specifier, and resolving
-// '@nessie/db' from inside the stub would re-enter this loader).
-const dbRateLimitUrl = new URL(
-  '../../packages/db/src/rate-limit-window.ts',
-  import.meta.url,
-).href
-// Standing machine access digests its terms with the audit chain's canonical
-// JSON, reached through @nessie/executor-manage and @nessie/team-admin, so the
-// stub carries that one real export too.
-const dbAuditChainUrl = new URL('../../packages/db/src/audit-chain.ts', import.meta.url).href
+// Use the real package export surface by file URL so transitive consumers do
+// not require another hand-maintained list of named exports. Prisma connects
+// lazily; the explicit overrides below isolate database and queue effects.
+// Rate-limit SQL and scope predicates remain the canonical implementations.
 const dbStub = [
-  `export { lockThreadRunSlot } from ${JSON.stringify(
-    new URL('../../packages/db/src/thread-serialization.ts', import.meta.url).href,
-  )}`,
-  `export { stableStringify } from ${JSON.stringify(dbAuditChainUrl)}`,
-  'export {',
-  '  clearRateLimitWindows,',
-  '  countRateLimitHit,',
-  '  pruneRateLimitWindows,',
-  '  rateLimitKeyHash,',
-  '  rateLimitWindowStart,',
-  '  summarizeRateLimitWindows,',
-  '  takeRateLimitSlot,',
-  `} from ${JSON.stringify(dbRateLimitUrl)}`,
+  `export * from ${JSON.stringify(new URL('../../packages/db/src/index.ts', import.meta.url).href)}`,
   'export const disconnectPrismaClient = async () => {}',
   'export const getPrismaClient = () => {',
   '  throw new Error("@nessie/db is stubbed in auth-rate-limit-routes.test.ts")',
   '}',
   'export const writeAuditEntry = async () => {}',
   'export const enqueueQueueJob = async () => {}',
+  'export const enqueueRunExecution = async () => { throw new Error("Unexpected run dispatch in route gate test") }',
   'export const buildVisibleAgentWhere = () => {',
   '  throw new Error("agent visibility is not used by auth-rate-limit-routes.test.ts")',
   '}',
+  'export const agentInSelectedTeamWhere = () => ({})',
+  'export const agentWorkingInTeamWhere = () => ({})',
   'export const buildAgentVisibilityWhere = () => {',
   '  throw new Error("agent visibility is not used by auth-rate-limit-routes.test.ts")',
   '}',
@@ -117,8 +97,8 @@ class FakeRateLimitStore {
 
 const { default: Fastify } = await import('fastify')
 const { RateLimiter } = await import('../src/services/rate-limit.js')
-const { registerAuthLoginRoute } = await import('../src/sections/identity/routes/auth-login.js')
-const { registerHealthRoutes } = await import('../src/sections/billing-platform/routes/health.js')
+const { registerAuthLoginRoute } = await import('../src/routes/auth-login.js')
+const { registerHealthRoutes } = await import('../src/routes/health.js')
 const { createLifecycleState } = await import('../src/lifecycle.js')
 const { createFastifyTrustProxyConfig } = await import('../src/lib/server-context.js')
 
@@ -132,7 +112,7 @@ const buildLoginApp = async (input: {
 }) => {
   const app = Fastify({
     logger: false,
-    trustProxy: createFastifyTrustProxyConfig(input.trustedProxyHops),
+    trustProxy: createFastifyTrustProxyConfig(input.trustedProxyHops).trustProxy,
   })
   const rateLimiter = new RateLimiter(input.store.prisma as never, noopLogger)
   const config = {
@@ -160,9 +140,7 @@ const buildLoginApp = async (input: {
       throw new Error('not reached in rate-limit tests')
     }) as never,
   }
-  void app.register(async (scoped) => {
-    registerAuthLoginRoute(scoped, deps as never, (async () => {}) as never)
-  }, { prefix: '/api/v1/identity' })
+  registerAuthLoginRoute(app, deps as never, (async () => {}) as never)
   await app.ready()
   return app
 }
@@ -174,7 +152,7 @@ const login = (
 ) =>
   app.inject({
     method: 'POST',
-    url: '/api/v1/identity/auth/session',
+    url: '/api/auth/session',
     headers: { 'content-type': 'application/json', ...headers },
     payload: JSON.stringify({ email, password: 'wrong-password' }),
   })
@@ -228,7 +206,7 @@ test('per-account and per-IP counters are independent', async () => {
   const loginFrom = (remoteAddress: string, email: string) =>
     app.inject({
       method: 'POST',
-      url: '/api/v1/identity/auth/session',
+      url: '/api/auth/session',
       remoteAddress,
       headers: { 'content-type': 'application/json' },
       payload: JSON.stringify({ email, password: 'wrong-password' }),
@@ -286,38 +264,53 @@ test('the guard fails open when the store errors', async () => {
   await app.close()
 })
 
-test('/api/v1/billing-platform/ops/health carries no rate limit guard calls', async () => {
+test('/api/health carries no rate limit', async () => {
   const store = new FakeRateLimitStore()
   const app = Fastify({ logger: false })
   const rateLimiter = new RateLimiter(store.prisma as never, noopLogger)
-  const prisma = {
-    agentMailboxMessage: { count: async () => 0, findMany: async () => [] },
-    executionRunner: { findMany: async () => [] },
-    queueJob: { findMany: async () => [], groupBy: async () => [] },
-  }
-  await app.register(async (scoped) => {
-    registerHealthRoutes(scoped, {
-      config: { api: { rateLimit: {} } } as never,
-      prisma: prisma as never,
-      rateLimiter,
-      requireActorContext: (() => ({
-        actionContext: { requestId: 'req-ops' },
-        actor: { actorId: 'u-1', actorType: 'user', roles: ['owner'] },
-        tenant: { organizationId: 'org-1' },
-      })) as never,
-      requireSuperAdmin: async () => true,
-    })
-  }, { prefix: '/api/v1/billing-platform' })
+  registerHealthRoutes(app, {
+    lifecycle: createLifecycleState(),
+    prisma: {} as never,
+    rateLimiter,
+    requireActorContext: (() => null) as never,
+    requireOrgAdmin: (() => false) as never,
+  } as never)
   await app.ready()
 
   for (let i = 0; i < 10; i += 1) {
-    const response = await app.inject({
-      method: 'GET',
-      url: '/api/v1/billing-platform/ops/health',
-    })
+    const response = await app.inject({ method: 'GET', url: '/api/health' })
     assert.equal(response.statusCode, 200)
   }
-  // The limiter guard was never consulted.
+  // The limiter was never consulted.
   assert.equal(rateLimiter.snapshot().checks, 0)
   await app.close()
+})
+
+
+test('refresh account guard follows the account across IPs and separates neighbours', async () => {
+  const { guardAuthRequest } = await import('../src/routes/auth-rate-limit.js')
+  const { createApiCorsOptions } = await import('../src/lib/server-origin-policy.js')
+  const { default: cors } = await import('@fastify/cors')
+  const store = new FakeRateLimitStore()
+  const limiter = new RateLimiter(store.prisma as never, noopLogger, 0)
+  const app = Fastify()
+  await app.register(cors, createApiCorsOptions({
+    allowedOrigins: new Set(['https://app.example.test']), mode: 'selfHosted',
+  }))
+  app.post('/refresh-guard', async (request, reply) => {
+    if (!await guardAuthRequest(limiter,
+      { bucket: 'auth.refresh.account', rule: { max: 1, windowMs: 600_000 } }, request, reply,
+      { accountOnly: true, accountIdentity: String(request.headers['x-test-account']) })) return reply
+    return { ok: true }
+  })
+  const hit = (account: string, ip: string) => app.inject({ method: 'POST', url: '/refresh-guard',
+    remoteAddress: ip, headers: { 'x-test-account': account, origin: 'https://app.example.test' } })
+  try {
+    assert.equal((await hit('alice', '198.51.100.1')).statusCode, 200)
+    assert.equal((await hit('bob', '198.51.100.1')).statusCode, 200)
+    const denied = await hit('alice', '198.51.100.2')
+    assert.equal(denied.statusCode, 429)
+    assert.equal(denied.headers['retry-after'], '1')
+    assert.equal(denied.headers['access-control-expose-headers'], 'Retry-After, Content-Disposition')
+  } finally { await app.close() }
 })

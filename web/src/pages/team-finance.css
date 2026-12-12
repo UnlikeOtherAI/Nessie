@@ -1,0 +1,61 @@
+.n-finance-example {
+  margin-block: 2rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--n-line);
+  border-inline-start: 4px solid var(--n-sea);
+  border-radius: var(--n-radius);
+  color: var(--n-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.n-finance-example figcaption {
+  margin-block-end: 1.25rem;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.n-finance-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.n-finance-example fieldset {
+  padding: 0;
+  margin: 1rem 0;
+  min-inline-size: 0;
+  border: 0;
+}
+
+.n-finance-example legend {
+  padding: 0;
+  color: var(--n-muted);
+  font-size: 0.9rem;
+}
+
+.n-finance-example label {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.n-finance-example input {
+  margin: 0;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  accent-color: var(--n-sea);
+}
+
+.n-finance-balance {
+  border-block-start: 1px solid var(--n-line);
+  padding-block-start: 0.85rem;
+  font-weight: 650;
+}
+
+.n-finance-balance output {
+  font-size: 1.4rem;
+}

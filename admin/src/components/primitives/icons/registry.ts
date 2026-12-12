@@ -22,6 +22,7 @@ import {
   ChartPie,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   ChevronUp,
   CircleAlert,
@@ -56,8 +57,16 @@ import {
   Gauge,
   Grid2x2Plus,
   Grip,
+  Hand,
   Hash,
+  Heading,
   House,
+  Image,
+  Newspaper,
+  RectangleHorizontal,
+  Columns2,
+  MoveVertical,
+  Type,
   IdCard,
   Inbox,
   Info,
@@ -73,6 +82,7 @@ import {
   Mail,
   Mailbox,
   Megaphone,
+  Menu,
   Merge,
   MessageSquare,
   MessageSquareText,
@@ -80,6 +90,7 @@ import {
   Milestone,
   Minus,
   Moon,
+  MousePointer2,
   Phone,
   Play,
   Rows3,
@@ -105,12 +116,14 @@ import {
   Share2,
   Shield,
   ShieldAlert,
+  ShieldCheck,
   SlidersHorizontal,
   Smartphone,
   Smile,
   Sparkles,
   SquareCheck,
   Star,
+  Store,
   Table2,
   Tag,
   ThumbsUp,
@@ -126,8 +139,10 @@ import {
   Wrench,
   X,
   Zap,
+  createLucideIcon,
   type LucideIcon,
 } from 'lucide-react'
+import { PROJECT_SHORTCUT_ARROW_PATH } from '../../../lib/project-icon-geometry'
 
 /**
  * Every navigation and action mark the admin draws, under one name each.
@@ -149,6 +164,7 @@ import {
  */
 export const ICONS = {
   accessRules: ScrollText,
+  agentStore: Store,
   aiModels: Cpu,
   announcements: Megaphone,
   appearance: Palette,
@@ -173,6 +189,7 @@ export const ICONS = {
   check: Check,
   checklist: ListChecks,
   chevronDown: ChevronDown,
+  chevronLeft: ChevronLeft,
   chevronRight: ChevronRight,
   chevronUp: ChevronUp,
   circleAlert: CircleAlert,
@@ -211,6 +228,9 @@ export const ICONS = {
   folderPlus: FolderPlus,
   gauge: Gauge,
   grip: Grip,
+  reorder: Menu,
+  hand: Hand,
+  hash: Hash,
   health: Activity,
   history: ClockArrowUp,
   home: House,
@@ -228,6 +248,14 @@ export const ICONS = {
   message: MessageSquare,
   minus: Minus,
   moon: Moon,
+  // The newsletter builder's blocks, and the section's own mark.
+  button: RectangleHorizontal,
+  columnsTwo: Columns2,
+  heading: Heading,
+  image: Image,
+  newsletter: Newspaper,
+  spacer: MoveVertical,
+  textBlock: Type,
   phone: Phone,
   play: Play,
   rows: Rows3,
@@ -244,6 +272,7 @@ export const ICONS = {
   person: UserRound,
   pieChart: ChartPie,
   plus: Plus,
+  pointer: MousePointer2,
   pricing: Tag,
   redo: RotateCcw,
   refresh: RotateCw,
@@ -256,7 +285,11 @@ export const ICONS = {
   settings: Settings,
   shapes: Shapes,
   share: Share2,
+  shortcutArrow: createLucideIcon('ShortcutArrow', [
+    ['path', { d: PROJECT_SHORTCUT_ARROW_PATH, key: 'arrow' }],
+  ]),
   shieldAlert: ShieldAlert,
+  shieldCheck: ShieldCheck,
   sliders: SlidersHorizontal,
   smile: Smile,
   spreadsheet: Table2,
@@ -277,4 +310,6 @@ export const ICONS = {
   zap: Zap,
 } satisfies Record<string, LucideIcon>
 
-export type IconName = keyof typeof ICONS
+/** Corner badges are not navigation/action marks sent to native screen bars. */
+export type IconBadgeName = 'shortcutArrow'
+export type IconName = Exclude<keyof typeof ICONS, IconBadgeName>

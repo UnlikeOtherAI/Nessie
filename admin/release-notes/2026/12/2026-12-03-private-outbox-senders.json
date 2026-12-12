@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Choose your private email address in the Clients Outbox",
+  "changes": [
+    "Choose your own connected mailbox under From on an existing email draft. Ask your Personal Assistant to change the sender and signature on a group of drafts. They stay in To review for you to send, and the mailbox stays private."
+  ]
+}

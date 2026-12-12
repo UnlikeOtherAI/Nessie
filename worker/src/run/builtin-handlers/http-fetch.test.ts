@@ -130,11 +130,13 @@ test('runHttpFetch caps the body that reaches the model at 12k chars', async () 
   assert.equal(result.truncated, true)
   // Byte accounting still reports what was actually read off the wire.
   assert.equal(result.bytesRead, 60_000)
-  // Middle-out: 12,000 kept chars plus the additive marker.
-  assert.ok(result.bodyText.length < 12_200)
-  assert.ok(result.bodyText.startsWith('H'.repeat(8_400)))
-  assert.ok(result.bodyText.endsWith('T'.repeat(3_600)))
-  assert.match(result.bodyText, /\n\n\[\.\.\. truncated 48000 chars \.\.\.\]\n\n/)
+  // The complete preview, including its notice, fits the advertised cap.
+  assert.ok(result.bodyText.length <= 12_000)
+  assert.ok(result.bodyText.startsWith('H'.repeat(8_000)))
+  assert.ok(result.bodyText.endsWith('T'.repeat(3_000)))
+  const notice = result.bodyText.match(/\n\n\[\.\.\. truncated (\d+) chars \.\.\.\]\n\n/)
+  assert.ok(notice)
+  assert.equal(result.bodyText.length - notice[0].length + Number(notice[1]), body.length)
 })
 
 test('runHttpFetch caps the body of a followed redirect too', async () => {

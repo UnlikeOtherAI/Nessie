@@ -1,4 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { taskKeys } from '../tasks/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -23,7 +24,7 @@ export const useCreateTaskPage = (taskId?: string) => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: { title: string; body?: string }) =>
+    mutationFn: (input: { title: string; body?: string; kind?: 'document' | 'spreadsheet' }) =>
       apiClient.post<KnowledgePageRecord>(`/api/v1/knowledge/tasks/${taskId}/pages`, input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: taskKeys.documents(taskId) })

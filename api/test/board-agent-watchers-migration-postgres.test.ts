@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '@prisma/client'
 import { TicketChangedWorkConfigSchema } from '@nessie/schemas'
 
-import { resumeAgentTrigger, TriggerResumeError } from '../src/sections/workflows/services/trigger-crud.js'
+import { resumeAgentTrigger, TriggerResumeError } from '../src/services/trigger-crud.js'
 
 /**
  * `20260924000000_board_agent_watchers_to_ticket_triggers`, run against rows
@@ -23,7 +23,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const migrationSql = readFileSync(resolve(
   dirname(fileURLToPath(import.meta.url)),
-  '../prisma/migrations/20260924000000_board_agent_watchers_to_ticket_triggers/migration.sql',
+  '../prisma/historical-test-fixtures/20260924000000_board_agent_watchers_to_ticket_triggers/migration.sql',
 ), 'utf8')
 
 const seed = async (prisma: PrismaClient) => {

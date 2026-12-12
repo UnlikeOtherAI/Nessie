@@ -1,15 +1,17 @@
-import { useNavigate, useParams } from 'react-router-dom'
+import { auditLogPath } from '../../components/features/audit/audit-filters'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { AuditEntryDetails } from '../../components/features/audit/AuditEntryDetails'
 import { auditActionLabel } from '../../components/features/audit/audit-words'
-import { OwnerGate } from '../../components/shared/OwnerGate'
+import { OrganizationAdminGate } from '../../components/shared/OrganizationAdminGate'
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useAuditEntry } from '../../facades/audit/hooks'
-import { useIsOwner } from '../../facades/auth/hooks'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
 /**
  * Admin › Security › one audit entry (`/admin/security/audit/:entryId`),
@@ -19,15 +21,15 @@ import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationPro
 export const AuditEntryPage = () => {
   const { t } = useTranslation('operations')
   const { entryId } = useParams<{ entryId: string }>()
-  const isOwner = useIsOwner()
-  const entry = useAuditEntry(entryId, isOwner)
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const entry = useAuditEntry(entryId, isOrganizationAdmin)
   const navigation = usePhoneNavigation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   // Back pops to the filtered trail the row was opened from; a cold link
   // lands on the trail itself.
   const back = () => {
-    if (navigation) navigation.back({ fallback: '/admin/security' })
-    else void navigate('/admin/security')
+    if (navigation) navigation.back({ fallback: auditLogPath({}) })
+    else void navigate(auditLogPath({}))
   }
 
   return (
@@ -38,17 +40,18 @@ export const AuditEntryPage = () => {
         onBack={back}
         title={entry.data ? auditActionLabel(entry.data.action) : t('audit.entry')}
       />
-      <OwnerGate>
+      <OrganizationAdminGate>
         <PageBody>
           <QueryState
             errorLabel={t('audit.entryLoadFailed')}
+            loadingVariant="detail"
             loadingLabel={t('audit.entryLoading')}
             query={entry}
           >
-            {() => (entry.data ? <AuditEntryDetails enabled={isOwner} entry={entry.data} /> : null)}
+            {() => (entry.data ? <AuditEntryDetails enabled={isOrganizationAdmin} entry={entry.data} /> : null)}
           </QueryState>
         </PageBody>
-      </OwnerGate>
+      </OrganizationAdminGate>
     </section>
   )
 }

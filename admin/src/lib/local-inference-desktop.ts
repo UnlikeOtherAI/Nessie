@@ -10,7 +10,7 @@ export type LocalInferenceDesktopEnrollment = {
 }
 
 const requireDesktop = (): void => {
-  if (!isDesktopApp()) throw new Error('Open Nessie Desktop on the computer running Ollama to approve this model.')
+  if (!isDesktopApp()) throw new Error('Open Nessie Desktop on the computer running Ollama.')
 }
 
 /** Native, OS-confirmed operations. This module never discovers or calls Ollama. */
@@ -41,15 +41,4 @@ export const startLocalInferenceDirectHost = async (input: {
     organizationId: input.organizationId,
     language: getDesktopLanguage(),
   })
-}
-
-export const signLocalInferenceBindingConsent = async (input: {
-  challengeId: string
-}): Promise<string> => {
-  requireDesktop()
-  const result = await invoke<{ signature: string }>('local_inference_sign_binding_consent', {
-    challengeId: input.challengeId,
-    language: getDesktopLanguage(),
-  })
-  return result.signature
 }

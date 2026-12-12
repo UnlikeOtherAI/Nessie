@@ -1,4 +1,10 @@
 {
+  "catalog": {
+    "reviewDates": "Ověřeno {{tested}} · schválení platí do {{expires}}",
+    "reviewEvidence": "Zobrazit posouzení",
+    "unavailableForNewConnections": "Tuto aplikaci nelze nově připojit. Stávající účty můžete dál spravovat.",
+    "capabilitiesUnavailable": "Možnosti této aplikace nejsou dostupné."
+  },
   "category": {
     "communication": "Komunikace",
     "development": "Vývoj",
@@ -60,6 +66,7 @@
     "needsReconnect": "Je nutné znovu připojit",
     "connectionError": "Chyba připojení",
     "turnedOff": "Vypnuto",
+    "memberReference": "Člen týmu {{id}}",
     "unavailable": "Nedostupné",
     "unavailableNow": "Právě není dostupné",
     "connectingHelp": "Nastavení není dokončeno. Otevřete aplikaci a zjistěte, co ještě potřebuje.",
@@ -73,9 +80,9 @@
     "pausedMany": "Všech {{count}} účtů této aplikace je vypnutých.",
     "managedIntegration": "Produkt tuto aplikaci zapnul pro váš tým; zde připojena není.",
     "managed": "Spravuje váš správce.",
-    "blocked": "Aplikace je pro tuto organizaci blokovaná. Vlastník může blokování zrušit.",
-    "retired": "Vydavatel už aplikaci nenabízí. Vlastník vám může doporučit náhradu.",
-    "unreachable": "Nessie se naposledy nepodařilo kontaktovat server aplikace. Zkuste to později; pokud problém trvá, obraťte se na vlastníka.",
+    "blocked": "Aplikace je pro tuto organizaci blokovaná. Vlastník nebo správce může blokování zrušit.",
+    "retired": "Vydavatel už aplikaci nenabízí. Vlastník nebo správce vám může doporučit náhradu.",
+    "unreachable": "Nessie se naposledy nepodařilo kontaktovat server aplikace. Zkuste to později; pokud problém trvá, obraťte se na vlastníka nebo správce.",
     "open": "Otevřít",
     "connect": "Připojit",
     "finishSetup": "Dokončit nastavení",
@@ -86,8 +93,6 @@
     "featured": "Doporučeno",
     "builtIn": "Vestavěné",
     "remote": "Vzdálené",
-    "internal": "Interní",
-    "builtInHelp": "Běží přímo v Nessie.",
     "remoteHelp": "Připojuje se ke vzdálené službě.",
     "capability_one": "{{count}} funkce",
     "capability_other": "{{count}} funkcí",
@@ -99,7 +104,9 @@
     "account_few": "{{count}} účet",
     "statusNeedsSignIn": "je nutné se znovu přihlásit",
     "statusCouldNotReach": "se nepodařilo kontaktovat",
-    "capability": "{{count}} funkcí"
+    "capability": "{{count}} funkcí",
+    "notAvailableYet": "Zatím není k dispozici",
+    "operatorNotEnabled": "Provozovatel této instalace Nessie musí tuto službu Google nejdřív povolit, než ji půjde připojit."
   },
   "detail": {
     "back": "Zpět na aplikace",
@@ -164,6 +171,8 @@
     "authentication": "Ověření",
     "audience": "Kdo ji může používat",
     "chooseAudience": "Vyberte, pro koho je toto připojení určeno",
+    "team": "Všichni v tomto týmu",
+    "teamScope": "Všichni ve vybraném týmu mohou toto připojení používat prostřednictvím agentů, kteří k němu mají přístup.",
     "justYou": "Jen vy",
     "channel": "Kanál",
     "project": "Projekt",
@@ -187,6 +196,7 @@
     "keyNeeded": "Je nutný klíč API",
     "checked": "Ověří se před připojením",
     "providerPublished": "Vydavatel: {{vendor}}",
+    "providerReviewed": "Vydavatel: {{vendor}} · zkontrolovala Nessie",
     "providerCommunity": "Vydavatel: {{vendor}} · komunitní katalog, Nessie neověřila",
     "askSignIn": "Nessie zjistí od {{publisher}}, jaké přihlášení je potřeba.",
     "oauthSignIn": "Připojení otevře přihlašovací okno služby {{name}}.",
@@ -252,16 +262,17 @@
     "save": "Uložit klíč"
   },
   "trust": {
-    "nessie": "Nessie",
-    "nessieHelp": "Vytvořila a prověřila Nessie.",
-    "verified": "Ověřeno",
-    "verifiedHelp": "Nessie aplikaci prověřila a potvrdila s jejím vydavatelem.",
-    "community": "Komunitní",
-    "communityHelp": "Vydal člen komunity; Nessie aplikaci neprověřila.",
-    "unknown": "Neznámý",
-    "unknownHelp": "Přidáno podle adresy; vydavatel není znám.",
     "blocked": "Blokováno",
-    "blockedHelp": "Vypnuto pro tuto organizaci."
+    "blockedHelp": "Vypnuto pro tuto organizaci.",
+    "reviewed": "Zkontrolováno Nessie",
+    "reviewedHelp": "Nessie tuto verzi aplikace zkontrolovala.",
+    "reviewedListingHelp": "Nessie ověřila, že tento konektor zveřejňuje sám dodavatel, i to, jak se přihlásíte. Se skutečným účtem ho Nessie nevyzkoušela.",
+    "made": "Vytvořila Nessie",
+    "madeHelp": "Tuto aplikaci vytvořila Nessie.",
+    "builtIn": "Součást Nessie",
+    "builtInHelp": "Nessie tuto službu připojuje vlastním konektorem, takže se nepoužívá žádná aplikace třetí strany.",
+    "notReviewed": "Nezkontrolováno",
+    "notReviewedHelp": "Nessie tuto aplikaci nezkontrolovala. Připojte ji, jen pokud důvěřujete tomu, kdo ji vytvořil."
   },
   "agentAccess": {
     "assistant": "Asistent",
@@ -305,13 +316,16 @@
     "authExpired": "Platnost přihlášení vypršela dřív, než se dokončilo. Zkuste to znovu — zabere to jen chvilku.",
     "authFailed": "Služba {{provider}} přihlášení nepřijala. Zkontrolujte, že jste přístup schválili, a zkuste to znovu.",
     "serverUnreachable": "Server uvedený u aplikace {{app}} se nepodařilo kontaktovat. Zkuste to znovu — pokud problém přetrvá, může být adresa zastaralá.",
+    "serverAccessDenied": "Aplikace odmítla přístup. Zkontrolujte oprávnění tohoto účtu a zkuste to znovu.",
     "serverInvalid": "Tato adresa nevypadá jako server aplikace. Zkontrolujte odkaz a zkuste to znovu.",
     "initializationFailed": "Aplikace {{app}} odpověděla nesprávně. Problém bývá na její straně — zkuste to později.",
     "capabilityDiscoveryFailed": "Aplikace {{app}} se připojila, ale její funkce se nepodařilo načíst. Obnovte je v nabídce Spravovat.",
     "oauthDiscoveryFailed": "Nepodařilo se zjistit, jak se do aplikace {{app}} automaticky přihlásit. Pokud tento server spravujete, zkontrolujte nastavení přihlášení; jinak to zkuste později.",
     "clientRegistrationFailed": "Nepodařilo se zaregistrovat Nessie u aplikace {{app}}. Zkuste to znovu — pokud problém přetrvá, požádejte poskytovatele aplikace o povolení přihlášení třetích stran.",
     "clientApprovalRequired": "Aplikace {{app}} přijímá jen předem schválené přihlašovací klienty. Požádejte jejího poskytovatele o schválení Nessie a pak ji připojte znovu.",
-    "connectionFailed": "Při připojování k aplikaci {{app}} se něco pokazilo. Nic se neuložilo. Zkuste to znovu."
+    "connectionFailed": "Při připojování k aplikaci {{app}} se něco pokazilo. Nic se neuložilo. Zkuste to znovu.",
+    "connectionFieldsInvalid": "Nessie nemůže použít tuto adresu služby {{app}}. Zavřete okno, zkontrolujte adresu a připojte se znovu.",
+    "connectionAddressDifferent": "Služba {{app}} je tu už připojená na jiné adrese. Pokud chcete použít tuto, odeberte v Aplikacích to připojení a připojte se znovu."
   },
   "locked": {
     "title": "Uzamčené aplikace",
@@ -327,12 +341,21 @@
     "connectedEmpty": "Žádná z aplikací připojených zde není uzamčená."
   },
   "page": {
-    "integrations": "Integrace",
-    "allApps": "Všechny aplikace",
+    "integrations": "Ověřeno týmem Nessie",
+    "allApps": "Veřejný store",
     "eyebrow": "Agenti"
   },
   "manage": {
-    "ownerOnly": "Nové funkce kontroluje pouze vlastník organizace.",
+    "transportTitle": "Připojení k serveru",
+    "transportExplanation": "Mění se pouze způsob připojení. Uložená adresa a přihlašovací údaje účtu zůstávají u této aplikace.",
+    "transportAddress": "Adresa serveru",
+    "transportLabel": "Způsob připojení",
+    "transportHttp": "Streamable HTTP",
+    "transportSse": "Starší SSE",
+    "transportLoading": "Načítání připojení…",
+    "transportLoadFailed": "Připojení se nepodařilo načíst.",
+    "transportSaveFailed": "Způsob připojení se nepodařilo uložit.",
+    "ownerOnly": "Nové funkce kontroluje pouze vlastník nebo správce organizace.",
     "checking": "Kontrolují se nové funkce…",
     "checkFailed": "Nové funkce se nepodařilo zkontrolovat.",
     "nothingWaiting": "Nic nečeká na kontrolu.",
@@ -354,12 +377,25 @@
     "reviewCapabilities": "Kontrola nových funkcí"
   },
   "integrations": {
+    "verified": "Ověřeno týmem Nessie",
+    "verifiedLead": "Aplikace, které vytvořila Nessie, a vlastní konektory dodavatelů, které Nessie zkontrolovala. Vše ostatní, co kdo publikoval, najdete ve Veřejném storu.",
+    "moreApps": "Všechny aplikace, které Nessie podporuje",
+    "moreAppsCount_few": "{{count}} aplikace",
+    "moreAppsCount_many": "{{count}} aplikace",
+    "moreAppsCount_one": "{{count}} aplikace",
+    "moreAppsCount_other": "{{count}} aplikací",
+    "moreAppsSearch": "Hledat v aplikacích, které Nessie podporuje",
+    "moreAppsSearchPlaceholder": "Hledat v těchto aplikacích…",
+    "moreAppsEmpty": "Hledání „{{query}}“ neodpovídá žádná aplikace, kterou Nessie podporuje.",
+    "moreAppsError": "Tyto aplikace se nepodařilo načíst. Zkuste to za chvíli.",
     "groups": {
       "mail": "Pošta a kalendář",
       "chat": "Chat",
       "tickets": "Tickety a kód",
       "browsers": "Prohlížeče",
-      "ai": "AI"
+      "ai": "AI",
+      "business": "Podnikání",
+      "analytics": "Analytika"
     },
     "items": {
       "google-workspace": {
@@ -372,7 +408,8 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Zprávy a kanály z vašeho pracovního prostoru Slack."
+        "description": "Agenti prohledávají a čtou vaše importované zprávy ze Slacku a po vašem schválení píšou za vás.",
+        "descriptionPostingOff": "Agenti prohledávají a čtou vaše importované zprávy ze Slacku. Psaní zpráv zatím není k dispozici."
       },
       "jira": {
         "name": "Jira",
@@ -401,6 +438,18 @@
       "local-ai": {
         "name": "AI ve vašem počítači",
         "description": "Modely AI, které běží ve vašem počítači a nikdy jej neopustí."
+      },
+      "memory": {
+        "name": "Paměť",
+        "description": "Co se agenti naučí, ke čtení a opravě v Dokumentech každého agenta."
+      },
+      "odoo": {
+        "name": "Odoo",
+        "description": "Vyhledávejte a upravujte záznamy Odoo a potvrzujte objednávky podle svých oprávnění v Odoo."
+      },
+      "google-analytics": {
+        "name": "Google Analytics",
+        "description": "Spouštějte přehledy GA4 a spravujte služby, datové streamy a klíčové události."
       }
     },
     "footerLead": "Hledáte něco jiného?",
@@ -438,6 +487,7 @@
       "instance": "Zámek pro všechny organizace může odemknout pouze správce instance.",
       "organization": "Zámek pro vaši organizaci může odemknout pouze její vlastník nebo správce."
     },
+    "memberReference": "Člen týmu {{id}}",
     "unavailable": {
       "integration": "Aplikaci spravuje její produkt, proto ji zde nelze zamknout.",
       "organization": "Zamknout ji může pouze vlastník nebo správce organizace."
@@ -469,5 +519,259 @@
       "empty": "Vaše organizace nemá zamčenou žádnou aplikaci. Aplikaci lze zamknout na její stránce v části Aplikace."
     },
     "you": "vy"
+  },
+  "curation": {
+    "edit": "Upravit",
+    "title": "Upravit {{name}}",
+    "name": "Název",
+    "shortDescription": "Stručný popis",
+    "description": "Popis",
+    "classificationLabel": "Zařazení",
+    "moreDetails": "Další podrobnosti",
+    "category": "Kategorie",
+    "tags": "Štítky",
+    "aliases": "Názvy pro vyhledávání",
+    "commaSeparated": "Názvy oddělte čárkami.",
+    "vendor": "Vydavatel",
+    "websiteUrl": "Web",
+    "documentationUrl": "Dokumentace",
+    "repositoryUrl": "Zdrojový repozitář",
+    "agentSummary": "Shrnutí pro agenty",
+    "save": "Uložit změny",
+    "saveAndCheck": "Uložit a zkontrolovat",
+    "saving": "Ukládání…",
+    "apply": "Použít změny",
+    "applying": "Používání změn…",
+    "denied": "Nemáte oprávnění upravovat tuto aplikaci.",
+    "loadError": "Aplikaci se nepodařilo načíst pro úpravy.",
+    "conflict": "Od otevření někdo provedl změny.",
+    "reload": "Načíst nejnovější",
+    "unsavedCopy": "Kopie vašich neuložených změn",
+    "checkHelpTitle": "Co tato kontrola zahrnuje",
+    "checkHelp": "Kontrola zahrnuje zachycený text katalogu a instrukce aplikace. Musí být dostupné úplné informace o nástrojích, zdrojích a promptech. Obsah přihlášených účtů ani nedostupné šablony promptů zde nelze zkontrolovat. Vzdálené aplikace se po kontrole mohou změnit. Jejich použití nadále řídí oprávnění a schvalování nástrojů.",
+    "classification": {
+      "nessie_made": "Vytvořeno Nessie",
+      "nessie_approved": "Schváleno Nessie",
+      "checked": "Zkontrolováno na manipulaci s instrukcemi",
+      "public_unverified": "Veřejné, neověřené"
+    },
+    "help": {
+      "nessie_made": "Tento obsah katalogu vytvořila nebo upravila Nessie. Stav kontroly je uveden níže.",
+      "nessie_approved": "Nessie doporučuje tuto verzi katalogu. Stav kontroly je uveden níže.",
+      "checked": "Vyžádejte kontrolu této verze. Označení se zobrazí po úspěšné úplné kontrole.",
+      "public_unverified": "Komunitní obsah bez aktuální úspěšné kontroly."
+    },
+    "check": {
+      "notChecked": "Kontrola: Nezkontrolováno",
+      "checking": "Kontrola: Probíhá…",
+      "checked": "Kontrola: Zkontrolováno",
+      "changed": "Kontrola: Změny vyžadují kontrolu",
+      "needsChanges": "Kontrola: Vyžaduje změny",
+      "tooLarge": "Kontrola: Příliš velké pro úplnou kontrolu",
+      "uncertain": "Kontrola: Obsah se nepodařilo potvrdit",
+      "memberReference": "Člen týmu {{id}}",
+      "unavailable": "Kontrola: Nedostupná"
+    },
+    "incompleteHelp": "Editor potřebuje úplná veřejná metadata nástrojů a zdrojů bez přístupu k účtu a nevyřešených šablon promptů. Požádejte vydavatele o podporovaný veřejný endpoint v nastavení přenosu a spusťte kontrolu znovu. Uložené změny zůstávají dostupné; při nezměněném textu lze změnit zařazení.",
+    "unavailableHelp": "Kontrolu se nepodařilo spustit. Obnovte veřejný endpoint metadat nebo kontrolní službu, poté změny znovu uložte a zkontrolujte. Uložené změny zůstávají dostupné."
+  },
+  "odoo": {
+    "setup": "Použijte Odoo 19 nebo novější s přístupem k externímu API. Odoo Online vyžaduje tarif Custom. Zadejte adresu webu Odoo a klíč API ze svého účtu Odoo. Název databáze přidejte pouze tehdy, pokud jej server vyžaduje. Klíče API v Odoo vyprší, proto se po odmítnutí starého klíče znovu připojte s novým. Klíč nevkládejte do konverzací."
+  },
+  "googleAnalytics": {
+    "setup": "Čtěte přehledy GA4 a spravujte služby, datové streamy, klíčové události a vlastní definice. Přihlaste se ke Googlu a zkontrolujte oprávnění. Pro úpravy znovu připojte účet, který měl přístup jen pro čtení."
+  },
+  "fields": {
+    "optional": "{{label}} (nepovinné)",
+    "required": "Vyplňte to, abyste se mohli připojit.",
+    "unreachable": "Nessie se na tuto adresu nedostane. Zkontrolujte ji a zkuste to znovu.",
+    "unknown": "Nessie tento údaj nezná.",
+    "subdomain": {
+      "label": "Subdoména služby {{app}}",
+      "help": "Název na začátku adresy vaší služby {{app}}, před první tečkou.",
+      "invalid": "Zadejte jen subdoménu: písmena, číslice a pomlčky, bez teček a bez https://."
+    },
+    "host": {
+      "label": "Název serveru služby {{app}}",
+      "help": "Název serveru bez https:// a bez cesty, například {{example}}.",
+      "invalid": "Zadejte název serveru, například {{example}}, bez https:// a bez cesty."
+    },
+    "store_domain": {
+      "label": "Doména obchodu",
+      "help": "Doména vašeho obchodu, například {{example}}.",
+      "invalid": "Zadejte doménu, například {{example}}, bez https:// a bez cesty."
+    },
+    "server_url": {
+      "label": "Adresa webu {{app}}",
+      "help": "Začíná https:// a za adresou nic nenásleduje.",
+      "invalid": "Zadejte adresu webu HTTPS bez cesty, hesla nebo dotazu."
+    },
+    "account_email": {
+      "label": "E-mail účtu",
+      "help": "E-mailová adresa, kterou se přihlašujete do služby {{app}}.",
+      "invalid": "Zadejte e-mailovou adresu."
+    },
+    "database": {
+      "label": "Název databáze",
+      "help": "Vyplňte jen tehdy, když ho váš server vyžaduje.",
+      "invalid": "Zadejte název databáze na jednom řádku, nejvýše 200 znaků."
+    },
+    "username": {
+      "label": "Uživatelské jméno pro {{app}}",
+      "help": "Jméno, kterým se přihlašujete do služby {{app}}.",
+      "invalid": "Zadejte uživatelské jméno na jednom řádku, bez dvojtečky."
+    },
+    "company_id": {
+      "label": "ID firmy v {{app}}",
+      "help": "Číslo, které {{app}} uvádí jako ID vaší firmy, například {{example}}.",
+      "invalid": "Zadejte jen ID firmy, například {{example}}."
+    },
+    "different": "Služba {{app}} je tu už připojená na jiné adrese. Zadejte tu adresu, nebo nejdřív v Aplikacích odeberte druhé připojení.",
+    "mcp_url": {
+      "label": "Adresa MCP serveru služby {{app}}",
+      "help": "Zkopírujte celou adresu MCP serveru, kterou {{app}} ukazuje. Začíná https://.",
+      "invalid": "Zadejte celou adresu https://, kterou {{app}} ukazuje, bez hesla, ? a #."
+    },
+    "server_name": {
+      "label": "Název MCP serveru v {{app}}",
+      "help": "Název MCP serveru, který jste v {{app}} nastavili, například {{example}}.",
+      "invalid": "Zadejte jen název serveru, například {{example}}, bez mezer a lomítek."
+    },
+    "database_name": {
+      "label": "Databáze v {{app}}",
+      "help": "Databáze, ve které MCP server je, například {{example}}.",
+      "invalid": "Zadejte jen název databáze, například {{example}}, bez mezer a lomítek."
+    },
+    "schema_name": {
+      "label": "Schéma v {{app}}",
+      "help": "Schéma, ve kterém MCP server je, například {{example}}.",
+      "invalid": "Zadejte jen název schématu, například {{example}}, bez mezer a lomítek."
+    },
+    "account_id": {
+      "label": "ID účtu v {{app}}",
+      "help": "ID, které {{app}} uvádí u vašeho účtu, například {{example}}.",
+      "invalid": "Zadejte jen ID účtu, například {{example}}."
+    },
+    "phone_number_id": {
+      "label": "ID telefonního čísla v {{app}}",
+      "help": "ID, které {{app}} uvádí u telefonního čísla, ne samotné číslo, například {{example}}.",
+      "invalid": "Zadejte jen ID telefonního čísla, například {{example}}."
+    },
+    "manager_account_id": {
+      "label": "ID manažerského účtu v {{app}}",
+      "help": "Jen pokud k účtu přistupujete přes manažerský účet: ID manažerského účtu, například {{example}}.",
+      "invalid": "Zadejte ID manažerského účtu, například {{example}}."
+    }
+  },
+  "ownClient": {
+    "detail": "Vytvořte webovou aplikaci ve vývojářském portálu služby {{app}} s adresou přesměrování níže a vložte sem její ID klienta a tajný klíč.",
+    "serviceAccountDetail": "Vytvořte ve službě {{app}} servisní účet pro Nessie a vložte sem jeho ID klienta a tajný klíč. Nessie se s ním přihlásí sama, žádné přihlašovací okno se neotevře.",
+    "redirectUri": "Adresa přesměrování (Redirect URI)",
+    "clientId": "ID klienta",
+    "clientSecret": "Tajný klíč klienta",
+    "secretNote": "Nessie tajný klíč uloží zašifrovaný a už ho nikdy nezobrazí.",
+    "secretNoteAgent": "{{name}} tajný klíč nikdy neuvidí a v tomto chatu se neuchovává.",
+    "save": "Uložit a připojit",
+    "saving": "Ukládá se…"
+  },
+  "shopifyAdmin": {
+    "credentials": "Zadejte ID klienta a tajný klíč klienta z nastavení vaší aplikace v Shopify Dev Dashboard.",
+    "setup": "V Shopify Dev Dashboard vydejte aplikaci své organizace s potřebnými oprávněními a nainstalujte ji do obchodu."
+  },
+  "stripeApi": {
+    "setup": "Ve Stripe zvolte Create secret key a poté Sharing with a third-party service. Živé klíče slouží pouze ke čtení. Pro zápis použijte klíč testovacího prostředí."
+  },
+  "mandatory": {
+    "intro": "Tým žádá všechny, aby si připojili tyto aplikace. Každá používá váš vlastní účet.",
+    "personal": "Každý člen si k povinné aplikaci připojí vlastní účet.",
+    "team": "Povinné pro celý tým",
+    "organization": "Povinné pro celou organizaci",
+    "project": "Povinné pro projekt",
+    "order": "Priorita",
+    "title": "Povinné úkoly",
+    "sort": "Řadit podle",
+    "name": "Název",
+    "saveError": "Požadavek se nepodařilo uložit. Zkuste to znovu.",
+    "loadError": "Aplikaci se nepodařilo otevřít. Zkuste znovu zvolit Připojit."
+  },
+  "nativeTools": {
+    "account": "Označení účtu (nepovinné)",
+    "tools": "Nástroje agentů",
+    "basic": "Základní nástroje",
+    "full": "Všechny nástroje",
+    "failed": "Výběr nástrojů se nepodařilo uložit."
+  },
+  "audience": {
+    "custom": "Vlastní",
+    "address": "Adresní řádek",
+    "search": "Najít osobu nebo projekt",
+    "allProjects": "Všechny projekty tohoto týmu",
+    "projectName": "Projekt · {{name}}",
+    "memberReference": "Člen týmu {{id}}",
+    "unavailable": "Nedostupný příjemce",
+    "loadError": "Osoby nebo projekty týmu se nepodařilo načíst.",
+    "help": "Účet může používat osoba, která jej připojila, a vybraní příjemci. Členství v projektu se ověřuje při každém použití.",
+    "edit": "Upravit přístup",
+    "save": "Uložit přístup",
+    "failed": "Přístup se nepodařilo uložit."
+  },
+  "books": {
+    "requests": "Žádosti o správu účetnictví",
+    "reviewRequest": "Zkontrolovat žádost",
+    "requestDeclare": "Potvrdit správu tohoto účetnictví",
+    "requestRetire": "Ukončit správu tohoto účetnictví",
+    "requestStatus": {
+      "completed": "Dokončeno",
+      "declined": "Zamítnuto",
+      "cancelled": "Zrušeno",
+      "expired": "Platnost vypršela"
+    },
+    "title": "Vlastnictví účetnictví",
+    "explanation": "Vyhraďte toto účetnictví Xero pro prodejní záznamy vybraného týmu.",
+    "connectFirst": "Připojte účet Xero a poté se sem vraťte zkontrolovat jeho účetnictví.",
+    "connection": "Připojení",
+    "teamLoading": "Ověřujeme vybraný tým…",
+    "checking": "Ověřujeme účetnictví a přístup…",
+    "checkAgain": "Znovu ověřit",
+    "accessRules": "Pravidla přístupu",
+    "configured": "Prohlášení o vlastnictví je uložené.",
+    "retired": "Toto prohlášení již není aktivní. Před dalším potvrzením vlastnictví zkontrolujte aktuální účetnictví.",
+    "notConfigured": "Není uložené prohlášení o vlastnictví.",
+    "noFinancialReads": "Toto prohlášení pouze propojuje účetnictví v Xeru. Neumožňuje čtení ani změny záznamů o prodeji v Xeru.",
+    "retire": "Vyřadit prohlášení",
+    "retireTitle": "Vyřadit vlastnictví účetnictví?",
+    "retireBody": "Vyřadit prohlášení pro {{books}} a {{team}}? Historie zůstane zachovaná. Další použití vyžaduje nové prohlášení.",
+    "review": "Ověřit vlastnictví",
+    "declaration": "Potvrzuji, že všechny příslušné záznamy o prodeji v tomto účetnictví v Xeru patří tomuto týmu Nessie.",
+    "save": "Uložit prohlášení",
+    "cancel": "Zrušit",
+    "confirmTitle": "Potvrdit, že toto účetnictví v Xeru patří týmu",
+    "errors": {
+      "viewDenied": "Potřebujete oprávnění Zobrazení účetnictví Finance pro tento tým. Správce ho může nastavit v Pravidlech přístupu.",
+      "adminDenied": "Nastavení vyžaduje Správu a Zobrazení účetnictví Finance pro tento tým a samostatný aktuální přístup k aplikacím.",
+      "authorityDenied": "Aktuální přístup k týmu se nepodařilo potvrdit. Přihlaste se znovu nebo požádejte správce.",
+      "authorityUnavailable": "Ověření aktuálního přístupu k týmu je dočasně nedostupné. Zkuste to znovu.",
+      "pilotDenied": "Nastavení účetnictví není pro tento účet zapnuté.",
+      "connectionMissing": "Toto připojení vám není dostupné. Vyberte dostupné připojení k Xeru nebo otevřete účty Xero.",
+      "connectionInactive": "Připojení není aktivní. Obnovte ho v Účtech.",
+      "providerUnsupported": "Připojení nepodporuje nastavení účetnictví Xero.",
+      "booksMissing": "Není vybraná platná organizace Xero. Dokončete připojení.",
+      "credentialMissing": "Přihlaste se k tomuto připojení Xero vlastním účtem a poté kontrolu zopakujte.",
+      "credentialRejected": "Xero odmítlo přihlášení. Obnovte připojení v Účtech.",
+      "providerDenied": "Xero odmítlo přístup k připojeným organizacím. Zkontrolujte oprávnění svého účtu Xero a poté kontrolu zopakujte.",
+      "booksNotAuthorized": "Vaše přihlášení Xero už neopravňuje k tomuto účetnictví. Obnovte připojení a vyberte správnou organizaci.",
+      "sourceUnproven": "Xero neposkytlo dostatek údajů o identitě připojení. Zkuste to znovu nebo kontaktujte podporu.",
+      "booksClaimed": "Toto účetnictví už má v instalaci aktivního vlastníka z řad týmů. Před převzetím jiným týmem vyřaďte původní prohlášení.",
+      "preparationExpired": "Platnost ověření vypršela. Znovu ověřte aktuální účetnictví.",
+      "bindingChanged": "Připojení nebo prohlášení se změnilo. Znovu ověřte aktuální účetnictví.",
+      "unavailable": "Nastavení účetnictví se nepodařilo ověřit. Zkuste to znovu."
+    },
+    "team": "Tým",
+    "xeroBooks": "Účetnictví v Xeru",
+    "identifiers": "Identifikátory",
+    "openAccounts": "Otevřít účty Xero",
+    "nativeIndependent": "Nativní Finance nevyžadují připojení k Xeru.",
+    "exclusive": "V této instalaci může být s tímto účetnictvím v Xeru propojen pouze jeden tým Nessie.",
+    "confirmOwnership": "Potvrdit vlastnictví"
   }
 }

@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Kembangkan tim Anda dengan karyawan AI",
+    "homeDescription": "Nessie memberi tim Anda karyawan AI yang bekerja di chat yang sama dengan rekan manusia Anda. Mereka menemukan bisnis baru, membuat perangkat lunak di komputer Anda sendiri, menjalankan pemasaran lewat browser mereka sendiri, dan menjawab pelanggan dari dokumen Anda. Alternatif Slack dari Eropa; pelanggan enterprise juga dapat menjalankannya di infrastruktur sendiri, dengan dukungan kami. Instal Nessie Computer untuk menghubungkan mesin Anda.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Utama",
+    "team": {
+      "label": "Tim Anda",
+      "items": {
+        "employees": {
+          "label": "Karyawan AI",
+          "summary": "Lihat mereka meneliti, membalas, dan melaporkan kembali."
+        },
+        "teamwork": {
+          "label": "Kerja tim",
+          "summary": "Tim agen yang bekerja seperti tim sungguhan."
+        },
+        "people": {
+          "label": "Orang-orang Anda",
+          "summary": "Lebih banyak waktu untuk pelanggan, fokus, dan pekerjaan kreatif."
+        },
+        "control": {
+          "label": "Kendali",
+          "summary": "Tim yang lebih besar. Kendali penuh."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Solusi",
+      "areas": {
+        "sales": {
+          "label": "Penjualan",
+          "summary": "Kami menemukan ordernya. Tim penjualan Anda menutup kesepakatan."
+        },
+        "development": {
+          "label": "Pengembangan",
+          "summary": "Tiket ditulis dan dikerjakan di komputer Anda sendiri."
+        },
+        "marketing": {
+          "label": "Pemasaran",
+          "summary": "Agen ber-browser bekerja di akun Anda sendiri."
+        },
+        "communication": {
+          "label": "Komunikasi",
+          "summary": "Chat tim tempat agen Anda juga bekerja."
+        },
+        "support": {
+          "label": "Dukungan",
+          "summary": "Jawaban dari dokumen Anda sendiri, di setiap saluran."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Meraih pesanan baru",
+          "summary": "Kami memantau setiap tender dan pembeli di pasar Anda; tim penjualan Anda menerima pertemuan yang sudah dijadwalkan."
+        },
+        "sales": {
+          "label": "Departemen penjualan"
+        },
+        "crm": {
+          "label": "CRM dan kanal pelanggan"
+        },
+        "development": {
+          "label": "Pengembangan perangkat lunak"
+        },
+        "projectManagement": {
+          "label": "Manajemen proyek"
+        },
+        "localAi": {
+          "label": "Model AI milik sendiri"
+        },
+        "marketing": {
+          "label": "Media sosial dan kampanye"
+        },
+        "browsers": {
+          "label": "Agen dengan browser"
+        },
+        "communication": {
+          "label": "Chat tim"
+        },
+        "agents": {
+          "label": "Agen AI"
+        },
+        "support": {
+          "label": "Dukungan pelanggan"
+        },
+        "sharedDocuments": {
+          "label": "Dokumen bersama"
+        },
+        "employees": {
+          "label": "Karyawan digital"
+        },
+        "industries": {
+          "label": "Industri",
+          "summary": "Ruang escape, restoran, arsitek, kontraktor, pabrik bir, dan lainnya."
+        },
+        "teamFinance": {
+          "label": "Keuangan tim"
+        }
+      }
+    },
+    "pricing": "Harga",
+    "docs": "Dokumentasi",
+    "why": "Mengapa Nessie",
+    "download": "Unduh"
+  },
+  "header": {
+    "search": "Cari",
+    "menu": "Menu",
+    "signIn": "Masuk",
+    "account": "Akun Anda"
+  },
+  "language": {
+    "button": "Bahasa: {{language}}",
+    "search": "Cari bahasa",
+    "list": "Bahasa",
+    "noMatch": "Tidak ada bahasa yang cocok dengan pencarian itu."
+  },
+  "cookie": {
+    "label": "Persetujuan cookie",
+    "text": "Kami menggunakan cookie esensial untuk menjalankan situs ini. Dengan izin Anda, kami juga menggunakan cookie analitik untuk mengetahui halaman mana yang membantu orang.",
+    "policy": "Kebijakan cookie",
+    "essential": "<strong>Esensial</strong> Diperlukan untuk masuk dan keamanan. Selalu aktif.",
+    "analytics": "<strong>Analitik</strong> Membantu kami memahami halaman mana yang berguna.",
+    "save": "Simpan pilihan",
+    "preferences": "Preferensi",
+    "reject": "Tolak yang tidak esensial",
+    "accept": "Terima semua"
+  },
+  "footer": {
+    "product": {
+      "title": "Produk",
+      "employees": "Karyawan AI",
+      "teamwork": "Kerja tim",
+      "people": "Orang-orang Anda",
+      "control": "Kendali",
+      "pricing": "Harga",
+      "download": "Unduh"
+    },
+    "solutions": {
+      "title": "Solusi",
+      "sales": "Departemen penjualan",
+      "crm": "CRM dan kanal pelanggan",
+      "development": "Pengembangan perangkat lunak",
+      "projectManagement": "Manajemen proyek",
+      "localAi": "Model AI milik sendiri",
+      "marketing": "Media sosial dan kampanye",
+      "browsers": "Agen dengan browser",
+      "communication": "Chat tim",
+      "agents": "Agen AI",
+      "support": "Dukungan pelanggan",
+      "sharedDocuments": "Dokumen bersama",
+      "employees": "Karyawan digital",
+      "industries": "Industri",
+      "teamFinance": "Keuangan tim"
+    },
+    "documentation": {
+      "title": "Dokumentasi"
+    },
+    "why": {
+      "title": "Mengapa Nessie",
+      "eu": "Buatan UE dan penyimpanan data di UE",
+      "contact": "Kontak"
+    },
+    "privacy": "Privasi",
+    "terms": "Syarat",
+    "cookiePreferences": "Preferensi cookie",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Pengaturan agen situs",
+      "title": "Site Agent Toolbox",
+      "summary": "Cara karyawan digital dipasang: asal situs, skripnya, apa yang boleh dilakukannya, dan siapa yang membayar penggunaan AI-nya."
+    },
+    "eu": {
+      "navLabel": "Buatan UE dan penyimpanan data di UE",
+      "title": "Buatan UE, dan di mana data Anda disimpan",
+      "summary": "Tempat Nessie dibangun, tempat data Anda disimpan, dan apa yang dapat Anda kendalikan pada deployment enterprise."
+    },
+    "contact": {
+      "navLabel": "Kontak",
+      "title": "Hubungi kami",
+      "summary": "Tanyakan apa saja tentang Nessie, mulai dari pandangan pertama hingga menjalankannya untuk seluruh perusahaan Anda."
+    },
+    "terms": {
+      "navLabel": "Syarat",
+      "title": "Syarat dan ketentuan",
+      "summary": "Syarat yang Anda setujui saat menggunakan Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Privasi",
+      "title": "Kebijakan privasi",
+      "summary": "Data pribadi apa yang diproses Nessie, untuk apa, dan apa yang dapat Anda minta kami lakukan terhadapnya."
+    }
+  },
+  "legal": {
+    "translationNotice": "Halaman ini adalah terjemahan, disediakan agar Anda dapat membacanya dalam bahasa Anda. Jika berbeda dengan versi bahasa Inggris, versi bahasa Inggris yang berlaku."
+  },
+  "notFound": {
+    "title": "Halaman itu tidak ada di sini.",
+    "lede": "Alamatnya mungkin telah berubah, atau memang tidak pernah ada. Berikut adalah halaman-halaman yang tersedia.",
+    "home": "Beranda"
+  }
+}

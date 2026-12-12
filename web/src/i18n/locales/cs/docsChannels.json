@@ -1,0 +1,261 @@
+{
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "Kanál je adresa, na kterou vám píšou zákazníci: bublina chatu na vašem webu, vaše Facebook Page nebo účet Instagram, e-mailová adresa, mobilní číslo nebo číslo WhatsApp Business. Připojíte ho jednou, pro sebe nebo pro svůj tým, a jeho zprávy dorazí do Doručených v Klientech, kde na ně odpovídáte vy, váš tým a agenti, které na kanál zařadíte."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "<strong>Admin</strong> › <strong>Klienti</strong> › <strong>Kanály</strong> vypisuje každý kanál a nahoře je <strong>Přidat kanál</strong>.",
+      "V menu Klientů má každý kanál vlastní řádek pod <strong>Doručené</strong> › <strong>Účty</strong> a vaše osobní kanály jsou označené <strong>Jen vy</strong>. Znaménko + vedle <strong>Doručené</strong> otevře také <strong>Přidat kanál</strong>.",
+      "Mobilní čísla jsou pod <strong>Admin</strong> › <strong>Telefonní čísla</strong> a sdílené e-mailové adresy pod <strong>Admin</strong> › <strong>E-mailové adresy</strong>. V seznamu e-mailových adres otevřete svou adresu a upravte její nastavení. Týmové e-mailové adresy a telefonní čísla mohou spravovat pouze vlastníci a správci organizace."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Kdokoli v týmu může přidat chat na webu, e-mailovou adresu, mobilní číslo nebo číslo WhatsApp. Facebook a Instagram vyžadují vlastníka nebo správce organizace.",
+      "Pro Facebook a Instagram: Facebook Page, kterou spravujete s úkolem Zprávy, a u Instagramu profesionální účet propojený s touto Page.",
+      "Pro e-mail: adresa, do které se umíte přihlásit. Vlastníci a správci organizace mohou navíc přidat týmovou schránku připojenou v <strong>Správa</strong> › <strong>E-mailové adresy</strong>.",
+      "Pro mobilní číslo: číslo, které vlastník nebo správce organizace přidal v <strong>Správa</strong> › <strong>Telefonní čísla</strong>, pro vás nebo pro váš tým.",
+      "Pro WhatsApp: číslo WhatsApp Business, které můžete ověřit při přihlášení přes Meta."
+    ]
+  },
+  "audience": {
+    "title": "Osobní, nebo týmový",
+    "text": [
+      "Když přidáte e-mailovou adresu, mobilní číslo nebo číslo WhatsApp, Nessie se zeptá <strong>Pro koho je to?</strong> Před připojením zvolte."
+    ],
+    "items": [
+      "<strong>Osobní</strong>, vybráno jako výchozí: jen vy můžete číst a odpovídat. Kanál je označen <strong>Jen vy</strong>.",
+      "<strong>Týmový</strong>: všichni v týmu mohou číst a odpovídat, bez ohledu na to, komu je konverzace přiřazena. Přiřazení konverzace ukazuje, kdo ji vyřizuje."
+    ],
+    "after": [
+      "Stiskněte <strong>Připojit pro mě</strong>, nebo <strong>Připojit pro tým</strong> a název vašeho týmu. U WhatsApp je tlačítko <strong>Připojit</strong>.",
+      "Váš osobní kanál nikdo jiný neotevře: ani člověk, kterému je konverzace přiřazena, ani vlastník nebo správce organizace. Spravujete ho jen vy.",
+      "Týmový kanál spravuje ten, kdo ho připojil, a vlastníci a správci organizace v týmu. Mohou ho znovu připojit nebo odpojit a vybrat jeho agenty. Odpojením se zastaví nové zprávy a to, co tým již má, zůstane týmu.",
+      "Chaty na webu, Facebook a Instagram jsou vždy týmové. U nich a u týmové schránky přidané v <strong>Správa</strong> › <strong>E-mailové adresy</strong> odpovídají lidé uvedení pod <strong>Kdo může odpovídat</strong>.",
+      "Osobní kanál můžete s týmem sdílet i později. Týmový kanál se nedá změnit na osobní. Viz <share>Sdílení kanálu s týmem</share>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Dejte chat na svůj web",
+    "steps": [
+      "Přejděte na <strong>Kanály</strong>, stiskněte <strong>Přidat kanál</strong> a zvolte <strong>Přidat chat na webu</strong>.",
+      "Dejte mu <strong>Název</strong>, případně přidejte svůj web, a stiskněte <strong>Vytvořit</strong>. Otevře se stránka návrhu s živým náhledem.",
+      "V části <strong>Upravte si to podle sebe</strong> zvolte barvu, ikonu, roh, text tlačítka a uvítací zprávu.",
+      "Otevřete <strong>Jazyky a překlady</strong>. Zvolte <strong>V Nessie</strong> a vyplňte překlady pro jednotlivé jazyky včetně popisků formuláře a hlášek, nebo <strong>Na mém webu</strong> a přiřaďte své existující překladové klíče. Příklad připojení vysvětluje vývojáři, jak propojit překladač webu. Automatický jazyk se řídí nejprve stránkou a pak prohlížečem; chybějící překlady použijí náhradní jazyk nebo vestavěný text.",
+      "V části <strong>Než napíšou</strong> rozhodněte, zda se má ptát na jméno a e-mail, a zda musí návštěvníci souhlasit s vašimi podmínkami.",
+      "V části <strong>Kdo odpovídá</strong> přidejte lidi, kteří odpovídají, vyberte agenta, který odpovídá návštěvníkům, a pod <strong>Odpovídá z těchto složek</strong> složky Dokumentů, ze kterých smí odpovídat. Tam se nastavují i pokyny agenta pro tento chat. Bez složky jde každý chat vašemu týmu.",
+      "V části <strong>Zabezpečení</strong> přidejte svůj web pod <strong>Povolené weby</strong> a nastavte, při kolika automatických odpovědích za den dostanou správci chatu upozornění. Agent odpovídá dál.",
+      "V části <strong>Umístěte na svůj web</strong> stiskněte <strong>Kopírovat kód</strong> a vložte řádek na svůj web těsně před uzavírací značku body."
+    ],
+    "after": [
+      "Stránka ukáže <strong>Živě na …</strong>, jakmile se bublina na vašem webu načte. Zprávy přicházejí do schránky Klientů.",
+      "V části <strong>Zobrazit na</strong> vyberte, zda se chat zobrazí na mobilu, tabletu či počítači. Můžete vybrat více možností. Na začátku jsou vybrané všechny tři; když zrušíte výběr všech tří, chat se nikde nezobrazí. Rozhoduje šířka okna prohlížeče: mobil pod 768 px, tablet 768–1023 px, počítač od 1024 px. Náhled vzhledu zůstává viditelný.",
+      "Na iPhonu po úpravě textu klepněte na <strong>Uložit</strong>. Ve webové aplikaci se změny ukládají automaticky. Chat můžete později změnit tak, že jej otevřete v <strong>Kanálech</strong> nebo stisknete <strong>Nastavení kanálu</strong> v doručené poště, když zobrazuje pouze tento chat.",
+      "Chcete-li bublinu z webu odebrat, vypněte v části <strong>Umístěte na svůj web</strong> přepínač <strong>Zobrazit na webu</strong>. Zmizí během několika minut a její konverzace zůstanou v doručené poště.",
+      "Dokud návštěvníkům neodpovídá žádný agent, stav stránky říká <strong>Návštěvníkům zatím neodpovídá žádný agent</strong> a každý chat zodpovídá váš tým v doručené poště."
+    ],
+    "figure": {
+      "alt": "Stránka návrhu chatu na webu, s kroky vlevo a živým náhledem bubliny a panelu chatu vpravo.",
+      "caption": "Navrhněte bublinu a uvidíte ji tak, jak ji uvidí návštěvníci; pak zkopírujte jeden řádek kódu."
+    }
+  },
+  "meta": {
+    "title": "Připojte Facebook a Instagram",
+    "steps": [
+      "V <strong>Přidat kanál</strong> stiskněte u <strong>Facebook a Instagram</strong> tlačítko <strong>Připojit</strong> a přihlaste se přes Facebook.",
+      "Zpátky v Nessie zaškrtněte <strong>Zprávy na Facebooku</strong> a <strong>Zprávy na Instagramu</strong> u každé Page, kterou chcete.",
+      "Nechte <strong>Odesílat odpovědi z Nessie</strong> zapnuté, aby se odpovídalo ze schránky. Vypněte to, pokud zatím chcete jen číst — a pokud tyto účty už odpovídá jiný nástroj, vypněte ho nejdřív, aby zákazníci nedostali dvě odpovědi.",
+      "Stiskněte tlačítko, které počítá zaškrtnuté kanály, například <strong>Připojit 2 kanály</strong>. Otevře se stránka prvního kanálu."
+    ],
+    "after": [
+      "U Instagramu zapněte v aplikaci Instagram v části Ovládání zpráv <strong>Povolit přístup ke zprávám</strong>, jinak žádné zprávy nedorazí. Nessie zpracovává jen soukromé zprávy, ne příspěvky nebo komentáře."
+    ]
+  },
+  "email": {
+    "title": "Připojte e-mailovou adresu",
+    "steps": [
+      "V <strong>Přidat kanál</strong> stiskněte u <strong>E-mail</strong> tlačítko <strong>Přidat e-mailovou adresu</strong>.",
+      "V části <strong>Pro koho je to?</strong> zvolte <strong>Osobní</strong>, nebo <strong>Týmový</strong>, a pak stiskněte <strong>Připojit pro mě</strong>, nebo <strong>Připojit pro tým</strong> a název vašeho týmu.",
+      "V <strong>Připojit e-mail</strong> zadejte adresu a stiskněte <strong>Pokračovat</strong>. Adresa Gmailu nebo Google Workspace otevře přihlášení ke Googlu a výběr Googlu ho otevře i bez zadání adresy. U každé jiné adresy Nessie vyhledá její zabezpečená nastavení a požádá o heslo.",
+      "U týmového kanálu se pak nastavení adresy otevřou na <strong>Sdílet s týmem</strong> a názvu vašeho týmu. Dokončete to tam, jak je popsáno v <share>Sdílení kanálu s týmem</share>."
+    ],
+    "after": [
+      "V nastavení schránky otevřete akce příchozí pošty a vyberte agenty, kteří mají dostávat nové zprávy. Chcete-li odpovědět sami, otevřete konverzaci v Klientech a převezměte ji.",
+      "U e-mailu agent připravuje odpovědi a člověk vždy stiskne Odeslat.",
+      "Pokud můžete přidat týmové schránky, výběr <strong>Týmový</strong> je vypíše pod <strong>Schránka</strong>. Vyberte jednu a stiskněte <strong>Přidat schránku</strong>, nebo stiskněte <strong>Přidat e-mailovou adresu</strong> a připojte novou.",
+      "Týmová schránka přidaná tímto způsobem začíná jako <strong>Pouze pro čtení</strong>. Až z té adresy nic jiného neodpovídá, vyplňte <strong>Začít odesílat z Nessie</strong> a stiskněte <strong>Aktivovat odesílání</strong>. V části <strong>Příchozí poštu čte jako</strong> vyberte někoho, kdo v týmu zůstane; Nessie schránku čte s jeho přístupem.",
+      "Adresa, kterou sdílíte s týmem, může odesílat odpovědi hned."
+    ]
+  },
+  "sms": {
+    "title": "Přidání telefonního čísla",
+    "text": [
+      "Vlastník nebo správce organizace přidá číslo v <strong>Admin</strong> › <strong>Telefonní čísla</strong> › <strong>Přidat číslo</strong>. Vyberte zemi, ve které chcete číslo, a firmu, která o něj žádá.",
+      "Zemi vyhledejte podle názvu. U každé uvidíte vlajku, nabízené typy čísel a ikony s popisky pro volání nebo SMS. Ve výchozím seznamu jsou země, kde alespoň jeden typ čísla přijímá současnou adresu firmy. Přepínačem <strong>Zobrazit všechny země</strong> nad seznamem zahrnete i země, které vyžadují místní adresu nebo jejichž pravidla zatím nejsou potvrzená.",
+      "Pokud je k dispozici číslo pro volání i SMS, je tato možnost předvolená. Podle nabídky můžete zvolit také jen volání nebo jen SMS. Pak vyberte typ čísla z nabídky mobilních, místních, celostátních a bezplatných čísel.",
+      "Zjistěte, jakou firemní adresu a doklady daná země vyžaduje pro zvolený typ čísla. Uveďte fyzickou adresu firmy. Pokud je vyžadován také doklad o adrese, přiložte ho jako samostatný soubor. Již nahraný doklad o registraci téže firmy můžete použít znovu, pokud ho cílová země přijímá.",
+      "Před schválením uvidíte v části <strong>Ukázka čísel</strong> až tři příklady. Náhled žádné číslo nerezervuje. Po případném schválení vyberte při nákupu ze všech dostupných čísel odpovídajících vašemu výběru a před potvrzením zkontrolujte měsíční cenu.",
+      "Volání je zpočátku vypnuté. Pro hovory zvlášť vyberte, kdo je bude přijímat, a povolte jejich účtování. Pokud číslo přijímá SMS, vyberte tým a v části <strong>Kam mají příchozí SMS směřovat?</strong> zvolte <strong>Schránku Klientů</strong> nebo agenta."
+    ],
+    "steps": [
+      "V <strong>Přidat kanál</strong> stiskněte u <strong>SMS</strong> tlačítko <strong>Připojit</strong>.",
+      "V části <strong>Pro koho je to?</strong> zvolte <strong>Osobní</strong> pro číslo, které jste dostali, nebo <strong>Týmový</strong> pro jedno z čísel týmu.",
+      "Vyberte ho v části <strong>Číslo</strong> a stiskněte <strong>Připojit pro mě</strong>, nebo <strong>Připojit pro tým</strong> a název vašeho týmu."
+    ],
+    "after": [
+      "Zobrazují se jen čísla, která smíte používat. Když žádná nejsou, dialog řekne, že vlastník nebo správce organizace přidává telefonní čísla v <strong>Správa</strong> › <strong>Telefonní čísla</strong>.",
+      "Osobní číslo otevře seznam svých konverzací, označených <strong>Jen vy</strong>.",
+      "Zprávy na týmové číslo se platí z předplacených kreditů týmu. Váš server musí mít nastavené posílání textových zpráv; pokud ne, dialog to řekne.",
+      "Hovory na týmovém čísle se platí z předplacených kreditů týmu a trvají, dokud je kredity pokryjí, nejvýše čtyři hodiny. Když kredity dojdou, volající asi minutu před koncem uslyší tři krátká pípnutí a agent se pak rozloučí. Seznam <strong>Hovory</strong> u čísla ukáže <strong>Ukončeno: došly kredity</strong>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Připojte WhatsApp",
+    "text": [
+      "Odpovídejte zákazníkům, kteří píšou na vaše číslo WhatsApp Business. Přihlásíte se přes Meta a Nessie číslo zkontroluje dřív, než dorazí první zpráva."
+    ],
+    "steps": [
+      "V <strong>Přidat kanál</strong> stiskněte u <strong>WhatsApp</strong> tlačítko <strong>Připojit</strong>.",
+      "V části <strong>Pro koho je to?</strong> zvolte <strong>Osobní</strong>, nebo <strong>Týmový</strong>, a stiskněte <strong>Připojit pro mě</strong>, nebo <strong>Připojit pro tým</strong> a název vašeho týmu.",
+      "Stiskněte <strong>Pokračovat přes Meta</strong> a podle kroků Meta vyberte svou firmu a číslo.",
+      "Zpátky v Nessie zkontrolujte číslo. Zobrazí se jako <strong>Číslo končící na</strong> a jeho poslední čtyři číslice, vedle něj vaše volba <strong>Osobní</strong>, nebo <strong>Týmový</strong>.",
+      "Pokud Meta potřebuje číslo zaregistrovat, Nessie požádá o jeho šestimístný <strong>PIN pro WhatsApp</strong>. Pokud číslo zatím PIN nemá, zvolte si ho teď. Dokončete stisknutím tlačítka znovu."
+    ],
+    "after": [
+      "Kanál se otevře a nové zprávy na toto číslo přijdou do Doručených.",
+      "Pokud se PIN neshoduje, Nessie to řekne a nabídne <strong>Otevřít Správce WhatsAppu</strong>, kde ho můžete resetovat.",
+      "Pokud Nessie řekne <strong>Dokončujeme nastavení</strong>, stiskněte <strong>Zkusit znovu</strong>. Odpovědi zůstanou vypnuté, dokud Meta číslo nepotvrdí.",
+      "Přihlášení přes Meta trvá 15 minut. Poté se přihlaste přes Meta znovu.",
+      "Odpovědět můžete do 24 hodin od poslední zprávy zákazníka, text může mít až 4 096 znaků. Poté zůstane váš koncept v poli pro odpověď, ale tlačítko <strong>Odeslat</strong> je vypnuté, dokud zákazník znovu nenapíše.",
+      "Fotografie, hlasové zprávy, videa a soubory, které zákazníci pošlou, se uchovají spolu s jejich zprávou. Odpovědi jsou jen textové.",
+      "Nessie nikdy neodešle odpověď dvakrát. Pokud WhatsApp nepotvrdí, že odpověď došla, zpráva ukáže <strong>Doručení nepotvrzeno</strong>.",
+      "Agenti pracují jen s číslem WhatsApp připojeným jako <strong>Týmový</strong>."
+    ]
+  },
+  "share": {
+    "title": "Sdílení kanálu s týmem",
+    "text": [
+      "Osobní e-mailová adresa, mobilní číslo nebo číslo WhatsApp se může stát týmovým. Sdílení funguje jen jedním směrem: kanál už nelze znovu nastavit jako osobní."
+    ],
+    "steps": [
+      "Otevřete kanál. U e-mailové adresy otevřete její nabídku v <strong>Doručené</strong> › <strong>Účty</strong> a zvolte <strong>Otevřít nastavení schránky</strong>, nebo ji otevřete z <strong>Vaše nastavení</strong> › <strong>Připojené účty</strong>. U mobilního čísla nebo čísla WhatsApp ho otevřete v <strong>Doručené</strong> › <strong>Účty</strong>.",
+      "Stiskněte <strong>Sdílet s týmem</strong> a název vašeho týmu.",
+      "Přečtěte si, co tým dostane: dřívější i budoucí zprávy, jejich soubory a kontakty a právo odpovídat. Vaše dřívější soukromé poznámky, koncepty a schválení zůstanou u vás.",
+      "Pro potvrzení znovu stiskněte <strong>Sdílet s týmem</strong> a název vašeho týmu. <strong>Zrušit</strong> ponechá kanál osobní."
+    ],
+    "after": [
+      "U Gmailu vás Nessie možná nejdřív požádá o stisknutí <strong>Pokračovat přes Google</strong>, aby mohla číst a odesílat poštu. Týmový kanál pak funguje přes vaše připojení ke Googlu. Vaše štítky, konverzace s agenty, Disk a Kalendář zůstanou soukromé.",
+      "U jiné e-mailové adresy zadejte <strong>Heslo pro připojení týmu</strong> a stiskněte <strong>Odeslat ověřovací zprávy</strong>. Nessie pošle jednu zprávu na tu adresu a jednu z ní. Až obě dorazí, stiskněte <strong>Ověřit doručení</strong> a pak <strong>Sdílet s týmem</strong> a název vašeho týmu.",
+      "Sdílením schránky na ní vypnete své soukromé akce pro příchozí poštu.",
+      "Sdílením mobilního čísla se jeho zprávy sdílejí s odesílateli zvenku a s odpověďmi vašeho asistenta, včetně volných termínů, které nabídl. Vaše vlastní konverzace s asistentem zůstanou soukromé. Od té chvíle platí odpovědi tým, takže potřebuje předplacené kredity a týmového agenta, který na číslo odpovídá. Pokud něco z toho chybí, dialog vás požádá o nastavení v <strong>Správa</strong> › <strong>Telefonní čísla</strong>.",
+      "Pokud váš tým už pro tu e-mailovou adresu kanál má, dialog místo toho nabídne <strong>Otevřít týmový kanál</strong> a vaše vlastní kopie zůstane soukromá.",
+      "Pokud se ještě odesílá odpověď, počkejte, až se její stav aktualizuje, a pak sdílejte."
+    ]
+  },
+  "agents": {
+    "title": "Vyberte, kdo odpovídá",
+    "text": [
+      "Na stránce kanálu <strong>Kdo může odpovídat</strong> vypisuje lidi: <strong>Odpovídající</strong> čte a odpovídá, <strong>Správce</strong> navíc rozhoduje, kdo má přístup a jak je kanál nastaven. Stiskněte <strong>Přidat osobu</strong>, zvolte <strong>Roli</strong> a stiskněte <strong>Přidat přístup</strong>.",
+      "V části <strong>Agenti</strong> stiskněte <strong>Vybrat agenta</strong>, zvolte jeho roli a stiskněte <strong>Přidat agenta</strong>. Jeden agent v kanálu vytváří koncepty nebo odpovědi, ostatní pomáhají na požádání nebo pouze čtou. Lidé, kteří mohou v kanálu odpovídat, mohou v konverzaci použít <strong>Převzít</strong>.",
+      "Každý agent na kanálu ho může číst: konverzace kanálu, jeho zprávy ve všech seznamech K odeslání včetně odeslaných a jeho dávky oslovení. Čte je, když o to někdo požádá, a ve své plánované práci. Agent s rolí <strong>Pouze čte</strong> tím končí. Ostatní role také pomáhají, připravují koncepty nebo odpovídají.",
+      "Když na kanálu nikdo nepřipravuje koncepty ani neodpovídá, výběr agenta nabídne <strong>Nebo najměte obchodního ředitele od Nessie</strong>. Viz <hire>Najměte agenta od Nessie</hire>."
+    ],
+    "figure": {
+      "alt": "Sekce Agenti na stránce kanálu, s agentem nastaveným na automatické odpovídání a třemi rolemi na výběr.",
+      "caption": "Každý agent na kanálu má jednu roli, od pomoci na vyžádání po automatické odpovídání."
+    }
+  },
+  "instructions": {
+    "title": "Řekněte agentovi, jak má na tomto kanálu odpovídat",
+    "text": [
+      "Agent, který na kanálu připravuje koncepty nebo odpovídá, má pod svou rolí pole: <strong>Pokyny pro odpovědi zákazníkům v tomto kanálu</strong>. Napište tam to, co platí jen pro tento kanál, například tón, co nabízet a kdy předat. Pokyny samotného agenta platí dál."
+    ],
+    "steps": [
+      "Otevřete stránku kanálu a najděte agenta v části <strong>Agenti</strong>. U chatu na webu je v kroku <strong>Kdo odpovídá</strong>.",
+      "Dejte mu <strong>Koncepty ke schválení</strong> nebo <strong>Odpovídá automaticky</strong>, u e-mailu <strong>Koncept</strong>. Pod rolí se objeví pole.",
+      "Na iPhonu po úpravě textu klepněte na <strong>Uložit</strong>. Ve webové aplikaci se změny ukládají automaticky."
+    ],
+    "after": [
+      "Agent je dostane pokaždé, když na tento kanál přijde zpráva zákazníka, odděleně od toho, co zákazník napsal. Nikde jinde je nedostane.",
+      "Mohou mít až 4 000 znaků. Vyprázdněním pole je odeberete.",
+      "<strong>Přístup</strong> agenta v části <strong>Kanály v Klientech</strong> vypisuje všechny kanály, na kterých je, a zda tam má pokyny."
+    ]
+  },
+  "services": {
+    "title": "Nechte zákazníky žádat o věci",
+    "text": [
+      "Služba je něco, o co může zákazník požádat agenta kanálu, například rezervaci stolu nebo zjištění stavu objednávky. Pod <strong>Služby</strong> stiskněte <strong>Přidat službu</strong>, pojmenujte ji, napište její <strong>Kroky</strong>, vypište <strong>Údaje, které zákazník zadá</strong>, a zvolte, co smí používat a zda pouze něco vyhledává, nebo něco mění. Zaškrtněte <strong>Každý požadavek schvaluje člověk</strong>, abyste viděli každý požadavek dřív, než se spustí. Kanál nejdřív potřebuje agenta."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Pomáhá na vyžádání",
+        "meaning": "Agent čte a připravuje koncept, když ho o to někdo požádá. Člověk schvaluje cokoli, co odešle."
+      },
+      {
+        "term": "Koncepty ke schválení",
+        "meaning": "Agent připraví koncept odpovědi na každou novou zprávu. Člověk schvaluje každou z nich."
+      },
+      {
+        "term": "Odpovídá automaticky",
+        "meaning": "Agent odpovídá na nové zprávy sám."
+      },
+      {
+        "term": "Na vyžádání · Koncept",
+        "meaning": "Dvě role u e-mailu. Agent připravuje odpovědi; člověk je zkontroluje a stiskne Odeslat."
+      },
+      {
+        "term": "Pouze pro čtení",
+        "meaning": "Zprávy přicházejí, ale z Nessie zatím nikdo nemůže odpovídat."
+      },
+      {
+        "term": "Potřebuje znovu připojit",
+        "meaning": "Služba přestala přijímat přístup Nessie. Stiskněte <strong>Znovu připojit</strong>."
+      },
+      {
+        "term": "Pouze čte",
+        "meaning": "Agent čte konverzace kanálu, jeho zprávy v K odeslání a jeho oslovování. Nikdy neodpovídá, nepřipravuje koncepty ani zprávy."
+      },
+      {
+        "term": "Jen vy",
+        "meaning": "Osobní kanál. Číst na něj a odpovídat může jen ten, kdo ho připojil."
+      },
+      {
+        "term": "Dokončujeme nastavení",
+        "meaning": "Meta zatím nepotvrdila nové číslo WhatsApp. Odpovědi zůstanou vypnuté, dokud to neudělá. Pro novou kontrolu stiskněte <strong>Zkusit znovu</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Číslo WhatsApp, které zde připojíte, slouží ke konverzacím. Nenabízí se pro šablony Outreach v části <strong>Odeslat ke schválení</strong>.",
+      "Odpovědi WhatsAppu jsou dostupné 24 hodin po poslední zprávě zákazníka. Na Facebooku a Instagramu zkontrolujte na stránce kanálu <strong>Odpovědi</strong>. Uvidíte, kdy mohou lidé z vašeho týmu odpovídat, a to až sedm dní.",
+      "Agent chatu na webu čte jen složky, které jste zvolili, ať by mohl vidět cokoli jiného.",
+      "Agent odešle nejvýše 8 automatických odpovědí za hodinu a 30 za den jedné konverzaci.",
+      "E-mailová adresa, kterou připojíte jako <strong>Osobní</strong>, zůstane vaší vlastní poštou označenou <strong>Jen vy</strong>. Stane se týmovým kanálem, jen když ji sdílíte.",
+      "Chcete-li e-mailovou adresu přejmenovat nebo jí nastavit nové heslo, zvolte <strong>Otevřít nastavení schránky</strong> nebo otevřete její kanál a stiskněte <strong>Upravit</strong>. Nic se neodpojí a vše, co je pro adresu nastaveno, zůstane beze změny.",
+      "Adresa, kterou jste připojili jen pro Klienty, může být i vaší soukromou schránkou. Zadejte ji v okně <strong>Připojit e-mail</strong> a zvolte <strong>Použít jako mou soukromou schránku</strong>. Nessie použije heslo, které už má, a kanál v Klientech zůstane beze změny."
+    ]
+  },
+  "recovery": {
+    "title": "Obnovte kanál, když se zprávy přestanou zobrazovat",
+    "text": [
+      "Otevřete <strong>Administrace</strong> › <strong>Klienti</strong> › <strong>Kanály</strong> a vyberte dotčený kanál. Pokud ovládací prvek pro obnovení chybí, požádejte správce kanálu, aby ho zkontroloval."
+    ],
+    "items": [
+      "<strong>E-mail.</strong> Ve sdílené schránce zkontrolujte <strong>Příchozí poštu</strong>. Pokud se zobrazuje <strong>Dohánění</strong>, čeká další pošta ve frontě. Pokud je k dispozici, použijte <strong>Synchronizovat nyní</strong>. U zprávy <strong>Monitor doručené pošty vyžaduje pozornost</strong> vyberte v části <strong>Čte příchozí poštu jako</strong> někoho s aktuálním přístupem ke schránce nebo požádejte současného monitoru, aby se znovu přihlásil. Pokud je potřeba znovu připojit sdílené připojení Google, požádejte osobu, která ho sdílela, aby svůj účet Google znovu připojila. U ostatních sdílených schránek použijte, pokud je k dispozici, <strong>Otevřít nastavení schránky</strong>.",
+      "<strong>Facebook a Instagram.</strong> Zkontrolujte <strong>Příchozí zprávy</strong>. Pokud se poskytovatele nepodařilo kontaktovat nebo kanál vyžaduje pozornost, použijte <strong>Zkusit znovu</strong>. Pokud se zobrazuje <strong>Vyžaduje opětovné připojení</strong>, použijte <strong>Znovu připojit</strong>. Jakmile se zobrazí <strong>Přijímání zpráv</strong>, použijte v případě potřeby <strong>Importovat nedávné konverzace</strong>.",
+      "<strong>WhatsApp.</strong> Pokud bylo nastavení přerušeno, otevřete číslo a zvolte <strong>Dokončit nastavení</strong>. Pokud existující kanál uvádí <strong>Vyžaduje opětovné připojení</strong>, zvolte <strong>Znovu připojit</strong> a v Meta vyberte stejné číslo, aby zůstala zachována historie kanálu.",
+      "<strong>SMS.</strong> V části <strong>Administrace</strong> › <strong>Telefonní čísla</strong> otevřete číslo a zkontrolujte jeho <strong>Podrobnosti</strong>. Pokud bylo nastavení zpráv přerušeno, použijte, pokud je k dispozici, <strong>Pokračovat v nastavení</strong>. Pokud poskytovatel nepotvrdil výsledek, před dalším pokusem použijte <strong>Zkontrolovat stav</strong>. Pokud týmová zpráva selže kvůli nedostatku předplaceného kreditu, před dalším pokusem kredit přidejte přiřazenému týmu.",
+      "<strong>Webový chat.</strong> Otevřete stránku návrhu chatu a v části <strong>Umístit ho na web</strong> zkontrolujte <strong>Zobrazit na vašem webu</strong>. Pokud je možnost zapnutá a návštěvníci chat stále nevidí, pomocí <strong>Kopírovat kód</strong> ověřte, že web obsahuje vložení tohoto chatu. Otevřete zveřejněnou stránku a odešlete testovací zprávu. Zkontrolujte, že se zobrazuje v <strong>Klienti</strong> › <strong>Doručená pošta</strong> pod účtem daného chatu."
+    ]
+  }
+}

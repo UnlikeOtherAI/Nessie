@@ -24,6 +24,8 @@ const postConnectCard = async (
     card: Record<string, unknown>
     content: string
     inputSummary: string
+    /** What the form does next, for the model's own words about it. */
+    note?: string
     toolName: string
   },
 ): Promise<ToolExecutionResult> => {
@@ -68,7 +70,8 @@ const postConnectCard = async (
 
   return {
     inputSummary: input.inputSummary,
-    outputPreview: `Presented the secure connection form; messageId=${message.id}.`,
+    outputPreview: [`Presented the secure connection form; messageId=${message.id}.`, input.note]
+      .filter(Boolean).join(' '),
     toolName: input.toolName,
   }
 }
@@ -95,6 +98,10 @@ export const runCommsConnectCardTool = async (
   })
 }
 
+const PRIVATE_CONNECT_NOTE = 'The person enters the address in the form. For an address they connected for '
+  + 'Clients themselves, the form offers it as their private mailbox with the stored password and asks for none; '
+  + 'its Clients channel stays as it is. A private mailbox starts with their Personal Assistant allowed.'
+
 /** The one chat doorway into the same address-first email form as Settings. */
 export const runEmailAccountConnectTool = (
   context: BuiltinToolRuntimeContext,
@@ -107,6 +114,8 @@ export const runEmailAccountConnectTool = (
       ? 'Connect a shared team email account securely.'
       : 'Connect an email account securely.',
     inputSummary: `scope=${scope}`,
+    // Without this the assistant told a person to type a password the form never asks for.
+    ...(scope === 'user' ? { note: PRIVATE_CONNECT_NOTE } : {}),
     toolName: 'email_account_connect',
   })
 }

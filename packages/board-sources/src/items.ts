@@ -18,6 +18,8 @@ export type NormalisedItemAssignee = {
 }
 
 export type NormalisedItem = {
+  /** A provider projection change must reapply unchanged remote content during history recovery. */
+  normalizationVersion?: number
   externalId: string
   externalKey: string
   url: string
@@ -25,6 +27,8 @@ export type NormalisedItem = {
   description: string | null
   stateId: string
   stateName: string
+  /** The provider project containing the item; null means no project. */
+  externalProjectId?: string | null
   assignee: NormalisedItemAssignee | null
   /** The provider's own priority token; the source's mapping turns it into ours. */
   priority: string | null
@@ -37,6 +41,8 @@ export type NormalisedItem = {
   updatedAt: string
   /** Deleted, trashed or cancelled upstream. */
   archived: boolean
+  /** Actual provider archival, independently of a canceled/duplicate lifecycle, when read. */
+  providerArchived?: boolean
   /**
    * The item's comments, when this call read them. `undefined` means "not read
    * on this call, leave what is stored" — never "there are none".
@@ -104,8 +110,14 @@ export type SyncCheckpoint = {
   phase: 'initial' | 'incremental'
   /** The incremental comment lane: after the item pages, the comment pages. */
   lane?: 'items' | 'comments'
+  /** Read-start watermark carried across all pages of a Trello card scan. */
+  trelloCardsSince?: string
   commentsCursor?: string
   commentsSince?: string
+  /** The provider's old-open rescue also runs once for existing source checkpoints. */
+  openIssuesBackfilled?: boolean
+  /** Version of the GitHub repository normalization whose full history has been imported. */
+  githubRepositoryImportVersion?: number
 }
 
 export type SyncPage = {
@@ -144,6 +156,9 @@ export const itemFingerprint = (
     item.labels.map((label) => label.id).sort(),
     mapped,
     item.archived,
+    item.externalProjectId ?? null,
+    ...(item.providerArchived !== undefined ? [item.providerArchived] : []),
+    ...(item.normalizationVersion !== undefined ? [item.normalizationVersion] : []),
   ])
   return createHash('sha256').update(canonical).digest('hex')
 }

@@ -8,7 +8,7 @@ import {
   clearPushSurfacePresenceForUser,
   recordPushSurfacePresence,
   sweepStalePushSurfacePresence,
-} from '../src/sections/identity/services/push-surface-presence.js'
+} from '../src/services/push-surface-presence.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'
@@ -20,6 +20,7 @@ const sessionId = '00000000-0000-4000-8000-000000000006'
 const threadId = '00000000-0000-4000-8000-000000000008'
 const rootMessageId = '00000000-0000-4000-8000-000000000010'
 const knowledgeSpaceId = '00000000-0000-4000-8000-000000000011'
+const teamId = '00000000-0000-4000-8000-000000000012'
 
 // Model Postgres `INSERT ... ON CONFLICT (user_id, client_id) DO UPDATE ...
 // WHERE existing.heartbeat_sequence <= EXCLUDED.heartbeat_sequence`. The row is
@@ -258,13 +259,13 @@ test('clears the Ops usage surface for a non-owner', async () => {
   assert.equal(created?.channelId, null)
 })
 
-test('records the Schedules and triggers list for an owner and clears it for anyone else', async () => {
+test('records Schedules and triggers for owners/admins and clears it after demotion', async () => {
   const rows = new Map<string, Record<string, unknown>>()
-  const owners = new Set([userId])
+  let role = 'owner'
   const prisma = withSession({
     organizationMember: {
-      findFirst: async ({ where }: { where: { role: string; userId: string } }) =>
-        where.role === 'owner' && owners.has(where.userId) ? { id: 'owner-1' } : null,
+      findFirst: async ({ where }: { where: { role: { in: string[] }; userId: string } }) =>
+        where.role.in.includes(role) && where.userId === userId ? { id: 'manager-1' } : null,
     },
   }, rows)
   const triggers = PushSurfaceSchema.parse({ kind: 'triggers' })
@@ -279,13 +280,21 @@ test('records the Schedules and triggers list for an owner and clears it for any
   })
   assert.equal(rows.get(`${userId}:${tabletClientId}`)?.surfaceKind, 'triggers')
 
-  // The list answers owners only, so a member standing on it sees none of the
-  // triggers a push would be about.
-  owners.clear()
+  role = 'admin'
   await recordPushSurfacePresence(prisma as never, {
     clientId: tabletClientId,
     organizationId,
     sequence: 2n,
+    sessionId,
+    surface: triggers,
+    userId,
+  })
+  assert.equal(rows.get(`${userId}:${tabletClientId}`)?.surfaceKind, 'triggers')
+  role = 'member'
+  await recordPushSurfacePresence(prisma as never, {
+    clientId: tabletClientId,
+    organizationId,
+    sequence: 3n,
     sessionId,
     surface: triggers,
     userId,
@@ -298,7 +307,9 @@ test('records an agent-owned knowledge space for a viewer who can see its owning
   let knowledgeSpaceWhere: unknown
   const prisma = withSession({
     knowledgeSpace: {
-      findFirst: async ({ where }: { where: unknown }) => {
+      findFirst: async ({ select, where }: { select: Record<string, unknown>; where: unknown }) => {
+        // The space's own team: its owning agent's.
+        if (select.ownerAgent) return { ownerAgent: { teamId }, project: { channelRoot: false, teamId, teams: [] } }
         knowledgeSpaceWhere = where
         return { id: knowledgeSpaceId }
       },
@@ -316,7 +327,7 @@ test('records an agent-owned knowledge space for a viewer who can see its owning
 
   assert.deepEqual(knowledgeSpaceWhere, {
     id: knowledgeSpaceId,
-    ...visibleKnowledgeSpaceWhere({ organizationId, userId }),
+    ...visibleKnowledgeSpaceWhere({ organizationId, teamId, userId }),
   })
   assert.equal(rows.get(`${userId}:${phoneClientId}`)?.knowledgeSpaceId, knowledgeSpaceId)
 })
@@ -326,7 +337,9 @@ test('clears an agent-owned knowledge space for a viewer who cannot see its owni
   let knowledgeSpaceWhere: unknown
   const prisma = withSession({
     knowledgeSpace: {
-      findFirst: async ({ where }: { where: unknown }) => {
+      findFirst: async ({ select, where }: { select: Record<string, unknown>; where: unknown }) => {
+        // The space's own team: its owning agent's.
+        if (select.ownerAgent) return { ownerAgent: { teamId }, project: { channelRoot: false, teamId, teams: [] } }
         knowledgeSpaceWhere = where
         return null
       },
@@ -344,7 +357,7 @@ test('clears an agent-owned knowledge space for a viewer who cannot see its owni
 
   assert.deepEqual(knowledgeSpaceWhere, {
     id: knowledgeSpaceId,
-    ...visibleKnowledgeSpaceWhere({ organizationId, userId }),
+    ...visibleKnowledgeSpaceWhere({ organizationId, teamId, userId }),
   })
   assert.equal(rows.get(`${userId}:${phoneClientId}`)?.surfaceKind, null)
 })

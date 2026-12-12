@@ -1,12 +1,16 @@
-import type { Prisma, PrismaClient, TaskPriority, TaskStatus } from '@prisma/client'
+import { enqueueClientTaskReminder } from './client-task-reminders.js'
+import type { ClientTaskReference } from '@nessie/schemas'
+import type { Prisma, PrismaClient, TaskStatus } from '@prisma/client'
 import { claimTaskEmbeddingInTransaction } from '@nessie/db'
 import {
-  parseUserId,
   type AuthorizedActionContext,
+  type CreateTicketInput,
   type TaskEmbedOrigin,
   type TaskEventOrigin,
+  parseLinearBoardConfig, statusToCategory,
 } from '@nessie/schemas'
 import { isAgentAccessibleToActor } from './access-checks.js'
+import { ticketAssigneeUserWhere } from './ticket-assignee-filter.js'
 import { projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
 import {
   isUuid,
@@ -37,58 +41,36 @@ import {
   type ParentReadable,
   type TaskHierarchyError,
 } from './task-hierarchy.js'
-import { isProjectTaskTransitionValid } from './project-task-status.js'
+import { isProjectTaskTransitionValid, requiresTicketDelivery } from './project-task-status.js'
+import type { BoardSourceWriteBack, BoardSourceWriteBackError } from './board-source-writeback.js'
 import { dropStalePlacements } from './project-task-move.js'
+import { lockTicketForWork } from './ticket-work-lock.js'
 import {
   boardTaskPoolWhere,
   resolveProjectTaskDetailPlacement,
   resolveTaskHomeBoard,
 } from './board-placement.js'
-import {
-  resolveOutboundAssignee,
-  type BoardSourceWriteBack,
-  type BoardSourceWriteBackError,
-} from './board-source-writeback.js'
-import { externalTenantKeyFor } from './board-source-identity.js'
+
+import type { UoaRosterDeps } from './uoa-org-roster.js'
+import { ticketRecipientsForActor, type ProjectTaskAssignmentAttention } from './project-task-assignment.js'
+export { assignProjectTask, listAssignableProjectTaskUsers, type AssignableProjectTaskUser,
+  type ProjectTaskAssignmentAttention, type ProjectTaskAssignError } from './project-task-assignment.js'
 
 export { updateProjectTask, type ProjectTaskUpdateFields } from './project-task-update.js'
-
-export type AssignableProjectTaskUser = { id: string; displayName: string }
 
 export {
   projectTaskVisibilityWhere,
   type ProjectTaskVisibility,
 } from './task-access.js'
 
-const isOrganizationMember = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  userId: string,
-): Promise<boolean> => Boolean(await prisma.organizationMember.findUnique({
-  where: { organizationId_userId: { organizationId, userId }, deactivatedAt: null },
-  select: { id: true },
-}))
-
 const isOrganizationProject = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'project'>,
   organizationId: string,
   projectId: string,
 ): Promise<boolean> => Boolean(await prisma.project.findFirst({
   where: { id: projectId, organizationId },
   select: { id: true },
 }))
-
-export const listAssignableProjectTaskUsers = async (
-  prisma: PrismaClient,
-  organizationId: string,
-): Promise<AssignableProjectTaskUser[]> => {
-  const members = await prisma.organizationMember.findMany({
-    where: { organizationId, deactivatedAt: null },
-    select: { user: { select: { id: true, displayName: true } } },
-    orderBy: { user: { displayName: 'asc' } },
-  })
-  return members.map((member) => ({ id: parseUserId(member.user.id), displayName: member.user.displayName }))
-}
 
 export const listProjectTasks = async (
   prisma: PrismaClient,
@@ -101,17 +83,24 @@ export const listProjectTasks = async (
     /** Exactly these tickets — a chat ticket list reading back its pointer. */
     ids?: readonly string[]
   },
+  /**
+   * The reader's ticket visibility, team first. Absent only for a caller that
+   * gates the project itself before it shows anything (the worker's ticket
+   * tools ask `projectFor`, which carries the run's team).
+   */
   visibility?: ProjectTaskVisibility,
 ): Promise<ProjectTaskRecord[]> => {
   const tasks = await prisma.task.findMany({
     where: {
       organizationId,
       ...(filters.ids ? { id: { in: [...filters.ids] } } : {}),
-      ...(filters.assigneeUserId ? { assigneeUserId: filters.assigneeUserId } : {}),
       ...(filters.ownerUserId ? { ownerUserId: filters.ownerUserId } : {}),
       ...(filters.status ? { status: filters.status } : {}),
       ...(filters.projectId ? { projectId: filters.projectId } : {}),
-      ...projectTaskVisibilityWhere(visibility),
+      AND: [
+        ...(filters.assigneeUserId ? [ticketAssigneeUserWhere(filters.assigneeUserId)] : []),
+        ...(visibility ? [projectTaskVisibilityWhere(visibility)] : []),
+      ],
     },
     include: projectTaskInclude,
     orderBy: { updatedAt: 'desc' },
@@ -124,55 +113,46 @@ export const getProjectTask = async (
   prisma: PrismaClient,
   taskId: string,
   organizationId: string,
+  /**
+   * The reader's ticket visibility, team first. Absent only for a caller that
+   * gates the project itself before it shows anything (the worker's ticket
+   * tools ask `projectFor`, which carries the run's team).
+   */
   visibility?: ProjectTaskVisibility,
 ): Promise<ProjectTaskRecord | null> => {
   const task = await prisma.task.findFirst({
-    where: { id: taskId, organizationId, ...projectTaskVisibilityWhere(visibility) },
+    where: { id: taskId, organizationId, ...(visibility ? projectTaskVisibilityWhere(visibility) : {}) },
     include: projectTaskInclude,
   })
   return task ? mapProjectTaskWithCount(prisma, task) : null
 }
 
-export type ProjectTaskAssignmentAttention = (
-  tx: Prisma.TransactionClient,
-  input: {
-    actorUserId: string
-    assigneeUserId: string | null
-    eventKey: string
-    organizationId: string
-    projectId: string | null
-    taskId: string
-  },
-) => Promise<void>
+/**
+ * What the caller chose about a new ticket: the output of the one input schema,
+ * `CreateTicketInputSchema` in `@nessie/schemas`, which every door that takes
+ * these arguments parses. There is deliberately no list of them here.
+ */
+export type CreateProjectTaskArguments = CreateTicketInput
 
-export type CreateProjectTaskInput = {
+/** The command's input: the caller's arguments, and what the door and the command's own collaborators supply. */
+export type CreateProjectTaskInput = CreateProjectTaskArguments & {
+  id?: string
   actorContext: AuthorizedActionContext
   organizationId: string
   createdByUserId: string
-  title: string
-  purpose?: string
-  detail?: string
-  projectId?: string
-  /** The board the task is created on; absent ⇒ the project's default board. */
-  boardId?: string
-  iterationId?: string
-  storyPoints?: number
-  priority?: TaskPriority
-  dueDate?: Date | null
-  assigneeUserId?: string
-  assigneeAgentId?: string
-  ownerUserId?: string
+  /**
+   * The team a projectless ticket is recorded in; absent ⇒ the creator's
+   * selected team (`actorContext.tenant.teamId`). Ignored with a project.
+   */
+  teamId?: string
+  clientReference?: ClientTaskReference
+  remindAt?: Date | null
+  /** Current selected-team people, resolved by the authenticated caller. */
+  rosterDeps?: UoaRosterDeps
+  assignmentMember?: (userId: string) => Promise<boolean>
   assignmentAttention?: ProjectTaskAssignmentAttention
-  /** The project's labels to put on the new ticket. */
-  labelIds?: readonly string[]
-  /** A type of the board the ticket lands on; absent is "No type". */
-  typeId?: string
-  /** An open epic of the board the ticket lands on; absent is "in no epic". */
-  parentTaskId?: string
   /** The door's own read gate, asked of the epic named: one the caller cannot read is not found. */
   parentReadable?: ParentReadable
-  /** The creator's own unlinked uploads (description images) to link to it. */
-  attachmentIds?: readonly string[]
   /** Semantic projection claimed while the originating session still exists. */
   embedding?: { model: string; origin?: TaskEmbedOrigin }
   /** Set when an agent creates the ticket; see `TaskActor`. */
@@ -183,18 +163,20 @@ export type CreateProjectTaskInput = {
 }
 
 export type ProjectTaskCreateError = {
-  error: 'ASSIGNEE_NOT_MEMBER' | 'ASSIGNEE_AGENT_NOT_FOUND' | 'OWNER_NOT_MEMBER' | 'PROJECT_NOT_FOUND' | 'ITERATION_NOT_FOUND' | 'BOARD_NOT_FOUND'
+  error: 'ASSIGNEE_NOT_MEMBER' | 'ASSIGNEE_AGENT_NOT_FOUND' | 'OWNER_NOT_MEMBER' | 'PROJECT_NOT_FOUND' | 'ITERATION_NOT_FOUND' | 'BOARD_NOT_FOUND' | 'BOARD_MANAGED'
 } | TaskLabelSetError | TaskTypeSetError | TaskHierarchyError
 
 export const createProjectTask = async (
   prisma: PrismaClient,
   input: CreateProjectTaskInput,
+  transaction?: Prisma.TransactionClient,
 ): Promise<ProjectTaskRecord | ProjectTaskCreateError> => {
-  if (input.projectId && !(await isOrganizationProject(prisma, input.organizationId, input.projectId))) {
+  const db = transaction ?? prisma
+  if (input.projectId && !(await isOrganizationProject(db, input.organizationId, input.projectId))) {
     return { error: 'PROJECT_NOT_FOUND' }
   }
   if (input.iterationId) {
-    const iteration = await prisma.iteration.findFirst({
+    const iteration = await db.iteration.findFirst({
       where: { id: input.iterationId, projectId: input.projectId ?? undefined, organizationId: input.organizationId },
       select: { id: true },
     })
@@ -204,25 +186,32 @@ export const createProjectTask = async (
   // project — so a board from another project is a refusal, not a cross-project
   // create.
   if (input.boardId) {
-    const board = await prisma.board.findFirst({
+    const board = await db.board.findFirst({
       where: { id: input.boardId, projectId: input.projectId ?? undefined },
       select: { id: true },
     })
     if (!input.projectId || !board) return { error: 'BOARD_NOT_FOUND' }
   }
-  if (input.assigneeUserId && !(await isOrganizationMember(prisma, input.organizationId, input.assigneeUserId))) return { error: 'ASSIGNEE_NOT_MEMBER' }
-  if (input.assigneeAgentId && !(await isAgentAccessibleToActor(prisma, input.actorContext, input.assigneeAgentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
-  if (input.ownerUserId && !(await isOrganizationMember(prisma, input.organizationId, input.ownerUserId))) return { error: 'OWNER_NOT_MEMBER' }
+  const landingBoard = await resolveTaskHomeBoard(db, {
+    projectId: input.projectId ?? null, boardId: input.boardId ?? null })
+  if (landingBoard && (await db.board.findUnique({ where: { id: landingBoard.id },
+    select: { managedSourceId: true } }))?.managedSourceId) return { error: 'BOARD_MANAGED' }
+  const recipients = input.ownerUserId || (input.assigneeUserId && !input.assignmentMember)
+    ? await ticketRecipientsForActor(prisma, input.actorContext, input.rosterDeps) : null
+  if (input.assigneeUserId && !(input.assignmentMember ? await input.assignmentMember(input.assigneeUserId)
+    : recipients?.has(input.assigneeUserId))) return { error: 'ASSIGNEE_NOT_MEMBER' }
+  if (input.assigneeAgentId && !(await isAgentAccessibleToActor(db, input.actorContext, input.assigneeAgentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
+  if (input.ownerUserId && !recipients?.has(input.ownerUserId)) return { error: 'OWNER_NOT_MEMBER' }
   const labelIds = [...new Set(input.labelIds ?? [])]
   if (labelIds.length > 0) {
     // A new ticket is native, so every label is local; it only has to be a
     // label of the board the ticket lands on (`boardId`, else the default).
-    const board = await resolveTaskHomeBoard(prisma, {
+    const board = await resolveTaskHomeBoard(db, {
       projectId: input.projectId ?? null,
       boardId: input.boardId ?? null,
     })
     const labels = board
-      ? await prisma.taskLabel.findMany({
+      ? await db.taskLabel.findMany({
           where: { id: { in: labelIds.filter(isUuid) }, boardId: board.id },
           select: { id: true },
         })
@@ -234,7 +223,7 @@ export const createProjectTask = async (
   // A type, like a label, is the landing board's; checked again under the new
   // row's locks below, where the default board can no longer change under it.
   const typeRefusal = await refuseTaskTypeOffBoard(
-    prisma, { projectId: input.projectId ?? null, boardId: input.boardId ?? null }, input.typeId)
+    db, { projectId: input.projectId ?? null, boardId: input.boardId ?? null }, input.typeId)
   if (typeRefusal) return typeRefusal
   // Its epic, and an epic type's sprint (H2–H8; an epic is created into no
   // sprint): checked here, and again under the project lock below.
@@ -242,7 +231,7 @@ export const createProjectTask = async (
     typeId: input.typeId ?? null, parentTaskId: input.parentTaskId ?? null, iterationId: input.iterationId ?? null,
   }
   const hierarchy = input.typeId || input.parentTaskId
-    ? await planTaskHierarchy(prisma, {
+    ? await planTaskHierarchy(db, {
         id: null, organizationId: input.organizationId,
         projectId: input.projectId ?? null, boardId: input.boardId ?? null,
         typeId: null, parentTaskId: null, iterationId: null,
@@ -250,29 +239,35 @@ export const createProjectTask = async (
     : null
   if (hierarchy && 'error' in hierarchy) return hierarchy
   const unassigned = !input.assigneeUserId && !input.assigneeAgentId
-  // A person creating an unassigned ticket straight into a start-work column
-  // starts work there, and hands the ticket to its agent (`assignOnPickup`).
-  const pickup = unassigned && input.projectId
-    ? await resolvePickupAssignmentForStatus(prisma, {
-        organizationId: input.organizationId,
-        task: { id: null, projectId: input.projectId, boardId: input.boardId ?? null, status: 'inbox', typeId: input.typeId ?? null },
-        fromColumnId: async () => null,
-        actorId: input.createdByUserId,
-        ...(input.origin ? { origin: input.origin } : {}),
-      })
-    : null
-  const status: TaskStatus = unassigned && !pickup ? 'inbox' : 'assigned'
   const authorship = taskEventAuthorship({ ...input, userId: input.createdByUserId })
+  const write = <T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> =>
+    transaction ? work(transaction) : prisma.$transaction(work)
   const task = await catchTaskHierarchyRefusal(() =>
-    catchTaskTypeOffBoard(input.typeId, () => prisma.$transaction(async (tx) => {
+    catchTaskTypeOffBoard(input.typeId, () => write(async (tx) => {
     // The project row before the insert, and the epic judged again under it.
     if (hierarchy) await lockAndCheckTaskHierarchy(tx, hierarchy)
+    if (input.projectId) {
+      await tx.$queryRaw`SELECT id FROM projects WHERE id = ${input.projectId}::uuid FOR UPDATE`
+      const home = await resolveTaskHomeBoard(tx, { projectId: input.projectId, boardId: input.boardId ?? null })
+      if (home && (await tx.board.findUnique({ where: { id: home.id },
+        select: { managedSourceId: true } }))?.managedSourceId) return { error: 'BOARD_MANAGED' as const }
+    }
+    const pickup = unassigned && input.projectId ? await resolvePickupAssignmentForStatus(tx, {
+      organizationId: input.organizationId,
+      task: { id: null, projectId: input.projectId, boardId: input.boardId ?? null, status: 'inbox', typeId: input.typeId },
+      fromColumnId: null, actorId: input.createdByUserId, actorContext: input.actorContext, origin: input.origin,
+    }) : null
+    const status: TaskStatus = unassigned && !pickup ? 'inbox' : 'assigned'
     const created = await tx.task.create({
       data: {
+        ...(input.id ? { id: input.id } : {}),
         organizationId: input.organizationId, projectId: input.projectId ?? null,
+        teamId: input.projectId ? null : input.teamId ?? input.actorContext.tenant.teamId ?? null,
         boardId: input.boardId ?? null, typeId: input.typeId ?? null, parentTaskId: input.parentTaskId ?? null,
         iterationId: input.iterationId ?? null, storyPoints: input.storyPoints ?? null,
         priority: input.priority ?? 'medium', dueDate: input.dueDate ?? null,
+        ...(input.clientReference ? { clientReference: input.clientReference } : {}),
+        remindAt: input.remindAt ?? null, reminderGeneration: input.remindAt ? 1 : 0,
         createdByUserId: input.createdByUserId, title: input.title,
         purpose: input.purpose ?? null, detail: input.detail ?? null,
         assigneeUserId: input.assigneeUserId ?? null, assigneeAgentId: input.assigneeAgentId ?? pickup?.agentId ?? null,
@@ -280,6 +275,7 @@ export const createProjectTask = async (
       },
       include: projectTaskInclude,
     })
+    if (created.remindAt) await enqueueClientTaskReminder(tx, created)
     // The insert holds the project row now, so the board the type was checked
     // against is still the one the ticket landed on.
     if (input.typeId) await lockTaskForTypeChange(tx, created.id, input.typeId)
@@ -337,108 +333,12 @@ export const createProjectTask = async (
     return result
   })))
   if ('error' in task) return task
-  return mapProjectTaskWithCount(prisma, task)
+  return mapProjectTaskWithCount(db, task)
 }
 
-export type ProjectTaskAssignError = { error: 'NOT_FOUND' | 'ASSIGNEE_NOT_MEMBER' | 'ASSIGNEE_AGENT_NOT_FOUND' }
-
-export const assignProjectTask = async (
-  prisma: PrismaClient,
-  input: {
-    taskId: string
-    organizationId: string
-    assigneeUserId?: string | null
-    assigneeAgentId?: string | null
-    actorContext: AuthorizedActionContext
-    assignmentAttention?: ProjectTaskAssignmentAttention
-    /** Set when an agent assigns; see `TaskActor`. */
-    agentId?: string | null
-    unattended?: boolean
-    /** The authenticated door, stamped by the caller's auth layer; absent ⇒ `system`. */
-    origin?: TaskEventOrigin
-  },
-  writeBack?: BoardSourceWriteBack,
-): Promise<ProjectTaskRecord | ProjectTaskAssignError | BoardSourceWriteBackError> => {
-  const existing = await prisma.task.findFirst({
-    where: { id: input.taskId, organizationId: input.organizationId },
-    select: { id: true, status: true, assigneeAgentId: true, assigneeUserId: true, projectId: true },
-  })
-  if (!existing) return { error: 'NOT_FOUND' }
-  const agentId = input.assigneeAgentId ?? null
-  const userId = agentId ? null : input.assigneeUserId ?? null
-  if (userId && !(await isOrganizationMember(prisma, input.organizationId, userId))) return { error: 'ASSIGNEE_NOT_MEMBER' }
-  if (agentId && !(await isAgentAccessibleToActor(prisma, input.actorContext, agentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
-  if (existing.assigneeUserId === userId && existing.assigneeAgentId === agentId) {
-    const task = await prisma.task.findFirst({ where: { id: existing.id }, include: projectTaskInclude })
-    return task ? mapProjectTaskWithCount(prisma, task) : { error: 'NOT_FOUND' }
-  }
-  const assigned = Boolean(userId || agentId)
-
-  // On a mirrored task the assignee is the source's, so it is written upstream
-  // first — and an assignee nobody has linked to a provider account is refused
-  // with the remedy rather than silently assigned only here.
-  if (writeBack) {
-    const link = await prisma.taskExternalLink.findUnique({
-      where: { taskId: input.taskId },
-      include: {
-        source: {
-          select: {
-            provider: true,
-            organizationId: true,
-            container: true,
-            connection: { select: { externalTenantId: true } },
-          },
-        },
-      },
-    })
-    if (link) {
-      const person = userId
-        ? await prisma.user.findUnique({ where: { id: userId }, select: { displayName: true } })
-        : null
-      const external = await resolveOutboundAssignee(prisma, {
-        organizationId: link.source.organizationId,
-        provider: link.source.provider,
-        externalTenantKey: externalTenantKeyFor(link.source),
-        userId,
-        agentId,
-        displayName: person?.displayName ?? null,
-      })
-      if (external !== null && typeof external === 'object') return external
-      const outcome = await writeBack.apply({
-        taskId: input.taskId,
-        change: { assigneeExternalUserId: external },
-      })
-      if (outcome && 'error' in outcome) return outcome
-    }
-  }
-
-  const nextStatus = assigned && existing.status === 'inbox' ? 'assigned' : !assigned && existing.status === 'assigned' ? 'inbox' : undefined
-  const task = await prisma.$transaction(async (tx) => {
-    const { count } = await tx.task.updateMany({
-      where: { id: input.taskId, organizationId: input.organizationId, status: existing.status },
-      data: { assigneeUserId: userId, assigneeAgentId: agentId, ...(nextStatus ? { status: nextStatus } : {}) },
-    })
-    if (count === 0) return null
-    const event = await recordTaskEvent(tx, {
-      taskId: input.taskId,
-      eventType: assigned ? 'assigned' : 'unassigned',
-      payload: {
-        ...taskEventAuthorship({ ...input, userId: input.actorContext.actor.actorId }),
-        assigneeUserId: userId,
-        assigneeAgentId: agentId,
-      },
-      scope: { organizationId: input.organizationId, projectId: existing.projectId },
-    })
-    await input.assignmentAttention?.(tx, {
-      actorUserId: input.actorContext.actor.actorId, assigneeUserId: userId, eventKey: `task-assigned:${event.id}`,
-      organizationId: input.organizationId, projectId: existing.projectId, taskId: existing.id,
-    })
-    return tx.task.findFirst({ where: { id: input.taskId }, include: projectTaskInclude })
-  })
-  return task ? mapProjectTaskWithCount(prisma, task) : { error: 'NOT_FOUND' }
-}
-
-export type ProjectTaskTransitionError = { error: 'NOT_FOUND' | 'INVALID_TRANSITION'; from?: TaskStatus }
+export type ProjectTaskTransitionError = {
+  error: 'NOT_FOUND' | 'INVALID_TRANSITION' | 'SOURCE_MANAGED_COLUMN_REQUIRED'; from?: TaskStatus
+} | BoardSourceWriteBackError
 
 export const transitionProjectTask = async (
   prisma: PrismaClient,
@@ -447,40 +347,73 @@ export const transitionProjectTask = async (
     organizationId: string
     status: TaskStatus
     /** Null for an agent with no person behind it; see `moveProjectTaskToColumn`. */
+    reason?: string
     actorId: string | null
+    actorContext?: AuthorizedActionContext
     /** Set when an agent changes the status; see `TaskActor`. */
     agentId?: string | null
     unattended?: boolean
     /** The authenticated door, stamped by the caller's auth layer; absent ⇒ `system`. */
     origin?: TaskEventOrigin
   },
+  writeBack?: BoardSourceWriteBack,
 ): Promise<ProjectTaskRecord | ProjectTaskTransitionError> => {
   const existing = await prisma.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId },
     select: {
       id: true, status: true, projectId: true, boardId: true, archivedAt: true,
-      assigneeUserId: true, assigneeAgentId: true,
+      externalLink: { select: { source: { select: { linearBoardConfig: true } } } },
     },
   })
   if (!existing) return { error: 'NOT_FOUND' }
+  if (parseLinearBoardConfig(existing.externalLink?.source.linearBoardConfig)) {
+    return { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' }
+  }
   if (!isProjectTaskTransitionValid(existing.status, input.status)) return { error: 'INVALID_TRANSITION', from: existing.status }
+  let confirmation: { id: string; inboundFingerprint: string } | undefined
+  if (existing.externalLink) {
+    if (!writeBack) return { error: 'SOURCE_UNAVAILABLE', detail: 'The provider connection is unavailable.' }
+    const category = statusToCategory(input.status) ?? 'archived'
+    const accepted = await writeBack.apply({ taskId: input.taskId, change: {}, category })
+    if (!accepted) return { error: 'SOURCE_UNAVAILABLE', detail: 'This ticket is no longer linked to its source.' }
+    if ('error' in accepted) return accepted
+    if (!accepted.projection) return { error: 'SOURCE_UNAVAILABLE', detail: 'Map the resulting provider state and sync this ticket.' }
+    confirmation = accepted.projection.link
+    input = { ...input, status: accepted.projection.status }
+    if (input.status === existing.status) {
+      const task = await prisma.task.findUniqueOrThrow({ where: { id: input.taskId }, include: projectTaskInclude })
+      return mapProjectTaskWithCount(prisma, task)
+    }
+  }
   const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
-  // A transition into a start-work column is a pickup like a drag there, so
-  // it hands an unassigned ticket to the trigger's agent the same way.
-  const pickup = existing.projectId && !existing.assigneeUserId && !existing.assigneeAgentId
-    ? await resolvePickupAssignmentForStatus(prisma, {
-        organizationId: input.organizationId,
-        task: { ...existing, projectId: existing.projectId, status: input.status },
-        fromColumnId: () => resolveHomeColumnId(prisma, existing),
-        actorId: input.actorId,
-        ...(input.origin ? { origin: input.origin } : {}),
-      })
-    : null
   const task = await prisma.$transaction(async (tx) => {
-    const fromColumnId = await resolveHomeColumnId(tx, existing)
+    await lockTicketForWork(tx, input.taskId)
+    if (!existing.externalLink && input.status === 'done' && await requiresTicketDelivery(tx, input.taskId, input.origin)) {
+      return null
+    }
+    if (existing.externalLink) {
+      const source = await tx.taskExternalLink.findUnique({ where: { taskId: input.taskId },
+        select: { source: { select: { linearBoardConfig: true } } } })
+      if (parseLinearBoardConfig(source?.source.linearBoardConfig)) {
+        return { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' as const }
+      }
+    }
+    const current = await tx.task.findUnique({ where: { id: input.taskId },
+      select: { id: true, projectId: true, boardId: true, status: true, archivedAt: true,
+        assigneeUserId: true, assigneeAgentId: true } })
+    if (!current) return null
+    const fromColumnId = await resolveHomeColumnId(tx, current)
+    const pickup = current.projectId && !current.assigneeUserId && !current.assigneeAgentId
+      ? await resolvePickupAssignmentForStatus(tx, {
+          organizationId: input.organizationId,
+          task: { ...current, projectId: current.projectId, status: input.status },
+          fromColumnId, actorId: input.actorId, actorContext: input.actorContext, origin: input.origin,
+        })
+      : null
     const { count } = await tx.task.updateMany({
-      where: { id: input.taskId, organizationId: input.organizationId, status: existing.status },
+      where: { id: input.taskId, organizationId: input.organizationId,
+        status: confirmation ? input.status : existing.status, externalLink: confirmation },
       data: { status: input.status, ...(pickup ? { assigneeAgentId: pickup.agentId } : {}) },
     })
     if (count === 0) return null
@@ -493,7 +426,8 @@ export const transitionProjectTask = async (
     await recordTaskEvent(tx, {
       taskId: input.taskId,
       eventType: 'status_changed',
-      payload: { ...authorship, from: existing.status, to: input.status },
+      payload: { ...authorship, from: existing.status, to: input.status,
+        ...(input.reason ? { reason: input.reason } : {}) },
       scope,
     })
     // A new status is a new column on the ticket's board — the move a person
@@ -502,11 +436,12 @@ export const transitionProjectTask = async (
       taskId: input.taskId,
       scope,
       fromColumnId,
-      toColumnId: await resolveHomeColumnId(tx, { ...existing, status: input.status }),
+      toColumnId: await resolveHomeColumnId(tx, { ...current, status: input.status }),
       authorship,
     })
     return tx.task.findFirst({ where: { id: input.taskId }, include: projectTaskInclude })
   })
+  if (task && 'error' in task) return task
   return task ? mapProjectTaskWithCount(prisma, task) : { error: 'INVALID_TRANSITION', from: existing.status }
 }
 

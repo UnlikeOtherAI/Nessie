@@ -1,10 +1,12 @@
 import type { PrismaClient } from '@prisma/client'
+import { projectInTeamWhere } from '@nessie/db'
 import {
   extractTriggerEffectiveUserId,
   extractTriggerLaunchOrigin,
-  isJsonRecord,
+  isJsonRecord, type LiveEntitlements,
 } from '@nessie/runtime'
-import type { AgentTriggerType, UoaSessionIdentity } from '@nessie/schemas'
+import { HumanAuthorizationOriginSchema, readSentryWebhookSettings,
+  type AgentTriggerType, type HumanAuthorizationOrigin, type UoaSessionIdentity } from '@nessie/schemas'
 
 export type TriggerExecutionOrigin = {
   organizationId: string
@@ -16,6 +18,13 @@ export type TriggerExecutionOrigin = {
    */
   uoaIdentity?: UoaSessionIdentity
   userId: string | null
+  /**
+   * A team-wide trigger's payer: the person who armed it
+   * (docs/standards/trigger-visibility.md). The run acts as the agent, so this
+   * is never its `userId`; admission asks only whether that person may still
+   * authorize the team's automation.
+   */
+  authorizer?: HumanAuthorizationOrigin
 }
 
 /**
@@ -41,6 +50,7 @@ export type TriggerLaunchOriginReason =
   | 'agent_channel_access_lost'
   /** The stored launch origin is missing, malformed, or self-inconsistent. */
   | 'launch_origin_invalid'
+  | 'sentry_destination_unavailable'
 
 /**
  * The states an authorized person can repair by re-proving who they are. Every
@@ -60,7 +70,9 @@ export class TriggerLaunchOriginError extends Error {
   readonly detail: string
 
   constructor(reason: TriggerLaunchOriginReason, detail: string) {
-    const recovery = REAUTHORIZABLE_REASONS.has(reason)
+    const recovery = reason === 'sentry_destination_unavailable'
+      ? 'Repair the Sentry destination, then resume this trigger.'
+      : REAUTHORIZABLE_REASONS.has(reason)
       ? 'Sign in and reauthorize this schedule to resume it.'
       : reason === 'agent_channel_access_lost'
         ? 'Add the agent back to the channel, then resume this schedule.'
@@ -69,9 +81,8 @@ export class TriggerLaunchOriginError extends Error {
           : reason === 'member_inactive' || reason === 'team_unreachable'
             ? 'Restore the person\'s access, then resume this schedule.'
             : 'Repair the saved launch configuration before resuming this schedule.'
-    super(
-      `Scheduled task cannot run because ${detail}. ${recovery}`,
-    )
+    const subject = reason === 'sentry_destination_unavailable' ? 'Sentry webhook' : 'Scheduled task'
+    super(`${subject} cannot run because ${detail}. ${recovery}`)
     this.name = 'TriggerLaunchOriginError'
     this.reason = reason
     this.detail = detail
@@ -94,6 +105,7 @@ export const resolveTriggerExecutionOrigin = (input: {
   triggerType: AgentTriggerType
 }): TriggerExecutionOrigin => {
   const config = isJsonRecord(input.config) ? input.config : null
+  const sentry = input.triggerType === 'webhook' ? readSentryWebhookSettings(config) : null
   const hasCreatedByUserId =
     config !== null && Object.hasOwn(config, 'createdByUserId')
   const hasLaunchOrigin =
@@ -126,10 +138,14 @@ export const resolveTriggerExecutionOrigin = (input: {
         'its saved organization no longer matches the target',
       )
     }
+    if (input.agent.teamId !== null && launchOrigin.teamId !== input.agent.teamId) {
+      throw new TriggerLaunchOriginError('launch_origin_invalid', 'its saved team no longer matches its agent')
+    }
 
     return {
       organizationId: launchOrigin.organizationId,
-      ...(launchOrigin.projectId ? { projectId: launchOrigin.projectId } : {}),
+      ...(sentry?.projectId || launchOrigin.projectId
+        ? { projectId: sentry?.projectId ?? launchOrigin.projectId } : {}),
       teamId: launchOrigin.teamId,
       // Replayed onto the run's actor context so the Ledger signer can verify
       // it against the product account link exactly as it verifies a live
@@ -142,12 +158,17 @@ export const resolveTriggerExecutionOrigin = (input: {
     }
   }
 
+  if (sentry) {
+    throw new TriggerLaunchOriginError('launch_origin_invalid', 'its original launch identity is missing')
+  }
+
   const trustedAutonomousSchedule =
     config?.['createdViaTool'] === true
-  if (
-    (input.triggerType === 'scheduled' || input.triggerType === 'interval')
-    && !trustedAutonomousSchedule
-  ) {
+  const isSchedule = input.triggerType === 'scheduled' || input.triggerType === 'interval'
+  // A team-wide trigger carries nobody: it acts as the agent, and the person
+  // who armed it only pays for it.
+  const authorizer = HumanAuthorizationOriginSchema.safeParse(config?.['authorizerOrigin'])
+  if (isSchedule && !trustedAutonomousSchedule && !authorizer.success) {
     throw new TriggerLaunchOriginError(
       'launch_origin_invalid',
       'this legacy user-facing schedule has no authenticated launch origin',
@@ -162,26 +183,45 @@ export const resolveTriggerExecutionOrigin = (input: {
       'its agent organization no longer matches the target',
     )
   }
+  if (authorizer.success && (authorizer.data.organizationId !== organizationId
+    || (input.agent.teamId !== null && authorizer.data.teamId !== input.agent.teamId))) {
+    throw new TriggerLaunchOriginError(
+      'launch_origin_invalid',
+      'the team it was set up in no longer matches its agent',
+    )
+  }
 
   return {
     organizationId,
     ...(input.agent.projectId ? { projectId: input.agent.projectId } : {}),
     ...(input.agent.teamId ? { teamId: input.agent.teamId } : {}),
     userId: null,
+    ...(authorizer.success ? { authorizer: authorizer.data } : {}),
   }
 }
 
 export const assertTriggerExecutionOriginTenant = async (
-  prisma: Pick<PrismaClient, 'organizationMember' | 'team'>,
+  prisma: Pick<PrismaClient, 'organization' | 'organizationMember' | 'team' | 'project'>,
   origin: TriggerExecutionOrigin,
+  liveEntitlements?: LiveEntitlements,
 ): Promise<void> => {
-  const [organizationMember, team] = await Promise.all([
-    origin.userId
+  const organization = await prisma.organization.findUnique({ where: { id: origin.organizationId },
+    select: { externalOrgId: true } })
+  const bound = Boolean(organization?.externalOrgId)
+  const authorizedUserId = origin.userId ?? origin.authorizer?.userId
+  if (bound && (!authorizedUserId || liveEntitlements?.kind !== 'uoa'
+    || liveEntitlements.userId !== authorizedUserId || liveEntitlements.organizationId !== origin.organizationId
+    || !origin.teamId || !liveEntitlements.teamIds.includes(origin.teamId))) {
+    throw new TriggerLaunchOriginError('uoa_identity_unverifiable', 'its original authorization is no longer valid')
+  }
+  const localAuthorizerId = bound ? null : authorizedUserId
+  const [organizationMember, team, project] = await Promise.all([
+    localAuthorizerId
       ? prisma.organizationMember.findFirst({
           where: {
             deactivatedAt: null,
             organizationId: origin.organizationId,
-            userId: origin.userId,
+            userId: localAuthorizerId,
           },
           select: { id: true },
         })
@@ -190,18 +230,27 @@ export const assertTriggerExecutionOriginTenant = async (
       ? prisma.team.findFirst({
           where: {
             id: origin.teamId,
-            ...(origin.projectId ? { projectId: origin.projectId } : {}),
-            ...(origin.userId
-              ? { members: { some: { userId: origin.userId } } }
+            ...(localAuthorizerId
+              ? { members: { some: { userId: localAuthorizerId } } }
               : {}),
             project: { organizationId: origin.organizationId },
           },
           select: { id: true },
         })
       : Promise.resolve(null),
+    origin.projectId
+      ? prisma.project.findFirst({ where: {
+          id: origin.projectId, organizationId: origin.organizationId, deletedAt: null,
+          ...(origin.teamId ? projectInTeamWhere(origin.teamId) : {}),
+        }, select: { id: true } })
+      : Promise.resolve(null),
   ])
 
-  if (origin.userId && !organizationMember) {
+  if (localAuthorizerId && !origin.userId && (!organizationMember || !team)) {
+    throw new TriggerLaunchOriginError('uoa_identity_unverifiable',
+      'the person who set it up can no longer authorize it')
+  }
+  if (origin.userId && !bound && !organizationMember) {
     throw new TriggerLaunchOriginError(
       'member_inactive',
       'its saved user is no longer an active member of its saved organization',
@@ -213,5 +262,9 @@ export const assertTriggerExecutionOriginTenant = async (
       'its saved team does not belong to its saved organization and project, '
       + 'or its saved user is no longer a member',
     )
+  }
+  if (origin.projectId && !project) {
+    throw new TriggerLaunchOriginError('team_unreachable',
+      'its saved project is no longer available inside its saved team and organization')
   }
 }

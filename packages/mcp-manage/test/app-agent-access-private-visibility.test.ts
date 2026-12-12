@@ -51,7 +51,7 @@ databaseTest('an org owner never receives another member’s private agent on th
     const actorContext = {
       actionContext: { requestId: `app-access-${organizationId}` },
       actor: { actorId: orgOwnerId, actorType: 'user', roles: ['owner'] },
-      tenant: { organizationId },
+      tenant: { organizationId, teamId: team.id },
     } as unknown as AuthorizedActionContext
     const instanceId = randomUUID()
     const agents = await listAgentsWithAppAccess(

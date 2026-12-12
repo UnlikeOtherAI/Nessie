@@ -1,0 +1,164 @@
+{
+  "intro": "Tabela to lista z kolumną dla każdego faktu: klienci, lokale, stan magazynu, kandydaci. Ty i twoi agenci możecie ją filtrować, liczyć i aktualizować, bez względu na jej rozmiar. Tabele każdego zespołu są przechowywane w jego własnej bazie danych, oddzielonej od baz wszystkich innych zespołów.",
+  "sections": {
+    "find": {
+      "title": "Gdzie to znaleźć",
+      "items": [
+        "Otwórz <strong>Dokumenty</strong> i wybierz <strong>Tabele</strong> w pierwszej kolumnie. Tabele projektu są w tym projekcie: otwórz w nim <strong>Dokumenty</strong> i wybierz u góry <strong>Tabele</strong>.",
+        "W Dokumentach otwarty spreadsheet, plik CSV lub Excel ma w swoich działaniach <strong>Zrób z tego tabelę</strong>. Otwiera on import z wybranym plikiem.",
+        "Gdy agent utworzy lub zmieni tabelę w rozmowie, opublikuje kartę z przyciskiem <strong>Otwórz tabelę</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Tabela czy spreadsheet",
+      "text": [
+        "Użyj tabeli do listy, którą filtrujesz, liczysz lub aktualizujesz wiersz po wierszu, oraz do wszystkiego, co agent utrzymuje na bieżąco między uruchomieniami. Do formuł, formatowania i swobodnego układu użyj <spreadsheets>spreadsheetu</spreadsheets>. Spreadsheet można zamienić w tabelę, a tabelę wyeksportować do Excela."
+      ]
+    },
+    "create": {
+      "title": "Utwórz tabelę",
+      "steps": [
+        "W <strong>Dokumentach</strong> wybierz <strong>Nowy</strong> → <strong>Tabela</strong>, albo otwórz <strong>Tabele</strong> i naciśnij <strong>Nowa tabela</strong>. Gdy jeszcze żadnej nie ma, przycisk nazywa się <strong>Zacznij od pustej tabeli</strong>, a w projekcie <strong>Utwórz pierwszą tabelę</strong>.",
+        "Wpisz nazwę w polu <strong>Nazwa</strong>, a pod <strong>Czym jest jeden wiersz?</strong> opisz, czym jest każdy wiersz, na przykład „Jeden lokal, któremu moglibyśmy sprzedać”. Agenci czytają to najpierw.",
+        "Pod <strong>Kto może ją widzieć i zmieniać</strong> zostaw <strong>Cały zespół</strong> albo wybierz <strong>Tylko jeden projekt</strong>. Tabela rozpoczęta w Dokumentach projektu należy do tego projektu, chyba że zmienisz to tutaj.",
+        "Naciśnij <strong>Utwórz tabelę</strong>. Tabela otworzy się z trzema kolumnami, które możesz zmienić nazwę lub usunąć: Nazwa, Notatki i Gotowe."
+      ],
+      "after": [
+        "Pierwsza tabela twojego zespołu powstaje kilka sekund dłużej, gdy Nessie pokazuje <strong>Przygotowujemy Tabele dla twojego zespołu…</strong>. Nie musisz nic naciskać."
+      ]
+    },
+    "import": {
+      "title": "Zaimportuj spreadsheet lub CSV",
+      "steps": [
+        "Otwórz <strong>Tabele</strong> w Dokumentach i naciśnij <strong>Importuj</strong>, albo użyj <strong>Zrób z tego tabelę</strong> przy pliku w Dokumentach.",
+        "Pod <strong>Gdzie jest lista?</strong> wybierz <strong>Wgraj plik</strong> dla CSV lub Excela albo <strong>Wybierz z Dokumentów</strong>. Dla pliku Excel z kilkoma arkuszami wybierz jeden pod <strong>Który arkusz?</strong>.",
+        "Pod <strong>Sprawdź kolumny</strong> przejrzyj każdą kolumnę: czy ją uwzględnić, jej nazwę i typ, z trzema przykładowymi wartościami. Nessie proponuje typ na podstawie wartości i podaje powód, na przykład „Wszystkie wartości to daty, więc można sortować po dacie.” Zmień, co jest błędne. <strong>Uwzględnij wszystkie</strong>, <strong>Nie uwzględniaj żadnej</strong> i <strong>Znajdź kolumnę</strong> pomagają przy szerokich plikach. Jeśli plik nie ma wiersza nagłówków, wyłącz <strong>Pierwszy wiersz to nagłówki</strong>. Pierwszy wiersz zostanie wtedy zaimportowany jako wiersz, a kolumny będą się nazywać Kolumna 1, Kolumna 2 i tak dalej, dopóki nie zmienisz ich nazw.",
+        "Podaj <strong>Nazwę tabeli</strong>, wybierz, kto może ją widzieć i zmieniać, i naciśnij przycisk <strong>Import</strong> pokazujący liczbę wierszy. Sprawdź odbiorców tabeli przed importem z ograniczonego dokumentu.",
+        "Podczas importu możesz opuścić stronę. Jeśli utracisz dostęp do zespołu, import się zatrzyma. Już zaimportowane wiersze pozostaną w tabeli."
+      ],
+      "after": [
+        "Po zakończeniu importu sprawdź, ile wierszy zostało zaimportowanych lub pominiętych, a następnie wybierz <strong>Otwórz tabelę</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Napraw i ponownie importuj pominięte wiersze",
+      "steps": [
+        "Na wyniku importu wybierz <strong>Zobacz dlaczego</strong>, aby sprawdzić, które wartości nie pasowały do swoich kolumn. <strong>Pobierz pominięte wiersze</strong> daje raport zgłoszonych błędów jako CSV.",
+        "Popraw pominięte rekordy w źródle. Zapisz plik zawierający tylko te rekordy i nagłówki kolumn. Wiersze już zaimportowane pozostają w tabeli.",
+        "Otwórz tabelę i wybierz <strong>Więcej</strong> → <strong>Importuj wiersze</strong>. Sprawdź, do której kolumny tabeli trafia każda kolumna źródłowa. Wybierz <strong>Nie importuj</strong>, aby pominąć kolumnę, lub <strong>Nowa kolumna</strong>, aby dodać jedną."
+      ],
+      "after": [
+        "Jeśli wynik pokazuje tylko pierwsze pominięte wiersze, użyj oryginalnego pliku, aby sprawdzić dalsze błędy przed ponowną próbą."
+      ]
+    },
+    "edit": {
+      "title": "Edycja wierszy i kolumn",
+      "items": [
+        "<strong>Komórki.</strong> Kliknij komórkę, aby ją zaznaczyć. Pisz, naciśnij Enter lub kliknij dwukrotnie, aby edytować. Enter zapisuje i przechodzi w dół, Tab zapisuje i przechodzi w prawo, Escape zostawia wartość bez zmian. Kopiowanie i wklejanie działa dla jednej komórki i dla bloku komórek.",
+        "<strong>Wiersze.</strong> <strong>Dodaj wiersz</strong> dodaje wiersz i ustawia kursor w jego pierwszej komórce. Zaznacz wiersze w lewym marginesie, aby je razem usunąć lub wyeksportować.",
+        "<strong>Kolumny.</strong> <strong>+</strong> na końcu nagłówka dodaje kolumnę. Menu każdej kolumny sortuje, filtruje, ukrywa, wstawia kolumnę obok, edytuje ją lub usuwa. Przeciągnij nagłówek, aby przenieść kolumnę, albo jej krawędź, aby ją poszerzyć.",
+        "<strong>Typy.</strong> Kolumna to Tekst, Długi tekst, Liczba, Liczba całkowita, Tak/Nie, Data, Data i godzina, Wybór, E-mail, Link lub Telefon. <strong>Nie może być pusta</strong> i <strong>Bez duplikatów</strong> to dwa przełączniki w ustawieniach kolumny.",
+        "<strong>Wartość, która nie pasuje,</strong> zostawia komórkę otwartą z powodem pod spodem, na przykład „To nie jest liczba.”",
+        "<strong>Zmiana typu kolumny</strong> najpierw informuje, czy każda wartość się przekonwertuje, czy ile zostanie wyczyszczonych; przyciskiem <strong>Pokaż te wiersze</strong> możesz je zobaczyć.",
+        "<strong>Ktoś inny zmienił wiersz wcześniej.</strong> Komórka pokazuje najnowszą wartość, a komunikat mówi, kto ją zmienił. <strong>Użyj mojej</strong> przywraca twoją wartość."
+      ]
+    },
+    "filter": {
+      "title": "Filtrowanie, sortowanie i podsumowanie",
+      "text": [
+        "Pasek nad siatką ma cztery przyciski. To, co ustawisz, pokazuje siatka, a to, co zachowuje zapisany widok."
+      ],
+      "items": [
+        "<strong>Filtruj</strong> zostawia wiersze pasujące do wszystkich lub do któregokolwiek z warunków, na przykład „Miasto to York” albo „E-mail jest wypełniony”. Warunek może też sprawdzić inną tabelę: <strong>znajduje się w kolumnie innej tabeli</strong> albo <strong>nie znajduje się w kolumnie innej tabeli</strong>, na przykład aby pominąć konta wymienione gdzie indziej. Warunki tekstowe ignorują wielkość liter, chyba że zaznaczysz <strong>Uwzględnij wielkość liter</strong>.",
+        "<strong>Sortuj</strong> układa wiersze według do trzech kolumn.",
+        "<strong>Kolumny</strong> pokazuje i ukrywa kolumny.",
+        "<strong>Podsumuj</strong> grupuje wiersze według jednej do trzech kolumn i pokazuje dla każdej grupy <strong>Liczbę wierszy</strong> oraz, jeśli chcesz, sumy, średnie, najmniejszą lub największą wartość albo liczbę różnych wartości w kolumnie. Kliknij grupę, aby zobaczyć jej wiersze.",
+        "<strong>Szukaj w tej tabeli</strong> znajduje wiersze, w których jakakolwiek kolumna tekstowa zawiera to, co wpiszesz.",
+        "Wiersz pod siatką może pokazać sumę dla każdej kolumny: <strong>Dodaj sumę</strong>, potem wybierz Wypełnione, Puste, Różne wartości, Suma, Średnia, Najmniejsza lub Największa. Liczy wiersze, które pokazują filtr i wyszukiwanie."
+      ]
+    },
+    "ask": {
+      "title": "Zadaj pytanie własnymi słowami",
+      "steps": [
+        "Otwórz tabelę i naciśnij <strong>Zadaj pytanie</strong>.",
+        "Wpisz, co chcesz wiedzieć, w dowolnym języku, na przykład „Ile restauracji w York ma e-mail?”, i naciśnij <strong>Zapytaj</strong>.",
+        "Przeczytaj zdanie, które wraca, na przykład „To policzy wiersze, w których Kategoria to Jedzenie, Miasto to York i E-mail jest wypełniony.” Nic jeszcze nie zostało uruchomione.",
+        "Naciśnij <strong>Uruchom</strong>. Liczbę albo sumę zobaczysz w panelu; wszystko inne pojawi się w siatce."
+      ],
+      "after": [
+        "Jeśli zdanie nie jest tym, o co chodziło, naciśnij <strong>Zmień</strong> i dopasuj warunki klikając. <strong>Ułóż ręcznie</strong> otwiera ten sam kreator bez pytania o cokolwiek. Pytanie tylko czyta tabelę, więc nigdy nie zmienia wiersza.",
+        "Nessie używa modelu AI twojego zespołu, aby zamienić pytanie na zapytanie. Modelowi wysyła kolumny tej tabeli i twoich innych tabel, nigdy wiersze."
+      ]
+    },
+    "views": {
+      "title": "Zapisz widok",
+      "text": [
+        "Gdy filtr, sortowanie lub podsumowanie jest włączone, na pasku pojawia się <strong>Zapisz jako widok</strong>. Nadaj widokowi nazwę, na przykład „Do sprawdzenia”. Widok pojawi się jako karta nad siatką, obok <strong>Wszystkie wiersze</strong>, dla każdego, kto może zobaczyć tabelę. Menu widoku zmienia jego nazwę, aktualizuje go o to, co jest widoczne, albo go usuwa. Usunięcie widoku nigdy nie usuwa wierszy."
+      ]
+    },
+    "export": {
+      "title": "Eksport",
+      "steps": [
+        "Otwórz menu <strong>Więcej</strong> tabeli i wybierz <strong>Eksportuj</strong>, albo po pytaniu naciśnij <strong>Eksportuj te wiersze</strong>.",
+        "Wybierz wiersze widoczne albo całą tabelę oraz Excel lub CSV.",
+        "Naciśnij <strong>Eksportuj</strong>. Plik się pobierze; duży plik najpierw pokaże <strong>Przygotowujemy plik…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Kto może widzieć tabelę",
+      "items": [
+        "Tabela należy do całego zespołu, chyba że ograniczysz ją do projektu. Wtedy widzi ją każdy, kto widzi ten projekt: cały zespół przy projekcie publicznym, członkowie projektu oraz właściciele i administratorzy organizacji przy chronionym.",
+        "Każdy, kto widzi tabelę, może też zmieniać jej wiersze i kolumny. Historia i cofanie to siatka bezpieczeństwa.",
+        "Aby zmienić, kto widzi tabelę, otwórz jej menu <strong>Więcej</strong>, wybierz <strong>Ustawienia tabeli</strong> i zmień <strong>Kto może ją widzieć i zmieniać</strong>. Otwarcie tabeli projektu dla całego zespołu jest proponowane tylko osobie, która może zmieniać ten projekt, i tylko człowiek może to zrobić, nigdy agent.",
+        "Tabela, której ktoś nie może zobaczyć, nie pojawia się na jego liście. Zespoły nigdy nie widzą tabel innych zespołów."
+      ]
+    },
+    "agents": {
+      "title": "Tabele i agenci",
+      "text": [
+        "Poproś agenta w dowolnej rozmowie, na przykład „Przejrzyj tabelę Lokale i znajdź te bez e-maila.” Agent może wypisywać i opisywać tabele, filtrować je, liczyć i podsumowywać, tworzyć tabele, dodawać i zmieniać kolumny oraz dodawać, zmieniać i usuwać wiersze. Może trzymać robocze notatki w tabeli, na przykład co sprawdził i kiedy, aby kolejne uruchomienie podjęło pracę tam, gdzie skończyło poprzednie.",
+        "Agent potrzebuje, by w jego narzędziach było włączone <strong>Tabele</strong>: <strong>Agenci</strong> → agent → <strong>Zaawansowane</strong> → <strong>Dostęp</strong>. Zobacz <agents>agentów</agents>. Gdy agent pracuje nad otwartą przez ciebie tabelą, nad siatką pojawia się wiersz, który to pokazuje, z przyciskiem <strong>Zobacz zmiany</strong>.",
+        "Gdy o coś prosisz agenta, może on użyć tego, co sam możesz odczytać. Może wstawić wiersze z dokumentu chronionego projektu albo z prywatnej rozmowy, w której uczestniczysz, do tabeli, którą widzisz, tak jak mógłbyś dodać je sam.",
+        "Przy harmonogramie lub innym automatycznym uruchomieniu nikt o nic nie prosi, dlatego agent wstawia do tabeli tylko to, co wolno odczytać każdemu, kto widzi tabelę.",
+        "Programy AI, które łączysz z Nessie, jak ChatGPT czy Claude, dostają te same narzędzia do tabel przez <mcp>serwer MCP Nessie</mcp>, z twoim dostępem."
+      ]
+    },
+    "undo": {
+      "title": "Cofanie i historia",
+      "items": [
+        "Usunięte wiersze, usunięte kolumny i skasowane tabele są przechowywane przez 30 dni i można je przywrócić, niezależnie od tego, czy usunęła je osoba, czy agent.",
+        "<strong>Historia</strong> w menu <strong>Więcej</strong> tabeli wypisuje każdą zmianę, najnowsze na górze: kto co zmienił i kiedy. Wpis usuniętych wierszy lub usuniętej kolumny ma <strong>Przywróć</strong>. Aby zobaczyć starsze zmiany, użyj przycisku na dole historii.",
+        "<strong>Ostatnio usunięte</strong>, pod listą Tabel, gdy coś tam jest, wypisuje usunięte tabele z przyciskiem <strong>Przywróć</strong>. Właściciele i administratorzy organizacji mogą też użyć <strong>Usuń wszystko na dobre</strong>, czego nie da się cofnąć."
+      ]
+    },
+    "good": {
+      "title": "Dobrze wiedzieć",
+      "items": [
+        "Tabela może mieć do 250 000 wierszy i 300 kolumn, a zespół do 200 tabel. Osoba, która zarządza twoim Nessie, może zmienić te limity.",
+        "Nie ma formuł ani powiązań między wierszami różnych tabel. Jedynym wyszukiwaniem między tabelami jest filtr <strong>znajduje się w kolumnie innej tabeli</strong>.",
+        "„Ten tydzień”, „ostatni miesiąc” i „w ciągu ostatnich 30 dni” są liczone w UTC.",
+        "Spreadsheet zaimportowany z Dokumentów jest odczytywany w ostatniej zapisanej wersji.",
+        "Na telefonie tabela działa jak lista: wyszukaj, otwórz wiersz, by edytować jego pola, albo wybierz <strong>Pokaż jako tabelę</strong>, aby zobaczyć pełną siatkę.",
+        "Jeśli osoba zarządzająca Twoim Nessie wyłączy Tabele, znika sekcja Tabele, a wraz z nią narzędzia tabel dla agentów i podłączonych programów AI."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Okno Nowa tabela: nazwa, czym jest jeden wiersz i kto może widzieć i zmieniać tabelę.",
+      "caption": "Nowa tabela: nazwa, czym jest jeden wiersz i kto może z niej korzystać."
+    },
+    "import": {
+      "alt": "Sprawdź kolumny: każda kolumna pliku z przełącznikiem, nazwą, proponowanym typem i trzema wartościami.",
+      "caption": "Sprawdź kolumny przed importem."
+    },
+    "filter": {
+      "alt": "Okno Filtruj nad tabelą lokali, zostawiające te, których jeszcze nie sprawdzono.",
+      "caption": "Filtr zawęża wiersze już podczas tworzenia."
+    },
+    "history": {
+      "alt": "Historia obok tabeli: kto co i kiedy zmienił, z przyciskami Przywróć i Pokaż te wiersze.",
+      "caption": "Historia: każda zmiana, najnowsza na górze."
+    }
+  }
+}

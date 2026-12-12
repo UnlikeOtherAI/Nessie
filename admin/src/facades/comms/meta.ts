@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { ApiClientError } from '@nessie/client-core'
 import {
   CommsMetaConnectCompleteResponseSchema,
@@ -92,6 +93,20 @@ export const useSetCommsEndpointReplies = (id: string) => {
     ),
     onSuccess: refresh,
     onError: refresh,
+  })
+}
+
+/** Rename a channel; one on an IMAP/SMTP mailbox takes its mailbox's name with it. */
+export const useRenameCommsEndpoint = (id: string) => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (label: string) => z.object({ id: z.string(), label: z.string() }).parse(
+      await api.post(`${endpointPath(id)}/label`, { label }),
+    ),
+    onSuccess: () => client.invalidateQueries({ queryKey: customerCommsKeys.endpoints() }),
+    // The rename dialog is this mutation's failure surface.
+    onError: () => undefined,
   })
 }
 

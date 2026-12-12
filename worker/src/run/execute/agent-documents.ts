@@ -14,6 +14,7 @@ const KB_WRITE_TOOL_IDS = new Set([
   'kb_document_compose',
   'kb_document_edit',
   'kb_file',
+  'kb_folder_create',
   'sheet_create',
 ])
 
@@ -90,25 +91,30 @@ export const buildAgentDocumentsBlock = (
 ): string | null => {
   if (!hasDocumentsPromptTools(facts.toolIds) && !hasKbWriteTools(facts.toolIds)) return null
   const guidance: Record<string, string> = {
-    kb_list: 'Find files in your home with `kb_list`.',
-    kb_search: 'Search your files with `kb_search`.',
-    kb_page_read: 'Read files with `kb_page_read`; continue long files with the returned versionId and nextOffset.',
-    kb_document_compose: 'Write new documents with `kb_document_compose`.',
-    kb_document_edit: 'Revise Markdown files with `kb_document_edit`.',
-    sheet_create: 'Create spreadsheets with `sheet_create` in this home.',
-    sheet_describe: 'Inspect a spreadsheet and its tabs with `sheet_describe` before choosing a range.',
-    sheet_read_range: 'Read spreadsheet cells with `sheet_read_range` before changing them.',
-    sheet_write_range: 'Update spreadsheet cells with `sheet_write_range`; ranges are A1 and the sheet is a separate argument.',
-    sheet_versions: 'Recover a spreadsheet version with `sheet_versions` restore.',
+    kb_list: 'List files.',
+    kb_search: 'Search files.',
+    kb_page_read: 'Page with versionId and nextOffset.',
+    kb_workbook_read: 'Excel: inspect headers, select needed columns, pin versionId/worksheet and original row numbers.',
+    kb_draft_write: 'For kind=document draft complete revised HTML on the same pageId. Pass its publishedVersionId as baseVersionId; never inherit a pending draft.',
+    kb_document_compose: 'Create a new Markdown file.',
+    kb_folder_create: 'Create/reuse exact folder; returned pageId is parentPageId.',
+    kb_document_edit: 'Revise existing Markdown.',
+    kb_publish_request: 'Submit draft for human publication review.',
+    sheet_create: 'Create a spreadsheet here.',
+    sheet_describe: 'Inspect tabs before choosing a range.',
+    sheet_read_range: 'Read cells before editing.',
+    sheet_write_range: 'Write an A1 range with a separate sheet argument.',
+    sheet_versions: 'Restore a spreadsheet version.',
   }
   return [
     'Your documents:',
-    `- Home space: \`${facts.spaceId}\` (${facts.title}). Use this injected id; never guess a space id.`,
-    ...Object.entries(guidance).filter(([id]) => facts.toolIds.has(id)).map(([, line]) => `- ${line}`),
+    `Home space: \`${facts.spaceId}\` (${facts.title}).`,
+    ...(['kb_list', 'kb_search', 'kb_page_read', 'kb_publish_request'].some(id => facts.toolIds.has(id))
+      ? ['Use publishedOnly=true for published documents and amendment bases; exclude pending drafts.'] : []),
+    ...Object.entries(guidance).filter(([id]) => facts.toolIds.has(id)).map(([id, hint]) => `\`${id}\`: ${hint}`),
     ...(hasKbWriteTools(facts.toolIds) ? [
-      '- When the task needs tracking across runs, keep a small record in your documents or a spreadsheet. '
-        + 'Check existing records before acting, and record only actions that actually succeeded. '
-        + 'Keep AGENTS.md and personality.md in place; they are always loaded into new runs.',
+      'Read the kind before amending; use its writer and retain the pageId. If unavailable, do not silently substitute a new copy.',
+      'For tracking across runs check records first, save only confirmed actions. Keep auto-loaded AGENTS.md and personality.md.',
     ] : []),
   ].join('\n')
 }

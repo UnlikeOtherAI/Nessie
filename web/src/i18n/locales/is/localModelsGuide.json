@@ -1,0 +1,258 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Svör umboðsmanns eru skrifuð af líkani. Yfirleitt er það líkan sem fyrirtækið þitt býður í gegnum Nessie og er greitt með einingum teymisins. Nessie Computer gerir umboðsmanni kleift að nota gervigreind frá tölvu sem þú átt í staðinn: gervigreindaráskrift sem þú greiðir nú þegar fyrir, eða líkan sem keyrir á þínum eigin vélbúnaði.",
+      "Umboðsmaðurinn er í Nessie hvort sem er: fyrirmæli hans, verkfæri, heimildir og samtöl færast ekki. Aðeins skrif hvers svars fara fram annars staðar."
+    ]
+  },
+  "kinds": {
+    "title": "Hvar líkanið keyrir",
+    "text": [
+      "Veldu tengingu eftir því hvar þú vilt að líkanið vinni úr beiðnum þínum."
+    ],
+    "terms": [
+      {
+        "term": "Þín eigin gervigreindaráskrift: Codex eða Claude Code",
+        "meaning": "Settu Codex eða Claude Code upp á tölvunni þinni og skráðu þig inn. Nessie Computer afhendir beiðnir til forritsins sem sendir þær til OpenAI eða Anthropic til úrvinnslu samkvæmt áætluninni þinni."
+      },
+      {
+        "term": "Líkan sem þú hýsir: Ollama eða annar líkanaþjónn",
+        "meaning": "Keyrðu Ollama eða OpenAI-samhæfan líkanþjón, svo sem llama.cpp, LM Studio, vLLM eða Strata, á eigin vélbúnaði. Nessie Computer sendir beiðnir beint á þann netþjón, á sömu vél eða á staðarnetinu þínu."
+      }
+    ],
+    "after": [
+      "Í báðum tilvikum smíðar Nessie samt beiðnina, þannig að samhengi umboðsmannsins — samtalið og það sem hann las fyrir verkið — ferðast til þeirrar tölvu og, með áskrift, áfram til OpenAI eða Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Stjórnun</strong> › <strong>Gervigreindarlíkön</strong> › <strong>Gervigreind á eigin tölvum fólks</strong>: hvort fólk megi yfirhöfuð nota gervigreind á eigin tölvum. Aðeins eigendur og stjórnendur fyrirtækisins.",
+      "Á Mac og Windows skaltu opna Nessie Computer, velja teymið efst og opna síðan flipann <strong>AI</strong>. Finndu Claude Code og Codex undir <strong>On this computer</strong> og netþjónana undir <strong>Model servers</strong>.",
+      "Flipinn <strong>Stillingar</strong> hjá umboðsmanninum › <strong>Líkan</strong>, undir <strong>Tölvurnar þínar</strong>: þar velurðu það.",
+      "<strong>Stillingarnar þínar</strong> › <strong>Tengdir reikningar</strong> › <strong>Veitandi gervigreindarinnsendinga</strong>: staðbundin líkön hverrar tölvu, með <strong>Gera hlé á staðbundnum líkönum</strong> og <strong>Aftengja staðbundin líkön</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Nessie Computer sett upp á tölvunni og bætt við teymið sem þú vinnur í. Sjá <setup>Settu upp Nessie Computer</setup>.",
+      "Fyrir áskrift: Codex eða Claude Code uppsett og innskráð á þeirri tölvu.",
+      "Fyrir líkan á eigin vélbúnaði skaltu ræsa Ollama eða líkanþjóninn og hlaða inn líkaninu sem þú vilt áður en þú bætir vistfangi þess við.",
+      "Umboðsmaður sem þú átt. Aðeins eigandi tölvunnar getur valið gervigreind hennar fyrir sína eigin umboðsmenn."
+    ]
+  },
+  "allow": {
+    "title": "Leyfðu gervigreind á eigin tölvum fólks",
+    "text": [
+      "Eigandi eða stjórnandi fyrirtækisins gerir þetta einu sinni. Það leyfir uppsetninguna og ekkert meira: engin tölva eða líkan einhvers er valin með því."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Gervigreindarlíkön</strong>.",
+      "Undir <strong>Gervigreind á eigin tölvum fólks</strong> kveikirðu á <strong>Leyfa fólki að nota gervigreind á eigin tölvum</strong>. Það stendur nú <strong>Kveikt fyrir alla</strong>.",
+      "Til að koma í veg fyrir að sérhvert teymi breyti því fyrir sig, kveiktu líka á <strong>Læsa gervigreind á eigin tölvum fólks fyrir hvert teymi</strong>."
+    ],
+    "after": [
+      "Línan fyrir neðan, kennd við teymið sem þú vinnur í, stillir það aðeins fyrir það teymi. Til að stilla það fyrir annað teymi skaltu fyrst skipta yfir í það teymi. Teymi getur ekki kveikt á því sem fyrirtækið slökkti á, og þegar fyrirtækið læsir stillingunni birtist lína teymisins ekki.",
+      "Ef Nessie getur ekki athugað stillinguna er rofinn falinn. Reyndu aftur í sömu línu."
+    ]
+  },
+  "plan": {
+    "title": "Notaðu Codex eða Claude Code",
+    "steps": [
+      "Skráðu þig einu sinni inn í Codex eða Claude Code á tölvunni: keyrðu <code>codex</code> eða <code>claude</code> í flugstöð.",
+      "Opnaðu Nessie Computer, veldu teymið og opnaðu <strong>Gervigreind</strong>. Undir <strong>Á þessari tölvu</strong> sýnir forritið reikninginn sem það er innskráð á, og rofinn þess er kveiktur.",
+      "Í Nessie opnarðu <strong>Stillingar</strong> hjá umboðsmanninum › <strong>Líkan</strong>. Undir <strong>Tölvurnar þínar</strong> velurðu <strong>Codex á</strong> eða <strong>Claude Code á</strong> og nafn tölvunnar.",
+      "Lestu skýringuna undir reitnum — fyrirspurnir og svör fara til OpenAI eða Anthropic samkvæmt áskrift þinni — og vistaðu."
+    ],
+    "after": [
+      "Nánari upplýsingar, þar með talið hvað á að gera þegar útskráð: <agents>Keyrðu hann á Codex eða Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Flipinn Gervigreind í Nessie Computer fyrir eitt teymi: Claude Code innskráð með rofann kveiktan, Codex ekki uppsett, engar ChatGPT-áskriftir, og einn líkanaþjónn, Studio GPU, á netinu með líkaninu sem hann tilkynnir.",
+      "caption": "Gervigreindarflipinn sýnir hvað þessi tölva býður völdu teymi: Claude Code og Codex með eigin innskráningum, og líkanaþjónana sem þú bættir við."
+    }
+  },
+  "server": {
+    "title": "Bættu við líkanaþjóni",
+    "text": [
+      "Ollama á venjulegu gátt sinni á tölvunni sjálfri finnst af sjálfu sér. Hvern annan þjón — eða Ollama einhvers staðar annars staðar — bætir þú við einu sinni, eftir vistfangi hans."
+    ],
+    "steps": [
+      "Á tölvunni opnarðu Nessie Computer, velur teymið og opnar <strong>Gervigreind</strong>.",
+      "Undir <strong>Líkanaþjónar</strong> ýtirðu á <strong>Bæta við líkanaþjóni</strong>.",
+      "<strong>Heiti</strong>: hvaða heiti sem þú þekkir, svo sem „Studio GPU“. Það er heitið í lista líkana umboðsmannsins.",
+      "<strong>Vistfang þjóns</strong>: vistfang API-sins hans, yfirleitt endandi á <code>/v1</code>. Þjónn á þessari tölvu á gátt 8080 er <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Hvar hann keyrir</strong>: <strong>Á þessari tölvu</strong>, eða <strong>Á staðarnetinu mínu</strong> fyrir aðra vél.",
+      "<strong>API-lykill (valfrjálst)</strong>: aðeins ef þjónninn þinn biður um hann.",
+      "Ýttu á <strong>Vista þjón</strong>. Þegar þjónninn svarar sýnir hann <strong>Á netinu</strong> ásamt þeim líkönum sem hann tilkynnir."
+    ],
+    "after": [
+      "<strong>Athuga tengingar</strong> spyr hvern þjón aftur. <strong>Stjórna</strong> á þjóni breytir heiti hans, vistfangi eða lykli, eða fjarlægir hann.",
+      "Nessie notar þau líkön sem þjónninn segir að hann hafi, með samhengisstærðinni og myndstuðningnum sem hann tilkynnir. Vistfangið ætti að vera raunverulegur líkanaþjónn á þínum vélbúnaði, ekki milliliður að skýjaþjónustu; Nessie getur ekki greint muninn.",
+      "Ef <strong>Check connections</strong> sýnir enn <strong>Offline</strong> skaltu opna líkanþjóninn og staðfesta að vistfang og port passi. Fyrir netþjón á annarri tölvu skaltu athuga vistfangið úr vélinni sem keyrir Nessie Computer."
+    ],
+    "figure": {
+      "alt": "Flipinn Gervigreind í Nessie Computer, með formi líkanaþjónsins opnu: Heiti, Vistfang þjóns, Hvar hann keyrir stillt á Á þessari tölvu, og valfrjáls API-lykill.",
+      "caption": "Bættu við líkanaþjóni einu sinni fyrir hvert teymi á þeirri tölvu. Líkanalisti umboðsmannsins sýnir síðan hvert líkan sem hann tilkynnir."
+    }
+  },
+  "network": {
+    "title": "Þjónn á annarri vél",
+    "text": [
+      "Veldu <strong>Á staðarnetinu mínu</strong> þegar líkanið keyrir á annarri vél, til dæmis GPU-kassa á skrifstofunni. Aðeins tölvan með Nessie Computer þarf það; þjónsvélin þarf ekkert frá Nessie, en hún verður að hlusta á vistfang sem sú tölva nær til, ekki aðeins á eigin lúpbaka."
+    ],
+    "items": [
+      "Samþykkt: lúpbak, einkavistföng (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) og einka IPv6-vistföng (<code>fc00::/7</code>), eða heiti sem leysist aðeins í þau.",
+      "Hafnað: opinber vistföng, link-local vistföng, og VPN-svið utan þeirra, eins og <code>100.x.x.x</code> hjá Tailscale. Heiti sem leysist í blöndu af einkavistföngum og opinberum vistföngum er líka hafnað.",
+      "Tölvan með Nessie Computer verður að vera kveikt og tengd til þess að umboðsmaðurinn geti notað þjóninn."
+    ]
+  },
+  "choose": {
+    "title": "Veldu það fyrir umboðsmann",
+    "steps": [
+      "Opnaðu flipann <strong>Stillingar</strong> hjá umboðsmanninum og farðu í <strong>Líkan</strong>.",
+      "Opnaðu líkanareitinn. Undir <strong>Tölvurnar þínar</strong> velurðu líkanið; líkan frá þjóni sem þú bættir við er nefnt eftir þjóninum, til dæmis „Studio GPU · qwen3:8b“. Ef þú skrifar í reitinn leitarðu eftir hvoru heitinu sem er.",
+      "Vistaðu. Síða umboðsmannsins sýnir þá hvar hann keyrir."
+    ],
+    "after": [
+      "Það er engin samþykkisbeiðni á tölvunni: að velja og vista er samþykkið, og aðeins eigandi tölvunnar getur gert það."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu að það virki",
+    "steps": [
+      "Spurðu umboðsmanninn eitthvað stutt í samtali hans.",
+      "Athugaðu að hann svari, og að haus samtalsins eða síða hans nefni tölvuna sem hann keyrir á.",
+      "Ef hann svarar ekki skaltu lesa skilaboðin undir líkanareitnum hans, <strong>Gervigreind sem keyrir á þessari tölvu</strong> á tölvunni í <strong>Stjórnun</strong> › <strong>Tölvur</strong>, og <strong>Veitandi gervigreindarinnsendinga</strong> í stillingunum þínum. Orðin eru útskýrð hér að neðan."
+    ],
+    "after": [
+      "Tölva sem sýnir <strong>Á netinu</strong> þýðir ekki að líkönin hennar séu tiltæk: tengingin og líkanaþjónarnir tilkynna sig sitt í hvoru lagi. Meðan Nessie Computer keyrir reynir það stöðugt að tengjast aftur af sjálfu sér, þannig að opnaðu það frekar en að aftengja tölvuna eða bæta henni við aftur."
+    ]
+  },
+  "share": {
+    "title": "Leyfðu teyminu þínu að nota hana",
+    "text": [
+      "Teymisumboðsmaður sem keyrir á tölvunni þinni svarar liðsfélögum þínum aðeins á meðan þú deilir þeirri tölvu með öllu teyminu: <strong>Allir í</strong> teyminu þínu, í valmynd <strong>Aðgangur</strong> tölvunnar í tölvulistanum eða á flipanum <strong>Fólk</strong>. Liðsfélagar þínir sjá þá „Keyrir á“ tölvuna, deilda með teyminu þínu. Slökktu á deilingunni og næsta skilaboð þeirra bíða þín.",
+      "Allir deila afkastagetu tölvunnar. Líkanaþjónn svarar einni beiðni í einu, nema eigandi hans hækki þá tölu. Claude Code eða Codex á tölvu svarar fjórum í einu og ChatGPT-áskrift tveimur. Beiðnir umfram það bíða í röð; enginn fer fyrst."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Á netinu",
+        "meaning": "Líkanaþjónninn svaraði og tilkynnti líkönin sín."
+      },
+      {
+        "term": "Ótengt",
+        "meaning": "Nessie Computer eða líkanaþjónninn svarar ekki. Stutt tengingarbilun jafnar sig sjálfkrafa þegar tölvan og líkanaþjónninn ná aftur sambandi; þú þarft ekki að tengjast aftur né velja líkanið aftur. Ef þjónninn er áfram óvirkur skaltu opna Nessie Computer á þeirri tölvu og athuga hvort þjónninn keyri."
+      },
+      {
+        "term": "Engin líkön tilkynnt",
+        "meaning": "Þjónninn svaraði en skráði engin líkön. Hlaðaðu líkani á hann, og ýttu síðan á <strong>Athuga tengingar</strong>."
+      },
+      {
+        "term": "Staðbundið líkan upptekið — ný skilaboð bíða í röð",
+        "meaning": "Beiðni einhvers annars er í gangi á þeirri tölvu. Þín keyrir næst."
+      },
+      {
+        "term": "Staðbundið líkan ekki deilt með teyminu þínu",
+        "meaning": "Umboðsmaðurinn keyrir á tölvu liðsfélaga sem hefur ekki deilt henni með teyminu. Aðeins hann getur deilt henni."
+      },
+      {
+        "term": "Veldu aftur",
+        "meaning": "Líkanið breyttist eða hvarf af þjóninum. Veldu það aftur í líkanareit umboðsmannsins og vistaðu."
+      },
+      {
+        "term": "Útskráð, Slökkt á, Ekki á",
+        "meaning": "Fyrir Codex og Claude Code: skráðu þig inn aftur, kveiktu aftur á forritinu á flipanum <strong>Gervigreind</strong> í Nessie Computer, eða settu upp forritið. Sjá <agents>Keyrðu hann á Codex eða Claude Code</agents>."
+      },
+      {
+        "term": "Í bið",
+        "meaning": "Einhver ýtti á <strong>Gera hlé á staðbundnum líkönum</strong>, eða eigandi tölvunnar gerði hlé á henni. Haltu áfram þar."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Umboðsmaður á tölvunni þinni fer aldrei aftur yfir á skýjalíkan. Ef tölvan er slökkt segir umboðsmaðurinn þér hvers vegna og bíður.",
+      "Codex og Claude Code eru ekki staðbundin líkön. Þau keyra í skýi OpenAI og Anthropic samkvæmt þinni áskrift.",
+      "Tölva sem er bætt við tvö fyrirtæki heldur aðskildum líkanaþjónum og heimildum fyrir hvert þeirra.",
+      "Allt að 32 líkanaþjónar geta verið vistaðir fyrir hvert teymi á tölvu.",
+      "Ef vistfangi þjóns er breytt eða hann fjarlægður þarf að velja líkan umboðsmannsins aftur; það færist aldrei sjálfkrafa yfir á annan þjón."
+    ]
+  },
+  "chatgpt": {
+    "title": "Tengdu ChatGPT-áskrift",
+    "text": [
+      "Ef uppsett Nessie Computer býður upp á <strong>Add a ChatGPT plan</strong> geturðu tengt ChatGPT-reikning sem þú átt fyrir eigin umboðsmenn. Innskráning og OpenAI-beiðnir verða áfram á tölvunni þinni. Hýst Nessie tímasetur vinnuna og tekur við svörunum."
+    ],
+    "steps": [
+      "Opnaðu Nessie Computer, veldu teymið og opnaðu flipann <strong>Gervigreind</strong>.",
+      "Veldu <strong>Bæta við ChatGPT-áskrift</strong>. Gefðu tengingunni nafn sem þú þekkir, til dæmis „ChatGPT OR Main“ eða „Vinnureikningur“.",
+      "Veldu <strong>Sign in with ChatGPT</strong> og fylgdu staðfestingu sem uppsett útgáfa þín sýnir.",
+      "Vafrinn þinn opnar innskráningu OpenAI. Veldu reikninginn með áskriftinni sem þú vilt nota og ljúktu við innskráninguna.",
+      "Farðu aftur í Nessie Computer. Þegar áskriftin sýnir <strong>Innskráð</strong>, opnaðu <strong>Stillingarnar þínar</strong> › <strong>Tengdir reikningar</strong> › <strong>Gervigreindaráskriftir</strong> í Nessie.",
+      "Finndu nefndu ChatGPT-tenginguna þína og veldu <strong>Líkan</strong> hennar. Listinn kemur af reikningnum sem er skráður inn á tölvunni þinni; Sol, Terra eða Luna birtast til dæmis aðeins ef reikningurinn býður þau."
+    ],
+    "after": [
+      "Ef vafrinn opnast ekki, lestu rauðu skilaboðin í glugganum. <strong>Athuga aftur</strong> heldur nafninu sem þú slóst inn og reynir athugunina aftur. Uppfærsla tölvu, netþjónstenging og vandamál með reikning hafa hvert sín skilaboð.",
+      "Tengingin virkar líka með hýstu Nessie: hýst Nessie skráir sig ekki inn hjá OpenAI og tekur ekki við ChatGPT-aðgangsupplýsingunum þínum. Tölvan þín þarf að vera kveikt og tengd.",
+      "Hver tenging hefur sína eigin innskráningu. Ef þú skráir þig út eru aðgangsupplýsingar þeirrar tengingar fjarlægðar af þessari tölvu. Bakgrunnsvinna er áfram slökkt þar til þú leyfir hana sérstaklega.",
+      "Val á líkani gildir um einkaumboðsmenn þína sem nota þessa tengingu nú þegar, þar með talið þitt eigið val fyrir Personal Assistant og Designer. Ef verkefni notar tenginguna skaltu bíða þar til það er búið og velja aftur. Tenging án valins líkans heldur núverandi vali hvers umboðsmanns.",
+      "Þú nærð sömu líkanastillingu undir <strong>Stjórnun</strong> › <strong>Tölvur</strong>: opnaðu tölvuna og ChatGPT-áskriftir hennar. Aðgangsupplýsingarnar þínar og beiðnir til OpenAI haldast á Nessie Computer þegar þú breytir líkaninu í Nessie."
+    ]
+  },
+  "dictation": {
+    "title": "Staðbundinn enskur raddinnsláttur",
+    "text": [
+      "Í innfædda Nessie-forritinu skaltu opna <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Ef <strong>Local English dictation</strong> er tiltækt í tækinu þínu skaltu hlaða niður líkaninu og leyfa hljóðnemaaðgang þegar þú tekur upp í fyrsta sinn. Notaðu hljóðnemann í samtali til að lesa inn og farðu yfir textann áður en þú sendir.",
+      "Á Mac- og Windows-smíðum með <strong>Nessie Dictation</strong> í avatarvalmyndinni skaltu velja það til að opna uppskriftargluggann. Á Mac geturðu einnig leitað undir <strong>Nessie</strong> › <strong>Tools</strong> að <strong>Dictation</strong>. Notaðu innfædda forritið til að setja upp staðbundna uppskrift úr vafranum.",
+      "Greining keyrir á tækinu þínu. Niðurhal heldur áfram meðan forritið er opið og heldur áfram þegar þú opnar það aftur. Forritið athugar skrárnar áður en líkanið er gert tiltækt."
+    ]
+  },
+  "article": {
+    "caption": "Ensk upptaka verður að breytanlegum drögum.",
+    "limits": "Athugaðu niðurhalsstærð og kröfur til tækis í forritinu. Það sem þú sendir fylgir venjulegum aðgangsreglum samtalsins.",
+    "guide": "Setja upp innlestur á tækinu",
+    "cta": "Sækja Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Lestu inn í textareit á símanum þínum",
+    "text": [
+      "Ef uppsett Nessie-forrit býður upp á <strong>Keyboard setup</strong> í Dictation skaltu fyrst hlaða niður líkaninu og leyfa hljóðnemaaðgang í Nessie. Opnaðu <strong>Keyboard setup</strong> til að virkja lyklaborðið.",
+      "Á Android skaltu virkja <strong>Nessie Dictation</strong> í lyklaborðsstillingum símans og velja það í textareit. Ýttu á <strong>Dictate</strong>, talaðu og ýttu síðan á <strong>Stop and insert</strong>. Ef þú sérð <strong>Allow microphone</strong> eða <strong>Set up dictation</strong> skaltu opna það til að ljúka uppsetningu í Nessie.",
+      "Á iPhone skaltu bæta <strong>Nessie Dictation</strong> við undir <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> og kveikja á <strong>Allow Full Access</strong> fyrir uppskrift. Veldu það með hnappi hnattlíkansins í venjulegum textareit. Veldu <strong>Dictate in Nessie</strong>, taktu upp í Nessie og farðu síðan aftur og ýttu á uppskriftina innan tveggja mínútna til að setja hana inn."
+    ]
+  },
+  "dictationAppearance": "Í Windows og á Mac velurðu þema undir Stillingarnar þínar → Útlit → Litir. Glugginn fyrir raddinnslátt og upptökustikan uppfærast á meðan þau eru opin. Raddinnsláttur sem er opnaður úr Nessie á iOS eða Android notar einnig sama þema.",
+  "dictationLibrary": {
+    "title": "Glósur, orðabók og líkön",
+    "items": [
+      "Á Mac eða Windows skaltu opna <strong>Notes</strong> › <strong>New note</strong> til að skrifa niður það sem hljóðneminn heyrir. Veldu <strong>Stop and save</strong> og endurnefndu eða afritaðu síðan glósuna. Glósur verða eftir á þessari tölvu.",
+      "Opnaðu <strong>Dictionary</strong> og veldu <strong>Add word</strong>. Sláðu inn stafsetninguna sem þú kýst og, ef þarf, stafsetningar sem uppskriftin framleiðir oft. Uppskrift og Notes nota þessar skiptingar á þessu tæki.",
+      "Undir <strong>Settings</strong> › <strong>Models</strong> skaltu velja <strong>Your languages</strong> og bera saman einkunnir líkananna. Strik þýðir að engin mæling sé til. Veldu <strong>Download</strong> fyrir samhæft líkan og síðan <strong>Use</strong>. Símar nota enska líkanið."
+    ],
+    "text": [
+      "Opnaðu uppskriftargluggann á Mac eða Windows. Notaðu þessi verkfæri þegar þau birtast í hliðarstikunni eða undir <strong>Settings</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Notaðu uppskrift í öðrum skjáborðsforritum",
+    "steps": [
+      "Við fyrstu notkun skaltu velja <strong>Enable in any app</strong> fyrir hnattræna flýtileið eða <strong>Only in Nessie</strong>. Breyttu þessu síðar undir <strong>Settings</strong> › <strong>General</strong> › <strong>Use dictation in any app</strong> í uppskriftarglugganum.",
+      "Á Mac skaltu velja <strong>Open Accessibility settings</strong> og leyfa Nessie að skrifa í önnur forrit. Ef upptaka mistekst skaltu athuga hljóðnemaaðgang í kerfisstillingunum.",
+      "Settu bendilinn í forritið sem þú vilt skrifa í og notaðu flýtileiðina sem sýnd er í uppskriftarstillingum. Til að stilla flýtileið sem notar aðeins breytilykla skaltu velja <strong>Change</strong>, ýta á Alt+Shift á Windows eða Option+Shift á Mac og sleppa síðan báðum lyklum."
+    ],
+    "after": [
+      "Notaðu <strong>History</strong> til að finna og afrita uppskrift. Til að breyta hversu lengi hún er geymd skaltu opna <strong>Settings</strong>. Á studdum Apple-smíðum sýnir ferilssíðan hvort texti sé samstilltur í gegnum iCloud. Eyðingar samstillast líka. Hljóð helst í tækinu.",
+      "Á Mac og Windows geta samhæfð staðbundin forrit notað uppskriftarþjónustuna. Í <strong>Voice and audio</strong> › <strong>Other apps</strong> skaltu slökkva á aðgangi eða búa til nýjan lykil."
+    ],
+    "text": [
+      "Þegar þú sérð <strong>Enable in any app</strong> á Mac eða Windows geturðu sett upp uppskrift í forritinu við bendilinn þinn."
+    ]
+  }
+}

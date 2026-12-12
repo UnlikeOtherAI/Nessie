@@ -1,0 +1,130 @@
+{
+  "codingLaunch": "Za pokretanje sesija programiranja iz povezane aplikacije otvorite Vaše postavke → Sigurnost → Nessie MCP. Odaberite aplikaciju, okruženje T3 i Nessie agenta pa potvrdite dopuštenje. Možete ga opozvati na istoj stranici.",
+  "address": {
+    "heading": "Adresa",
+    "intro": "Za Claude i druge prilagođene klijente koristite opću MCP adresu.",
+    "summary": "Za AI aplikaciju koja podržava udaljeni MCP s OAuthom kopirajte ovu adresu. Nessie otvara zaslon za prijavu i odobrenje koji prikazuje aplikaciju i mjesto povratka.",
+    "apiAddress": "Možete upotrijebiti i <code>{{apiEndpoint}}</code>. Za poslovnu implementaciju kopirajte adresu poslužitelja u <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>."
+  },
+  "chatgpt": {
+    "scope": "Prijavite se svojim uobičajenim računom za Nessie, odaberite tim i pregledajte dopuštenja koja dajete ChatGPT-u. U tom timu možete zatražiti da pronađe projekt, ažurira tiket, prikaže popis dokumenata i pročita ih, izradi ili uredi nacrt dokumenta, uredi proračunsku tablicu, pronađe zapis o klijentu, pročita dolazne poruke klijenata ili pripremi nacrt biltena. Možete pripremiti i naknadnu poruku u izlaznoj pošti ili pronaći kanal ili postojeći telefonski broj tima.",
+    "dev": "Ako aplikaciji ChatGPT dopustite čitanje u odjeljku Dev, možete provjeriti status sesije programiranja ili pitati „Koje računalo radi na kojem tiketu?” Za pokretanje ili izmjenu sesije otvorite Nessie.",
+    "limits": "Aplikacija za ChatGPT ne može slati poruke potencijalnim klijentima, kupovati telefonske brojeve, izvršavati plaćanja ni pokretati sesije programiranja ili agente. Da biste je sami povezali, dodajte novi prilagođeni poslužitelj u ChatGPT.",
+    "steps": [
+      "Otvorite <plugins>ChatGPT Plugins</plugins>, odaberite gumb plus, zatim <strong>Dodaj prilagođeni MCP poslužitelj</strong>.",
+      "Nazovite ga <strong>Nessie</strong> i pod <strong>Veza</strong> unesite <code>{{endpoint}}</code>.",
+      "Za autentifikaciju odaberite OAuth. ChatGPT se sam registrira kod Nessieja; ništa drugo ne treba popuniti.",
+      "Potvrdite upozorenje o prilagođenim poslužiteljima, zatim <strong>Stvori kao dodatak</strong>.",
+      "Instalirajte Nessie iz svojih dodataka i odaberite je u razgovoru upisivanjem <code>@</code>. Kada ChatGPT otvori Nessie, prijavite se ako se zatraži, pregledajte što smije učiniti i odaberite <strong>Dopusti</strong>."
+    ],
+    "plans": "Može li dodati prilagođeni poslužitelj ovisi o vašem ChatGPT planu i, u poslovnom radnom prostoru, o tome što njegovi administratori dopuštaju. OpenAI s vremena na vrijeme mijenja te kontrole; ako su vaše drugačije, slijedite <openai>trenutačne OpenAI korake</openai> s adresom iznad."
+  },
+  "claude": {
+    "intro": "U Claudeu na webu ili u Claude Desktopu:",
+    "steps": [
+      "U odjeljku <strong>Prilagodi › Poveznici</strong> odaberite <strong>Dodaj</strong> i odaberite mogućnost prilagođene web-poveznice.",
+      "Nazovite poveznicu <strong>Nessie</strong>, unesite <code>{{endpoint}}</code> kao njezin URL i odaberite <strong>Nastavi</strong>.",
+      "Pregledajte otkrivene postavke. Odaberite <strong>Prijavi se sada</strong> i <strong>Registriraj automatski</strong> za OAuth klijent.",
+      "Dovršite dodavanje poveznice. Kada Claude otvori Nessie, pregledajte pristup i odaberite <strong>Dopusti</strong>."
+    ],
+    "teamPlans": "Na planu Team ili Enterprise vlasnik jednom dodaje konektor pod <strong>Postavke organizacije › Konektori</strong>, a svaka osoba ga zatim povezuje svojim vlastitim Nessie računom. Anthropicov vodič: <anthropic>Dodavanje konektora koji nije u katalogu</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Zatim u sesiji pokrenite <code>/mcp</code> i odaberite autentifikaciju; Claude Code otvara vaš preglednik. Sami ne dodajte zaglavlje <code>Authorization</code>."
+  },
+  "other": {
+    "heading": "Bilo koji drugi MCP klijent",
+    "body": "Nessie govori streamable HTTP i MCP profil autorizacije: OAuth 2.1 s PKCE-om (S256), dinamičku registraciju klijenta, tokene za obnavljanje i indikatore resursa. Klijent koji podržava udaljene poslužitelje s OAuthom treba samo adresu. Agent iz naredbenog retka koji ne može otvoriti preglednik umjesto toga se spaja kratkim kodom; pogledajte <mcp>MCP i povezane alate</mcp>."
+  },
+  "decide": {
+    "heading": "Što odlučujete pri povezivanju",
+    "intro": "U pregledniku odaberite tim prema nazivu organizacije i slici ili inicijalima tima. Na zaslonu <strong>Poveži program</strong> provjerite račun, tim i adresu za povratak. Nastavite samo ako ste upravo započeli povezivanje u toj aplikaciji.",
+    "items": [
+      "<strong>Što smije raditi.</strong> U početku su odabrana sva zatražena dopuštenja. Uklonite kvačicu da biste ih odabrali pojedinačno ili odaberite sva pa uklonite ona koja ne želite dati. Objava dokumenta nikad nije dopuštenje: aplikacija može samo pitati, a vi odobravate svaki.",
+      "<strong>Koji timovi.</strong> Za veze koje nude izbor počnite s trenutačnim timom ili odaberite <strong>Svi moji timovi</strong>. To uključuje timove kojima se pridružite kasnije. Aplikacija radi u jednom timu odjednom i primjenjuju se pravila svakog tima."
+    ],
+    "lifetime": "Veza traje dok je ne opozovete ili dok aplikacija 90 dana ne upotrijebi vezu. Svaki put kad aplikacija upotrijebi vezu, 90 dana počinje ispočetka."
+  },
+  "can": {
+    "heading": "Što može raditi",
+    "items": [
+      "<strong>Zadaci:</strong> pronaći projekte i ploče, stvarati, uređivati i premještati zadatke, komentirati, prilagati datoteke, povezivati dokumente koje možete čitati te upravljati oznakama, vrstama zadataka i popisima provjere.",
+      "<strong>Dokumenti:</strong> čitati vaše prostore znanja, izrađivati i uređivati dokumente i spreadsheeti te tražiti od vas da objavite jedan.",
+      "<strong>Klijenti:</strong> čitajte dopuštene razgovore s klijentima i kontakte, upravljajte razgovorima i popisima te pripremajte biltene ili kampanje. Odgovori klijenata i slanje kampanja zahtijevaju <strong>Pošalji poruku klijentima</strong>. Slanje biltena ostaje na osobi.",
+      "<strong>Agenti:</strong> čitajte agente koje vidite i kako su postavljeni. S <strong>Stvaranje i izmjena agenata</strong> možete i stvarati agente i mijenjati one koje smijete uređivati."
+    ],
+    "phoneVerification": "Za potvrdu telefonskog broja otvorite poveznicu iz aplikacije i unesite SMS kôd u Nessie.",
+    "start": "Započnite razgovor s nečim poput „popiši moje Nessie projekte”."
+  },
+  "tools": {
+    "heading": "Kako aplikacija pronalazi alate",
+    "body": "Nessie svoje alate grupira u odjeljke, primjerice Projekti i zadaci, Dokumenti, Pošta i Financije. Kad se aplikacija poveže, dobije po jedan redak o svakom odjeljku. Zatim otvori odjeljak kako bi vidjela nazive njegovih alata i čita ulazne podatke samo onih alata koji su joj potrebni. Svaki odgovor ostaje kratak, pa aplikaciji ostaje prostora za vaš rad.",
+    "skills": "Svaki odjeljak dolazi s kratkim vodičem koji aplikacija najprije pročita: čemu odjeljak služi, odakle dolazi svaki ID koji joj treba i koji koraci ostaju vama, primjerice odobrenja, lozinke i plaćanje. Vodič ne daje nikakva prava: svaki alat i dalje radi s vašim pristupom i dopuštenjima koja ste označili."
+  },
+  "agents": {
+    "title": "Izmjena agenta iz povezane aplikacije",
+    "text": [
+      "Ako pri povezivanju označite <strong>Stvaranje i izmjena agenata</strong>, aplikacija može promijeniti bilo kojeg agenta kojeg smijete uređivati, kao što to može stranica agenta u Nessieju. Zatražite običnim riječima, na primjer „dodijelite Copywriteru našu vještinu prodaje i svakog radnog dana u 9:00 ga probudite“."
+    ],
+    "items": [
+      "<strong>Postavke:</strong> ime, posao, upute, osobnost, razina modela i razmišljanja, napor, radni kontekst, glas kojim govori u pozivu, to-do stavke i zadani cilj kredita za svako pokretanje (savjet koji nikad ne zaustavlja rad).",
+      "<strong>AGENTS.md i personality.md:</strong> aplikacija čita i sprema te datoteke svojim alatima za dokumente. Zadržavaju svoja imena, a spremiti ih može samo onaj tko smije uređivati agenta.",
+      "<strong>Vještine, podagenti, memorije, timske sobe i okidači:</strong> koje vještine koristi, kome prosljeđuje posao, pamti li memorije, u kojim je timskim sobama i što ga budi.",
+      "<strong>Alati, preglednik u oblaku i računala:</strong> što agent smije koristiti, kako to prikazuje njegov <strong>Pristup</strong> i na kojim računalima smije raditi."
+    ],
+    "after": [
+      "Svaka promjena zahtijeva istu razinu ovlasti kao na stranici agenta. Zaštićeni alati, preglednik u oblaku, timske sobe i prekidač to-do stavki zahtijevaju vlasnika ili administratora organizacije. Dopuštenje agentu da koristi računalo zahtijeva nekoga tko upravlja tim računalom.",
+      "Agentov portret, tajni ključ za potpisivanje webhooka, prijenos agenta i njegovo brisanje ostaju u Nessieju."
+    ]
+  },
+  "mail": {
+    "heading": "Pitanja o vašoj pošti",
+    "intro": "Aplikacija može raditi sa sandučićima koje ste povezali s Nessiejem i odgovarati na pitanja poput „U koji je sandučić stigla izmijenjena ponuda?“. Postavite to u <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>. Aplikacija ne čita poštu dok to ne dopustite:",
+    "items": [
+      "<strong>Vi označavate svaki sandučić.</strong> Na zaslonu za odobrenje označite <strong>Čitanje odabranih sandučića</strong>, a zatim svaki sandučić koji aplikacija smije čitati. Vidite adresu svakog i je li vaš ili dijeljen s timom. Na početku ništa nije označeno, a svaki dodatni tim dobiva vlastiti izbor.",
+      "<strong>Promijenite popis poštanskih sandučića.</strong> Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>, opozovite program i ponovno ga povežite s novim odabirom. Novo povezani sandučići ostaju neoznačeni.",
+      "<strong>Izmjene i slanje zasebna su dopuštenja.</strong> Čitanje omogućuje aplikaciji pretraživanje odabranih sandučića bez pitanja svaki put. Razvrstavati, pripremati skice ili slati može samo ako i to dopustite. Slanje se može poništiti 15 sekundi.",
+      "<strong>E-mail kanali u Clients su odvojeni.</strong> Aplikacija čita razgovore kanala uz dopuštenje <strong>Čitanje Clients</strong>, i samo ono što je Clients primio."
+    ],
+    "retention": "Pošta koju je aplikacija već pročitala ostaje kod nje prema njezinim vlastitim pravilima o privatnosti i čuvanju. Opoziv zaustavlja daljnje čitanje, ali ne briše ono što je aplikacija zadržala."
+  },
+  "manage": {
+    "heading": "Pregled i prekid onoga što ste povezali",
+    "body": "Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong> i odaberite program da biste pregledali njegova dopuštenja i timove. Odaberite <strong>Opozovi</strong> da biste prekinuli njegov pristup. Vlasnici i administratori organizacije mogu upravljati vezama organizacije u <strong>Admin › Sigurnost › Nessie MCP</strong>."
+  },
+  "trouble": {
+    "heading": "Ako nešto pođe po zlu",
+    "items": [
+      "<strong>„Ponovno poveži Nessie.”</strong> Aplikacija 90 dana nije upotrijebila vezu, veza je opozvana ili ste se odjavili svugdje. Uklonite Nessie iz aplikacije i dodajte ga ponovno.",
+      "<strong>„Ovaj zahtjev za povezivanje je istekao ili je već odgovoreno na njega.”</strong> Zaslon za odobrenje čeka deset minuta. Započnite povezivanje ponovno iz aplikacije. Zatvorite poruku da biste se vratili na sigurnosne postavke u Nessieju.",
+      "<strong>Alat kaže da dopuštenje nedostaje.</strong> Niste ga označili kad ste dopustili aplikaciji. Opozovite vezu i povežite se ponovno, označivši ga.",
+      "<strong>„Ova veza više ne može doći do tima…”</strong> Napustili ste taj tim. Ostali timovi veze i dalje rade; povežite se ponovno da ga vratite.",
+      "Ako prijava nakon odobrenja ne uspije, ponovno pokrenite povezivanje iz iste aplikacije. Za Claude Code dovršite prijavu na računalu na kojem je pokrenut Claude Code."
+    ]
+  },
+  "externalServices": {
+    "title": "Povežite uslugu za agente u Nessieju",
+    "text": [
+      "Da biste agentima unutar Nessieja omogućili korištenje vanjske usluge, otvorite <strong>Aplikacije</strong>. Slijedite <mcp>korake povezivanja usluge</mcp> da biste povezali račun ili dodali udaljeni MCP poslužitelj."
+    ]
+  },
+  "discover": {
+    "heading": "Za agente i alate koji otkrivaju poslužitelje",
+    "intro": "Nessie objavljuje standardne dokumente koje agent traži:",
+    "catalogs": "<code>{{catalog}}</code> i <code>{{apiCatalog}}</code> — AI Catalog, koji imenuje Server Card na <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> i <code>{{authorizationServer}}</code> — kako se prijaviti (RFC 9728 i RFC 8414). Neautentificirani poziv MCP krajnje točke upućuje na prvi.",
+    "registry": "<code>{{registryName}}</code> u službenom MCP Registryju.",
+    "llms": "<code>{{llms}}</code> — ova stranica i ostatak dokumentacije, za jezični model koji ih čita."
+  },
+  "teamAccess": {
+    "title": "Dodajte tim povezanom programu",
+    "steps": [
+      "Prijeđite na tim koji želite dodati.",
+      "Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>, otvorite program i odaberite gumb <strong>Dodaj</strong> za taj tim.",
+      "Pristup svim svojim timovima odobravate jednom. Za dijeljenje poštanskih sandučića u drugom timu otvorite program u tom timu i odaberite sandučiće prije potvrde."
+    ],
+    "after": [
+      "Da biste uključili svaki tim koji možete koristiti, otvorite program u timu u kojem ste ga povezali i odaberite <strong>Dopusti sve timove</strong> kada je dostupno."
+    ]
+  }
+}

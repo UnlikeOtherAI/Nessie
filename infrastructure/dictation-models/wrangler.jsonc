@@ -1,0 +1,12 @@
+{
+  "name": "nessie-dictation-models",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-15",
+  "workers_dev": false,
+  "r2_buckets": [{ "binding": "MODELS", "bucket_name": "nessie-downloads" }],
+  "routes": [
+    { "pattern": "downloads.nessie.works/models/catalog/*", "zone_name": "nessie.works" },
+    { "pattern": "downloads.nessie.works/models/speech/*", "zone_name": "nessie.works" }
+  ],
+  "triggers": { "crons": ["17 */6 * * *"] }
+}

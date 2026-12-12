@@ -46,8 +46,11 @@ const connection = (
 })
 
 const buildPrisma = (overrides: Record<string, unknown> = {}) => ({
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  user: { findUnique: async () => ({ uoaSub: null }) },
   organizationMember: {
     findUnique: async () => ({ deactivatedAt: null, role: 'member' }),
+    findFirst: async () => ({ id: 'member' }),
   },
   commsConnection: {
     findFirst: async () => connection(ids.slack, 'slack', 'workspace'),
@@ -102,6 +105,7 @@ const buildContext = (prisma: PrismaClient): BuiltinToolRuntimeContext => ({
   channel: {
     id: ids.channel,
     organizationId: ids.organization,
+    owningTeamId: 'team-1',
     systemChannelType: 'personal_assistant',
   },
   ledgerIdentity: null,
@@ -170,4 +174,21 @@ test('connect posts only a scoped doorway card, never connection secrets', async
   assert.doesNotMatch(JSON.stringify(metadata), /password|oauth|imap|smtp/i)
   assert.equal(published, true)
   assert.match(result.outputPreview, /Presented the secure connection form/)
+  assert.doesNotMatch(result.outputPreview, /private mailbox/, 'a team connect is not a person taking their own address')
+  // A person's own connect says what the form does with an address they connected for Clients,
+  // so the assistant does not tell them to type a password the form never asks for.
+  const own = await runEmailAccountConnectTool(context, {})
+  assert.match(own.outputPreview, /Presented the secure connection form.*stored password and asks for none/)
+})
+
+test('listing accounts records the person as a consumed source, empty inventory included', async () => {
+  const { createConsumedSourceSink } = await import('../src/run/execute/disclosure-basis.js')
+  for (const prisma of [buildPrisma(), buildPrisma({
+    commsConnection: { findFirst: async () => null, findMany: async () => [] },
+    mailboxConnection: { findMany: async () => [] },
+  })]) {
+    const sink = createConsumedSourceSink()
+    await runEmailAccountListTool({ ...buildContext(prisma), consumedSources: sink })
+    assert.deepEqual(sink.list(), [{ scopeId: ids.user, scopeType: 'user' }])
+  }
 })

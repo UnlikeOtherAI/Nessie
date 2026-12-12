@@ -1,23 +1,28 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
+import { PageBody, PageFooter } from '../components/shared/PageBody'
+import { PaginationFooter } from '../components/shared/PaginationFooter'
+import { TriggerDeliveryTable } from '../components/features/triggers/TriggerDeliveryTable'
+import { useTriggerDeliveries } from '../facades/triggers/hooks'
 
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
 import { TriggerDetail } from '../components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { useTriggerRegistry } from '../components/features/triggers/useTriggersPageState'
-import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel } from '../components/features/triggers/trigger-presentation'
-import { machineAccessSavedLine } from '../components/features/triggers/ticket-trigger-machine-access-edit'
+import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel,
+  isSentryTrigger, managedTriggerNameKey } from '../components/features/triggers/trigger-presentation'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { Notice } from '../components/primitives/Notice'
 import { Pill } from '../components/primitives/Pill'
-import { useIsOwner } from '../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
-import { triggerStatusSentence } from '../lib/status-sentences'
-import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger, useResumeTrigger, useTrigger, useTriggers, type SavedAgentTrigger } from '../facades/triggers/hooks'
+import { deliveryStatusSentence, triggerStateSentence } from '../lib/status-sentences'
+import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger, useResumeTrigger, useTrigger } from '../facades/triggers/hooks'
 
 /**
  * One trigger: what it is, what it has delivered, and everything a person can
@@ -36,14 +41,13 @@ import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigge
  */
 export const TriggerDetailPage = () => {
   const { t } = useTranslation('triggers')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { triggerId } = useParams<{ triggerId?: string }>()
-  const isOwner = useIsOwner()
-  const triggersQuery = useTriggers(isOwner)
-  const triggerQuery = useTrigger(triggerId, !isOwner)
-  const trigger = isOwner
-    ? (triggersQuery.data ?? []).find((candidate) => candidate.id === triggerId)
-    : triggerQuery.data?.id === triggerId ? triggerQuery.data : undefined
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const history = useTriggerDeliveries(triggerId)
+  const triggerQuery = useTrigger(triggerId)
+  const trigger = triggerQuery.data?.id === triggerId ? triggerQuery.data : undefined
+  const manualStart = trigger?.privateManualStart === true
   const { agents, channels, registry, workflowInstallations, workflowTemplates } =
     useTriggerRegistry()
 
@@ -56,15 +60,13 @@ export const TriggerDetailPage = () => {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const [needsTakeOver, setNeedsTakeOver] = useState(false)
-  // What the last save did to the trigger's machine access, said on the page it returns to.
-  const [saved, setSaved] = useState<SavedAgentTrigger['machineAccess'] | null>(null)
 
   // Reset transient state when the screen swaps to another trigger.
   useEffect(() => {
+    setEditorOpen(false)
     setConfirmDeleteOpen(false)
     setActionError(null)
     setNeedsTakeOver(false)
-    setSaved(null)
   }, [triggerId])
 
   const backToList = () => void navigate('/admin/automations')
@@ -75,15 +77,15 @@ export const TriggerDetailPage = () => {
     return (
       <div className="flex h-full min-h-0 flex-col">
         <ScreenHeader backLabel={t('detail.backToAutomations')} onBack={backToList} title={t('detail.trigger')} />
-        <QueryState
-          className="flex flex-1 items-center justify-center"
+        <QueryState loadingVariant="detail"
+          className="p-6"
           emptyLabel={t('detail.notFound')}
-          errorLabel={isOwner
+          errorLabel={isOrganizationAdmin
             ? t('detail.loadFailed')
             : t('detail.accessDenied')}
           isEmpty
           loadingLabel={t('detail.loading')}
-          query={isOwner ? triggersQuery : triggerQuery}
+          query={triggerQuery}
         >
           {() => null}
         </QueryState>
@@ -91,16 +93,23 @@ export const TriggerDetailPage = () => {
     )
   }
 
+  const readOnly = !isOrganizationAdmin || manualStart
+    || Boolean(trigger.config?.managedMailSource) || Boolean(trigger.retiredAt)
+  const canTakeOver = !readOnly && Boolean(trigger.agentId)
+    && trigger.visibility === 'team' && trigger.status === 'needs_reauthorization'
+  const managedName = managedTriggerNameKey(trigger)
+  const typeLabel = trigger.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(trigger)
+  const title = manualStart ? t('detail.privateManualStart')
+    : managedName ? t(managedName) : trigger.name ?? (trigger.type === 'manual' ? typeLabel : trigger.type)
+  const status = manualStart ? deliveryStatusSentence('delivered') : triggerStateSentence(trigger)
+
   // Only while the schedule is actually stopped: a stale reason left over from
   // a repaired failure would otherwise keep claiming it is broken.
   const healthMessage =
     trigger.status === 'needs_reauthorization' || trigger.status === 'error'
       ? getTriggerHealthMessage(trigger)
       : null
-  // The server refuses a plain repair when the schedule belongs to somebody
-  // else or was created in another team, and names which. Offering takeover
-  // only then keeps the ordinary path one click and the attribution-moving
-  // path deliberate.
+  // Team authorisation can be transferred to an admin in the same team.
   const reauthorize = (takeOver = false) => {
     setActionError(null)
     setNeedsTakeOver(false)
@@ -108,13 +117,16 @@ export const TriggerDetailPage = () => {
       { triggerId: trigger.id, ...(takeOver ? { takeOver: true } : {}) },
       {
         onError: (error) => {
-          if (error instanceof ApiClientError && !takeOver
-            && (error.code === 'TRIGGER_REAUTHORIZE_FORBIDDEN'
-              || error.code === 'TRIGGER_TEAM_CHANGED')) {
-            setNeedsTakeOver(true)
-            setActionError(t(error.code === 'TRIGGER_TEAM_CHANGED'
-              ? 'detail.takeOverTeam' : 'detail.takeOverOwner'))
-            return
+          if (error instanceof ApiClientError) {
+            if (error.code === 'TRIGGER_TEAM_CHANGED') {
+              setActionError(t('detail.takeOverTeam'))
+              return
+            }
+            if (!takeOver && error.code === 'TRIGGER_REAUTHORIZE_FORBIDDEN' && canTakeOver) {
+              setNeedsTakeOver(true)
+              setActionError(t(isSentryTrigger(trigger) ? 'detail.takeOverSentry' : 'detail.takeOverOwner'))
+              return
+            }
           }
           setActionError(formErrorMessage(error, t('detail.reauthorizeFailed')))
         },
@@ -158,8 +170,7 @@ export const TriggerDetailPage = () => {
     })
   }
 
-  // Read-only for anyone but an owner: the server refuses each of these to them.
-  const actions: PageHeaderAction[] = !isOwner ? [] : [
+  const actions: PageHeaderAction[] = readOnly ? [] : [
     {
       icon: 'trash',
       id: 'delete-trigger',
@@ -173,7 +184,8 @@ export const TriggerDetailPage = () => {
       onSelect: () => setEditorOpen(true),
       priority: 40,
     },
-    ...(trigger.status === 'paused' || trigger.status === 'error'
+    // A done one-off has nothing to pause or resume: Edit gives it a new time.
+    ...(trigger.done ? [] : trigger.status === 'paused' || trigger.status === 'error'
       ? [{
         id: 'resume-trigger',
         label: t('detail.resume'),
@@ -211,22 +223,21 @@ export const TriggerDetailPage = () => {
       <ScreenHeader
         actions={actions}
         backLabel={t('detail.backToAutomations')}
-        eyebrow={t('list.title')}
         onBack={backToList}
-        subtitleContent={
-          <div className="flex flex-wrap items-center gap-2">
-            <Pill height="control" tone={getTriggerTone(trigger.status)} uppercase={false}>
-              {triggerStatusSentence(trigger.status).label}
-            </Pill>
-            <p className="text-sm text-[color:var(--tx3)]">{getTriggerTypeLabel(trigger)}</p>
-          </div>
-        }
-        title={trigger.name ?? trigger.type}
+        title={title}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4">
+      <PageBody>
         <div className="grid gap-4">
-          {!isOwner ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Pill height="control" tone={manualStart ? status.tone : getTriggerTone(trigger)} uppercase={false}>
+              {trigger.retiredAt ? t('detail.ticketTriggerRemoved') : status.label}
+            </Pill>
+            <p className="text-sm text-[color:var(--tx3)]">
+              {manualStart ? t('detail.privateManualStartDescription') : typeLabel}
+            </p>
+          </div>
+          {!isOrganizationAdmin && !manualStart ? (
             <p className="max-w-3xl text-sm text-[color:var(--tx3)]" data-testid="trigger-read-only">
               {t('detail.readOnly')}
             </p>
@@ -240,7 +251,7 @@ export const TriggerDetailPage = () => {
                 {t('detail.stopped')}
               </div>
               <p className="mt-1 text-sm text-[color:var(--tx2)]">{healthMessage}</p>
-              {needsTakeOver ? (
+              {needsTakeOver && canTakeOver ? (
                 <button
                   className="admin-button admin-button-secondary mt-2"
                   disabled={reauthorizeTrigger.isPending}
@@ -263,32 +274,20 @@ export const TriggerDetailPage = () => {
               {actionError}
             </Notice>
           ) : null}
-          {saved ? (
-            <Notice
-              className="max-w-3xl"
-              data-testid="trigger-saved-machine-access"
-              radius="lg"
-              role="status"
-              size="sm"
-              tone={saved.kind === 'suspended' ? 'warning' : 'success'}
-            >
-              {machineAccessSavedLine(saved)}
-            </Notice>
-          ) : null}
-
-          <TriggerDetail registry={registry} trigger={trigger} />
+          <TriggerDetail canManage={!readOnly} registry={registry} trigger={trigger} />
+          <TriggerDeliveryTable history={history} />
         </div>
-      </div>
+      </PageBody>
+      <PageFooter><PaginationFooter {...history} /></PageFooter>
 
-      {isOwner ? (
+      {!readOnly ? (
         <>
           <TriggerEditorDialog
             agents={agents}
             channels={channels}
             onClose={() => setEditorOpen(false)}
-            onSaved={(next) => {
+            onSaved={() => {
               setEditorOpen(false)
-              setSaved(next.machineAccess ?? null)
             }}
             open={editorOpen}
             trigger={trigger}
@@ -297,7 +296,7 @@ export const TriggerDetailPage = () => {
           />
 
           <ConfirmDialog
-            body={t('detail.deleteWarning')}
+            body={trigger.type === 'ticket_changed' ? t('detail.deleteTicketWarning') : t('detail.deleteWarning')}
             confirmLabel={t('detail.delete')}
             destructive
             onCancel={() => setConfirmDeleteOpen(false)}

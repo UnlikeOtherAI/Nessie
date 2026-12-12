@@ -1,110 +1,56 @@
 import type { AgentTriggerRecord } from '../../../lib/api-client'
+import { faXmark } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
-import { Skeleton } from '../../primitives/Skeleton'
-import { ExpandableTable } from '../../shared/ExpandableTable'
-import { TriggerListRow } from './TriggerListRow'
-import type { TriggerRegistryMaps } from './trigger-presentation'
+import { DataTable, type DataTableColumn } from '../../shared/DataTable'
+import { Pill } from '../../primitives/Pill'
+import { deliveryStatusSentence, triggerStateSentence } from '../../../lib/status-sentences'
+import { TriggerVisibilityPill } from './TriggerVisibilityField'
+import { formatRelativeTime, formatTimestamp, formatTriggerTarget, getScheduleSummary, getTriggerHealthMessage,
+  getTriggerTone, getTriggerTypeLabel, managedTriggerNameKey, type TriggerRegistryMaps } from './trigger-presentation'
 
-type TriggersTableProps = {
-  emptyMessage: string
-  isLoading: boolean
-  onOpen: (triggerId: string) => void
-  registry: TriggerRegistryMaps
-  triggers: AgentTriggerRecord[]
+type Props = {
+  emptyMessage: string; isLoading: boolean; onOpen: (triggerId: string) => void
+  registry: TriggerRegistryMaps; triggers: AgentTriggerRecord[]
 }
 
-const SKELETON_ROWS = 4
-const COLUMN_COUNT = 6
-
-const TableFrame = ({ children }: { children: React.ReactNode }) => {
+export const TriggersTable = ({ emptyMessage, isLoading, onOpen, registry, triggers }: Props) => {
   const { t } = useTranslation('triggers')
-  return <ExpandableTable
-    className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
-    expandable={false}
-    label={t('table.ariaLabel')}
-  >
-    {/* A list, not a data grid: each cell carries its own width and the name
-        takes the rest, so `data-layout="fixed"` lifts the shared viewport's
-        10rem floor that pushed a row's actions off a phone's edge. */}
-    <table className="admin-table w-full border-collapse" data-layout="fixed">{children}</table>
-  </ExpandableTable>
-}
-
-const headerClass = [
-  'px-3 py-2 text-left text-[11px] font-semibold uppercase',
-  'tracking-[0.12em] text-[color:var(--tx3)]',
-].join(' ')
-
-const HeaderRow = () => {
-  const { t } = useTranslation('triggers')
-  return <thead>
-    <tr className="border-b border-[color:var(--sep)]">
-      <th className={`${headerClass} pl-4`} colSpan={2} scope="col">{t('table.trigger')}</th>
-      <th className={headerClass} scope="col">{t('table.status')}</th>
-      <th className={`${headerClass} hidden md:table-cell`} scope="col">{t('table.type')}</th>
-      <th className={`${headerClass} hidden lg:table-cell`} scope="col">{t('table.nextRun')}</th>
-      <th className={headerClass} scope="col"><span className="sr-only">{t('table.open')}</span></th>
-    </tr>
-  </thead>
-}
-
-// The zebra-striped, paginated trigger table — the same frame the agents and
-// executors lists use, through the shared `.admin-table` rules in styles.css.
-// Loading and empty states keep that frame so the page does not jump as data
-// arrives or as a filter narrows it.
-export const TriggersTable = ({
-  emptyMessage,
-  isLoading,
-  onOpen,
-  registry,
-  triggers,
-}: TriggersTableProps) => {
-  if (isLoading) {
-    return (
-      <TableFrame>
-        <HeaderRow />
-        <tbody>
-          <tr>
-            <td className="px-4 py-4" colSpan={COLUMN_COUNT}>
-              <Skeleton count={SKELETON_ROWS} variant="list" />
-            </td>
-          </tr>
-        </tbody>
-      </TableFrame>
-    )
+  const titleOf = (row: AgentTriggerRecord) => {
+    const key = managedTriggerNameKey(row)
+    return row.privateManualStart ? t('detail.privateManualStart')
+      : key ? t(key) : row.name ?? (row.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(row))
   }
+  const status = (row: AgentTriggerRecord) => <Pill height="control" tone={row.privateManualStart ? deliveryStatusSentence('delivered').tone : getTriggerTone(row)} uppercase={false}>
+    {row.privateManualStart ? deliveryStatusSentence('delivered').label : triggerStateSentence(row).label}
+  </Pill>
+  const next = (row: AgentTriggerRecord) => row.status === 'active' ? formatRelativeTime(row.nextRunAt) ?? '—' : '—'
+  const columns: DataTableColumn<AgentTriggerRecord>[] = [
+    { key: 'trigger', header: t('table.trigger'), render: (row) => <>
+      <span className="break-words font-medium">
+        {row.type === 'ticket_changed' && (!row.enabled || row.status !== 'active')
+          ? <FontAwesomeIcon aria-hidden icon={faXmark} className="mr-1.5 text-[color:var(--danger-text)]" />
+          : null}
+        {titleOf(row)}
+      </span>
+      <span className="block text-xs text-[color:var(--tx3)]">
+        {row.privateManualStart
+          ? formatTriggerTarget(row, registry)
+          : <>{getScheduleSummary(row)} · {formatTriggerTarget(row, registry)}</>}
+      </span>
+      {row.status === 'error' || row.status === 'needs_reauthorization' ?
+        <span className="block text-xs text-[color:var(--danger-text)]">{getTriggerHealthMessage(row)}</span> : null}
+      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+        {status(row)}{row.privateManualStart ? null : <TriggerVisibilityPill visibility={row.visibility} />}{row.privateManualStart ? null : <span>{row.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(row)}</span>}
+        {/* A done one-off has no next run; when it ran is what is left to say. */}
+        {row.privateManualStart ? <span>{formatTimestamp(row.lastFiredAt)}</span> : row.done
+          ? <span data-testid="trigger-last-run">{t('table.lastRan')}: {formatTimestamp(row.lastFiredAt)}</span>
+          : <span data-testid="trigger-next-run">{t('table.nextRun')}: {next(row)}</span>}
+      </div>
+    </> },
 
-  if (triggers.length === 0) {
-    return (
-      <TableFrame>
-        <HeaderRow />
-        <tbody>
-          <tr>
-            <td
-              className="px-4 py-12 text-center text-sm text-[color:var(--tx3)]"
-              colSpan={COLUMN_COUNT}
-            >
-              {emptyMessage}
-            </td>
-          </tr>
-        </tbody>
-      </TableFrame>
-    )
-  }
-
-  return (
-    <TableFrame>
-      <HeaderRow />
-      <tbody>
-        {triggers.map((trigger) => (
-          <TriggerListRow
-            key={trigger.id}
-            onOpen={onOpen}
-            registry={registry}
-            trigger={trigger}
-          />
-        ))}
-      </tbody>
-    </TableFrame>
-  )
+  ]
+  return <DataTable columns={columns} empty={emptyMessage} expandable={false} label={t('table.ariaLabel')}
+    rowActionLabel={(row) => `${t('table.open')} ${titleOf(row)}`}
+    layout="fixed" loading={isLoading} rows={triggers} rowKey={(row) => row.id} onRowClick={(row) => onOpen(row.id)} />
 }

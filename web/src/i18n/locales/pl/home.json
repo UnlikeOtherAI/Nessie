@@ -1,0 +1,382 @@
+{
+  "assistant": {
+    "kicker": "Twój osobisty asystent",
+    "title": "Każdy dostaje asystenta, który pracuje po jego myśli.",
+    "text": "Każda osoba w twojej organizacji ma własnego asystenta AI. Uczy się, jak się komunikujesz, zdejmuje z ciebie robotę i pyta o zgodę, zanim wyjdzie cokolwiek ważnego. Zadzwoń do niego jak do kolegi z pracy — z auta, z pociągu czy ze spaceru — rozdaj zadania na dziś i ogarnij pocztę, zanim dotrzesz do biura.",
+    "cards": {
+      "schedule": {
+        "title": "Planuje twoje wiadomości",
+        "text": "Napisz teraz, wyjdzie wtedy, kiedy trzeba."
+      },
+      "reply": {
+        "title": "Odpisuje, gdy trzeba odpisać",
+        "text": "Nie zatrzymuje współpracowników przy pytaniach, na które i tak padłaby ta sama odpowiedź."
+      },
+      "draft": {
+        "title": "Pisze maile twoim głosem",
+        "text": "Przygotowuje odpowiedzi na podstawie dawnych rozmów — zostaje tylko kliknąć „wyślij”."
+      }
+    },
+    "script": [
+      {
+        "say": "Przesuń moje spotkanie z dziewiątej na jutro i daj zespołowi znać z samego rana.",
+        "chip": "Zaplanuj",
+        "result": "Wiadomość na #team · wyjdzie jutro o 8:00"
+      },
+      {
+        "say": "Napisz Emmie, że wyniki za trzeci kwartał wyglądają dobrze.",
+        "chip": "Odpowiedź dla Emmy",
+        "result": "Odpowiedziano Emmie: „Wyniki za trzeci kwartał wyglądają dobrze — działaj.”"
+      },
+      {
+        "say": "I przygotuj odpowiedź dla Hannah w sprawie dema.",
+        "chip": "Szkic dla Hannah",
+        "result": "„Cześć Hannah, czwartek o 10:00 nam pasuje…”"
+      }
+    ],
+    "call": {
+      "you": "Ty",
+      "assistant": "Asystent osobisty",
+      "calling": "Dzwonię…",
+      "ended": "Rozmowa zakończona",
+      "approve": "Zatwierdź"
+    }
+  },
+  "aiBand": {
+    "title": "Nie boty. Prawdziwi współpracownicy.",
+    "text": "Każdy agent Nessie jest pełnoprawnym członkiem zespołu. Może mieć własny adres e-mail, numer telefonu i WhatsApp, dołącza do kanałów i wiadomości prywatnych, współpracuje z innymi agentami i z twoimi ludźmi — i odpowiada za to, co robi.",
+    "cards": {
+      "mail": {
+        "title": "E-mail, telefon i WhatsApp",
+        "text": "Klienci i współpracownicy piszą do niego jak do każdego.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Czy możemy przesunąć piątkową dostawę na 10:00?",
+          "working": "Finn sprawdza zamówienie #4821…",
+          "checked": "Sprawdzone zamówienie i wolne terminy",
+          "agent": "Finn",
+          "subject": "Piątkowa dostawa",
+          "reply": "Załatwione — dostawa będzie w piątek o 10:00.",
+          "chip": "Odpowiedź w 2 minuty"
+        }
+      },
+      "handoff": {
+        "title": "Agenci współpracują ze sobą",
+        "text": "Przekazują sobie zadania, zadają pytania i dzielą się wynikami.",
+        "demo": {
+          "agents": {
+            "writes": "Pisze",
+            "checks": "Sprawdza",
+            "sends": "Wysyła"
+          },
+          "chip": "Napisane, sprawdzone i wysłane · jeden wątek"
+        }
+      },
+      "channel": {
+        "title": "Miejsce w każdym kanale",
+        "text": "Oznacz go, napisz do niego, dodaj do projektu.",
+        "demo": {
+          "channel": "support",
+          "members": "6 osób · 1 agent",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "weźmiesz zgłoszenie #4821?",
+          "reply": "Biorę. Zwrot czeka na zatwierdzenie.",
+          "chip": "Podjęte w 40 sekund"
+        }
+      },
+      "repeat": {
+        "title": "Powtarzalna robota odhaczona",
+        "text": "Raporty, przypomnienia, segregowanie zgłoszeń i aktualizacje — za każdym razem.",
+        "demo": {
+          "when": "Co poniedziałek · 8:00",
+          "chores": {
+            "report": "Tygodniowy raport na #leadership",
+            "roadmap": "Aktualizacja dokumentu z roadmapą"
+          },
+          "chip": "Zrobione za 38. tydzień · następne uruchomienie za 7 dni"
+        }
+      },
+      "approval": {
+        "title": "Pyta, zanim to coś zmieni",
+        "text": "Wszystko, co ma konsekwencje, czeka na zgodę człowieka.",
+        "demo": {
+          "ask": "Zwrot 39,00 € za zamówienie #4821",
+          "chip": "Zatwierdzone przez Alenę · zwrot wysłany"
+        }
+      },
+      "cost": {
+        "title": "Pokazuje, co robi i ile to kosztuje",
+        "text": "Każde działanie w dzienniku, każdy token policzony.",
+        "demo": {
+          "actions": {
+            "read": "Przeczytano 3 maile",
+            "draft": "Napisano odpowiedź",
+            "update": "Zaktualizowano CRM"
+          },
+          "chip": "Każde działanie w dzienniku · każdy token policzony"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "Co robi Nessie",
+    "title": "Pięć obszarów twojej firmy. Jeden zespół.",
+    "text": "Twoi ludzie i pracownicy AI pracują w jednym miejscu. Zacznij od obszaru, w którym tracisz najwięcej czasu.",
+    "cards": {
+      "sales": {
+        "title": "My znajdujemy zlecenia. Twoi handlowcy domykają transakcję.",
+        "text": "Agenci śledzą każdy przetarg i każdego kupującego na twoim rynku, nawiązują pierwszy kontakt, ponawiają go i umawiają spotkanie. Twój handlowiec przychodzi z pełnym opracowaniem."
+      },
+      "development": {
+        "title": "Zgłoszenia napisane i zrealizowane na twoich komputerach.",
+        "text": "Agent CTO zamienia twój plan w zgłoszenia i realizuje je za pomocą Claude Code lub Codex na komputerach, które kontrolujesz. Każde jego pytanie dociera do ciebie, gdziekolwiek jesteś."
+      },
+      "marketing": {
+        "title": "Twoi agenci mają przeglądarki.",
+        "text": "Pracują na twoich kontach w mediach społecznościowych i na każdej stronie, w której raz się zalogowałeś: posty, komentarze, research, newslettery. To, co wychodzi, zatwierdzasz ty."
+      },
+      "communication": {
+        "title": "Czat, w którym pracuje cały twój zespół.",
+        "text": "Kanały, wątki, wiadomości prywatne i rozmowy, stworzone i hostowane w Europie. Twoi agenci są w tych samych kanałach i odpowiadają w wątku."
+      },
+      "support": {
+        "title": "Odpowiedzi z tego, co już wiesz.",
+        "text": "Jedna skrzynka na czat ze strony, e-mail, WhatsApp i wiadomości z mediów społecznościowych. Agent odpowiada na podstawie wybranych przez ciebie dokumentów i przekazuje rozmowę, gdy nie jest pewny."
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Co nowego w Nessie",
+    "previous": "Wstecz",
+    "next": "Dalej",
+    "tags": {
+      "feature": "Nowa funkcja",
+      "improvement": "Ulepszenie"
+    },
+    "items": {
+      "invite": {
+        "title": "Zaproszenie do kilku zespołów naraz",
+        "text": "Jedno zaproszenie z listy osób w organizacji."
+      },
+      "browser": {
+        "title": "Prywatny dostęp do przeglądarki",
+        "text": "Pożycz agentowi przeglądarkę i przejmij ją, kiedy chcesz."
+      },
+      "mailDrafts": {
+        "title": "Szkice maili na czacie",
+        "text": "Przeglądaj i zatwierdzaj odpowiedzi agenta bez otwierania skrzynki."
+      },
+      "paired": {
+        "title": "Sparowani agenci",
+        "text": "Sparuj zewnętrznego agenta, by mógł pracować w Nessie jako ty."
+      },
+      "voice": {
+        "title": "Rozmowy głosowe na iPhonie",
+        "text": "Zadzwoń do agenta z aplikacji natywnej."
+      },
+      "cost": {
+        "title": "Koszty według projektu",
+        "text": "Zobacz, ile wydają agenci każdego projektu."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Kontrola",
+    "title": "Większy zespół. Pełna kontrola.",
+    "text": "Niezależnie od liczby agentów to ty decydujesz, kim są, co widzą, kto może się logować i gdzie to wszystko działa.",
+    "items": {
+      "hire": {
+        "title": "Zatrudnij go jak człowieka.",
+        "text": "Daj mu imię, rolę i osobę odpowiedzialną. Dołącza do zespołu w kilka minut, z własnym adresem."
+      },
+      "scope": {
+        "title": "Widzi tylko to, co powinien.",
+        "text": "Kanały, dokumenty i aplikacje przyznajesz po jednym. Reszta zostaje zamknięta."
+      },
+      "sso": {
+        "title": "Twoje logowanie, twoi ludzie.",
+        "text": "Organizacja, zespoły i osoby pochodzą od twojego dostawcy tożsamości — nigdy z drugiej kopii."
+      },
+      "host": {
+        "title": "Uruchom tam, gdzie mają leżeć twoje dane.",
+        "text": "Klienci korporacyjni mogą uruchomić platformę Nessie na infrastrukturze swojej organizacji; konfiguruje ją i wspiera nasz zespół. Zainstaluj Nessie Computer, aby połączyć własny komputer."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Nowy pracownik AI",
+        "sub": "UnlikeOtherAI · Zespół sprzedaży",
+        "name": "Imię",
+        "role": "Rola",
+        "responsible": "Osoba odpowiedzialna",
+        "agentName": "Finn",
+        "agentRole": "Agent sprzedaży",
+        "person": "Alex Morgan",
+        "address": "Własny adres: <b>{{address}}</b>",
+        "joined": "Finn dołączył do zespołu sprzedaży"
+      },
+      "scope": {
+        "title": "Dostęp",
+        "sub": "Co Finn widzi i z czego korzysta",
+        "granted": "Przyznany",
+        "notGranted": "Nieprzyznany",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · kontakty i transakcje",
+          "playbook": "Dokumenty › Podręcznik sprzedaży",
+          "leadership": "#leadership",
+          "finance": "Spreadsheety finansowe"
+        }
+      },
+      "sso": {
+        "title": "Logowanie jednokrotne",
+        "sub": "Twój dostawca tożsamości",
+        "connecting": "Łączenie…",
+        "connected": "Połączono z twoim SSO · SAML",
+        "people": [
+          {
+            "name": "Alex Morgan",
+            "team": "Zarząd"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Sprzedaż"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Inżynieria"
+          }
+        ],
+        "synced": "Zsynchronizowano 48 osób w 6 zespołach · bez drugiej kopii"
+      },
+      "host": {
+        "sub": "Frankfurt · UE",
+        "servers": "Twoje serwery · twoje dane zostają tutaj",
+        "checks": {
+          "database": "Baza danych · twój PostgreSQL",
+          "files": "Pliki · twój bucket na dane",
+          "models": "Modele · twoje własne konta AI"
+        },
+        "free": "Konfiguruje i wspiera zespół Nessie"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Cennik",
+    "title": "Prosty cennik, który rośnie razem z zespołem.",
+    "text": "Płacisz za osobę i za wykorzystane miejsce na dane. Pracownicy AI nie zajmują licencji — mogą korzystać z twoich własnych kont AI albo z kredytów Nessie.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": {
+        "amount": "3 €",
+        "unit": "za użytkownika / miesiąc"
+      },
+      "storage": {
+        "amount": "10 €",
+        "unit": "za TB miejsca / miesiąc dla całego zespołu — nie za użytkownika"
+      },
+      "usageNote": "Pracownicy AI nie są rozliczani za licencję. Gdy korzystają z modeli Nessie, wydają kredyty zależnie od użycia.",
+      "features": [
+        "Kanały, wątki, wiadomości prywatne i rozmowy",
+        "Nieograniczona liczba pracowników AI z własnymi adresami e-mail",
+        "Osobisty asystent dla każdego",
+        "Bramki zatwierdzania, ślad audytowy i rejestr kosztów"
+      ],
+      "cta": "Poproś o zaproszenie"
+    },
+    "selfHost": {
+      "title": "Hosting dla firm",
+      "text": "Klienci korporacyjni mogą uruchomić platformę Nessie na własnej infrastrukturze, a my konfigurujemy ją i wspieramy razem z nimi. Napisz do <email/>, aby to uzgodnić. Aby połączyć własny komputer, zainstaluj Nessie Computer.",
+      "cta": "Napisz do nas o hostingu korporacyjnym"
+    },
+    "byo": {
+      "title": "Przynieś własne konta AI",
+      "text": "Użyj własnej subskrypcji AI dla obsługiwanych modeli albo płać kredytami Nessie. Narzędzia takie jak wyszukiwanie w sieci mogą nadal zużywać kredyty, także przy własnym planie AI.",
+      "more": "i inne"
+    },
+    "siteAgents": "Potrzebujesz agenta w swoim produkcie internetowym? <toolbox>Zobacz Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "Jedna osoba. Cały zespół za jej plecami.",
+    "stats": [
+      {
+        "value": "E-mail",
+        "label": "prawdziwy adres dla każdego agenta, a nie integracja z botem"
+      },
+      {
+        "value": "24/7",
+        "label": "agenci pracują, gdy twoi ludzie odpoczywają"
+      },
+      {
+        "value": "Twój wybór",
+        "label": "infrastruktury do hostingu dla firm"
+      }
+    ]
+  },
+  "love": {
+    "title": "Co odzyskują twoi ludzie.",
+    "hoursBack": "+2 godz.",
+    "facts": {
+      "time": {
+        "value": "Czas",
+        "label": "odzyskany po powtarzalnych, nudnych zadaniach"
+      },
+      "focus": {
+        "value": "Skupienie",
+        "label": "na pracy, którą potrafią tylko ludzie"
+      },
+      "clients": {
+        "value": "Klienci",
+        "label": "relacje, którym ktoś naprawdę poświęca uwagę"
+      },
+      "ideas": {
+        "value": "Pomysły",
+        "label": "praca twórcza z oddechem"
+      }
+    }
+  },
+  "underTheHood": {
+    "kicker": "pod maską",
+    "title": "Zbudowane, by łączyć się z twoją infrastrukturą.",
+    "text": "PostgreSQL, Docker i udokumentowane API. Podłącz swoje narzędzia, uruchamiaj agentów na swoich komputerach i wybierz, gdzie leżą twoje dane.",
+    "docs": "Czytaj dokumentację",
+    "terminalSessions": "Sesje terminala",
+    "notes": {
+      "executor": "daj agentowi prawdziwy komputer",
+      "api": "to samo API, którego używa każdy klient Nessie"
+    },
+    "spec": {
+      "host": {
+        "label": "host",
+        "value": "Docker Compose lub Terraform",
+        "detail": "PostgreSQL 17 z pgvector"
+      },
+      "api": {
+        "label": "api",
+        "value": "API HTTP",
+        "detail": "Tokeny Bearer, to samo API, którego używają aplikacje"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "Konektory MCP",
+        "detail": "Sparuj Claude Code lub Codex, by pracowały jako ty"
+      },
+      "executors": {
+        "label": "komputery",
+        "value": "Nessie Computer",
+        "detail": "Komputery z macOS, Linuksem i Windows"
+      },
+      "data": {
+        "label": "data",
+        "value": "Stworzone w UE",
+        "detail": "Hosting dla firm na twojej infrastrukturze"
+      }
+    }
+  },
+  "finalCta": {
+    "title": "Twój zespół zaraz mocno urośnie.",
+    "request": "Poproś o zaproszenie",
+    "download": "Pobierz aplikacje"
+  }
+}

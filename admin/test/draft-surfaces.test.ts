@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { storableComposerAttachments } from '../src/components/features/channels/composer-draft'
+import type { StagedAttachment } from '../src/components/features/channels/useComposerAttachments'
 
 const read = (relativePath: string): string =>
   readFileSync(new URL(`../src/${relativePath}`, import.meta.url), 'utf8')
@@ -21,9 +23,12 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
   },
   {
     file: 'components/features/projects/kanban/TaskDialog.tsx',
-    // A new ticket of an epic keeps a draft of its own, never a plain New task's.
-    key: "draftKey('task', task?.id ?? (pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new'))",
-    label: 'the task dialog',
+    // A new ticket of an epic keeps a draft of its own, never a plain New task's;
+    // an open ticket keeps none, because each field saves as it is finished.
+    // A ticket started from a Clients conversation keeps a draft of its own.
+    key: "draftKey('task', source ? source.draftScope\n"
+      + "        : pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new')",
+    label: 'the new-task dialog',
   },
   {
     file: 'components/features/projects/kanban/TaskCommentComposer.tsx',
@@ -32,12 +37,13 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
   },
   {
     file: 'components/features/agents/designer/useAgentDesigner.ts',
-    key: "draftKey('agent-designer', agentId ?? 'new')",
-    label: 'the agent designer',
+    key: "draftKey('agent-designer', agentId ? null : 'new')",
+    label: 'New agent',
   },
   {
     file: 'components/features/knowledge/PageEditor.tsx',
-    key: "draftKey('kb-page', page?.id ?? 'new')",
+    // Provider-owned drafts and existing pages win; new native drafts belong to one space/folder.
+    key: "draftKey('kb-page', draftIdentity ?? page?.id ?? newDraftIdentity)",
     label: 'the knowledge page editor',
   },
   {
@@ -46,11 +52,6 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
     // own create draft, so it never inherits the Triggers page's.
     key: "draftKey('trigger', trigger?.id ?? draftId ?? 'new')",
     label: 'the trigger editor',
-  },
-  {
-    file: 'pages/project/ProjectDashboardPage.tsx',
-    key: "draftKey('dashboard-layout', dashboardId)",
-    label: 'dashboard edit mode',
   },
 ]
 
@@ -66,6 +67,13 @@ for (const surface of ADOPTED_SURFACES) {
       source.includes(surface.key),
       `${surface.file} must key its draft on ${surface.key}`,
     )
+    if (surface.file === 'components/features/knowledge/PageEditor.tsx') {
+      assert.match(source,
+        /const newDraftIdentity = spaceId \? JSON\.stringify\(\['new', spaceId, parentPageId \?\? null\]\)/,
+        'new document drafts must stay distinct across destination spaces and parent folders')
+      assert.match(source, /\buseDraft<PageDraft>\(storageKey,/,
+        'the entity-scoped storage key must reach the durable draft hook')
+    }
   })
 
   test(`${surface.label} never asks whether to discard a draft`, () => {
@@ -93,18 +101,27 @@ test('the channel composer keys its draft per channel and the reply panel per ro
   // A conversation is its own unsent draft (agent conversations): the key is
   // the thread inside one, and the channel — unchanged — in a room's General
   // thread, so no existing draft is orphaned.
-  const messageSurface = read('pages/channels/useChannelMessageSurface.ts')
-  assert.match(
-    messageSurface,
-    /draftKey: channelComposerDraftKey\(inConversation \? threadId : activeChannel\?\.id\)/,
-  )
+  const messageSurface = read('components/features/channels/workspace/useChannelMessageSurface.ts')
+  // An agent DM's home keeps the first message of a conversation that is not
+  // open yet under its own key (`agentHomeComposerDraftKey`).
+  assert.match(messageSurface, /draftKey: firstMessage\s+\? firstMessage\.draftKey : channelComposerDraftKey\(/)
+  assert.match(messageSurface, /channelComposerDraftKey\(inConversation \? threadId : activeChannel\?\.id\)/)
+  assert.match(draftKeys, /agentHomeComposerDraftKey[\s\S]*draftKey\('agent-home', channelId\)/)
   const replyPanel = read('components/features/channels/thread-panel/ThreadReplyPanel.tsx')
   assert.match(replyPanel, /draftKey: replyComposerDraftKey\(openRootMessageId\)/)
 })
 
-test('only finished uploads reach the stored draft — never file bytes', () => {
+test('only finished file references reach the stored draft — never file bytes', () => {
+  const uploaded: StagedAttachment = { attachmentId: 'stored-upload', clientId: 'upload', filename: 'report.pdf',
+    sizeBytes: 4, pct: 100, status: 'done' }
+  const provider: StagedAttachment = { clientId: 'provider', filename: 'existing.pdf', sizeBytes: 4,
+    pct: 100, status: 'done', emailFileFingerprint: 'a'.repeat(64) }
+  const unreferenced: StagedAttachment = { clientId: 'unreferenced', filename: 'missing.pdf', sizeBytes: 4,
+    pct: 100, status: 'done' }
+  assert.deepEqual(storableComposerAttachments([
+    { ...uploaded, status: 'uploading' }, { ...uploaded, status: 'error' }, unreferenced, uploaded, provider,
+  ]), [uploaded, provider])
   const source = read('components/features/channels/composer-draft.ts')
-  assert.match(source, /entry\.status === 'done' && Boolean\(entry\.attachmentId\)/)
   assert.doesNotMatch(source, /\bFile\b/)
   assert.doesNotMatch(source, /dataBase64|ArrayBuffer|Blob/)
 })
@@ -116,26 +133,31 @@ test('a composer draft carrying a detected credential is never stored', () => {
 
 test('the composers send one idempotency key per unsent draft', () => {
   const composer = read('components/features/channels/useChannelComposer.ts')
-  assert.match(composer, /clientMessageIdRef/)
-  assert.match(composer, /clientMessageId,/)
-  // Reset on a successful send and on a channel switch — never reused across
-  // two different posts.
-  assert.match(composer, /clientMessageIdRef\.current = null/)
+  assert.match(composer, /currentDraft\.sendAttempt/)
+  assert.match(composer, /clientMessageId: sendAttempt\.clientMessageId/)
+  // Successful acknowledgement clears the attempt with its draft; an
+  // unresolved result keeps it in the entity-keyed draft for safe replay.
+  assert.match(composer, /attachments\.clearStaged\(\)[\s\S]*?clearDraft\(\)/)
 
   const hooks = read('facades/messages/hooks.ts')
   assert.match(hooks, /clientMessageId\?: string/)
 })
 
-test('the conditional writes send If-Match and offer the choice in place', () => {
+test('the conditional writes send If-Match and never ask in a blocking dialog', () => {
   const dashboards = read('facades/dashboards/hooks.ts')
   assert.match(dashboards, /'if-match': String\(revision\)/)
   const workflows = read('facades/workflows/hooks.ts')
   assert.match(workflows, /'if-match': String\(expectedVersion\)/)
 
-  // Never a blocking dialog: both surfaces render keep-mine / take-theirs.
+  // A dashboard arrangement saves as it is dragged, so a refusal reloads the
+  // live layout and the status line says why; nothing is left to keep.
+  const arrangement = read('components/features/dashboards/useDashboardLayoutAutosave.ts')
+  assert.match(arrangement, /DASHBOARD_REVISION_CONFLICT/)
+  assert.match(arrangement, /invalidateQueries\(\{ queryKey: dashboardKeys\.detail\(dashboardId\) \}\)/)
   const dashboardPage = read('pages/project/ProjectDashboardPage.tsx')
-  assert.match(dashboardPage, /dashboardDetail\.keepMine/)
-  assert.match(dashboardPage, /dashboardDetail\.takeTheirs/)
+  assert.match(dashboardPage, /common\('autosave\.conflict'\)/)
+  assert.doesNotMatch(dashboardPage, /useDraft|keepMine|takeTheirs/)
+  // The workflow designer still renders keep-mine / take-theirs.
   const designerHeader = read('components/features/workflow-designer/WorkflowDesignerHeader.tsx')
   assert.match(designerHeader, /t\('keepMine'\)/)
   assert.match(designerHeader, /t\('takeTheirs'\)/)

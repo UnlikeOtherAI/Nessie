@@ -1,16 +1,23 @@
+import { ContextManifestError } from '@deep/agent'
+import type { AgentFailureNoticeKey } from '@nessie/schemas'
 import {
-  CREDITS_EXHAUSTED_USER_MESSAGE,
   isCreditsExhaustedError,
   isRequesterIdentityRefusal,
   providerFailureDetails,
 } from '@nessie/runtime'
 import { exponentialBackoffMs } from '@nessie/runtime/scheduling'
 import { GlobalAgentPlacementError } from './execute/global-agent-placement.js'
+import { LocalInferenceDispatchError } from './execute/local-inference-dispatch.js'
 import { PrivateAgentPlacementError } from './execute/private-agent-placement.js'
 import { EmptyProviderResponseError, ProviderOutputLimitError } from './output-finalization.js'
 import { CompletionReviewFormatError } from './follow-up-review.js'
+import { RunAuthorityUnavailableError } from './run-live-authority.js'
+import { WorkIdleError } from './work-idle.js'
+import { RunSkillAdmissionError } from './execute/run-skill-error.js'
 
 export type FailoverReason =
+  | 'skill_unavailable'
+  | 'skill_parent_policy'
   | 'auth'
   | 'auth_permanent'
   | 'credentials_missing'
@@ -18,7 +25,10 @@ export type FailoverReason =
   | 'rate_limit'
   | 'credits_exhausted'
   | 'requester_identity'
+  | 'identity_authority_unavailable'
   | 'billing'
+  | 'billing_configuration'
+  | 'provider_connection_unavailable'
   | 'provider_forbidden'
   | 'provider_rejected'
   | 'image_rejected'
@@ -33,66 +43,25 @@ export type FailoverReason =
   | 'empty_response'
   | 'provider_output_limit'
   | 'transient'
+  /** The person's own computer, not a provider: the notice names what to check there. */
+  | 'local_inference'
+  /** A call or model showed no sign of life for the whole idle limit; the notice names it. */
+  | 'work_idle'
   | 'unknown'
 
 export type RecoveryStrategy =
   | { action: 'retry'; delayMs: number }
   | { action: 'compact_and_retry' }
   | { action: 'fail_run' }
-  | { action: 'surface_error'; userMessage: string }
+  | { action: 'surface_error' }
   | { action: 'abort' }
 
-export const userMessageForFailureReason = (
+export const failureNoticeKeyForReason = (
   reason: FailoverReason,
-  context?: { provider?: string; model?: string },
-): string => {
-  switch (reason) {
-    case 'credentials_missing':
-      return 'No API key is configured for the model provider. Ask a team owner to add the provider credential, then try again.'
-    case 'credentials_scope':
-      return 'The team AI service credential is not permitted to use the configured model. Ask a team owner to update its allowed model scope, then try again.'
-    case 'auth_permanent':
-      return 'The model provider rejected its API key. Ask a team owner to update the provider credential, then try again.'
-    case 'auth':
-      return 'The model provider could not authenticate this request. Ask a team owner to verify the provider credential, then try again.'
-    case 'provider_forbidden':
-      return 'The model provider refused this request: the deployment\'s credential is not permitted to use the configured model. Ask a team owner to check the configured model against what the credential allows, then try again.'
-    case 'provider_rejected':
-      return `The model provider${context?.provider ? ` (${context.provider})` : ''} rejected this request for the configured model${context?.model ? ` \`${context.model}\`` : ''}. Ask a team owner to check the model configuration.`
-    case 'image_rejected':
-      return `The model provider${context?.provider ? ` (${context.provider})` : ''} rejected the images in this request for the configured model${context?.model ? ` \`${context.model}\`` : ''}. Ask a team owner to check the model configuration.`
-    case 'rate_limit':
-      return 'The model provider is rate limited. Please try again shortly.'
-    case 'credits_exhausted':
-      return CREDITS_EXHAUSTED_USER_MESSAGE
-    case 'requester_identity':
-      return 'I can\'t act for you right now because your sign-in has changed. Sign in again, then ask me again.'
-    case 'billing':
-      return 'The model provider reported a billing or quota problem. Ask a team owner to review the provider account, then try again.'
-    case 'context_overflow':
-      return 'This conversation is too long for the configured model. Start a new conversation or ask a shorter follow-up.'
-    case 'timeout':
-    case 'transient':
-      return 'The model provider is temporarily unavailable. Please try again shortly.'
-    case 'overloaded':
-      return 'The model provider is overloaded. Please try again in a few minutes.'
-    case 'model_not_found':
-      return 'The configured model was not found. Ask a team owner to check the model configuration.'
-    case 'content_filter':
-      return 'The model provider blocked this request under its content policy. Try rephrasing it.'
-    case 'private_agent_placement':
-      return 'This private agent can only run in its private home conversation.'
-    case 'global_agent_placement':
-      return 'This built-in agent can only run in your private conversation with it.'
-    case 'format':
-      return 'The model provider returned an invalid response. Please try again.'
-    case 'empty_response':
-      return 'The model provider returned no final answer. Please try again.'
-    case 'provider_output_limit':
-      return 'The model provider reached its response limit before finishing. Please try again with a narrower request.'
-    case 'unknown':
-      return 'I could not complete that request because the assistant service encountered an unexpected error. Please try again; if it keeps happening, ask a team owner to check the worker logs.'
-  }
+  context?: { localInferenceNotice?: AgentFailureNoticeKey },
+): AgentFailureNoticeKey => {
+  if (reason === 'local_inference') return context?.localInferenceNotice ?? 'local_inference'
+  return reason
 }
 
 const IMAGE_CONTENT = /\bimages?\b|image_url|vision|multimodal|multi-modal/
@@ -102,11 +71,21 @@ const isContextOverflowMessage = (message: string): boolean =>
   && (message.includes('length') || message.includes('overflow') || message.includes('too long') || message.includes('maximum'))
 
 export const classifyError = (error: unknown): FailoverReason => {
+  if (error instanceof RunSkillAdmissionError) return error.notice
+  if (error instanceof WorkIdleError) return 'work_idle'
+  // A local host's failure is never a provider's: a server that may just have
+  // been restarting gets the transient retries, anything else is surfaced with
+  // the notice that names what to check on that computer.
+  if (error instanceof LocalInferenceDispatchError) return error.retryable ? 'transient' : 'local_inference'
+  if (error instanceof RunAuthorityUnavailableError) return 'identity_authority_unavailable'
   if (error instanceof PrivateAgentPlacementError) return 'private_agent_placement'
   if (error instanceof GlobalAgentPlacementError) return 'global_agent_placement'
   if (error instanceof EmptyProviderResponseError) return 'empty_response'
   if (error instanceof ProviderOutputLimitError) return 'provider_output_limit'
   if (error instanceof CompletionReviewFormatError) return 'format'
+  // The pre-dispatch check found the admitted request larger than the real
+  // window: condensing answers it exactly as a provider's own overflow.
+  if (error instanceof ContextManifestError && error.code === 'capacity') return 'context_overflow'
   if (!(error instanceof Error)) return 'unknown'
 
   if (isCreditsExhaustedError(error)) {
@@ -129,6 +108,24 @@ export const classifyError = (error: unknown): FailoverReason => {
   const statusMatch = message.match(/(?:status|http)[:\s]*(\d{3})/)
   const status = providerFailure?.statusCode
     ?? (statusMatch ? parseInt(statusMatch[1]!, 10) : null)
+
+  // Ledger's own no-candidate refusal is distinct from a provider 503. It
+  // says nothing about team credits or the specific state of any credential.
+  if (status === 503 && providerFailure?.providerCode === 'ledger_upstream_key_unavailable') {
+    return 'provider_connection_unavailable'
+  }
+
+  // These source-defined Ledger refusals happen before paid provider dispatch.
+  // Model retries cannot repair billing credentials, tariff evidence or a
+  // missing prepaid cost bound; unrelated service 503s remain retryable.
+  if (status === 503 && (
+    message.includes('ledger reservation runtime key is unavailable for ')
+    || message.includes('ledger reservation runtime keys are misconfigured')
+    || message.includes('deepseek paid dispatch requires current verified tariff and bounded text-chat evidence')
+    || message.includes('uoa requires a provable prepaid cost bound')
+  )) {
+    return 'billing_configuration'
+  }
 
   if (
     (message.includes('api key') || message.includes('api_key'))
@@ -193,7 +190,8 @@ export const classifyError = (error: unknown): FailoverReason => {
   if (message.includes('model metadata') && message.includes('temporarily unavailable')) {
     return 'transient'
   }
-  if (status === 503 || message.includes('overloaded') || message.includes('service unavailable')) {
+  // 529 is Anthropic's overloaded answer; a Ledger 503 that interrupted admission before dispatch is the same.
+  if (status === 503 || status === 529 || message.includes('overloaded') || message.includes('service unavailable')) {
     return 'overloaded'
   }
   // A 404 from a chat/completions endpoint is never a missing route — the route
@@ -245,6 +243,9 @@ export const resolveRecovery = (
   attemptCount: number,
   retryBudget: RetryBudget,
 ): RecoveryStrategy => {
+  if (reason === 'skill_unavailable' || reason === 'skill_parent_policy') {
+    return { action: 'fail_run' }
+  }
   // Ledger's invocation refusal is the commercial-credit authority. It is
   // terminal on this call and must reach normal run failure handling instead
   // of becoming an assistant-shaped synthetic completion.
@@ -256,36 +257,45 @@ export const resolveRecovery = (
   if (reason === 'requester_identity') {
     return { action: 'fail_run' }
   }
+  if (reason === 'identity_authority_unavailable') {
+    return { action: 'fail_run' }
+  }
+  if (reason === 'billing_configuration' || reason === 'provider_connection_unavailable') {
+    return { action: 'fail_run' }
+  }
+  // Thirty silent minutes are not a blip another attempt would ride out.
+  if (reason === 'work_idle') return { action: 'fail_run' }
 
   if (retryBudget.remaining <= 0 && reason !== 'context_overflow') {
-    return { action: 'surface_error', userMessage: 'Too many retries. Please try again later.' }
+    return { action: 'surface_error' }
   }
 
   switch (reason) {
     case 'rate_limit':
       return attemptCount < 3
         ? { action: 'retry', delayMs: exponentialBackoffMs({ attempt: attemptCount, baseMs: 1000, capMs: 30_000 }) }
-        : { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
+        : { action: 'surface_error' }
 
     case 'overloaded':
       return attemptCount < 3
         ? { action: 'retry', delayMs: exponentialBackoffMs({ attempt: attemptCount, baseMs: 5000, capMs: 60_000 }) }
-        : { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
+        : { action: 'surface_error' }
 
     case 'transient':
     case 'timeout':
       return attemptCount < 2
         ? { action: 'retry', delayMs: exponentialBackoffMs({ attempt: attemptCount, baseMs: 2000, capMs: 30_000 }) }
-        : { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
+        : { action: 'surface_error' }
 
     case 'empty_response':
     case 'provider_output_limit':
-      return { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
+    case 'local_inference':
+      return { action: 'surface_error' }
 
     case 'format':
       return attemptCount < 1
         ? { action: 'retry', delayMs: 500 }
-        : { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
+        : { action: 'surface_error' }
 
     case 'context_overflow':
       return { action: 'compact_and_retry' }
@@ -303,7 +313,7 @@ export const resolveRecovery = (
     case 'content_filter':
     case 'private_agent_placement':
     case 'global_agent_placement':
-      return { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
+      return { action: 'surface_error' }
 
     default:
       return { action: 'abort' }

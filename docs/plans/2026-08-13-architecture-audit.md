@@ -365,7 +365,7 @@ deliberately. **Impact: medium. Effort: trivial–small — quick win.**
 **Evidence.** Non-test breaches (verified `wc -l`): workflows tier (finding
 4: 1,989 / 1,180 / 673 / 598), `api/src/services/inference-control-plane.ts`
 938 (four sub-domains), `cli/src/local.ts` 898 (missed by the primary sweep;
-flagged by Sol, verified), `packages/schemas/src/executor.ts` 804,
+flagged by Sol, verified), `executor/packages/protocol/src/executor.ts` 804,
 `packages/knowledge/src/native-provider.ts` 729, `worker/src/index.ts` 670,
 `api/src/services/messages.ts` 627 (cohesive — lowest priority),
 `api/src/routes/agents.ts` 614, `api/src/routes/knowledge-base-files.ts` 607,
@@ -501,7 +501,7 @@ framing: "the first four should block a production security sign-off."
   tenant/owner/purpose columns; scope-checked resolve/delete. (Medium; larger.)
 - **S14 — The duplicated api inference contracts have diverged from schemas.**
   `api/src/contracts/inference-core.ts:98` accepts any non-empty `imageUrl`
-  where `packages/schemas/src/inference-core.ts:58` requires `.url()`, and the
+  where `executor/packages/protocol/src/inference-core.ts:58` requires `.url()`, and the
   api copy omits `reasoning_text.delta` from the stream union — a live
   divergence in *validation strength*, extending finding 6 beyond client-core.
   (Medium; small.)

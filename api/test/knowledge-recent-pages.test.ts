@@ -10,7 +10,7 @@ import {
   type KnowledgeSpaceRecord,
   type ListRecentPagesInput,
 } from '@nessie/knowledge'
-import { registerKnowledgeRecentPagesRoutes } from '../src/sections/knowledge/routes/knowledge-recent-pages.js'
+import { registerKnowledgeRecentPagesRoutes } from '../src/routes/knowledge-recent-pages.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -24,7 +24,7 @@ const foreignProjectId = '00000000-0000-4000-8000-000000000009'
 
 const actorContext: AuthorizedActionContext = {
   actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-  tenant: { organizationId, projectId },
+  tenant: { organizationId, projectId, teamId: '00000000-0000-4000-8000-000000000011' },
   actionContext: { requestId: 'req-kb-recent' },
 }
 
@@ -105,6 +105,8 @@ const makeApp = (options: {
 } = {}) => {
   const calls: ProviderCall[] = []
   const prisma = {
+    user: { findUnique: async ({ where }: { where: { id: string } }) =>
+      where.id === userId ? { id: userId, uoaSub: null } : null },
     $queryRaw: async () => [policyRow],
     projectMember: {
       findMany: async () =>
@@ -112,6 +114,9 @@ const makeApp = (options: {
     },
     agent: { findMany: async () => [] },
     agentBinding: { findMany: async () => [] },
+    // The caller's team holds both projects.
+    project: { findMany: async () => [{ id: projectId }, { id: foreignProjectId }] },
+
     // The knowledge viewer resolves a live entitlement first: an unbound local
     // organisation with an active membership, plus channel and team reach for
     // the version disclosure viewer.
@@ -119,6 +124,7 @@ const makeApp = (options: {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
     teamMember: { findMany: async () => [] },
+    knowledgeSpace: { findMany: async () => [] },
     knowledgeSpaceMember: { findMany: async () => [] },
   } as unknown as PrismaClient
 
@@ -141,14 +147,12 @@ const makeApp = (options: {
   }
 
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerKnowledgeRecentPagesRoutes(scoped, {
-      prisma,
-      knowledgeProvider,
-      requireActorContext: () => actorContext,
-      isProjectAccessibleToActor: async () => options.projectAccessible ?? true,
-    } as unknown as Parameters<typeof registerKnowledgeRecentPagesRoutes>[1])
-  }, { prefix: '/api/v1/knowledge' })
+  registerKnowledgeRecentPagesRoutes(app, {
+    prisma,
+    knowledgeProvider,
+    requireActorContext: () => actorContext,
+    isProjectAccessibleToActor: async () => options.projectAccessible ?? true,
+  } as unknown as Parameters<typeof registerKnowledgeRecentPagesRoutes>[1])
   return { app, calls }
 }
 

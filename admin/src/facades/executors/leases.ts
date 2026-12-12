@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import {
   ExecutorConversationLeaseRecordSchema,
   ExecutorLeaseEndResponseSchema,
@@ -71,7 +72,7 @@ export const useOwnExecutorLeases = (threadId?: string) => {
     placeholderData: undefined,
     queryKey: executorKeys.conversationLeases(threadId),
     queryFn: () => apiClient.get(
-      `/api/v1/executors/leases?threadId=${encodeURIComponent(threadId as string)}`,
+      `/api/v1/executors/executor-leases?threadId=${encodeURIComponent(threadId as string)}`,
       ExecutorConversationLeaseRecordSchema.array(),
     ),
     enabled: Boolean(threadId),
@@ -79,9 +80,11 @@ export const useOwnExecutorLeases = (threadId?: string) => {
   })
 }
 
-export const useExecutorMachineLeases = (executorId: string) => {
+/** `enabled` is the reader's standing: only the machine's administrators are answered. */
+export const useExecutorMachineLeases = (executorId: string, enabled = true) => {
   const apiClient = useApiClient()
   return useQuery({
+    enabled,
     // One machine's leases are never listed, or ended, from another's page.
     placeholderData: undefined,
     queryKey: executorKeys.machineLeases(executorId),
@@ -98,7 +101,7 @@ export const useEndExecutorLease = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (leaseId: string) => apiClient.post(
-      `/api/v1/executors/leases/${leaseId}/end`, {}, undefined, ExecutorLeaseEndResponseSchema,
+      `/api/v1/executors/executor-leases/${leaseId}/end`, {}, undefined, ExecutorLeaseEndResponseSchema,
     ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: executorKeys.all })

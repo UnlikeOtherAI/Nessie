@@ -1,0 +1,229 @@
+{
+  "baseRevision": "1dfce02dafbf221bda99b118fd26db2a5fa8efa3",
+  "theme": "light",
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 844
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "baseFixtureOnlyOverride": "Identical final local-memory fixture data copied into actual base checkout; product component code unchanged.",
+  "fixtureSha256": "aa3d3aa547f8ad5b2a6e65729efae994811538a3d4b7dc4b1b0109bc9ba08270",
+  "images": [
+    {
+      "file": "after-correction-1280.png",
+      "bytes": 73853,
+      "sha256": "4a256c0f69c230bf0301f023b785f3e4a03a72a4694c92e4ce8c2639bfbe6036",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-correction-390.png",
+      "bytes": 64498,
+      "sha256": "27eb8d00d5521d6e0a468ea03b8058ce96107d6fb87405acd5d3efad0faf59c8",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-forgotten-1280.png",
+      "bytes": 36012,
+      "sha256": "121c1ff570ec1dc03874a565050e6c1f2fc474374b32622cb71ea2458ae9d56a",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-forgotten-390.png",
+      "bytes": 32925,
+      "sha256": "0b6949d1a40f841f30987e63388a99b53e83275585b5e8e243b0bdc4afad0add",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-local-requires_trials-1497.jpg",
+      "bytes": 85886,
+      "sha256": "0daab9659573167d6aed09bd9b0372aaa2fbe10ec9a8cb15050a143c8673e3f4",
+      "sourceRevision": "5fa5ec56624fa1ec846a216c9fca0fb17d54aefb"
+    },
+    {
+      "file": "after-local-requires_trials-390.png",
+      "bytes": 45294,
+      "sha256": "3c7a1a9659eb1be3367f9326cac8d43d6a2affded19335b7caf1b17f04ba2ac5",
+      "sourceRevision": "5fa5ec56624fa1ec846a216c9fca0fb17d54aefb"
+    },
+    {
+      "file": "after-procedure-active-1280.png",
+      "bytes": 75800,
+      "sha256": "6b2bc6a3283cfc486988792533a90d194bdd22f0f49932fd0dad366142e368d1",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-procedure-active-390.png",
+      "bytes": 70112,
+      "sha256": "252c29c9780dea46d6e7409e407334ab406e5a499b4fb2f72f44026ef14e19ce",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-procedure-candidate-1280.png",
+      "bytes": 77903,
+      "sha256": "f0c1233e4bf14cd9fb8f9c740b8c5da5c468d499794dd9a7fb6370a2e1aca761",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-procedure-candidate-390.png",
+      "bytes": 72260,
+      "sha256": "15af8b661c582161c76fd5c5adef9312efc8c4882b6ccefe98eb1dd6bd4ab6d7",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-procedure-correction-1280.png",
+      "bytes": 118437,
+      "sha256": "f13753fce9d9b8fbe9c8fd4fd68c1680c7462dfb0df07c77ec6fed4c21e13f93",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-procedure-correction-390.png",
+      "bytes": 103738,
+      "sha256": "84eed52e184d67d73eae0502d36415bc012745c7c4a7ab938d2f4fcf4192ddbb",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-procedure-requires_trials-1280.png",
+      "bytes": 75192,
+      "sha256": "53e597a8c495f34c48bb44b747c3efdb4b8b9371fe9b328bb3c64653437e2a38",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-procedure-requires_trials-390.png",
+      "bytes": 70068,
+      "sha256": "fbd04ff8abdb83428f01055be1ac6d01d6ff4939d3b604ea2ee801749edad232",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-procedure-suspended-1280.png",
+      "bytes": 76151,
+      "sha256": "6d58aba8edc073d6eb765d047188ecad94d2c0f9b1eaa15472207c762b362ab7",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-procedure-suspended-390.png",
+      "bytes": 70420,
+      "sha256": "881a84bfca37be6461bce27a0bf32322e394194d70a5421a4277b83452085258",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-procedure-write_denied-1280.png",
+      "bytes": 77177,
+      "sha256": "ab79d3729304e4efa6c4c8e8958c84b80f0261c184eef47ad70441424ca4b777",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-procedure-write_denied-390.png",
+      "bytes": 71369,
+      "sha256": "f7c3c7fd1ac09b6cdb56d3073bf0d020cff1b8745b1e2a5898d0145d3f991f13",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-saved-1280.png",
+      "bytes": 45924,
+      "sha256": "a30866ac2d87847dfda478d850af62a06f341348787b54a3e8465bbe07a22b4b",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-saved-390.png",
+      "bytes": 42358,
+      "sha256": "f9bdff1e6ffa97723b40f504f1ffbce279726c3426ee0449691581acdb3fc2f2",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-timing-1280.png",
+      "bytes": 26235,
+      "sha256": "92bfa1df61059654c3466b8b9d5b4b800375767f0fe055784b0eaa56d89f370d",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "after-timing-390.png",
+      "bytes": 21522,
+      "sha256": "dfbfebbdcf65ea2719b9603cc34d85c32e07ff6b55116b540a3add49f6896a6f",
+      "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9"
+    },
+    {
+      "file": "before-correction-1280.png",
+      "bytes": 76551,
+      "sha256": "d98d305da7dfcbf4f06fc37a836b5394a6ce83488756e86c6609608302eb2c4f",
+      "sourceRevision": "1dfce02dafbf221bda99b118fd26db2a5fa8efa3"
+    },
+    {
+      "file": "before-correction-390.png",
+      "bytes": 66641,
+      "sha256": "225a438ea0b4ff57c14aa055494a12bed4859318c9df17c83eb024d3e6c3e069",
+      "sourceRevision": "1dfce02dafbf221bda99b118fd26db2a5fa8efa3"
+    },
+    {
+      "file": "before-forgotten-1280.png",
+      "bytes": 36142,
+      "sha256": "e04288b09253adc6b8951d1b6b198906645a742e875ac271b9b7f251aca856a3",
+      "sourceRevision": "1dfce02dafbf221bda99b118fd26db2a5fa8efa3"
+    },
+    {
+      "file": "before-forgotten-390.png",
+      "bytes": 32780,
+      "sha256": "3ac54506da8a72b2a9991292726b556f1184d920d14b9f1391aec8c8f1122140",
+      "sourceRevision": "1dfce02dafbf221bda99b118fd26db2a5fa8efa3"
+    },
+    {
+      "file": "before-procedure-requires_trials-1280.png",
+      "bytes": 71290,
+      "sha256": "d942facb2a7a2bfb2ae8c5f0937f9972d7484a0ee612c36c9793c7ff2238968c",
+      "sourceRevision": "1dfce02dafbf221bda99b118fd26db2a5fa8efa3"
+    },
+    {
+      "file": "before-procedure-requires_trials-390.png",
+      "bytes": 65769,
+      "sha256": "9e61988439cf3d985730f3b4f59b5bec6227d96b88bf57b64227926b1f27f757",
+      "sourceRevision": "1dfce02dafbf221bda99b118fd26db2a5fa8efa3"
+    },
+    {
+      "file": "before-saved-1280.png",
+      "bytes": 46106,
+      "sha256": "0aa0ac1528cafc1bfd83cf3f11b9eb127570d5e8d559192869ce821eefcb180f",
+      "sourceRevision": "1dfce02dafbf221bda99b118fd26db2a5fa8efa3"
+    },
+    {
+      "file": "before-saved-390.png",
+      "bytes": 42589,
+      "sha256": "95aaf10311b626a801b1e0d62a81ffc70dcad66f48b3a92fe3e3f6bd9f61ae09",
+      "sourceRevision": "1dfce02dafbf221bda99b118fd26db2a5fa8efa3"
+    },
+    {
+      "file": "before-timing-1280.png",
+      "bytes": 18696,
+      "sha256": "cb7c6da3692c63733a57316ea1e446da41026f7d161f1f6bc92950ac80f49f19",
+      "sourceRevision": "1dfce02dafbf221bda99b118fd26db2a5fa8efa3"
+    },
+    {
+      "file": "before-timing-390.png",
+      "bytes": 15811,
+      "sha256": "7d2033a18eee0531ee9c03c1e977a484c3cd27c85322852669e92abb691ec4c9",
+      "sourceRevision": "1dfce02dafbf221bda99b118fd26db2a5fa8efa3"
+    }
+  ],
+  "renderedFixtureRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9",
+  "additionalLiveBrowserChecks": {
+    "revision": "5fa5ec56624fa1ec846a216c9fca0fb17d54aefb",
+    "setup": "Two labelled database fixtures for lifecycle authorization only; excluded from learning and cost evals. Removed through ordinary UI Forget.",
+    "viewports": [
+      {
+        "width": 1497,
+        "height": 774
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "files": [
+      "after-local-requires_trials-1497.jpg",
+      "after-local-requires_trials-390.png"
+    ]
+  }
+}

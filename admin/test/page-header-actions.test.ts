@@ -5,7 +5,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { toPublishedBar } from '../src/components/shared/screen-bar-actions'
-import { catalogs } from '../src/i18n/catalogs.js'
+import { catalogs } from './support/catalogs.js'
 
 const source = (path: string): string =>
   readFileSync(isAbsolute(path) ? path : fileURLToPath(new URL(path, import.meta.url)), 'utf8')
@@ -225,15 +225,17 @@ test('the header geometry is tokenised and split by pointer', () => {
   // them. Same token: the header is one scale.
   assert.match(styles, /\.admin-page-menu-row \{[^}]*font-size: var\(--page-header-action-font-size\)/)
   const menuSource = source('../src/components/shared/PageHeaderMenu.tsx')
-  assert.match(menuSource, /admin-page-menu-row/)
-  assert.doesNotMatch(menuSource, /text-xs/, 'a menu row never sizes itself with a utility')
+  const rowClass = menuSource.match(/const className = \[([\s\S]*?)\]\.join\(' '\)/)?.[1]
+  assert.ok(rowClass, 'the menu defines a shared row class for buttons and links')
+  assert.match(rowClass, /\badmin-page-menu-row\b/)
+  assert.doesNotMatch(rowClass, /\btext-xs\b/, 'the row inherits its token size independently of the badge')
   assert.doesNotMatch(header, /admin-page-action inline-flex[^']*text-xs/)
 
   // The compact geometry is the fine-pointer case; a coarse pointer restores
   // the touch geometry, so a finger still gets its 44px target.
   const coarse = styles.match(/@media \(pointer: coarse\) \{\s*:root \{([^}]*)\}/)
   assert.ok(coarse, 'a (pointer: coarse) block re-declares the header tokens')
-  assert.match(coarse[1] ?? '', /--page-header-action-height: 44px/)
+  assert.match(coarse[1] ?? '', /--page-header-action-height: 48px/)
   // The bar is DERIVED from the action height plus a gutter, so a pointer only
   // ever restates the action height. A literal bar height here would let an
   // action come within a hair of the rule under it again.
@@ -265,4 +267,22 @@ test('the header geometry is tokenised and split by pointer', () => {
     /min-h-11|h-11|w-11/,
     'the trigger takes its height from the token, never a hard-coded 44px box',
   )
+})
+
+
+test('trailing assistant actions follow shell controls without losing their responsive policy or handler', () => {
+  let opened = false
+  const published = toPublishedBar({ title: 'Inbox', leading: null, onBack: null, navigate: () => undefined,
+    actions: [
+      { id: 'assistant', label: 'Chat', trailing: true, priority: 0, onSelect: () => { opened = true } },
+      { id: 'create', label: 'New item', priority: 100, primary: true, onSelect: () => undefined },
+    ],
+  }, { items: [{ id: 'alerts', kind: 'button', label: 'Alerts', accessibilityLabel: null, icon: 'bell',
+    priority: 50, collapse: 'auto', primary: false, disabled: false, selected: false, tone: null, badge: null, submit: false }],
+  handlers: { alerts: () => undefined } })
+  assert.deepEqual(published.bar.items.map((item) => item.id), ['create', 'alerts', 'assistant'])
+  assert.equal(published.bar.items.at(-1)?.collapse, 'auto')
+  assert.equal(published.bar.items.at(-1)?.priority, 0)
+  published.handlers.assistant?.()
+  assert.equal(opened, true)
 })

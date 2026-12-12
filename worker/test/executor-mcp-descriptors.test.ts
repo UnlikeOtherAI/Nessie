@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { IMPLEMENTED_EXECUTOR_OPERATION_KEYS } from '@nessie/schemas'
 
-import { descriptorFor } from '../src/run/executor-toolset.js'
+import { descriptorFor } from '../src/run/executor-tool-descriptors.js'
 
 /**
  * Rule zero, at the last door: a capability nobody can call is unfinished.
@@ -24,6 +24,8 @@ import { descriptorFor } from '../src/run/executor-toolset.js'
 const DELIBERATELY_UNREACHABLE: Record<string, string> = {
   // Only a person issues a reviewed promotion.
   'workspace.promote': 'a promotion is a human act',
+  // The public runtime arrived before the server-owned iMessage feature.
+  'imessage.send': 'awaiting the owner-only switch and Personal Assistant authority',
   // The daemon implements these, but the control plane must not advertise the
   // bundle until it can prove the originating run is private and attach an
   // owner-only disclosure basis to every observation.

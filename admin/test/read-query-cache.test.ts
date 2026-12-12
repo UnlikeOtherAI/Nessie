@@ -5,12 +5,13 @@ import type { MeResponse } from '@nessie/schemas'
 import {
   createReadQueryCache, READ_CACHE_KEY, READ_CACHE_MAX_AGE, READ_CACHE_MAX_CHARS,
 } from '../src/lib/read-query-cache.js'
-import { projectCachedRead, readCacheScope } from '../src/providers/read-cache-policy.js'
+import { deniedReadFamilies, projectCachedRead, readCacheScope, retainCachedRead } from '../src/providers/read-cache-policy.js'
+import { executorKeys } from '../src/facades/executors/keys.js'
 import { projectKeys } from '../src/facades/projects/keys.js'
 import { threadKeys } from '../src/facades/threads/keys.js'
 import { taskKeys } from '../src/facades/tasks/keys.js'
 import { agentKeys } from '../src/facades/agents/keys.js'
-import { SIDEBAR_TREE_PAGE_SIZE } from '../src/components/features/agents/conversations/sidebar-tree-window.js'
+import { SIDEBAR_TREE_PAGE_SIZE } from '../src/facades/agents/conversations/sidebar-tree-window.js'
 import { favoriteKeys } from '../src/facades/favorites/keys.js'
 
 const createStore = () => {
@@ -33,6 +34,7 @@ const harness = (storage = createStore(), now = NOW) => {
   const queryClient = client()
   const cache = createReadQueryCache({
     queryClient, storage: () => storage, project: projectCachedRead, now: () => now,
+    retain: retainCachedRead, deniedFamilies: deniedReadFamilies,
   })
   cache.start()
   cache.activate('account-a')
@@ -44,6 +46,65 @@ const save = () => {
   state.cache.stop()
   return state.storage
 }
+
+const computer = {
+  id: project.id, label: 'Studio Mac', status: 'online', updatedAt: project.createdAt,
+}
+
+test('known computers survive age and cache pressure without persisting access or readings', () => {
+  const first = harness()
+  first.queryClient.setQueryData(executorKeys.navigation, [{ ...computer,
+    viewerAccess: { kind: 'owner' }, authorizationRevision: 3, monitor: { account: 'Private account' },
+  }], { updatedAt: NOW - 10 * READ_CACHE_MAX_AGE })
+  for (let index = 0; index < 65; index += 1) {
+    first.queryClient.setQueryData(projectKeys.boards(String(index)), [], { updatedAt: NOW })
+  }
+  first.cache.stop()
+  const raw = first.storage.getItem(READ_CACHE_KEY)!
+  assert.ok(!raw.includes('viewerAccess') && !raw.includes('authorizationRevision') && !raw.includes('Private'))
+  assert.equal(JSON.parse(raw).entries.length, 60)
+  const reloaded = harness(first.storage, NOW + 30 * READ_CACHE_MAX_AGE)
+  assert.deepEqual(reloaded.queryClient.getQueryData(executorKeys.navigation), [computer])
+  assert.equal(reloaded.queryClient.getQueryData(executorKeys.all), undefined, 'canonical access stays live')
+  reloaded.cache.stop()
+  reloaded.queryClient.clear()
+  first.queryClient.clear()
+})
+
+test('successful inventory replacements, including empty lists, replace the saved computer list', () => {
+  const first = harness()
+  first.queryClient.setQueryData(executorKeys.navigation, [computer], { updatedAt: NOW })
+  first.cache.stop()
+  for (const replacement of [[{ ...computer, label: 'Renamed computer', status: 'offline' }], []]) {
+    const next = harness(first.storage)
+    next.queryClient.setQueryData(executorKeys.navigation, replacement, { updatedAt: NOW })
+    next.cache.stop()
+    const restored = harness(first.storage, NOW + 2)
+    assert.deepEqual(restored.queryClient.getQueryData(executorKeys.navigation), replacement)
+    restored.cache.stop()
+    restored.queryClient.clear()
+    next.queryClient.clear()
+  }
+  first.queryClient.clear()
+})
+
+test('canonical inventory refusal removes saved computers; transient failures retain them', async () => {
+  for (const status of [401, 403, 404, 503]) {
+    const { cache, queryClient, storage } = harness()
+    queryClient.setQueryData(executorKeys.navigation, [computer], { updatedAt: NOW })
+    cache.flush()
+    await assert.rejects(queryClient.fetchQuery({ queryKey: executorKeys.all,
+      queryFn: () => Promise.reject(Object.assign(new Error('inventory failed'), { status })),
+    }))
+    assert.equal(queryClient.getQueryData(executorKeys.navigation) !== undefined, status === 503)
+    cache.stop()
+    const restored = harness(storage)
+    assert.equal(restored.queryClient.getQueryData(executorKeys.navigation) !== undefined, status === 503)
+    restored.cache.stop()
+    restored.queryClient.clear()
+    queryClient.clear()
+  }
+})
 
 test('reload renders the exact cached project immediately and revalidates even Infinity-fresh reads', async () => {
   const { cache, queryClient } = harness(save())
@@ -79,7 +140,7 @@ test('snapshots exclude private content, membership decisions and malformed reco
   queryClient.clear()
 })
 
-test('an agent DM\'s conversations restore by name only, as the first page of the same list', () => {
+test('an agent DM\'s summary restores by name only, as the first page of the same list', () => {
   const agentId = '33333333-3333-4333-8333-333333333333'
   const channelId = '44444444-4444-4444-8444-444444444444'
   const conversation = {
@@ -93,7 +154,7 @@ test('an agent DM\'s conversations restore by name only, as the first page of th
     },
     lastRunOutcome: null, ticket: null, document: null, createdAt: '2026-09-26T00:00:00.000Z',
   }
-  const sidebarKey = agentKeys.roomConversations(agentId, channelId, SIDEBAR_TREE_PAGE_SIZE)
+  const sidebarKey = agentKeys.sidebarConversations(agentId, channelId, SIDEBAR_TREE_PAGE_SIZE)
   const pages = (page: number) => ({
     data: [conversation], meta: { hasMore: page === 0, nextCursor: page === 0 ? 'next' : null, prevCursor: null },
   })
@@ -121,8 +182,8 @@ test('an agent DM\'s conversations restore by name only, as the first page of th
   assert.deepEqual(restored.pageParams, [undefined])
   assert.equal(restored.pages[0]?.data[0]?.title, 'Quarterly numbers')
   assert.equal(restored.pages[0]?.data[0]?.unreadCount, 2)
-  assert.equal(restored.pages[0]?.data[0]?.lastMessagePreview, null)
-  assert.equal(restored.pages[0]?.data[0]?.activeRun, null)
+  assert.equal(restored.pages[0]?.data[0]?.lastMessagePreview, undefined)
+  assert.equal(restored.pages[0]?.data[0]?.activeRun, undefined)
   assert.deepEqual(reloaded.queryClient.getQueryData(favoriteKeys.all),
     [{ targetId: agentId, targetType: 'agent', createdAt: '2026-09-26T00:00:00.000Z' }])
   reloaded.cache.stop()
@@ -165,7 +226,8 @@ test('server denial removes stale content and its disk copy; a network failure p
     }))
     assert.equal(queryClient.getQueryData(projectKeys.all) !== undefined, status === 500)
     cache.stop()
-    assert.equal(JSON.parse(storage.getItem(READ_CACHE_KEY)!).entries.length, status === 500 ? 1 : 0)
+    const raw = storage.getItem(READ_CACHE_KEY)
+    assert.equal(raw ? JSON.parse(raw).entries.length : 0, status === 500 ? 1 : 0)
     queryClient.clear()
   }
 })
@@ -205,9 +267,10 @@ test('quota failure removes the old snapshot while memory remains usable', () =>
     storage: () => ({ ...storage, setItem: () => { throw new Error('quota exceeded') } }),
   })
   cache.activate('account-a')
+  queryClient.setQueryData(projectKeys.all, [{ ...project, name: 'Changed before quota failure' }], { updatedAt: NOW })
   cache.flush()
   assert.equal(storage.getItem(READ_CACHE_KEY), null)
-  assert.deepEqual(queryClient.getQueryData(projectKeys.all), [project])
+  assert.equal((queryClient.getQueryData(projectKeys.all) as typeof project[])[0]?.name, 'Changed before quota failure')
   cache.stop()
   queryClient.clear()
 })

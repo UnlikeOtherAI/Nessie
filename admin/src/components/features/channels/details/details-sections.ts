@@ -24,6 +24,7 @@ export type DetailsSectionId =
   | 'notifications'
   | 'responses'
   | 'automations'
+  | 'webhooks'
 
 /** What `?section=` may name on `/info`: every section but People, which is a route. */
 export const DETAILS_PARAM_SECTIONS = [
@@ -32,21 +33,22 @@ export const DETAILS_PARAM_SECTIONS = [
   'notifications',
   'responses',
   'automations',
+  'webhooks',
 ] as const satisfies readonly DetailsSectionId[]
 
 type DetailsChannel = Pick<ChannelRecord, 'systemChannelType' | 'type'>
 
 /**
- * A room (a standard, non-system channel) has all six sections. A direct
+ * A room (a standard, non-system channel) has all seven sections. A direct
  * message — one-to-one, a group, or an agent's own home — has General, People
  * and Notifications: agents are placed only in rooms, a decision policy is
  * accepted only on a standard channel (docs/standards/channel-decision-policy.md),
- * and automations are installed on rooms. Whole sections a conversation can
+ * and automations and incoming webhooks belong to rooms. Whole sections a conversation can
  * never have are absent rather than empty (plan R9).
  */
 export const detailsSections = (channel: DetailsChannel): DetailsSectionId[] =>
   isRoom(channel)
-    ? ['general', 'people', 'agents', 'notifications', 'responses', 'automations']
+    ? ['general', 'people', 'agents', 'notifications', 'responses', 'automations', 'webhooks']
     : ['general', 'people', 'notifications']
 
 export const isRoom = (channel: DetailsChannel): boolean =>
@@ -68,13 +70,13 @@ export const detailsPath = (
   channelId: string,
   section: DetailsSectionId,
   search = '',
+  threadId?: string,
 ): string => {
   const params = new URLSearchParams(search)
   params.delete('section')
   if (section !== 'general' && section !== 'people') params.set('section', section)
   const query = params.toString()
-  const base = section === 'people'
-    ? `/channels/${channelId}/info/members`
-    : `/channels/${channelId}/info`
+  const conversation = `/channels/${channelId}${threadId ? `/threads/${encodeURIComponent(threadId)}` : ''}`
+  const base = section === 'people' ? `${conversation}/info/members` : `${conversation}/info`
   return query ? `${base}?${query}` : base
 }

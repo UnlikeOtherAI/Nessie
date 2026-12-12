@@ -4,6 +4,7 @@
 // test/query-key-invariants.test.ts.
 
 export const browserCloudKeys = {
+  availability: ['browser-cloud', 'availability'] as const,
   connections: ['browser-cloud', 'connections'] as const,
   /** The family root, for the rare change that touches whichever session is on screen. */
   sessions: ['browser-cloud', 'sessions'] as const,
@@ -15,6 +16,10 @@ export const browserCloudKeys = {
   agentBrowser: (agentId?: string) => ['browser-cloud', 'agents', agentId] as const,
   agentBrowserTabs: (threadId?: string, agentId?: string) =>
     ['browser-cloud', 'threads', threadId, 'agents', agentId, 'tabs'] as const,
+  /** A person's own browser in their conversation with themselves, per session. */
+  directBrowser: (threadId?: string, session?: string) =>
+    ['browser-cloud', 'threads', threadId, 'direct', session] as const,
+  directBrowserRoot: (threadId?: string) => ['browser-cloud', 'threads', threadId, 'direct'] as const,
   myLogins: ['browser-cloud', 'my-logins'] as const,
   cookieImport: (importId?: string) =>
     ['browser-cloud', 'cookie-import', importId ?? 'none'] as const,

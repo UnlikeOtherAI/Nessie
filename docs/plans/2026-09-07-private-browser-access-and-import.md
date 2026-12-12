@@ -1,6 +1,6 @@
 # Private browser access and selected-site import
 
-**Date:** 2026-09-07 · **Status:** temporary grant foundation and Chrome importer protocol in progress; no release claim.
+**Date:** 2026-09-07 · **Status:** Chrome importer protocol in progress; the run-bound temporary grant was removed on 2026-10-03 (an agent's sign-in now happens in the person's own browser); no release claim.
 
 This plan defines the private browser lane. It is separate from an agent's
 ordinary shared Browserbase context and from the dormant connected-Chrome tab
@@ -10,51 +10,58 @@ a general Chrome-reading capability.
 
 ## Decisions
 
-- A persistent private browser belongs to exactly one person and one agent.
-  Its context is a personal Browserbase connection's context, never a team or
-  organisation context. There is no team inheritance.
-- A temporary private grant is scoped immutably to one person, agent, thread,
-  selected HTTPS origins, and an expiry of at most fifteen minutes, bounded
-  further by the deployment's hard browser session TTL. The parked run id
-  changes once, atomically with card resolution, to its exact continuation;
-  that preserves one task's consent without granting a different run access.
-  Activation opens a fresh Browserbase session with no persistent context and
-  navigates only to the first approved origin, even for a newly connected
-  account. It never copies or writes back cookies. If a response is interrupted
-  after that exact session is linked, a retry while the original card is still
-  waiting returns that live unadopted session; it never creates a second one.
-- The worker validates the active grant, current private-home membership,
-  current explicit browser verb grants, and the actual current origin before
-  every read or action. Human identity-provider redirects stay private; they
-  never widen the agent's origin list. A grant prevents tab capture and a
-  revoked or expired grant cannot fall back to a durable jar in that run.
-- Cancellation, terminal handling, and expiry revoke the grant locally before
-  attempting provider release. An uncertain provider stop remains unavailable
-  to reuse until the tracked lifecycle confirms closure.
-- This foundation admits temporary personal browser state only for an owner's
-  private agent home or a system-managed agent's exact personal home. Shared
-  and team-agent conversations are refused; they never receive personal
-  cookies, browser observations, or credential-derived output.
+- A persistent personal browser belongs to exactly one person in one team
+  (since 2026-10-02 no longer to an agent): that person's personal agents and
+  the global agents use it, only in that person's private conversation with
+  them (`chooseBrowserSession`). It prefers the person's own Browserbase
+  account; another team's never reaches it.
+- An agent that needs a login asks for it with `browser_login_request`
+  (since 2026-10-03, replacing the run-bound temporary grant). The card names
+  the saved session the login belongs in — the one `browser_open` would
+  choose there — and is addressed to the person who asked. The person signs
+  in through their own direct browser on that session (below); Done, on the
+  card or in their browser, resumes the waiting run only once their login is
+  saved there and their browser is closed (`assertBrowserSignInDone`). The
+  agent's personal session still opens only in that person's private
+  conversation with a personal or global agent, so shared and team-agent
+  conversations never receive personal cookies, observations or
+  credential-derived output.
 - Human keyboard and pointer control follows the same private-home authority.
-  An unsigned team browser may remain observable for ordinary automation, but
-  nobody can take its controls and create a personal sign-in there.
-- A legacy shared team browser with any human login is quarantined. It cannot
+  An unsigned team browser — since 2026-10-02 the team's one team session —
+  may remain observable for ordinary automation; an agent's session there
+  takes no human input.
+- A person's direct browser (since 2026-10-02) is the one other place a
+  person drives: a live browser with no agent and no run, opened by that
+  person from their conversation with themselves on their personal session,
+  the team session or a private one. Only that person takes its controls,
+  only in that conversation, and only while the conversation's team is the
+  session's (`userMayClaimCloudBrowserSessionControl`, `selfConversationTeam`).
+  It is the doorway through which a person signs in on the team session, so
+  its claim carries the "shared with the whole team" confirmation below.
+- A team session takes a human login only with its signer's explicit "shared
+  with the whole team" confirmation (`recordAgentBrowserLogin`), recorded on
+  the login; that authority model is
+  [the team session](2026-10-01-personal-browser-grants-and-shared-profile.md).
+  A team session holding a login nobody confirmed is quarantined. It cannot
   be opened, adopted, observed, acted in, downloaded from, or used as a
   disclosure source until reset, even by its signer or a prior requester.
   Those people may see only recovery metadata and reset it. Unsigned shared
-  automation remains available; a future team-service credential needs its
-  own explicit authority model.
+  automation remains available.
+- A selected-site Chrome import lands in the requester's personal store in
+  the team the import was offered from; the offer records that team, because
+  the executor's upload carries none.
 - Long-lived created API keys are distinct from browser sessions. If a service
   displays one, the agent must pause and post the existing personal
   `vault_secret` card; the person copies it directly into that masked form and
-  the resumed run receives only the opaque reference. Ending or revoking the
-  browser grant never revokes a key the service issued; that key has its own
+  the resumed run receives only the opaque reference. Resetting a browser
+  session never revokes a key the service issued; that key has its own
   service-side lifetime and separate revoke path.
 - Human browser view and input remain mediated by Nessie, not provider live
   view URLs. This is what lets Nessie enforce the controller lease, private
   observations, and mobile keyboard input. A team may watch unsigned public
-  browsing, but only a person's exact private agent home can claim controls;
-  shared browsers never accept human input or sign-in.
+  browsing, but only a person's exact private agent home, or their own direct
+  browser, can claim controls; an agent's shared browser never accepts human
+  input or sign-in.
 - A Browserbase disconnect is a reversible local disable: Nessie deletes the
   encrypted key in the same transaction and marks its connection disabled,
   while retaining durable context rows and Browserbase-side sign-ins. It
@@ -68,8 +75,7 @@ a general Chrome-reading capability.
   A failed inline cleanup of an untracked, newly-created empty context is
   logged for Browserbase-dashboard recovery; no human login or run session has
   been attached at that point.
-- A fresh private session stores its own selected viewport. The launch card
-  chooses the current phone, tablet, or laptop preset, and a current private
+- A person's direct session stores its own selected viewport, and a current
   controller may resize only that session; its canvas applies the change on
   the existing CDP target so screenshots and pointer coordinates agree. Frame
   metadata reports that emulation size, not a scrollbar-reduced page layout.
@@ -77,15 +83,14 @@ a general Chrome-reading capability.
   the current authenticated canvas sends the resulting navigation. The same
   canvas lease and target checks therefore govern Home, address entry, and
   every other human navigation; HTTP routes never attach CDP to steer a page.
-- Start leaves an incompatible reply or dashboard route for the existing
-  Browser screen while retaining the card's exact thread as a structural query
-  parameter. The owner then presses the visible Take control control. Nessie
-  never auto-claims after Done: the adopted successor remains with the agent.
-- The model may request this lane only through the real
-  `browser_login_request` tool. It supplies selected HTTPS origins as structured
-  arguments. A generic `card_post` card or chat text cannot grant access or
-  imitate that request; if the tool is unavailable, the model directs the
-  owner to explicitly enable the required browser tools in Agents → Tools.
+- The card's link opens the person's conversation with themselves — the one
+  the server finds or makes for them — at its Browser tool with the named
+  session chosen. Nessie never claims controls for them: they press Take
+  control, which on the team session first asks the team question.
+- The model may ask for a sign-in only through the real
+  `browser_login_request` tool. A generic `card_post` card or chat text cannot
+  become one; if the tool is unavailable, the model directs the owner to
+  enable the agent's Browser.
 
 ## Production rollout preflight
 

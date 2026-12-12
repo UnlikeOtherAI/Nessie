@@ -9,11 +9,52 @@
  * that turn these facts into a layout live in `navigation/mobile-shell.ts`.
  */
 
+import {
+  INTERFACE_APP_BASE_PATH, INTERFACE_NATIVE_APP_SCHEMES, TeamInterfaceSchema, type InterfaceApp, type TeamInterface,
+} from '@nessie/schemas/team-interface'
+
+import { getBaseUrl } from './api-base-url'
+import { readDesktopPlatform } from './desktop'
+import { invokeDesktop } from './desktop-invoke'
+
 export type NativeShellInfo = {
+  teamPicker?: 1
+  channelsHome?: 1
+  channelPanels?: 1
+  menuColumns?: 1
+  chatApiOrigin?: string
+  chatPreview?: 2
+  /** This shell presents every phone screen, web ones included, in one system navigation stack. */
+  nativeStack?: 1
+  /**
+   * The Clients sections this build draws natively, by wire name
+   * (`NativeClientsSection`, navigation/native-clients-routes.ts).
+   */
+  nativeClients?: string[]
+  /**
+   * The Dev screens this build draws natively, by wire name
+   * (`NativeDevSection`, navigation/native-dev-routes.ts).
+   */
+  nativeDev?: string[]
+  projectShortcuts?: boolean
+  navigationTabs?: boolean
+  navigation?: 'sidebar' | 'tabs'
+  tabletToolbar?: boolean
   platform?: string
   formFactor?: 'ipad' | 'phone' | string
   /** Sections accepted by this installed shell's nessie:screen parser. */
   screenSections?: string[]
+  /** Whether this shell reports OS acceptance for hosted authorization URLs. */
+  connectorAuthorizationAcknowledgement?: boolean
+  /** This shell can finish account consent in its system authentication session. */
+  consentReturn?: boolean
+  /** Bounded byte export to the operating system save/share sheet. */
+  fileExport?: boolean
+  linkShare?: boolean
+  /** This installed app's own sign-in return; absent on shells older than Nessie Family's sign-in. */
+  authCallbackUrl?: string
+  /** Which installed app this is (`nessie` or `family`, its build variant); absent on older shells. */
+  app?: string
 }
 
 type NativeShellWindow = Window & {
@@ -32,6 +73,10 @@ export const isReactNativeWebView = (): boolean =>
 
 /** Send the selected UI language even on the sign-in screen, before account chrome exists. */
 export const publishNativeLanguage = (language: string): void => {
+  if (readDesktopPlatform() === 'macos') {
+    // Older installed wrappers can still load this admin; their standard menu stays usable.
+    void invokeDesktop('desktop_set_menu_language', { language }).catch(() => undefined)
+  }
   if (!isReactNativeWebView()) return
   ;(window as NativeShellWindow).ReactNativeWebView?.postMessage(
     JSON.stringify({ type: 'nessie:locale', language }),
@@ -42,8 +87,17 @@ export const publishNativeLanguage = (language: string): void => {
 // cache-busting URL instead of asking the hosted page to reload itself.
 export const requestNativeFullRefresh = (): void => {
   if (!isReactNativeWebView()) return
+  if (!window.dispatchEvent(new Event('nessie:admin-full-refresh', { cancelable: true }))) return
   ;(window as NativeShellWindow).ReactNativeWebView?.postMessage(
     JSON.stringify({ type: 'nessie:full-refresh' }),
+  )
+}
+
+/** Tell the native shell that EntryStageSurface has mounted so splash artwork can yield early. */
+export const publishNativeEntryReady = (): void => {
+  if (!isReactNativeWebView()) return
+  ;(window as NativeShellWindow).ReactNativeWebView?.postMessage(
+    JSON.stringify({ type: 'nessie:entry-ready' }),
   )
 }
 
@@ -59,4 +113,94 @@ export const readNativePendingPushPath = (): string | null => {
 export const readNativeShellInfo = (): NativeShellInfo | null => {
   if (typeof window === 'undefined') return null
   return (window as NativeShellWindow).__nessieNativeShell ?? null
+}
+
+const matchesNativeApi = (info: NativeShellInfo | null): boolean => {
+  if (!info?.chatApiOrigin) return false
+  try {
+    const api = new URL(getBaseUrl() || window.location.origin, window.location.origin)
+    return api.href === info.chatApiOrigin + '/'
+  } catch { return false }
+}
+
+/** Only hand chat to a build admitted to the same API as the signed-in admin. */
+export const supportsNativeChat = (info = readNativeShellInfo()): boolean =>
+  info?.chatPreview === 2 && matchesNativeApi(info)
+
+/**
+ * The shell owns the motion between screens and draws the navigation bars;
+ * the page hands each screen over instead of sliding its own layers
+ * (`navigation/native-stack.ts`). A phone has one stack for everything. An
+ * iPad has the section's list in a column of its own and a stack beside it.
+ */
+export const nativeStackForm = (
+  info = readNativeShellInfo(), scope: NativeStackScope | boolean = false,
+): 'phone' | 'pad' | 'phone-split' | null => {
+  if (!info) return null
+  const clients = (scope === true || scope === 'clients') && supportsNativeClientsStack(info)
+  const dev = scope === 'dev' && supportsNativeDevStack(info)
+  if (info.formFactor === 'large-phone-landscape') return clients ? 'phone-split' : null
+  if (!(info.nativeStack === 1 && supportsNativeChat(info)) && !clients && !dev) return null
+  return info.formFactor === 'phone' ? 'phone' : info.formFactor === 'ipad' ? 'pad' : null
+}
+
+/** The section a regular build hands over without the chat preview: Clients, or Dev. */
+export type NativeStackScope = 'clients' | 'dev'
+
+export const supportsNativeStack = (info = readNativeShellInfo()): boolean => nativeStackForm(info) !== null
+
+/** Regular iOS builds can hand over Clients without enabling the chat preview. */
+export const supportsNativeClientsStack = (info = readNativeShellInfo()): boolean =>
+  info?.app === 'nessie' && info.platform === 'ios'
+  && (info.formFactor === 'phone' || info.formFactor === 'ipad' || info.formFactor === 'large-phone-landscape')
+  && Array.isArray(info.nativeClients) && info.nativeClients.some(section => typeof section === 'string')
+  && matchesNativeApi(info)
+
+/**
+ * A build that hands Clients over can hand Dev over the same way, on a phone
+ * held upright and on an iPad. A turned phone shows Dev on the page: only
+ * Clients has a column of its own there.
+ */
+export const supportsNativeDevStack = (info = readNativeShellInfo()): boolean =>
+  supportsNativeClientsStack(info) && info?.formFactor !== 'large-phone-landscape'
+  && Array.isArray(info?.nativeDev) && info.nativeDev.some(section => typeof section === 'string')
+
+/** The Dev screens an installed build draws as native screens; none where it cannot hand Dev over. */
+export const nativeDevSections = (info = readNativeShellInfo()): ReadonlySet<string> => {
+  if (!info || !Array.isArray(info.nativeDev)) return new Set()
+  // An Android phone draws its native pages over the page, in the chat preview; iOS pushes them in its stack.
+  const previewPages = info.app === 'nessie' && info.platform === 'android' && info.formFactor === 'phone'
+    && supportsNativeChat(info)
+  if (!previewPages && !nativeStackForm(info, 'dev')) return new Set()
+  return new Set(info.nativeDev.filter((section): section is string => typeof section === 'string'))
+}
+
+/**
+ * The Clients sections an installed build draws as native screens. Only a build
+ * that hands chat to the same API and presents the native stack is trusted with
+ * them, so an older or mismatched shell keeps every Clients page on the web.
+ */
+export const nativeClientsSections = (info = readNativeShellInfo()): ReadonlySet<string> => {
+  if (!info || !Array.isArray(info.nativeClients) || !nativeStackForm(info, true)) {
+    return new Set()
+  }
+  return new Set(info.nativeClients.filter((section): section is string => typeof section === 'string'))
+}
+
+/**
+ * The interface app an installed app is: Nessie Family is the family
+ * address's app, served from its folder, wherever its WebView's document came
+ * from (the address itself, the cached release or the dev server). Nessie,
+ * and shells that name no app, are null.
+ */
+export const nativeInterfaceApp = (info: NativeShellInfo | null = readNativeShellInfo()): InterfaceApp | null => {
+  const parsed = TeamInterfaceSchema.safeParse(info?.app)
+  return parsed.success && INTERFACE_NATIVE_APP_SCHEMES[parsed.data]
+    ? { interface: parsed.data, basePath: INTERFACE_APP_BASE_PATH } : null
+}
+
+/** The installed mobile app's team scope. Older shells never declared an app. */
+export const nativeTeamInterface = (info: NativeShellInfo | null = readNativeShellInfo()): TeamInterface | null => {
+  if (info?.app === 'nessie') return 'work'
+  return nativeInterfaceApp(info)?.interface ?? null
 }

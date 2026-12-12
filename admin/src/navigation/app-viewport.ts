@@ -7,9 +7,19 @@ import { useEffect } from 'react'
 export const APP_HEIGHT_PROPERTY = '--app-live-height'
 export const APP_TOP_PROPERTY = '--app-viewport-top'
 
+// The iOS app's native frame already ends at a docked keyboard's top edge
+// (mobile/src/lib/keyboard-overlap.ts), so there is nothing left for the page to
+// fit. A floating iPad keyboard leaves the frame full height, yet WebKit still
+// shrinks and pans the visual viewport for it; following that would lift the
+// whole shell above a keyboard that covers nothing of it.
+const ownsViewportNatively = (win: Window): boolean => {
+  const shell = (win as Window & { __nessieNativeShell?: { platform?: string } }).__nessieNativeShell
+  return 'ReactNativeWebView' in win && shell?.platform === 'ios'
+}
+
 export const attachAppViewport = (win: Window = window): (() => void) => {
   const viewport = win.visualViewport
-  if (!viewport) return () => {}
+  if (!viewport || ownsViewportNatively(win)) return () => {}
 
   const root = win.document.documentElement
   const previousHeight = root.style.getPropertyValue(APP_HEIGHT_PROPERTY)

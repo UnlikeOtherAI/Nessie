@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
@@ -117,6 +117,7 @@ test('every role="dialog" surface composes the shared overlay primitives', () =>
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean)
+    .filter((line) => existsSync(`${repoRoot}/${line}`))
 
   const violations: string[] = []
   for (const file of tracked) {

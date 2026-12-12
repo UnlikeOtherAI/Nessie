@@ -1,0 +1,163 @@
+{
+  "purpose": {
+    "title": "Mihin projekteja tarvitaan",
+    "text": [
+      "Projekti kokoaa taulut, liput, asiakirjat, keskustelut ja kojelaudat yhteen työhön."
+    ]
+  },
+  "where": {
+    "title": "Mistä ne löytyvät",
+    "items": [
+      "<strong>Projektit</strong> päänavigoinnissa listaa tiimisi projektit. Laajenna yksi päästäksesi sen <strong>Yleiskatsaukseen</strong>, <strong>Tauluihin</strong>, <strong>Dokumentteihin</strong>, <strong>Kojelautoihin</strong> ja <strong>Asetuksiin</strong>.",
+      "<strong>Selaa kaikkia projekteja</strong> luettelon alla näyttää nykyisen tiimisi projektit, mukaan lukien julkiset projektit, joihin et ole liittynyt.",
+      "<strong>Uusi projekti</strong> luettelon alla ja <strong>Luo uusi</strong> → <strong>Projekti</strong> aloittavat uuden.",
+      "Käytä puhelimessa laajennettua projektia <strong>Projektit</strong> -kohdassa sen osion valitsemiseen."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "text": [
+      "Sinun pitää olla kirjautunut tiimiin. Projekti kuuluu tiimiin, jossa työskentelet, eikä mitään siinä näytetä muille tiimeille.",
+      "Avaa kutsusähköposti, hyväksy kutsu ja jatka Nessieen. Kirjaudu sisään pyydettäessä; Nessie avaa sinut kutsuneen tiimin."
+    ]
+  },
+  "create": {
+    "title": "Luo projekti",
+    "steps": [
+      "Valitse <strong>Projektit</strong>-kohdasta <strong>Uusi projekti</strong>.",
+      "Anna sille <strong>Nimi</strong>.",
+      "Valitse sen <strong>Näkyvyys</strong>: <strong>Julkinen</strong> tai <strong>Suojattu</strong>. Voit muuttaa tätä myöhemmin.",
+      "Valitse <strong>Luo projekti</strong>."
+    ],
+    "after": [
+      "Uudessa projektissa on yksi taulu, <strong>Päätaulu</strong>, sarakkeineen Tehtävänä, Työn alla, Tarkistus ja Valmis sekä tikettityypeineen Bug, Feature ja Epic. Nimeä minkä tahansa uudelleen tai muuta niitä; katso <boards>Taulut ja tiketit</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Yleiskatsaus",
+    "text": [
+      "<strong>Yleiskatsaus</strong> on projektin etusivu. Sen ruudut avaavat <strong>Palvelut</strong>, <strong>Dokumentit</strong>, <strong>Hallintapaneelit</strong>, <strong>Kanavat</strong>, <strong>Ihmiset</strong> ja <strong>Asetukset</strong>."
+    ]
+  },
+  "people": {
+    "title": "Henkilöt ja näkyvyys",
+    "text": [
+      "Jäsenet ovat projektissa työskentelevät ihmiset. Kuka tahansa jäsen sekä mikä tahansa organisaation omistaja tai ylläpitäjä voi muuttaa projektia: sen asetuksia, henkilöitä, tauluja, sarakkeita ja kenttiä."
+    ]
+  },
+  "addPeople": {
+    "title": "Lisää tai poista henkilöitä",
+    "steps": [
+      "Avaa projektin <strong>Asetukset</strong> ja valitse <strong>Henkilöt</strong>. <strong>Jäsenet</strong> useimpien projektisivujen yläreunassa avaa saman luettelon.",
+      "Kohdassa <strong>Lisää tähän projektiin</strong> etsi henkilö ja valitse <strong>Lisää</strong>.",
+      "Poistaaksesi jonkun valitse hänen nimensä vierestä <strong>Poista projektista</strong>."
+    ],
+    "after": [
+      "Jos projekti peilaa tiimin kirjautumispalveluntarjoajastasi, sen henkilöitä hallitaan siellä, ja luettelo kertoo sen."
+    ]
+  },
+  "visibility": {
+    "title": "Julkinen tai suojattu",
+    "items": [
+      "<strong>Julkinen</strong> antaa nykyisen tiimin ihmisille pääsyn projektiin sen sisällön luvalla.",
+      "<strong>Suojattu</strong> antaa pääsyn projektin jäsenille ja organisaatioiden omistajille ja järjestelmänvalvojille nykyisessä tiimissä. Jos et ole liittynyt, käytä <strong>Hakua</strong> etsiäksesi projektia nimellä. Tuloksessa voi näkyä nimi, kuvaus ja jäsenet, jotta tiedät keneltä kysyä."
+    ],
+    "after": [
+      "Muuta sitä kohdassa <strong>Asetukset</strong> → <strong>Yleiset</strong> → <strong>Näkyvyys</strong>. Sivu kertoo, mitä muutos tarkoittaa heti kun teet sen."
+    ]
+  },
+  "agents": {
+    "title": "Agentit projektissa",
+    "text": [
+      "Agentit eivät ole jäseniä; ne työskentelevät projektissa sen kautta, mitä annat niille. Anna tiketti agentille, lisää agentti yhdelle projektin kanavista tai anna Project Managerin asettaa taulu, jotta agentit poimivat työtä itsenäisesti. <boards>Taulut ja tiketit</boards> selittää jokaisen.",
+      "Koodaustyö, jonka agentit tekevät tietokoneillasi, on kuvattu kohdassa <development>Kehitys</development>. Projektin kanssa jaetut tietokoneet on listattu kohdassa <strong>Asetukset</strong> → <strong>Koneet</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Dokumentit, keskustelut ja kojelaudat",
+    "items": [
+      "Valitse <strong>Dokumentit</strong> projektin alta sivupalkista tai sen <strong>Yleiskatsaus</strong>-ruudusta selataksesi sen muistiinpanoja, laskentataulukoita, tiedostoja ja kansioita. Katso <documents>Asiakirjat</documents>, jos haluat työskennellä niiden kanssa.",
+      "<strong>Kanavat</strong> yleiskatsauksessa avaa projektin vilkkaimman keskustelun. Lisätäksesi kanavan mene päänavigoinnin <strong>Kanavat</strong>-kohtaan, avaa projektin rivin valikko ja valitse <strong>Lisää kanava projektiin</strong>.",
+      "<strong>Kojelaudat</strong> näyttää elävät luvut projektiin yhdistetyistä palveluista. Aloita <strong>Tyhjästä kojelaudasta</strong> tai kuvaile haluamasi <strong>Kysy Dashboard Designerilta</strong>; katso <dashboards>Kojelaudat</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Nimi, kuvaus ja kuva",
+    "text": [
+      "Muuta <strong>Asetukset</strong> → <strong>Yleiset</strong> -kohdassa projektin <strong>nimi</strong>, <strong>Kuvaus</strong> tai <strong>Projektin kuva</strong>. Valitse emoji tai lähetä kuva. Muutokset tallentuvat sitä mukaa, kun teet niitä."
+    ]
+  },
+  "shortcut": {
+    "title": "Lisää pikakuvake",
+    "steps": [
+      "Avaa projektin <strong>Asetukset</strong> → <strong>Yleiset</strong>.",
+      "Kytke <strong>Lisää sivupalkkiin/välilehtipalkkiin</strong> päälle."
+    ],
+    "after": [
+      "Projekti saa oman merkinnän sivupalkkiin tai puhelimen välilehtipalkkiin. Poista se kääntämällä kytkin pois päältä tai järjestä se uudelleen kohdassa <strong>Ulkoasu</strong> → <strong>Osiot</strong>. Valitse puhelimessa <strong>Lisää</strong>, jos välilehtipalkki on täynnä.",
+      "Jokainen, joka voi avata projektin, voi määrittää oman pikakuvakkeensa. Arkistoitu projekti tai projekti, johon menetät käyttöoikeuden, putoaa navigaatiosta."
+    ]
+  },
+  "archive": {
+    "title": "Arkistoi projekti",
+    "steps": [
+      "Avaa <strong>Projektit</strong>-kohdassa projektin rivin valikko.",
+      "Valitse <strong>Arkistoi projekti</strong> ja vahvista painamalla <strong>Arkistoi projekti</strong>."
+    ],
+    "after": [
+      "Arkistoitu projekti siirtyy <strong>Arkistoidut projektit</strong> -kohtaan luettelon alareunaan. Kaikki siinä voi yhä lukea, mutta kukaan ei voi muokata sitä tai lisätä dokumentteja, tauluja tai kojelautoja, ja sen kojelaudat säilyttävät datansa. Palauttaaksesi sen avaa rivin valikko siellä ja valitse <strong>Palauta</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Poista projekti",
+    "steps": [
+      "Avaa projektin <strong>Asetukset</strong> → <strong>Yleiset</strong>.",
+      "Kohdassa <strong>Poista projekti</strong> valitse <strong>Poista projekti</strong> ja sitten <strong>Poista</strong>."
+    ],
+    "after": [
+      "Poistamista ei voi perua. Nessie kieltäytyy, kun projektissa on yhä dokumentteja tai siihen jaettuja tietokoneita, ja linkittää jokaiseen, joten mitään ei katoa vahingossa. Tiimiä peilaavaa projektia ei voi poistaa. Kun haluat vain saada sen pois tieltä, arkistoi se sen sijaan. Kun olet siirtänyt tai poistanut jäljellä olevat asiakirjat, yritä poistaa projekti uudelleen."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "items": [
+      "<strong>Jäsen</strong>: projektiin lisätty henkilö. Jäsenet voivat muuttaa sitä.",
+      "<strong>Julkinen</strong> ja <strong>Suojattu</strong>: kuka voi avata projektin, kuten edellä.",
+      "<strong>Tähditty</strong>: projektit, jotka olet tähdittänyt; ne ovat listasi yläosassa.",
+      "<strong>Arkistoitu</strong>: vain luettavissa, kunnes joku palauttaa sen."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Projekti kuuluu yhteen tiimiin. Organisaation tiimit ovat erillisiä: toinen tiimi ei koskaan näe projektejasi, ei edes sen ylläpitäjät.",
+      "Vain jäsenet sekä organisaation omistajat ja ylläpitäjät voivat muuttaa projektia. Kaikki muut, jotka voivat avata sen, voivat lukea sen ja työskennellä heille annettujen tikettien parissa."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Projektin yleiskatsaus: Projektit-luettelo vasemmalla, projekti laajennettuna kohtiin Yleiskatsaus, Taulut, Dokumentit, Kojelaudat ja Asetukset, ja oikealla laatat Tauluille, Dokumenteille, Kojelaudoille, Kanaville, Henkilöille ja Asetuksille henkilön työn ja uusimpien dokumenttien yläpuolella.",
+      "caption": "Projektin yleiskatsaus, sen osiot Projektit-luettelossa."
+    },
+    "create": {
+      "alt": "Luo projekti -ikkuna, jossa on Nimi-kenttä, Näkyvyys-valinta asetettuna Julkiseksi ja painike Luo projekti.",
+      "caption": "Projektin luominen."
+    },
+    "people": {
+      "alt": "Projektin Henkilöt-asetukset: kolme jäsentä sähköpostiosoitteineen ja poistopainikkeineen, ja niiden alla Lisää tähän projektiin painikkeella Lisää.",
+      "caption": "Asetukset → Henkilöt."
+    },
+    "archive": {
+      "alt": "Ikkuna nimeltään Arkistoi Spring menu launch? selittää, että kaikkea voi yhä selata, mutta kukaan ei voi muokata, ja painikkeina Peruuta ja Arkistoi projekti.",
+      "caption": "Arkistointi pitää kaiken luettavana."
+    }
+  },
+  "activity": {
+    "title": "Etsi viimeisimmät työt ja asiakirjat",
+    "items": [
+      "Avaa <strong>Yleiskatsaus</strong> ja katso laattojen alle. <strong>Työsi</strong> näyttää sinulle määrätyt avoimet liput. Jos sinulla ei ole niitä, luettelossa näkyy <strong>Tehtävä</strong>-liput, jos sellaisia ​​on, ja sitten <strong>Avoin työ</strong>.",
+      "Valitse lippu avataksesi sen omalla taulullaan. Käytä listan yläpuolella olevien taulujen nimiä nähdäksesi loput työt. <strong>Myöhässä</strong>, <strong>Kiireellinen</strong>, <strong>Epäonnistunut</strong> ja <strong>Odottaa hyväksyntää</strong> merkitsevät huomiota vaativat työt.",
+      "<strong>Viimeisimmät asiakirjat</strong> näyttää viimeksi muutetut asiakirjat. Valitse yksi avataksesi sen tai valitse <strong>Dokumentit</strong> selataksesi projektin kansioita."
+    ]
+  }
+}

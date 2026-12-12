@@ -1,0 +1,206 @@
+Source: https://github.com/UnlikeOtherAI/Nessie/actions/runs/38961530228/job/117177822952
+Full fetched job log retained at .nessie/ci-17a-other-job.log during verification.
+
+4191: 2026-10-16T20:23:27.5643029Z   duration_ms: 9.678892
+4192: 2026-10-16T20:23:27.5643442Z   type: 'test'
+4193: 2026-10-16T20:23:27.5643783Z   ...
+4194: 2026-10-16T20:23:27.5644383Z # Subtest: 410 Gone → not ok, deadToken true
+4195: 2026-10-16T20:23:27.5645060Z ok 42 - 410 Gone → not ok, deadToken true
+4196: 2026-10-16T20:23:27.5645726Z   ---
+4197: 2026-10-16T20:23:27.5646010Z   duration_ms: 1.847272
+4198: 2026-10-16T20:23:27.5646335Z   type: 'test'
+4199: 2026-10-16T20:23:27.5646635Z   ...
+4200: 2026-10-16T20:23:27.5647156Z # Subtest: 404 Not Found → deadToken true
+4201: 2026-10-16T20:23:27.5648210Z ok 43 - 404 Not Found → deadToken true
+4202: 2026-10-16T20:23:27.5648701Z   ---
+4203: 2026-10-16T20:23:27.5649405Z   duration_ms: 1.407951
+4204: 2026-10-16T20:23:27.5649823Z   type: 'test'
+4205: 2026-10-16T20:23:27.5650549Z   ...
+4206: 2026-10-16T20:23:27.5651680Z # Subtest: 429 Too Many Requests → not ok but NOT a dead token
+4207: 2026-10-16T20:23:27.5652873Z ok 44 - 429 Too Many Requests → not ok but NOT a dead token
+4208: 2026-10-16T20:23:27.5653423Z   ---
+4209: 2026-10-16T20:23:27.5653967Z   duration_ms: 1.330165
+4210: 2026-10-16T20:23:27.5654370Z   type: 'test'
+4211: 2026-10-16T20:23:27.5654716Z   ...
+4212: 2026-10-16T20:23:27.5655660Z # Subtest: request carries VAPID auth, aes128gcm encoding, TTL and a binary body
+4213: 2026-10-16T20:23:27.5656884Z ok 45 - request carries VAPID auth, aes128gcm encoding, TTL and a binary body
+4214: 2026-10-16T20:23:27.5658844Z   ---
+4215: 2026-10-16T20:23:27.5659238Z   duration_ms: 1.645173
+4216: 2026-10-16T20:23:27.5659645Z   type: 'test'
+4217: 2026-10-16T20:23:27.5659974Z   ...
+4218: 2026-10-16T20:23:27.5660558Z # Subtest: network error → status 0, not a dead token
+4219: 2026-10-16T20:23:27.5661251Z ok 46 - network error → status 0, not a dead token
+4220: 2026-10-16T20:23:27.5661709Z   ---
+4221: 2026-10-16T20:23:27.5662013Z   duration_ms: 1.305028
+4222: 2026-10-16T20:23:27.5662369Z   type: 'test'
+4223: 2026-10-16T20:23:27.5662677Z   ...
+4224: 2026-10-16T20:23:27.5663187Z # Subtest: constructing with an invalid subject throws early
+4225: 2026-10-16T20:23:27.5663930Z ok 47 - constructing with an invalid subject throws early
+4226: 2026-10-16T20:23:27.5664456Z   ---
+13016: 2026-10-16T20:23:54.9387189Z   type: 'test'
+13017: 2026-10-16T20:23:54.9387343Z   ...
+13018: 2026-10-16T20:23:54.9388207Z # Subtest: Knowledge Finder exposes Tree, Columns and List views
+13019: 2026-10-16T20:23:54.9388689Z not ok 1383 - Knowledge Finder exposes Tree, Columns and List views
+13020: 2026-10-16T20:23:54.9388846Z   ---
+13021: 2026-10-16T20:23:54.9389039Z   duration_ms: 14.597383
+13022: 2026-10-16T20:23:54.9389207Z   type: 'test'
+13023: 2026-10-16T20:23:54.9389801Z   location: '/home/runner/work/Nessie/Nessie/admin/test/knowledge-finder-tree.test.ts:1:464'
+13024: 2026-10-16T20:23:54.9390041Z   failureType: 'testCodeFailure'
+13025: 2026-10-16T20:23:54.9390212Z   error: |-
+13026: 2026-10-16T20:23:54.9390974Z     The input did not match the regular expression /const treeView = !scopeReadFailed && view === 'tree' && !single\n/. Input:
+13027: 2026-10-16T20:23:54.9391119Z     
+13028: 2026-10-16T20:23:54.9391626Z     "import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'\n" +
+13029: 2026-10-16T20:23:54.9392032Z       "import { useLocation, useNavigate } from 'react-router-dom'\n" +
+13030: 2026-10-16T20:23:54.9392558Z       "import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'\n" +
+13031: 2026-10-16T20:23:54.9392726Z       'import {\n' +
+13032: 2026-10-16T20:23:54.9392946Z       '  useKnowledgeRoot,\n' +
+13033: 2026-10-16T20:23:54.9393137Z       '  useLatestPages,\n' +
+13034: 2026-10-16T20:23:54.9393363Z       '  useSharedWithMe,\n' +
+13035: 2026-10-16T20:23:54.9393539Z       '  virtualRows,\n' +
+13036: 2026-10-16T20:23:54.9393890Z       "} from '../../../../facades/knowledge/finder-hooks'\n" +
+13037: 2026-10-16T20:23:54.9394307Z       "import { getCookie, setCookie } from '../../../../lib/storage'\n" +
+13038: 2026-10-16T20:23:54.9394793Z       "import { useNavigationLayout } from '../../../../navigation/mobile-shell'\n" +
+13039: 2026-10-16T20:23:54.9395205Z       "import { useTabParam } from '../../../../navigation/useTabParam'\n" +
+13040: 2026-10-16T20:23:54.9395785Z       "import { ColumnBrowserColumn } from '../../../shared/column-browser/ColumnBrowserColumn'\n" +
+13041: 2026-10-16T20:23:54.9396177Z       "import { ScreenHeader } from '../../../shared/ScreenHeader'\n" +
+13042: 2026-10-16T20:23:54.9396789Z       "import { ColumnBrowserViewport } from '../../../shared/column-browser/ColumnBrowserViewport'\n" +
+13249: 2026-10-16T20:23:54.9472526Z       '    (level: FinderFolderLevel, pag'... 15563 more characters
+13250: 2026-10-16T20:23:54.9472673Z     
+13251: 2026-10-16T20:23:54.9472846Z   code: 'ERR_ASSERTION'
+13252: 2026-10-16T20:23:54.9473023Z   name: 'AssertionError'
+13253: 2026-10-16T20:23:54.9473173Z   expected:
+13254: 2026-10-16T20:23:54.9473336Z   actual: |-
+13255: 2026-10-16T20:23:54.9473816Z     import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+13256: 2026-10-16T20:23:54.9474175Z     import { useLocation, useNavigate } from 'react-router-dom'
+13257: 2026-10-16T20:23:54.9474645Z     import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
+13258: 2026-10-16T20:23:54.9474804Z     import {
+13259: 2026-10-16T20:23:54.9474984Z       useKnowledgeRoot,
+13260: 2026-10-16T20:23:54.9475164Z       useLatestPages,
+13261: 2026-10-16T20:23:54.9475336Z       useSharedWithMe,
+13262: 2026-10-16T20:23:54.9475507Z       virtualRows,
+13263: 2026-10-16T20:23:54.9475816Z     } from '../../../../facades/knowledge/finder-hooks'
+13264: 2026-10-16T20:23:54.9476176Z     import { getCookie, setCookie } from '../../../../lib/storage'
+13265: 2026-10-16T20:23:54.9476622Z     import { useNavigationLayout } from '../../../../navigation/mobile-shell'
+13266: 2026-10-16T20:23:54.9477005Z     import { useTabParam } from '../../../../navigation/useTabParam'
+13267: 2026-10-16T20:23:54.9477862Z     import { ColumnBrowserColumn } from '../../../shared/column-browser/ColumnBrowserColumn'
+13268: 2026-10-16T20:23:54.9478218Z     import { ScreenHeader } from '../../../shared/ScreenHeader'
+13269: 2026-10-16T20:23:54.9478794Z     import { ColumnBrowserViewport } from '../../../shared/column-browser/ColumnBrowserViewport'
+13270: 2026-10-16T20:23:54.9479104Z     import { useKnowledge } from '../KnowledgeProvider'
+13271: 2026-10-16T20:23:54.9479424Z     import { useOpenDocument } from '../useOpenDocument'
+13843: 2026-10-16T20:23:54.9662315Z     
+13844: 2026-10-16T20:23:54.9662481Z   operator: 'match'
+13845: 2026-10-16T20:23:54.9662635Z   stack: |-
+13846: 2026-10-16T20:23:54.9663358Z     TestContext.<anonymous> (/home/runner/work/Nessie/Nessie/admin/test/knowledge-finder-tree.test.ts:21:10)
+13847: 2026-10-16T20:23:54.9663652Z     Test.runInAsyncScope (node:async_hooks:214:14)
+13848: 2026-10-16T20:23:54.9663948Z     Test.run (node:internal/test_runner/test:1047:25)
+13849: 2026-10-16T20:23:54.9664406Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+13850: 2026-10-16T20:23:54.9664552Z   ...
+13851: 2026-10-16T20:23:54.9665187Z # Subtest: Tree owns the adjacent document pane while other views keep full-surface detail
+13852: 2026-10-16T20:23:54.9665807Z ok 1384 - Tree owns the adjacent document pane while other views keep full-surface detail
+13853: 2026-10-16T20:23:54.9665959Z   ---
+13854: 2026-10-16T20:23:54.9666124Z   duration_ms: 0.839067
+13855: 2026-10-16T20:23:54.9666356Z   type: 'test'
+13856: 2026-10-16T20:23:54.9666508Z   ...
+13857: 2026-10-16T20:23:54.9667204Z # Subtest: Tree runs its menu column the full height, with the header and strip over the reading pane
+13858: 2026-10-16T20:23:54.9668075Z ok 1385 - Tree runs its menu column the full height, with the header and strip over the reading pane
+13859: 2026-10-16T20:23:54.9668230Z   ---
+13860: 2026-10-16T20:23:54.9668400Z   duration_ms: 2.831229
+13861: 2026-10-16T20:23:54.9668551Z   type: 'test'
+13862: 2026-10-16T20:23:54.9668701Z   ...
+13863: 2026-10-16T20:23:54.9669741Z # Subtest: a project’s Docs tab in Tree draws no tree: its documents are the Projects menu’s Docs row
+13864: 2026-10-16T20:23:54.9670571Z ok 1386 - a project’s Docs tab in Tree draws no tree: its documents are the Projects menu’s Docs row
+13865: 2026-10-16T20:23:54.9670714Z   ---
+14143: 2026-10-16T20:23:54.9770260Z   type: 'test'
+14144: 2026-10-16T20:23:54.9770410Z   ...
+14145: 2026-10-16T20:23:54.9771150Z # Subtest: a live cache scope change cannot persist the previous entitlement content under the new scope
+14146: 2026-10-16T20:23:54.9771921Z not ok 1433 - a live cache scope change cannot persist the previous entitlement content under the new scope
+14147: 2026-10-16T20:23:54.9772064Z   ---
+14148: 2026-10-16T20:23:54.9772239Z   duration_ms: 3.899816
+14149: 2026-10-16T20:23:54.9772396Z   type: 'test'
+14150: 2026-10-16T20:23:54.9772962Z   location: '/home/runner/work/Nessie/Nessie/admin/test/live-entitlements.test.ts:1:5944'
+14151: 2026-10-16T20:23:54.9773182Z   failureType: 'testCodeFailure'
+14152: 2026-10-16T20:23:54.9773340Z   error: |-
+14153: 2026-10-16T20:23:54.9773591Z     Expected values to be strictly equal:
+14154: 2026-10-16T20:23:54.9773768Z     + actual - expected
+14155: 2026-10-16T20:23:54.9773906Z     
+14156: 2026-10-16T20:23:54.9774061Z     + undefined
+14157: 2026-10-16T20:23:54.9774231Z     - 'reduced-role'
+14158: 2026-10-16T20:23:54.9774371Z     
+14159: 2026-10-16T20:23:54.9774538Z   code: 'ERR_ASSERTION'
+14160: 2026-10-16T20:23:54.9774710Z   name: 'AssertionError'
+14161: 2026-10-16T20:23:54.9774890Z   expected: 'reduced-role'
+14162: 2026-10-16T20:23:54.9775058Z   operator: 'strictEqual'
+14163: 2026-10-16T20:23:54.9775212Z   stack: |-
+14164: 2026-10-16T20:23:54.9775887Z     TestContext.<anonymous> (/home/runner/work/Nessie/Nessie/admin/test/live-entitlements.test.ts:159:12)
+14165: 2026-10-16T20:23:54.9776189Z     Test.runInAsyncScope (node:async_hooks:214:14)
+14166: 2026-10-16T20:23:54.9776484Z     Test.run (node:internal/test_runner/test:1047:25)
+14167: 2026-10-16T20:23:54.9776967Z     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+14168: 2026-10-16T20:23:54.9777119Z   ...
+14169: 2026-10-16T20:23:54.9777982Z # Subtest: only accepts Browserbase disconnect notices from the live iframe currently on screen
+14170: 2026-10-16T20:23:54.9778649Z ok 1434 - only accepts Browserbase disconnect notices from the live iframe currently on screen
+14171: 2026-10-16T20:23:54.9778806Z   ---
+14172: 2026-10-16T20:23:54.9778974Z   duration_ms: 0.52432
+14173: 2026-10-16T20:23:54.9779134Z   type: 'test'
+14174: 2026-10-16T20:23:54.9779272Z   ...
+14175: 2026-10-16T20:23:54.9780046Z # Subtest: readLivenessSignature ignores the viewer’s own messages
+14176: 2026-10-16T20:23:54.9780611Z ok 1435 - readLivenessSignature ignores the viewer’s own messages
+14177: 2026-10-16T20:23:54.9780756Z   ---
+14178: 2026-10-16T20:23:54.9780928Z   duration_ms: 0.510935
+14179: 2026-10-16T20:23:54.9781089Z   type: 'test'
+14180: 2026-10-16T20:23:54.9781426Z   ...
+14181: 2026-10-16T20:23:54.9781964Z # Subtest: readLivenessSignature takes the newest message from anyone else
+14182: 2026-10-16T20:23:54.9782609Z ok 1436 - readLivenessSignature takes the newest message from anyone else
+14183: 2026-10-16T20:23:54.9782760Z   ---
+75565: 2026-10-16T20:28:32.7574432Z   type: 'test'
+75566: 2026-10-16T20:28:32.7574520Z   ...
+75567: 2026-10-16T20:28:32.7574799Z # Subtest: every /org/me reader is readUoaOrgMe or a justified exception
+75568: 2026-10-16T20:28:32.7575076Z not ok 735 - every /org/me reader is readUoaOrgMe or a justified exception
+75569: 2026-10-16T20:28:32.7575172Z   ---
+75570: 2026-10-16T20:28:32.7575278Z   duration_ms: 146.474543
+75571: 2026-10-16T20:28:32.7575377Z   type: 'test'
+75572: 2026-10-16T20:28:32.7575757Z   location: '/home/runner/work/Nessie/Nessie/packages/runtime/test/uoa-org-me-readers.test.ts:1:1530'
+75573: 2026-10-16T20:28:32.7575899Z   failureType: 'testCodeFailure'
+75574: 2026-10-16T20:28:32.7575996Z   error: |-
+75575: 2026-10-16T20:28:32.7576446Z     a new `/org/me` caller must go through `readUoaOrgMe` so concurrent requests share one UOA read (UOA incident 2026-09-26)
+75576: 2026-10-16T20:28:32.7576549Z     + actual - expected
+75577: 2026-10-16T20:28:32.7576709Z     
+75578: 2026-10-16T20:28:32.7576807Z       [
+75579: 2026-10-16T20:28:32.7577003Z         'api/src/services/executor-pairing-identity.ts',
+75580: 2026-10-16T20:28:32.7577236Z     -   'api/src/services/uoa-directory-refresh.ts',
+75581: 2026-10-16T20:28:32.7577397Z         'api/src/services/uoa-team-directory.ts',
+75582: 2026-10-16T20:28:32.7577744Z         'packages/runtime/src/uoa-org-me.ts'
+75583: 2026-10-16T20:28:32.7577843Z       ]
+75584: 2026-10-16T20:28:32.7577938Z     
+75585: 2026-10-16T20:28:32.7578154Z   code: 'ERR_ASSERTION'
+75586: 2026-10-16T20:28:32.7578266Z   name: 'AssertionError'
+75587: 2026-10-16T20:28:32.7578358Z   expected:
+75588: 2026-10-16T20:28:32.7578556Z     0: 'api/src/services/executor-pairing-identity.ts'
+75589: 2026-10-16T20:28:32.7578732Z     1: 'api/src/services/uoa-directory-refresh.ts'
+75590: 2026-10-16T20:28:32.7578897Z     2: 'api/src/services/uoa-team-directory.ts'
+75591: 2026-10-16T20:28:32.7579045Z     3: 'packages/runtime/src/uoa-org-me.ts'
+75592: 2026-10-16T20:28:32.7579140Z   actual:
+75593: 2026-10-16T20:28:32.7579326Z     0: 'api/src/services/executor-pairing-identity.ts'
+75594: 2026-10-16T20:28:32.7579481Z     1: 'api/src/services/uoa-team-directory.ts'
+75595: 2026-10-16T20:28:32.7579623Z     2: 'packages/runtime/src/uoa-org-me.ts'
+75596: 2026-10-16T20:28:32.7579742Z   operator: 'deepStrictEqual'
+75597: 2026-10-16T20:28:32.7579839Z   stack: |-
+75598: 2026-10-16T20:28:32.7580281Z     TestContext.<anonymous> (/home/runner/work/Nessie/Nessie/packages/runtime/test/uoa-org-me-readers.test.ts:60:10)
+75599: 2026-10-16T20:28:32.7580448Z     Test.runInAsyncScope (node:async_hooks:214:14)
+75600: 2026-10-16T20:28:32.7580624Z     Test.run (node:internal/test_runner/test:1047:25)
+75601: 2026-10-16T20:28:32.7580796Z     Test.start (node:internal/test_runner/test:944:17)
+75602: 2026-10-16T20:28:32.7581053Z     startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+75603: 2026-10-16T20:28:32.7581140Z   ...
+75604: 2026-10-16T20:28:32.7581437Z # Subtest: concurrent reads for one session share the single read in flight
+75605: 2026-10-16T20:28:32.7581722Z ok 736 - concurrent reads for one session share the single read in flight
+75606: 2026-10-16T20:28:32.7581815Z   ---
+75607: 2026-10-16T20:28:32.7581915Z   duration_ms: 24.061655
+75608: 2026-10-16T20:28:32.7582018Z   type: 'test'
+75609: 2026-10-16T20:28:32.7582106Z   ...
+75610: 2026-10-16T20:28:32.7582436Z # Subtest: nothing outlives the read: one that starts after it settles asks UOA again
+75611: 2026-10-16T20:28:32.7582754Z ok 737 - nothing outlives the read: one that starts after it settles asks UOA again
+75612: 2026-10-16T20:28:32.7582846Z   ---
+75613: 2026-10-16T20:28:32.7582952Z   duration_ms: 3.923687
+75614: 2026-10-16T20:28:32.7583052Z   type: 'test'
+75615: 2026-10-16T20:28:32.7583138Z   ...
+75616: 2026-10-16T20:28:32.7583443Z # Subtest: a different subject, team or credential epoch never shares a read
+75617: 2026-10-16T20:28:32.7583727Z ok 738 - a different subject, team or credential epoch never shares a read

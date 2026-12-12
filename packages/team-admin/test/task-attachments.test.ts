@@ -33,7 +33,7 @@ runDatabaseTest('the link doors skip ids the actor did not upload or that are al
   })
   assert.ok(!('error' in linked))
   assert.deepEqual(linked.attachments.map((file) => file.id), [mine.id])
-  assert.equal(linked.attachments[0]?.downloadPath, `/api/v1/knowledge/attachments/${mine.id}`)
+  assert.equal(linked.attachments[0]?.downloadPath, `/api/attachments/${mine.id}`)
   assert.equal((await prisma.attachment.findUniqueOrThrow({ where: { id: theirs.id } })).taskId, null)
 
   // Already linked: a second link to another ticket moves nothing.
@@ -52,7 +52,7 @@ runDatabaseTest('the link doors skip ids the actor did not upload or that are al
     organizationId: s.organizationId,
     createdByUserId: s.memberId,
     title: 'With image',
-    detail: `![](/api/v1/knowledge/attachments/${upload.id})`,
+    detail: `![](/api/attachments/${upload.id})`,
     projectId: s.projectId,
     attachmentIds: [upload.id, foreign.id],
   })

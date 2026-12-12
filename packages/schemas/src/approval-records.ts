@@ -1,11 +1,12 @@
 import { z } from 'zod'
+import { EmailInlineImagesSchema } from './email-media.js'
 
-import { AuthorizedActionContextSchema } from './access-context.js'
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 import {
   DeepCrmApprovalContextSchema,
   DeepCrmApprovalResumeStateSchema,
 } from './deepcrm.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * What an approval is asking for, as a closed vocabulary.
@@ -25,6 +26,7 @@ export const APPROVAL_ACTIONS = {
   agentTodoTemplatePublish: 'agent.todo_template.publish',
   /** An agent-authored knowledge draft wants publishing. */
   knowledgePagePublish: 'knowledge.page.publish',
+  knowledgePagePublishV2: 'knowledge.page.publish.v2',
   /** A run is suspended on a tool call a human must approve before it runs. */
   toolInvoke: 'tool.invoke',
   /**
@@ -32,8 +34,101 @@ export const APPROVAL_ACTIONS = {
    * or approves, and the continuation is re-issued once as that person.
    */
   deepCrmToolContinue: 'deepcrm.tool.continue',
+  /**
+   * A customer's request for an `ask` channel service waits for a manager:
+   * Approve starts its service run as the approver's act.
+   */
+  clientsServiceRun: 'clients.service.run',
+  /** An outreach batch waits for a person's Send; the press admits it as them (docs/standards/outreach.md). */
+  clientsBatchSend: 'clients.batch.send',
+  /**
+   * A customer run's `stage` or `follow_up` entry: Approve applies it as the
+   * presser (docs/standards/clients-records.md).
+   */
+  clientsRecordApply: 'clients.record.apply',
+  /** A connected program asks the named person to post an exact receipt. */
+  financeCashPostReceipt: 'finance.cash.post_receipt',
+  financeCashOpenAccount: 'finance.cash.open_account',
+  financeCashPostEntry: 'finance.cash.post_entry',
+  financeCashTransfer: 'finance.cash.transfer',
+  financeCashReverseEntry: 'finance.cash.reverse_entry',
+  financeCashVoidReceipt: 'finance.cash.void_receipt',
+  financeGeneralLedgerSetup: 'finance.general_ledger.setup',
+  financeGeneralLedgerAccount: 'finance.general_ledger.account',
+  financeGeneralLedgerPost: 'finance.general_ledger.post',
+  financeGeneralLedgerReverse: 'finance.general_ledger.reverse',
+  financeGeneralLedgerClose: 'finance.general_ledger.close',
+  financeBooksDeclare: 'finance.books.declare',
+  financeBooksRetire: 'finance.books.retire',
+  financePayableBill: 'finance.payable.bill',
+  financePayableCredit: 'finance.payable.credit',
+  financePayablePayment: 'finance.payable.payment',
+  financePayableReversal: 'finance.payable.reversal',
+  financePayableReverseCredit: 'finance.payable.reverse_credit',
+  financePayableVoidBill: 'finance.payable.void_bill',
+  /** A connected program asks the named person to record an exact due scheduled entry. */
+  financeCashPostScheduled: 'finance.cash.post_scheduled',
+  /** A connected program asks the named person to import or sign off an exact bank statement. */
+  financeCashStatement: 'finance.cash.statement',
+  financeCashMatchGroup: 'finance.cash.match_group',
+  financeNativeRecordSettlement: 'finance.native.settlement.record',
+  financeNativeConfigureIssuer: 'finance.native.issuer.configure',
+  financeNativeCreateSeries: 'finance.native.series.create',
+  financeNativeAllocate: 'finance.native.allocation.create',
+  financeNativeReverseAllocation: 'finance.native.allocation.reverse',
+  financeNativeRecordRefund: 'finance.native.refund.record',
+  financeNativeRecordDispute: 'finance.native.dispute.record',
+  financeNativeResolveDispute: 'finance.native.dispute.resolve',
+  financeNativeRemapInvoice: 'finance.native.association.remap',
+  financeNativeRemapCredit: 'finance.native.association.remap_credit',
+  financeNativePrepareInvoice: 'finance.native.invoice.prepare',
+  financeNativePrepareCredit: 'finance.native.credit.prepare',
+  financeNativeIssueInvoice: 'finance.native.invoice.issue',
+  financeNativeIssueCredit: 'finance.native.credit.issue',
+  financeNativeSendInvoice: 'finance.native.invoice.email.send',
+  financeNativeSendCredit: 'finance.native.credit.email.send',
+  financeNativeInvoiceAvailability: 'finance.native.invoice.availability.record',
+  financeNativeCreditAvailability: 'finance.native.credit.availability.record',
+  financeNativeInvoiceResponsibility: 'finance.native.invoice.responsibility.record',
+  financeNativeCreditResponsibility: 'finance.native.credit.responsibility.record',
+  financeNativeInvoiceRetention: 'finance.native.invoice.retention.extend',
+  financeNativeCreditRetention: 'finance.native.credit.retention.extend',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
+
+/** Finance proposals complete inside their owning economic transaction. */
+export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [
+  APPROVAL_ACTIONS.financeCashPostReceipt, APPROVAL_ACTIONS.financeCashPostScheduled,
+  APPROVAL_ACTIONS.financeCashStatement, APPROVAL_ACTIONS.financeCashMatchGroup,
+  APPROVAL_ACTIONS.financeCashOpenAccount, APPROVAL_ACTIONS.financeCashPostEntry, APPROVAL_ACTIONS.financeCashTransfer,
+  APPROVAL_ACTIONS.financeCashReverseEntry, APPROVAL_ACTIONS.financeCashVoidReceipt,
+  APPROVAL_ACTIONS.financeGeneralLedgerSetup,
+  APPROVAL_ACTIONS.financeGeneralLedgerAccount, APPROVAL_ACTIONS.financeGeneralLedgerPost,
+  APPROVAL_ACTIONS.financeGeneralLedgerReverse, APPROVAL_ACTIONS.financeGeneralLedgerClose,
+  APPROVAL_ACTIONS.financeBooksDeclare, APPROVAL_ACTIONS.financeBooksRetire,
+  APPROVAL_ACTIONS.financePayableBill, APPROVAL_ACTIONS.financePayableCredit,
+  APPROVAL_ACTIONS.financePayablePayment, APPROVAL_ACTIONS.financePayableReversal,
+  APPROVAL_ACTIONS.financePayableReverseCredit, APPROVAL_ACTIONS.financePayableVoidBill,
+  APPROVAL_ACTIONS.financeNativeRecordSettlement, APPROVAL_ACTIONS.financeNativeConfigureIssuer,
+  APPROVAL_ACTIONS.financeNativeCreateSeries, APPROVAL_ACTIONS.financeNativeAllocate,
+  APPROVAL_ACTIONS.financeNativeReverseAllocation, APPROVAL_ACTIONS.financeNativeRecordRefund,
+  APPROVAL_ACTIONS.financeNativeRecordDispute, APPROVAL_ACTIONS.financeNativeResolveDispute,
+  APPROVAL_ACTIONS.financeNativeRemapInvoice, APPROVAL_ACTIONS.financeNativeRemapCredit,
+  APPROVAL_ACTIONS.financeNativePrepareInvoice,
+  APPROVAL_ACTIONS.financeNativePrepareCredit, APPROVAL_ACTIONS.financeNativeIssueInvoice,
+  APPROVAL_ACTIONS.financeNativeIssueCredit, APPROVAL_ACTIONS.financeNativeSendInvoice,
+  APPROVAL_ACTIONS.financeNativeSendCredit, APPROVAL_ACTIONS.financeNativeInvoiceAvailability,
+  APPROVAL_ACTIONS.financeNativeCreditAvailability, APPROVAL_ACTIONS.financeNativeInvoiceResponsibility,
+  APPROVAL_ACTIONS.financeNativeCreditResponsibility, APPROVAL_ACTIONS.financeNativeInvoiceRetention,
+  APPROVAL_ACTIONS.financeNativeCreditRetention,
+] as const
+export type FinanceProposalApprovalAction = (typeof FINANCE_PROPOSAL_APPROVAL_ACTIONS)[number]
+export const isFinanceProposalApprovalAction = (action: string): action is FinanceProposalApprovalAction =>
+  FINANCE_PROPOSAL_APPROVAL_ACTIONS.some(candidate => candidate === action)
+
+/** Cards and approval reads keep the document action understood by installed clients. */
+export const approvalDisplayAction = (action: string): string => action === APPROVAL_ACTIONS.knowledgePagePublishV2
+  ? APPROVAL_ACTIONS.knowledgePagePublish : action
 
 /** The same vocabulary as a zod schema, for the card metadata below. */
 export const APPROVAL_ACTION_VALUES = Object.values(APPROVAL_ACTIONS) as [
@@ -47,14 +142,19 @@ export const ApprovalActionSchema = z.enum(APPROVAL_ACTION_VALUES)
  * cases of the effect switch in `approval-effects.ts`.
  *
  * Every member of `APPROVAL_ACTIONS` belongs to exactly one of this set and
- * `EFFECT_FREE_APPROVAL_ACTIONS`; adding an action means choosing which, and
+ * `EFFECT_FREE_APPROVAL_ACTIONS`, or completes inline through the owning Finance
+ * transaction. Adding an action means choosing which, and
  * the schemas test for this file pins the partition so the two cannot drift.
  */
 export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [
   APPROVAL_ACTIONS.agentTodoTemplatePublish,
   APPROVAL_ACTIONS.knowledgePagePublish,
+  APPROVAL_ACTIONS.knowledgePagePublishV2,
   APPROVAL_ACTIONS.toolInvoke,
   APPROVAL_ACTIONS.deepCrmToolContinue,
+  APPROVAL_ACTIONS.clientsServiceRun,
+  APPROVAL_ACTIONS.clientsBatchSend,
+  APPROVAL_ACTIONS.clientsRecordApply,
 ]
 
 /**
@@ -65,6 +165,10 @@ export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [
  * anything in neither set is unrecognised and fails loudly there.
  */
 export const EFFECT_FREE_APPROVAL_ACTIONS: readonly ApprovalAction[] = []
+
+/** Recorded by delivery independently of the human decision and free-text resolution note. */
+export const DocumentPublicationOutcomeSchema = z.enum(['published', 'changed', 'denied', 'missing', 'review_required', 'processing', 'unknown'])
+export type DocumentPublicationOutcome = z.infer<typeof DocumentPublicationOutcomeSchema>
 
 /**
  * An approval-gate request as the client sees it. Lives here — not
@@ -102,6 +206,7 @@ export const ApprovalRequestRecordSchema = z.object({
   resolvedAt: TimestampSchema.nullable(),
   resolution: z.string().nullable(),
   resolutionNote: z.string().nullable(),
+  documentPublicationOutcome: DocumentPublicationOutcomeSchema.optional(),
   requiredApproverRole: z.string().nullable(),
   toolName: z.string().nullable(),
   expiresAt: TimestampSchema,
@@ -125,18 +230,27 @@ export type ApprovalContext = z.infer<typeof ApprovalContextSchema>
  * run's actor and frozen call, and for a DeepCRM continuation the call DeepCRM
  * must see re-issued with its `requestState` echoed.
  */
+export const FrozenMailboxSignedBodySchema = z.object({
+  text: z.string(),
+  html: z.string().optional(),
+  inlineImages: EmailInlineImagesSchema.optional(),
+}).strict()
+
 export const ApprovalResumeStateSchema = z.object({
   actorContext: AuthorizedActionContextSchema,
   args: z.record(z.unknown()),
   interactive: z.boolean(),
   messageId: z.string().min(1),
   deepCrm: DeepCrmApprovalResumeStateSchema.optional(),
+  signedMail: FrozenMailboxSignedBodySchema.optional(),
 }).strict()
 export type ApprovalResumeState = z.infer<typeof ApprovalResumeStateSchema>
 
 export const ResolveApprovalBodySchema = z.object({
   resolution: z.enum(['approved', 'rejected']),
   note: z.string().max(2000).optional(),
+  /** The outreach revision whose messages the person reviewed before pressing Send. */
+  outreachReview: z.object({ expectedRevision: z.number().int().positive() }).strict().optional(),
 }).strict()
 export type ResolveApprovalBody = z.infer<typeof ResolveApprovalBodySchema>
 

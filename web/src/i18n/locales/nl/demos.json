@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Aan <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Re: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Wacht op je goedkeuring",
+    "approve": "Goedkeuren",
+    "approved": "Goedgekeurd",
+    "decline": "Afwijzen"
+  },
+  "cost": {
+    "auditLog": "Auditlog"
+  }
+}

@@ -4,13 +4,13 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { KnowledgeInferenceOriginError } from '@nessie/knowledge'
 
-import { enqueueKnowledgeExtract } from '../src/sections/knowledge/routes/knowledge-base-file-extract.js'
+import { enqueueKnowledgeExtract } from '../src/services/knowledge-file-extract.js'
 import {
   enterKnowledgeInferenceActorContext,
   requireApiKnowledgeInferenceOrigin,
   runKnowledgeInferenceRequestContext,
   withKnowledgeInferenceActorContext,
-} from '../src/sections/knowledge/services/knowledge-inference-origin.js'
+} from '../src/services/knowledge-inference-origin.js'
 
 const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
 const PROJECT_ID = '22222222-2222-4222-8222-222222222222'
@@ -47,6 +47,16 @@ const event = {
   pageId: PAGE_ID,
   versionId: VERSION_ID,
 }
+
+test('an explicitly unadmitted spreadsheet origin cannot become the snapshot caller', async () => {
+  await assert.rejects(
+    withKnowledgeInferenceActorContext(actorContext(TEAM_ID), () =>
+      requireApiKnowledgeInferenceOrigin({} as PrismaClient, {
+        ...event, inferenceOrigin: null,
+      }, 'knowledge-indexer')),
+    (error: unknown) => error instanceof KnowledgeInferenceOriginError,
+  )
+})
 
 test('teamless project page keeps the authenticated request team in its job origin', async () => {
   let persistedLookupCalls = 0

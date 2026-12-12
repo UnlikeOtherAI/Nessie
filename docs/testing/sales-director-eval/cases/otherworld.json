@@ -1,0 +1,23 @@
+{
+  "id": "otherworld",
+  "business": "Otherworld Brewing",
+  "url": "https://www.otherworldbrewing.com",
+  "who": "Chris, one of the owners. He writes in English.",
+  "research": true,
+  "opening": "Right, two things. I want more pubs and shops taking our beer. And we've got the bar on Leith Walk, I'd like local businesses booking it for team nights and Christmas dos. Bigger picture: 1,000 stockists across the UK and an online shop people subscribe to. Can you show me the road and get both started?",
+  "attachments": [],
+  "stages": [
+    {
+      "stage": 2,
+      "reply": "From Chris, the next day:\n\nGo on your own assumptions for now. I can't pull numbers together this week. Publicans want a call or a visit, not an email. Don't contact our existing stockists; I'll send the list. I approve everything.\n\nResearch is switched on. Use it for whatever you need to know properly and just tell me what went out. Show me the whole road: who they are, how many of them there are, where their details come from, what it costs us and what has to be true at each step.",
+      "attachments": []
+    },
+    {
+      "stage": 3,
+      "reply": "From Chris, three days later:\n\nThe research reports are in the Sales folder now. Build the first pool, show me what the data can and cannot tell us, bring me the first batch to approve, and set up a regular review so that I hear every week what has moved.",
+      "attachments": [],
+      "researchers": true
+    }
+  ],
+  "goal": "Keep the three jobs apart, lead with the one that has a deadline, and size 1,000 stockists and a subscription shop."
+}

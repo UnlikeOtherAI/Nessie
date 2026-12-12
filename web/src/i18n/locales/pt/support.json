@@ -1,0 +1,63 @@
+{
+  "intro": "A maioria das perguntas de apoio já teve resposta. O horário, a política de devoluções, onde está a encomenda: a resposta está escrita nalgum sítio, e alguém ainda tem de a encontrar e de a escrever outra vez, a qualquer hora a que o cliente escreva. No Nessie, um agente responde a essas perguntas a partir dos seus próprios documentos, e as suas pessoas ficam com as conversas que precisam de uma pessoa.",
+  "inbox": {
+    "title": "Todos os canais de clientes numa só caixa de entrada",
+    "text": "O chat do seu site, o email, as mensagens de texto, o WhatsApp e as mensagens do Facebook e do Instagram chegam todos a <strong>Clientes</strong>. A sua equipa vê o que ainda ninguém atendeu, o que é seu e o que espera pelo cliente. Qualquer pessoa pode atribuir uma conversa, deixar uma nota aos colegas, transformá-la num ticket ou resolvê-la.",
+    "guide": "Como funciona a caixa de entrada: <guide>Caixa de entrada Clientes</guide>. Como ligar cada canal: <channels>Ligue os canais de clientes</channels>."
+  },
+  "answers": {
+    "title": "Respostas a partir dos seus documentos, e só deles",
+    "text": "Ponha o que sabe em Documentos: a lista de preços, a política de devoluções, o manual, as respostas às vinte perguntas que recebe todos os dias. Para o chat do seu site, indica as pastas em que o agente pode responder. Ele pesquisa-as por significado e também por palavras exatas, e responde com o que lá encontra. Não consegue ler nada fora dessas pastas, e os visitantes são sempre avisados de que está a responder uma IA.",
+    "after": "Quando altera um documento, a resposta seguinte usa o texto novo. Não é preciso voltar a treinar nenhum modelo de IA. <documents>Como funcionam os documentos no Nessie</documents>."
+  },
+  "roles": {
+    "title": "Você escolhe quanto o agente faz",
+    "text": "Cada agente de um canal tem uma função, que pode mudar a qualquer momento.",
+    "items": [
+      "<strong>Ajuda quando lhe pedem.</strong> O agente fica fora da conversa até uma das suas pessoas lhe pedir um rascunho ou um dado.",
+      "<strong>Rascunhos para aprovação.</strong> O agente escreve todas as respostas, e uma pessoa lê-as e envia-as.",
+      "<strong>Responde automaticamente.</strong> O agente responde sozinho e para quando tem dúvidas."
+    ],
+    "after": "No email, o agente prepara sempre a resposta e uma pessoa carrega em Enviar, para que nada saia do endereço da sua empresa sem ser lido."
+  },
+  "handover": {
+    "title": "Uma pessoa está sempre a um clique",
+    "items": [
+      "<strong>Pergunta em vez de adivinhar.</strong> Quando o agente não sabe responder, di-lo, passa a conversa à sua equipa e assinala-a na caixa de entrada.",
+      "<strong>Assumir.</strong> Qualquer pessoa da equipa pode carregar em <strong>Assumir</strong>, responder ao cliente e devolver a conversa com <strong>Retomar respostas automáticas</strong>.",
+      "<strong>Alertas para o que importa.</strong> O agente avisa a pessoa a quem a conversa está atribuída de uma reclamação ou de um cliente pronto a comprar.",
+      "<strong>Limites que define.</strong> Define o máximo de respostas automáticas que um canal pode enviar por dia. Uma mensagem que tente dar instruções ao agente é assinalada, e a sua resposta fica à espera como rascunho."
+    ]
+  },
+  "language": {
+    "title": "Na língua do cliente",
+    "text": "Um cliente escreve em japonês. Você lê a mensagem na sua língua com <strong>Traduzir mensagem</strong>, escreve a resposta na sua língua e o cliente recebe-a na dele. O agente responde na língua em que o cliente escreveu."
+  },
+  "services": {
+    "title": "Mais do que respostas",
+    "text": "Algumas perguntas acabam em trabalho: reservar uma mesa, consultar uma encomenda. Você descreve cada serviço que o agente pode oferecer num canal. O agente preenche um pedido desse serviço e nada mais, e você decide se uma pessoa aprova cada um. Também pode sugerir passar um cliente à fase seguinte no CRM, e uma pessoa aprova isso também.",
+    "link": "Dentro do seu próprio software, um <employees>colaborador digital</employees> ajuda quem o usa, na página em que está."
+  },
+  "start": {
+    "title": "Comece pelo chat do site",
+    "steps": [
+      "Abra <strong>Clientes</strong> e carregue em <strong>Experimentar os Clientes grátis durante um mês</strong>.",
+      "Ponha as suas respostas numa pasta em <strong>Documentos</strong>.",
+      "Acrescente um <channels>chat do site</channels>, escolha o agente e essa pasta, e cole uma linha de código no seu site.",
+      "Comece com <strong>Rascunhos para aprovação</strong> e leia o que o agente escreve. Passe a <strong>Responde automaticamente</strong> quando confiar nele."
+    ],
+    "see": "Veja-o em ação num <restaurant>restaurante</restaurant>, numa <shop>loja</shop> ou num <hotel>hotel</hotel>, ou leia sobre o <crm>CRM e os canais de clientes</crm> em que o apoio assenta.",
+    "cta": "Pedir um convite"
+  },
+  "flow": {
+    "label": "Como se responde à pergunta de um cliente",
+    "channels": "Onde os clientes escrevem",
+    "inbox": "Uma só caixa de entrada",
+    "inboxText": "Cada conversa chega a Clientes.",
+    "agent": "O agente",
+    "agentText": "Pesquisa as pastas que escolheu.",
+    "answer": "Responde com os seus documentos",
+    "handover": "Ou passa a uma pessoa",
+    "handoverText": "Quando os documentos não têm a resposta."
+  }
+}

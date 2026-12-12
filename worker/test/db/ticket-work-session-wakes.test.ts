@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { TICKET_WORK_SWEEP_TOPIC, type ExecutorLocalMcpReport } from '@nessie/schemas'
 
 import { bridgeReport, heartbeat, pairKey } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
 import {
   drainSessionJobs,
   finishRuns,
-  moveTo,
   pickUp,
   sessionJobs,
   ticketOwnerKey,
@@ -37,7 +37,7 @@ const working = async (prisma: PrismaClient, world: MachinesWorld): Promise<Tick
   const { taskId, work } = await pickUp(prisma, world, 'Fix login redirect', new Set())
   assert.equal(work.status, 'active')
   const sessionId = randomUUID()
-  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { sessionIds: [sessionId] } })
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { sessionIds: [sessionId], executorId: machine, policyId: world.policyId } })
   return {
     key: await pairKey(prisma, machine),
     ownerKey: ticketOwnerKey(world, { executorId: machine, policyId: world.policyId, taskId }),
@@ -189,12 +189,12 @@ runDatabaseTest('a report without the field, or no report at all, infers nothing
   })
 })
 
-runDatabaseTest('a turn that ends while the work is parked is skipped, and a wake counts against the ticket\'s wakes', async () => {
+runDatabaseTest('historical parked work ignores turns, and active work continues beyond the former wake limit', async () => {
   await withTicket(async (world, client, ticket) => {
     const session = (turn: number) =>
       bridgeReport([{ ownerKey: ticket.ownerKey, sessionId: ticket.sessionId, status: 'waiting_for_input', turn }])
     const seen = new Set<string>()
-    await moveTo(client, world, ticket.taskId, world.columns.review)
+    await client.agentTicketWork.update({ where: { id: ticket.workId }, data: { status: 'parked' } })
     await report(client, world, ticket, session(1))
     await drainSessionJobs(client, ticket.workId, seen)
     const parked = await client.agentTriggerDelivery.findFirstOrThrow({
@@ -202,12 +202,12 @@ runDatabaseTest('a turn that ends while the work is parked is skipped, and a wak
     })
     assert.deepEqual([parked.status, parked.errorMessage], ['skipped', 'no_longer_applies'])
 
-    // Back to work, with the wakes used up: the turn's wake stops the work instead.
+    // Old wake counters do not stop active work.
     await client.agentTicketWork.update({ where: { id: ticket.workId }, data: { status: 'active', wakeCount: 30 } })
     await report(client, world, ticket, session(2))
     await drainSessionJobs(client, ticket.workId, seen)
     const stopped = await client.agentTicketWork.findUniqueOrThrow({ where: { id: ticket.workId } })
-    assert.deepEqual([stopped.status, stopped.stateReason], ['failed', 'limit_wakes'])
+    assert.deepEqual([stopped.status, stopped.stateReason], ['active', null])
   })
 })
 
@@ -229,7 +229,7 @@ runDatabaseTest('a trigger in error wakes nothing, and a session job the queue g
     const [, lost] = await sessionJobs(client, ticket.workId)
     assert.ok(lost)
     await client.queueJob.update({ where: { id: lost.id }, data: { status: 'dead' } })
-    assert.ok(await recoverLostTicketJobs(client, new Date()) >= 1)
+    assert.ok(await recoverLostTicketJobs(client, new Date(), 20, localFixtureAdmission(client)) >= 1)
     const woken = await client.agentTriggerDelivery.findFirstOrThrow({
       where: { dedupeKey: `session:${ticket.sessionId}:2:waiting_for_input`, triggerId: world.triggerId },
     })

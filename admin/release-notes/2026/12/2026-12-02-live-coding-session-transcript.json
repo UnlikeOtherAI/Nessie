@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Live coding session transcripts",
+  "changes": [
+    "Open a coding session in Dev on the web or iPhone to follow messages, tool activity and file changes from an updated computer.",
+    "When you send a follow-up, Nessie shows that the computer queued it and confirms delivery when the coding assistant accepts it."
+  ]
+}

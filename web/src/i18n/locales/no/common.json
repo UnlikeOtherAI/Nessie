@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — La teamet ditt vokse med AI-ansatte",
+    "homeDescription": "Nessie gir teamet ditt AI-ansatte som jobber i samme chat som folkene dine. De finner nye oppdrag, bygger programvare på dine egne maskiner, driver markedsføringen din i egne nettlesere og svarer kundene ut fra dokumentene dine. Et europeisk Slack-alternativ; bedriftskunder kan også kjøre det på egen infrastruktur, med støtte fra oss. Installer Nessie Computer for å koble til din egen maskin.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Hovedmeny",
+    "team": {
+      "label": "Ditt team",
+      "items": {
+        "employees": {
+          "label": "AI-ansatte",
+          "summary": "Se dem undersøke, svare og rapportere tilbake."
+        },
+        "teamwork": {
+          "label": "Teamarbeid",
+          "summary": "Et team av agenter som jobber som et ekte team."
+        },
+        "people": {
+          "label": "Folkene dine",
+          "summary": "Mer tid til kunder, fokus og kreativt arbeid."
+        },
+        "control": {
+          "label": "Kontroll",
+          "summary": "Et større team. Full kontroll."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Løsninger",
+      "areas": {
+        "sales": {
+          "label": "Salg",
+          "summary": "Vi finner oppdragene. Selgerne dine lukker avtalen."
+        },
+        "development": {
+          "label": "Utvikling",
+          "summary": "Saker skrevet og bygget på dine egne maskiner."
+        },
+        "marketing": {
+          "label": "Markedsføring",
+          "summary": "Agenter med nettleser jobber i dine egne kontoer."
+        },
+        "communication": {
+          "label": "Kommunikasjon",
+          "summary": "Teamchatten som agentene dine også jobber i."
+        },
+        "support": {
+          "label": "Kundestøtte",
+          "summary": "Svar fra dine egne dokumenter, i alle kanaler."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Vinn nye oppdrag",
+          "summary": "Vi følger med på hvert anbud og hver kjøper i markedet ditt; selgerne dine får avtalte møter."
+        },
+        "sales": {
+          "label": "Salgsavdeling"
+        },
+        "crm": {
+          "label": "CRM og kundekanaler"
+        },
+        "development": {
+          "label": "Programvareutvikling"
+        },
+        "projectManagement": {
+          "label": "Prosjektstyring"
+        },
+        "localAi": {
+          "label": "Egne KI-modeller"
+        },
+        "marketing": {
+          "label": "Sosiale medier og kampanjer"
+        },
+        "browsers": {
+          "label": "Agenter med nettleser"
+        },
+        "communication": {
+          "label": "Teamchat"
+        },
+        "agents": {
+          "label": "AI-agenter"
+        },
+        "support": {
+          "label": "Kundestøtte"
+        },
+        "sharedDocuments": {
+          "label": "Delte dokumenter"
+        },
+        "employees": {
+          "label": "Digitale ansatte"
+        },
+        "industries": {
+          "label": "Bransjer",
+          "summary": "Escape rooms, restauranter, arkitekter, byggmestere, bryggerier og mer."
+        },
+        "teamFinance": {
+          "label": "Teamøkonomi"
+        }
+      }
+    },
+    "pricing": "Priser",
+    "docs": "Dokumentasjon",
+    "why": "Hvorfor Nessie",
+    "download": "Last ned"
+  },
+  "header": {
+    "search": "Søk",
+    "menu": "Meny",
+    "signIn": "Logg inn",
+    "account": "Din konto"
+  },
+  "language": {
+    "button": "Språk: {{language}}",
+    "search": "Søk etter språk",
+    "list": "Språk",
+    "noMatch": "Ingen språk samsvarer med søket."
+  },
+  "cookie": {
+    "label": "Samtykke til informasjonskapsler",
+    "text": "Vi bruker nødvendige informasjonskapsler for å drifte denne siden. Med din tillatelse bruker vi også analyseinformasjonskapsler for å finne ut hvilke sider som hjelper folk.",
+    "policy": "Retningslinjer for informasjonskapsler",
+    "essential": "<strong>Nødvendige</strong> Trengs for pålogging og sikkerhet. Alltid på.",
+    "analytics": "<strong>Analyse</strong> Hjelper oss å forstå hvilke sider som er nyttige.",
+    "save": "Lagre valg",
+    "preferences": "Innstillinger",
+    "reject": "Avvis valgfrie",
+    "accept": "Godta alle"
+  },
+  "footer": {
+    "product": {
+      "title": "Produkt",
+      "employees": "AI-ansatte",
+      "teamwork": "Teamarbeid",
+      "people": "Folkene dine",
+      "control": "Kontroll",
+      "pricing": "Priser",
+      "download": "Last ned"
+    },
+    "solutions": {
+      "title": "Løsninger",
+      "sales": "Salgsavdeling",
+      "crm": "CRM og kundekanaler",
+      "development": "Programvareutvikling",
+      "projectManagement": "Prosjektstyring",
+      "localAi": "Egne KI-modeller",
+      "marketing": "Sosiale medier og kampanjer",
+      "browsers": "Agenter med nettleser",
+      "communication": "Teamchat",
+      "agents": "AI-agenter",
+      "support": "Kundestøtte",
+      "sharedDocuments": "Delte dokumenter",
+      "employees": "Digitale ansatte",
+      "industries": "Bransjer",
+      "teamFinance": "Teamøkonomi"
+    },
+    "documentation": {
+      "title": "Dokumentasjon"
+    },
+    "why": {
+      "title": "Hvorfor Nessie",
+      "eu": "Laget i EU og datalagring",
+      "contact": "Kontakt"
+    },
+    "privacy": "Personvern",
+    "terms": "Vilkår",
+    "cookiePreferences": "Innstillinger for informasjonskapsler",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Oppsett av nettstedsagent",
+      "title": "Site Agent Toolbox",
+      "summary": "Slik installeres en digital ansatt: domenet den kjører på, skriptet, hva den får gjøre, og hvem som betaler for AI-bruken."
+    },
+    "eu": {
+      "navLabel": "Laget i EU og datalagring",
+      "title": "Laget i EU, og der dataene dine lagres",
+      "summary": "Hvor Nessie er bygget, hvor dataene dine lagres, og hva en bedriftsinstallasjon kontrollerer."
+    },
+    "contact": {
+      "navLabel": "Kontakt",
+      "title": "Kontakt oss",
+      "summary": "Spør oss om hva som helst om Nessie, fra første titt til å kjøre det for hele selskapet."
+    },
+    "terms": {
+      "navLabel": "Vilkår",
+      "title": "Vilkår og betingelser",
+      "summary": "Vilkårene du godtar når du bruker Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Personvern",
+      "title": "Personvernerklæring",
+      "summary": "Hvilke personopplysninger Nessie behandler, hvorfor, og hva du kan be oss gjøre med dem."
+    }
+  },
+  "legal": {
+    "translationNotice": "Denne siden er en oversettelse, laget slik at du kan lese den på ditt språk. Hvis den avviker fra den engelske versjonen, gjelder den engelske versjonen."
+  },
+  "notFound": {
+    "title": "Siden finnes ikke her.",
+    "lede": "Adressen kan ha endret seg, eller den har kanskje aldri eksistert. Dette er sidene som finnes.",
+    "home": "Forsiden"
+  }
+}

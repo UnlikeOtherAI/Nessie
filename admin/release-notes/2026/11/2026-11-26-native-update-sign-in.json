@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Stay signed in when Nessie updates",
+  "changes": ["Nessie keeps your selected account when an in-app update reloads a window with an old browser sign-in link."]
+}

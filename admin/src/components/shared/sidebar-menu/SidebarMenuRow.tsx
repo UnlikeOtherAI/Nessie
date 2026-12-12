@@ -1,17 +1,22 @@
-import type { ReactNode } from 'react'
+import { MenuRowContent } from '../../../lib/interface/catalogue.generated'
+import { bindMenuEntry, type EntryContent, type MenuControl } from '../interface/menu-entry'
+import { ScreenSlots } from '../interface/ScreenSlots'
+import type { PointerEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { prewarmRowHandlers } from '../../../navigation/prewarm'
 import { Icon, type IconName } from '../../primitives/icons'
 import { sidebarAriaCurrent } from '../row-a11y'
 import { rowHasDisclosure, rowHasStartDisclosure, type SidebarMenuListShape, useSidebarMenu } from './context'
-import type { SidebarMenuAction, SidebarMenuRow } from './model'
-import { SidebarRowMenu } from './SidebarRowMenu'
+import { sidebarActionToControlItem, type SidebarMenuAction, type SidebarMenuRow } from './model'
+import { useContextAction } from '../../overlays/useContextAction'
+import { SidebarRowMenu, SidebarRowMenuTrigger } from './SidebarRowMenu'
 
 type SidebarMenuRowShellProps = {
   /** The element the row's children are drawn in, when it has any. */
   childrenId: string
   expanded: boolean
+  dragHandle?: ReactNode
   row: SidebarMenuRow
   shape: SidebarMenuListShape
 }
@@ -28,11 +33,12 @@ const Leading = ({ leading, touch }: { leading: SidebarMenuRow['leading']; touch
   </span>
 )
 
-const InlineAction = ({ action }: { action: SidebarMenuAction }) => (
+const InlineAction = ({ action, index }: { action: SidebarMenuAction; index: number }) => (
   <button
     aria-label={action.label}
     className="sidebar-menu-control"
     data-menu-part="action"
+    data-interface-action={index}
     disabled={action.disabled}
     onClick={() => action.onPress()}
     title={action.label}
@@ -52,8 +58,9 @@ const InlineAction = ({ action }: { action: SidebarMenuAction }) => (
  * `admin/e2e/sidebar-menus` reads to tell that a menu still holds what it
  * held before it was drawn here.
  */
-export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: SidebarMenuRowShellProps) => {
-  const { expansion, prewarm, touch } = useSidebarMenu()
+export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, shape }: SidebarMenuRowShellProps) => {
+  const { expansion, prewarm, starActionsInMenu, touch, unreadLabel } = useSidebarMenu()
+  const contextAction = useContextAction(row.label, row.contextAction)
   const hasDisclosure = rowHasDisclosure(row)
   const startDisclosure = rowHasStartDisclosure(row)
   // A row with nothing under it, in a list whose rows carry a mark, draws its
@@ -61,7 +68,19 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
   const title = row.tone === 'title'
   const leadInSlot = shape.leading && !startDisclosure && !title
   const current = row.selection === 'current'
-  const unread = (row.unread ?? 0) > 0
+  const unreadCount = row.unread ?? 0
+  const unread = unreadCount > 0
+  const badge = row.badge && row.badge.count > 0 ? row.badge : undefined
+  // Starred already names the state. Keep its removal action in the row menu.
+  const starInMenu = starActionsInMenu && (!row.menu || !('onOpen' in row.menu))
+  const menu = starInMenu && row.star ? {
+    items: [
+      ...(row.menu && 'items' in row.menu ? row.menu.items : []),
+      { icon: 'star' as const, id: 'toggle-star', label: row.star.label, onPress: row.star.onToggle },
+    ],
+    label: row.menu?.label ?? row.star.label,
+  } : row.menu
+  const menuActions = menu ? ('onOpen' in menu ? menu.nativeItems : menu.items) : undefined
 
   const toggle = () => {
     if (row.expansion?.mode === 'toggle') expansion.toggle(row.expansion.id ?? row.id, expanded)
@@ -69,41 +88,99 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
   }
   const labels = row.expansion && row.expansion.mode !== 'open' ? row.expansion.labels : undefined
 
+  const entry: EntryContent = {
+    kind: 'row', depth: shape.level, title: row.label, hint: row.hint,
+    icon: isNamedIcon(row.leading) ? row.leading.icon : undefined,
+    count: row.count?.text, countLabel: row.count?.label, unread: unread ? String(unreadCount) : undefined,
+    unreadLabel: unread ? unreadLabel(unreadCount) : undefined,
+    badge: badge ? String(badge.count) : undefined, badgeLabel: badge?.label,
+    selected: current, ancestor: row.selection === 'ancestor',
+    emphasized: row.emphasis === 'strong', expanded: hasDisclosure ? expanded : undefined,
+    starred: row.star?.starred, accessories: row.accessories,
+  }
+  const controls: MenuControl[] = [
+    { role: 'select', label: row.ariaLabel ?? row.label, selector: '[data-menu-part="link"]', disabled: row.disabled },
+  ]
+  if (hasDisclosure) controls.push({ role: 'disclosure', label: (expanded ? labels?.collapse : labels?.expand) ?? row.label,
+    selector: '[data-menu-part="disclosure"]' })
+  if (row.star && !starInMenu) controls.push({
+    role: 'star', label: row.star.label, selector: '[data-menu-part="star"]', onPress: row.star.onToggle,
+  })
+  for (const [index, action] of (row.actions ?? []).entries()) controls.push({
+    role: 'action',
+    label: action.label,
+    icon: action.icon,
+    danger: action.tone === 'danger' ? true : undefined,
+    selector: '[data-interface-action="' + index + '"]',
+    disabled: action.disabled,
+    onPress: action.onPress,
+  })
+  if (menu) controls.push({
+    role: 'menu',
+    label: menu.label,
+    selector: '[data-menu-part="menu"]',
+    items: menuActions?.map(sidebarActionToControlItem),
+  })
+  const starContextItem = row.star && !starInMenu && !menuActions?.some((action) => action.id === 'toggle-star')
+    ? [{ id: 'toggle-star', label: row.star.label, icon: 'star', onPress: row.star.onToggle }]
+    : []
+  const contextItems = [
+    ...(row.contextAction && !menuActions?.some((action) => action.id === row.contextAction?.id)
+      ? [sidebarActionToControlItem(row.contextAction)]
+      : []),
+    ...starContextItem,
+    ...(menuActions?.map(sidebarActionToControlItem) ?? []),
+  ]
   const content = (
-    <>
-      {shape.leading && !title ? <Leading leading={row.leading} touch={touch} /> : null}
-      <span className="sidebar-menu-label" data-menu-part="label">
-        {row.labelNode ?? <span className="truncate">{row.label}</span>}
-        {row.hint ? <span className="sidebar-menu-hint">{row.hint}</span> : null}
-        {row.labelSuffix}
-      </span>
-      {row.count ? (
-        <span className="sidebar-menu-count" data-menu-part="count" title={row.count.label}>
-          <span aria-hidden="true">{row.count.text}</span>
-          <span className="sr-only">{row.count.label}</span>
+    <ScreenSlots layout={MenuRowContent}>{{
+      leading: (
+        shape.leading && !title ? <Leading leading={row.leading} touch={touch} /> : null
+      ),
+      title: (
+        <span className="sidebar-menu-label" data-menu-part="label">
+          {row.labelNode ?? <span className="truncate">{entry.title}</span>}
+          {row.hint ? <span className="sidebar-menu-hint">{row.hint}</span> : null}
+          {row.labelSuffix}
         </span>
-      ) : null}
-      {unread ? (
-        <span className="sidebar-menu-unread sidebar-unread-count" data-menu-part="unread">
-          {row.unread}
-        </span>
-      ) : null}
-      {row.badge && row.badge.count > 0 ? (
-        <span
-          className="sidebar-menu-badge"
-          data-menu-part="badge"
-          data-testid={row.badge.testId}
-          title={row.badge.label}
-        >
-          <span aria-hidden={Boolean(row.badge.label)}>{row.badge.count}</span>
-          {row.badge.label ? <span className="sr-only">{row.badge.label}</span> : null}
-        </span>
-      ) : null}
-      {row.trailing}
-    </>
+      ),
+      count: (
+        row.count ? (
+          <span className="sidebar-menu-count" data-menu-part="count" title={row.count.label}>
+            <span aria-hidden="true">{entry.count}</span>
+            <span className="sr-only">{row.count.label}</span>
+          </span>
+        ) : null
+      ),
+      unread: (
+        unread ? (
+          <span className="sidebar-menu-unread sidebar-unread-count" data-menu-part="unread">
+            {entry.unread}
+          </span>
+        ) : null
+      ),
+      badge: (
+        badge ? (
+          <span
+            className="sidebar-menu-badge"
+            data-menu-part="badge"
+            data-testid={badge.testId}
+            title={badge.label}
+          >
+            <span aria-hidden={Boolean(badge.label)}>{entry.badge}</span>
+            {badge.label ? <span className="sr-only">{badge.label}</span> : null}
+          </span>
+        ) : null
+      ),
+      trailing: (
+        row.trailing
+      ),
+    }}</ScreenSlots>
   )
 
+  const prewarmHandlers = row.prewarm ? prewarmRowHandlers(prewarm, row.prewarm) : undefined
+  const gestures = contextAction.gestures ?? row.gestures
   const pressProps = {
+    ...gestures,
     ...row.data,
     'aria-current': sidebarAriaCurrent(current),
     'aria-label': row.ariaLabel,
@@ -111,7 +188,11 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
     'data-menu-part': 'link',
     'data-testid': row.testId,
     title: row.title,
-    ...(row.prewarm ? prewarmRowHandlers(prewarm, row.prewarm) : {}),
+    ...prewarmHandlers,
+    onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      gestures?.onPointerDown?.(event)
+      prewarmHandlers?.onPointerDown?.()
+    },
   }
 
   const disclosure = (
@@ -131,6 +212,7 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
   return (
     <div
       className="sidebar-menu-row"
+      ref={bindMenuEntry(entry, controls, contextItems.length ? contextItems : undefined)}
       data-disabled={row.disabled ? 'true' : undefined}
       data-emphasis={row.emphasis}
       data-lead-in-slot={leadInSlot ? 'true' : undefined}
@@ -152,7 +234,7 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
           {content}
         </button>
       )}
-      {row.star ? (
+      {row.star && !starInMenu ? (
         <button
           aria-label={row.star.label}
           aria-pressed={row.star.starred}
@@ -165,8 +247,14 @@ export const SidebarMenuRowShell = ({ childrenId, expanded, row, shape }: Sideba
           <Icon filled={row.star.starred} name="star" size="sm" />
         </button>
       ) : null}
-      {row.actions?.map((action) => <InlineAction action={action} key={action.id} />)}
-      {row.menu ? <SidebarRowMenu items={row.menu.items} label={row.menu.label} rowId={row.id} /> : null}
+      {row.actions?.map((action, index) => <InlineAction action={action} index={index} key={action.id} />)}
+      {menu ? (
+        'onOpen' in menu
+          ? <SidebarRowMenuTrigger label={menu.label} onOpen={menu.onOpen} />
+          : <SidebarRowMenu items={menu.items} label={menu.label} rowId={row.id} />
+      ) : null}
+      {contextAction.menu}
+      {dragHandle}
       {hasDisclosure && !startDisclosure ? disclosure : null}
     </div>
   )

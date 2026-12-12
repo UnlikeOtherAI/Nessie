@@ -1,0 +1,42 @@
+{
+  "catalogId": "3668ff69-4a62-4904-8ba1-c906bef2641b",
+  "slug": "brevo",
+  "kind": "connector",
+  "name": "nessie-brevo",
+  "metadata": {
+    "name": "brevo",
+    "displayName": "Brevo",
+    "description": "Manage Brevo contacts, lists, campaigns, templates and CRM deals.",
+    "vendor": "Brevo",
+    "websiteUrl": "https://www.brevo.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.brevo.com/docs/mcp-protocol",
+    "categories": [
+      "marketing"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.brevo.com/v1/brevo/mcp",
+      "auth": {
+        "method": "bearer",
+        "headerName": "Authorization",
+        "valuePrefix": "Bearer ",
+        "hint": "Paste a Brevo API key created with the MCP option turned on.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Paste a Brevo API key created with the MCP option turned on.",
+    "aliases": [
+      "brevo",
+      "sendinblue",
+      "email marketing"
+    ]
+  }
+}

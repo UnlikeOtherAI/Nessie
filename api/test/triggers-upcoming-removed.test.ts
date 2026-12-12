@@ -5,7 +5,7 @@ import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerTriggerRoutes } from '../src/sections/workflows/routes/triggers.js'
+import { registerTriggerRoutes } from '../src/routes/triggers.js'
 
 // `GET /api/v1/workflows/triggers/upcoming` answered with the triggers due before now —
 // overdue ones, not upcoming ones — and nothing read it. The 2026-08-11
@@ -24,16 +24,14 @@ const actorContext: AuthorizedActionContext = {
 
 const buildApp = (prisma: PrismaClient) => {
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerTriggerRoutes(scoped, {
-      isAgentAccessibleToActor: async () => true,
-      resolveAgentTriggerHolder: async () => ({ authorUserId: null }),
-      prisma,
-      requireActorContext: () => actorContext,
-      requireOwner: () => true,
-      requireUserActor: () => true,
-    } as unknown as Parameters<typeof registerTriggerRoutes>[1])
-  }, { prefix: '/api/v1/workflows' })
+  registerTriggerRoutes(app, {
+    isAgentAccessibleToActor: async () => true,
+    resolveAgentTriggerHolder: async () => ({ authorUserId: null }),
+    prisma,
+    requireActorContext: () => actorContext,
+    requireOrgAdmin: () => true,
+    requireUserActor: () => true,
+  } as unknown as Parameters<typeof registerTriggerRoutes>[1])
   return app
 }
 

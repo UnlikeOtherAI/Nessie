@@ -1,24 +1,20 @@
+export { runAgentAvatarGenerateTool } from './agent-avatar-generation.js'
+
 import { loadConfig } from '@nessie/config'
 import {
   AgentAvatarBackgroundColorSchema,
-  AgentAvatarStyleSchema,
-  AgentEffortSchema,
-  AgentRunLimitsSchema,
+  AgentEffortSchema, AgentContextStrategySchema, AgentModelTierSchema, AgentThinkingSchema,
+  storedAgentThinkingOf,
+  RunCreditLimitSchema,
   VoiceNameSchema,
 } from '@nessie/schemas'
 import {
-  assertAgentEditAuthority,
   assertAgentModelSelection,
-  generateAgentAvatar,
-  IN_TOOL_IMAGE_TIMEOUT_MS,
-  isAgentAccessibleToActor,
+  isOrganisationModelLane,
   ledgerAgentModelCatalogRequestHeaders,
   readAgentRecordForActor,
-  resolveAgentAvatarStyle,
-  styleForGeneration,
   updateAgentAvatar,
   updateAgentRecord,
-  writeAgentAvatarStyle,
   type AgentConfigProjection,
 } from '@nessie/team-admin'
 import {
@@ -32,7 +28,9 @@ import { z } from 'zod'
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember } from './access.js'
+import { describeAgentModel } from './agent-model-description.js'
 import { formatSection } from './tool-output.js'
+import { describeBoundChannelIds, resolveBoundChannelReferences } from './bound-channel-references.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import { resolveKnowledgeAccessViewers } from './knowledge.js'
 import { recordKnowledgeVersionRead } from './knowledge-basis.js'
@@ -55,16 +53,6 @@ import { recordKnowledgeVersionRead } from './knowledge-basis.js'
 const AgentReadInputSchema = z.object({
   agentId: z.string().uuid(),
 })
-
-const describeRunLimits = (
-  limits: AgentConfigProjection['runLimits'],
-): string => {
-  if (!limits) return 'deployment backstop'
-  const entries = Object.entries(limits).filter(([, value]) => value !== undefined)
-  return entries.length === 0
-    ? 'deployment backstop'
-    : entries.map(([key, value]) => `${key}=${String(value)}`).join(', ')
-}
 
 const describeToolPolicy = (
   policy: AgentConfigProjection['toolPolicy'],
@@ -89,13 +77,14 @@ const describeConfig = (
   `owner: ${config.owner
     ? `${config.owner.displayName ?? config.owner.userId} (${config.owner.ownerState})`
     : 'team-owned'}`,
-  `model: ${config.model ? `${config.provider ?? '?'}/${config.model}` : 'deployment default'}`,
+  describeAgentModel(config),
   `model subscription: ${config.modelSubscriptionId ?? 'organisation/default lane'}`,
   `local inference binding: ${config.localInferenceBindingId ?? 'none'}`,
   `voice: ${config.voiceName ?? 'default'}`,
   `effort: ${config.effort ?? 'medium'}`,
-  `run limits: ${describeRunLimits(config.runLimits)}`,
-  `to-dos: ${config.todosEnabled ? 'on' : 'off'}`,
+  `working context: ${config.contextStrategy ?? 'standard'}`,
+  `default run credit target (advice, never a stop): ${config.defaultRunCreditCap ?? 'not set'}`,
+  `to-dos: ${config.todosEnabled ? 'on (built-in agents keep each requester’s inventory private in their own home)' : 'off'}`,
   `tool policy: ${describeToolPolicy(config.toolPolicy)}`,
   `instructions:\n${core?.systemPrompt.trim() || config.systemPrompt?.trim() || '(none)'}`,
   ...(core ? [`working style:\n${core.speakingStyle.trim() || '(none)'}`] : []),
@@ -110,8 +99,9 @@ export const runAgentReadTool = async (
 
   const result = await readAgentRecordForActor(context.prisma, {
     agentId: args.agentId,
-    isOwner: member.isOwner,
+    sourceActor: member.actorContext, isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
+    teamId: member.teamId,
     userId: member.userId,
   })
   if (!result) {
@@ -142,11 +132,8 @@ export const runAgentReadTool = async (
     )
   }
   if (result.record) {
-    lines.push(
-      `channels: ${result.record.channelIds.length === 0
-        ? 'not in any channel'
-        : result.record.channelIds.join(', ')}`,
-    )
+    const references = await resolveBoundChannelReferences(context, result.record.channelIds)
+    lines.push(`channels: ${describeBoundChannelIds(result.record.channelIds, references)}`)
   } else {
     lines.push(
       'This agent is managed by Nessie itself: its configuration is fixed by '
@@ -168,23 +155,27 @@ const AgentUpdateInputSchema = z.object({
   role: z.string().min(1).optional(),
   speakingStyle: z.string().nullable().optional(),
   systemPrompt: z.string().optional(),
+  modelTier: AgentModelTierSchema.optional(),
+  thinking: AgentThinkingSchema.optional(),
   model: z.string().optional(),
   provider: z.string().optional(),
   modelSubscriptionId: z.string().uuid().nullable().optional(),
   localInferenceBindingId: z.string().uuid().nullable().optional(),
   effort: AgentEffortSchema.optional(),
-  runLimits: AgentRunLimitsSchema.nullish(),
+  contextStrategy: AgentContextStrategySchema.optional(),
+  defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
   todosEnabled: z.boolean().optional(),
   ownerUserId: z.string().uuid().nullish(),
   voiceName: VoiceNameSchema.nullish(),
-})
+}).strict()
 
 export const runAgentUpdateTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const { agentId, ...patch } = AgentUpdateInputSchema.parse(input)
+  const { agentId, thinking: thinkingWord, ...patch } = AgentUpdateInputSchema.parse(input)
+  const thinking = thinkingWord === undefined ? undefined : storedAgentThinkingOf(thinkingWord)
   const member = await resolveActingMember(context)
 
   // A tool that takes an id ships with the read that resolves it: the same
@@ -192,8 +183,9 @@ export const runAgentUpdateTool = async (
   // seen is indistinguishable from one that does not exist.
   const existing = await readAgentRecordForActor(context.prisma, {
     agentId,
-    isOwner: member.isOwner,
+    sourceActor: member.actorContext, isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
+    teamId: member.teamId,
     userId: member.userId,
   })
   if (!existing) {
@@ -209,45 +201,49 @@ export const runAgentUpdateTool = async (
     )
   }
 
-  // The resulting pair, validated against the agent's owner-to-be, exactly as
-  // `PUT /api/agents/:agentId` validates it: chat cannot point an agent at a
-  // model that will fail on its first run, nor at somebody else's personal plan.
+  // The resulting choice, validated exactly as `PUT /api/v1/agents/:agentId`
+  // validates it: a tier the team is offered, or a person's own model.
   let modelSubscriptionId: string | null | undefined
-  if (patch.model !== undefined || patch.provider !== undefined || patch.modelSubscriptionId !== undefined) {
+  if (patch.model !== undefined || patch.provider !== undefined || patch.modelSubscriptionId !== undefined
+    || patch.modelTier !== undefined || thinking !== undefined) {
     const stored = await context.prisma.agent.findFirst({
       where: { id: agentId, organizationId: member.organizationId },
-      select: { model: true, modelSubscriptionId: true, ownerUserId: true, provider: true, teamId: true },
+      select: { localInferenceBindingId: true, model: true, modelSubscriptionId: true, modelTier: true,
+        ownerUserId: true, provider: true, teamId: true, thinking: true },
     })
+    const toTier = patch.modelTier !== undefined && patch.provider === undefined && patch.model === undefined
+    const nextProvider = toTier ? null : patch.provider ?? stored?.provider ?? null
     const selection = await assertAgentModelSelection(context.prisma, {
+      agentId,
+      localInferenceBindingId: patch.localInferenceBindingId ?? stored?.localInferenceBindingId ?? null,
+      subscriptionSecrets: context.subscriptionSecrets,
       actingUserId: member.userId,
+      actingUserIsOrganizationAdmin: member.isOrganizationAdmin,
+      sourceActor: member.actorContext,
       config: loadConfig().model,
       ...(process.env.LEDGER_PUBLIC_URL
         ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
         : {}),
-      model: patch.model ?? stored?.model ?? undefined,
-      // Only for the provider it was linked under: a stored pointer carried
-      // across a provider change is validated against the wrong set of links
-      // and refuses a move that is perfectly legitimate. Same reasoning as
-      // `PUT /api/agents/:agentId`.
+      model: toTier ? null : patch.model ?? stored?.model ?? null,
+      modelTier: patch.modelTier,
+      // Only for the provider it was linked under, as the route does.
       ...(patch.modelSubscriptionId !== undefined
         ? { modelSubscriptionId: patch.modelSubscriptionId }
-        : stored?.modelSubscriptionId
-        && (patch.provider ?? stored.provider) === stored.provider
+        : stored?.modelSubscriptionId && nextProvider === stored.provider
         ? { modelSubscriptionId: stored.modelSubscriptionId }
         : {}),
       organizationId: member.organizationId,
       ownerUserId:
         patch.ownerUserId === undefined ? stored?.ownerUserId ?? null : patch.ownerUserId,
-      // Same grandfathering as the route: an agent already on a pair the
-      // organisation switched off stays editable; moving one onto a disabled
-      // pair is refused.
-      previousSelection: { model: stored?.model, provider: stored?.provider },
-      provider: patch.provider ?? stored?.provider ?? undefined,
+      previousThinking: stored?.thinking ?? null,
+      previousTier: stored && isOrganisationModelLane(stored) ? stored.modelTier : null,
+      provider: nextProvider,
       requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
         actorContext: member.actorContext,
         ledgerIdentity: context.ledgerIdentity,
       }),
       teamId: stored?.teamId,
+      thinking,
     })
     modelSubscriptionId = selection.modelSubscriptionId
   }
@@ -261,7 +257,8 @@ export const runAgentUpdateTool = async (
       {
         actor: {
           organizationId: member.organizationId,
-          uoaIdentity: context.actorContext.actionContext.uoaIdentity,
+          sourceActor: member.actorContext, assuranceResolver: context.uoaAssuranceResolver,
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
           userId: member.userId,
         },
         agentId,
@@ -273,7 +270,7 @@ export const runAgentUpdateTool = async (
       },
     )
   }
-  const recordPatch = { ...patch }
+  const recordPatch = { ...patch, ...(thinking === undefined ? {} : { thinking }) }
   delete recordPatch.speakingStyle
   delete recordPatch.systemPrompt
   const agent = await updateAgentRecord(
@@ -281,6 +278,7 @@ export const runAgentUpdateTool = async (
     agentId,
     {
       organizationId: member.organizationId,
+      sourceActor: member.actorContext, assuranceResolver: context.uoaAssuranceResolver,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     },
@@ -290,6 +288,7 @@ export const runAgentUpdateTool = async (
       ...(patch.ownerUserId === undefined ? {} : { ownerUserId: patch.ownerUserId }),
       organizationId: member.organizationId,
     },
+    context.personalInferenceConfig, { humanAuthority: context.humanAuthorityAdmission },
   )
   if (!agent) {
     throw new Error('Agent not found.')
@@ -303,7 +302,7 @@ export const runAgentUpdateTool = async (
     outputPreview: [
       `Updated agent "${agent.name}" (${agent.role})`,
       `changed: ${changed.join(', ') || 'nothing'}`,
-      `model=${agent.model ? `${agent.provider ?? '?'}/${agent.model}` : 'deployment default'}`
+      describeAgentModel(agent)
       + ` | effort=${agent.effort ?? 'medium'}`,
       ...(canonicalCore
         ? [`core revisions: ${canonicalCore.documents.map((document) => `${document.role} v${document.versionNumber}`).join(', ')}`]
@@ -333,11 +332,15 @@ export const runAgentAvatarUpdateTool = async (
   const args = AgentAvatarUpdateInputSchema.parse(input)
   const member = await resolveActingMember(context)
 
+  // Found inside the run's team only, as the agent page finds it: another
+  // team's agent answers as a missing one.
   const agent = await updateAgentAvatar(
     context.prisma,
     args.agentId,
     {
       organizationId: member.organizationId,
+      teamId: member.teamId,
+      sourceActor: member.actorContext, assuranceResolver: context.uoaAssuranceResolver,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     },
@@ -354,147 +357,5 @@ export const runAgentAvatarUpdateTool = async (
       ? `Set the portrait for "${agent.name}".`
       : `Cleared the portrait for "${agent.name}".`,
     toolName: 'agent_avatar_update',
-  }
-}
-
-const AgentAvatarGenerateInputSchema = z.object({
-  agentId: z.string().uuid(),
-  instructions: z.string().trim().min(1).max(1_000).optional(),
-  style: AgentAvatarStyleSchema.optional(),
-})
-
-/**
- * Draw an agent a new portrait, the same billed generation the avatar dialog
- * runs, and set it.
- *
- * `POST /api/agents/:agentId/avatar/generate` followed by
- * `PATCH /api/agents/:agentId/avatar` is exactly what a person does in that
- * dialog: generate a preview, then keep it. Both routes gate on
- * `assertAgentEditAuthority` / `canEditAgent` over the same row, so mirroring
- * them is one authority check and the two shared functions they call. The
- * conversation has no preview step to accept — the picture arrives in the
- * agent's tile — so the tool completes both halves rather than inventing a
- * third state a person would have to confirm.
- *
- * A named `style` is the person's durable taste and is remembered through the
- * settings cascade; `instructions` describe this one portrait and are not.
- * Remembering is best-effort: an organisation that locked a house style refuses
- * the write, and the portrait it just drew is still theirs.
- */
-export const runAgentAvatarGenerateTool = async (
-  context: BuiltinToolRuntimeContext,
-  input: Record<string, unknown>,
-): Promise<ToolExecutionResult> => {
-  const args = AgentAvatarGenerateInputSchema.parse(input)
-  const member = await resolveActingMember(context)
-
-  const agent = await context.prisma.agent.findFirst({
-    where: { id: args.agentId, organizationId: member.organizationId },
-    select: {
-      id: true,
-      name: true,
-      organizationId: true,
-      ownerUserId: true,
-      role: true,
-      systemManaged: true,
-      systemPrompt: true,
-      visibility: true,
-    },
-  })
-  // Same order as the route: an agent this person cannot reach is not found,
-  // and only then is the question whether they may rewrite it.
-  if (
-    !agent
-    || !(await isAgentAccessibleToActor(
-      context.prisma,
-      member.actorContext,
-      args.agentId,
-    ))
-  ) {
-    throw new Error('Agent not found.')
-  }
-  await assertAgentEditAuthority(
-    context.prisma,
-    {
-      organizationId: member.organizationId,
-      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
-      userId: member.userId,
-    },
-    agent,
-  )
-
-  if (!context.modelClient) {
-    throw new Error(
-      'Image generation is not configured on this deployment, so no portrait '
-      + 'can be drawn here. The agent keeps its tile colour.',
-    )
-  }
-
-  const target = {
-    organizationId: member.organizationId,
-    teamId: context.actorContext.tenant.teamId ?? null,
-    userId: member.userId,
-  }
-  const remembered = await resolveAgentAvatarStyle(context.prisma, target)
-  const { pinned, style } = styleForGeneration(remembered, args.style)
-
-  const generated = await generateAgentAvatar({
-    actorContext: member.actorContext,
-    agent: {
-      id: agent.id,
-      name: agent.name,
-      role: agent.role,
-      systemPrompt: agent.systemPrompt,
-    },
-    config: loadConfig().model,
-    fileService: fileServiceFor(context.prisma),
-    // A redraw asked for in chat is a tool call, and a tool call that waits
-    // longer than the loop allows is killed without a reason to report.
-    imageTimeoutMs: IN_TOOL_IMAGE_TIMEOUT_MS,
-    ...(args.instructions ? { instructions: args.instructions } : {}),
-    ledgerIdentity: context.ledgerIdentity,
-    modelClient: context.modelClient,
-    ...(style ? { style } : {}),
-  })
-
-  const updated = await updateAgentAvatar(
-    context.prisma,
-    args.agentId,
-    {
-      organizationId: member.organizationId,
-      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
-      userId: member.userId,
-    },
-    generated.avatarAttachmentId,
-    generated.avatarBackgroundColor,
-  )
-  if (!updated) {
-    throw new Error('Agent not found.')
-  }
-
-  // Data, not instructions: what to tell the person about a pinned style is
-  // the Designer prompt's rule, the same as the portrait reason (F9).
-  let remembrance = ''
-  if (pinned && args.style && args.style !== style) {
-    remembrance =
-      ` style: pinned at the ${remembered.lockedAtScope} level; the requested `
-      + `"${args.style}" was not applied.`
-  } else if (args.style && args.style !== remembered.style) {
-    try {
-      await writeAgentAvatarStyle(context.prisma, { ...target, style: args.style })
-      remembrance = ` Saved "${args.style}" as their portrait style for next time.`
-    } catch (error) {
-      remembrance =
-        ' The picture is set, but their style preference could not be saved: '
-        + `${error instanceof Error ? error.message : 'unknown error'}`
-    }
-  }
-
-  return {
-    inputSummary: `agentId=${args.agentId}${args.style ? ` style="${args.style}"` : ''}`,
-    outputPreview:
-      `Drew and set a new portrait for "${updated.name}"`
-      + `${style ? ` in the ${style} style` : ''}.${remembrance}`,
-    toolName: 'agent_avatar_generate',
   }
 }

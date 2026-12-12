@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërben",
+    "text": [
+      "Lidh llogarinë tënde Microsoft 365 dhe agjentët me të cilët flet mund të punojnë në emrin tënd me Outlook, Teams, OneDrive, SharePoint dhe Excel: të lexojnë kalendarin tënd dhe të gjejnë kohë të lirë, të lexojnë bisedat dhe kanalet e tua, të gjejnë dhe lexojnë skedarë dhe të lexojnë libra pune. Kur një agjent do të krijojë një ngjarje, të dërgojë një mesazh ose të ndryshojë një libër pune, Nessie të pyet më parë."
+    ]
+  },
+  "where": {
+    "title": "Ku ta gjesh",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: hyr dhe zgjidh çfarë mund të bëjnë agjentët. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint dhe Microsoft Excel te <strong>Apps</strong> hapin të njëjtën faqe.",
+      "Faqja e llogarisë sate, nga lista në atë faqe ose nga <strong>Cilësimet tuaja</strong> → <strong>Llogaritë e lidhura</strong>: <strong>Lejet</strong> e saj.",
+      "Në një bisedë: kur një agjenti i duhet një leje që nuk e ke dhënë, ai poston një kartë me një buton për te faqja e Microsoft 365."
+    ]
+  },
+  "before": {
+    "title": "Para se të fillosh",
+    "items": [
+      "Hyrja me Microsoft duhet të jetë e konfiguruar në Nessie-n tënde. Nëse faqja thotë se Microsoft nuk është konfiguruar, pyet një administrator.",
+      "Teams, SharePoint dhe Excel kërkojnë llogari pune ose shkolle. Një llogari personale Microsoft mund të përdorë Outlook dhe OneDrive.",
+      "Për të lexuar mesazhet në kanalet e Teams, administratori i Microsoft 365 duhet ta miratojë Nessie-n për organizatën tënde. Disa organizata e kërkojnë këtë miratim për çdo leje."
+    ]
+  },
+  "connect": {
+    "title": "Lidh llogarinë tënde",
+    "steps": [
+      "Hap <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Aktivizo lejet që dëshiron. Ato të shënuara <strong>Kërkon miratimin e administratorit</strong> fillojnë të çaktivizuara.",
+      "Zgjidh <strong>Jep lejet e zgjedhura</strong> ose <strong>Jep gjithçka që mund ta japësh vetë</strong>.",
+      "Hyr te Microsoft dhe prano. Kthehesh te Nessie dhe llogaria jote shfaqet te <strong>Llogaritë</strong>."
+    ],
+    "after": [
+      "Për të ndryshuar qasjen më vonë, hapni llogarinë te <strong>Lejet</strong>. Zgjidhni <strong>Jep</strong> për të kërkuar një leje nga Microsoft ose <strong>Blloko</strong> për ta çaktivizuar në Nessie."
+    ]
+  },
+  "products": {
+    "title": "Çfarë mund të bëjnë agjentët në çdo aplikacion",
+    "items": [
+      "<strong>Outlook Calendar</strong>: të listojnë dhe lexojnë ngjarjet e tua, të shohin kur ke kohë të zënë, të krijojnë, ndryshojnë dhe anulojnë ngjarje, dhe t’u përgjigjen ftesave.",
+      "<strong>Microsoft Teams</strong>: të listojnë bisedat, ekipet dhe kanalet e tua, të lexojnë mesazhet e fundit dhe të dërgojnë një mesazh në një bisedë ose kanal. Asistenti yt personal mund të krijojë edhe një lidhje takimi Teams ose të nisë një telefonatë me të.",
+      "<strong>OneDrive</strong>: të kërkojnë në OneDrive-in tënd, të listojnë dosjet dhe të lexojnë një dokument, PDF, spreadsheet ose skedar teksti.",
+      "<strong>SharePoint</strong>: të gjejnë sajtet që mund të hapësh, të listojnë bibliotekat e tyre të dokumenteve dhe të lexojnë skedarët e tyre.",
+      "<strong>Microsoft Excel</strong>: të lexojnë qeliza në një libër pune, të shtojnë rreshta dhe të ndryshojnë qeliza."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie pyet para se të ndryshojë diçka",
+    "text": [
+      "Krijimi i një ngjarjeje në Outlook, dërgimi i një mesazhi në Teams, postimi në një kanal, shtimi i rreshtave dhe ndryshimi i qelizave presin secili miratimin tënd. Karta tregon çfarë do të dërgohet ose shkruhet, dhe miratimi bën pikërisht atë. Nëse refuzon ose kërkesa skadon, asgjë nuk dërgohet e nuk ndryshohet. Para se të miratoni një postim në një kanal të Teams, kontrolloni në kartë si ekipin, ashtu edhe kanalin."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "E dhënë",
+        "meaning": "Microsoft e lejon dhe agjentët mund ta përdorin."
+      },
+      {
+        "term": "E bllokuar këtu",
+        "meaning": "Microsoft e lejon, por ti e çaktivizove në Nessie. Për ta hequr edhe te Microsoft, shkëput llogarinë dhe hiqe Nessie-n nga llogaria jote Microsoft."
+      },
+      {
+        "term": "Kërkon miratimin e administratorit",
+        "meaning": "Administratori i Microsoft 365 duhet ta miratojë Nessie-n para se ta japësh."
+      },
+      {
+        "term": "Nuk u dha nga Microsoft",
+        "meaning": "Nessie e kërkoi dhe Microsoft nuk e dha. Zgjidh Kërko përsëri ose pyet administratorin."
+      }
+    ]
+  },
+  "good": {
+    "title": "Mirë ta dish",
+    "items": [
+      "Llogaria jote përdoret vetëm në bisedat e tua, kur e kërkon, ose sipas një orari që e ke caktuar vetë. Atë që një agjent lexon prej saj e sheh vetëm ti.",
+      "Skedarët lexohen, nuk kopjohen në Nessie, dhe një skedar mbi 20 MB nuk lexohet.",
+      "Agjentët ndryshojnë vetëm librat e punës në OneDrive-in tënd. Librat e punës në SharePoint mund të lexohen, por jo të ndryshohen.",
+      "Te <strong>Kanalet › Kutia hyrëse</strong> mund të lexoni, rregulloni dhe dërgoni postë Outlook. Agjentit i duhet qasje te kutia dhe pyet para se të dërgojë."
+    ]
+  },
+  "recovery": {
+    "title": "Riktheni qasjen ose ndryshoni llogaritë Microsoft",
+    "items": [
+      "Nëse llogaria juaj thotë <strong>Kërkon riautorizim</strong>, hapeni nga <strong>Cilësimet tuaja › Llogaritë e lidhura</strong>. Te <strong>Statusi dhe të dhënat</strong>, zgjidhni <strong>Hyr përsëri në Microsoft</strong> dhe përdorni të njëjtën llogari.",
+      "Nëse një leje thotë <strong>Kërkon miratimin e administratorit</strong>, kërkojini administratorit tuaj Microsoft 365 të miratojë Nessie për organizatën tuaj. Pastaj kthehuni te <strong>Lejet</strong> dhe kërkojeni përsëri.",
+      "Lejet e shënuara <strong>E bllokuar këtu</strong> mbeten të bllokuara pas një hyrjeje tjetër në Microsoft. Zgjidhni <strong>Zhblloko</strong> për t’i lejuar agjentët ta përdorin përsëri.",
+      "Për të lidhur një llogari tjetër, hapni <strong>Aplikacionet › Microsoft 365</strong> dhe zgjidhni <strong>Hyr me një llogari tjetër Microsoft</strong>.",
+      "Për ta hequr lidhjen, hapni llogarinë nga <strong>Cilësimet tuaja › Llogaritë e lidhura</strong> dhe zgjidhni <strong>Shkëput</strong> te <strong>Statusi dhe të dhënat</strong>. Për të revokuar edhe lejen e Nessie në Microsoft, hiqeni Nessie nga llogaria juaj Microsoft."
+    ]
+  }
+}

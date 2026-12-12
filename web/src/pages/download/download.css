@@ -1,0 +1,530 @@
+/* The download page (pages/download.tsx). Colour, type and buttons are the
+   site's own (styles.css); this file is the page's layout. */
+
+/* The top: the title and the one button for the visitor's computer. */
+.n-dl-head {
+  padding: 72px 24px 16px;
+  text-align: center;
+}
+
+.n-dl-head h1 {
+  max-width: 860px;
+  margin: 12px auto 0;
+  font-size: clamp(34px, 4.6vw, 54px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.n-dl-head .n-lede {
+  margin: 20px auto 0;
+}
+
+/* Tall enough for the button, its version line and the other platform, so
+   the cards below do not jump when the list of downloads arrives. */
+.n-dl-action {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  min-height: 136px;
+  margin-top: 32px;
+}
+
+.n-dl-main {
+  min-height: 56px;
+  padding: 16px 28px;
+  font-size: 16px;
+}
+
+.n-dl-main .n-btn-icon {
+  font-size: 20px;
+}
+
+.n-dl-meta {
+  color: var(--n-muted);
+  font-size: 14px;
+}
+
+.n-dl-status {
+  max-width: 600px;
+  color: var(--n-muted);
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.n-dl-also {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  justify-content: center;
+}
+
+.n-dl-also-link {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--n-sea);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.n-dl-also-link:hover {
+  text-decoration: underline;
+}
+
+.n-dl-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+}
+
+/* The two products, side by side. */
+.n-dl-products {
+  padding: 32px 0 80px;
+}
+
+.n-dl-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.n-dl-card {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border: 1px solid var(--n-line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(11, 23, 42, 0.06);
+  scroll-margin-top: 120px;
+}
+
+.n-dl-card-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.n-dl-card-head img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+}
+
+.n-dl-card-head h2 {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.n-dl-card-head p {
+  margin-top: 4px;
+  color: var(--n-sea);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.n-dl-card-text {
+  margin-top: 16px;
+  color: var(--n-muted);
+  font-size: 16px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.n-dl-rows {
+  flex: 1;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.n-dl-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid var(--n-line);
+}
+
+/* The visitor's own computer: the row they came for. */
+.n-dl-row-mine {
+  margin: 0 -14px 12px;
+  padding: 16px 14px;
+  border: 0;
+  border-radius: var(--n-radius);
+  background: var(--n-foam);
+}
+
+.n-dl-row-mine + .n-dl-row {
+  border-top: 0;
+}
+
+.n-dl-row-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--n-ink);
+}
+
+.n-dl-row-what {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.n-dl-row-what strong {
+  font-size: 17px;
+}
+
+.n-dl-row-what span {
+  color: var(--n-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.n-dl-row-what span:empty {
+  display: none;
+}
+
+.n-dl-row-link {
+  display: block;
+  width: fit-content;
+  margin-top: 2px;
+  color: var(--n-sea);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.n-dl-row-link:hover {
+  text-decoration: underline;
+}
+
+.n-dl-row-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.n-dl-btn {
+  padding: 10px 16px;
+  letter-spacing: 0.04em;
+}
+
+.n-dl-soon {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--n-sand);
+  color: var(--n-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.n-dl-skeleton {
+  width: 124px;
+  height: 44px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f1f1f3, #e6e6ea, #f1f1f3);
+  background-size: 200% 100%;
+  animation: n-dl-shimmer 1.4s linear infinite;
+}
+
+@keyframes n-dl-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n-dl-skeleton {
+    animation: none;
+  }
+}
+
+.n-dl-card-guide {
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--n-line);
+}
+
+.n-dl-card-guide .n-text-link {
+  min-height: 36px;
+  font-size: 15px;
+}
+
+/* Phones and tablets: on the way. */
+.n-dl-mobile {
+  padding: 56px 0;
+  background: var(--n-foam);
+}
+
+.n-dl-mobile-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 48px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.n-dl-mobile h2,
+.n-dl-verify h2 {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.n-dl-mobile p,
+.n-dl-verify p {
+  max-width: 760px;
+  margin-top: 10px;
+  color: var(--n-muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.n-dl-mobile p {
+  max-width: 520px;
+}
+
+/* Named with their marks, and plainly not buttons: there is nothing to press yet. */
+.n-dl-mobile-apps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.n-dl-mobile-apps li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.n-dl-mobile-apps .n-dl-soon {
+  background: #fff;
+}
+
+.n-dl-mobile-apps svg {
+  width: 24px;
+  height: 24px;
+  color: var(--n-ink);
+}
+
+/* Where to read how to use what was installed. */
+.n-dl-guides {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.n-dl-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--n-line);
+  border-radius: var(--n-radius);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.n-dl-guide:hover,
+.n-dl-guide:focus-visible {
+  border-color: var(--n-sea);
+  box-shadow: 0 6px 18px rgba(2, 102, 250, 0.12);
+}
+
+.n-dl-guide strong {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 17px;
+}
+
+.n-dl-guide strong svg {
+  flex: none;
+  width: 14px;
+  color: var(--n-sea);
+}
+
+.n-dl-guide span {
+  color: var(--n-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* What each version changed. */
+.n-dl-news {
+  padding-bottom: 72px;
+  background: var(--n-sand);
+}
+
+.n-dl-news-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 56px;
+  margin-top: 32px;
+}
+
+.n-dl-release + .n-dl-release,
+.n-dl-news details {
+  margin-top: 24px;
+}
+
+.n-dl-release h4 {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.n-dl-release p {
+  margin-top: 4px;
+  color: var(--n-muted);
+  font-size: 14px;
+}
+
+.n-dl-release ul {
+  margin: 12px 0 0;
+  padding-inline-start: 20px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.n-dl-release li + li {
+  margin-top: 6px;
+}
+
+.n-dl-news summary,
+.n-dl-verify summary {
+  width: fit-content;
+  padding: 10px 0;
+  color: var(--n-sea);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Checking a file against its checksum. */
+.n-dl-verify {
+  padding: 64px 0 72px;
+}
+
+.n-dl-verify details {
+  margin-top: 12px;
+}
+
+.n-dl-files {
+  margin-top: 8px;
+  overflow-x: auto;
+}
+
+.n-dl-files table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.n-dl-files th,
+.n-dl-files td {
+  padding: 10px 16px 10px 0;
+  border-bottom: 1px solid var(--n-line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.n-dl-files th {
+  color: var(--n-muted);
+  font-weight: 600;
+}
+
+.n-dl-files td:nth-child(2) {
+  white-space: nowrap;
+}
+
+.n-dl-files td a {
+  color: var(--n-sea);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.n-dl-files td span {
+  display: block;
+  color: var(--n-muted);
+  font-size: 13px;
+}
+
+.n-dl-files code {
+  font-size: 12.5px;
+  word-break: break-all;
+}
+
+@media (max-width: 900px) {
+  .n-dl-cards,
+  .n-dl-news-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .n-dl-guides {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .n-dl-head {
+    padding-top: 48px;
+  }
+
+  .n-dl-main {
+    white-space: normal;
+  }
+
+  .n-dl-products {
+    padding: 8px 0 56px;
+  }
+
+  .n-dl-card {
+    padding: 20px;
+  }
+
+  /* The buttons drop under the platform's name, in line with it. */
+  .n-dl-row {
+    flex-wrap: wrap;
+  }
+
+  .n-dl-row-actions {
+    box-sizing: border-box;
+    justify-content: flex-start;
+    width: 100%;
+    padding-inline-start: 40px;
+  }
+
+  .n-dl-row-actions:empty {
+    display: none;
+  }
+
+  .n-dl-guides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,14 +1,15 @@
+import { createChecklistFixture } from '../task-dialog/checklist-fixture'
 import { useState } from 'react'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 
-import { AgentCreationModeTabs } from '../../src/components/features/agents/designer/AgentCreationModeTabs'
+import { AgentCreationModeTabs, type CreationMode } from '../../src/components/features/agents/designer/AgentCreationModeTabs'
 import { AgentInstructionsField, AgentNameRoleFields } from '../../src/components/features/agents/page/AgentConfigFields'
 import { useAgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm'
-import { GoogleScopeRequestCard } from '../../src/components/features/channels/GoogleScopeRequestCard'
-import { TodoTemplateEditor } from '../../src/components/features/agents/todos/TodoTemplateEditor'
+import { ScopeRequestCard } from '../../src/components/features/channels/ScopeRequestCard'
+import { TodoItemEditor } from '../../src/components/features/agents/todos/TodoItemEditor'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
 import { TaskChecklistTab } from '../../src/components/features/projects/kanban/TaskChecklistTab'
 import { GoogleConnect } from '../../src/components/features/google/GoogleConnect'
@@ -18,7 +19,7 @@ import '../../src/styles.css'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 let lastConnectionRequest: unknown = null
-let checklist: unknown = null
+const checklistFixture = createChecklistFixture('task-sales')
 
 const salesTask = {
   archivedAt: null, assigneeAgentId: null, assigneeUserId: null,
@@ -41,7 +42,7 @@ const client = {
     if (path === '/api/v1/tasks/assignees') return []
     if (path === '/api/v1/agents') return [{ id: 'agent-sales', name: 'Sales assistant', todosEnabled: true }]
     if (path === '/api/v1/tasks/projects/project-sales/fields') return []
-    if (path === '/api/v1/tasks/task-sales/checklist') return checklist
+    if (path === '/api/v1/tasks/task-sales/checklist') return checklistFixture.get()
     if (path === '/api/v1/agents/agent-sales/todo-templates') return [{ id: 'template-venue', name: 'Venue research', status: 'active', steps: [] }]
     if (path === '/api/v1/tasks/task-sales/pages') return []
     if (path === '/api/v1/comms/connections') return { connections: [{ id: 'google-sales', provider: 'google', status: 'active' }] }
@@ -51,29 +52,26 @@ const client = {
     throw new Error(`Unexpected GET ${path}`)
   },
   patch: async (path: string, body: Record<string, unknown>) => {
-    if (path.includes('/checklist/steps/venue')) {
-      checklist = { id: 'checklist-sales', title: 'Venue research', steps: [{ id: 'step-venue', key: 'venue', title: 'Confirm venue', instructions: 'Call the venue.', result: body.result ?? null, completedAt: body.completed ? '2026-09-07T10:00:00.000Z' : null }] }
-    }
-    return checklist ?? salesTask
+    if (checklistFixture.handles(path)) return checklistFixture.mutate('PATCH', path, body)
+    return salesTask
   },
   post: async (path: string, body: Record<string, unknown>) => {
-    if (path.endsWith('/checklist')) {
-      checklist = { id: 'checklist-sales', title: 'Venue research', steps: [{ id: 'step-venue', key: 'venue', title: 'Confirm venue', instructions: 'Call the venue.', result: null, completedAt: null }] }
-    } else if (path.endsWith('/google/start')) {
+    if (checklistFixture.handles(path)) return checklistFixture.mutate('POST', path, body)
+    if (path.endsWith('/google/start')) {
       lastConnectionRequest = body
       ;(window as Window & { salesConnectionRequest?: unknown }).salesConnectionRequest = body
       window.name = JSON.stringify(body)
       return { authorizeUrl: 'about:blank' }
     }
-    return checklist ?? salesTask
+    return salesTask
   },
   put: async () => ({ ok: true }),
 } as unknown as ApiClient
 
-// New agent's two modes over one draft: the Configure fields are the same
+// New agent's modes over one draft: the Advanced fields are the same
 // components the agent page's Settings and Instructions tabs render.
 const DesignerFixture = () => {
-  const [mode, setMode] = useState<'create' | 'configure'>('configure')
+  const [mode, setMode] = useState<CreationMode>('configure')
   const form = useAgentConfigForm({})
   return <section aria-label="Designer verification" className="grid gap-4">
     <AgentCreationModeTabs onChange={setMode} value={mode} />
@@ -92,9 +90,16 @@ const Fixture = () => <QueryClientProvider client={queryClient}>
     <div className="mx-auto grid max-w-5xl gap-10"><DesignerFixture />
       {view === 'dialog' ? <TaskDialog onClose={() => undefined} open task={salesTask} /> : null}
       {view === 'calendar' ? <GoogleConnect /> : null}
-      {view ? null : <><TodoTemplateEditor onCancel={() => undefined} onSave={async () => undefined} saving={false} />
+      {view ? null : <><TodoItemEditor
+        onCancel={() => undefined}
+        onSaveTodo={async () => undefined}
+        onSaveTemplate={async () => undefined}
+        open
+        saving={false}
+        templateMode
+      />
         <section aria-label="Checklist verification"><h2>Checklist</h2><TaskChecklistTab taskId="task-sales" /></section></>}
-      <GoogleScopeRequestCard metadata={{ card: { capabilityId: 'meet.create', kind: 'google_scope_request' } }} />
+      <ScopeRequestCard metadata={{ card: { capabilityId: 'meet.create', kind: 'google_scope_request' } }} />
       <output data-testid="connection-request">{JSON.stringify(lastConnectionRequest)}</output></div>
   </main></BrowserRouter></ApiClientProvider></AuthSessionProvider>
 </QueryClientProvider>

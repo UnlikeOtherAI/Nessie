@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "A <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Re: {{subject}}"
+  },
+  "approval": {
+    "waiting": "In attesa della tua approvazione",
+    "approve": "Approva",
+    "approved": "Approvato",
+    "decline": "Rifiuta"
+  },
+  "cost": {
+    "auditLog": "Registro di audit"
+  }
+}

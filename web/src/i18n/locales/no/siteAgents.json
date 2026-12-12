@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Gi hvert produkt sin egen nettstedsagent",
+    "text": "Site Agent Toolbox kobler en agent til et webprodukt teamet ditt bruker. I Nessie Admin oppretter du en installasjon for produktet, konfigurerer tilkoblingen og kopierer produktets eget kodesnutt inn på nettstedet. Du kan legge til en ny installasjon for et annet produkt uten å dele tilkobling, oppsettsnotater eller nettstedstilgang."
+  },
+  "can": {
+    "title": "Hva agenten kan gjøre",
+    "inspect": "Når en person er logget inn på det tilkoblede nettstedet og har tillatelse til å handle, kan agenten undersøke den gjeldende siden, følge en synlig lenke, fylle ut et skjema og bruke kontrollene. Den ser siden personen er på, og bruker nettstedets eksisterende rettigheter. Chatten blir i den gjeldende nettleserøkten. Nessie lagrer ingen samtalelogg eller kjørehistorikk for denne sideassistenten.",
+    "teach": "En installasjonsadministrator kan lære opp en gjenbrukbar sideprosedyre fra chatten. Jev gjennomgår hvert foreslåtte minne. Informasjon som er spesifikk for en person eller et team, fjernes og gjennomgås på nytt før en prosedyre kan lagres. Opplæringsoppføringene beskriver sidekontroller og trinn, ikke kunder eller teamets innhold."
+  },
+  "pays": {
+    "title": "Teamet du er logget inn med, betaler for AI-bruken",
+    "signIn": "Folk logger inn med UnlikeOtherAI i Nessies chat og velger teamet som betaler for inferens. Bruken følger det teamets eksisterende modell- og kredittregler. En installasjon aktiverer ikke noe abonnement eller prøveperiode; løpende installasjonsavgifter og prøveperioder er ikke tilgjengelige ennå.",
+    "frame": "Nettstedet mottar sideverktøy-tilkoblingen. Nessie-rammen holder innlogging, teamvalg og inferensforespørsler på Nessies opphav (origin)."
+  },
+  "start": {
+    "title": "Kom i gang",
+    "text": "I Nessie Admin åpner du Nettstedsagenter for det valgte teamet, registrerer nettstedets nøyaktige sikre opphav (origin) og kopierer installasjonsskriptet. Legg det ene skriptet inn på nettstedet for å vise chatten. Nessie bruker den samme integrasjonen i sitt Hjelp-panel, der folk kan bytte mellom sidehjelp og Chat.",
+    "setUp": "Sett opp en nettstedsagent"
+  }
+}

@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { TaskSetAction, TaskSetCreate, TaskSetItemRecord, TaskSetUpdate } from '@nessie/schemas'
 import { usePagedList } from '../facades/pagination/usePagedList'
 import { localInferenceKeys } from '../facades/local-inference/keys'
@@ -9,7 +10,7 @@ import { taskSetKeys } from '../facades/task-sets/keys'
 import { useTaskSet, useTaskSetAction, useTaskSetProcessors, useUpdateTaskSet } from '../facades/task-sets/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { BATCH_JOBS_PATH } from '../navigation/task-sets'
-import { PageBody, Section } from '../components/shared/PageBody'
+import { PageBody, PageFooter, Section } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { QueryState } from '../components/shared/QueryState'
@@ -28,7 +29,7 @@ import {
 export const TaskSetDetailPage = () => {
   const { t } = useTranslation('taskSets')
   const { taskSetId = '' } = useParams<{ taskSetId: string }>()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const cache = useQueryClient()
   const query = useTaskSet(taskSetId)
   const processors = useTaskSetProcessors()
@@ -37,8 +38,8 @@ export const TaskSetDetailPage = () => {
   const [params, setParams] = useSearchParams()
   const [adding, setAdding] = useState(false)
   const itemId = params.get('item') ?? undefined
-  const rows = usePagedList<TaskSetItemRecord>({
-    enabled: Boolean(query.data), path: `/api/v1/tasks/sets/${taskSetId}/items`,
+  const rows = usePagedList<TaskSetItemRecord>({ preferenceKey: 'task-set-items',
+    enabled: Boolean(query.data), path: `/api/v1/tasks/task-sets/${taskSetId}/items`,
     queryKey: taskSetKeys.items(taskSetId), scope: taskSetId,
   })
   const set = query.data
@@ -81,7 +82,7 @@ export const TaskSetDetailPage = () => {
       <ScreenHeader actions={actions} backLabel={t('detail.back')} onBack={() => navigate(BATCH_JOBS_PATH)}
         title={set?.name ?? t('detail.fallbackTitle')} />
       <PageBody className="grid gap-6">
-        <QueryState errorLabel={t('detail.loadError')} loadingLabel={t('detail.loading')} query={query}>
+        <QueryState loadingVariant="detail" errorLabel={t('detail.loadError')} loadingLabel={t('detail.loading')} query={query}>
           {() => set ? <>
             <Section title={<span className="flex flex-wrap items-center gap-3"><TaskSetStatus status={set.status} />{taskSetProgress(set)}</span>}>
               <div className="grid gap-3 text-sm">
@@ -106,7 +107,7 @@ export const TaskSetDetailPage = () => {
             <Section title={t('detail.processor', { model: set.processor.model })}>
               <p className="text-sm text-[color:var(--tx2)]">{t('detail.order')}</p>
               {processor?.localInferenceHostId ? <LocalInferenceHostStatus
-                empty={<p className="text-sm">{t('detail.processorUnavailable')}</p>}
+                empty={t('detail.processorUnavailable')}
                 hostId={processor.localInferenceHostId} /> : null}
             </Section>
             <Section title={t('detail.items')}>
@@ -123,7 +124,7 @@ export const TaskSetDetailPage = () => {
                   ]} empty={t('detail.emptyItems')} expandable={false} label={t('detail.tableLabel')}
                     onRowClick={(item) => selectItem(item.id)} rowActionLabel={(item) => t('detail.openItem', { sequence: item.sequence })}
                     rowKey={(item) => item.id} rows={rows.items} />
-                  <PaginationFooter {...rows} />
+
                 </>}
               </QueryState>
             </Section>
@@ -135,17 +136,19 @@ export const TaskSetDetailPage = () => {
                   processor: set.processor, source: set.source, output: set.output, receiver: set.receiver,
                   search: set.search, maxAttempts: set.maxAttempts, maxParallelRequests: set.maxParallelRequests,
                 } satisfies TaskSetCreate} onSave={(input) => {
+                  // Only what differs from the job as stored is sent; nothing that differs, nothing is sent.
                   const changed = Object.fromEntries(Object.entries(input).filter(([key, value]) =>
                     JSON.stringify(value) !== JSON.stringify(set[key as keyof typeof set]),
                   )) as TaskSetUpdate
-                  return update.mutateAsync(changed)
-                }} onSaved={() => void query.refetch()} submitLabel={t('detail.saveConfiguration')} />
+                  return Object.keys(changed).length > 0 ? update.mutateAsync(changed) : Promise.resolve(set)
+                }} saveAsItChanges />
                   : <p className="whitespace-pre-wrap text-sm">{set.instructions || t('detail.noInstructions')}</p>}
               </div>
             </details>
           </> : null}
         </QueryState>
       </PageBody>
+      <PageFooter><PaginationFooter {...rows} /></PageFooter>
       <Dialog onClose={() => setAdding(false)} open={adding} size="lg" title={t('detail.addItemDialog')}>
         <TaskSetItemEditor onSaved={() => setAdding(false)} setId={taskSetId} />
       </Dialog>

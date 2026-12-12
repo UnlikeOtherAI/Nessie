@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useAuditSummary } from '../../../facades/audit/hooks'
@@ -28,6 +28,8 @@ const OUTCOME_ITEMS: ReadonlyArray<{ key: string; value: AuditOutcomeFilter }> =
 const MAX_ACTOR_OPTIONS = 100
 
 type AuditFiltersProps = {
+  /** What acts on the whole result set — verify, export — beside its count. */
+  actions?: ReactNode
   enabled: boolean
   filters: AuditFilterValues
   onChange: (name: 'action' | 'actor' | 'from' | 'to', value: string) => void
@@ -47,6 +49,7 @@ type AuditFiltersProps = {
  * what is there rather than a box that matches nothing when mistyped.
  */
 export const AuditFilters = ({
+  actions: trailingActions,
   enabled,
   filters,
   onChange,
@@ -81,6 +84,10 @@ export const AuditFilters = ({
       .sort((left, right) => left.label.localeCompare(right.label))
   }, [actions.data?.entries, filters.action])
 
+  const count = total === undefined
+    ? undefined
+    : `${total.toLocaleString('en-GB')} ${total === 1 ? 'entry' : 'entries'}`
+
   return (
     <div className="grid gap-3">
       <TabBar
@@ -93,7 +100,9 @@ export const AuditFilters = ({
         value={outcome}
       />
       <ListToolbar
-        count={total === undefined ? undefined : `${total.toLocaleString('en-GB')} ${total === 1 ? 'entry' : 'entries'}`}
+        count={trailingActions
+          ? <span className="flex flex-wrap items-center justify-end gap-2">{count}{trailingActions}</span>
+          : count}
       >
         <Select
           aria-label={t('audit.who')}

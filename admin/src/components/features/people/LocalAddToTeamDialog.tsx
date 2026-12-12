@@ -75,7 +75,7 @@ export const LocalAddToTeamDialog = ({
       open={open}
       title={t('people.addToTeam')}
     >
-      <div className="grid gap-3 p-4">
+      <div className="grid gap-3">
         <QueryState
           emptyLabel={t('people.everyoneAlreadyInTeam', { value: team.name })}
           errorLabel={t('people.peopleLoadFailed')}

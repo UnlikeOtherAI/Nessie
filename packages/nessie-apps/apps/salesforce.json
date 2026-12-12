@@ -1,0 +1,46 @@
+{
+  "catalogId": "91de816c-7464-4c64-9cdc-2b1d738d17ed",
+  "slug": "salesforce",
+  "kind": "connector",
+  "name": "nessie-salesforce",
+  "metadata": {
+    "name": "salesforce-sobject-all",
+    "displayName": "Salesforce (all objects)",
+    "description": "Create, read, update, delete, query and search standard and custom Salesforce objects.",
+    "vendor": "Salesforce",
+    "websiteUrl": "https://www.salesforce.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/server-urls.html",
+    "categories": [
+      "crm_sales"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://api.salesforce.com/platform/mcp/v1/platform/sobject-all",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "An org admin activates this server and creates an External Client App; then sign in with your Salesforce account.",
+        "scopes": [
+          "mcp_api",
+          "refresh_token"
+        ]
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "An org admin activates this server and creates an External Client App; then sign in with your Salesforce account.",
+    "aliases": [
+      "salesforce",
+      "crm",
+      "sfdc",
+      "opportunities"
+    ]
+  }
+}

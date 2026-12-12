@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { reconcileAllocatedWorkflowStep } from './execution/workflow-continuation.js'
 import { finishWorkflowStepRun } from '../run/workflow-step-finish.js'
 
 // W6 reaper: a crash inside executeWorkflowBuiltinTool used to leave a step
@@ -22,6 +23,7 @@ import { finishWorkflowStepRun } from '../run/workflow-step-finish.js'
 // makes a double-fail a no-op anyway.
 
 type ReapedStepRow = {
+  settledInstanceId: string | null
   deadlineAt: Date | null
   installationChannelId: string | null
   installationId: string
@@ -29,6 +31,9 @@ type ReapedStepRow = {
   installationTeamId: string | null
   installationTemplateId: string
   leaseExpiresAt: Date | null
+  originChannelId: string | null
+  originThreadId: string | null
+  replyRootMessageId: string | null
   organizationId: string
   reclaimReason: 'deadline' | 'lease'
   runId: string
@@ -40,6 +45,7 @@ type ReapedStepRow = {
 const REAPED_STEP_SELECT = Prisma.sql`
   SELECT
     wsr."id" AS "stepRunId",
+    i."id" AS "settledInstanceId",
     wsr."lease_expires_at" AS "leaseExpiresAt",
     wsr."deadline_at" AS "deadlineAt",
     CASE
@@ -48,6 +54,9 @@ const REAPED_STEP_SELECT = Prisma.sql`
       ELSE 'deadline'
     END AS "reclaimReason",
     wr."id" AS "runId",
+    wr."origin_channel_id" AS "originChannelId",
+    wr."origin_thread_id" AS "originThreadId",
+    wr."reply_root_message_id" AS "replyRootMessageId",
     wr."organization_id" AS "organizationId",
     wr."started_by_actor_id" AS "startedByActorId",
     wr."started_by_actor_type" AS "startedByActorType",
@@ -57,6 +66,8 @@ const REAPED_STEP_SELECT = Prisma.sql`
     wi."team_id" AS "installationTeamId",
     wi."workflow_template_id" AS "installationTemplateId"
   FROM "workflow_step_runs" AS wsr
+  LEFT JOIN execution_environment_instances i ON i.workflow_step_run_id = wsr.id
+    AND i.workflow_run_id = wsr.workflow_run_id AND i.status IN ('ready', 'failed', 'terminated')
   JOIN "workflow_runs" AS wr ON wr."id" = wsr."workflow_run_id"
   JOIN "workflow_installations" AS wi ON wi."id" = wr."installation_id"
   WHERE wsr."status" = 'running'::"WorkflowStepRunStatus"
@@ -88,6 +99,10 @@ export const reapStuckWorkflowSteps = async (
 
   let failed = 0
   for (const row of reaped) {
+    if (row.settledInstanceId) {
+      await reconcileAllocatedWorkflowStep(prisma, row.settledInstanceId)
+      continue
+    }
     const summary =
       row.reclaimReason === 'lease'
         ? 'Workflow step reclaimed: worker lease expired (the worker working this step crashed or stopped heartbeating).'
@@ -106,11 +121,15 @@ export const reapStuckWorkflowSteps = async (
         run: {
           id: row.runId,
           organizationId: row.organizationId,
+          originChannelId: row.originChannelId,
+          originThreadId: row.originThreadId,
+          replyRootMessageId: row.replyRootMessageId,
           startedByActorId: row.startedByActorId,
           startedByActorType: row.startedByActorType,
         },
       },
       {
+        expiredBy: row.reclaimReason,
         stepRunId: row.stepRunId,
         success: false,
         summary,

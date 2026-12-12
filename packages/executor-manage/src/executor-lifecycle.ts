@@ -1,16 +1,13 @@
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { ExecutorCapabilityDescriptorSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
-import {
-  canManageExecutor,
-  requireHumanActor,
-  resolveExecutorHumanAccess,
-} from './executor-access.js'
+import { requireHumanActor } from './executor-access.js'
 import {
   lockExecutorMutation,
   requireManagedExecutor,
 } from './executor-access-mutations.js'
 import { closeExecutorCodingSessionsInTransaction } from './executor-coding-session-closes.js'
+import { eraseExecutorSessionTranscripts } from './executor-session-transcripts.js'
 import {
   EXECUTOR_LOCAL_APPS_OPERATION_KEYS,
   endExecutorConversationLeasesInTransaction,
@@ -20,12 +17,12 @@ import {
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { endStandingPoliciesForExecutorInTransaction } from './executor-standing-policy-fences.js'
 import { offersReviewedCodingSessions } from './executor-standing-policy-machines.js'
+import { endsExecutorPairing as endsPairing,
+  requireExecutorLifecycleAuthority } from './executor-lifecycle-authority.js'
+import { lockExecutorAssignmentAuthority,
+  prepareExecutorAssignmentActor } from './executor-private-assignment-authority.js'
 
 export type ExecutorLifecycleAction = 'pause' | 'resume' | 'drain' | 'revoke' | 'remove'
-
-/** Both end the pairing; `remove` also hides the executor from people. */
-const endsPairing = (action: ExecutorLifecycleAction): action is 'revoke' | 'remove' =>
-  action === 'revoke' || action === 'remove'
 
 /** What each fencing transition records on the leases it ends. */
 const LIFECYCLE_END_REASON = {
@@ -34,31 +31,6 @@ const LIFECYCLE_END_REASON = {
   revoke: 'executor_revoked',
   remove: 'executor_revoked',
 } as const satisfies Record<Exclude<ExecutorLifecycleAction, 'resume'>, ExecutorLeaseEndReason>
-
-const canBreakGlassRevoke = async (
-  prisma: PrismaClient | Prisma.TransactionClient,
-  actorContext: AuthorizedActionContext,
-  executorId: string,
-): Promise<boolean> => {
-  const actorUserId = requireHumanActor(actorContext)
-  if (!actorUserId) return false
-  const [executor, membership] = await Promise.all([
-    prisma.executor.findFirst({
-      where: { id: executorId, organizationId: actorContext.tenant.organizationId, removedAt: null },
-      select: { id: true },
-    }),
-    prisma.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: actorContext.tenant.organizationId,
-          userId: actorUserId,
-        },
-      },
-      select: { deactivatedAt: true, role: true },
-    }),
-  ])
-  return Boolean(executor && membership && !membership.deactivatedAt && membership.role === 'owner')
-}
 
 export const nextExecutorLifecycleStatus = (
   current: 'pending_pairing' | 'online' | 'offline' | 'paused' | 'draining' | 'revoked' | 'error',
@@ -91,9 +63,10 @@ export const transitionExecutorLifecycle = async (
   actorContext: AuthorizedActionContext,
   input: { executorId: string; action: ExecutorLifecycleAction },
 ): Promise<{ status: string; authorizationRevision: number }> => {
+  const actor = await prepareExecutorAssignmentActor(prisma, actorContext)
   return prisma.$transaction(async (tx) => {
     await lockExecutorMutation(tx, input.executorId)
-    return transitionExecutorLifecycleInTransaction(tx, actorContext, input)
+    return transitionExecutorLifecycleInTransaction(tx, actor, input)
   })
 }
 
@@ -102,14 +75,8 @@ export const transitionExecutorLifecycleInTransaction = async (
   actorContext: AuthorizedActionContext,
   input: { executorId: string; action: ExecutorLifecycleAction },
 ): Promise<{ status: string; authorizationRevision: number }> => {
-  const breakGlassRevoke = endsPairing(input.action)
-    && await canBreakGlassRevoke(tx, actorContext, input.executorId)
-  if (!breakGlassRevoke) {
-    const managed = await requireManagedExecutor(tx, actorContext, input.executorId)
-    if (!managed) {
-      throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor not found.')
-    }
-  }
+  await lockExecutorAssignmentAuthority(tx, actorContext)
+  await requireExecutorLifecycleAuthority(tx, actorContext, input)
   const actorUserId = requireHumanActor(actorContext)
   const executor = actorUserId
     ? await tx.executor.findFirst({
@@ -118,36 +85,6 @@ export const transitionExecutorLifecycleInTransaction = async (
     : null
   if (!executor || !actorUserId) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor not found.')
-  }
-  if (breakGlassRevoke) {
-    const membership = await tx.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: executor.organizationId,
-          userId: actorUserId,
-        },
-      },
-      select: { deactivatedAt: true, role: true },
-    })
-    if (!membership || membership.deactivatedAt || membership.role !== 'owner') {
-      throw new ExecutorError(
-        EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
-        'Only an active organization owner may break-glass revoke an executor.',
-      )
-    }
-  } else {
-    const access = await resolveExecutorHumanAccess(
-      tx,
-      executor.organizationId,
-      actorUserId,
-      executor,
-    )
-    if (!canManageExecutor(executor, access)) {
-      throw new ExecutorError(
-        EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
-        'You cannot manage this executor.',
-      )
-    }
   }
   const status = nextExecutorLifecycleStatus(executor.status, input.action)
   const updated = await tx.executor.update({
@@ -202,6 +139,7 @@ export const transitionExecutorLifecycleInTransaction = async (
       executorId: executor.id, reason: LIFECYCLE_END_REASON[input.action], requestedByUserId: actorUserId,
     })
   }
+  if (endsPairing(input.action)) await eraseExecutorSessionTranscripts(tx, executor.id)
   return updated
 }
 

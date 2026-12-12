@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ClientTaskReferenceSchema } from './client-tasks.js'
 
 import {
   AgentIdSchema,
@@ -7,12 +8,13 @@ import {
   RunIdSchema,
   TaskIdSchema,
   UserIdSchema,
-} from './ids.js'
+} from '@nessie/executor-protocol/ids'
 import { TaskExternalLinkRecordSchema } from './board-sources.js'
 import { TaskStatusSchema } from './lifecycle.js'
 import { TaskLabelSummarySchema } from './task-labels.js'
 import { TaskTypeSummarySchema } from './task-types.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { TaskEvalProgressSchema } from './task-evals.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * The task record the admin renders directly (board cards, the task detail
@@ -41,6 +43,8 @@ export const TaskRecordSchema = z.object({
    * reads as null, so an id never confirms a ticket exists.
    */
   parentTaskId: TaskIdSchema.nullable(),
+  /** Durable order inside the epic; omitted by older cached records. Unordered children follow ordered ones. */
+  parentPosition: z.number().int().nonnegative().nullable().optional(),
   /**
    * What the ticket is on its home board; null is "No type". Defaults to null
    * so a record without it still parses: an admin reading an older API
@@ -52,6 +56,8 @@ export const TaskRecordSchema = z.object({
   status: TaskStatusSchema,
   priority: TaskPrioritySchema,
   dueDate: TimestampSchema.nullable(),
+  clientReference: ClientTaskReferenceSchema.nullable().default(null),
+  remindAt: TimestampSchema.nullable().default(null),
   archivedAt: TimestampSchema.nullable(),
   title: z.string().nullable(),
   purpose: z.string().nullable(),
@@ -59,6 +65,8 @@ export const TaskRecordSchema = z.object({
   assigneeUserId: UserIdSchema.nullable(),
   assigneeAgentId: AgentIdSchema.nullable(),
   assigneeName: z.string().nullable(),
+  /** The public assignee is the owner of a private worker, rather than the worker's identity. */
+  assigneeDelegated: z.boolean().optional(),
   ownerUserId: UserIdSchema.nullable(),
   ownerName: z.string().nullable(),
   createdByUserId: UserIdSchema.nullable(),
@@ -69,11 +77,19 @@ export const TaskRecordSchema = z.object({
   /** Files linked to the ticket (`Attachment.taskId`), comment files included. */
   attachmentCount: z.number().int().nonnegative(),
   /**
+   * How many of the ticket's evals are ticked; null when it has none. Defaults
+   * to null so a record from an older replica or a persisted board snapshot
+   * still parses — as a ticket with no evals.
+   */
+  evalProgress: TaskEvalProgressSchema.nullable().default(null),
+  /**
    * Whether the viewer this record was mapped for may change the ticket —
    * decided server-side from the same rule the task routes gate on, so a
    * client never guesses from a role.
    */
   viewerCanEdit: z.boolean(),
+  /** Present on viewer-scoped lists that support revision-checked priority edits. */
+  viewerCanSetPriority: z.boolean().optional(),
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,
 })
@@ -141,6 +157,13 @@ export type BoardTasksResponse = z.infer<typeof BoardTasksResponseSchema>
  * therefore use this projection instead of trying to reproduce
  * `resolveBoardPlacement` in the client.
  */
+/** On a ticket: the Clients conversation it came from, and whether this reader may open it. */
+export const TaskClientConversationSchema = z.object({
+  conversationId: z.string().uuid(),
+  readable: z.boolean(),
+}).strict()
+export type TaskClientConversation = z.infer<typeof TaskClientConversationSchema>
+
 export const TaskDetailRecordSchema = TaskRecordSchema.extend({
   boardPlacement: z.object({
     boardId: z.string().uuid(),
@@ -155,5 +178,7 @@ export const TaskDetailRecordSchema = TaskRecordSchema.extend({
   parent: EpicSummarySchema.nullable().default(null),
   /** For an epic: how far along its tickets are, as the viewer may read them. */
   progress: EpicProgressSchema.nullable().default(null),
+  /** The Clients conversation it was created from, and whether this viewer may open it. */
+  clientConversation: TaskClientConversationSchema.nullable().default(null),
 })
 export type TaskDetailRecord = z.infer<typeof TaskDetailRecordSchema>

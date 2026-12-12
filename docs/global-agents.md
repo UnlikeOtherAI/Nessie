@@ -1,7 +1,7 @@
 # Global agents — the Designer agents' mechanics
 
 The invariants live in [standards/global-agents.md](standards/global-agents.md),
-and the map entry in `CLAUDE.md` → "Global agents". This file holds the
+and the map entry in `AGENTS.md` → "Global agents". This file holds the
 mechanics beyond both: what the Designer agents' tools stand on, how a
 capability catalogue is generated, how `agent_handoff` delivers a briefing, and
 how a specialist's owning surface becomes a doorway to its one home DM rather
@@ -43,7 +43,7 @@ exactly two agents, each for its own reason:
 
 - the **Personal Assistant**, whose presence is a per-user
   `AgentBinding.principalUserId` row written by
-  `POST /api/v1/agents/personal-assistant/channels/:channelId` under its own partial
+  `POST /api/channels/:channelId/personal-assistant` under its own partial
   unique — a plain binding would be a second, principal-less presence for an
   agent every one of whose runs resolves an owner;
 - an **external-agent product** (`executionMode = external_mcp`), which proxies
@@ -85,10 +85,10 @@ offered and denied. `loadGlobalAgentCatalogueBlock` reads that same resolved
 toolset and picks the `read_only` closing instruction, which tells it to work
 the design out in the room and say where it gets built. `agent_handoff` is
 withheld from any `systemSlug` agent (loop bound), so it hands over in words.
-The admin draws the same line: the home DM's Agent section carries the
-`SystemAgentBanner` saying the agent works there with the reader's
-permissions, and a room it is merely placed in does not
-(`docs/navigation/page-types-and-motion.md`).
+The admin draws the same line: the agent's own page says, on its About tab,
+that the reader's conversation with it is private and that it works there with
+their permissions (`BuiltInAgentNote`), and nothing says so of a room it is
+merely placed in (`docs/navigation/page-types-and-motion.md`).
 
 **Nothing else in the run path keyed on "system agent" needed widening.**
 Memory containment and scope resolution (`execute/memory.ts`), realtime scope
@@ -111,7 +111,7 @@ The admin reads `surfacePolicy` as exactly this question:
 `useChannelPlaceableAgents` merges the system tier into the channel pickers and
 drops `dm_only` rows, so one sentence serves both sides.
 
-**The admin surfaces.** `GET /api/v1/agents` omits every `systemManaged` row, so
+**The admin surfaces.** `GET /api/agents` omits every `systemManaged` row, so
 the members popup, the channel roster and the @mention typeahead were all
 structurally blind to a global agent — the address-book defect again.
 `ChannelsPage` reads `useChannelPlaceableAgents()` instead of `useAgents()`
@@ -129,11 +129,14 @@ which runs at `scope: 'all'`.
 
 ## The model a global agent runs on
 
-Blueprint pin → `NESSIE_DESIGNER_MODEL` → the organisation's default, resolved
-once by `resolveGlobalAgentModel` and used by **both** Designer faces, so the
-chat agent and the page sidebar can never answer on different models. A
-blueprint that pins nothing (the Librarian's cost stance) simply inherits the
-organisation's choice.
+Each blueprint declares a tier of the organisation's models (`modelTier`), and
+its agent row stores that tier with no provider or model, so it runs on
+whatever the installation's plan assigns the tier under each team's residency.
+The Agent Designer, Dashboard Designer, Delivery Manager and Project Manager
+are Medium, the CFO is High and the Wireframe Designer is Low. A person may
+choose a private tier, or a model of their own, for their copy (model
+funding). The page sidebar's Designer answers on the deployment's configured
+chat model.
 
 ## The Designer's toolset
 
@@ -178,7 +181,7 @@ rather than offered and then denied.
   selection so no credential, endpoint or grant state can travel in it. It
   names what it cannot grant, with the reason: `explicit_grant`,
   `personal_assistant_only`, or `built_in_specialist_only`.
-- `generateAvatarForNewAgent` serves both `POST /api/v1/agents` and
+- `generateAvatarForNewAgent` serves both `POST /api/agents` and
   `agent_create`, and never throws — a failed generation leaves the agent
   faceless rather than failing the creation. It is never *silent* though:
   `agent_create`'s tool output states whether a portrait was drawn and, when it
@@ -191,7 +194,7 @@ rather than offered and then denied.
   provider's finish reason (`ModelClient.chatResult`), so "the model returned
   no text (finish reason: length)" is told apart from a refusal or a filter.
 - `agent_avatar_generate` draws a replacement, mirroring
-  `POST /api/v1/agents/:agentId/avatar/generate` (accessibility read, then
+  `POST /api/agents/:agentId/avatar/generate` (accessibility read, then
   `assertAgentEditAuthority`, then the billed call) followed by the confirming
   `PATCH …/avatar` — both halves, because a conversation has no preview to
   accept. A built-in agent is therefore `Agent not found` here rather than
@@ -205,7 +208,7 @@ rather than offered and then denied.
 once in a design conversation has to be readable deterministically by the next
 generation, which semantic recall cannot promise. `resolveAgentAvatarStyle` /
 `writeAgentAvatarStyle` (`@nessie/team-admin`) are the one pair both processes
-use, so `POST /api/v1/agents`, the avatar dialog's regenerate, `agent_create` and
+use, so `POST /api/agents`, the avatar dialog's regenerate, `agent_create` and
 `agent_avatar_generate` all draw in the same look. An organisation may set a
 house style and lock it; the personal write then refuses exactly as
 `PUT /api/settings` does, including the **team** lock the shared writer cannot
@@ -358,9 +361,9 @@ reaches them too — `identityDelegatedOnly` stays the narrow marker for the
 
 | Tool | Mirrors | Authorization |
 | --- | --- | --- |
-| `project_list` | `GET /api/v1/tasks/projects` (+ `GET /api/v1/identity/teams` for the teams inside) | any active member; owners see every project, everybody else the ones they are a `ProjectMember` of |
-| `project_create` | `POST /api/v1/tasks/projects` | **organisation owner** (`requireOwner`) |
-| `team_create` | `POST /api/v1/identity/teams` | **organisation owner** (`requireOwner`) |
+| `project_list` | `GET /api/projects` (+ `GET /api/teams` for the teams inside) | any active member; owners see every project, everybody else the ones they are a `ProjectMember` of |
+| `project_create` | `POST /api/projects` | **organisation owner** (`requireOwner`) |
+| `team_create` | `POST /api/teams` | **organisation owner** (`requireOwner`) |
 
 The two writes are owner actions, so they stay **visible** to non-owners and
 refuse in words naming who can do it — the `connector_*` precedent, never "I
@@ -397,14 +400,18 @@ shared `@nessie/team-admin` task operations, so a ticket changed in chat has
 the same validation, lifecycle event, assignment attention, and board placement
 as one changed by clicking.
 
-`ticket_checklist_read`, `ticket_checklist_apply`, and
-`ticket_checklist_step_update` use the same project gate. A template becomes a
-task-owned snapshot only when every project collaborator can see its source
-agent; its private template reference never leaves the task service. A step
-write refuses a run carrying a source the destination project does not imply,
-so research read in a restricted room cannot be copied into a shared result.
-Applying again observes the existing snapshot, while `result: null` explicitly
-clears a recorded result.
+`ticket_checklist_read` (Checklist), `ticket_checklist_apply` (Checklist — Create),
+and `ticket_checklist_step_update` (Checklist — Edit) use the same project gate.
+A checklist belongs to its ticket: creation takes a title and ordered steps,
+and editing renames, adds, relabels, reorders, checks or removes steps. Stable
+step keys preserve completion and results through those edits. Private agent
+to-dos and templates remain independent and are never read to create a ticket
+checklist. Existing explicit Checklist grants remain valid; ticket read grants
+include its read and ticket mutation grants include its writes, through the
+shared `ticketChecklistPolicyValue` predicate. A write refuses material from
+any source the ticket's project audience does not imply. `result: null` clears
+a recorded result; omitted fields preserve it. Unattended ticket work uses its
+agent actor and the same project binding and disclosure gates.
 
 `ticket_labels_read`, `ticket_label_create`, `ticket_comment_list`,
 `ticket_comment_add`, `ticket_comment_update`, `ticket_comment_delete`,
@@ -416,7 +423,7 @@ comment, attachment and label routes call, and comments reach a mirrored
 ticket's provider through the same `createTaskCommentWriteBackFromSource`
 collaborator. A file reaches a ticket by `attachment_upload` then
 `ticket_attachment_add`; an image is shown inline as
-`![alt](/api/v1/knowledge/attachments/<attachmentId>)`. Label rename, recolour and delete
+`![alt](/api/attachments/<attachmentId>)`. Label rename, recolour and delete
 stay on the project's settings page. The invariants are in
 [ticket activity](standards/ticket-activity.md).
 
@@ -473,7 +480,7 @@ returns the empty set, the tools are absent from the model's function set, the
 capability catalogue renders its `read_only` variant, and the agent truthfully
 reports that it cannot create anything. That is exactly what shipped — the
 stamp lived inline in `thread-message-create.ts` and was absent from
-`POST /api/v1/agents/cards/:cardId/respond`, so a *typed* message worked and a card
+`POST /api/agent-cards/:cardId/respond`, so a *typed* message worked and a card
 press did not, in an agent whose whole interaction style is card-driven.
 
 The rule now lives in two places, in descending order of strength:
@@ -510,24 +517,22 @@ plus the organisation's live registry rows, and models from the same two
 sources the model picker reads. Hand-written parameter or tool prose is
 forbidden: a new tool is in the Designer's knowledge the deploy it ships.
 
-**Models are the picker's list, both halves of it.** The home-DM face reads
-`listAgentModelOptionsForUser` — the deployment's Ledger catalogue minus the
-pairs the organisation or team switched off, plus the plans the person linked
-under Your settings › Connected accounts › AI plans — exactly as `GET /api/v1/agents/models`
-does; it used to read `listLedgerAgentModels` alone, which is how a person
-who had just linked Kimi was told no such connector existed. The section
-(`global-agent-model-catalogue.ts`) keeps the two apart: the deployment list
-is shortlisted to twenty, the person's own plans are listed in full in their
-own group with both fields named (`provider subscription/kimi, model
-kimi-for-coding` — the `provider/model` shorthand would read as three
-segments), the id that tells two accounts at one provider apart is printed
-only when there are two, and a Ledger failure with the plans still readable
-is said as exactly that (`ledgerCatalogueUnavailable`) rather than as a
-deployment with no models. The plans are read only for the face that acts
-as the person: a shared room's Designer advises everyone and holds no write
-verb. The page sidebar receives the browser's own picker list, plans
-included. `agent_create` takes `modelSubscriptionId` beside the pair, as
-`agent_update` already did. Pinned by
+**Models are the picker's two halves.** The home-DM face reads the tiers the
+requester's team is offered (`listAdmittedModelTiers`, the same offers as
+`GET /api/inference/tiers`), each with the model it runs on today, and the
+plans the person linked under Your settings › Connected accounts › AI plans
+(`listSubscriptionModelOptions`, as `GET /api/agents/models` lists them). The
+section (`global-agent-model-catalogue.ts`) keeps the two apart: an agent on
+the organisation's models is given `modelTier`, never a model; the person's
+own plans are listed in full with both fields named (`provider
+subscription/kimi, model kimi-for-coding` — the `provider/model` shorthand
+would read as three segments), and the id that tells two accounts at one
+provider apart is printed only when there are two. Unreadable tiers, and a
+residency with no model, are each said as exactly that. The plans are read
+only for the face that acts as the person: a shared room's Designer advises
+everyone and holds no write verb. The page sidebar receives the browser's
+own picker list. `agent_create` and `agent_update` take `modelTier`, or a
+plan's pair with `modelSubscriptionId`. Pinned by
 `packages/team-admin/test/global-agent-catalogue.test.ts` and
 `worker/test/db/designer-model-catalogue.test.ts`.
 
@@ -582,7 +587,7 @@ cooldown row and the doorway message.
 
 ## The sidebar is the same agent
 
-`POST /api/v1/agents/designer/chat` keeps its own transport (in-process SSE, form-filling
+`POST /api/designer/chat` keeps its own transport (in-process SSE, form-filling
 `set_*` / `toggle_tool` calls, ephemeral): it drives the open form
 control-by-control, which the DM cannot. What no longer differs is the
 definition. `buildDesignerSystemPrompt` renders
@@ -602,7 +607,7 @@ is gone.
 - The panel renders the Designer's own name and portrait, resolved from
   `AgentRecord.systemSlug` (read-only and server-written) through the identity
   directory — never by matching a display name.
-- **Continue in chat** (`POST /api/v1/agents/designer/continue-in-chat`) hands the open
+- **Continue in chat** (`POST /api/designer/continue-in-chat`) hands the open
   draft to the person's own Designer DM through `deliverGlobalAgentBrief`, so it
   is the same hidden server-authored briefing a handoff writes.
 - New agent (`/admin/agents/new`) presents this same assistant and the agent
@@ -631,11 +636,11 @@ a copy, because the clone route refuses a built-in agent.
 This replaced a bespoke `SystemAgentConfigPanel` card, deleted 2026-09-02: it was
 a second implementation of a view that already existed, re-rendering name, role,
 model, effort, limits, prompt and tools in its own layout — the defect Rule zero
-#4 names. With it went `GET /api/v1/agents/:agentId/config` and
+#4 names. With it went `GET /api/agents/:agentId/config` and
 `readAgentConfigView`, its only consumers. `agent_read` (the Designer's own tool)
 still answers configuration for a `systemManaged` agent through
 `readAgentRecordForActor`, and `agent_tool_catalog` still describes the reserved
-blueprint tools; the admin needs neither, because `GET /api/v1/agents?scope=all`
+blueprint tools; the admin needs neither, because `GET /api/agents?scope=all`
 already returns the whole record — prompt, policy, model, effort, limits — for a
 system agent, and the agent page seeds the form from it.
 
@@ -679,11 +684,11 @@ channel.
   `AgentRecord.dmAddressable`, present only when true, and the picker
   (`admin/src/lib/channel-compose-recipients.ts`) offers exactly the rows
   carrying it, so no client hand-names a slug and the picker cannot offer an
-  option the route would refuse. It reads `GET /api/v1/agents?scope=all`: the
+  option the route would refuse. It reads `GET /api/agents?scope=all`: the
   default list excludes every `systemManaged` row, which is why no global agent
   and no Personal Assistant could ever appear in that address book.
 - **The server branch is structural and member-level.**
-  `POST /api/v1/messaging/channels/conversations` calls `resolveHomeAgentConversation`,
+  `POST /api/channels/conversations` calls `resolveHomeAgentConversation`,
   whose first half is `resolveSystemAgentConversation`,
   which ensures the home through the one provisioning path each agent already
   owns (`openGlobalAgentHome` → `ensureGlobalAgentBootstrap`, or

@@ -1,9 +1,12 @@
+import { listWorkflowClassifierOutcomes } from '@nessie/schemas'
+
 import {
+  CANVAS_CLASSIFIER_PADDING_BOTTOM,
+  CANVAS_CLASSIFIER_PORT_ROW_HEIGHT,
+  CANVAS_CLASSIFIER_STOPS_HEIGHT,
   CANVAS_NODE_HANDLE_Y,
   CANVAS_NODE_HEIGHT,
   CANVAS_NODE_WIDTH,
-  CANVAS_PADDING,
-  nodeThemes,
 } from './constants'
 import type {
   WorkflowCanvasNode,
@@ -25,11 +28,10 @@ export const getWorkflowConnectionLayouts = (
     if (!sourceNode || !targetNode) return []
 
     const geometry = getConnectionGeometry(
-      getNodeOutputAnchor(sourceNode),
+      getNodeOutputAnchor(sourceNode, connection.fromPort),
       getNodeInputAnchor(targetNode),
     )
     return [{
-      color: nodeThemes[sourceNode.type].border,
       id: connection.id,
       midpoint: geometry.midpoint,
       path: geometry.path,
@@ -44,16 +46,51 @@ export const getNodeInputAnchor = (node: WorkflowCanvasNode) => ({
   y: node.y + CANVAS_NODE_HANDLE_Y,
 })
 
-export const getNodeOutputAnchor = (node: WorkflowCanvasNode) => ({
-  x: node.x + CANVAS_NODE_WIDTH,
-  y: node.y + CANVAS_NODE_HANDLE_Y,
-})
+/**
+ * A classifier card grows by one row per path out, plus a line when some of
+ * its outcomes stop; every other card is one size. Everything that measures
+ * a step — the bounds the view fits, the pan that keeps a step in sight —
+ * asks here rather than assuming one height.
+ */
+export const getNodeHeight = (node: WorkflowCanvasNode): number => {
+  if (node.type !== 'classifier') return CANVAS_NODE_HEIGHT
+  const outcomes = listWorkflowClassifierOutcomes(node.config)
+  const ports = outcomes.filter((outcome) => !outcome.stops).length
+  return CANVAS_NODE_HEIGHT
+    + Math.max(1, ports) * CANVAS_CLASSIFIER_PORT_ROW_HEIGHT
+    + (outcomes.length > ports ? CANVAS_CLASSIFIER_STOPS_HEIGHT : 0)
+    + CANVAS_CLASSIFIER_PADDING_BOTTOM
+}
+
+/** Where a classifier outcome's connector sits, measured from the card's top. */
+export const getClassifierPortOffsetY = (portIndex: number): number =>
+  CANVAS_NODE_HEIGHT
+  + portIndex * CANVAS_CLASSIFIER_PORT_ROW_HEIGHT
+  + CANVAS_CLASSIFIER_PORT_ROW_HEIGHT / 2
+
+export const getNodeOutputAnchor = (node: WorkflowCanvasNode, port?: string) => {
+  if (node.type !== 'classifier') {
+    return { x: node.x + CANVAS_NODE_WIDTH, y: node.y + CANVAS_NODE_HANDLE_Y }
+  }
+  const portIndex = listWorkflowClassifierOutcomes(node.config)
+    .filter((outcome) => !outcome.stops)
+    .findIndex((entry) => entry.id === port)
+  return {
+    x: node.x + CANVAS_NODE_WIDTH,
+    y: node.y + getClassifierPortOffsetY(Math.max(0, portIndex)),
+  }
+}
 
 export const getConnectionGeometry = (
   start: { x: number; y: number },
   end: { x: number; y: number },
 ) => {
-  const curveOffset = Math.max(Math.abs(end.x - start.x) * 0.45, 64)
+  // Cards drawn close together get a curve no wider than the gap between
+  // them; the fixed minimum would overshoot both and loop back on itself.
+  const reach = end.x - start.x
+  const curveOffset = reach >= 0 && reach < 128
+    ? Math.max(reach / 2, 12)
+    : Math.max(Math.abs(reach) * 0.45, 64)
   const startControl = {
     x: start.x + curveOffset,
     y: start.y,
@@ -108,20 +145,23 @@ export const getDraftConnectionCandidate = (
   if (draftConnection.startHandleKind === 'output') {
     return {
       fromNodeId: draftConnection.startNodeId,
+      ...(draftConnection.startPort ? { fromPort: draftConnection.startPort } : {}),
       toNodeId: hoveredHandle.nodeId,
     }
   }
 
   return {
     fromNodeId: hoveredHandle.nodeId,
+    ...(hoveredHandle.port ? { fromPort: hoveredHandle.port } : {}),
     toNodeId: draftConnection.startNodeId,
   }
 }
 
-// W11: until graph v2 (Stage 2) the runtime executes exactly one connected
-// linear chain, so the canvas must refuse to draw what it cannot execute —
-// cycles, forks (multiple outgoing), and merges (multiple incoming) are
-// rejected here rather than silently linearized away in serialization.ts.
+// W11: the runtime executes one connected tree — a chain that forks only at
+// a classifier, one path per outcome — so the canvas must refuse to draw what
+// it cannot execute: cycles, a second connection out of one connector, and
+// merges (multiple incoming) are rejected here rather than silently
+// linearized away in serialization.ts.
 const connectionWouldCreateCycle = (
   candidateConnection: WorkflowConnectionCandidate,
   connections: WorkflowConnection[],
@@ -162,42 +202,14 @@ export const isInvalidWorkflowConnection = (
       connection.fromNodeId === candidateConnection.fromNodeId &&
       connection.toNodeId === candidateConnection.toNodeId,
   ) ||
+  // One connection per connector: a classifier has a connector per outcome,
+  // every other node has one.
   connections.some(
-    (connection) => connection.fromNodeId === candidateConnection.fromNodeId,
+    (connection) =>
+      connection.fromNodeId === candidateConnection.fromNodeId &&
+      (connection.fromPort ?? null) === (candidateConnection.fromPort ?? null),
   ) ||
   connections.some(
     (connection) => connection.toNodeId === candidateConnection.toNodeId,
   ) ||
   connectionWouldCreateCycle(candidateConnection, connections)
-
-export const getCanvasInsertionPoint = (canvasElement: HTMLDivElement | null, offset: number) => {
-  if (!canvasElement) {
-    return {
-      x: CANVAS_PADDING + offset,
-      y: CANVAS_PADDING + offset,
-    }
-  }
-
-  const canvasBounds = canvasElement.getBoundingClientRect()
-  const maxX = Math.max(
-    CANVAS_PADDING,
-    canvasBounds.width - CANVAS_NODE_WIDTH - CANVAS_PADDING,
-  )
-  const maxY = Math.max(
-    CANVAS_PADDING,
-    canvasBounds.height - CANVAS_NODE_HEIGHT - CANVAS_PADDING,
-  )
-
-  return {
-    x: clamp(
-      canvasBounds.width / 2 - CANVAS_NODE_WIDTH / 2 + offset,
-      CANVAS_PADDING,
-      maxX,
-    ),
-    y: clamp(
-      canvasBounds.height / 2 - CANVAS_NODE_HEIGHT / 2 + offset,
-      CANVAS_PADDING,
-      maxY,
-    ),
-  }
-}

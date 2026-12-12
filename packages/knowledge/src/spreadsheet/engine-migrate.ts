@@ -82,6 +82,10 @@ export const migrateSpreadsheetEngine = async (
     await lockSpreadsheetPage(tx as never, input.pageId)
     const current = await loadHead(tx as never, input.organizationId, input.pageId)
     if (current.engineVersion === target) return Number(current.headSeq)
+    if (current.snapshotVersionId !== head.snapshotVersionId || current.snapshotSeq !== current.headSeq
+      || current.engineVersion !== head.engineVersion) {
+      throw invalidRequest('Snapshot the current workbook with its previous engine before migrating', { pageId: input.pageId })
+    }
     const next = Number(current.headSeq) + 1
     await tx.spreadsheetOpBatch.create({
       data: {
@@ -104,6 +108,8 @@ export const migrateSpreadsheetEngine = async (
       where: { pageId: input.pageId },
       data: {
         headSeq: BigInt(next),
+        // An unattended conversion has no new saving-session admission.
+        inferenceOrigin: Prisma.DbNull,
         engineVersion: target,
         hotSnapshot: bytes,
         hotSnapshotSeq: BigInt(next),

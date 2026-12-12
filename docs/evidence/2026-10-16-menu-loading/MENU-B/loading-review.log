@@ -1,0 +1,7 @@
+
+> @nessie/admin@0.0.0 test:e2e:clients-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\admin
+> node e2e/comms/menu-loading.mjs
+
+1280px: loading, count-independent labels, persisted collapse/reopen, stable refresh and detail/Contacts passed
+390px: loading, count-independent labels, persisted collapse/reopen, stable refresh and detail/Contacts passed
+Screenshots: C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\.nessie\clients-loading-review

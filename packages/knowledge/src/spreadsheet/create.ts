@@ -3,6 +3,8 @@ import { Prisma } from '@prisma/client'
 import { createEmptyWorkbook, engineVersion, type SpreadsheetWorkbook } from './engine.js'
 import type { SpreadsheetServiceDeps } from './deps.js'
 import type { KnowledgePageRecord } from '../types.js'
+import { recordKnowledgeChange, SYSTEM_KNOWLEDGE_CHANGE_ACTOR } from '../change-journal.js'
+import type { captureSpreadsheetInferenceOrigin } from './inference-origin.js'
 
 /**
  * Creating a spreadsheet page: the `KnowledgePage` row through the provider's
@@ -30,7 +32,10 @@ export type CreateSpreadsheetPageInput = {
  */
 export const writeSpreadsheetHead = async (
   tx: Prisma.TransactionClient,
-  input: { pageId: string; organizationId: string; workbook: SpreadsheetWorkbook },
+  input: {
+    pageId: string; organizationId: string; workbook: SpreadsheetWorkbook
+    inferenceOrigin?: ReturnType<typeof captureSpreadsheetInferenceOrigin>
+  },
 ): Promise<void> => {
   await tx.spreadsheetHead.create({
     data: {
@@ -42,6 +47,8 @@ export const writeSpreadsheetHead = async (
       hotSnapshotSeq: BigInt(0),
       sheetNames: input.workbook.model.sheets().map((sheet) => sheet.name),
       filters: {},
+      inferenceOrigin: input.inferenceOrigin
+        ? input.inferenceOrigin as Prisma.InputJsonValue : Prisma.DbNull,
     },
   })
 }
@@ -78,11 +85,28 @@ export const createSpreadsheetPage = async (
     )
   } catch (error) {
     // A page with no head is not a spreadsheet, just an unopenable row.
-    await deps.prisma.knowledgePage
-      .update({ where: { id: page.id }, data: { deletedAt: new Date() } })
-      .catch(() => undefined)
+    await discardHeadlessSpreadsheetPage(deps.prisma, input.organizationId, page.id).catch(() => undefined)
     throw error
   }
   deps.cache.set(page.id, { workbook, seq: 0, engineVersion: engineVersion(), bytes: 0 })
   return page
 }
+
+/**
+ * Remove a spreadsheet page whose head could not be written. Its creation
+ * was journalled, so its removal is too: a sync client may already know it.
+ */
+export const discardHeadlessSpreadsheetPage = (
+  prisma: SpreadsheetServiceDeps['prisma'],
+  organizationId: string,
+  pageId: string,
+) => prisma.$transaction(async (tx) => {
+  const page = await tx.knowledgePage.update({
+    where: { id: pageId }, data: { deletedAt: new Date(), revision: { increment: 1 } },
+    select: { spaceId: true, parentPageId: true, title: true, revision: true },
+  })
+  await recordKnowledgeChange(tx, {
+    organizationId, spaceId: page.spaceId, kind: 'page_archived', pageId, revision: page.revision,
+    parentPageId: page.parentPageId, title: page.title, actor: SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
+  })
+})

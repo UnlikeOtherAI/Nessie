@@ -14,7 +14,11 @@ type MaterialIconName = ComponentProps<typeof MaterialIcons>['name']
 // `section` off that message. iOS uses SF Symbols for the glass bar; Android
 // uses Material icons. The Search tab uses the iOS 26 search role so it
 // renders separated on the trailing edge.
-export type TabKey = 'channels' | 'comms' | 'projects' | 'knowledge' | 'admin' | 'search'
+export type FamilyTabKey = 'family-home' | 'family-chat' | 'family-lists' | 'family-calendar' | 'family-notes'
+  | 'family-helpers' | 'family-safe' | 'family-parents' | 'family-me'
+
+export type TabKey = 'channels' | 'comms' | 'finance' | 'projects' | 'dev' | 'knowledge' | 'tables' | 'admin' | 'search'
+  | `project:${string}` | FamilyTabKey
 
 export type TabDef = {
   key: TabKey
@@ -30,7 +34,7 @@ export const TABS: TabDef[] = [
     key: 'channels',
     title: 'Channels',
     path: '/channels',
-    sfSymbol: 'message',
+    sfSymbol: 'bubble.left',
     materialIcon: 'chat-bubble-outline',
   },
   {
@@ -71,8 +75,8 @@ export const TABS: TabDef[] = [
   },
 ]
 
-export const nativeTabTitles = (labels: Record<TabKey, string>): TabDef[] =>
-  TABS.map((tab) => ({ ...tab, title: labels[tab.key] }))
+export const nativeTabTitles = (labels: Partial<Record<TabKey, string>>, tabs = TABS): TabDef[] =>
+  tabs.map((tab) => ({ ...tab, title: tabs === TABS ? labels[tab.key] ?? tab.title : tab.title }))
 
 // The tab selected before the first `nessie:screen` message of a cold start
 // has arrived, and whenever a reported section is unrecognized.

@@ -4,7 +4,7 @@ import type { UserPreferences } from '@nessie/schemas'
  * Where an agent's conversations and a documents hierarchy are listed: in the
  * page (`classic`) or in the menu on the left (`tree`). One personal choice,
  * made in Appearance and stored on `User.preferences.navigationStyle`
- * (docs/plans/2026-09-29-navigation-style-preference.md).
+ * (docs/done/2026-09-29-navigation-style-preference.md).
  */
 export type NavigationStyle = NonNullable<UserPreferences['navigationStyle']>
 

@@ -13,12 +13,16 @@ const sameJson = (actual, expected, message) =>
     `${message}\n  expected ${JSON.stringify(expected)}\n  received ${JSON.stringify(actual)}`)
 
 /** The header's primary action, which a narrow header may fold into More. */
+// The header's own Add channel, or its More menu when the header folded it —
+// scoped to the page, since a phone's tab bar has a More of its own.
 const openAddChannel = async (page) => {
-  const direct = page.getByRole('button', { name: 'Add channel' })
-  await direct.or(page.getByRole('button', { name: 'More' })).first().waitFor()
-  if (await direct.isVisible().catch(() => false)) await direct.click()
+  const main = page.getByRole('main')
+  const direct = main.getByRole('button', { name: 'Add channel' })
+  const more = main.getByRole('button', { name: 'More' })
+  await direct.or(more).first().waitFor()
+  if (await direct.count() > 0) await direct.first().click()
   else {
-    await page.getByRole('button', { name: 'More' }).click()
+    await more.click()
     await page.getByRole('menuitem', { name: 'Add channel' }).click()
   }
   const dialog = page.getByRole('dialog', { name: 'Add a channel' })
@@ -37,10 +41,17 @@ const listAndDialog = async (h) => {
   await h.shot('channels', 'list')
 
   let dialog = await openAddChannel(page)
-  await dialog.getByText('Messages sent to your Facebook Page and Instagram account').waitFor()
+  await dialog.getByText('Messages to your Facebook Page and Instagram account.').waitFor()
   await h.shot('add-channel', 'configured')
-  await dialog.getByRole('button', { name: /Shared mailbox/ }).click()
-  await dialog.getByRole('combobox', { name: 'Mailbox' }).waitFor()
+  // Email asks who it is for first; Team then offers the team's existing mailboxes.
+  await dialog.getByRole('button', { name: 'Add email address' }).click()
+  // The dialog is titled Email from here on.
+  const email = page.getByRole('dialog', { name: 'Email' })
+  assert(await email.getByRole('radio', { name: /Personal/ }).isChecked(), 'email does not start on Personal')
+  await h.shot('add-channel', 'mailbox-audience')
+  await email.getByRole('radio', { name: /Team/ }).check()
+  await email.getByRole('button', { name: /^Connect for (?!me)/ }).click()
+  await email.getByRole('combobox', { name: 'Mailbox' }).waitFor()
   await h.shot('add-channel', 'mailbox-form')
   await page.keyboard.press('Escape')
   await dialog.waitFor({ state: 'detached' })
@@ -49,8 +60,8 @@ const listAndDialog = async (h) => {
   await h.reload()
   dialog = await openAddChannel(page)
   await dialog.getByText("Facebook & Instagram isn't set up on this Nessie server yet.").waitFor()
-  assert(await dialog.locator('[data-testid="add-channel-meta"]').evaluate((row) => row.tagName) === 'DIV',
-    'an unavailable Facebook & Instagram row can still be pressed')
+  assert(await dialog.locator('[data-testid="add-channel-meta"]').count() === 0,
+    'an unavailable Facebook & Instagram card still offers Connect')
   await h.shot('add-channel', 'not-configured')
   await page.keyboard.press('Escape')
   fixture.meta.setStatus({ configured: true })
@@ -58,10 +69,9 @@ const listAndDialog = async (h) => {
   fixture.setMailboxesAvailable(false)
   await h.reload()
   dialog = await openAddChannel(page)
-  const mailboxDoorway = dialog.getByRole('link', { name: /Shared mailbox/ })
-  await mailboxDoorway.waitFor()
-  assert(await mailboxDoorway.getAttribute('href') === '/admin/connections', 'no mailbox: the row does not open Company connections')
-  await dialog.getByText('Connect a shared mailbox in Company connections first').waitFor()
+  const mailboxDoorway = dialog.getByRole('button', { name: 'Add email address' })
+  await mailboxDoorway.click()
+  await page.getByRole('dialog', { name: 'Email' }).getByRole('radio', { name: /Personal/ }).waitFor()
   await h.shot('add-channel', 'no-mailbox')
   await page.keyboard.press('Escape')
   fixture.setMailboxesAvailable(true)
@@ -104,7 +114,14 @@ const connectForm = async (h) => {
   await page.getByText('Finish signing in with Facebook, then come back here.').waitFor()
   await h.shot('connect', 'pending')
   // Facebook answers while the screen waits: the next read shows the form.
-  meta.setSession({ status: 'authorized', pages: sessionPages.three, teams: sessionTeams.two })
+  // A draft from before the picker was removed may still name another team.
+  // Restore account choices, but never let that old destination override auth.
+  await page.evaluate(({ session, teamId }) => {
+    localStorage.setItem(`draft:comms-meta-connect:${session}`, JSON.stringify({
+      ticks: {}, teamId, repliesEnabled: true,
+    }))
+  }, { session: metaIds.session, teamId: metaIds.teamSales })
+  meta.setSession({ status: 'authorized', pages: sessionPages.three, teams: [...sessionTeams.two].reverse() })
   await page.getByRole('checkbox', { name: 'Facebook messages' }).first().waitFor({ timeout: 8_000 })
 
   const connect = page.getByRole('button', { name: /^Connect \d+ channels?$/ })
@@ -116,7 +133,7 @@ const connectForm = async (h) => {
   await page.getByText("Facebook didn't grant permission to read messages").waitFor()
   assert(await page.getByRole('checkbox', { name: 'Instagram messages · @tidewater.press' }).isDisabled(),
     'an account without permission can be ticked')
-  assert(await page.getByRole('combobox', { name: 'Team that answers' }).count() === 1, 'two teams: no team select')
+  assert(await page.getByRole('combobox', { name: 'Team that answers' }).count() === 0, 'the authenticated team was asked for again')
   await h.shot('connect', 'form-three-pages')
 
   // A reload keeps the ticks: the choices are a draft.
@@ -146,15 +163,14 @@ const connectForm = async (h) => {
   await page.getByRole('alert').filter({ hasText: "You can't add channels to that team. Choose another team." }).waitFor()
   await h.shot('connect', 'form-team-refused')
 
-  // The completion posts exactly the ticked accounts, the chosen team and the switch.
+  // The completion posts exactly the ticked accounts, the authenticated team and the switch.
   await h.reload()
   await page.getByRole('checkbox', { name: 'Facebook messages' }).first().waitFor()
-  await page.getByRole('combobox', { name: 'Team that answers' }).selectOption(metaIds.teamSales)
   await page.getByRole('switch', { name: 'Send replies from Nessie' }).click()
   await connect.click()
   await page.waitForURL(`**${FACEBOOK}`)
   sameJson(h.posted('POST', `/api/v1/comms/meta/connect/${metaIds.session}/complete`).at(-1), {
-    teamId: metaIds.teamSales,
+    teamId: metaIds.teamSupport,
     selections: [
       { pageId: '100200300', facebook: true, instagram: false },
       { pageId: '100200301', facebook: true, instagram: false },
@@ -176,10 +192,10 @@ const connectForm = async (h) => {
   await page.getByText('You need the Messaging task on this Page').waitFor()
   await h.shot('connect', 'form-missing-task')
 
-  meta.setSession({ pages: sessionPages.one, teams: sessionTeams.none })
+  meta.setSession({ pages: sessionPages.one, teams: [sessionTeams.two[1]] })
   await h.reload()
-  await page.getByText('You need to belong to a team before you can add a channel.').waitFor()
-  assert(await page.getByRole('button', { name: /^Connect \d/ }).count() === 0, 'no team: Connect is offered')
+  await page.getByText("You can't add channels to that team. Choose another team.").waitFor()
+  assert(await page.getByRole('button', { name: /^Connect \d/ }).count() === 0, 'the absent active team fell back to another available team')
   await h.shot('connect', 'form-no-team')
 
   const endings = [

@@ -1,6 +1,8 @@
-import type { MouseEvent, ReactNode } from 'react'
+import type { HTMLAttributes, MouseEvent, ReactNode } from 'react'
 
+import type { MenuAccessory } from '../../../lib/interface/catalogue.generated'
 import type { IconName } from '../../primitives/icons'
+import type { MenuControlItem } from '../interface/menu-entry'
 
 /**
  * What a surface hands the sidebar menu: what its menu holds, never how a row
@@ -9,16 +11,28 @@ import type { IconName } from '../../primitives/icons'
  * The rules are in docs/plans/2026-09-28-sidebar-menu-component.md.
  */
 
-export type SidebarMenuId = 'channels' | 'projects' | 'admin' | 'settings' | 'clients' | 'documents'
+export type SidebarMenuId =
+  | 'channels' | 'projects' | 'dev' | 'admin' | 'settings' | 'finance' | 'clients' | 'documents'
 
 export type SidebarMenuAction = {
   disabled?: boolean
   icon: IconName
   id: string
+  items?: SidebarMenuAction[]
   label: string
   onPress: () => void
   tone?: 'default' | 'danger'
 }
+
+export const sidebarActionToControlItem = (action: SidebarMenuAction): MenuControlItem => ({
+  id: action.id,
+  label: action.label,
+  icon: action.icon,
+  danger: action.tone === 'danger' ? true : undefined,
+  disabled: action.disabled,
+  onPress: action.onPress,
+  items: action.items?.map(sidebarActionToControlItem),
+})
 
 export type SidebarMenuCount = {
   /** What assistive technology reads: "3 open". */
@@ -30,6 +44,8 @@ export type SidebarMenuCount = {
 export type SidebarMenuChildren =
   | {
     items: SidebarMenuItem[]
+    /** A movable subset; headings and fixed destinations keep their positions. */
+    reorder?: SidebarMenuReorder
     /**
      * The rest of a list cut short, one press away: it loads more of the same
      * list in place. `busy` while that is on its way, when a press does
@@ -45,8 +61,18 @@ export type SidebarMenuChildren =
     }
     status: 'ready'
   }
-  | { label: string; status: 'loading' }
-  | { message: string; onRetry: () => void; retryLabel: string; status: 'error' }
+  | { items?: SidebarMenuItem[]; label: string; status: 'loading' }
+  | { items?: SidebarMenuItem[]; message: string; onRetry: () => void; retryLabel: string; status: 'error' }
+
+export type SidebarMenuReorder = {
+  ids: string[]
+  onReorder: (ids: string[]) => void
+  handleLabel: (label: string) => string
+  moveLabels?: { up: string; down: string }
+  instructions: string
+  announcement: (label: string, position: number, count: number) => string
+  cancelled: (label: string) => string
+}
 
 /**
  * Children that load later. The adapter is a component in the surface's own
@@ -101,6 +127,9 @@ export type SidebarMenuExpansion =
   }
 
 export type SidebarMenuRow = {
+  /** Semantic labels and marks for a renderer that cannot draw the React accessories. */
+  accessories?: MenuAccessory[]
+  contextAction?: SidebarMenuAction
   /** Inline, at the row's end: a project's New board. */
   actions?: SidebarMenuAction[]
   /** What the row is called where its label alone does not say. */
@@ -125,6 +154,13 @@ export type SidebarMenuRow = {
   emphasis?: 'strong'
   /** Required with `children`. */
   expansion?: SidebarMenuExpansion
+  /**
+   * A context menu's gesture set (`useContextMenu`) on the row's press
+   * control: right-click, Shift+F10 and a finger held on the row open the
+   * host's own menu for it. Pair it with the `onOpen` form of `menu` so the
+   * same menu also has a visible "⋯".
+   */
+  gestures?: HTMLAttributes<HTMLElement>
   /** After the label in the quiet colour: "you". */
   hint?: string
   /** After the label and its hint, in the label's line: a status emoji. */
@@ -139,8 +175,14 @@ export type SidebarMenuRow = {
   labelNode?: ReactNode
   /** A picture, or the name of a mark. The component owns the box either way. */
   leading?: ReactNode | { icon: IconName }
-  /** The row's "⋯". */
-  menu?: { items: SidebarMenuAction[]; label: string }
+  /**
+   * The row's "⋯": a short list of its own, or — for a surface whose menu is
+   * built elsewhere, the Finder's — a press that hands over the button to
+   * anchor that menu on.
+   */
+  menu?:
+    | { items: SidebarMenuAction[]; label: string }
+    | { label: string; nativeItems?: SidebarMenuAction[]; onOpen: (button: HTMLElement) => void }
   /** Exactly one of `to` and `onSelect`. `to` draws a link, `onSelect` a button. */
   onSelect?: (event: MouseEvent<HTMLElement>) => void
   /** The path to warm on pointer down, touch start and focus. */
@@ -153,7 +195,7 @@ export type SidebarMenuRow = {
   to?: string
   /**
    * `title`: a top-level page drawn as a section title — uppercase, with no
-   * mark — where the row cannot be opened: Clients' Dashboard and Settings.
+   * mark — where the row cannot be opened.
    */
   tone?: 'default' | 'quiet' | 'title'
   /** After everything else the row says about itself: a draft pill, a spinner. */
@@ -163,6 +205,8 @@ export type SidebarMenuRow = {
 
 /** A nested header that only opens and closes: an agent's Tickets, Documents. */
 export type SidebarMenuFold = {
+  /** Nest the rows visibly under this category, as Clients' Lifecycle does. */
+  indentChildren?: boolean
   children: SidebarMenuChildren
   count?: SidebarMenuCount
   id: string
@@ -198,16 +242,28 @@ export type SidebarMenuGroup = {
   /** Absent: rows under no header (Threads, Documents' Latest). */
   header?: {
     action?: SidebarMenuAction
-    /** False: a title — Your settings, Clients. */
+    /** False: a title — Your settings, Projects. */
     collapsible?: boolean
+    contextAction?: SidebarMenuAction
+    /** A plain tally of the group's rows, for a group that starts folded. */
+    count?: SidebarMenuCount
     icon?: IconName
     label: string
+    /**
+     * The header's "+" opens a short menu instead of doing one thing:
+     * Contacts' Add contacts / New list. One of `action` and `menu`.
+     */
+    menu?: { items: SidebarMenuAction[]; label: string }
     startsCollapsed?: boolean
+    /** Unread items hidden while the group is collapsed. */
+    unreadWhenCollapsed?: SidebarMenuCount
   }
   id: string
   items: SidebarMenuChildren
   /** A rule above the group: Admin's Full refresh. */
   separated?: boolean
+  /** Starred already names the state; keep star actions in each row’s menu. */
+  starActions?: 'menu'
 }
 
 export type SidebarMenuModel = {

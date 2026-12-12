@@ -49,6 +49,10 @@
     "paused": {
       "label": "Desactivado",
       "sentence": "Desactivado: vuelve a activarlo para que se ejecute de nuevo."
+    },
+    "done": {
+      "label": "Finalizado",
+      "sentence": "Finalizado: debía ejecutarse una vez y esa hora ya pasó. Ponle una nueva hora para ejecutarlo de nuevo."
     }
   },
   "delivery": {
@@ -142,7 +146,7 @@
     },
     "pending_pairing": {
       "label": "Incompleto",
-      "sentence": "Incompleto: confirma el emparejamiento en el ordenador."
+      "sentence": "Incompleto: deja Nessie Computer abierto en ese ordenador hasta que se conecte."
     },
     "revoked": {
       "label": "Desconectado",
@@ -193,7 +197,8 @@
     "policy_suspended": "se suspendió su acceso permanente",
     "ticket_left_flow": "su ticket llegó a una columna final",
     "trigger_changed": "su activador cambió o se desactivó",
-    "work_limit": "alcanzó uno de sus límites de trabajo"
+    "work_limit": "alcanzó uno de sus límites de trabajo",
+    "goal_completed": "se completó su objetivo explícito"
   },
   "companion": {
     "awaiting_confirmation": "Esperando a que lo confirmes en este ordenador",
@@ -206,6 +211,7 @@
     "descriptor_unreviewed": "su propietario aún no lo ha aprobado en el ordenador",
     "executor_not_discoverable": "no se comparte ningún ordenador con este agente aquí",
     "executor_offline": "los ordenadores que podría usar están sin conexión",
+    "owner_paused": "su propietario puso en pausa el ordenador que usaría",
     "local_policy_denied": "la configuración del propio ordenador no lo permite",
     "logical_tool_ungranted": "no se ha concedido esta herramienta al agente",
     "operation_ungranted": "el agente no puede hacerlo en ningún ordenador",

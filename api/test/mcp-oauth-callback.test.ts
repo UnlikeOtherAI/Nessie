@@ -9,9 +9,9 @@ import {
   buildOAuthCallbackPage,
   registerMcpOAuthRoutes,
   resolveAdminOrigin,
-} from '../src/sections/integrations/routes/mcp/oauth.js'
+} from '../src/routes/mcp/oauth.js'
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
-import { registerWellKnownOAuthClientRoutes } from '../src/sections/integrations/routes/well-known-oauth-client.js'
+import { registerWellKnownOAuthClientRoutes } from '../src/routes/well-known-oauth-client.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
 import type { SecretStore } from '@nessie/mcp-manage'
 
@@ -64,16 +64,14 @@ const makeApp = (
     ...configOverrides,
   }
   beforeRoutes?.(app)
-  void app.register(async (scoped) => {
-    registerMcpOAuthRoutes(scoped, {
-      prisma: {} as unknown as PrismaClient,
-      config,
-      rateLimiter,
-      requireActorContext: () => null,
-      requireOwner: () => false,
-      oauthSecretStore,
-    })
-  }, { prefix: '/api/v1/integrations' })
+  registerMcpOAuthRoutes(app, {
+    prisma: {} as unknown as PrismaClient,
+    config,
+    rateLimiter,
+    requireActorContext: () => null,
+    requireOrgAdmin: () => false,
+    oauthSecretStore,
+  })
   return app
 }
 
@@ -93,7 +91,7 @@ test('global authentication hook leaves only the OAuth callback public', async (
 
   const callback = await app.inject({
     method: 'GET',
-    url: '/api/v1/integrations/mcp/oauth/callback?error=access_denied',
+    url: '/api/mcp/oauth/callback?error=access_denied',
   })
   assert.equal(callback.statusCode, 400)
   assert.equal(authenticatedRequests.length, 0)
@@ -113,7 +111,7 @@ test('OAuth callback collapses HTML/script payload in `error` to invalid_request
   const malicious = '<htmltag>"><script>alert(1)</script>'
   const response = await app.inject({
     method: 'GET',
-    url: `/api/v1/integrations/mcp/oauth/callback?error=${encodeURIComponent(malicious)}`
+    url: `/api/mcp/oauth/callback?error=${encodeURIComponent(malicious)}`
       + `&error_description=${encodeURIComponent('<img src=x onerror=alert(2)>')}`,
   })
   assert.equal(response.statusCode, 400)
@@ -150,7 +148,7 @@ test('OAuth callback echoes a whitelisted RFC 6749 error code verbatim', async (
   const app = makeApp()
   const response = await app.inject({
     method: 'GET',
-    url: '/api/v1/integrations/mcp/oauth/callback?error=access_denied',
+    url: '/api/mcp/oauth/callback?error=access_denied',
   })
   assert.equal(response.statusCode, 400)
   const body = JSON.parse(response.body) as {
@@ -172,7 +170,7 @@ test('OAuth callback never reflects upstream error_description to the client', a
   const secret = 'totally-private-server-state-leaked-via-description'
   const response = await app.inject({
     method: 'GET',
-    url: `/api/v1/integrations/mcp/oauth/callback?error=server_error`
+    url: `/api/mcp/oauth/callback?error=server_error`
       + `&error_description=${encodeURIComponent(secret)}`,
   })
   assert.equal(response.statusCode, 400)
@@ -231,6 +229,15 @@ test('callback page posts a fixed message to the configured admin origin', async
     page.html.includes('{"source":"nessie","kind":"mcp-oauth","ok":true}'),
     `unexpected payload: ${page.html}`,
   )
+})
+
+test('callback page reports completed sign-in without claiming the MCP probe passed', () => {
+  const page = buildOAuthCallbackPage({ ok: true }, 'https://admin.example.test')
+  assert.ok(page.html.includes('<title>Sign-in finished</title>'))
+  assert.ok(page.html.includes('Sign-in finished ✓'))
+  assert.ok(page.html.includes('Return to Nessie to check whether this app is ready.'))
+  assert.equal(page.html.includes('Your account is linked.'), false)
+  assert.equal(page.html.includes('Connected ✓'), false)
 })
 
 test('callback failure page carries ok:false plus the sanitized RFC 6749 code', async () => {
@@ -294,8 +301,9 @@ test('admin origin comes from operator config only, normalised and validated', a
     assert.equal(resolveAdminOrigin({ mode: 'selfHosted' }), null)
   })
   await withAdminOrigin(null, async () => {
-    // Local dev has one fixed admin port (CLAUDE.md → Ports); a hosted
-    // deployment that declared nothing gets null, never a guess.
+    // Local dev falls back to this worktree's admin (5455 unless moved —
+    // local-admin-origin.test.ts); a hosted deployment that declared nothing
+    // gets null, never a guess.
     assert.equal(resolveAdminOrigin({ mode: 'local' }), 'http://localhost:5455')
     assert.equal(resolveAdminOrigin({ mode: 'selfHosted' }), null)
   })
@@ -307,7 +315,7 @@ test('callback HTML takes its origin from config, never from request input', asy
     const hostile = 'https://evil.example'
     const response = await app.inject({
       method: 'GET',
-      url: '/api/v1/integrations/mcp/oauth/callback?error=access_denied'
+      url: '/api/mcp/oauth/callback?error=access_denied'
         + `&origin=${encodeURIComponent(hostile)}`
         + `&redirect_uri=${encodeURIComponent(hostile)}`
         + `&return_to=${encodeURIComponent(hostile)}`,
@@ -340,7 +348,7 @@ test('callback HTML still collapses a hostile ?error payload', async () => {
     const malicious = '</script><script>alert(1)</script>'
     const response = await app.inject({
       method: 'GET',
-      url: `/api/v1/integrations/mcp/oauth/callback?error=${encodeURIComponent(malicious)}`
+      url: `/api/mcp/oauth/callback?error=${encodeURIComponent(malicious)}`
         + `&error_description=${encodeURIComponent('<img src=x onerror=alert(2)>')}`,
       headers: { accept: 'text/html' },
     })
@@ -373,7 +381,7 @@ test('callback keeps the JSON error contract for non-browser callers', async () 
     const app = makeApp()
     const response = await app.inject({
       method: 'GET',
-      url: '/api/v1/integrations/mcp/oauth/callback?error=access_denied',
+      url: '/api/mcp/oauth/callback?error=access_denied',
     })
     assert.equal(response.statusCode, 400)
     const body = JSON.parse(response.body) as { error?: { code?: string } }
@@ -405,7 +413,7 @@ test('CIMD document is self-addressed and declares the real callback URI', async
   await withAdminOrigin(null, async () => {
     const app = makeWellKnownApp({
       mode: 'selfHosted',
-      api: { publicUrl: 'https://api.example.test' },
+      api: { mcpAliasOrigins: [], publicUrl: 'https://api.example.test' },
     })
     const response = await app.inject({ method: 'GET', url: '/.well-known/oauth-client' })
     assert.equal(response.statusCode, 200)
@@ -413,7 +421,7 @@ test('CIMD document is self-addressed and declares the real callback URI', async
     assert.equal(doc['client_id'], 'https://api.example.test/.well-known/oauth-client')
     assert.equal(doc['client_name'], 'Nessie')
     assert.deepEqual(doc['redirect_uris'], [
-      'https://api.example.test/api/v1/integrations/mcp/oauth/callback',
+      'https://api.example.test/api/mcp/oauth/callback',
     ])
     assert.deepEqual(doc['grant_types'], ['authorization_code', 'refresh_token'])
     assert.deepEqual(doc['response_types'], ['code'])
@@ -431,7 +439,7 @@ test('CIMD document ignores Host / X-Forwarded-Host and names the admin origin',
   await withAdminOrigin('https://app.example.test', async () => {
     const app = makeWellKnownApp({
       mode: 'selfHosted',
-      api: { publicUrl: 'https://api.example.test' },
+      api: { mcpAliasOrigins: [], publicUrl: 'https://api.example.test' },
     })
     const response = await app.inject({
       method: 'GET',

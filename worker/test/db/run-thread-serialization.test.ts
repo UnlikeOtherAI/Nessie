@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
+import { seedAdmittedChat } from '../../../packages/db/test/chat-launch-fixture.js'
 import { PrismaClient } from '@prisma/client'
 import {
   parseAgentId,
@@ -122,8 +123,8 @@ const postMessage = async (
   seed: Seed,
   content: string,
   arrivedAt?: Date,
-): Promise<{ id: string; content: string }> => {
-  return prisma.message.create({
+) => {
+  const message = await prisma.message.create({
     data: {
       threadId: seed.threadId,
       role: 'user',
@@ -133,6 +134,11 @@ const postMessage = async (
     },
     select: { id: true, content: true },
   })
+  const { delivery } = await prisma.$transaction(tx => seedAdmittedChat(tx, {
+    actorContext: actorFor(seed), agentId: seed.agentId, channelId: seed.channelId,
+    messageId: message.id, threadId: seed.threadId,
+  }))
+  return { ...message, ...delivery }
 }
 
 // Mirrors the orchestrate.decide reply path: claim the (agent, thread) slot
@@ -140,13 +146,14 @@ const postMessage = async (
 const decideReplyForMessage = async (
   prisma: PrismaClient,
   seed: Seed,
-  message: { id: string; content: string },
+  message: { id: string; content: string; triggerId: string; triggerDeliveryId: string },
 ): Promise<'claimed' | 'pended' | 'duplicate'> => {
   return prisma.$transaction(async (tx) => {
     const claim = await claimThreadRunOrPend(tx, {
       agentId: seed.agentId,
       threadId: seed.threadId,
       pending: {
+        triggerId: message.triggerId, triggerDeliveryId: message.triggerDeliveryId,
         actorContext: actorFor(seed),
         channelId: seed.channelId,
         interactive: true,
@@ -161,7 +168,7 @@ const decideReplyForMessage = async (
         agentId: seed.agentId,
         threadId: seed.threadId,
         status: 'pending',
-        triggerMessageId: message.id,
+        triggerMessageId: message.id, triggerId: message.triggerId, triggerDeliveryId: message.triggerDeliveryId,
       },
       select: { id: true },
     })
@@ -207,7 +214,8 @@ runDatabaseTest('queued policy work preserves instructions and placement and dra
   const promptOverride = 'Record the confirmed decision in the project log.'
   assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
     agentId: seed.agentId, threadId: seed.threadId,
-    pending: { actorContext: authorizer, channelId: seed.channelId, interactive: false,
+    pending: { triggerId: policy.triggerId, triggerDeliveryId: policy.triggerDeliveryId,
+      actorContext: authorizer, channelId: seed.channelId, interactive: false,
       messageId: policy.id, promptOverride, replyPlacement: 'channel' },
   })), 'pended')
   assert.equal(await decideReplyForMessage(prisma, seed, ordinary), 'pended')
@@ -342,6 +350,9 @@ runDatabaseTest('pending survives a lost drain: the re-poll sweep enqueues the f
   assert.equal(await decideReplyForMessage(prisma, seed, first), 'claimed')
   assert.equal(await decideReplyForMessage(prisma, seed, second), 'pended')
   assert.equal(await decideReplyForMessage(prisma, seed, third), 'pended')
+  // An older worker retained the authenticated ingress but wrote no delivery on this marker.
+  await prisma.runThreadPendingMessage.updateMany({ where: { messageId: third.id },
+    data: { triggerId: null, triggerDeliveryId: null } })
 
   // The run goes terminal without draining — worker crash between the status
   // update and the drain, or an API-side queued cancel no worker observes.
@@ -424,11 +435,19 @@ runDatabaseTest('cancelling the in-flight run still fires the batched follow-up'
     invocations: [],
     responseText: 'partial answer',
     hadPartialText: true,
-    notice: '⚠️ This run was cancelled.',
+    notice: { version: 1, key: 'cancelled', partial: true },
   })
 
   const cancelled = await prisma.run.findUniqueOrThrow({ where: { id: run.id } })
   assert.equal(cancelled.status, 'cancelled')
+  const delivered = await prisma.message.findFirstOrThrow({
+    where: { threadId: seed.threadId, agentId: seed.agentId, role: 'assistant' }, orderBy: { createdAt: 'desc' },
+  })
+  assert.equal(delivered.content, 'partial answer')
+  // The stop notice records its run, so the thought process reopens from it.
+  assert.deepEqual(delivered.metadata, {
+    postedByRunId: run.id, runStop: { notice: { version: 1, key: 'cancelled', partial: true } },
+  })
 
   // The pended messages became exactly one batched follow-up run.
   const runs = await runsForThread(prisma, seed)

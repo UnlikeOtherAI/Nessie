@@ -6,10 +6,10 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider, ensureMyDocsSpace } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { registerKnowledgeBaseRoutes } from '../src/sections/knowledge/routes/knowledge-base.js'
-import { registerKnowledgeShareRoutes } from '../src/sections/knowledge/routes/knowledge-shares.js'
-import { registerKnowledgeSharedWithMeRoutes } from '../src/sections/knowledge/routes/knowledge-shared-with-me.js'
-import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
+import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
+import { registerKnowledgeShareRoutes } from '../src/routes/knowledge-shares.js'
+import { registerKnowledgeSharedWithMeRoutes } from '../src/routes/knowledge-shared-with-me.js'
+import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
  * Person-to-person sharing, against a real database with three actors: the
@@ -35,6 +35,7 @@ type Seed = {
   personalSpaceId: string
   prisma: PrismaClient
   projectId: string
+  teamId: string
   projectSpaceId: string
   strangerId: string
   userIds: string[]
@@ -64,6 +65,8 @@ const seed = async (): Promise<Seed> => {
     ],
   })
   const project = await prisma.project.create({ data: { organizationId, name: 'Shares' } })
+  const team = await prisma.team.create({ data: { name: 'Shares', projectId: project.id } })
+  await prisma.teamMember.createMany({ data: userIds.map(userId => ({ teamId: team.id, userId })) })
   await prisma.projectMember.createMany({
     data: userIds.map((userId) => ({ projectId: project.id, userId, role: 'member' as const })),
   })
@@ -72,6 +75,7 @@ const seed = async (): Promise<Seed> => {
   const personal = await ensureMyDocsSpace(prisma, {
     organizationId,
     projectId: project.id,
+    teamId: team.id,
     userId: ownerId,
   })
   const projectSpace = await prisma.knowledgeSpace.create({
@@ -95,6 +99,7 @@ const seed = async (): Promise<Seed> => {
     projectId: project.id,
     projectSpaceId: projectSpace.id,
     strangerId,
+    teamId: team.id,
     userIds,
   }
 }
@@ -111,7 +116,7 @@ const buildApp = (seeded: Seed) => {
   const contextFor = (userId: string, role: 'member' | 'owner'): AuthorizedActionContext => ({
     actionContext: { requestId: `kb-shares-${userId}` },
     actor: { actorId: userId, actorType: 'user', roles: [role] },
-    tenant: { organizationId: seeded.organizationId, projectId: seeded.projectId },
+    tenant: { organizationId: seeded.organizationId, projectId: seeded.projectId, teamId: seeded.teamId },
   }) as AuthorizedActionContext
 
   const actors = new Map<string, AuthorizedActionContext>([
@@ -130,11 +135,9 @@ const buildApp = (seeded: Seed) => {
       return typeof actor === 'string' ? actors.get(actor) : undefined
     },
   } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1]
-  void app.register(async (scoped) => {
-    registerKnowledgeBaseRoutes(scoped, deps)
-    registerKnowledgeShareRoutes(scoped, deps)
-    registerKnowledgeSharedWithMeRoutes(scoped, deps)
-  }, { prefix: '/api/v1/knowledge' })
+  registerKnowledgeBaseRoutes(app, deps)
+  registerKnowledgeShareRoutes(app, deps)
+  registerKnowledgeSharedWithMeRoutes(app, deps)
 
   const as = (actor: ActorName, input: Parameters<typeof app.inject>[0]) => app.inject({
     ...input,
@@ -151,10 +154,15 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
   const seeded = await seed()
   const { app, as } = buildApp(seeded)
   try {
+    const privateHome = await as('owner', { method: 'POST',
+      url: `/api/v1/knowledge/spaces/${seeded.personalSpaceId}/pages`,
+      payload: { title: 'Personal folder', kind: 'folder' } })
+    assert.equal(privateHome.statusCode, 201)
+    const privateHomeId = dataOf<{ id: string }>(privateHome).id
     const folder = await as('owner', {
       method: 'POST',
       url: `/api/v1/knowledge/spaces/${seeded.personalSpaceId}/pages`,
-      payload: { title: 'Contracts', kind: 'folder' },
+      payload: { title: 'Contracts', kind: 'folder', parentPageId: privateHomeId },
     })
     assert.equal(folder.statusCode, 201)
     const folderId = dataOf<{ id: string }>(folder).id
@@ -181,6 +189,31 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
       assert.equal(denied.statusCode, 403, `${actor} must not read before a share`)
     }
 
+    const direct = await as('owner', { method: 'POST', url: `/api/v1/knowledge/pages/${childId}/shares`,
+      payload: { granteeUserId: seeded.granteeId, access: 'view' } })
+    assert.equal(direct.statusCode, 201)
+    const exact = await as('grantee', { method: 'GET', url: `/api/v1/knowledge/directory/pages/${childId}` })
+    assert.equal(exact.statusCode, 200, exact.body)
+    const row = dataOf<{ listInSpace: boolean; canEditSharedPage: boolean; home: { parentPath: unknown[] } }>(exact)
+    assert.equal(row.listInSpace, false)
+    assert.equal(row.canEditSharedPage, false)
+    assert.deepEqual(row.home.parentPath, [])
+    const read = await as('grantee', { method: 'GET', url: `/api/v1/knowledge/pages/${childId}` })
+    assert.equal(read.statusCode, 200)
+    assert.match(read.body, /Terms/)
+    for (const privateId of [folderId, privateHomeId, siblingId]) {
+      assert.ok(!read.body.includes(privateId))
+      assert.ok(!exact.body.includes(privateId))
+      assert.equal((await as('grantee', { method: 'GET',
+        url: `/api/v1/knowledge/pages/${privateId}` })).statusCode, 403)
+    }
+    const ownerRead = await as('owner', { method: 'GET', url: `/api/v1/knowledge/pages/${childId}` })
+    assert.equal(dataOf<{ parentPageId: string }>(ownerRead).parentPageId, folderId)
+    assert.equal((await as('owner', { method: 'DELETE',
+      url: `/api/v1/knowledge/pages/${childId}/shares/${seeded.granteeId}` })).statusCode, 204)
+    assert.equal((await as('grantee', { method: 'GET',
+      url: `/api/v1/knowledge/directory/pages/${childId}` })).statusCode, 403)
+
     const share = await as('owner', {
       method: 'POST',
       url: `/api/v1/knowledge/pages/${folderId}/shares`,
@@ -188,6 +221,22 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
     })
     assert.equal(share.statusCode, 201)
     assert.equal(dataOf<{ access: string }>(share).access, 'view')
+
+    const otherProject = await seeded.prisma.project.create({ data: {
+      name: 'Other team home', organizationId: seeded.organizationId,
+    } })
+    const otherTeam = await seeded.prisma.team.create({ data: { name: 'Other team', projectId: otherProject.id } })
+    await seeded.prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: seeded.ownerId } })
+    await seeded.prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: seeded.granteeId } })
+    const other = buildApp({ ...seeded, projectId: otherProject.id, teamId: otherTeam.id })
+    try {
+      const response = await other.as('owner', { method: 'GET', url: `/api/v1/knowledge/pages/${folderId}/shares` })
+      assert.equal(response.statusCode, 404, response.body)
+      for (const path of ['pages', 'directory/pages']) {
+        assert.equal((await other.as('grantee', { method: 'GET',
+          url: `/api/v1/knowledge/${path}/${childId}` })).statusCode, 404)
+      }
+    } finally { await other.app.close() }
 
     // A folder share covers its descendants, resolved by the walk…
     const granteeReads = await as('grantee', {
@@ -233,7 +282,7 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
     const storedVersion = await seeded.prisma.knowledgePageVersion.findFirst({
       where: { pageId: childId },
       orderBy: { versionNumber: 'desc' },
-      select: { authorId: true, authorType: true },
+      select: { id: true, authorId: true, authorType: true },
     })
     assert.equal(storedVersion?.authorId, seeded.granteeId)
     assert.equal(storedVersion?.authorType, 'user')
@@ -272,6 +321,7 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
     const publish = await as('grantee', {
       method: 'POST',
       url: `/api/v1/knowledge/pages/${childId}/publish`,
+      payload: { expectedVersionId: storedVersion?.id },
     })
     assert.equal(publish.statusCode, 403)
     const move = await as('grantee', {
@@ -335,6 +385,17 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
       url: `/api/v1/knowledge/spaces/${seeded.personalSpaceId}/pages?sharedRootPageId=${folderId}`,
     })
     assert.equal(strangerSubtree.statusCode, 403)
+    const summaryUrl = `/api/v1/knowledge/spaces/${seeded.personalSpaceId}/page-summaries?sharedRootPageId=${folderId}`
+    const summarySubtree = await as('grantee', { method: 'GET', url: summaryUrl })
+    assert.equal(summarySubtree.statusCode, 200, summarySubtree.body)
+    assert.ok(!summarySubtree.body.includes(privateHomeId))
+    const summaryRows = dataOf<{ id: string; latestVersion: { body: string | null } | null }[]>(summarySubtree)
+    assert.deepEqual(summaryRows.map(row => row.id).sort(), subtreeIds.sort())
+    assert.ok(summaryRows.every(row => row.latestVersion?.body == null), 'shared rows are metadata-only')
+    assert.equal((await as('stranger', { method: 'GET', url: summaryUrl })).statusCode, 403)
+    assert.equal((await as('grantee', { method: 'GET',
+      url: `/api/v1/knowledge/spaces/${seeded.personalSpaceId}/page-summaries` })).statusCode, 403,
+    'a subtree grant never becomes a whole-space summary grant')
 
     // Shared with me: one row for the folder, for the grantee only.
     const granteeInbox = await as('grantee', {
@@ -343,11 +404,17 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
     })
     assert.equal(granteeInbox.statusCode, 200)
     const inboxRows = dataOf<{ id: string; kind: string; access: string; home: { spaceName: string } }[]>(granteeInbox)
+    assert.ok(!granteeInbox.body.includes(privateHomeId))
+    assert.ok(!granteeInbox.body.includes('Personal folder'))
     assert.equal(inboxRows.length, 1)
     assert.equal(inboxRows[0]?.id, folderId)
     assert.equal(inboxRows[0]?.kind, 'folder')
     assert.equal(inboxRows[0]?.access, 'edit')
     assert.equal(inboxRows[0]?.home.spaceName, 'My Docs')
+    const detail = await as('grantee', { method: 'GET', url: `/api/v1/knowledge/directory/pages/${childId}` })
+    assert.equal(detail.statusCode, 200, detail.body)
+    assert.deepEqual(dataOf<{ home: { parentPath: unknown[] } }>(detail).home.parentPath,
+      [{ id: folderId, title: 'Contracts' }])
     const strangerInbox = await as('stranger', {
       method: 'GET',
       url: '/api/v1/knowledge/shared-with-me',
@@ -407,6 +474,7 @@ dbTest('the share routes refuse what is not a personal document, not a member, o
       url: `/api/v1/knowledge/spaces/${seeded.personalSpaceId}/pages`,
       payload: { title: 'Notes', body: '<p>Mine</p>' },
     })
+    assert.equal(personal.statusCode, 201, personal.body)
     const personalId = dataOf<{ id: string }>(personal).id
 
     const projectPage = await as('owner', {
@@ -441,6 +509,25 @@ dbTest('the share routes refuse what is not a personal document, not a member, o
     })
     assert.equal(shareWithOutsider.statusCode, 404)
     assert.equal(errorCode(shareWithOutsider), 'USER_NOT_FOUND')
+
+    const siblingProject = await seeded.prisma.project.create({ data: {
+      organizationId: seeded.organizationId, name: 'Sibling project',
+    } })
+    const sibling = await seeded.prisma.team.create({ data: { projectId: siblingProject.id, name: 'Sibling team' } })
+    await seeded.prisma.teamMember.update({
+      where: { teamId_userId: { teamId: seeded.teamId, userId: seeded.strangerId } },
+      data: { teamId: sibling.id },
+    })
+    const siblingShare = await as('owner', { method: 'POST', url: `/api/v1/knowledge/pages/${personalId}/shares`,
+      payload: { granteeUserId: seeded.strangerId } })
+    assert.equal(siblingShare.statusCode, 404)
+    assert.equal(errorCode(siblingShare), 'USER_NOT_FOUND')
+    assert.equal(await seeded.prisma.knowledgePageShare.count({ where: {
+      pageId: personalId, granteeUserId: seeded.strangerId,
+    } }), 0)
+    assert.equal(await seeded.prisma.userAlert.count({ where: {
+      knowledgePageId: personalId, userId: seeded.strangerId,
+    } }), 0)
 
     const patchMissingShare = await as('owner', {
       method: 'PATCH',

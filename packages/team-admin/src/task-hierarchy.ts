@@ -395,7 +395,7 @@ export const detachForBoardMove = async (
   const row = await tx.task.findUnique({ where: { id: input.taskId }, select: { parentTaskId: true } })
   const from = row?.parentTaskId ?? null
   if (from === null) return { leftEpicId: null }
-  await tx.task.update({ where: { id: input.taskId }, data: { parentTaskId: null } })
+  await tx.task.update({ where: { id: input.taskId }, data: { parentTaskId: null, parentPosition: null } })
   await recordParentChanged(tx, { ...input, from, to: null, reason: 'moved_board' })
   return { leftEpicId: from }
 }

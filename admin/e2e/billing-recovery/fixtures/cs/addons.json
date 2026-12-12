@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-07-21T12:00:00.000Z",
+  "product": {
+    "id": "service_deepwater",
+    "identifier": "deepwater",
+    "name": "DeepWater"
+  },
+  "subject": {
+    "user_id": "viewer_synthetic",
+    "organisation_id": "org_synthetic",
+    "team_id": "team_synthetic"
+  },
+  "collection": {
+    "stripe_collection_enabled": true,
+    "stripe_mode": "test"
+  },
+  "title": "DeepWater doplňky",
+  "description": "Volitelná předplatná se účtují zvlášť od spotřeby kreditů.",
+  "viewer": {
+    "role": "billing_manager",
+    "entitlement_visibility": "full_team",
+    "description": "Můžete zobrazit stav přístupu a spravovat týmové doplňky."
+  },
+  "capabilities": {
+    "can_manage_addons": true
+  },
+  "offers": [
+    {
+      "id": "offer_privacy",
+      "key": "privacy",
+      "version": 1,
+      "name": "Soukromí",
+      "description": "Soukromý výzkum pro tento tým.",
+      "benefits": [
+        "Soukromý výzkum pro tento tým."
+      ],
+      "monthly_price": {
+        "amount": "50",
+        "amount_minor": "5000",
+        "currency": "USD",
+        "display": "50,00 US$ / měsíc"
+      },
+      "interval": "month",
+      "available": true,
+      "unavailable_reason": null,
+      "entitlement": {
+        "state": "inactive",
+        "display_status": "Přístup není aktivní",
+        "description": "Přístup k této nabídce není aktivní."
+      },
+      "subscription": null,
+      "actions": [
+        {
+          "id": "subscribe",
+          "kind": "hosted_redirect",
+          "label": "Předplatit",
+          "description": "Otevřít zabezpečenou platbu za tento měsíční doplněk.",
+          "enabled": true,
+          "disabled_reason": null,
+          "request": {
+            "method": "POST",
+            "path": "/billing/v1/recurring-addons/checkout",
+            "body": {
+              "product": "deepwater",
+              "organisation_id": "org_synthetic",
+              "team_id": "team_synthetic",
+              "user_id": "viewer_synthetic",
+              "offer_id": "offer_privacy"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

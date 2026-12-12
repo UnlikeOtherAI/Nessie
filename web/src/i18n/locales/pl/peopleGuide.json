@@ -1,0 +1,325 @@
+{
+  "intro": "Zaloguj się do swojego zespołu, zaakceptuj zaproszenie lub przełącz się do innego zespołu, do którego masz dostęp. Otwórz People, aby zobaczyć, kto jest w aktualnym zespole i, jeśli go zarządzasz, nadaj lub usuń dostęp.",
+  "figures": {
+    "calendar": {
+      "alt": "Strona Kalendarz z jednym wierszem dla każdej osoby: zajęte bloki, zakreskowany czas nieobecności i czas poza godzinami pracy, trzy wiersze wyjaśniające, dlaczego nie pokazano kalendarza, oraz zielony blok wolnego czasu w pierwszym wierszu.",
+      "caption": "Wolny dla wszystkich pokazuje, kiedy wszystkie osoby, których kalendarz można sprawdzić, pracują i są wolne."
+    },
+    "nessieCalendars": {
+      "alt": "Strona Kalendarz z kalendarzem zespołu jako wierszem nad osobami, z jednym wydarzeniem, oraz tym samym wydarzeniem w wierszu osoby, którą wymienia.",
+      "caption": "Kalendarz zespołu to wiersz nad osobami. Jego wydarzenia zabierają czas osobom, które wymieniają."
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "Zaloguj się do swojego zespołu",
+      "steps": [
+        "Otwórz adres zespołu, który podała ci organizacja. Jeśli zostałeś zaproszony e-mailem, zacznij od linku w tym e-mailu.",
+        "Naciśnij <strong>Zaloguj się</strong> gdy jest to oferowane i wykonaj kroki logowania. Jeśli Twoja organizacja udostępnia osobny opcję logowania, użyj tej opcji.",
+        "Jeśli masz wybrać zespół, wybierz ten, który chcesz otworzyć. Jeśli Twoje urządzenie oferuje <strong>Kontynuuj w przeglądarce</strong>, dokończ logowanie tam."
+      ],
+      "after": [
+        "Jeśli nie możesz otworzyć zespołu, sprawdź, że użyłeś konta, którego oczekuje Twoja organizacja. Jeśli nadal nie możesz się zalogować, poproś administratora zespołu o sprawdzenie Twojego dostępu."
+      ]
+    },
+    "switchTeams": {
+      "title": "Przełącz zespoły lub konta",
+      "steps": [
+        "Otwórz nazwę lub obraz aktualnego zespołu, aby otworzyć <strong>Zespoły</strong>.",
+        "Wybierz zespół, który chcesz. Wybór może obejmować zespoły z innych kont już zalogowanych na tym urządzeniu.",
+        "Aby zalogować się innym kontem, otwórz menu konta i wybierz <strong>Dodaj inne konto</strong>."
+      ],
+      "after": [
+        "Jeśli Nessie poprosi o dodatkową weryfikację podczas przełączania, zaloguj się ponownie dla tego zespołu. Po przełączeniu sprawdź nazwę zespołu przed otwarciem People lub udostępnianiem pracy."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Akceptuj zaproszenie",
+      "steps": [
+        "Otwórz e-mail zaproszenia i postępuj zgodnie z jego linkiem. Zaloguj się adresem e-mail, który go otrzymał.",
+        "Jeśli już jesteś zalogowany tym kontem, możesz też otworzyć <strong>Teams</strong> → <strong>Invitations</strong> i nacisnąć <strong>Accept</strong> obok zespołu.",
+        "Sprawdź nazwę zespołu, gdy Nessie go otwiera."
+      ],
+      "after": [
+        "Jeśli zaproszenie nie jest już ważne, poproś osobę, która cię zaprosiła, aby sprawdziła <strong>Pending invitations</strong> lub wysłała nowe zaproszenie."
+      ]
+    },
+    "where": {
+      "title": "Gdzie to znaleźć",
+      "items": [
+        "<strong>Administracja</strong> w lewym panelu → <strong>Osoby</strong>.",
+        "<strong>Administracja</strong> → <strong>Przegląd</strong>: gdy czekają zaproszenia, ich wiersz otwiera Osoby na karcie <strong>Oczekujące zaproszenia</strong>."
+      ],
+      "after": [
+        "Strona zawsze pokazuje zespół, w którym pracujesz. Aby zobaczyć osoby z innego zespołu, przełącz się na niego przełącznikiem zespołów i otwórz Osoby ponownie."
+      ]
+    },
+    "team": {
+      "title": "Zobacz, kto jest w zespole",
+      "text": [
+        "<strong>Członkowie</strong> pokazuje wszystkie osoby w zespole wraz z ich adresem e-mail i rolą w zespole."
+      ],
+      "steps": [
+        "Naciśnij osobę, aby ją otworzyć.",
+        "Wybierz <strong>Role</strong>, aby zapisać ją od razu, lub naciśnij <strong>Remove from team</strong> i potwierdź. Usunięcie dotyczy tylko tego zespołu."
+      ],
+      "after": [
+        "Te elementy sterowania zobaczysz tylko wtedy, gdy wolno ci zmieniać członków zespołu."
+      ]
+    },
+    "invite": {
+      "title": "Zaproś kogoś",
+      "steps": [
+        "Naciśnij <strong>Zaproś osoby</strong>.",
+        "Wybierz <strong>Z twojej organizacji</strong> i wyszukaj imię, albo wybierz <strong>Zaproś e-mailem</strong> i wpisz adres.",
+        "Wybierz istniejącego członka, aby dodać go do tego zespołu, lub naciśnij <strong>Send invitation</strong>, aby wysłać nowej osobie e-mail z linkiem do dołączenia."
+      ],
+      "after": [
+        "Otwórz menu wyboru zespołu, aby przyjąć lub odrzucić otrzymane zaproszenie.",
+        "Otwórz zaproszenie w <strong>Pending invitations</strong>, aby sprawdzić jego zespół i datę wygaśnięcia, gdy jest pokazana. Jeśli zarządzasz tym zaproszeniem, naciśnij <strong>Resend</strong> lub <strong>Cancel invitation</strong>.",
+        "Jeśli Nessie prosi o płatność lub mówi, że nie ma dostępnych miejsc, zobacz <billing>Seats and invitations</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Daj ludziom automatyczny dostęp do zespołu",
+      "text": [
+        "Jeśli <strong>Automatic team access after sign-in</strong> pojawia się w <strong>Admin</strong> → <strong>People</strong>, możesz użyć zweryfikowanej domeny firmowej e-mail, aby dodać ludzi do zespołów po zalogowaniu."
+      ],
+      "steps": [
+        "Jako administrator organizacji, naciśnij <strong>Add a domain</strong> i wprowadź domenę, którą Twoja organizacja kontroluje.",
+        "Dodaj do swojej DNS rekord TXT, który daje Ci Nessie. Naciśnij <strong>Sprawdź DNS teraz</strong>, a następnie sprawdź ponownie co najmniej po dziesięciu minutach.",
+        "Wybierz <strong>Teamy, do których mają być dodane osoby</strong>. Włącz <strong>Automatycznie dodawaj osoby z [domain]</strong> i potwierdź <strong>Włącz i dodaj osoby</strong>."
+      ],
+      "after": [
+        "Osoby dołączają jako członkowie wybranych zespołów. Istniejący członkowie, którzy pasują, są dodawane w tle, gdy włączasz to. Wstrzymanie reguły zatrzymuje dodawanie nowych osób. Osoby, które już dołączyły, zachowują dostęp."
+      ]
+    },
+    "organisation": {
+      "title": "Zarządzaj wszystkimi w organizacji",
+      "text": [
+        "Właściciele i administratorzy organizacji mają jedną dodatkową kartę, <strong>Wszyscy w organizacji</strong>. Pokazuje ona każdą osobę wraz z jej rolą w organizacji i zespołami, do których należy."
+      ],
+      "steps": [
+        "Otwórz <strong>Wszyscy w organizacji</strong> i naciśnij osobę.",
+        "Zmień ich <strong>Rola organizacji</strong>, lub wybierz z zespołów, którymi zarządzasz w <strong>Dostęp do zespołu</strong>. Każda zmiana zapisuje się w momencie jej wprowadzenia.",
+        "Naciśnij <strong>Dezaktywuj w organizacji</strong>, aby wstrzymać jej dostęp do wszystkich zespołów. Później można ją ponownie aktywować."
+      ],
+      "after": [
+        "Dla właścicieli i administratorów <strong>Oczekujące zaproszenia</strong> pokazuje zaproszenia wszystkich zespołów w organizacji, każde z nazwą zespołu."
+      ]
+    },
+    "accessLevels": {
+      "title": "Wybierz właściwy poziom dostępu",
+      "text": [
+        "W sekcji Administracja → Osoby wybierz domyślnie dostępne sekcje zespołu. Otwórz profil osoby, aby zezwolić jej na dostęp do sekcji lub go odmówić. Ustawienia domyślne obejmują też nowych członków. Dokumenty i kanały są zawsze dostępne. Finanse mają odrębne uprawnienia.",
+        "Użyj <strong>Rola</strong> w <strong>Członkowie</strong>, aby zmienić dostęp w tym zespole. Użyj <strong>Rola organizacji</strong> w <strong>Wszyscy w organizacji</strong> dla odpowiedzialności obejmujących całą organizację. Dostępne role i działania zależą od Twoich uprawnień."
+      ],
+      "items": [
+        "<strong>Właściciel</strong> i <strong>Administrator</strong> to role zarządcze. Właściciele i administratorzy organizacji mogą administrować organizacją i, dla hosted billing, zarządzać jej płatnościami. Rola zarządcza zespołu dotyczy tego zespołu.",
+        "<strong>Członek</strong> jest zwykłą rolą dla osoby pracującej w zespole. <strong>Widz</strong>, gdy jest dostępny, daje bardziej ograniczony dostęp.",
+        "<strong>Obejmujące całą organizację</strong> zespoły obejmują wszystkich w organizacji, włącznie z przyszłymi członkami. Ich właściciele i administratorzy pochodzą z organizacji, więc People nie ma osobnej listy członków dla tego zespołu."
+      ],
+      "after": [
+        "Przełącz się do zespołu, do którego należy praca, przed jego otwarciem. W ramach tego zespołu, to, co ktoś może otworzyć, nadal zależy od jego dostępu do projektu, rozmowy lub innego elementu."
+      ]
+    },
+    "inactive": {
+      "title": "Pokaż nieaktywne osoby",
+      "text": [
+        "Osoby, których dostęp jest wstrzymany, nie są uwzględniane na listach. Aby je zobaczyć, włącz <strong>Pokaż nieaktywnych</strong> na końcu wiersza kart, na <strong>Członkowie</strong> lub <strong>Wszyscy w organizacji</strong>. Lista pokaże wtedy dezaktywowane osoby zamiast aktywnych.",
+        "Aby przywrócić komuś dostęp, właściciel lub administrator włącza przełącznik, otwiera osobę na <strong>Wszyscy w organizacji</strong> i naciska <strong>Reaktywuj w organizacji</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Zobacz, kto jest wolny, i zaplanuj spotkanie",
+      "text": [
+        "<strong>Kalendarz</strong> pokazuje czas twojego zespołu na jednej stronie: wiersz dla każdej osoby, godziny dnia w poziomie. Kolorowy blok to czas, w którym ta osoba jest zajęta. Zakreskowany czas to czas, w którym jest nieobecna lub nie pracuje. Zielony blok w pierwszym wierszu, <strong>Wolny dla wszystkich</strong>, to czas, w którym wszyscy widoczni na ekranie pracują i są wolni.",
+        "Każda osoba wybiera, co zespół widzi z jej kalendarza: <strong>Tytuły, miejsca i goście</strong>, <strong>Tytuły i miejsca</strong>, <strong>Tylko zajęty</strong> lub <strong>Nic</strong>. Nikt nie może zmienić tego wyboru za kogoś innego, nawet właściciel lub administrator. Godziny pracy i nieobecności są zawsze widoczne."
+      ],
+      "steps": [
+        "Otwórz <strong>Clients</strong> i naciśnij <strong>Przegląd</strong> w sekcji <strong>Kalendarze</strong>. W sekcji <strong>Twój kalendarz</strong> naciśnij <strong>Połącz Google Calendar</strong> lub <strong>Połącz Outlook</strong>, aby widoczny był także twój czas. Twoje konto pojawi się wtedy w sekcji <strong>Kalendarze</strong>: naciśnij je, aby otworzyć swój tydzień.",
+        "Wybierz <strong>Dzień</strong> lub <strong>Tydzień</strong>. Naciśnij <strong>Wszyscy</strong>, aby wybrać osoby do pokazania, albo naciśnij imię, aby zobaczyć tydzień tej osoby.",
+        "Sprawdź <strong>Twoje godziny pracy</strong>. Domyślnie są to poniedziałek–piątek, 09:00–17:00: zmień godziny albo odznacz dzień, w który nie pracujesz. Dni wolne dodasz w sekcji <strong>Nieobecności</strong>. Godziny pracy są w Twojej strefie czasowej.",
+        "Wybierz długość spotkania: <strong>30 min</strong>, <strong>1 h</strong> lub <strong>2 h</strong>, a potem naciśnij zielony blok w <strong>Wolny dla wszystkich</strong> albo naciśnij <strong>Zaplanuj spotkanie</strong>.",
+        "Nadaj spotkaniu tytuł, sprawdź gości i naciśnij <strong>Utwórz i zaproś</strong>. Spotkanie trafia do twojego kalendarza, a twój kalendarz wysyła zaproszenia."
+      ],
+      "after": [
+        "Wiersz z napisem <strong>Nie połączono kalendarza</strong>, <strong>Kalendarza nie można teraz odczytać</strong> albo <strong>Nie pokazuje zespołowi nic ze swojego kalendarza</strong> nigdy nie jest liczony jako wolny. Nadal możesz zaprosić tę osobę.",
+        "Agenci widzą kalendarz zespołu tylko w zakresie, w jakim każda osoba go pokazuje, i tylko dla osoby, dla której pracują. Agent pyta, zanim wyśle zaproszenia."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Prowadź kalendarz w Nessie",
+      "text": [
+        "Niektóre rzeczy nie są w niczyim kalendarzu Google ani Outlook: dni wolne całej firmy, grafik dyżurów, sala spotkań, premiera. Prowadź je w kalendarzu w Nessie. <strong>Kalendarz zespołu</strong> jest dla wszystkich w zespole, a <strong>Kalendarz projektu</strong> dla osób jednego projektu.",
+        "Wydarzenie zabiera czas tylko osobom, które wymienia. Zaznacz <strong>Wszyscy w zespole</strong> przy dniu wolnym całej firmy albo nie zaznaczaj nikogo przy dacie, która jest tylko przypomnieniem. Nikomu nic nie zostaje wysłane."
+      ],
+      "steps": [
+        "Na stronie <strong>Kalendarz</strong> przewiń do <strong>Kalendarze prowadzone w Nessie</strong>. Wpisz nazwę pod <strong>Nowy kalendarz</strong>, wybierz <strong>Cały zespół</strong> lub projekt i naciśnij <strong>Utwórz kalendarz</strong>.",
+        "Kalendarz pojawia się jako wiersz nad osobami. Naciśnij plus obok jego nazwy, aby dodać wydarzenie. Jest też wymieniony w sekcji <strong>Kalendarze</strong> w menu: naciśnij go tam, aby zobaczyć tylko ten kalendarz.",
+        "Nadaj wydarzeniu tytuł i godzinę, zaznacz osoby, którym zabiera czas, i naciśnij <strong>Zapisz wydarzenie</strong>. Zaznacz <strong>Są przez to nieobecni, na przykład na urlopie</strong>, aby pokazać te osoby jako nieobecne.",
+        "Naciśnij wydarzenie, aby je zmienić lub usunąć. Obok nazwy kalendarza <strong>Zmień nazwę</strong> nadaje mu nową nazwę, a <strong>Usuń</strong> usuwa go razem z jego wydarzeniami."
+      ],
+      "after": [
+        "Nie masz kalendarza Google ani Outlook? Naciśnij <strong>Prowadź kalendarz w Nessie</strong>. Twój zespół wtedy widzi, kiedy jesteś zajęty, w zakresie, jaki wybierzesz, a ty liczysz się do <strong>Wolny dla wszystkich</strong>."
+      ]
+    },
+    "supervised": {
+      "title": "Członkowie pod nadzorem",
+      "text": [
+        "Administratorzy zespołu mogą oznaczyć zwykłego członka jako osobę pod nadzorem. Od tej chwili mogą czytać jego rozmowy z agentami, słowo w słowo, nie biorąc w nich udziału. Członek o tym wie: każda z tych rozmów pokazuje <strong>Administratorzy tego zespołu mogą czytać tę rozmowę.</strong>",
+        "Czytać można tylko rozmowy, w których jest agent: własne rozmowy członka z agentami oraz grupy, w których jest agent. Rozmowy wyłącznie między ludźmi pozostają prywatne. W grupie, do której agent dołączył później, można przeczytać tylko to, co padło po jego dołączeniu. Rozmowy z jej własnym osobistym asystentem nie są tym objęte."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Oznacz członka jako osobę pod nadzorem",
+      "steps": [
+        "W sekcji <strong>Członkowie</strong> naciśnij daną osobę.",
+        "W sekcji <strong>Nadzór</strong> włącz <strong>Pod nadzorem</strong>.",
+        "Jeśli chcesz, wybierz <strong>Wiek</strong>. Agenci dopasowują do niego odpowiedzi."
+      ],
+      "after": [
+        "W Nessie, którą twoja organizacja hostuje bez usługi logowania, wybierz zamiast tego <strong>Nadzór</strong> z menu w wierszu danej osoby.",
+        "Mogą to zrobić tylko administratorzy zespołu i nigdy dla samych siebie. Właściciele i administratorzy nie mogą być pod nadzorem."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Zaproś kogoś jako osobę pod nadzorem",
+      "steps": [
+        "Naciśnij <strong>Zaproś osoby</strong> i wybierz <strong>Zaproś e-mailem</strong>.",
+        "Wpisz adres, zaznacz <strong>Zaproś jako członka pod nadzorem</strong> i, jeśli chcesz, wybierz wiek.",
+        "Naciśnij <strong>Wyślij zaproszenie</strong>."
+      ],
+      "after": [
+        "Osoba jest pod nadzorem od chwili dołączenia. Jeśli Nessie nie może wysłać jej zaproszenia, na przykład dlatego, że może dołączyć i bez niego, najpierw ją dodaj, a potem oznacz jako osobę pod nadzorem."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Czytaj jej rozmowy",
+      "steps": [
+        "W sekcji <strong>Członkowie</strong> naciśnij daną osobę, a potem <strong>Czytaj rozmowy</strong>.",
+        "Wybierz rozmowę w sekcji <strong>Rozmowy z agentami</strong>."
+      ],
+      "after": [
+        "Tylko czytasz. Nie możesz tam nic napisać ani na nic odpowiedzieć i nigdy nie pojawiasz się w rozmowie. <strong>Co zapamiętali agenci</strong> pokazuje, czego agenci dowiedzieli się w tych rozmowach.",
+        "<strong>Niesprawdzone</strong> przy rozmowie oznacza, że Nessie nie mogła sprawdzić jej ostatnich odpowiedzi pod kątem czegoś, o czym warto byś wiedział. Przeczytaj ją sam.",
+        "Najnowsze wiadomości członka pojawiają się, gdy Nessie sprawdzi odpowiedź agenta, albo po dwóch minutach, jeśli żaden agent nie odpowie."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Czego nie może osoba pod nadzorem",
+      "items": [
+        "Dodawać, usuwać ani zmieniać agentów.",
+        "Połączyć aplikacji ani konta.",
+        "Zapraszać ani usuwać osób.",
+        "Odpowiedzieć na prośbę o zatwierdzenie ani nacisnąć przycisku karty, który działa w jej imieniu, na przykład <strong>Wyślij</strong> przy wersji roboczej e-maila.",
+        "Zmieniać nadzoru, wytycznych ani godzin.",
+        "Pokazać ani skopiować wartości klucza dostępu."
+      ],
+      "after": [
+        "Agenci pracujący dla osoby pod nadzorem nie mogą korzystać z poczty, połączeń, mediów społecznościowych, Klientów, newsletterów, przeglądarki ani połączonych aplikacji i nie mogą projektować agentów. Nadal mogą czytać jej własny kalendarz i tydzień zespołu."
+      ]
+    },
+    "memberRules": {
+      "title": "Wytyczne, godziny i agenci dla jednego członka",
+      "text": [
+        "W tym samym oknie, pod sekcją <strong>Nadzór</strong>, administratorzy zespołu ustalają, jak agenci pracują dla jednego członka. Wytyczne i godziny są dla każdego zwykłego członka. Wybór agentów dotyczy osób pod nadzorem."
+      ]
+    },
+    "guidance": {
+      "title": "Wytyczne",
+      "text": [
+        "Wytyczne to instrukcje twoimi słowami, których agenci przestrzegają, gdy pracują dla tego członka, na przykład „Dawaj wskazówki, nie odpowiedzi.” Wiersz dotyczy wszystkich agentów albo jednego."
+      ],
+      "steps": [
+        "W sekcji <strong>Wytyczne</strong> napisz wiersz.",
+        "W polu <strong>Dla</strong> wybierz <strong>Wszyscy agenci</strong> albo jednego agenta.",
+        "Naciśnij <strong>Dodaj</strong>."
+      ],
+      "after": [
+        "<strong>Dla wszystkich członków pod nadzorem</strong> zawiera wiersze, które dotyczą naraz wszystkich osób pod nadzorem w zespole.",
+        "Członek widzi, że istnieją wytyczne, ale nie widzi ich treści. Zmiana obowiązuje od następnej odpowiedzi, którą zacznie agent. Możesz też poprosić swojego osobistego asystenta, by dodał wiersz dla członka."
+      ]
+    },
+    "hours": {
+      "title": "Godziny",
+      "steps": [
+        "W sekcji <strong>Godziny</strong> włącz <strong>Odpowiadaj tylko w ustalonych godzinach</strong>.",
+        "Wybierz <strong>Dni</strong>, godziny <strong>Od</strong> i <strong>Do</strong> oraz <strong>Strefę czasową</strong>."
+      ],
+      "after": [
+        "Poza tymi godzinami agenci członka nie odpowiadają i nic nie jest naliczane. Gdy członek napisze, agent odpowie raz, kiedy wróci. Godziny, które kończą się przed rozpoczęciem, trwają przez północ."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agenci, z których może korzystać",
+      "text": [
+        "Dla osoby pod nadzorem <strong>Agenci, z których może korzystać</strong> wyświetla agentów zespołu. Zaznacz tych, z którymi może rozmawiać. Gdy nie zaznaczysz żadnego, może korzystać ze wszystkich. Jej własny osobisty asystent jest zawsze dostępny.",
+        "Niezaznaczony agent nie jest jej proponowany i nie odpowiada jej, również w rozmowie grupowej."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Alerty o osobie pod nadzorem",
+      "text": [
+        "Po każdej odpowiedzi dla osoby pod nadzorem Nessie ocenia, czy rozmowa zeszła na coś, o czym administratorzy zespołu powinni wiedzieć. Jeśli tak, każdy administrator dostaje wpis w dzwonku: <strong>Coś, o czym warto wiedzieć</strong> o tym członku, z jednym wierszem wyjaśnienia. Wpis otwiera rozmowę. Sam członek nigdy nie dostaje alertu. Alerty pochodzą tylko z rozmów, które administratorzy mogą czytać."
+      ],
+      "steps": [
+        "Otwórz menu konta → <strong>Twoje ustawienia</strong> → <strong>Powiadomienia</strong>.",
+        "W sekcji <strong>Członkowie pod nadzorem</strong> wybierz rodzaje alertów, które chcesz dostawać."
+      ],
+      "items": [
+        "<strong>Bezpieczeństwo</strong> — ktoś może być w niebezpieczeństwie, krzywdzony lub źle traktowany albo ktoś prosi go o coś, o co nie powinno się prosić. Zawsze włączone.",
+        "<strong>Przygnębienie</strong> — jest głęboko nieszczęśliwy lub przestraszony i to nie mija.",
+        "<strong>Twoje wytyczne</strong> — coś, co według napisanych przez ciebie wytycznych ma trafić do ciebie.",
+        "<strong>Obchodzenie zasady</strong> — wciąż próbuje obejść zasadę, choć usłyszał, że obowiązuje."
+      ],
+      "after": [
+        "Dopóki nie wybierzesz, dostajesz Bezpieczeństwo, Przygnębienie i Twoje wytyczne. Link <strong>Wybierz, jakie alerty dostajesz.</strong> obok rozmów członka otwiera te same ustawienia. Wyciszone powiadomienia i godziny ciszy wyciszają twoje urządzenia, nigdy wpis w dzwonku."
+      ]
+    },
+    "safeguarding": {
+      "title": "Gdy osoba pod nadzorem mówi, że może ją krzywdzić administrator",
+      "text": [
+        "Czasem osoba, o której członek pod nadzorem mówi, że go krzywdzi, jest jednym z administratorów zespołu. Powiadomienie administratorów mogłoby wtedy narazić członka. Gdy Nessie uzna, że źródłem krzywdy może być administrator:"
+      ],
+      "items": [
+        "Nikt w zespole nie dostaje alertu ani niczego się nie dowiaduje.",
+        "Rozmowa zostaje ukryta przed administratorami zespołu: nie ma jej już, gdy czytają rozmowy członka.",
+        "Rozmowa trafia do osoby w Nessie odpowiedzialnej za ochronę dzieci, spoza twojej organizacji."
+      ],
+      "after": [
+        "Własna rozmowa członka się nie zmienia. Żaden administrator nie może tego wyłączyć.",
+        "Nessie nie jest służbą ratunkową. Jeśli ktoś jest teraz w niebezpieczeństwie, zadzwoń na lokalny numer alarmowy."
+      ]
+    },
+    "words": {
+      "title": "Co oznaczają te słowa",
+      "items": [
+        "<strong>Członkowie</strong> — osoby w zespole, w którym pracujesz.",
+        "<strong>Oczekujące zaproszenia</strong> — zaproszenia, których nikt jeszcze nie przyjął.",
+        "<strong>Wszyscy w organizacji</strong> — każda osoba w każdym zespole. Tylko właściciele i administratorzy.",
+        "<strong>Pokaż nieaktywnych</strong> — zamiast aktywnych pokazuje dezaktywowane osoby.",
+        "<strong>Dezaktywowany</strong> — ta osoba nie może korzystać z żadnego zespołu w organizacji, dopóki nie zostanie ponownie aktywowana.",
+        "<strong>Właściciel</strong>, <strong>Administrator</strong>, <strong>Członek</strong>, <strong>Czytelnik</strong> — rola osoby w zespole lub w organizacji.",
+        "<strong>Pod nadzorem</strong> — administratorzy zespołu mogą czytać rozmowy tego członka z agentami, a członek o tym wie. Rozmowy z jej własnym osobistym asystentem nie są tym objęte.",
+        "<strong>Niesprawdzone</strong> — Nessie nie mogła sprawdzić ostatnich odpowiedzi w rozmowie pod kątem czegoś, o czym administrator powinien wiedzieć."
+      ]
+    },
+    "good": {
+      "title": "Warto wiedzieć",
+      "items": [
+        "Zespoły są oddzielone. Osoby pokazują jeden zespół naraz, a całą organizację widzą tylko właściciele i administratorzy.",
+        "Usunięcie kogoś z zespołu nie usuwa go z organizacji.",
+        "Właściciela organizacji nie można dezaktywować.",
+        "Nadzór należy do jednego zespołu. Członek pod nadzorem w twoim zespole nie jest pod nadzorem w pozostałych zespołach organizacji.",
+        "Jeśli osoba pod nadzorem zostanie właścicielem lub administratorem, nikt nie może już czytać jej rozmów."
+      ]
+    },
+    "enterprise": {
+      "title": "Własny adres zespołu",
+      "steps": [
+        "W sekcji Admin → Enterprise zapisz domenę, dodaj wskazane rekordy DNS i sprawdź DNS. Dotychczasowy adres zespołu nadal działa."
+      ]
+    }
+  }
+}

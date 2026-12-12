@@ -62,7 +62,7 @@ test('message action toolbar uses the reference Lucide icon set', () => {
 test('channel, knowledge, and agent actions reuse one toolbar control', () => {
   const channelActions = readSource('../src/components/features/channels/ChannelMessageActions.tsx')
   const commentActions = readSource('../src/components/features/knowledge/comments/CommentActions.tsx')
-  const agentRow = readSource('../src/components/features/agents/AgentListRow.tsx')
+  const agentRow = readSource('../src/components/features/agents/AgentsTable.tsx')
 
   assert.match(channelActions, /<SharedActionToolbar/)
   assert.match(commentActions, /<SharedActionToolbar/)

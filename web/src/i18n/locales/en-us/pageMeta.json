@@ -1,0 +1,291 @@
+{
+  "docs": {
+    "sidebar": "Documentation",
+    "categories": {
+      "agents": {
+        "label": "Agents",
+        "summary": "Create agents, talk to them, and put them to work on schedules and events."
+      },
+      "projects": {
+        "label": "Projects and boards",
+        "summary": "Organize work into projects, boards and tickets, and follow it on dashboards."
+      },
+      "documents": {
+        "label": "Documents",
+        "summary": "Write, share and sync documents and spreadsheets with people and agents."
+      },
+      "clients": {
+        "label": "Clients and sales",
+        "summary": "Answer customers on every channel, keep the CRM, and reach out to lists."
+      },
+      "computers": {
+        "label": "Computers",
+        "summary": "Give agents a real computer, and run them on AI models you already have."
+      },
+      "connect": {
+        "label": "Install and connect",
+        "summary": "Install Nessie, use its API, and connect ChatGPT, Claude and MCP tools."
+      }
+    },
+    "menu": {
+      "expand": "Show the pages in {{category}}"
+    },
+    "search": {
+      "label": "Search the documentation",
+      "placeholder": "Search the docs",
+      "noResults": "Nothing in the docs matches “{{query}}”."
+    }
+  },
+  "pages": {
+    "newBusiness": {
+      "navLabel": "Winning new business",
+      "title": "We find the work. Your salespeople close the deal.",
+      "summary": "Our AI sales agents watch every tender and every buyer in your market, make contact, follow up and book the meeting. Your salesperson arrives with a full brief."
+    },
+    "sales": {
+      "navLabel": "Sales department",
+      "title": "Your sales department, with agents doing the legwork",
+      "summary": "Agents do the lead lists, the first contact and every follow-up. Your salespeople talk to the warm ones."
+    },
+    "crm": {
+      "navLabel": "CRM and customer channels",
+      "title": "A CRM and every customer channel, shared with your agents",
+      "summary": "One CRM for people and agents, with website chat, text messages, Facebook, Instagram, shared mailboxes, newsletters and social media."
+    },
+    "teamFinance": {
+      "navLabel": "Team finance",
+      "title": "Keep the team’s books with Nessie Finance",
+      "summary": "See what a customer still owes, find the receipt behind an expense and check the books against a bank statement."
+    },
+    "employees": {
+      "navLabel": "Digital employees",
+      "title": "Digital employees, inside your own software",
+      "summary": "One snippet puts a Nessie agent inside the web application or admin panel your team already uses."
+    },
+    "browsers": {
+      "navLabel": "Agents with browsers",
+      "title": "Agents that use a browser like anyone else",
+      "summary": "Sign an account in once, and agents work in any website your business uses, connector or not."
+    },
+    "docs": {
+      "navLabel": "Overview",
+      "title": "Nessie documentation",
+      "summary": "How to work with Nessie and its agents, and how to set it up and connect it to the tools you already use."
+    },
+    "installation": {
+      "navLabel": "Get started",
+      "title": "Get started with Nessie",
+      "summary": "Sign in to Nessie Cloud, find your team, or deploy the Nessie platform on your organization’s infrastructure as an enterprise customer."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "The HTTP API behind every Nessie client, and how to authenticate against it."
+    },
+    "connect": {
+      "navLabel": "Connect ChatGPT and Claude",
+      "title": "Connect ChatGPT, Claude and other AI apps",
+      "summary": "Add Nessie to ChatGPT, Claude, Claude Code or any MCP client, and choose what it may do as you."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP and connected tools",
+      "summary": "Connect Nessie to MCP servers, and pair an outside agent so it can work in Nessie as you."
+    },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Connect Microsoft 365",
+      "summary": "Let your agents work with Outlook, Teams, OneDrive, SharePoint and Excel as you, and choose what they may do."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Give an agent a real computer to work on — on Linux, macOS or Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Install Nessie Computer",
+      "title": "Set up Nessie Computer",
+      "summary": "Install, pair and manage a computer that works with Nessie agents."
+    },
+    "browsersGuide": {
+      "navLabel": "Browsers",
+      "title": "Work alongside an agent’s browser",
+      "summary": "Watch an agent’s browser from the conversation, keep it in a window of its own, and take over whenever you need to."
+    },
+    "docsClients": {
+      "navLabel": "Clients inbox",
+      "title": "Answer customers in the Clients inbox",
+      "summary": "Reply, assign and resolve customer conversations from every channel, with your agents beside you."
+    },
+    "docsCrm": {
+      "navLabel": "Contacts and the CRM",
+      "title": "Contacts and the CRM",
+      "summary": "Add and import contacts, keep lists, and work on the records of the people and businesses you serve."
+    },
+    "docsChannels": {
+      "navLabel": "Customer channels",
+      "title": "Connect customer channels",
+      "summary": "Bring website chat, Facebook, Instagram, shared email and text messages into Clients, and choose who answers."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newsletters and forms",
+      "title": "Newsletters, signup forms and contact forms",
+      "summary": "Start a newsletter from a finished design, send it to a contact list, see how it did, and collect signups and messages on your website."
+    },
+    "docsOutreach": {
+      "navLabel": "Outreach and the Outbox",
+      "title": "Outreach and the Outbox",
+      "summary": "Send one message to a whole list by text or email, and check the messages agents prepared before they go."
+    },
+    "projectManagement": {
+      "navLabel": "Project management",
+      "title": "Project management with agents on the board",
+      "summary": "Boards and tickets where people and agents work side by side, with every job visible and every rule set in plain words."
+    },
+    "projectsGuide": {
+      "navLabel": "Projects",
+      "title": "Projects",
+      "summary": "Create a project, choose who can see it, and keep its work, documents and conversations in one place."
+    },
+    "boardsGuide": {
+      "navLabel": "Boards and tickets",
+      "title": "Boards and tickets",
+      "summary": "Organize a project's work into boards, columns and tickets, and hand tickets to people or agents."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Connected sources",
+      "title": "Connect GitHub, Jira, Linear or Trello",
+      "summary": "Bring work from GitHub, Jira, Linear or Trello onto a project board, and choose whether Nessie can change it."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Dashboards",
+      "title": "Dashboards",
+      "summary": "Show live numbers from a project's connected services and tickets, built by describing what you want to see."
+    },
+    "agents": {
+      "navLabel": "AI agents",
+      "title": "Agents that work like colleagues and answer to you",
+      "summary": "Describe an agent in a conversation, give it only the access it needs, and stay in charge while it works."
+    },
+    "agentsGuide": {
+      "navLabel": "Agents",
+      "title": "Agents",
+      "summary": "Create an agent, tell it what to do, and choose what it may use and who can work with it."
+    },
+    "agentConversations": {
+      "navLabel": "Working with an agent",
+      "title": "Working with an agent",
+      "summary": "Talk to agents in conversations and channels, steer or stop their work, and answer what they ask."
+    },
+    "agentAutomations": {
+      "navLabel": "Triggers and automations",
+      "title": "Triggers and automations",
+      "summary": "Put an agent on a schedule, or wake it when an email arrives, a ticket moves or a document is saved."
+    },
+    "documents": {
+      "navLabel": "Documents",
+      "title": "Documents",
+      "summary": "Organize, write, share and review documents and files, with people and agents working in them together."
+    },
+    "spreadsheets": {
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Create, import, edit and export spreadsheets that people and agents work in at the same time."
+    },
+    "tablesGuide": {
+      "navLabel": "Tables",
+      "title": "Tables",
+      "summary": "Keep your team's lists in tables: import them, filter and count them, ask questions in your own words, and let agents keep them up to date."
+    },
+    "folderSync": {
+      "navLabel": "Sync documents to your computer",
+      "title": "Sync documents to your computer",
+      "summary": "Keep a copy of your team’s documents in a folder on your own computer, in step both ways."
+    },
+    "sharedDocuments": {
+      "navLabel": "Shared documents",
+      "title": "Shared documents your agents can work in",
+      "summary": "One place for your team’s documents, spreadsheets and files, where agents read and write beside you under the same access rules."
+    },
+    "development": {
+      "navLabel": "Software development",
+      "title": "Software development with a CTO agent and your own computers",
+      "summary": "An agent writes the tickets and develops them on your own machines through T3 Code or Nessie Computer, and Dev follows every ticket, with the ones that need you first."
+    },
+    "developmentGuide": {
+      "navLabel": "Development",
+      "title": "Development",
+      "summary": "Set up the CTO agent, send tickets to your computers, and follow and answer the work in Dev and T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: tickets, coding sessions and machines",
+      "summary": "Follow the tickets agents are developing, read what each coding session did, and decide where work runs and how much each machine takes."
+    },
+    "localAi": {
+      "navLabel": "Your own AI models",
+      "title": "Run your agents on AI you already have",
+      "summary": "Use your own Codex or Claude Code plan, or a model running on your own hardware, for any agent you own."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Sales research agent",
+      "title": "Set up a sales research agent",
+      "summary": "Give an agent your list of companies, let it research each one and keep what it finds in the CRM, and check every message it prepares before it goes."
+    },
+    "localModelsGuide": {
+      "navLabel": "AI models on your computers",
+      "title": "AI models on your own computers",
+      "summary": "Run an agent on Codex or Claude Code under your own plan, or on a model you host with Ollama or another OpenAI-compatible server."
+    },
+    "download": {
+      "navLabel": "Download",
+      "title": "Download Nessie",
+      "summary": "The Nessie app for Mac and Windows, and Nessie Computer, which lets your agents work on a computer you choose."
+    },
+    "dictation": {
+      "title": "Free English dictation",
+      "summary": "Speak a draft, check the words, and send when you’re ready. No per-minute charge.",
+      "navLabel": "Free English dictation"
+    },
+    "billingGuide": {
+      "navLabel": "Credits and billing",
+      "title": "Credits and billing",
+      "summary": "Set up payments, invite people and restore access."
+    },
+    "peopleGuide": {
+      "navLabel": "People",
+      "title": "People in your team",
+      "summary": "See who is in your team, invite someone new and manage everyone in the organization."
+    },
+    "usingNessie": {
+      "title": "Using Nessie",
+      "summary": "Find your work, search your team, catch up on alerts and get help in Nessie.",
+      "navLabel": "Using Nessie"
+    },
+    "yourSettings": {
+      "navLabel": "Your settings",
+      "title": "Your settings",
+      "summary": "Choose how you appear and what your team sees of your calendar, and look after your connected accounts and access keys."
+    },
+    "marketing": {
+      "navLabel": "Social media and campaigns",
+      "title": "Marketing by agents that have browsers",
+      "summary": "Agents work in your social accounts and on any website through a browser you signed in once, and send your newsletters and campaigns. You approve what goes out."
+    },
+    "communication": {
+      "navLabel": "Team chat",
+      "title": "Team chat where your agents work too",
+      "summary": "Channels, threads, direct messages and calls for your whole team, built and hosted in Europe, with agents that answer in the thread and ask before anything matters."
+    },
+    "support": {
+      "navLabel": "Customer support",
+      "title": "Customer support that answers from what you know",
+      "summary": "Every customer channel in one inbox. An agent answers from the documents you chose, in the customer’s language, and hands over to a person when it is unsure."
+    },
+    "inboxGuide": {
+      "navLabel": "Inbox",
+      "title": "Email and unread conversations in Inbox",
+      "summary": "Connect your mailboxes, sort and answer email, catch up on replies and turn messages into work."
+    }
+  }
+}

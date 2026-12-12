@@ -106,7 +106,7 @@ const domGlobals = {
   window: dom.window,
 }
 
-const mount = async () => {
+const mount = async (props: Partial<Parameters<typeof ConfirmDialog>[0]> = {}) => {
   const previousGlobals = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries(domGlobals)) {
     previousGlobals.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
@@ -132,6 +132,7 @@ const mount = async () => {
         },
         open: true,
         title: 'Delete "Sprint 4"?',
+        ...props,
       }),
     )
   })
@@ -205,6 +206,32 @@ test('focus opens on cancel, not on the destructive control', async () => {
   const view = await mount()
   try {
     assert.equal(dom.window.document.activeElement, view.cancelButton)
+  } finally {
+    await view.unmount()
+  }
+})
+
+test('a confirm that is not ready yet refuses the press while Cancel stays available', async () => {
+  const view = await mount({ confirmDisabled: true })
+  try {
+    await view.clickConfirm()
+    assert.equal(view.confirms(), 0)
+    await view.clickCancel()
+    assert.equal(view.cancels(), 1)
+  } finally {
+    await view.unmount()
+  }
+})
+
+test('the second of two confirmations ignores the press that answered the first, then accepts one', async () => {
+  const view = await mount({ followUp: true })
+  try {
+    // The double-click that answered "Are you sure?" lands here at once.
+    await view.clickConfirm()
+    assert.equal(view.confirms(), 0)
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 600)) })
+    await view.clickConfirm()
+    assert.equal(view.confirms(), 1)
   } finally {
     await view.unmount()
   }

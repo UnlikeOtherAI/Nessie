@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Pictures and reading position in mobile chat",
+  "changes": [
+    "People, agents and projects show their pictures in native Channels menus. The iPad sidebar can be resized by dragging the handle between columns.",
+    "Closing an agent’s thought process on iOS restores your place in the conversation. If the connection drops, the thought view retries the selected run.",
+    "The message placeholder is vertically centred in the mobile composer."
+  ],
+  "pullRequest": 25
+}

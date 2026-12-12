@@ -39,11 +39,11 @@ file is the rule**.
   is filed, so a status written meanwhile is the stale fact — and a superseded
   save keeps the page and attachment it created. The rule and the reasoning:
   [horizontal-scaling/work-durability.md](horizontal-scaling/work-durability.md) → invariant 4.
-  Spec: `docs/plans/2026-08-13-live-document-streaming/overview.md`.
+  Spec: `docs/done/2026-08-13-live-document-streaming/overview.md`.
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Live document streaming — watch a document being written".
+Moved verbatim out of the former `AGENTS.md` → "Live document streaming — watch a document being written".
 
 
 `kb_document_compose` writes a markdown document as its own `markdown` tool
@@ -55,4 +55,33 @@ The mechanics beyond those —
 restriction barrier, connector enrichment, lane details, cancellation, SSE
 events and REST surface — are in
 [docs/live-document-streaming.md](../live-document-streaming.md). Spec:
-[docs/plans/2026-08-13-live-document-streaming/overview.md](../plans/2026-08-13-live-document-streaming/overview.md).
+[docs/done/2026-08-13-live-document-streaming/overview.md](../done/2026-08-13-live-document-streaming/overview.md).
+
+An edited document's authorized REST detail is a complete durable snapshot;
+its advisory `lastSeq: 0` cannot order live splices. The client always adopts
+that snapshot and never replays buffered edits into it. Frames received during
+or after the read coalesce onto the existing 250 ms repair timer; a subsequent
+quiet read settles ambiguity. New edits remain visible from durable snapshots
+without duplicating an already included replacement. Saving requests one final
+authorized snapshot, including when an earlier read is still pending: the
+Saved popup must show the bytes that were retained. Per-thread lifetime guards
+and source authorization apply to every such read.
+
+A compose may stream its supplied title, but model-supplied destination IDs are
+unvalidated until the final compose save. They are neither persisted as partial
+targets nor resolved into metadata names. The final claim-fenced save records
+the actual authorized filename and destination; independently authorized person
+retarget overrides remain authoritative. Partial title writes require streaming
+status, so they cannot overwrite final saved metadata.
+
+REST target hydration uses the canonical current knowledge-space read predicate
+inside the selected team, including legacy sessions with persisted guesses.
+Unreadable targets expose neither IDs nor names; a parent is resolved only in
+its admitted target space and under version disclosure. Session/run access and
+executor claims are separate requirements, never destination authorization.
+
+Retarget also admits its parent under current space/version disclosure before
+persisting the override, then rehydrates the result under current authority.
+The HTTP result is for that actor; the thread-wide target notification contains
+only the session/run identity and `restricted:true`. Other room members hydrate
+their own target through REST instead of receiving the actor's private names.

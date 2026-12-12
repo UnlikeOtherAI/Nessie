@@ -10,16 +10,16 @@ import {
   CreatedTaskEventPayloadSchema,
   PriorityChangedTaskEventPayloadSchema,
 } from '@nessie/schemas'
-import { listAccessibleProjectIds } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, listAccessibleProjectIds, projectTaskVisibilityFor } from '@nessie/team-admin'
 
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { taskEventOriginFor } from '../src/lib/task-event-origin.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
-import { registerTaskRoutes } from '../src/sections/tasks/routes/tasks.js'
+import { registerTaskRoutes } from '../src/routes/tasks.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import { mintAgentAccessCredential } from '../src/sections/integrations/services/mcp-agent/agent-credential.js'
-import { getTask } from '../src/sections/tasks/public.js'
+import { mintAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
+import { getTask } from '../src/services/tasks.js'
 
 /**
  * A ticket change's origin is the credential the global auth hook verified,
@@ -58,6 +58,9 @@ const seed = async (prisma: PrismaClient) => {
     data: { organizationId: organization.id, userId: user.id, role: 'member' },
   })
   const project = await prisma.project.create({ data: { name: `p-${suffix}`, organizationId: organization.id } })
+  // The team the project is in, which the session below has selected.
+  const team = await prisma.team.create({ data: { name: `t-${suffix}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'member' } })
   const board = await prisma.board.create({
     data: { projectId: project.id, organizationId: organization.id, name: 'Board', isDefault: true, position: 0 },
@@ -75,11 +78,12 @@ const seed = async (prisma: PrismaClient) => {
   const actorContext = AuthorizedActionContextSchema.parse({
     actionContext: { requestId: randomUUID() },
     actor: { actorId: user.id, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: organization.id, projectId: project.id },
+    tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   })
   return {
     organizationId: organization.id,
     projectId: project.id,
+    teamId: team.id,
     userId: user.id,
     columns: { todo: todo.id, inProgress: inProgress.id },
     actorContext,
@@ -114,21 +118,27 @@ const buildApp = async (prisma: PrismaClient, s: Seed) => {
   })
   // What each door stamps, read straight off the request the hook admitted.
   app.post('/test/origin', { config: { agentCredential: true } }, async (request) => taskEventOriginFor(request))
-  await app.register(async (scopedApp) => {
-    registerTaskRoutes(scopedApp, {
-      prisma,
-      encryptionKeyRing: {},
-      requireActorContext: (request: FastifyRequest) => request.actorContext,
-      requireUserActor: () => true,
-      listAccessibleProjectIds: async () =>
-        listAccessibleProjectIds(prisma, {
-          isOrganizationAdmin: false,
-          organizationId: s.organizationId,
-          userId: s.userId,
-        }),
-      realtimeHub: { publishWs: async () => undefined },
-    } as unknown as RouteDeps)
-  }, { prefix: '/api/v1/tasks' })
+  registerTaskRoutes(app, {
+    prisma,
+    encryptionKeyRing: {},
+    requireActorContext: (request: FastifyRequest) => request.actorContext,
+    requireUserActor: () => true,
+    listAccessibleProjectIds: async () =>
+      listAccessibleProjectIds(prisma, {
+        isOrganizationAdmin: false,
+        organizationId: s.organizationId,
+        teamId: s.teamId,
+        userId: s.userId,
+      }),
+    taskVisibilityFor: async () =>
+      projectTaskVisibilityFor(prisma, {
+        isOrganizationAdmin: false,
+        organizationId: s.organizationId,
+        teamId: s.teamId,
+        userId: s.userId,
+      }),
+    realtimeHub: { publishWs: async () => undefined },
+  } as unknown as RouteDeps)
   await app.ready()
   return app
 }
@@ -198,7 +208,8 @@ runDatabaseTest('the MCP surface stamps its credential as a token on create, mov
     actorContext: s.actorContext,
     encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-origin-encryption-root' } },
     checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
-    getTask: async (taskId) => getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined) as never,
+    getTask: async (taskId) => getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined,
+      createLivePersonDisplayResolver()) as never,
     isProjectAccessibleToActor: async () => true,
     knowledge: null,
     prisma,

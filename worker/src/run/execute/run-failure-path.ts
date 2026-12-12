@@ -17,12 +17,17 @@ import {
   type QueueAttempt,
 } from '../tool-execution-errors.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
+import type { AgentPresenceRegistry } from '../pa-tools/collaboration-presence-registry.js'
 import { handleRunExecutionFailure } from './failure.js'
+import { waitForProvider } from './provider-wait.js'
+import { tellLongProviderWait } from './provider-wait-notice.js'
 import { RunDrainedError } from '../loop-resume.js'
 import { RunFencedError } from './lifecycle.js'
+import { RunInvocationFencedError } from '@nessie/team-admin'
 import { persistInvocationLedgerEvents } from '../inference.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
-import { recordTicketWorkRunSpend } from './ticket-work-setup.js'
+import { armTicketWorkCheckBack, recordTicketWorkRunSpend } from './ticket-work-setup.js'
+import { ExplicitGoalIntentAdmissionError } from './explicit-goal-intent.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 
 /** Finish a failed run, or rethrow unchanged when its queue retry should own it. */
@@ -37,6 +42,7 @@ export const handleRunFailurePath = async (
     handoffLocator: DeepWaterHandoffRunLocator | null
     invocations: InvocationRecord[]
     planContext: RunPlanContext | null
+    presence: AgentPresenceRegistry
     queueAttempt: QueueAttempt
     streamStarted: boolean
     thinkingRecorder: ThinkingRecorder
@@ -48,6 +54,7 @@ export const handleRunFailurePath = async (
   // owns every one of those. Rethrown unchanged so the job handler can ack.
   // (The recorders are closed by the run job's own `finally`.)
   if (input.caughtError instanceof RunFencedError) throw input.caughtError
+  if (input.caughtError instanceof RunInvocationFencedError) throw new RunFencedError(input.caughtError.runId)
 
   // Nor is a drain this run failing — it is this worker stopping. The crash
   // checkpoint is already durable, so the run keeps its `running` status and
@@ -61,9 +68,18 @@ export const handleRunFailurePath = async (
   // without publishing or persisting any failure side effects.
   if (input.caughtError instanceof QueueRetryAfterError) throw input.caughtError
 
+  // Nor is an overloaded model service: the run waits for it with a growing
+  // delay and resumes from its crash checkpoint, writing no failure. After two
+  // hours of waiting the person is told once, and the run keeps waiting.
+  const providerWait = await waitForProvider(deps.prisma, { error: input.caughtError,
+    queueAttempt: input.queueAttempt, runId: context.run.id, taskId: context.task.id,
+    tellLongWait: () => tellLongProviderWait(deps, payload, context) })
+  if (providerWait) throw providerWait
+
   await input.thinkingRecorder.close()
   await input.documentStream.finalizeOutstanding('run_failed')
   await input.documentStream.close()
+  await input.presence.leaveAll()
   const error = promoteUnresolvedDeepWaterHandoffError(
     input.caughtError,
     input.deepWaterHandoffGuard,
@@ -92,6 +108,8 @@ export const handleRunFailurePath = async (
         runId: context.run.id,
       })
       await recordTicketWorkRunSpend(deps.prisma, { actorContext: payload.actorContext, runId: context.run.id })
+      // A failed run still leaves the ticket assigned: check it again within the hour.
+      await armTicketWorkCheckBack(deps.prisma, { actorContext: payload.actorContext, runId: context.run.id })
     } catch (ledgerError) {
       console.error(
         '[worker] failed to persist ledger events for failed run',
@@ -100,10 +118,18 @@ export const handleRunFailurePath = async (
       )
     }
   }
+  // A supervised member's run that failed: what it judged still counts, and a
+  // run that judged nothing is a failed check for the next run to catch up.
+  if (context.supervision) {
+    await context.supervision.recordFailedRun().catch((supervisionError: unknown) => {
+      console.error('[worker] failed to record the supervision check of a failed run', context.run.id, supervisionError)
+    })
+  }
   await handleRunExecutionFailure(deps, payload, context, {
     error,
     planContext: input.planContext,
     streamStarted: input.streamStarted,
+    ...(error instanceof ExplicitGoalIntentAdmissionError ? { terminalMessage: error.message } : {}),
   })
   throw error
 }

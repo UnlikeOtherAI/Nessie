@@ -1,6 +1,8 @@
+import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { resolvePrivateTicketWorkAuthority, BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { PRIVATE_TICKET_HISTORY_TOOL_IDS } from './run-tool-admission.js'
+import type { AuthorizedActionContext, RunExecuteJobPayload } from '@nessie/schemas'
 
 import { TOOL_CATALOG_NAME } from '@nessie/runtime'
 import { launchConversationScope } from '../executor-host-output.js'
@@ -26,14 +28,17 @@ import type { RunContext } from './types.js'
  * machine again this turn.
  */
 
-export type TicketWorkScope = { standing: boolean; taskId: string }
+export type TicketWorkScope = { standing: boolean; taskId: string; privateAuthority?: boolean }
 
 /** Withheld from, and refused on, a standing run. MCP tools are withheld as a toolset (`withoutMcpTools`). */
 export const TICKET_WORK_STANDING_WITHHELD_TOOL_IDS: ReadonlySet<string> = new Set([
   'http_fetch', 'web_fetch', 'web_search',
-  'browser_open', 'browser_observe', 'browser_act', 'browser_download', 'browser_login_request',
+  'browser_open', 'browser_observe', 'browser_act', 'browser_download', 'browser_login_request', 'browser_tabs',
+  'browser_secret_request', 'browser_secret_fill',
+  'browser_control',
   'dashboard_source_probe',
-  'delegate', 'spawn_subtask', 'agent_peer_delegate', 'history_lookup',
+  'delegate', 'capability_use', 'spawn_subtask', 'agent_peer_delegate', 'history_lookup',
+  'agent_conversation_start', 'agent_conversation_send',
 ])
 
 export const TICKET_WORK_STANDING_REFUSAL = 'This ticket\'s work can reach its owner\'s machine, so it cannot reach '
@@ -63,13 +68,20 @@ export const prepareTicketWorkRun = async (
     threadId: context.run.threadId,
   })
   if (!ticketWork) return null
-  context.ticketWorkMachine = await bindTicketWorkMachine(prisma, {
+  const privateAuthority = context.agent.visibility === 'private'
+  if (privateAuthority && !await resolvePrivateTicketWorkAuthority(prisma, {
+    organizationId: context.channel.organizationId, agentId: context.agent.id,
+    runId: context.run.id, threadId: context.run.threadId, ticketWorkId: ticketWork.workId,
+    taskId: ticketWork.taskId, mode: 'read',
+  }, { ownerGrant: privateTicketOwnerGrantForActor(payload.actorContext) })) throw new Error('Private ticket work authority is no longer live.')
+  if (ticketWork.boardResearch) context.boardResearchWorkId = ticketWork.workId
+  context.ticketWorkMachine = ticketWork.boardResearch ? { bound: false, coding: [] }
+    : await bindTicketWorkMachine(prisma, {
     job: payload, runId: context.run.id, workId: ticketWork.workId,
   })
-  const kind = context.ticketWorkMachine?.binding.kind
   context.ticketWorkScope = {
-    standing: kind === 'bound' || kind === 'already_bound' || ticketWork.heldSessions,
-    taskId: ticketWork.taskId,
+    standing: context.ticketWorkMachine.bound || ticketWork.heldSessions,
+    taskId: ticketWork.taskId, privateAuthority,
   }
   if (ticketWork.heldSessions) context.consumedSources.addHostOutputScope(launchConversationScope(context.channel.id))
   return ticketWork
@@ -112,4 +124,21 @@ export const ticketWorkStandingRefusal = (input: {
   const known = BUILTIN_IDS.has(toolName) || toolName === TOOL_CATALOG_NAME
     || (input.executorToolNames?.has(toolName) ?? false)
   return known ? null : TICKET_WORK_STANDING_REFUSAL
+}
+
+/** Keep the live narrow authority and destination checks beside the standing-work policy. */
+export const privateTicketToolTargetAllowed = async (
+  prisma: PrismaClient, context: RunContext, actor: AuthorizedActionContext,
+  toolName: string, args: Record<string, unknown>,
+): Promise<boolean> => {
+  if (context.agent.visibility !== 'private' || actor.actionContext.purpose !== 'ticket.work') return true
+  const run = await prisma.run.findUnique({ where: { id: context.run.id },
+    select: { ticketWorkId: true, ticketWork: { select: { taskId: true } } } })
+  const authority = run?.ticketWorkId && run.ticketWork && await resolvePrivateTicketWorkAuthority(prisma, {
+    organizationId: context.channel.organizationId, agentId: context.agent.id, runId: context.run.id,
+    threadId: context.run.threadId, ticketWorkId: run.ticketWorkId, taskId: run.ticketWork.taskId, mode: 'mutate',
+  }, { ownerGrant: privateTicketOwnerGrantForActor(actor) })
+  return Boolean(authority && !PRIVATE_TICKET_HISTORY_TOOL_IDS.has(toolName)
+    && (typeof args.ticketId !== 'string' || args.ticketId === authority.taskId)
+    && (typeof args.projectId !== 'string' || args.projectId === authority.projectId))
 }

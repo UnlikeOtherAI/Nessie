@@ -29,13 +29,17 @@ accounts".
   guesses which table an id belongs to; `computer:<id>` is accepted by the
   grant routes only. A person's own account opens at
   `/settings/accounts/<kind>:<id>`, a team's or the company's at
-  `/admin/connections/<kind>:<id>` — one page component either way. Google
+  `/admin/connections/<kind>:<id>`, and a team's mailbox opened from Admin ›
+  Email addresses at `/admin/email-addresses/mailbox:<id>`, whose Back returns
+  there — one page component either way (`AccountPage`'s `home`). Google
   accounts use `/settings/google/comms:<id>` under Personal → Google, with
   that same page component; old personal account links redirect there. Its
   list reuses `AccountsList` over the Google rows of the same entitled read.
-- **Scope is the address's, never the session's.** `?scope=me` is the
-  viewer's own accounts; `team:<id>` a team's shared mailboxes and cloud
-  browser account; `organisation` the company's cloud browser account. A team
+- **Scope is the read's own parameter.** `?scope=me` is the
+  viewer's own accounts; `team:<id>` the working team's shared mailboxes and
+  cloud browser account; `organisation` the company's cloud browser account.
+  Company connections reads the last two and lists them together, with no
+  choice of whose to show. A team
   or the organisation is read by an owner or admin (Company connections' own
   gate); a team from another organisation is not found, and a scope the
   address cannot name is an error. An account the viewer may not see answers
@@ -117,3 +121,15 @@ Tests: `api/test/account-status.test.ts`, `api/test/accounts-routes.test.ts`,
 `admin/test/accounts-presentation.test.ts`, and the browser suite
 `pnpm --filter @nessie/admin test:e2e:accounts` (`admin/e2e/accounts/`), which walks every
 screen above at 1280 and 390 px against the real API and database.
+
+### AI funding assignments
+
+Team Connected accounts is AI-only and lists the viewer's own personal AI plans
+alongside model assignments for agents in the addressed team. No team-owned or
+organisation-owned credentials are introduced. Model assignment is a distinct
+owner-authorized decision exposed in both team Connected accounts and agent
+Settings; `PUT /api/v1/agents/:id/model-funding` calls the single funding service.
+Another person's current agent assignment discloses only its model and supplier
+attribution, never their private account label, catalogue or management controls.
+The precise grant and runtime pin contract lives in
+[personal model subscriptions](personal-model-subscriptions.md#personal-connections-funding-shared-agents).

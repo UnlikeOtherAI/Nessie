@@ -1,0 +1,167 @@
+{
+  "intro": "En utløser vekker en agent uten at noen ber om det: hver hverdag kl. 09:00, hvert 15. minutt, når en e-post kommer inn, når en sak flyttes til en kolonne eller når et dokument lagres. Agenten gjør jobben, legger det den fant der du har valgt, og er stille når det ikke er noe nytt.",
+  "where": {
+    "title": "Slik finner du den",
+    "items": [
+      "<strong>Spør i samtalen.</strong> Si til en agent hva den skal gjøre og når – «hver mandag kl. 08:00, oppsummer forrige ukes saker» – så lagrer den tidsplanen selv.",
+      "Agentens side → <strong>Utløsere</strong>: alt som vekker denne agenten, med engangsplanlagte kjøringer som allerede har gått, vist under <strong>Ferdig</strong>. <strong>Spør … om en ny plan</strong> åpner samtalen din med agenten, som selv kan sette opp en plan; <strong>Legg til en utløser selv</strong> åpner skjemaet for alle typer utløsere.",
+      "<strong>Admin</strong> → <strong>Automatisering</strong> → <strong>Tidsplaner og utløsere</strong> — utløsere du har tilgang til, med filtre for agent, prosjekt, type og status.",
+      "Samtalen med din <strong>Personlige assistent</strong> → <strong>Utløsere</strong>: utløserne du har satt opp for din egen assistent. Bare du ser dem.",
+      "I en kanal åpner du <strong>Detaljer</strong> → <strong>Automatisering</strong> for å se hva som er satt opp for kanalen.",
+      "Innstillingene for en kolonne på en prosjekttavle, en dokumentmappe og e-postinnstillingene for en postboks tilbyr utløserne som hører til der: endring av sak, endring av dokument og e-post mottatt."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "En utløser på en delt agent settes opp og endres av en eier eller administrator i organisasjonen. Alle kan be en agent i samtalen om å planlegge noe for dem.",
+      "Agenten må allerede være i kanalen en utløser legger meldinger i. Sak- og dokumentutløsere legger inn i en offentlig prosjektkanal, så alle som kan lese arbeidet, kan lese agentens tråd om det."
+    ]
+  },
+  "types": {
+    "title": "Hva kan vekke en agent",
+    "items": [
+      "<strong>Tidsplan</strong> — én gang på et fastsatt tidspunkt, eller på en gjentakende plan som <strong>Hverdager 9:00</strong>, i tidssonen du velger.",
+      "<strong>Intervall</strong> — hvert så og så mange minutt, fra en første kjøring du velger, eventuelt til et tidspunkt for <strong>Stopp etter</strong>.",
+      "<strong>Hendelse</strong> — når noe skjer i Nessie, for eksempel at en oppgave endrer status, at en arbeidsflyt er ferdig, at det kommer en ny kommentar på teamets Facebook-side eller Instagram-konto, eller at mottakere åpner et nyhetsbrev.",
+      "<strong>Webhook</strong> — når en annen tjeneste kaller Nessie med utløserens egen nøkkel.",
+      "<strong>Sakendring</strong> — når en person tilordner en sak til agenten, eller flytter den inn i en kolonne som starter arbeidet. Hver sak får sin egen arbeidstråd, og agenten sender personen et kort <strong>Arbeid startet</strong> i samtalen sin med den.",
+      "<strong>Dokumentendring</strong> — etter at en person lagrer et prosjektdokument agenten følger. Den gjennomgår endringen i en tråd.",
+      "<strong>E-post mottatt</strong> — når post kommer inn i en postboks: <strong>Gjennomgå e-post</strong>, <strong>Forbered svar</strong> eller <strong>Svar automatisk</strong>.",
+      "<strong>Manuell</strong> — bare når noen trykker på <strong>Kjør nå</strong>."
+    ]
+  },
+  "ticketTriggerStatus": {
+    "title": "Status for saksutløseren",
+    "text": "Et rødt kryss ved utløseren på en tildelt sak betyr at regelen er inaktiv. Statusen ved siden av viser hvorfor."
+  },
+  "inboxReaders": {
+    "title": "Innbokslesere",
+    "items": [
+      "Åpne den tilkoblede e-postkontoen. Under <strong>Mappehandlinger</strong> velger du én eller flere agenter i <strong>Innbokslesere</strong>.",
+      "Hvis innboksen arver handlingen, leser hver valgt agent nye e-poster den har tilgang til. En egen handling for innboksen har forrang. Tøm listen for å gjenopprette postkassens standardhandling.",
+      "Eieren av en privat postkasse velger hvem som leser den. Teamadministratorene velger lesere for en delt postkasse.",
+      "Automatiske svar krever egen tillatelse. For å bytte agenten som svarer på privat e-post, stopper du automatiske svar på gjeldende utløser og gir erstatningen tillatelse. Overta samtalen i Clients for å svare selv. Gjenoppta svarene for å gi samtalen tilbake til agenten."
+    ]
+  },
+  "schedule": {
+    "title": "Sett en agent på en tidsplan",
+    "steps": [
+      "Åpne agentens side → <strong>Utløsere</strong> → <strong>Legg til en utløser selv</strong>. For at agenten skal sette den opp i stedet, se <strong>Planlegg fra en samtale</strong> nedenfor.",
+      "Gi den et <strong>Navn på utløseren</strong>, for eksempel «Sjekk morgenlevering», og velg <strong>Tidsplan</strong> under <strong>Type utløser</strong>.",
+      "Kontroller <strong>Agent</strong> og velg <strong>Kanal</strong> den legger meldinger i.",
+      "Under <strong>Planmodus</strong> velger du <strong>Engangs</strong> og et tidspunkt under <strong>Kjør kl.</strong>, eller <strong>Cron</strong> for en gjentakende plan.",
+      "For en gjentakende plan velger du én under <strong>Gjentas</strong> – <strong>Hver time</strong>, <strong>Daglig 9:00</strong>, <strong>Hverdager 9:00</strong>, <strong>Ukentlig man 9:00</strong> eller <strong>Månedlig 1. kl. 9:00</strong> – og kontrollerer <strong>Tidssone</strong>. <strong>Avansert</strong> gir plass til alle andre tidspunkter. Linjen under valgene sier når den kjører.",
+      "For en sjekk som vanligvis ikke finner noe, slår du på <strong>Samle stille kjøringer i én statusmelding</strong>: en kjøring uten noe nytt redigerer den siste meldingen i stedet for å legge til en ny.",
+      "Trykk på <strong>Opprett utløser</strong>."
+    ],
+    "instructions": "Hver gang den vekkes, jobber agenten ut fra sine egne instruksjoner. Skriv i dem hva en planlagt kjøring skal gjøre, eller be agenten i samtalen, som lagrer oppgaven sammen med tidsplanen. Åpne den private ukeplanen din og slå på kalendertellingen for å dele hvor mange hendelser i den personlige kalenderen din som startet i løpet av de foregående 168 timene. Slå av for å stoppe fremtidige innlegg. Tidligere tall blir værende i den valgte kanalen. Velg en beskyttet kanal. Hvis Nessie går helt glipp av en ukentlig opptelling og neste planlagte tidspunkt kommer, hopper det over den uteblitte opptellingen. Nessie publiserer ukens opptelling bare én gang. Når agentkjøringer gjentas til faste tider, hopper Nessie over en kjøring som uteble helt når neste planlagte tidspunkt kommer. Arbeid som allerede står i kø, kan fortsatt kjøres hvis tilgangen fremdeles er gyldig. Hvis du slår av den ukentlige opptellingen mens Nessie forbereder den, hopper Nessie over den hvis endringen trer i kraft før publisering. Slå publisering av ukens antall kalenderhendelser av eller på her: Agentens side → Utløsere.",
+    "figureAlt": "Oppretting av en utløser: en Cron-plan som gjentas på hverdager kl. 9:00 i tidssonen Europe/London",
+    "figureCaption": "En tidsplan: når den gjentas, i hvilken tidssone, og om stille kjøringer forblir stille."
+  },
+  "visibility": {
+    "title": "Privat eller for hele teamet",
+    "items": [
+      "Velg synlighet når feltet <strong>Hvem den er for</strong> vises. Kataloghendelser og Sentry-webhooker har fast synlighet. En ny tidsplan starter som <strong>privat</strong>; en webhook, en hendelse eller en manuell utløser starter som <strong>teamets</strong>. Du kan endre valget senere i redigeringen av utløseren.",
+      "<strong>Privat</strong> — bare du ser utløseren, og bare du kan endre den. Den kjører som deg, så agenten kan bruke filene og de tilkoblede kontoene du har tilgang til.",
+      "<strong>Hele teamet</strong> — den kjører med agentens egen tilgang i teamet, aldri med dine personlige filer. Dette gjelder også når du trykker på <strong>Kjør</strong>.",
+      "Organisasjonseiere og administratorer ser teamutløserne de har tilgang til, og sine egne private utløsere i listene. Ingen andre ser en privat utløser, ikke engang en eier eller administrator i organisasjonen.",
+      "Utløserne til en Personlig assistent er alltid private. Utløsere av typen <strong>Sakendring</strong> og <strong>Dokumentendring</strong> er alltid for hele teamet.",
+      "Når du gjør en vanlig webhook privat, byttes API-nøkkelen ut. For usignerte forespørsler legger du inn den nye nøkkelen i integrasjonen som skal sende forespørslene. Ved signerte forespørsler oppgir du en annen signeringshemmelighet når du lagrer, og legger den inn hos avsenderen."
+    ]
+  },
+  "chat": {
+    "title": "Planlegg fra en samtale",
+    "items": [
+      "Be en hvilken som helst agent om å gjøre noe senere eller gjentatt. Den leser klokkeslett i tidssonen din, som du angir under <strong>Dine innstillinger</strong> → <strong>Profil</strong>.",
+      "For en påminnelse eller et teamnotat oppgir du nøyaktig tekst, mål, tidspunkt og tidssone. Be for eksempel agenten legge ut «Vennligst send oppdateringene dine» her hver fredag kl. 15:00 Europe/London. Alle i en delt kanal får samme innlegg samtidig.",
+      "Spør «hva har du planlagt?» for å sjekke den lagrede teksten og neste levering. Tidsplanene vises også under agentens utløsere. Hvis du vil endre ordlyden i en nøyaktig melding, ber du agenten avbryte den og lagre erstatningen."
+    ]
+  },
+  "manage": {
+    "title": "Kjør, pause eller rett en utløser",
+    "items": [
+      "<strong>Kjør nå</strong> starter den med en gang. Trykk på utløserens navn for å åpne siden, der kjøringen vises under <strong>Nylige leveranser</strong>.",
+      "<strong>Pause</strong> stopper den til du trykker på <strong>Fortsett</strong>. <strong>Rediger</strong> endrer den. Når du setter en dokumentutløser på pause, starter ingen gjennomganger som ligger i kø. Når en tidsplan når den fastsatte sluttiden, kan den siste planlagte kjøringen fortsatt gjennomføres.",
+      "En plan som er satt til å kjøre én gang, flyttes under <strong>Ferdig</strong> når tidspunktet er passert: én linje med når den kjørte og hvordan den endte. Trykk på linjen for å åpne den. For å kjøre den igjen, trykk på <strong>Rediger</strong> på siden og gi den et nytt tidspunkt; den havner da blant de aktive planene igjen.",
+      "På en agents fane <strong>Utløsere</strong> vises alltid alle aktive utløsere, over de ferdige. Listen over ferdige er delt i sider; bytt side nederst. Under <strong>Automatisering</strong> viser filteret <strong>Ferdig</strong> de ferdige utløserne du har tilgang til.",
+      "Når en saksutløser slettes, beholdes arbeidshistorikken. Sett andre utløsere med leveringshistorikk <strong>på pause</strong>. Etter at du har gjenopptatt utløseren, åpner du den allerede tildelte saken og velger <strong>Kjør nå</strong>. Tildelinger mens utløseren var satt på pause starter ikke arbeidet automatisk.",
+      "Når en plan stopper av seg selv, forklarer siden hvorfor og hva du bør gjøre. <strong>Autoriser på nytt</strong> starter den igjen når du har rettet årsaken."
+    ]
+  },
+  "history": {
+    "title": "Sjekk hvorfor en utløser ble eller ikke ble kjørt",
+    "steps": [
+      "Åpne utløseren etter navn. For en tidsplan eller et intervall sjekker du <strong>Neste kjøring</strong>. En utløser kan være <strong>På</strong> selv om siste kjøring mislyktes, så sjekk også siste resultat.",
+      "Under <strong>Nylige leveranser</strong> finner du tidspunktet og kilden til forsøket. <strong>Levert</strong> betyr at en kjøring startet. Sjekk kjøringsstatusen og målkonversasjonen for resultatet. <strong>Mislyktes</strong> for en levering betyr at kjøringen ikke kunne starte. <strong>Hoppet over</strong> kan bety at det ikke var noe å gjøre, eller at den forrige kjøringen fortsatt pågikk. Les årsaken ved siden av resultatet når en vises.",
+      "For et eldre forsøk bruker du <strong>Neste side</strong> eller endrer <strong>Elementer per side</strong>. Hvis utløseren trenger oppmerksomhet, følger du instruksjonene på siden før du prøver igjen.",
+      "Åpne tankeloggen i samtalen for å se hvilken utløser som startet kjøringen, hvis du har tilgang til den."
+    ]
+  },
+  "connectedSourceDoorways": "Hvis du har tilgang til kilden, åpner du den fra agentens Utløsere-fane eller fra Startet av i kjøringen.",
+  "oneTimeStarts": {
+    "title": "Engangsstart",
+    "text": "Når du starter en oppgave eller en installert arbeidsflyt, registreres en engangslevering under Administrasjon → Automatiseringer. Bare den som startet kjøringen, kan se startkvitteringen i det teamet. Åpne den manuelle utløseren for å se leveringen. Resultatet og arbeid den startet, finner du i den opprinnelige kjøringen. En vanlig chatmelding krever ingen utløser."
+  },
+  "subscriptions": {
+    "title": "Få en agents oppdateringer på e-post",
+    "steps": [
+      "På siden til en delt agent åpner du <strong>Tilgang</strong> og slår på <strong>E-post meg det den sender</strong>. Bryteren er tilgjengelig for agenter som har tillatelse til å sende e-post til abonnenter.",
+      "Når agenten sender en oppdatering til abonnenter, kommer den fra agentens egen e-postadresse. Hvis oppdateringen bruker materiale som ikke alle abonnentene kan lese, ber agenten om en gjennomgang i samtalen før den sender.",
+      "Gå tilbake til <strong>Tilgang</strong> og slå av bryteren for å stoppe oppdateringene dine. Hver lagkamerat administrerer sitt eget abonnement."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "items": [
+      "<strong>Aktiv</strong> — den kjører ved neste tidspunkt eller hendelse.",
+      "<strong>Slått av</strong> — noen satte den på pause, eller en gjentakende plan har passert tidspunktet for <strong>Stopp etter</strong>.",
+      "<strong>Ferdig</strong> — den var satt til å kjøre én gang, og det tidspunktet har passert. Den kjører ikke igjen med mindre du gir den et nytt tidspunkt.",
+      "<strong>Feil</strong> — den har sluttet å kjøre; siden forklarer hvorfor.",
+      "<strong>Trenger oppmerksomhet</strong> — Kunne ikke bekrefte autorisasjonen for utløseren. Åpne den for å autorisere den på nytt.",
+      "<strong>Kjører</strong>, <strong>Vellykket</strong>, <strong>Mislyktes</strong>, <strong>Avbrutt</strong> — hva den siste kjøringen gjør, eller hvordan den endte."
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "En planlagt kjøring rapporterer ved avvik. Når det ikke er noe nytt, kan agenten avslutte uten å legge ut noe.",
+      "Utløsere på din Personlige assistent er bare dine, og legger bare ut meldinger i din egen samtale med den.",
+      "Innebygde agenter har ingen utløsere av seg selv; spør din Personlige assistent eller en av dine egne agenter i stedet.",
+      "Arbeidsflyter og batchjobber ligger ved siden av utløsere under <strong>Admin</strong> → <strong>Automatisering</strong>. Kjør arbeidsflyten i redigeringsverktøyet for å oppdatere eksemplene på trinnresultater for det valgte teamet. Åpne batchjobben i teamet der du opprettet den. Arbeidsflytkatalogen teller installasjonene du kan se i det valgte teamet.",
+      "Når en arbeidsflyt kommer til et blokkert trinn, venter den. En administrator kan åpne kjøringen og oppheve blokkeringen eller hoppe over trinnet. Hvis kjøringen avbrytes, starter ikke trinnene som venter.",
+      "Hvis en hendelse starter en arbeidsflyt med et agenttrinn som må startes av en person, mislykkes kjøringen. Åpne kjøringen for å se årsaken. Start en ny kjøring manuelt med dine egne rettigheter.",
+      "For samtaler, godkjenninger og stopp av en kjøring, se <conversations>å jobbe med en agent</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Gjør Sentry-feil om til feilsaker",
+    "steps": [
+      "Opprett tre epics på prosjekttavlen for områdene du overvåker, for eksempel Feil – Admin, Feil – API og Feil – Apper. Opprett en agent for triagering og velg modellen.",
+      "Åpne agentens side → <strong>Utløsere</strong> → <strong>Legg til en utløser selv</strong>. Velg <strong>Webhook</strong>, deretter <strong>Sentry</strong> under <strong>Webhook-kilde</strong>.",
+      "Velg <strong>Nessie-prosjektet</strong>, <strong>Tavle</strong> og <strong>Sakstype</strong> Feil. Skriv inn slugen for hvert Sentry-prosjekt under <strong>Send Sentry-prosjekter til epics</strong>, og velg epicen for hvert av dem.",
+      "Behold <strong>Nye og tilbakevendte saker</strong> for å begrense trafikken. <strong>Hver feilhendelse</strong> krever Sentry Business eller Enterprise og et abonnement på feilwebhooks.",
+      "Opprett en intern integrasjon i Sentry. Lim inn klienthemmeligheten i <strong>Sentry-klienthemmelighet</strong>, og trykk på <strong>Opprett utløser</strong>. Kopier den resulterende <strong>Webhook-URL</strong> inn i Sentry, og abonner på webhooks for saker.",
+      "Koble i Nessie <strong>Apper</strong> et skrivebeskyttet Sentry-tilgangstoken som deles med prosjektet, og gi agenten de gjennomgåtte lesverktøyene den trenger. Under agentens fane <strong>Tilgang</strong> slår du på <strong>Les sak</strong> og <strong>Oppdater sak</strong>. Bruk en kanal i målprosjektet, og si til agenten at den skal beholde den eksisterende beskrivelsen når den legger til funn."
+    ],
+    "limits": "Hver Sentry-sak får én feilsak og en første analyse. Gjentatte hendelser oppdaterer kvitteringen uten en ny modellkjøring; tilbakevendte feil tillater én oppfølging per sak per UTC-dag. Menneskelige endringer i saken blir værende. Mange ulike saker kan likevel gi mange analyser, så bruk agentens og teamets forbruksgrenser ved behov.",
+    "recovery": "Sjekk leveransehistorikken på utløseren hvis en feilsak ikke dukker opp. Gjenopprett tilgang eller rett målet, så kan den lagrede leveransen prøves på nytt. Test fra Sentry; Kjør nå er ikke tilgjengelig. For å bytte hemmeligheten limer du inn den nye og trykker på Lagre klienthemmelighet. Den lagrede hemmeligheten vises aldri igjen."
+  },
+  "boardResearch": {
+    "title": "Undersøk ett selskap om gangen fra en tavle",
+    "steps": [
+      "Åpne forskerens side → <strong>Om</strong> og velg dens egen godkjente lokale modell. Bruk to separate agenter som eies av personer og er synlige for det valgte teamet, begge i tavlens offentlige prosjektkanal.",
+      "På koordinatorens fane <strong>Utløsere</strong> velger du <strong>Legg til en utløser selv → Sakendring</strong> og lager en regel som plukker opp tavlens kolonne <strong>Review</strong>. Behold koordinatorens eksisterende modell og tilgang.",
+      "På forskerens <strong>Utløsere → Legg til en utløser selv → Sakendring</strong> velger du samme tavle, kolonnene for opplukking av research og <strong>Tildel ved opplukking</strong>. Kolonnen Review må verken starte eller avslutte forskerens arbeid.",
+      "Aktiver <strong>sponset selskapsresearch</strong>. Velg den nøyaktige koordinatoren, kolonnen Review, mottaksregelen og tillatte CRM-verktøy. Velg verktøy merket som skrivebeskyttet av leverandøren, for tilbakelesing. Eksisterende verktøytilgang gjelder fortsatt: gi forskerens handling <strong>ticket_research_ready</strong> gjennom de eksisterende kontrollene under <strong>Avansert → Tilgang</strong>. Lagre som personen som sponser dette arbeidet.",
+      "Gi forskeren en varig research-sjekkliste og instruksjoner for å lagre kildebelagt CRM-research og et fullstendig dossier koblet fra saken og CRM. Koordinatoren kan nå legge selskapssaker i de valgte opplukkingskolonnene. Forskeren beholder ett helt selskap til den eksplisitt overleverer lagrede bevis; tavlen gir neste selskap."
+    ],
+    "limits": [
+      "Den lagrede sponsoren er skilt fra agenten som handler. Hver handling sjekker den opprinnelige sponsorens nåværende tilganger til team, tavle, kilde, dokument og CRM. Sett regelen på pause eller slå av sponsorering for å stoppe videre arbeid. Manglende tilgang krever den opprinnelige personen; en utilgjengelig autorisasjonstjeneste holder selskapet tilbake for nytt forsøk.",
+      "Et ferdig svar eller et flytt til Review fullfører ikke research. Forskeren må lese tilbake hele det lagrede dossieret og CRM-beviset, fullføre research-sjekklisten og bruke den eksplisitte research-ready-handlingen. Koordinatoren får da beviset i sin egen arbeidstråd for saken, for å gjennomgå det og forberede ikke-sendt outreach.",
+      "En CRM-handling med usikkert resultat holder selskapet og forskerens neste opplukking tilbake, selv etter en omstart eller sletting av den gamle kjøringen. Godkjent tilbakelesing er fortsatt tilgjengelig. Automatisk avstemming eller gjentakelse av usikre CRM-skrivinger støttes ikke i denne utgivelsen; en generell suksess eller transportfeil kan ikke fjerne holdet.",
+      "Lagring av dossieret i denne arbeidsflyten hopper over automatisk AI-embedding-køsetting. Det fullstendige dossieret er fortsatt tilgjengelig via dokumentlenkene på saken/CRM og direkte lesing. Tekstbiter og deterministiske dokumentlenker lagres fortsatt; semantisk søk og automatisk gjenfinning som krever de utelatte embeddingene, lover vi ikke. Dette er en begrensning for denne operasjonen, ikke et varig forbud mot separat autorisert indeksering.",
+      "Generativt arbeid bruker forskerens godkjente lokale kjøring uten reserve i skyen. Embeddings og indeksering i driften er en egen behandlingsgrense. Sponsorering gir forskeren ingen rett til å sende e-post eller Outbox, og arver ikke koordinatorens private rettinger eller minne."
+    ]
+  }
+}

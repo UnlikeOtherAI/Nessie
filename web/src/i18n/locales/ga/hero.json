@@ -1,0 +1,111 @@
+{
+  "badge": "Béite phríobháideach · le cuireadh amháin",
+  "title": "Do fhoireann. Do chuid uirlisí. Fostaithe nua intleachta shaorga.",
+  "euTitle": "Fostaithe nua intleachta saorga d’fhoireann: rogha Eorpach ar Slack. Níos fearr, go simplí",
+  "text": "Tugann Nessie fostaithe intleachta shaorga duit a bhfuil ainm, seoladh ríomhphoist, uimhir ghutháin agus áit i do chainéil acu. Faigheann siad custaiméirí nua duit, tógann siad do bhogearraí, reáchtálann siad do mhargaíocht agus freagraíonn siad do do chustaiméirí — agus fiafraíonn siad díot sula ndéanann siad aon rud tábhachtach. Díríonn do chuid daoine ar chustaiméirí agus ar smaointe. Ní chaillfidh aon duine a phost.",
+  "requestInvitation": "Iarr cuireadh",
+  "download": "Íosluchtaigh na haipeanna",
+  "steps": {
+    "compliance": {
+      "kicker": "Taighde",
+      "title": "Faigheann sé an méid a theastaíonn uaidh.",
+      "text": "Fiafraigh de an gcomhlíonann tú Acht AI an AE. Osclaíonn sé brabhsálaí, léann sé do shuíomh gréasáin, do dhoiciméid agus do chód, agus filleann sé le liosta de na rudaí atá le ceartú."
+    },
+    "sales": {
+      "kicker": "Bosca isteach dá chuid féin",
+      "title": "Sroichfidh ríomhphost. Tosóidh an obair.",
+      "text": "Tá seoladh dá chuid féin ag gach gníomhaire. Scríobhann custaiméir féideartha chuig sales@unlikeotherai.com, agus déanann an gníomhaire díolacháin taighde ar an gcuideachta, scríobhann sé síos an bhfuil sí oiriúnach agus ullmhaíonn sé an freagra duit lena cheadú."
+    },
+    "grants": {
+      "kicker": "Ar siúl i gcónaí",
+      "title": "Fiafraigh uair amháin. Coinníonn sé ag cuardach.",
+      "text": "Déanann sé taighde ar dheontais thar oíche, tá cúig iarratas réidh ar maidin duit lena gceadú, agus tairgeann sé féachaint arís gach coicís — gan aon duine ag faire."
+    },
+    "gatePlan": {
+      "kicker": "Tarchur oibre",
+      "title": "Tarchur oibre gan cruinnithe.",
+      "text": "Abairt amháin ón bPríomhfheidhmeannach: tosaíonn an taighdeoir ag cuardach, scríobhann an bainisteoir táirge na ticéid isteach sa Phríomhchlár, agus filleann an plean lena cheadú."
+    },
+    "gateBuild": {
+      "kicker": "Do chuid daoine",
+      "title": "Is ceannaire foirne gach duine.",
+      "text": "Tógann an CTO na ticéid ceann i ndiaidh a chéile, ritheann an tástálaí an aip ar Mac fíor, agus fanann an scaoileadh le cliceáil amháin — ról amháin, aschur roinne ar fad."
+    }
+  },
+  "callouts": {
+    "compliance": ["Ag léamh do shuíomh gréasáin", "Doiciméid agus cód seiceáilte", "3 cheartúchán aimsithe · sábháilte i nDoiciméid"],
+    "sales": ["Ríomhphost nua chuig sales@", "Custaiméir féideartha anailísithe", "Freagra seolta"],
+    "grants": ["3 dheontas aimsithe", "5 iarratas réidh", "Seiceálann sé arís gach coicís"],
+    "gatePlan": ["Taighde déanta", "5 thicéad sa Phríomhchlár", "Plean ceadaithe"],
+    "gateBuild": ["Na 5 thicéad ar fad tógtha", "Tástálacha curtha thart ar Mac fíor", "Scaoileadh 1.0.0 déanta"]
+  },
+  "departments": {
+    "kicker": "Cad a dhéanann siad ar fud an lae",
+    "tabsLabel": "Foirne",
+    "teams": {
+      "sales": {
+        "label": "Díolacháin",
+        "title": "Cuir feabhas ar do dhíolacháin.",
+        "summary": "Ó fhoirm a líonadh ag meán oíche go taispeántas curtha in áirithe. Ní dhéanann tú ach an freagra a cheadú.",
+        "stages": ["Custaiméir féideartha ag teacht isteach", "Déanann sé taighde", "Ullmhaíonn sé an freagra", "Ceadaíonn tú", "Cruinniú curtha in áirithe"]
+      },
+      "marketing": {
+        "label": "Margaíocht",
+        "title": "Coinnigh an buille ag dul.",
+        "summary": "Éiríonn eisiúint ina seachtain de phostálacha. Ceadaíonn tú iad uair amháin.",
+        "stages": ["Eisítear leagan nua", "Scríobhann sé na postálacha", "Roghnaíonn sé na híomhánna", "Ceadaíonn tú", "Seachtain sceidealaithe"]
+      },
+      "support": {
+        "label": "Tacaíocht",
+        "title": "Freagraí, bunaithe ar an méid atá ar eolas agat i ndáiríre.",
+        "summary": "Freagraítear ceisteanna a thagann ag 2 r.n. as do bhonn eolais féin.",
+        "stages": ["Scríobhann custaiméir", "Léann sé an t-ordú", "Seiceálann sé do dhoiciméid", "Laistigh de do rialacha", "Freagartha"]
+      },
+      "finance": {
+        "label": "Airgeadas",
+        "title": "Déan athbhreithniú ar shonraisc atá thar téarma",
+        "summary": "Ceangail comhad easpórtála ón rannóg Airgeadais chun sonraisc atá thar téarma a sheiceáil agus meabhrúcháin a dhréachtú.",
+        "stages": ["Ceangail an comhad", "Aimsíonn sé na sonraisc thar téarma", "Ullmhaíonn sé meabhrúcháin"]
+      },
+      "operations": {
+        "label": "Oibríochtaí",
+        "title": "Coinnigh cúrsaí ag gluaiseacht.",
+        "summary": "Cloiseann custaiméirí faoi mhoill sular gá dóibh fiafraí.",
+        "stages": ["Moill tuairiscithe", "Aimsíonn sé na horduithe", "Insíonn sé do chustaiméirí", "Nuashonraíonn sé an clár", "Gan aon duine ag brú air"]
+      },
+      "hr": {
+        "label": "Acmhainní daonna",
+        "title": "Tabhair aire do do dhaoine.",
+        "summary": "Lá tosaigh an fhostaí nua réidh sular shroicheann sé.",
+        "stages": ["Conradh sínithe", "Socraíonn sé cuntais", "Seolann sé an fáilte", "Deimhníonn an bainisteoir", "Lá a haon réidh"]
+      }
+    }
+  },
+  "region": {
+    "title": "Cad a chiallaíonn sé duitse agus do do ghnó?",
+    "regions": {
+      "eu": {
+        "label": "Lonnaithe san AE",
+        "points": [
+          "<strong>Áit chónaithe iomlán sonraí.</strong> Stóráiltear do shonraí san AE, agus is féidir leat do shamhlacha intleachta saorga a choinneáil san Eoraip freisin.",
+          "<strong>Oiriúnach d’eagraíochtaí rialtais.</strong> Do chomhlachtaí poiblí nach mór dóibh sonraí a choinneáil san AE.",
+          "<strong>Tacaigh leis an Eoraip.</strong> Cuideachta Eorpach a thógann agus a reáchtálann Nessie."
+        ]
+      },
+      "uk": {
+        "label": "Óstáilte sa Ríocht Aontaithe",
+        "points": [
+          "<strong>Áit chónaithe iomlán sonraí.</strong> Stóráiltear do shonraí sa Ríocht Aontaithe.",
+          "<strong>Oiriúnach d’eagraíochtaí rialtais.</strong> Do chomhlachtaí poiblí nach mór dóibh sonraí a choinneáil sa Ríocht Aontaithe."
+        ]
+      },
+      "us": {
+        "label": "Óstáilte sna Stáit Aontaithe",
+        "points": [
+          "<strong>Áit chónaithe iomlán sonraí.</strong> Stóráiltear do shonraí sna Stáit Aontaithe.",
+          "<strong>Oiriúnach d’eagraíochtaí rialtais.</strong> Do chomhlachtaí poiblí nach mór dóibh sonraí a choinneáil sna Stáit Aontaithe."
+        ]
+      }
+    }
+  }
+}

@@ -5,11 +5,9 @@
 //! HTTP proxy nor a general process launcher. Prompt bytes and private keys
 //! never cross the webview boundary.
 
-use std::{io::Write, process::Stdio, sync::Mutex};
+use std::sync::Mutex;
 
-use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
-use ed25519_dalek::Signer as _;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use tauri::{AppHandle, State, WebviewWindow};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 
@@ -23,7 +21,8 @@ use identity::{
     identity_from_store, provision_identity, rotate_identity, MachineIdentityStore,
     PlatformMachineIdentityStore,
 };
-use origins::{configured_api_origin, configured_desktop_origin, require_local_inference_caller};
+use origins::{configured_api_origin, configured_desktop_origin};
+pub(crate) use origins::require_local_inference_caller;
 
 #[derive(Default)]
 pub struct LocalInferenceState {
@@ -51,24 +50,6 @@ pub struct LocalInferenceEnrollmentMaterial {
     pub requires_reconsent: bool,
 }
 
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct LocalInferenceBindingConsent {
-    pub signature: String,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct CanonicalConsentDisplay {
-    account_reference: String,
-    agent_label: String,
-    host_label: String,
-    model_label: String,
-    organization_reference: String,
-    binding_id: String,
-    host_id: String,
-}
-
 fn valid_identifier(value: &str) -> bool {
     let bytes = value.as_bytes();
     bytes.len() == 36
@@ -77,51 +58,6 @@ fn valid_identifier(value: &str) -> bool {
             .iter()
             .enumerate()
             .all(|(index, byte)| [8, 13, 18, 23].contains(&index) || byte.is_ascii_hexdigit())
-}
-
-fn canonical_consent_display(
-    app: &AppHandle,
-    identity: &identity::MachineIdentity,
-    challenge_id: &str,
-    host_id: &str,
-    organization_id: &str,
-) -> Result<CanonicalConsentDisplay, String> {
-    let mut command = crate::executor_companion::executor_command(app)?;
-    command.args(["local-inference-consent-display", "--config-stdin"]);
-    command.stdin(Stdio::piped()).stdout(Stdio::piped());
-    let mut child = command
-        .spawn()
-        .map_err(|_| "Nessie Desktop could not fetch the local model confirmation.".to_owned())?;
-    let mut stdin = child.stdin.take().ok_or_else(|| {
-        "Nessie Desktop could not provide local confirmation material securely.".to_owned()
-    })?;
-    let input = serde_json::json!({
-        "apiBaseUrl": configured_api_origin(cfg!(debug_assertions)),
-        "connectionEpoch": identity.connection_epoch.to_string(),
-        "challengeId": challenge_id,
-        "hostId": host_id,
-        "machinePrivateKey": identity.private_key_pkcs8_base64url()?,
-        "organizationId": organization_id,
-        "receiptJournalKey": identity.receipt_journal_key_base64url()?,
-    });
-    // The service rejects a mismatched organisation from the signed envelope;
-    // native does not accept an organisation label or origin from the webview.
-    // The host's actual organisation is recovered by the server from its key.
-    // (The direct host gets its organisation only from its own enrollment.)
-    let serialized = serde_json::to_vec(&input)
-        .map_err(|_| "Nessie Desktop could not prepare local confirmation material.".to_owned())?;
-    stdin.write_all(&serialized).map_err(|_| {
-        "Nessie Desktop could not provide local confirmation material securely.".to_owned()
-    })?;
-    drop(stdin);
-    let output = child
-        .wait_with_output()
-        .map_err(|_| "Nessie Desktop could not read the local model confirmation.".to_owned())?;
-    if !output.status.success() || output.stdout.len() > 4_096 {
-        return Err("Nessie Desktop could not verify the local model confirmation.".to_owned());
-    }
-    serde_json::from_slice(&output.stdout)
-        .map_err(|_| "Nessie Desktop could not verify the local model confirmation.".to_owned())
 }
 
 async fn confirm_native(
@@ -280,72 +216,6 @@ pub fn local_inference_stop_direct_host(
         .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
     supervisor.stop();
     Ok(status(&app, &mut supervisor))
-}
-
-/// Native consent signs only the server-issued exact binding challenge. The
-/// browser cannot mint this signature or replace it with a session credential.
-#[tauri::command]
-pub async fn local_inference_sign_binding_consent(
-    app: AppHandle,
-    state: State<'_, LocalInferenceState>,
-    webview: WebviewWindow,
-    challenge_id: String,
-    language: String,
-) -> Result<LocalInferenceBindingConsent, String> {
-    require_local_inference_caller(&webview)?;
-    if !valid_identifier(&challenge_id) {
-        return Err("Nessie Desktop could not verify the local model confirmation.".to_owned());
-    }
-    let store = PlatformMachineIdentityStore::new(&app)?;
-    let identity = identity_from_store(&store)?
-        .ok_or_else(|| "Prepare local Ollama hosting before confirming a model.".to_owned())?;
-    let (host_id, organization_id) = {
-        let mut supervisor = state
-            .supervisor
-            .lock()
-            .map_err(|_| "Nessie Desktop local inference state is unavailable.".to_owned())?;
-        if !supervisor.is_running() {
-            return Err(
-                "Start this computer's local Ollama host before confirming a model.".to_owned(),
-            );
-        }
-        supervisor.host_context()?
-    };
-    let shown =
-        canonical_consent_display(&app, &identity, &challenge_id, &host_id, &organization_id)?;
-    if shown.host_id != host_id || !valid_identifier(&shown.binding_id) {
-        return Err("Nessie Desktop could not verify the local model confirmation.".to_owned());
-    }
-    let message = i18n::format(
-        &language,
-        "consentMessage",
-        &[
-            ("organization", &shown.organization_reference),
-            ("account", &shown.account_reference),
-            ("agent", &shown.agent_label),
-            ("model", &shown.model_label),
-            ("computer", &shown.host_label),
-        ],
-    );
-    if !confirm_native(
-        app.clone(),
-        language.clone(),
-        &i18n::text(&language, "consentTitle"),
-        &message,
-        &i18n::text(&language, "consentAction"),
-    )
-    .await?
-    {
-        return Err(i18n::text(&language, "consentCancelled"));
-    }
-    let payload = format!(
-        "nessie-local-inference-consent-v1\n{challenge_id}\n{}\n{host_id}",
-        shown.binding_id
-    );
-    Ok(LocalInferenceBindingConsent {
-        signature: URL_SAFE_NO_PAD
-            .encode(identity.signing_key()?.sign(payload.as_bytes()).to_bytes()),
-    })
 }
 
 /// Deleting local protected state is separate from server revocation. It works

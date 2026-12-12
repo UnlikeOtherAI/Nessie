@@ -13,7 +13,7 @@ import { parseFilters, type SpreadsheetFilters } from './filter-model.js'
 import { findInWorkbook, type FindOptions, type FindResult } from '@nessie/spreadsheet'
 import {
   toAppliedBatch,
-  toSpreadsheetActor,
+  toCollabParticipant,
   type SpreadsheetBatchRow,
   type SpreadsheetServiceDeps,
   type SpreadsheetWriteActor,
@@ -41,12 +41,9 @@ const displayNamesFor = async (
   const userIds = [...new Set(rows.filter((row) => row.actorType === 'user').map((row) => row.actorId))]
   const agentIds = [...new Set(rows.map((row) => row.agentId).filter((id): id is string => Boolean(id)))]
   const names = new Map<string, string>()
-  if (userIds.length > 0) {
-    const users = await deps.prisma.user.findMany({
-      where: { id: { in: userIds } },
-      select: { id: true, displayName: true },
-    })
-    for (const user of users) names.set(user.id, user.displayName ?? 'Someone')
+  if (userIds.length > 0 && deps.personNames) {
+    const people = await deps.personNames(userIds)
+    for (const [id, name] of people) if (name) names.set(id, name)
   }
   if (agentIds.length > 0) {
     const agents = await deps.prisma.agent.findMany({
@@ -102,7 +99,7 @@ export const bootstrapSpreadsheet = async (
     })),
     viewer: {
       canWrite: input.viewer.canWrite,
-      actor: toSpreadsheetActor(input.viewer.actor),
+      actor: toCollabParticipant(input.viewer.actor),
     },
     filters: parseFilters(head.filters),
   }

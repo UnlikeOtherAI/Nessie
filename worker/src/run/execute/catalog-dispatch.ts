@@ -1,4 +1,5 @@
 import { TOOL_CATALOG_NAME, type ToolCatalog } from '@nessie/runtime'
+import { LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY } from '@nessie/schemas'
 import type { AgenticToolResult } from '../tools.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { buildApprovalSuspensionResult } from './builtin-runtime-context.js'
@@ -8,6 +9,42 @@ type Allowed = Extract<ToolAuthorizationDecision, { decision: 'allow' }>
 type Authorize = (name: string, args: Record<string, unknown>, callId: string,
   options?: { consumeApprovalProof?: boolean; maySuspendForApproval?: boolean;
     skipAutoReview?: boolean }) => Promise<ToolAuthorizationDecision>
+
+const unavailableOperation = (args: Record<string, unknown>) => ({
+  correctable: true as const,
+  inputSummary: summarizeToolInput(args),
+  output: 'The requested operation is not in the active capability catalog. Use tool_catalog to inspect '
+    + 'available capabilities and guides, and use only an operation listed there. This does not '
+    + 'indicate that a provider connection or credentials are missing.',
+  success: false,
+})
+
+const unloadedOperation = (args: Record<string, unknown>, name: string) => ({
+  correctable: true as const,
+  inputSummary: summarizeToolInput(args),
+  output: `Operation ${name} is available but not loaded. Call tool_catalog with action "load" and `
+    + `operationIds [${JSON.stringify(name)}], wait for a successful load, then retry once in a `
+    + 'new tool-call batch. Calls in an already prepared batch are not reordered. Inactivity does not '
+    + 'indicate missing authorization or credentials.',
+  success: false,
+})
+
+/**
+ * A local host relays a model's tool call whose arguments were not a JSON
+ * object under one reserved key, so the slip is answered here as a result the
+ * model can correct on its next turn rather than as a failed generation.
+ */
+const malformedArguments = (args: Record<string, unknown>, name: string): AgenticToolResult | null => {
+  const raw = args[LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY]
+  if (typeof raw !== 'string') return null
+  return {
+    correctable: true,
+    inputSummary: summarizeToolInput({ [LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY]: raw.slice(0, 200) }),
+    output: `The arguments for ${name} were not a JSON object. Call it again with a JSON object that `
+      + 'matches its input schema.',
+    success: false,
+  }
+}
 
 /** The only model-call dispatch gate over one mutable catalog snapshot. */
 export const createCatalogDispatch = (input: {
@@ -27,13 +64,15 @@ export const createCatalogDispatch = (input: {
     signal?: AbortSignal) => {
     const name = input.normalizeToolName(requested)
     if (name !== TOOL_CATALOG_NAME && !input.catalog.hasOperation(name)) {
-      return { inputSummary: summarizeToolInput(args),
-        output: 'This operation is outside the active capability catalog.', success: false }
+      return unavailableOperation(args)
     }
     if (input.catalog.hasOperation(name) && !input.catalog.isActive(name)) {
-      return { inputSummary: summarizeToolInput(args),
-        output: `Load ${name} with tool_catalog before calling it.`, success: false }
+      return unloadedOperation(args, name)
     }
+    // A call is use: the room for schemas releases the least recently used first.
+    input.catalog.markUsed(name)
+    const malformed = malformedArguments(args, name)
+    if (malformed) return malformed
     const invocation = input.canonical(name, args)
     const authorization = await input.authorize(invocation.name, invocation.args, callId)
     if (authorization.decision === 'deny') return authorization.result
@@ -62,9 +101,12 @@ export const createCatalogDispatch = (input: {
     const name = input.normalizeToolName(requested)
     if (!input.isPreparedCall?.(name, args, callId)
       && name !== TOOL_CATALOG_NAME && (!input.catalog.hasOperation(name) || !input.catalog.isActive(name))) {
-      return { execute: async () => ({ inputSummary: summarizeToolInput(args),
-        output: 'Operation is not active.', success: false }), kind: 'execute' as const }
+      const failure = input.catalog.hasOperation(name)
+        ? unloadedOperation(args, name)
+        : unavailableOperation(args)
+      return { execute: async () => failure, kind: 'execute' as const }
     }
+    input.catalog.markUsed(name)
     const invocation = input.canonical(name, args)
     const authorization = await input.authorize(invocation.name, invocation.args, callId, {
       consumeApprovalProof: false,

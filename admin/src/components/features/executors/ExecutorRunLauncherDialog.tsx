@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Skeleton } from '../../primitives/Skeleton'
+import { useEffect, useRef, useState } from 'react'
 import {
   CHAT_MESSAGE_MAX_CHARS,
   type ExecutorAvailabilityCandidate,
@@ -111,11 +113,14 @@ export const ExecutorRunLauncherDialog = ({
   projectId,
   threadId,
 }: ExecutorRunLauncherDialogProps) => {
-  const {
-    isPending: isCheckingAvailability,
-    mutateAsync: resolveAvailability,
-  } = useExecutorAvailability()
+  const availability = useExecutorAvailability()
+  const isCheckingAvailability = availability.isPending
+  // The guarded mutation wrapper changes identity as its pending state
+  // changes. A request in flight must not restart the selection effect.
+  const resolveAvailabilityRef = useRef(availability.mutateAsync)
+  resolveAvailabilityRef.current = availability.mutateAsync
   const launch = useLaunchExecutorRun()
+  const { t } = useTranslation('common')
   const [agentId, setAgentId] = useState('')
   const [operationValue, setOperationValue] = useState('file.list')
   const [content, setContent] = useState('')
@@ -145,7 +150,7 @@ export const ExecutorRunLauncherDialog = ({
     setSelectedHandle('')
     const option = operationOptions.find((entry) => entry.value === operationValue)
     if (!option) return
-    void resolveAvailability({
+    void resolveAvailabilityRef.current({
       agentId,
       operationKeys: option.operationKeys,
       projectId,
@@ -168,7 +173,7 @@ export const ExecutorRunLauncherDialog = ({
       if (!cancelled) setAvailabilityError(formErrorMessage(error, 'Could not check which computers are ready. Try again.'))
     })
     return () => { cancelled = true }
-  }, [agentId, open, operationValue, projectId, resolveAvailability])
+  }, [agentId, open, operationValue, projectId])
 
   const selectedOperation = operationOptions.find((option) => option.value === operationValue)
   const canLaunch = Boolean(
@@ -236,7 +241,7 @@ export const ExecutorRunLauncherDialog = ({
 
         <fieldset className="grid gap-2">
           <legend className="text-sm font-semibold text-[var(--tx2)]">Computer</legend>
-          {isCheckingAvailability ? <p className="text-sm text-[var(--tx3)]">Looking for a computer that is ready…</p> : null}
+          {isCheckingAvailability ? <Skeleton label={t('loading')} variant="list" /> : null}
           <FormError>{availabilityError}</FormError>
           {explanation ? <p className="text-sm text-[var(--tx3)]">No computer ready: {explanation}.</p> : null}
           {candidates.map((candidate, index) => (

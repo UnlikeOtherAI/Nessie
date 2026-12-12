@@ -8,6 +8,8 @@ import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
+import { EmailMessageBody } from '../src/components/features/mailbox/EmailMessageBody.js'
+import { mailSenderAddress } from '../src/components/features/mailbox/mail-sender.js'
 import { MailConversation } from '../src/components/features/mailbox/MailConversation.js'
 import {
   MailboxThreadList,
@@ -36,6 +38,9 @@ const message = (overrides: Partial<EmailMessageRecord> = {}): EmailMessageRecor
   attachments: [],
   ccAddresses: [],
   classification: 'normal',
+  folder: 'inbox',
+  holdReason: null,
+  spamExpiresAt: null,
   deliveryState: 'sent',
   direction: 'inbound',
   fromAddress: 'supplier@example.com',
@@ -91,6 +96,7 @@ test('the workspace is bounded and changes its grid composition with the shell l
 
 test('the conversation renderer keeps EmailMessageBody remote images opt-in', () => {
   const markup = renderToStaticMarkup(createElement(MailConversation, {
+    scopeKey: 'mailbox:thread',
     messages: [message({
       htmlBody: '<img data-blocked-src="https://tracker.example/open.gif" alt="">',
     })],
@@ -110,4 +116,49 @@ test('the hosted page consumes the shared renderer without a bespoke dialog or n
   assert.match(page, /<MailConversation/)
   assert.doesNotMatch(page, /<Dialog|useOverlay|navigate\(/)
   assert.doesNotMatch(page, /EmailMessageBody/)
+})
+
+test('MailConversation puts newest messages first and shows own remote images while blocking external ones', () => {
+  const olderOwn = message({
+    id: '00000000-0000-4000-8000-000000000010',
+    direction: 'outbound',
+    fromAddress: 'robin.volf@kilomayo.com',
+    fromName: null,
+    occurredAt: '2026-12-08T12:00:00.000Z',
+    htmlBody: '<p>Older outreach body</p><img data-blocked-src="https://kilomayo.example/sig.png" alt="KiloMayo">',
+    textBody: 'Older outreach body',
+  })
+  const newerExternal = message({
+    id: '00000000-0000-4000-8000-000000000011',
+    direction: 'inbound',
+    fromAddress: 'martin@spirit-bar.cz',
+    fromName: 'Martin Jagr',
+    occurredAt: '2026-12-08T13:03:00.000Z',
+    htmlBody: '<p>Newest reply body</p><img data-blocked-src="https://tracker.example/pixel.gif" alt="">',
+    textBody: 'Newest reply body',
+  })
+  const markup = renderToStaticMarkup(createElement(MailConversation, {
+    scopeKey: 'mailbox:newest-first',
+    messages: [olderOwn, newerExternal],
+    thread: thread(),
+  }))
+  const newestPos = markup.indexOf('Newest reply body')
+  const olderPos = markup.indexOf('Older outreach body')
+  assert.ok(newestPos >= 0 && olderPos > newestPos, 'newest email renders on top of older messages')
+
+  const ownMarkup = renderToStaticMarkup(createElement(EmailMessageBody, {
+    alwaysLoadImages: true,
+    message: {
+      ...olderOwn,
+      direction: 'inbound',
+      htmlBody: '<img data-blocked-src="https://kilomayo.example/sig.png" alt="KiloMayo">',
+    },
+  }))
+  assert.doesNotMatch(ownMarkup, /Remote images are blocked/)
+  assert.doesNotMatch(ownMarkup, /Load images/)
+  assert.doesNotMatch(ownMarkup, /data-blocked-src=/)
+  assert.match(ownMarkup, /src="https:\/\/kilomayo\.example\/sig\.png"/)
+
+  assert.equal(mailSenderAddress('robin.volf@kilomayo.com'), 'robin.volf@kilomayo.com')
+  assert.equal(mailSenderAddress('"Robin Volf" <Robin.Volf@KiloMayo.com>'), 'robin.volf@kilomayo.com')
 })

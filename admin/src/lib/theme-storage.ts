@@ -1,6 +1,6 @@
 /**
  * The three keys behind a themed first paint
- * (docs/plans/2026-09-05-organisation-custom-theme.md §4.2).
+ * (docs/done/2026-09-05-organisation-custom-theme.md §4.2).
  *
  * One key each, with one meaning, replacing the single `nessie.theme` that
  * conflated "what this person chose" with "what was last painted". That
@@ -9,7 +9,7 @@
  * first sign-in copied it onto the account.
  */
 
-export type Theme =
+export type BuiltInTheme =
   | 'organization'
   | 'nessie'
   | 'nebula'
@@ -24,13 +24,14 @@ export type Theme =
   | 'sandstone'
   | 'contrast'
   | 'system'
+export type Theme = BuiltInTheme | `custom:${string}` | 'team-default'
 
 /**
  * The two themes a sign-in page may paint. The IdP is handed a concrete
  * palette, never `system` (which is a question, not an answer) and never
  * `organization` (which the IdP cannot resolve).
  */
-export type SignInTheme = Exclude<Theme, 'organization' | 'system'>
+export type SignInTheme = Exclude<BuiltInTheme, 'organization' | 'system'>
 
 export const THEME_IDS: readonly Theme[] = [
   'organization', 'nessie', 'nebula', 'midnight', 'daylight', 'blckwhte', 'forest', 'ocean',
@@ -39,6 +40,7 @@ export const THEME_IDS: readonly Theme[] = [
 
 /** The person's explicit pick. Written only by the picker, never by a default. */
 const CHOICE_KEY = 'nessie.theme.choice'
+const PENDING_CHOICE_KEY = 'nessie.theme.pending-choice'
 /** The id last written to `data-theme`, so a reload paints it before React runs. */
 const APPLIED_KEY = 'nessie.theme.applied'
 /** The organisation palette's CSS, verbatim — a first-paint hint, never authority. */
@@ -51,7 +53,8 @@ export const ORGANIZATION_THEME_STYLE_ID = 'nessie-organization-theme'
 const themeIds = new Set<string>(THEME_IDS)
 
 export const isTheme = (value: string | null): value is Theme =>
-  value !== null && themeIds.has(value)
+  value !== null && (themeIds.has(value) || value === 'team-default'
+    || /^custom:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value))
 
 const read = (key: string): string | null => {
   if (typeof window === 'undefined') return null
@@ -79,6 +82,13 @@ export const readThemeChoice = (): Theme | null => {
 }
 
 export const writeThemeChoice = (theme: Theme): void => write(CHOICE_KEY, theme)
+
+/** Only an explicit signed-out pick may transfer to an account with no choice. */
+export const readPendingThemeChoice = (): Theme | null => {
+  const value = read(PENDING_CHOICE_KEY)
+  return isTheme(value) && !value.startsWith('custom:') && value !== 'team-default' ? value : null
+}
+export const writePendingThemeChoice = (theme: Theme | null): void => write(PENDING_CHOICE_KEY, theme)
 
 export const writeAppliedTheme = (theme: string): void => write(APPLIED_KEY, theme)
 

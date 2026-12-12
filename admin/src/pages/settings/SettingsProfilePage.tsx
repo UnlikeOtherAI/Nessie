@@ -1,4 +1,6 @@
-import { useNavigate } from 'react-router-dom'
+import { userDisplayLabel } from '../../lib/user-display-label'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import i18n from '../../i18n/i18n'
 import { useAuthProviders } from '../../facades/auth/hooks'
@@ -7,16 +9,19 @@ import { useTeams } from '../../facades/projects/hooks'
 import { useStatuses } from '../../facades/statuses/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { AvatarPanel } from '../../components/features/settings/AvatarPanel'
-import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
+import { PersonSettingsSection } from '../../components/features/person-settings/PersonSettingsSection'
+import { NotificationsSection } from './NotificationsPage'
+import { StatusesSection } from './StatusesPage'
+import { MySignatureDetails } from '../../components/features/email-signatures/MySignatureDetails'
 import { Notice } from '../../components/primitives/Notice'
-import { SectionLabel } from '../../components/primitives/SectionLabel'
-import { Card } from '../../components/shared/Card'
-import { KeyValueList } from '../../components/shared/KeyValueList'
+import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
+import { TelephoneProfileSection } from './TelephoneProfileSection'
+import { ProductUsagePanel } from '../../components/features/settings/ProductUsagePanel'
 
 // Friendly names for the authenticator a user signed in through. Keyed by the
 // provider *type* so the brand shows even when the configured label is a login
-// call-to-action ("Sign in with SSO") rather than the product name.
+// call-to-action ("Login / Register") rather than the product name.
 const PROVIDER_DISPLAY_KEYS: Record<string, string> = {
   uoa: 'profileProvider.unlikeOtherAuthenticator',
   oidc: 'profileProvider.openIdConnect',
@@ -29,7 +34,7 @@ const PROVIDER_DISPLAY_KEYS: Record<string, string> = {
 // device), beside the other sessions and the programs signed in as you.
 export const SettingsProfilePage = () => {
   const { t } = useTranslation('settings')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { me, logout } = useAuthSession()
   const statusesQuery = useStatuses()
   const organizationQuery = useCurrentOrganization()
@@ -74,15 +79,6 @@ export const SettingsProfilePage = () => {
     <SettingsPanel
       eyebrow={t('security.yourSettings')}
       title={t('profile.title')}
-      actions={[
-        {
-          id: 'sign-out',
-          label: t('profile.signOut'),
-          onSelect: () => void logout().then((outcome) =>
-            navigate(outcome === 'switched' ? '/channels' : '/login', { replace: true })),
-          priority: 100,
-        } satisfies PageHeaderAction,
-      ]}
     >
       {hasLoadError && (
         <Notice className="mb-4" role="alert" tone="danger">
@@ -102,45 +98,37 @@ export const SettingsProfilePage = () => {
         </Notice>
       )}
 
-      <div className="mb-4">
+      <div className="settings-content-stack">
         <AvatarPanel />
-      </div>
-
-      <div className="grid gap-4">
-        <Card variant="section">
-          <SectionLabel>{t('profile.title')}</SectionLabel>
-          <div className="mt-4 text-2xl font-semibold text-[color:var(--tx)]">
-            {me.user.displayName}
-            {activeStatus?.emoji && (
-              <span className="ml-2" title={activeStatus.label}>
-                {activeStatus.emoji}
-              </span>
-            )}
-          </div>
-          {activeStatus && (
-            <div className="mt-2 text-sm text-[color:var(--tx2)]">
-              {activeStatus.label}
-            </div>
-          )}
-          <div className="mt-1 text-sm text-[color:var(--tx2)]">{me.user.email}</div>
-          <KeyValueList
-            className="mt-4"
-            items={[
-              { label: t('profile.organisation'), value: organizationName },
-              { label: t('profile.team'), value: teamName },
-              {
-                label: t('profile.provider'),
-                value: providerUrl ? (
-                  <>
-                    {providerName}
-                    <div className="mt-0.5 text-xs text-[color:var(--tx3)]">{providerUrl}</div>
-                  </>
-                ) : providerName,
-              },
-            ]}
-            layout="grid"
-          />
-        </Card>
+        {/* What people see beside the name comes straight after the picture. */}
+        <StatusesSection />
+        {/* How the person stands out among others and what agents call them. */}
+        <PersonSettingsSection />
+        <SettingsGroup title={t('profile.detailsGroup')}>
+          <SettingsRow description={activeStatus?.label ?? me.user.email} title={userDisplayLabel(me.user.displayName)}>
+            {activeStatus?.emoji ? <span aria-label={activeStatus.label}>{activeStatus.emoji}</span> : null}
+          </SettingsRow>
+          <SettingsRow layout="compact-action" title={t('profile.organisation')}>{organizationName}</SettingsRow>
+          <SettingsRow layout="compact-action" title={t('profile.team')}>{teamName}</SettingsRow>
+          <SettingsRow description={providerUrl} layout="compact-action" title={t('profile.provider')}>{providerName}</SettingsRow>
+          <SettingsRow layout="compact-action" title={t('profile.session')}>
+            <button
+              className="admin-button admin-button-secondary admin-button-compact"
+              onClick={() => void logout().then((outcome) =>
+                navigate(outcome === 'switched' ? '/channels' : '/login', { replace: true }))}
+              type="button"
+            >
+              {t('profile.signOut')}
+            </button>
+          </SettingsRow>
+        </SettingsGroup>
+        <TelephoneProfileSection />
+        {/* The company signature's questions, only once admins defined some. */}
+        <MySignatureDetails />
+        {/* Notifications are part of this page, each group under its own
+            heading, rather than a page to open from here. */}
+        <NotificationsSection />
+        <ProductUsagePanel />
       </div>
     </SettingsPanel>
   )

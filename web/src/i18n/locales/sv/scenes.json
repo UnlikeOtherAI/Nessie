@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agent",
+    "agentNames": {
+      "assistant": "Assistent",
+      "compliance": "Compliance",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Researcher",
+      "sales": "Sales",
+      "tester": "Testare"
+    },
+    "handoff": "{{from}} överlämnade detta till {{to}} · {{what}}",
+    "rail": {
+      "admin": "Admin",
+      "channels": "Kanaler",
+      "clients": "Clients",
+      "docs": "Dokument",
+      "projects": "Projekt"
+    },
+    "search": "Sök i UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Projekt",
+      "starred": "Stjärnmärkta",
+      "threads": "Trådar",
+      "unread": "Olästa meddelanden"
+    },
+    "tabs": {
+      "agent": "Agent",
+      "board": "Tavla",
+      "docs": "Dokument",
+      "files": "Filer",
+      "messages": "Meddelanden",
+      "triggers": "Utlösare"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Agenten surfar",
+    "approval": {
+      "approve": "Godkänn",
+      "approved": "Godkänd av {{name}}",
+      "askForChanges": "Be om ändringar",
+      "waiting": "Väntar på {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Klart",
+        "progress": "Pågår",
+        "testing": "Testning",
+        "todo": "Att göra"
+      },
+      "name": "Huvudtavla",
+      "summary": "{{name}} · ärenden: {{count}}",
+      "ticketPill": "Huvudtavla · Att göra"
+    },
+    "draft": {
+      "approveAndSend": "Godkänn och skicka",
+      "approveAndSendAll": "Godkänn och skicka alla",
+      "draft": "Utkast",
+      "edit": "Redigera",
+      "sent": "Skickat"
+    },
+    "mailTo": "Till",
+    "research": {
+      "done": "Klart · källor: {{sources}}",
+      "reading": "Lästa källor: {{sources}}",
+      "title": "DeepWater-research"
+    },
+    "severity": {
+      "high": "Hög",
+      "low": "Låg",
+      "medium": "Medel"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · redo för granskning",
+    "composer": "Skriv till CTO",
+    "hint": "Fråga vad som helst. Det jobbar i bakgrunden och hör av sig när det är klart.",
+    "history": [
+      "Kör de nattliga testerna på kontorets Mac",
+      "Granska pull requests för Smart Gate",
+      "Vilka ärenden återstår i sprinten?"
+    ],
+    "loadMore": "Visa fler",
+    "newConversation": "Ny konversation",
+    "newConversationWith": "Ny konversation med CTO",
+    "reply": "Klart. Tisdagens refaktorering avrundade moms per rad i stället för per order. Jag har rättat det, lagt till ett regressionstest och öppnat PR #128 för din granskning.",
+    "request": "Kassatesterna misslyckas på main. Kan du ta reda på varför, fixa det och öppna en PR?",
+    "status": "arbetar",
+    "toast": "Klart – PR #128 är redo för granskning",
+    "toastTitle": "CTO · Ping",
+    "work": [
+      "Läste de senaste 12 commitsen på main",
+      "Körde kassasviten – 3 tester misslyckas",
+      "Rättade momsavrundningen i cart/total.ts",
+      "Alla 214 tester går igenom · öppnade PR #128"
+    ]
+  },
+  "compliance": {
+    "ask": "Följer vi EU:s AI Act? Kolla vår webbplats, dokumenten och koden.",
+    "composer": "Skriv till Compliance",
+    "findings": [
+      "Säg tydligt när ett kundmejl skrevs av en agent",
+      "Logga vilken modell och vilka data varje agent använder",
+      "Lägg till en AI-notis i webbchatten"
+    ],
+    "pageTitles": [
+      "Nessie – AI-medarbetare för ditt team",
+      "Integritet och information om AI",
+      "Förordning (EU) 2024/1689 – transparenskrav"
+    ],
+    "reading": [
+      "Läste 23 sidor på unlikeotherai.com",
+      "Läste AI Act-reglerna om transparens",
+      "Läste 14 dokument i Dokument",
+      "Skannade 1 284 filer i nessie-repot"
+    ],
+    "saved": "Sparat i Dokument · AI Act-granskning",
+    "status": "granskar",
+    "sub": "Policyer, avtal och regelverk",
+    "summary": "I stort sett på plats. Tre saker att rätta, viktigast först:",
+    "toast": "AI Act-granskningen klar – 3 rekommendationer",
+    "toastTitle": "Compliance · Ping"
+  },
+  "grants": {
+    "ack": "Inga problem – jag tittar på det och återkommer.",
+    "applications": [
+      "ZIM-samarbetsprojekt · ansökan",
+      "KMU-innovativ-skiss · Smart Gate",
+      "EIC Accelerator, kort ansökan",
+      "Avsiktsförklaring · forskningspartner",
+      "Begäran om bekräftelse av medfinansiering"
+    ],
+    "ask": "Finns det några bidrag i Tyskland vi kan söka?",
+    "clock": "tis 08:30",
+    "composer": "Skriv till Assistent",
+    "day": "Tisdag",
+    "found": [
+      "ZIM – Centralt innovationsprogram för små och medelstora företag",
+      "KMU-innovativ: informations- och kommunikationsteknik",
+      "EIC Accelerator – Horizon Europe"
+    ],
+    "no": "Inte nu",
+    "question": "Ska jag leta efter nya bidrag varannan vecka?",
+    "ready": "Fem ansökningar är klara, skrivna utifrån projektdokumenten. Godkänn dem så skickar jag dem.",
+    "researchQuestion": "Bidrag till ett AI-mjukvaruföretag i Tyskland, och hur vi får de som passar bäst",
+    "researching": "undersöker",
+    "sub": "Din personliga assistent",
+    "toast": "5 ansökningar skickade – jag kollar igen om två veckor",
+    "toastTitle": "Assistent · Ping",
+    "trigger": "Utlösare skapad · varannan måndag, 08:00",
+    "writing": [
+      "Läste finansieringsreglerna för de tre bästa",
+      "Hämtade färdplanen och budgeten från Dokument",
+      "Skriver fem ansökningar"
+    ],
+    "writingStatus": "skriver ansökningar",
+    "yes": "Ja, varannan vecka"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Alla fem ärenden är klara. Lämnar GATE-5 till testaren.",
+      "machine": "Kontorets Mac · Android-emulator",
+      "released": "Släppte 1.0.0 till Play Store",
+      "releaseDetail": "Smart Gate 1.0.0 klarade alla tester på Mac. Ska vi släppa den till Play Store?",
+      "releaseTitle": "Släpp för godkännande",
+      "testLines": [
+        "Ansluten till kontorets Mac · macOS 15",
+        "Startade Android Automotive-emulatorn",
+        "Installerade Smart Gate 1.0.0 (build 42)",
+        "Körde 18 UI-tester · grinden öppnades på 1,4 s"
+      ],
+      "testing": "testar",
+      "toast": "Smart Gate 1.0.0 är ute",
+      "toastTitle": "CTO · Ping"
+    },
+    "composer": "Skriv till #general",
+    "plan": {
+      "approvalDetail": "Fem ärenden, ungefär två veckor. CTO:n bygger och Testaren kontrollerar på en riktig Mac.",
+      "approvalTitle": "Plan för godkännande",
+      "ask": "@Researcher @PM vi behöver att våra grindar öppnas automatiskt från bilens infotainmentsystem när vi kör in.",
+      "findings": [
+        "Came, Nice och FAAC-styrenheter går alla att styra via en Wi-Fi-modul",
+        "Android Automotive tillåter en åtgärd med ett tryck när bilen kommer in i ett geofence"
+      ],
+      "handoff": "skriv ärendena",
+      "researchQuestion": "Vilka grindsystem är vanligast, och hur kan en bil öppna dem?",
+      "researching": "undersöker",
+      "toast": "Plan godkänd – 5 ärenden i Huvudtavlan",
+      "toastTitle": "PM · Ping",
+      "wroteOne": "Skrev {{count}} ärende i Huvudtavlan.",
+      "wroteOther": "Skrev {{count}} ärenden i Huvudtavlan."
+    },
+    "sub": "Smart Gate · 3 medlemmar · 4 agenter",
+    "tickets": [
+      "Geofence för infarten",
+      "Bro till grindstyrenheten",
+      "Grindskärm i bilen",
+      "Para bilen och grinden",
+      "Test av headunit"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Passform",
+      "fitValue": "Hög",
+      "need": "Behov",
+      "needValue": "Mejl från åkerier och planering av utkörningar",
+      "next": "Nästa steg",
+      "nextValue": "Demomöte den här veckan",
+      "plan": "Plan",
+      "planValue": "Nessie Cloud · 40 licenser · 120 € i månaden"
+    },
+    "composer": "Skriv till #sales",
+    "draftSubject": "Sv: AI-agenter för vårt disponentteam? · två demotider",
+    "lookups": [
+      "Slog upp Nordlicht Logistics: 320 anställda, tre depåer, Hamburg",
+      "Läste deras karriärsida: rekryterar sex disponenter",
+      "Kollade CRM: ingen tidigare kontakt"
+    ],
+    "mailSnippet": "Vi har 40 disponenter på tre depåer och ägnar halva dagen åt att svara på samma mejl från åkerier. Kan era agenter hjälpa till?",
+    "mailSubject": "AI-agenter för vårt disponentteam?",
+    "morning": "Morgonens pipeline: 12 öppna affärer, 2 väntar på svar från oss.",
+    "replied": "Svarat · lead tillagd i CRM",
+    "status": "analyserar",
+    "sub": "4 medlemmar · 1 agent · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: AI-agenter för vårt disponentteam?",
+      "ping": "Nordlicht Logistics svarade – demotider erbjudna",
+      "pingTitle": "Sales · Ping"
+    },
+    "verdict": "En stark lead. Här är sammanfattningen och ett svar att godkänna."
+  }
+}

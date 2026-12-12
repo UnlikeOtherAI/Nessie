@@ -1,0 +1,50 @@
+import type { PayrollPeriod, Prisma } from '@prisma/client'
+import { PayrollCurrencySchema } from '@nessie/schemas/finance-payroll-records'
+import type { PayrollCommand, PayrollLine } from '@nessie/schemas/finance-payroll-records'
+import { checkPayConflicts } from './deferred.js'
+import { requireIncluded } from './participation.js'
+import { conflict, invalid, missing, payrollAmounts } from './records.js'
+
+type Tx = Prisma.TransactionClient
+type EntryCommand = Extract<PayrollCommand, { action: 'entry' }>
+export async function entryTerm(tx: Tx, period: PayrollPeriod, employeeId: string,
+  datedLines = false, allowStarter = false) {
+  const { bookId } = period
+  if (period.correctsPeriodId) {
+    const original = await tx.payrollEntry.findUnique({ where: { bookId_periodId_employeeId: {
+      bookId, periodId: period.correctsPeriodId, employeeId } }, select: { termId: true, slipDigest: true } })
+    if (!original?.slipDigest) return missing()
+    return original.termId
+  }
+  const employee = await tx.payrollEmployee.findFirst({ where: { bookId,
+    employerId: period.employerId, id: employeeId }, select: { id: true } })
+  if (!employee) return missing()
+  const term = await tx.payrollTerm.findFirst({
+    where: { bookId, employeeId, supersededAt: null, effectiveOn: { lte: period.endOn } },
+    orderBy: { effectiveOn: 'desc' } })
+  if (!term || term.currency !== period.currency) return invalid()
+  if (!datedLines && term.effectiveOn > period.startOn) {
+    // Provider figures may cover a starter’s part period. A later change of terms needs dated lines.
+    if (!allowStarter || await tx.payrollTerm.findFirst({ where: { bookId, employeeId,
+      supersededAt: null, effectiveOn: { lt: term.effectiveOn } }, select: { id: true } })) return invalid()
+  }
+  return term.id
+}
+
+export async function saveEntry(tx: Tx, period: PayrollPeriod, command: Omit<EntryCommand, 'lines'> & { lines: PayrollLine[] },
+  source: Prisma.InputJsonObject = { kind: 'staff_entered' }) {
+  if (period.status !== 'draft') return conflict()
+  const { bookId } = period, { employeeId, sourceReference } = command
+  const termId = await entryTerm(tx, period, employeeId,
+    command.lines.length > 0 && command.lines.every(line => !!line.time), source.kind !== 'calculated')
+  if (!period.correctsPeriodId) await requireIncluded(tx, period, employeeId, termId)
+  await checkPayConflicts(tx, period, employeeId, command.reviewedPay)
+  const data = { termId, sourceReference,
+    source: command.reviewedPay ? { ...source, reviewedPay: command.reviewedPay } : source,
+    ...payrollAmounts(PayrollCurrencySchema.parse(period.currency), command.lines, !!period.correctsPeriodId) }
+  const owner = { bookId, periodId: period.id, employeeId }
+  const result = await tx.payrollEntry.upsert({ where: { bookId_periodId_employeeId: owner }, update: data,
+    create: { ...owner, ...data } })
+  await tx.payrollPeriod.update({ where: { id: period.id }, data: { version: { increment: 1 } } })
+  return result.id
+}

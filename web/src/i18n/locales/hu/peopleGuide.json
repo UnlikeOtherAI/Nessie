@@ -1,0 +1,325 @@
+{
+  "intro": "Jelentkezz be a csapatodba, fogadj el egy meghívót, vagy válts egy másik elérhető csapatra. Nyisd meg a Személyek részt a jelenlegi csapat tagjainak megtekintéséhez, és ha kezeled, hozzáférés adásához vagy visszavonásához.",
+  "figures": {
+    "calendar": {
+      "alt": "A Naptár oldal, soronként egy személlyel: foglalt blokkok, csíkozott idő a távollét és a munkaidőn kívüli idő jelzésére, három sor, amely megmondja, miért nem látszik naptár, és egy zöld szabad blokk az első sorban.",
+      "caption": "A Mindenki szabad azt mutatja, mikor dolgozik és szabad mindenki, akinek a naptárát ellenőrizni lehet."
+    },
+    "nessieCalendars": {
+      "alt": "A Naptár oldal: csapatnaptár sorként az emberek fölött, benne egy eseménnyel, és ugyanez az esemény annak a személynek a sorában, akit megnevez.",
+      "caption": "A csapatnaptár sor az emberek fölött áll. Az eseményei azoknak a személyeknek veszik el az idejét, akiket megneveznek."
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "Bejelentkezés a csapatodba",
+      "steps": [
+        "Nyisd meg a szervezeted által megadott csapatcímet. Ha e-mailben hívtak meg, kezdd az e-mailben található hivatkozással.",
+        "Ha felajánlja a rendszer, nyomd meg a <strong>Belépés</strong> gombot, és kövesd a bejelentkezési lépéseket. Ha a szervezeted külön bejelentkezési lehetőséget biztosít, azt használd.",
+        "Ha a rendszer csapatválasztást kér, válaszd ki a megnyitni kívántat. Ha az eszköz felajánlja a <strong>Folytatás a böngészőben</strong> lehetőséget, fejezd be ott a bejelentkezést."
+      ],
+      "after": [
+        "Ha nem tudod megnyitni a csapatot, ellenőrizd, hogy a szervezeted által elvárt fiókot használtad-e. Ha továbbra sem tudsz belépni, kérd meg a csapat adminisztrátorát, hogy ellenőrizze a hozzáférésedet."
+      ]
+    },
+    "switchTeams": {
+      "title": "Csapatok vagy fiókok váltása",
+      "steps": [
+        "Nyisd meg az aktuális csapat nevét vagy képét a <strong>Csapatok</strong> menü megnyitásához.",
+        "Válaszd ki a kívánt csapatot. A választó tartalmazhat más, ezen az eszközön már bejelentkezett fiókokhoz tartozó csapatokat is.",
+        "Másik fiókkal való bejelentkezéshez nyisd meg a fiókmenüt, és válaszd a <strong>Másik fiók hozzáadása</strong> lehetőséget."
+      ],
+      "after": [
+        "Ha a Nessie további ellenőrzést kér váltáskor, jelentkezz be újra az adott csapathoz. Váltás után ellenőrizd a csapat nevét, mielőtt megnyitnád a Személyeket vagy munkát osztanál meg."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Meghívó elfogadása",
+      "steps": [
+        "Nyisd meg a meghívó e-mailt, és kövesd a hivatkozását. A meghívót fogadó e-mail-címmel jelentkezz be.",
+        "Ha már be vagy jelentkezve ezzel a fiókkal, a <strong>Csapatok</strong> → <strong>Meghívók</strong> menüt is megnyithatod, és a csapat mellett megnyomhatod az <strong>Elfogadás</strong> gombot.",
+        "Ellenőrizd a csapat nevét, amikor a Nessie megnyitja."
+      ],
+      "after": [
+        "Ha egy meghívó már nem érvényes, kérd meg a meghívót küldő személyt, hogy ellenőrizze a <strong>Függőben lévő meghívók</strong> részt, vagy küldjön új meghívót."
+      ]
+    },
+    "where": {
+      "title": "Hol találja",
+      "items": [
+        "<strong>Admin</strong> a bal oldali sávban → <strong>Személyek</strong>.",
+        "<strong>Admin</strong> → <strong>Áttekintés</strong>: ha függőben lévő meghívók vannak, a sorukra kattintva a Személyek oldal a <strong>Függőben lévő meghívók</strong> fülön nyílik meg."
+      ],
+      "after": [
+        "Az oldal mindig azt a csapatot mutatja, amellyel dolgozik. Másik csapat személyeinek megtekintéséhez váltson arra a csapatra a csapatváltóval, majd nyissa meg újra a Személyek oldalt."
+      ]
+    },
+    "team": {
+      "title": "Nézze meg, kik vannak a csapatában",
+      "text": [
+        "A <strong>Tagok</strong> listában szerepel a csapat minden tagja az e-mail-címével és a csapatbeli szerepével."
+      ],
+      "steps": [
+        "Kattintson a személyre a megnyitásához.",
+        "Válassz egy <strong>Szerepet</strong> az azonnali mentéshez, vagy nyomd meg az <strong>Eltávolítás a csapatból</strong> gombot, és erősítsd meg. Az eltávolítás csak erre a csapatra érvényes."
+      ],
+      "after": [
+        "Ezeket a vezérlőket csak akkor látja, ha módosíthatja a csapat tagjait."
+      ]
+    },
+    "invite": {
+      "title": "Hívjon meg valakit",
+      "steps": [
+        "Nyomja meg a <strong>Személyek meghívása</strong> gombot.",
+        "Válassza az <strong>Az Ön szervezetéből</strong> lehetőséget, és keressen névre, vagy válassza a <strong>Meghívás e-mailben</strong> lehetőséget, és írja be a címet.",
+        "Válassz ki egy meglévő tagot a csapathoz adáshoz, vagy nyomd meg a <strong>Meghívó küldése</strong> gombot, hogy egy új személy e-mailben kapjon csatlakozási hivatkozást."
+      ],
+      "after": [
+        "A kapott meghívó elfogadásához vagy elutasításához nyissa meg a csapatválasztót.",
+        "Nyisd meg a meghívót a <strong>Függőben lévő meghívók</strong> alatt a csapat és a megjelenített lejárati dátum ellenőrzéséhez. Ha kezeled a meghívót, nyomd meg az <strong>Újraküldés</strong> vagy a <strong>Meghívó törlése</strong> gombot.",
+        "Ha a Nessie fizetést kér, vagy azt mondja, hogy nincs szabad hely, lásd: <billing>Helyek és meghívók</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Automatikus csapathozzáférés adása",
+      "text": [
+        "Ha a <strong>Automatikus csapathozzáférés bejelentkezés után</strong> megjelenik az <strong>Admin</strong> → <strong>Személyek</strong> alatt, igazolt vállalati e-mail-tartomány használatával hozzáadhatsz személyeket a csapatokhoz, amikor bejelentkeznek."
+      ],
+      "steps": [
+        "Szervezeti adminisztrátorként nyomd meg a <strong>Tartomány hozzáadása</strong> gombot, és adj meg egy, a szervezeted által kezelt tartományt.",
+        "Add hozzá a Nessie által megadott TXT-rekordot a DNS-edhez. Nyomd meg a <strong>DNS ellenőrzése most</strong> gombot, majd legalább tíz perccel később ellenőrizd újra.",
+        "Válaszd ki a <strong>Csapatok, amelyekhez személyeket adunk</strong> lehetőséget. Kapcsold be a <strong>Személyek automatikus hozzáadása a [domain] tartományból</strong> beállítást, majd erősítsd meg a <strong>Bekapcsolás és személyek hozzáadása</strong> gombbal."
+      ],
+      "after": [
+        "A személyek a kiválasztott csapatok tagjaiként csatlakoznak. A bekapcsoláskor egyező meglévő tagokat a háttérben adja hozzá a rendszer. A szabály szüneteltetése megakadályozza új személyek hozzáadását. A már csatlakozott személyek megtartják hozzáférésüket."
+      ]
+    },
+    "organisation": {
+      "title": "Kezelje a szervezet összes személyét",
+      "text": [
+        "A szervezet tulajdonosai és adminisztrátorai egy további fület kapnak: <strong>A szervezet összes tagja</strong>. Itt minden személy szerepel a szervezeti szerepével és a csapataival együtt."
+      ],
+      "steps": [
+        "Nyissa meg az <strong>A szervezet összes tagja</strong> fület, és kattintson egy személyre.",
+        "Módosítsd a <strong>Szervezeti szerep</strong> értéküket, vagy a <strong>Csapathozzáférés</strong> alatt válassz az általad kezelt csapatok közül. Minden módosítás azonnal mentésre kerül.",
+        "Nyomja meg a <strong>Deaktiválás a szervezetben</strong> gombot, hogy minden csapathoz szüneteltesse a hozzáférését. Később újra aktiválhatja."
+      ],
+      "after": [
+        "A tulajdonosok és adminisztrátorok számára a <strong>Függőben lévő meghívók</strong> a szervezet minden csapatának meghívóit listázza, mindegyiket a csapat nevével."
+      ]
+    },
+    "accessLevels": {
+      "title": "Megfelelő hozzáférési szint kiválasztása",
+      "text": [
+        "Az Adminisztráció → Személyek lapon válassza ki a csapat számára alapértelmezetten elérhető részlegeket. Egy tag adatlapján külön engedélyezheti vagy letilthatja a hozzáférést. Az alapbeállítások az új tagokra is érvényesek. A dokumentumok és a csatornák mindig elérhetők. A pénzügyi jogosultságok külön kezelhetők.",
+        "A csapaton belüli hozzáférés módosításához használd a <strong>Szerep</strong> mezőt a <strong>Tagok</strong> alatt. A szervezetszintű feladatokhoz a <strong>Szervezeti szerep</strong> mezőt használd a <strong>Szervezet minden tagja</strong> alatt. Az elérhető szerepek és műveletek az engedélyeidtől függenek."
+      ],
+      "items": [
+        "A <strong>Tulajdonos</strong> és az <strong>Adminisztrátor</strong> kezelői szerepek. A szervezet tulajdonosai és adminisztrátorai kezelhetik a szervezetet, és hosztolt számlázásnál a fizetéseit is. A csapatkezelői szerep az adott csapatra vonatkozik.",
+        "A <strong>Tag</strong> az adott csapatban dolgozók szokásos szerepe. A <strong>Megtekintő</strong>, ahol felajánlja a rendszer, korlátozottabb hozzáférést ad.",
+        "A <strong>Szervezetszintű</strong> csapatok minden szervezeti tagot tartalmaznak, a jövőbeli tagokat is. Tulajdonosaik és adminisztrátoraik a szervezetből származnak, ezért a Személyek résznek nincs külön tagsági listája ehhez a csapathoz."
+      ],
+      "after": [
+        "A megnyitás előtt válts arra a csapatra, amelyhez a munka tartozik. Az adott csapaton belül továbbra is az adott projekthez, beszélgetéshez vagy egyéb elemhez való hozzáférés határozza meg, mit nyithat meg valaki."
+      ]
+    },
+    "inactive": {
+      "title": "Inaktív személyek megjelenítése",
+      "text": [
+        "A hozzáférésük szüneteltetett személyek kimaradnak a listákból. Ha látni szeretné őket, kapcsolja be az <strong>Inaktívak megjelenítése</strong> kapcsolót a fülsor végén, a <strong>Tagok</strong> vagy az <strong>A szervezet összes tagja</strong> oldalon. A lista ekkor a deaktivált személyeket mutatja az aktívak helyett.",
+        "Ha vissza szeretné adni valakinek a hozzáférését, egy tulajdonos vagy adminisztrátor bekapcsolja a kapcsolót, megnyitja a személyt az <strong>A szervezet összes tagja</strong> fülön, és megnyomja a <strong>Újraaktiválás a szervezetben</strong> gombot."
+      ]
+    },
+    "calendar": {
+      "title": "Nézze meg, ki szabad, és ütemezzen megbeszélést",
+      "text": [
+        "A <strong>Naptár</strong> a csapat idejét egy oldalon mutatja: minden személynek külön sora van, a nap óráit pedig vízszintesen látja. A színes blokk az az idő, amikor az adott személy foglalt. A csíkozott idő az az idő, amikor távol van vagy nem dolgozik. Az első sorban lévő zöld blokk, a <strong>Mindenki szabad</strong>, azt az időt jelzi, amikor a képernyőn látható mindenki dolgozik és szabad.",
+        "Mindenki maga választja ki, mit lát a csapat a saját naptárából: <strong>Címek, helyek és vendégek</strong>, <strong>Címek és helyek</strong>, <strong>Csak foglalt</strong> vagy <strong>Semmi</strong>. Ezt a választást senki nem módosíthatja más helyett, még a tulajdonos vagy az adminisztrátor sem. A munkaidő és a szabadság mindig látszik."
+      ],
+      "steps": [
+        "Nyissa meg a <strong>Clients</strong> menüt, és a <strong>Naptárak</strong> alatt nyomja meg az <strong>Áttekintés</strong> pontot. A <strong>Saját naptár</strong> alatt nyomja meg a <strong>Google Calendar csatlakoztatása</strong> vagy az <strong>Outlook csatlakoztatása</strong> gombot, hogy a saját ideje is megjelenjen. A fiókja ezután a <strong>Naptárak</strong> alatt szerepel: nyomja meg, hogy megnyissa a saját heti nézetét.",
+        "Válassza a <strong>Nap</strong> vagy a <strong>Hét</strong> nézetet. Nyomja meg a <strong>Mindenki</strong> gombot a megjelenítendő személyek kiválasztásához, vagy nyomjon egy nevet, ha csak annak a személynek a heti beosztását szeretné látni.",
+        "Ellenőrizze az <strong>Az Ön munkaideje</strong> részt. Alapértelmezés szerint hétfőtől péntekig, 09:00-tól 17:00-ig tart: módosíthatja az időpontokat, vagy kiveheti a pipát azokról a napokról, amikor nem dolgozik. Szabadságot a <strong>Szabadság</strong> alatt adhat hozzá. A munkaidő az Ön időzónájában értendő.",
+        "Válassza ki, mennyi ideig tartson a megbeszélés: <strong>30 perc</strong>, <strong>1 óra</strong> vagy <strong>2 óra</strong>, majd nyomjon egy zöld blokkra a <strong>Mindenki szabad</strong> sorban, vagy nyomja meg a <strong>Megbeszélés ütemezése</strong> gombot.",
+        "Adjon címet a megbeszélésnek, ellenőrizze a vendégeket, majd nyomja meg a <strong>Létrehozás és meghívás</strong> gombot. A megbeszélés a saját naptárába kerül, a naptárja pedig elküldi a meghívókat."
+      ],
+      "after": [
+        "Az a sor, amelyen a <strong>Nincs naptár csatlakoztatva</strong>, a <strong>A naptár most nem olvasható</strong> vagy a <strong>A csapat semmit nem lát a naptárából</strong> szöveg áll, soha nem számít szabadnak. Ezt a személyt így is meghívhatja.",
+        "Az ügynökök csak annyit látnak a csapat naptárából, amennyit mindenki megmutat, és csak annak a személynek a nevében, akinek dolgoznak. Az ügynök a meghívók küldése előtt rákérdez."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Naptár vezetése a Nessie-ben",
+      "text": [
+        "Vannak dolgok, amelyek senki Google- vagy Outlook-naptárában nincsenek rajta: céges szabadnapok, ügyeleti beosztás, tárgyalóterem, indulás. Vezesse őket a Nessie-ben lévő naptárban. A <strong>Csapatnaptár</strong> az egész csapatnak szól, a <strong>Projektnaptár</strong> pedig egy projekt munkatársainak.",
+        "Az esemény csak azoknak a személyeknek veszi el az idejét, akiket megnevez. Egy céges szabadnapnál pipálja be a <strong>Mindenki a csapatból</strong> opciót, egy csak emlékeztetőül szolgáló dátumnál pedig ne pipáljon be senkit. Senkinek nem megy ki értesítés."
+      ],
+      "steps": [
+        "A <strong>Naptár</strong> oldalon görgessen a <strong>Nessie-ben vezetett naptárak</strong> részhez. Írjon be nevet az <strong>Új naptár</strong> alá, válassza az <strong>Az egész csapat</strong> lehetőséget vagy egy projektet, majd nyomja meg a <strong>Naptár létrehozása</strong> gombot.",
+        "A naptár sorként jelenik meg az emberek fölött. A neve melletti plusz jelre nyomva adhat hozzá eseményt. A menüben a <strong>Naptárak</strong> alatt is szerepel: nyomja meg ott, hogy csak ezt a naptárat lássa.",
+        "Adjon eseménynek címet és időpontot, pipálja be azokat a személyeket, akiknek az idejét elveszi, majd nyomja meg az <strong>Esemény mentése</strong> gombot. Pipálja be a <strong>Távol vannak, például szabadság miatt</strong> opciót, hogy ezek a személyek távollévőként jelenjenek meg.",
+        "Egy eseményre nyomva módosíthatja vagy törölheti. A naptár neve melletti <strong>Átnevezés</strong> új nevet ad neki, a <strong>Törlés</strong> pedig eltávolítja az eseményeivel együtt."
+      ],
+      "after": [
+        "Nincs Google- vagy Outlook-naptárja? Nyomja meg a <strong>Naptár vezetése a Nessie-ben</strong> gombot. Csapata ekkor látja, mikor van elfoglalva, a saját választása szerinti mértékben, és Ön beleszámít a <strong>Mindenki szabad</strong> részbe."
+      ]
+    },
+    "supervised": {
+      "title": "Felügyelt tagok",
+      "text": [
+        "Egy csapat adminjai egy átlagos tagot felügyeltnek jelölhetnek. Ezután szóról szóra olvashatják a tag ügynökökkel folytatott beszélgetéseit, anélkül hogy részt vennének bennük. A tag tud róla: minden ilyen beszélgetésben ez látható: <strong>A csapat adminjai olvashatják ezt a beszélgetést.</strong>",
+        "Csak azok a beszélgetések olvashatók, amelyekben ügynök van: a tag saját beszélgetései ügynökökkel, és azok a csoportok, amelyekben ügynök van. A csak emberek közötti beszélgetések privátak maradnak. Egy olyan csoportban, amelyhez később csatlakozott ügynök, csak az olvasható, ami az ügynök érkezése után hangzott el. A saját személyes asszisztensével folytatott beszélgetések nem tartoznak ide."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Tag megjelölése felügyeltként",
+      "steps": [
+        "A <strong>Tagok</strong> között koppintson a személyre.",
+        "A <strong>Felügyelet</strong> alatt kapcsolja be a <strong>Felügyelt</strong> lehetőséget.",
+        "Ha szeretné, válassza ki az <strong>Életkor</strong> értékét. Az ügynökök ehhez igazítják a válaszaikat."
+      ],
+      "after": [
+        "Olyan Nessie-ben, amelyet a szervezete bejelentkezési szolgáltatás nélkül üzemeltet, válassza helyette a <strong>Felügyelet</strong> pontot a személy sorának menüjében.",
+        "Ezt csak a csapat adminjai tehetik meg, és sosem saját magukkal. Tulajdonosok és adminok nem lehetnek felügyeltek."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Valaki meghívása felügyelt tagként",
+      "steps": [
+        "Koppintson a <strong>Személyek meghívása</strong> gombra, és válassza a <strong>Meghívás e-mailben</strong> lehetőséget.",
+        "Adja meg a címet, jelölje be a <strong>Meghívás felügyelt tagként</strong> lehetőséget, és ha szeretné, válassza ki az életkort.",
+        "Koppintson a <strong>Meghívó küldése</strong> gombra."
+      ],
+      "after": [
+        "A személy a csatlakozása pillanatától felügyelt. Ha a Nessie nem tud neki meghívót küldeni, például mert meghívó nélkül is csatlakozhat, először vegye fel, majd jelölje felügyeltként."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Beszélgetéseinek olvasása",
+      "steps": [
+        "A <strong>Tagok</strong> között koppintson a személyre, majd a <strong>Beszélgetések olvasása</strong> gombra.",
+        "Válasszon beszélgetést a <strong>Beszélgetések ügynökökkel</strong> alatt."
+      ],
+      "after": [
+        "Ön csak olvas. Ott semmit nem írhat és semmire nem válaszolhat, és sosem jelenik meg a beszélgetésben. A <strong>Mire emlékeztek az ügynökök</strong> megmutatja, mit tudtak meg az ügynökök ezekben a beszélgetésekben.",
+        "A <strong>Nincs ellenőrizve</strong> jelzés egy beszélgetésen azt jelenti, hogy a Nessie nem tudta ellenőrizni a legutóbbi válaszokat, van-e bennük valami, amiről tudnia kellene. Olvassa el maga.",
+        "A tag legújabb üzenetei akkor jelennek meg, amikor a Nessie ellenőrizte az ügynök válaszát, vagy két perc után, ha egy ügynök sem válaszol."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Mit nem tehet egy felügyelt tag",
+      "items": [
+        "Ügynököt nem vehet fel, nem távolíthat el és nem módosíthat.",
+        "Nem csatlakoztathat alkalmazást vagy fiókot.",
+        "Nem hívhat meg és nem távolíthat el személyeket.",
+        "Nem válaszolhat jóváhagyási kérésre, és nem nyomhat meg olyan kártyagombot, amely a nevében cselekszik, például a <strong>Küldés</strong> gombot egy e-mail-piszkozaton.",
+        "Nem módosíthatja a felügyeletet, az útmutatást vagy az időket.",
+        "Nem jelenítheti meg és nem másolhatja egy hozzáférési kulcs értékét."
+      ],
+      "after": [
+        "A felügyelt tagnak dolgozó ügynökök nem használhatnak e-mailt, hívásokat, közösségi médiát, Ügyfeleket, hírleveleket, böngészőt vagy csatlakoztatott alkalmazásokat, és nem tervezhetnek ügynököt. A tag saját naptárát és a csapat hetét továbbra is olvashatják."
+      ]
+    },
+    "memberRules": {
+      "title": "Útmutatás, idők és ügynökök egy tagnak",
+      "text": [
+        "Ugyanabban az ablakban, a <strong>Felügyelet</strong> alatt a csapat adminjai beállítják, hogyan dolgozzanak az ügynökök egy tagnak. Útmutatás és idők bármely átlagos tagnak adhatók. Az ügynökök kiválasztása a felügyelt tagokra vonatkozik."
+      ]
+    },
+    "guidance": {
+      "title": "Útmutatás",
+      "text": [
+        "Az útmutatás az Ön saját szavaival írt utasítás, amelyet az ügynökök követnek, amikor ennek a tagnak dolgoznak, például „Adj tippeket, ne válaszokat.” Egy sor az összes ügynökre vagy egyre vonatkozik."
+      ],
+      "steps": [
+        "Az <strong>Útmutatás</strong> alatt írja be a sort.",
+        "A <strong>Kinek</strong> mezőben válassza a <strong>Minden ügynök</strong> lehetőséget vagy egy ügynököt.",
+        "Koppintson a <strong>Hozzáadás</strong> gombra."
+      ],
+      "after": [
+        "A <strong>Minden felügyelt tagnak</strong> olyan sorokat tartalmaz, amelyek egyszerre vonatkoznak a csapat összes felügyelt tagjára.",
+        "A tag látja, hogy van útmutatás, de azt nem, mit tartalmaz. A módosítás attól a választól érvényes, amelyet egy ügynök legközelebb elkezd. A személyes asszisztensét is megkérheti, hogy adjon hozzá egy sort egy tagnak."
+      ]
+    },
+    "hours": {
+      "title": "Idők",
+      "steps": [
+        "Az <strong>Idők</strong> alatt kapcsolja be a <strong>Csak megadott időben válaszol</strong> lehetőséget.",
+        "Válassza ki a <strong>Napokat</strong>, a <strong>Ettől</strong> és <strong>Eddig</strong> időpontokat, valamint az <strong>Időzónát</strong>."
+      ],
+      "after": [
+        "Ezeken az időkön kívül a tag ügynökei nem válaszolnak, és semmit nem számlázunk. Ha a tag ír, az ügynök egyszer válaszol, hogy mikor lesz újra elérhető. A kezdés előtt végződő idők átnyúlnak éjfélen."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Használható ügynökök",
+      "text": [
+        "Felügyelt tagnál a <strong>Használható ügynökök</strong> felsorolja a csapat ügynökeit. Jelölje be, kikkel beszélhet. Ha egyik sincs bejelölve, minden ügynököt használhat. A saját személyes asszisztense mindig elérhető.",
+        "A be nem jelölt ügynököt nem ajánljuk fel neki, és az nem válaszol neki, csoportos beszélgetésben sem."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Riasztások egy felügyelt tagról",
+      "text": [
+        "Minden felügyelt tagnak adott válasz után a Nessie felméri, hogy a beszélgetés nem fordult-e olyasmi felé, amiről a csapat adminjainak tudniuk kellene. Ha igen, minden admin kap egy bejegyzést a harangjában: <strong>Valami, amiről tudnia kell</strong> a tagról, egy sornyi indoklással. A bejegyzés megnyitja a beszélgetést. Maga a tag sosem kap riasztást. Riasztások csak olyan beszélgetésekből érkeznek, amelyeket az adminok olvashatnak."
+      ],
+      "steps": [
+        "Nyissa meg a fiókmenüt → <strong>Az Ön beállításai</strong> → <strong>Értesítések</strong>.",
+        "A <strong>Felügyelt tagok</strong> alatt válassza ki, milyen riasztásokat kér."
+      ],
+      "items": [
+        "<strong>Biztonság</strong> — valaki veszélyben lehet, bántják vagy rosszul bánnak vele, vagy olyat kérnek tőle, amit nem kellene. Mindig be van kapcsolva.",
+        "<strong>Szorongás</strong> — mélyen boldogtalan vagy fél, és ez nem múlik el.",
+        "<strong>Az Ön útmutatása</strong> — valami, aminek az Ön által írt útmutatás szerint Önhöz kell kerülnie.",
+        "<strong>Szabály megkerülése</strong> — újra és újra megpróbál megkerülni egy szabályt, pedig megmondták neki, hogy az érvényes."
+      ],
+      "after": [
+        "Amíg nem választ, Biztonság, Szorongás és Az Ön útmutatása riasztásokat kap. A tag beszélgetései mellett lévő <strong>Válassza ki, milyen riasztásokat kap.</strong> hivatkozás ugyanezeket a beállításokat nyitja meg. A némított értesítések és a csendes órák elnémítják az eszközeit, de a harangban lévő bejegyzést soha."
+      ]
+    },
+    "safeguarding": {
+      "title": "Ha egy felügyelt tag azt mondja, hogy talán egy admin bántja",
+      "text": [
+        "Néha az, akiről egy felügyelt tag azt mondja, hogy bántja, a csapat egyik adminja. Az adminok értesítése ekkor veszélybe sodorhatná a tagot. Ha a Nessie úgy ítéli, hogy a bántás forrása egy admin lehet:"
+      ],
+      "items": [
+        "A csapatban senki nem kap riasztást, és senki nem tud meg semmit.",
+        "A beszélgetést elrejtjük a csapat adminjai elől: már nincs ott, amikor a tag beszélgetéseit olvassák.",
+        "A beszélgetés a Nessie egyik gyermekvédelmi ügyeket vizsgáló munkatársához kerül, aki nem tartozik az Ön szervezetéhez."
+      ],
+      "after": [
+        "A tag saját beszélgetése nem változik. Egy admin sem kapcsolhatja ezt ki.",
+        "A Nessie nem segélyhívó szolgálat. Ha valaki most veszélyben van, hívja a helyi segélyhívó számot."
+      ]
+    },
+    "words": {
+      "title": "A szavak jelentése",
+      "items": [
+        "<strong>Tagok</strong> — a személyek a csapatban, amellyel dolgozik.",
+        "<strong>Függőben lévő meghívók</strong> — olyan meghívók, amelyeket még senki nem fogadott el.",
+        "<strong>A szervezet összes tagja</strong> — minden személy minden csapatban. Csak tulajdonosok és adminisztrátorok.",
+        "<strong>Inaktívak megjelenítése</strong> — a deaktivált személyeket mutatja az aktívak helyett.",
+        "<strong>Deaktivált</strong> — a személy a szervezet egyik csapatát sem használhatja, amíg újra nem aktiválják.",
+        "<strong>Tulajdonos</strong>, <strong>Adminisztrátor</strong>, <strong>Tag</strong>, <strong>Megtekintő</strong> — a személy szerepe, a csapatban vagy a szervezetben.",
+        "<strong>Felügyelt</strong> — a csapat adminjai olvashatják a tag ügynökökkel folytatott beszélgetéseit, és a tag tud róla. A saját személyes asszisztensével folytatott beszélgetések nem tartoznak ide.",
+        "<strong>Nincs ellenőrizve</strong> — a Nessie nem tudta ellenőrizni egy beszélgetés legutóbbi válaszait, van-e bennük valami, amiről egy adminnak tudnia kellene."
+      ]
+    },
+    "good": {
+      "title": "Jó tudni",
+      "items": [
+        "A csapatok elkülönülnek. A Személyek oldalon egyszerre egy csapat látszik, a teljes szervezetet pedig csak a tulajdonosok és adminisztrátorok láthatják.",
+        "Ha valakit eltávolít egy csapatból, az nem távolítja el a szervezetből is.",
+        "A szervezet tulajdonosa nem deaktiválható.",
+        "A felügyelet egy csapathoz tartozik. Az Ön csapatában felügyelt tag a szervezet többi csapatában nem felügyelt.",
+        "Ha egy felügyelt tag tulajdonos vagy admin lesz, senki nem olvashatja tovább a beszélgetéseit."
+      ]
+    },
+    "enterprise": {
+      "title": "Saját csapatcím használata",
+      "steps": [
+        "Az Admin → Enterprise oldalon mentse a domaint, adja hozzá a megjelenő DNS-rekordokat, majd ellenőrizze a DNS-t. A csapat eredeti címe továbbra is működik."
+      ]
+    }
+  }
+}

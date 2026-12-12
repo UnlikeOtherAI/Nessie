@@ -7,19 +7,25 @@
 import type { InferenceResult, ProviderMessage } from '@nessie/runtime'
 import { classifyError, resolveRecovery, type RetryBudget } from './error-classification.js'
 import { isInferenceAbortedError } from './inference-abort.js'
-import { trimConversationToFit } from './context-management.js'
 
 const MAX_ATTEMPTS = 3
-const MAX_OVERFLOW_TRIM_ATTEMPTS = 2
+// The real window is a provider maximum: two condensations that still leave
+// the request too large mean it cannot fit at all.
+const MAX_OVERFLOW_RECOVERIES = 2
 
-export const callInferenceWithRetry = async (
+export const callInferenceWithRetry = async <Result extends InferenceResult>(
   messages: ProviderMessage[],
-  runInference: (msgs: ProviderMessage[]) => Promise<InferenceResult>,
+  runInference: (msgs: ProviderMessage[]) => Promise<Result>,
   retryBudget: RetryBudget,
-  overflowTrimTarget: number,
-): Promise<InferenceResult> => {
+  /**
+   * The request was larger than the model's real window: the caller saves the
+   * run's work log and plan and condenses with its note, in place, before the
+   * same call is asked again. Never a silent trim.
+   */
+  recoverOverflow: () => Promise<void>,
+): Promise<Result> => {
   let lastError: unknown
-  let trimAttempts = 0
+  let overflowRecoveries = 0
 
   for (let attempt = 0; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
@@ -32,6 +38,11 @@ export const callInferenceWithRetry = async (
       if (isInferenceAbortedError(error)) {
         throw error
       }
+      // A personal attempt its computer accepted, with an unknown outcome, is not
+      // sent again: the computer may still be working on it. Root run usage that
+      // could not be counted is metering only and never stops a retry.
+      if (error instanceof Error
+        && (error as Error & { rootInferenceUsageUnknown?: boolean }).rootInferenceUsageUnknown) throw error
       const reason = classifyError(error)
       const recovery = resolveRecovery(reason, attempt, retryBudget)
 
@@ -42,16 +53,15 @@ export const callInferenceWithRetry = async (
       }
 
       if (recovery.action === 'compact_and_retry') {
-        // Emergency path only: the provider rejected the request as too large
-        // even though compaction runs between iterations. Truncate hard rather
-        // than spend another model call inside a failing request.
-        if (trimAttempts >= MAX_OVERFLOW_TRIM_ATTEMPTS) {
+        // The provider, or the pre-dispatch capacity check, found the request
+        // larger than the real window even though the run condenses before it
+        // gets there. Credit exhaustion never reaches here: it classifies first
+        // and fails the run as funding admission requires.
+        if (overflowRecoveries >= MAX_OVERFLOW_RECOVERIES) {
           throw new Error('Context overflow: unable to compact messages further')
         }
-        trimAttempts += 1
-        const trimmed = trimConversationToFit(messages, overflowTrimTarget)
-        messages.length = 0
-        messages.push(...trimmed)
+        overflowRecoveries += 1
+        await recoverOverflow()
         continue
       }
 
@@ -59,18 +69,9 @@ export const callInferenceWithRetry = async (
         throw error
       }
 
-      if (recovery.action === 'surface_error') {
-        return {
-          correlationId: undefined,
-          finishReason: 'error',
-          invocations: [],
-          model: '',
-          outputText: recovery.userMessage,
-          provider: 'openai',
-          requestId: '',
-          toolCalls: [],
-        }
-      }
+      // Failure handling persists a display key and ends the run as failed.
+      // A provider refusal must never become a synthetic model answer.
+      if (recovery.action === 'surface_error') throw error
 
       throw error
     }

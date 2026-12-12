@@ -114,10 +114,9 @@ export const withoutAuditFilters = (current: URLSearchParams): URLSearchParams =
 
 /** The address of Security's audit log narrowed to one filter — an entry's doorways. */
 export const auditLogPath = (filter: Partial<Record<AuditTextFilter, string>>): string => {
-  const params = new URLSearchParams()
+  const params = new URLSearchParams({ tab: 'audit' })
   for (const [name, value] of Object.entries(filter)) {
     if (value) params.set(name, value)
   }
-  const search = params.toString()
-  return `/admin/security${search ? `?${search}` : ''}`
+  return `/admin/security?${params.toString()}`
 }

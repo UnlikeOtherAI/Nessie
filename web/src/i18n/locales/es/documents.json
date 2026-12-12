@@ -1,0 +1,427 @@
+{
+  "intro": "Documentos es donde tu equipo guarda lo que escribe: planes, notas, spreadsheets, wireframes y cada archivo que subas. Las personas y los agentes trabajan en los mismos documentos, con las mismas reglas de acceso, y cada cambio se guarda como una versión a la que puedes volver.",
+  "sections": {
+    "find": {
+      "title": "Dónde encontrarlo",
+      "items": [
+        "<strong>Documentos</strong> en la barra de la izquierda abre Documentos para el equipo en el que estás. En un teléfono es <strong>Documentos</strong> en la barra inferior.",
+        "Los documentos de un proyecto también están en el proyecto: abre <strong>Proyectos</strong>, elige el proyecto y abre <strong>Documentos</strong>.",
+        "Los documentos propios de un agente están en <strong>Agentes</strong> dentro de Documentos.",
+        "Un enlace que alguien te envíe a un documento lo abre directamente, si tienes permiso para verlo."
+      ]
+    },
+    "before": {
+      "title": "Antes de empezar",
+      "text": [
+        "No hay nada que configurar. Cada persona tiene <strong>Mis documentos</strong> desde el principio, y cada proyecto tiene su propia carpeta. Solo ves los documentos del equipo en el que estás; cambia de equipo para ver los de otro."
+      ]
+    },
+    "browse": {
+      "title": "Explora tus documentos",
+      "text": [
+        "La columna de la izquierda enumera los lugares donde viven los documentos. Abre uno y sus carpetas y documentos aparecen a su lado. Elige cómo verlos con <strong>Vista</strong> en la barra de herramientas:"
+      ],
+      "items": [
+        "<strong>Columnas</strong> — cada carpeta se abre en una nueva columna a la derecha, así siempre ves de dónde vienes.",
+        "<strong>Árbol</strong> — cada carpeta en un único árbol a la izquierda, con el documento abierto a su lado.",
+        "<strong>Lista</strong> — una carpeta cada vez, con la fecha de modificación, el tamaño y el tipo de cada elemento."
+      ],
+      "after": [
+        "Para abrir un documento desde el árbol de documentos o el menú <strong>Documentos</strong> de un proyecto, haz clic o tócalo una vez.",
+        "<strong>Ordenar</strong> ordena una carpeta por nombre, fecha de modificación, fecha de creación, tamaño o tipo. La franja inferior cuenta lo que hay en la carpeta y muestra cuánto del almacenamiento de tu organización está en uso."
+      ]
+    },
+    "search": {
+      "title": "Busca un documento",
+      "steps": [
+        "Abre <strong>Buscar</strong> en la barra superior y escribe al menos dos caracteres.",
+        "Elige <strong>Texto completo</strong> para buscar las palabras que has introducido o <strong>Semántica</strong> para incluir coincidencias por significado cuando esté disponible.",
+        "Abre un documento de los resultados de <strong>Conocimiento</strong>. La búsqueda usa el equipo seleccionado y tus permisos de acceso."
+      ],
+      "after": [
+        "Si falta un archivo subido en los resultados, haz clic derecho en su fila y abre <strong>Obtener información</strong>. <strong>Se puede buscar</strong> indica si Nessie lo ha indexado o por qué no ha podido hacerlo."
+      ]
+    },
+    "places": {
+      "title": "Recientes, Compartidos conmigo, Mis documentos, Tablas, Agentes y espacios",
+      "items": [
+        "<strong>Recientes</strong> — lo que tú y tu equipo editasteis más recientemente, lo más nuevo primero.",
+        "<strong>Compartidos conmigo</strong> — documentos que otras personas compartieron directamente contigo. El número a su lado los cuenta.",
+        "<strong>Mis documentos</strong> — tus propios documentos. Solo los ves tú, y quienes tú decidas.",
+        "<strong>Tablas</strong> — las listas de tu equipo con una columna para cada dato, separadas de las carpetas. Consulta <tables>tablas</tables>.",
+        "<strong>Proyectos</strong> — una carpeta por cada proyecto en el que estás. La ve todo el proyecto. Los propietarios y administradores de la organización también pueden leer las carpetas de los proyectos del equipo seleccionado sin unirse al proyecto.",
+        "<strong>Agentes</strong> — los documentos que guarda cada agente. Las personas que pueden ver al agente pueden leerlos.",
+        "<strong>Espacios</strong> — carpetas compartidas para un grupo de personas, como una para toda la empresa."
+      ]
+    },
+    "spaces": {
+      "title": "Crea un espacio",
+      "text": [
+        "Un espacio es una carpeta compartida con su propio acceso. Úsalo para documentos que pertenecen a un grupo y no a un solo proyecto ni a una sola persona."
+      ],
+      "steps": [
+        "Abre Documentos y elige <strong>Nuevo</strong> → <strong>Espacio…</strong>, o pulsa <strong>+</strong> junto a <strong>Espacios</strong> en el árbol.",
+        "Ponle un <strong>Nombre</strong>.",
+        "Elige su <strong>Visibilidad</strong>. <strong>Organización</strong> lo abre a todo el equipo, y <strong>Proyecto</strong> a todos los de un proyecto. Los espacios <strong>Privado</strong>, <strong>Equipo</strong> y <strong>Canal</strong> solo están abiertos a las personas y agentes que añadas.",
+        "Marca los <strong>Agentes</strong> que deban poder leer y escribir en él.",
+        "Pulsa <strong>Crear espacio</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Cambia quién está en un espacio",
+      "text": [
+        "Abre el espacio y pulsa <strong>Compartir y ajustes</strong> (el botón de controles de la barra de herramientas), o elige <strong>Compartir y ajustes…</strong> en su menú. Allí cambias su nombre, su descripción y su visibilidad, añades o quitas a las <strong>Personas con acceso</strong> y a los <strong>Agentes con acceso</strong>, y activas <strong>Restringir la edición</strong> para que solo las personas que enumeres puedan cambiar algo; los demás pueden seguir leyendo. Cada cambio se guarda al hacerlo."
+      ]
+    },
+    "create": {
+      "title": "Crea un documento, un spreadsheet, una tabla o un wireframe",
+      "steps": [
+        "Abre la carpeta donde debe ir.",
+        "Pulsa <strong>Nuevo</strong> y elige <strong>Carpeta</strong>, <strong>Documento</strong>, <strong>Spreadsheet</strong>, <strong>Tabla</strong>, <strong>Wireframe</strong> o <strong>Subir…</strong>.",
+        "Escribe un título. Un documento nuevo se abre en el editor; un spreadsheet o un wireframe se abren listos para usar."
+      ],
+      "after": [
+        "Hacer clic derecho en una parte vacía de una carpeta ofrece las mismas opciones. Una carpeta vacía también muestra botones para las que van en ella.",
+        "Una tabla no se guarda en la carpeta: se abre en <strong>Tablas</strong>, y la que se crea en la carpeta de un proyecto pertenece a ese proyecto."
+      ]
+    },
+    "write": {
+      "title": "Escribe y publica un documento",
+      "steps": [
+        "Abre el documento y pulsa <strong>Editar</strong>.",
+        "Escribe. Los títulos, las listas, las tablas, los enlaces y las imágenes funcionan, y tus cambios se guardan mientras escribes.",
+        "Pulsa <strong>Publicar</strong> cuando esté listo para otros, o guárdalo como borrador. Pulsa <strong>Listo</strong> para dejar de editar."
+      ],
+      "items": [
+        "Puedes publicar documentos normales desde la sección Documentos de un agente de tu propiedad, según las reglas de aprobación de tu organización. En la conversación, abre la tarjeta de aprobación para ver si se publicó la versión revisada. Si el documento cambió o tu acceso terminó, la tarjeta explica por qué se detuvo la publicación. Revisa el documento y tu acceso antes de pedir una nueva revisión.",
+        "<strong>Borradores.</strong> Un documento marcado como <strong>Borrador</strong> todavía no está publicado. La búsqueda solo lo encuentra cuando lo está.",
+        "<strong>Etiquetas.</strong> Escribe etiquetas bajo el texto; una coma o un espacio convierte cada una en una marca con la que puedes encontrar documentos.",
+        "<strong>Enlaces entre documentos.</strong> Escribe <strong>[[</strong> y el inicio de un título para enlazar otro documento. Si todavía no existe, Nessie ofrece crearlo. Un documento enumera los documentos que lo enlazan bajo <strong>Enlazado desde</strong>.",
+        "<strong>Adjuntos.</strong> <strong>Añadir adjunto</strong>, al final de un documento, añade un archivo a él sin ponerlo en la carpeta.",
+        "<strong>Asistente.</strong> El botón <strong>Asistente</strong>, arriba a la derecha, abre un agente junto al documento. Lee el documento en el que estás y puede editarlo por ti, mediante el mismo Editar y guardar que usas tú."
+      ]
+    },
+    "files": {
+      "title": "Sube archivos y ábrelos",
+      "steps": [
+        "Abre una carpeta y elige <strong>Nuevo</strong> → <strong>Subir…</strong>, o arrastra archivos desde tu ordenador a la carpeta.",
+        "Sigue el progreso de la subida en la parte inferior de la carpeta. Puedes subir hasta 500 archivos, y 5 GB, a la vez."
+      ],
+      "items": [
+        "<strong>Vistas previas.</strong> Los PDF, las imágenes, el vídeo, el audio y los archivos de texto se abren en Documentos. Otros archivos de Office, libros y archivos largos se abren como una vista previa de texto legible y con búsqueda; descarga el archivo para conservar su diseño original.",
+        "<strong>Documentos de Word.</strong> Sube un archivo .docx para importar su texto y estructura básica a un documento de Nessie editable. El formato puede variar. El archivo original seguirá disponible para descargar, incluso después de editar el documento.",
+        "<strong>Spreadsheets.</strong> Un archivo .xlsx, .csv o .tsv subido se convierte en un spreadsheet que puedes editar aquí. Consulta <spreadsheets>Spreadsheets</spreadsheets>.",
+        "<strong>Archivos de texto.</strong> Los archivos Markdown, HTML y de texto plano pueden editarse en su sitio con <strong>Editar Markdown</strong>, <strong>Editar HTML</strong> o <strong>Editar archivo de texto</strong>.",
+        "<strong>Una versión nueva de un archivo.</strong> Si editas un archivo en otra aplicación, elige <strong>Subir nueva versión…</strong> en el menú del archivo y selecciona el archivo revisado. Su enlace y su historial de versiones permanecen con él.",
+        "<strong>Archivos comprimidos.</strong> Un .zip u otro archivo comprimido muestra su contenido con <strong>Ver contenido del archivo</strong>. <strong>Descomprimir</strong> lo coloca en una carpeta nueva a su lado. Puedes conservar el ZIP para descargarlo más adelante. El archivo original sigue en su sitio después de descomprimirlo."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Guarda un archivo de una conversación",
+      "steps": [
+        "Abre el archivo adjunto en la conversación y pulsa <strong>Guardar en Documentos</strong>.",
+        "Elige una carpeta en la que puedas escribir. El archivo guardado adopta las reglas de acceso de esa carpeta, así que comprueba quién puede leerlo antes de guardarlo."
+      ]
+    },
+    "htmlMockups": {
+      "title": "Maquetas en HTML",
+      "text": [
+        "Sube un archivo HTML independiente si ya tienes una página diseñada. Elige un wireframe para esbozar varias páginas que comparten componentes; sus páginas se escriben en YAML. Un agente puede editar cualquiera de los dos por ti.",
+        "Documentos muestra las maquetas HTML y los wireframes en un panel de vista previa integrado. Un archivo HTML tiene tres vistas: <strong>Vista previa</strong> muestra la página, <strong>Código</strong> muestra su HTML en un editor y <strong>Lado a lado</strong> muestra ambos, con la página actualizándose mientras escribes. Elige <strong>Teléfono</strong> para ver la página con el ancho de un teléfono.",
+        "Para cambiar el texto sin tocar el código, pulsa <strong>Editar texto</strong> en Vista previa y escribe en la página. Todo lo que cambies, en la página o en el código, se guarda según avanzas, y al salir del archivo se cierra esa versión. JavaScript permanece desactivado hasta que actives <strong>Vista previa interactiva</strong>, que ejecuta un archivo HTML independiente para que puedas probar sus controles.",
+        "Para que un agente cambie la página, escribe lo que quieres en el chat que hay junto a ella. En una pantalla ancha el chat está abierto a la izquierda; <strong>Chat</strong> lo oculta o lo muestra. La conversación es privada para ti. El agente guarda cada cambio como una versión nueva, y la ven todas las personas que puedan abrir el archivo.",
+        "Cuando otras personas tienen abierto el archivo, sus fotos aparecen en la barra de encima, junto con el nombre de quien lo esté cambiando, incluido el agente. Sus cambios aparecen a medida que se guardan. Si se escribe al mismo tiempo, se conservan ambos cambios; si cambiaste las mismas palabras, se quedan los tuyos y los de la otra persona siguen en el historial de versiones.",
+        "Para actualizar una maqueta existente, elige <strong>Subir nueva versión…</strong> en el menú del archivo y selecciona el HTML revisado. El enlace y el historial de versiones se conservan."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframes",
+      "text": [
+        "Elige <strong>Nuevo</strong> → <strong>Wireframe</strong> para hacer un boceto de un sitio web o una aplicación. Sigue los enlaces de la vista previa o usa <strong>Archivos</strong> para saltar a una página. Cambiar <strong>Estilo del wireframe</strong> a <strong>Tarjetas</strong> o <strong>Líneas</strong> lo cambia para todas las personas que abran el wireframe.",
+        "Pulsa <strong>Editar con el agente</strong> y describe qué debe cambiar. La conversación es privada para ti. Los cambios guardados aparecen para todas las personas que puedan abrir el wireframe."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Importar un paquete de wireframe",
+      "text": [
+        "Para mover una copia, elige <strong>Descargar .wf.zip</strong>. En la carpeta de destino, elige <strong>Nuevo</strong> → <strong>Subir…</strong> y selecciona el paquete. El wireframe importado se puede editar e incluye sus componentes compartidos."
+      ]
+    },
+    "versions": {
+      "title": "Vuelve a una versión anterior",
+      "steps": [
+        "Abre el menú del documento y elige <strong>Historial de versiones</strong>, o pulsa el botón del reloj en la parte inferior de un documento abierto.",
+        "Elige una versión. Las dos columnas muestran lo que decía y lo que dice el documento ahora, con las diferencias marcadas.",
+        "Pulsa <strong>Restaurar como nueva versión</strong> para recuperarla. El texto actual también permanece en el historial, así que no se pierde nada."
+      ],
+      "after": [
+        "<strong>Nombrar esta versión…</strong>, en el menú de edición de un documento, pone un nombre a la versión actual, para que la lista siga teniendo sentido un mes después. El historial de un archivo te permite descargar cualquier versión anterior."
+      ]
+    },
+    "comments": {
+      "title": "Comentarios y notas",
+      "items": [
+        "Los <strong>comentarios</strong> aparecen debajo del documento. Escribe en <strong>Añadir un comentario…</strong>, responde, reacciona y <strong>Resuelve</strong> un hilo cuando esté terminado; <strong>Reabrir</strong> lo devuelve.",
+        "Las <strong>notas</strong> pertenecen a un pasaje. Selecciona un texto y pulsa <strong>Añadir nota</strong>; el pasaje permanece resaltado. Si alguien elimina después ese texto, la nota permanece en la lista, marcada como huérfana."
+      ],
+      "after": [
+        "Los agentes leen y pueden escribir comentarios y notas, así que puedes dejar una nota para un agente sobre la frase exacta a la que te refieres."
+      ]
+    },
+    "sharing": {
+      "title": "Quién puede ver qué",
+      "text": [
+        "El lugar donde vive un documento decide quién puede verlo. Abre <strong>Ver información</strong>, o <strong>Compartir…</strong> en su menú, para ver la respuesta para cualquier documento con palabras sencillas."
+      ],
+      "items": [
+        "<strong>Mis documentos</strong> — solo tú, y quienes compartas un documento contigo.",
+        "<strong>Documentos de un proyecto</strong> — todos los del proyecto. Para cambiar quién los ve, cambia los miembros del proyecto; no hay un compartir aparte.",
+        "<strong>Un espacio</strong> — las personas que permiten su visibilidad y sus ajustes.",
+        "<strong>Los documentos de un agente</strong> — las personas que pueden ver a ese agente."
+      ]
+    },
+    "share": {
+      "title": "Comparte un documento desde Mis documentos",
+      "steps": [
+        "Haz clic derecho en el documento, archivo o carpeta y elige <strong>Compartir…</strong>.",
+        "Elige una persona en <strong>Añadir una persona…</strong>.",
+        "Elige <strong>Puede ver</strong> para que pueda leerlo y descargarlo, o <strong>Puede editar</strong> para que también pueda cambiarlo.",
+        "Pulsa <strong>Listo</strong>. Lo ve de inmediato en <strong>Compartidos conmigo</strong>; nadie tiene que aprobarlo."
+      ],
+      "after": [
+        "Quien puede editar tu documento todavía no puede compartirlo, moverlo, publicarlo ni eliminarlo. Sus cambios se guardan como versiones con su nombre, y tú las publicas. Al compartir una carpeta se incluyen las incorporaciones posteriores. Gestiona el acceso desde el equipo al que pertenece el documento. Los destinatarios solo ven los documentos y los nombres de las carpetas a los que tienen acceso. Los documentos compartidos no aparecen en la búsqueda de la otra persona.",
+        "Si compartes un documento directamente con alguien, un objetivo que se ejecute en su nombre podrá leer el texto mientras siga teniendo acceso al documento compartido. La persona destinataria puede leer la respuesta guardada en la conversación del objetivo mientras el documento siga compartido y tenga acceso a las demás fuentes."
+      ]
+    },
+    "links": {
+      "title": "Envía un enlace",
+      "text": [
+        "<strong>Copiar enlace</strong> en el menú de un documento copia su dirección. <strong>Compartir enlace</strong>, arriba de un documento abierto, hace lo mismo, y en un teléfono abre la hoja de compartir del propio teléfono. La persona destinataria necesita iniciar sesión y ya tener acceso."
+      ]
+    },
+    "publicLinks": {
+      "title": "Compartir un documento por enlace",
+      "text": [
+        "Comparte un documento o archivo con alguien que no tenga una cuenta de Nessie. Puedes compartir un documento de equipo o de proyecto que puedas abrir y editar, o un documento tuyo en <strong>Mis documentos</strong>, si tu equipo permite compartir por enlace. Los documentos sensibles y los documentos privados de un agente no se pueden compartir de esta manera."
+      ],
+      "steps": [
+        "En Documentos o en los archivos de un agente, haz clic con el botón derecho en el archivo y elige Compartir.",
+        "Limita las descargas (tres de forma predeterminada), fija una fecha de caducidad o permite el acceso a todos con el enlace o a un solo destinatario. Este debe introducir un código recibido por correo. El enlace caduca una hora después de la primera descarga.",
+        "Crea el enlace y cópialo o envíalo por correo. El destinatario abre la página y pulsa Descargar. Puedes dejar de compartir desde el mismo cuadro de diálogo."
+      ],
+      "after": [
+        "Un enlace puede mostrar versiones posteriores del documento. Deja de abrirse si el documento se archiva, se elimina o se marca como sensible. Mover el documento a otro equipo revoca el enlace.",
+        "Un propietario o administrador de la organización puede abrir <strong>Seguridad</strong> → <strong>Compartir documentos</strong> en el equipo seleccionado. Desactivar allí el uso compartido de enlaces bloquea los enlaces existentes mientras el ajuste esté desactivado. Para retirar permanentemente una URL concreta, elige <strong>Dejar de compartir</strong> para ese enlace. Volver a compartir el documento crea una URL nueva."
+      ]
+    },
+    "organise": {
+      "title": "Renombra, mueve y elimina",
+      "text": [
+        "Haz clic derecho en cualquier documento o carpeta —o pulsa su botón <strong>⋯</strong>, o mantenlo pulsado en una pantalla táctil— para ver su menú."
+      ],
+      "items": [
+        "<strong>Renombrar</strong> (F2) cambia su nombre en el sitio.",
+        "<strong>Mover a…</strong> abre un selector de carpetas. También puedes arrastrar elementos sobre una carpeta. Si el movimiento cambiaría quién puede verlo, Nessie te dice quién lo verá después y pregunta antes.",
+        "<strong>Eliminar</strong> pide confirmación una vez para un documento o una carpeta pequeña. Eliminar una carpeta con más contenido dentro, o varios elementos a la vez, pide una segunda confirmación, porque elimina todo lo que contiene para todos. Eliminar no se puede deshacer."
+      ]
+    },
+    "bulk": {
+      "title": "Descarga, mueve o elimina varios a la vez",
+      "steps": [
+        "Abre la carpeta real y pulsa <strong>Seleccionar documentos</strong>. En un teléfono, comprueba su menú <strong>Más</strong>. Desde <strong>Últimos</strong> o <strong>Compartidos conmigo</strong>, ve primero a la carpeta del elemento.",
+        "Marca los elementos que quieras, o <strong>Seleccionar todo</strong>.",
+        "Pulsa <strong>Descargar ZIP</strong>, <strong>Mover a…</strong> o <strong>Eliminar</strong>."
+      ],
+      "after": [
+        "Puedes descargar los elementos que puedes leer. Para moverlos o eliminarlos necesitas acceso de escritura. Si no se puede mover o eliminar un elemento, puedes volver a intentar los elementos sin terminar desde la misma carpeta.",
+        "Un ZIP contiene hasta 500 elementos y 60 MiB. Incluye el contenido de las carpetas seleccionadas que puedes leer. Los documentos llegan como Markdown o HTML, las hojas de cálculo como .xlsx, los wireframes como .wf.zip y los archivos en su formato original. Si la selección es demasiado grande, descárgala en lotes más pequeños."
+      ]
+    },
+    "phone": {
+      "title": "En tu teléfono",
+      "text": [
+        "Documentos funciona igual en un teléfono. Las carpetas se abren de una en una; <strong>Nuevo</strong> → <strong>Subir…</strong> añade fotos y archivos del teléfono a la carpeta en la que estás, y <strong>Compartir enlace</strong> envía un documento a través de la hoja de compartir del teléfono."
+      ]
+    },
+    "download": {
+      "title": "Descarga un archivo en tu dispositivo",
+      "steps": [
+        "Abre un archivo subido desde <strong>Documentos</strong> o los <strong>Documentos</strong> de un proyecto y pulsa <strong>Descargar</strong>. También puedes elegir <strong>Descargar</strong> en el menú de fila del archivo.",
+        "En la aplicación de Android, elige una carpeta de destino. En la aplicación de iPhone o iPad, elige <strong>Guardar en Archivos</strong> en la hoja para compartir. En un navegador, el archivo pasa por las descargas del navegador."
+      ],
+      "after": [
+        "Si la aplicación te pide actualizarla para descargar, instala la actualización o abre Nessie en el navegador. Para archivos de más de 64 MiB, usa el navegador."
+      ]
+    },
+    "project": {
+      "title": "Los documentos de un proyecto",
+      "text": [
+        "Cada proyecto tiene su propia carpeta de documentos, que se muestra en el proyecto bajo <strong>Documentos</strong> y en Documentos bajo <strong>Proyectos</strong>. Es la misma carpeta en ambos sitios. Todos los del proyecto pueden leer y escribir en ella, y también los agentes que trabajan en el proyecto. <strong>Tablas</strong>, en la parte superior, enumera las tablas que pertenecen al proyecto."
+      ]
+    },
+    "linkedTickets": {
+      "title": "Ver los tickets vinculados a un documento",
+      "text": [
+        "Un ticket puede vincular documentos y carpetas desde su sección <strong>Documentos</strong>; consulta <boards>Tableros y tickets</boards>. Cada documento vinculado muestra entonces esos tickets en <strong>Tickets vinculados</strong>, debajo de su texto.",
+        "El mismo tipo de lista aparece en otros dos sitios. En un ticket, <strong>Presentado en</strong> muestra los mensajes en los que un agente lo presentó. En la página de un cliente, en Clientes, <strong>Tickets</strong> muestra los tickets creados a partir de sus conversaciones."
+      ],
+      "steps": [
+        "Abre el documento y desplázate por debajo de su texto.",
+        "Elige un ticket para abrirlo en su tablero. <strong>Atrás</strong> te devuelve al documento."
+      ],
+      "after": [
+        "Solo ves los tickets que puedes abrir, y solo mientras el proyecto del ticket pueda leer el documento. Los demás tickets se omiten y no se cuentan. <strong>Mostrar más tickets</strong> carga los siguientes."
+      ]
+    },
+    "activity": {
+      "title": "Ver qué cambió en un documento",
+      "text": [
+        "Bajo su texto, cada documento tiene un grupo <strong>Actividad</strong>. Responde a una sola pregunta: qué cambió y quién lo cambió."
+      ],
+      "steps": [
+        "Abra el documento y desplácese por debajo de su texto.",
+        "Pulse <strong>Actividad</strong> para mostrar la lista, de lo más reciente a lo más antiguo: cuándo se creó el documento, cada versión guardada con su autor y nota, y los cambios de nombre, movimientos, archivados, restauraciones y publicaciones.",
+        "Pulse <strong>Mostrar más</strong> para ver cambios anteriores."
+      ],
+      "after": [
+        "Las versiones guardadas y la creación permanecen mientras exista el documento. Los cambios de nombre, movimientos, archivados y publicaciones se conservan 31 días, y la lista indica desde qué fecha puede responder. Una lista recortada lo dice; nunca parece completa."
+      ]
+    },
+    "agents": {
+      "title": "Agentes y documentos",
+      "text": [
+        "Los agentes usan Documentos como lo hacen las personas, y nunca ven más de lo que tienen permitido: un agente lee un espacio solo cuando la visibilidad o los ajustes del espacio le dan entrada."
+      ]
+    },
+    "agentsRead": {
+      "title": "Pide a un agente que lea o escriba",
+      "text": [
+        "En una conversación, pide a un agente que busque, lea, resuma o escriba un documento. Busca entre los documentos que puede leer, los abre y responde a partir de ellos. Cuando escribe un documento nuevo, una ventana muestra el texto a medida que el agente lo escribe; pulsa <strong>Ocultar</strong> para seguir trabajando mientras termina, o <strong>Detener — no se guarda nada</strong> para cancelarlo. Cuando se guarda, <strong>Abrir documento</strong> te lleva a él."
+      ]
+    },
+    "agentsReview": {
+      "title": "Revisa lo que cambió un agente",
+      "text": [
+        "Un documento que redactó un agente se marca como <strong>Borrador del agente</strong>, y la barra de herramientas de la carpeta muestra <strong>Necesita revisión</strong> con el número que espera. Abre uno y pulsa <strong>Revisar cambios</strong> para ver qué cambió, <strong>Solicitar cambios</strong> para indicárselo al agente en un comentario, o <strong>Publicar</strong>. Cada edición que hace un agente es una versión, así que siempre puedes restaurar una anterior."
+      ]
+    },
+    "agentsLive": {
+      "title": "Mira quién está en un documento",
+      "text": [
+        "Cuando otros —personas o agentes— tienen abierto el mismo documento o el mismo spreadsheet, sus imágenes aparecen en la parte superior, y su posición en el texto queda marcada. Pasa el cursor sobre una imagen para ver dónde están."
+      ]
+    },
+    "triggers": {
+      "title": "Avisa a un agente cuando cambie un documento",
+      "text": [
+        "Un agente puede revisar los documentos de un proyecto cada vez que alguien los guarda: comprobar un contrato, actualizar un resumen o avisar a un canal de lo que cambió."
+      ],
+      "steps": [
+        "En los Documentos de un proyecto, o en un espacio que todos en la organización pueden ver, haz clic derecho en una carpeta, documento o archivo y elige <strong>Avisar a un agente cuando esto cambie…</strong>.",
+        "Elige el agente y el canal donde informa.",
+        "Elige qué lo despierta: documentos, archivos o ambos, en <strong>Cada guardado</strong> o solo en <strong>Una publicación</strong>.",
+        "Define la <strong>Ventana de calma</strong>: cuánto espera el agente tras el primer guardado, para que una ráfaga de ediciones se convierta en una sola revisión.",
+        "Escribe las <strong>Instrucciones</strong> del agente y guarda."
+      ],
+      "after": [
+        "El documento muestra entonces <strong>Enviado a</strong> el agente para revisión, y <strong>Revisado por</strong> él una vez que lo ha mirado; <strong>Abrir hilo de revisión</strong> en su menú abre la conversación. Puedes pausarlo o cambiarlo en <strong>Admin</strong> → <strong>Automatizaciones</strong>. El agente nunca se despierta por sus propias ediciones, y los spreadsheets no lo despiertan."
+      ]
+    },
+    "sync": {
+      "title": "Guarda una copia en tu ordenador",
+      "text": [
+        "Con la aplicación Nessie Computer, una carpeta de tu propio ordenador puede guardar una copia de los documentos de tu equipo que se mantiene sincronizada en ambos sentidos. Consulta <folderSync>Sincronizar documentos con tu ordenador</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Qué significan las palabras",
+      "items": [
+        "<strong>Borrador</strong> — todavía no publicado. La búsqueda lo encuentra una vez publicado.",
+        "<strong>Borrador del agente</strong> — un agente lo escribió o lo cambió, y una persona todavía no lo ha revisado.",
+        "<strong>Necesita revisión</strong> — borradores de agentes en esta carpeta que te esperan.",
+        "<strong>Buscable</strong> — la búsqueda puede encontrarlo. <strong>Indexando…</strong> significa que se está leyendo; <strong>No indexado</strong> indica por qué no puede encontrarse.",
+        "<strong>Puede ver</strong> / <strong>Puede editar</strong> — lo que puede hacer alguien con quien lo compartiste.",
+        "<strong>Sincronizado con</strong> — una copia de estos documentos se guarda en un ordenador."
+      ]
+    },
+    "good": {
+      "title": "Conviene saber",
+      "items": [
+        "Los documentos pertenecen a un solo equipo. Nada de otro equipo aparece aquí, tampoco para los propietarios y administradores de la organización.",
+        "Un documento eliminado no se puede restaurar. Uno archivado desaparece de su carpeta, pero sus versiones se conservan.",
+        "Los agentes siguen el mismo acceso que las personas. Un agente que no puede entrar en un espacio no puede leer lo que hay en él, pida quien lo pida.",
+        "Las aplicaciones de IA conectadas, como ChatGPT y Claude, pueden leer y editar tus documentos como si fueras tú. Consulta <connect>Conectar ChatGPT y Claude</connect>."
+      ]
+    },
+    "research": {
+      "title": "Investigar con DeepWater",
+      "text": [
+        "Abre <strong>Investigación</strong> junto al cuadro de mensaje de una conversación o hilo de respuestas, o en <strong>Documentos</strong>. Si no está disponible, sigue las instrucciones de configuración; un propietario o administrador de la organización puede activarla para el equipo."
+      ],
+      "steps": [
+        "Introduce tu pregunta y el contexto y planifica con DeepWater. Responde al planificador para concretar los capítulos. Revisa sus propuestas antes de empezar.",
+        "Elige la profundidad de investigación, el detalle de los capítulos y el idioma del informe. Los ajustes avanzados incluyen calidad de búsqueda, idiomas de las fuentes, antigüedad y estilo de escritura. La profundidad determina el esfuerzo de investigación; el detalle de los capítulos no fija un número exacto de palabras. Los cambios se envían con tu siguiente respuesta o al iniciar.",
+        "Elige un informe completo o solo un resumen e inicia la investigación. La tarjeta se actualiza en la conversación. Puedes abrir un resumen guardado mientras se redacta el informe completo. Abre el resultado en Documentos para revisar las citas, o descarga el informe y las fuentes."
+      ],
+      "items": [
+        "Cancelar solicita que se detenga; espera la confirmación. Una investigación detenida no se puede reanudar. Reintentar la importación vuelve a guardar un resultado existente, sin repetir la investigación. Si ha cambiado tu acceso, sigue las instrucciones para iniciar una nueva investigación.",
+        "Tu encargo sin iniciar es privado. La publicación en research.deepwater.live está desactivada por defecto; activarla hace público el informe terminado.",
+        "En Detalle del informe, Disertación selecciona capítulos exhaustivos con una redacción más extensa y revisión de las pruebas. Puede tardar más y no tiene una extensión fija. La profundidad de investigación sigue siendo independiente. Solo resumen omite el informe final, incluso con Disertación. Dejar que DeepWater elija devuelve ambas opciones de detalle al planificador."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Documentos en la vista Columnas: Explorar, Mis documentos y la carpeta Spring menu launch, una al lado de otra.",
+      "caption": "Columnas: cada carpeta se abre junto a la que dejaste atrás."
+    },
+    "tree": {
+      "alt": "Documentos en la vista Árbol, con el documento Plan de lanzamiento abierto junto al árbol de carpetas.",
+      "caption": "Árbol: cada carpeta a la izquierda, el documento abierto a la derecha."
+    },
+    "list": {
+      "alt": "La vista Lista de una carpeta, con la fecha de modificación, el tamaño y el tipo de cada elemento.",
+      "caption": "Lista: una carpeta, con fechas, tamaños y tipos."
+    },
+    "newSpace": {
+      "alt": "El diálogo Crear un espacio con Nombre, las opciones de Visibilidad y Agentes.",
+      "caption": "Crear un espacio: un nombre, quién puede verlo y qué agentes pueden trabajar en él."
+    },
+    "newMenu": {
+      "alt": "El menú Nuevo: Carpeta, Documento, Spreadsheet, Wireframe y Subir.",
+      "caption": "Nuevo añade una carpeta, un documento, un spreadsheet o un wireframe, o sube archivos."
+    },
+    "archive": {
+      "alt": "El contenido de un archivo comprimido listado en un diálogo, con un botón Descomprimir.",
+      "caption": "Mira dentro de un archivo comprimido y luego descomprímelo en una carpeta a su lado."
+    },
+    "versions": {
+      "alt": "Historial de versiones que compara una versión anterior del Plan de lanzamiento con la actual.",
+      "caption": "El historial de versiones marca lo que cambió. Restaurar como nueva versión trae una anterior de vuelta."
+    },
+    "share": {
+      "alt": "El diálogo Compartir de Plan de lanzamiento, con una persona que puede editar.",
+      "caption": "Comparte desde Mis documentos: elige una persona y si puede ver o editar."
+    },
+    "menu": {
+      "alt": "El menú de un documento: Abrir, Editar, Ver información, Compartir, Historial de versiones, Renombrar, Mover a, Copiar enlace y Eliminar.",
+      "caption": "Haz clic derecho en cualquier documento o carpeta para ver su menú."
+    },
+    "select": {
+      "alt": "Seleccionar elementos en una carpeta, con dos elementos marcados y los botones Descargar ZIP, Mover a y Eliminar.",
+      "caption": "Seleccionar documentos: descarga un ZIP, mueve o elimina varios a la vez."
+    },
+    "phoneFolder": {
+      "alt": "Una carpeta de documentos en un teléfono.",
+      "caption": "Una carpeta en un teléfono."
+    },
+    "phoneDocument": {
+      "alt": "Un documento abierto en un teléfono, con Compartir enlace arriba y Editar abajo.",
+      "caption": "Un documento en un teléfono, con Compartir enlace."
+    },
+    "project": {
+      "alt": "Los Documentos de un proyecto, con sus carpetas en el menú del proyecto y una carpeta vacía lista para archivos.",
+      "caption": "Los Documentos de un proyecto: la misma carpeta que en Documentos, dentro del proyecto."
+    }
+  }
+}

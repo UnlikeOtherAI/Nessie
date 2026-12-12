@@ -13,7 +13,7 @@ import { withSweepLock, type SweepLockClient, type SweepLockPool } from '../src/
  * the lock is a Postgres fact a fake cannot have, so it is proved against real
  * Postgres in `packages/runtime/test/sweep-lock-pool-postgres.test.ts` (the
  * package that owns a `pg` `Pool`) and, at the caller level, in
- * `worker/test/db/registry-sync-lock.test.ts`.
+ * `packages/mcp-manage/test/owned-catalog-postgres.test.ts`.
  */
 
 type Recorder = {

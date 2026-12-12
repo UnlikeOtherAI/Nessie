@@ -26,8 +26,8 @@ test('a pill with no tone is muted', () => {
 })
 
 test('the two sizes are the only padding and type scales on offer', () => {
-  assert.match(render(), /px-2\.5 py-1 text-\[11px\]/)
-  assert.match(render({ size: 'sm' }), /px-2 py-0\.5 text-\[10px\]/)
+  assert.match(render(), /px-2\.5 py-1 text-xs leading-4/)
+  assert.match(render({ size: 'sm' }), /px-2 py-0\.5 text-\[11px\] leading-4/)
 })
 
 test('a pill is an inline chip whatever its tone or size', () => {
@@ -44,14 +44,14 @@ test('the two radii are the capsule and the 4px chip, capsule by default', () =>
   assert.doesNotMatch(chip, /\brounded-full\b/)
 })
 
-// Casing is one decision, not three: a shouted label needs the tracking to stay
-// readable and the weight to survive being small, and a sentence-case chip that
-// inherited either would render as wide-tracked bold prose it never had.
+// Casing is one decision, not three: an uppercase label takes a modest tracking
+// and the weight that lets it survive being small, and a sentence-case chip that
+// inherited either would render as tracked bold prose it never had.
 test('an uppercase pill carries the transform, the tracking and the weight', () => {
   const html = render()
   assert.match(html, /\buppercase\b/)
   assert.match(html, /\bfont-semibold\b/)
-  assert.match(html, /tracking-\[0\.16em\]/)
+  assert.match(html, /tracking-\[0\.04em\]/)
 })
 
 test('a sentence-case pill carries none of the three', () => {

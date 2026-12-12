@@ -1,0 +1,164 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "To måder at skrive til mange kunder uden, at nogen skriver den samme besked fyrretyve gange. En <strong>outreach-batch</strong> er én kort besked til alle på en kontaktliste, på én sms- eller mailkanal, kontrolleret og sendt én gang. <strong>Udbakken</strong> rummer beskeder, en agent skrev til hver person for sig, fx en introduktion til hver café, den fandt, og du kontrollerer dem én ad gangen.",
+      "En person gennemgår og sender eller planlægger hvert batch eller hver Outbox-besked i Kunder. Til en designet mail til en hel liste skal du bruge et <newsletters>nyhedsbrev</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du det",
+    "items": [
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> lister hver batch, med <strong>Ny batch</strong> øverst.",
+      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Skabeloner</strong> rummer formuleringer, dit team genbruger.",
+      "Åbn en kontaktliste under <strong>Kontakter</strong>, og tryk på <strong>Besked til denne liste…</strong> for at starte en batch til den. På en smal skærm står den under <strong>Mere</strong>.",
+      "<strong>Clients</strong> › <strong>Udbakke</strong> sidder over indbakken: <strong>Til gennemgang</strong>, <strong>Planlagt</strong>, <strong>Hos agenten</strong>, <strong>Sendt</strong> og <strong>Sprunget over</strong>.",
+      "Når en agent har forberedt beskeder, har dens kort i din samtale <strong>Gennemgå i udbakken</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "En aktiv tekst- eller mailkanal i dit valgte team. Hvis du vil sende, skal du have tilladelse til at svare i eller administrere kanalen. Se <channels>Kundekanaler</channels>.",
+      "Kanaladministratorer og organisationsejere eller administratorer kan opsætte batches og redigere skabeloner. Teammedlemmer kan læse dem. Afsendelse kræver stadig adgang til kanalen.",
+      "En kontaktliste med de personer, du vil nå. Se <lists>Kontakter og CRM</lists>.",
+      "For marketingbeskeder skal samtykke være bekræftet på hver persons post. Personer uden samtykke udelades. Hvis et batch skal oversættes, skal dit team have opsat oversættelse."
+    ]
+  },
+  "batch": {
+    "title": "Send en besked til en liste",
+    "steps": [
+      "Gå til <strong>Clients</strong> › <strong>Outreach</strong>, og tryk på <strong>Ny batch</strong>.",
+      "Giv den et <strong>Navn</strong>. Kun dit team ser det.",
+      "Under <strong>Send fra</strong> vælger du kanalen, og under <strong>Til</strong> kontaktlisten.",
+      "Vælg <strong>Formål</strong>. <strong>Markedsføring</strong> når kun personer, hvis samtykke til markedsføring er bekræftet. <strong>Service</strong> er til noget, folk skal vide, fx en lukning, og når aldrig nogen, der svarede STOP.",
+      "Vælg en skabelon, eller vælg <strong>Skriv min egen besked</strong>. En mail kræver også et <strong>Emne</strong>. Tilføj et felt som fornavn for at tilpasse beskeden. En person, der mangler et obligatorisk felt, udelades.",
+      "Tryk på <strong>Opret kladde</strong>. Batch-siden åbner og gemmer hver ændring, du laver.",
+      "For at nå hver person på deres eget sprog, slå <strong>Oversæt for hver person</strong> til. Under <strong>Hvornår</strong> vælger du <strong>Så snart jeg trykker på Send</strong> eller <strong>På et tidspunkt jeg vælger</strong>.",
+      "Tryk på <strong>Gennemgå…</strong>. Nessie læser listen og viser, hvem der får den, hvem der ikke gør og hvorfor, én prøve på hvert sprog og den anslåede pris.",
+      "Tryk på <strong>Send til … personer</strong>, eller <strong>Planlæg til … personer</strong>, hvis du valgte et tidspunkt."
+    ],
+    "after": [
+      "Beskeder går ud et par stykker i minuttet, og du kan forlade siden. Hver er en almindelig samtale, så et svar havner i Clients-indbakken, markeret med den batch, det kom fra."
+    ],
+    "figure": {
+      "alt": "Dialogen Gennemgå og send for en batch med dens kanal, modtagere, de personer, der er udeladt, og en prøvebesked på hvert sprog.",
+      "caption": "Gennemgå viser præcis, hvad hvert sprog siger, og hvem der er udeladt, før noget går ud."
+    }
+  },
+  "approval": {
+    "title": "Godkend et batch, som en agent har foreslået",
+    "steps": [
+      "Hvis agenten foreslår et batch, modtager den kanaladministrator, der er valgt til at godkende det, et kort i samtalen eller i sin <strong>Personlige assistent</strong>-samtale, hvis administratoren ikke kan åbne rummet.",
+      "Åbn kortet som denne administrator. Vent på, at målgruppen indlæses, og kontrollér derefter ordlyden, eksemplerne og hvem der modtager det. Tryk på <strong>Send</strong> for at godkende det gennemgåede batch, eller på <strong>Annuller</strong> for at afvise det.",
+      "Hvis listen eller kladden er ændret, skal du gennemgå den aktuelle version før afsendelse. Åbn batchen fra det løste kort for at kontrollere leveringen. Hvis kortet siger, at det gennemgåede batch ikke kunne sendes, skal du åbne batchen og gennemgå den igen."
+    ]
+  },
+  "delivery": {
+    "title": "Følg en batch, mens den sendes",
+    "text": [
+      "Åbn batchen fra <strong>Batches</strong>. Siden tæller, hvad der blev sendt, besvaret, mislykkedes, ikke sendt og ubekræftet, og <strong>Modtagere</strong> lister hver person med, hvad der skete. <strong>Vis modtagere</strong> indsnævrer listen, og en række åbner den persons samtale.",
+      "Hvis SMS-kreditten slipper op, skal du bruge <strong>Fyld op</strong> og trykke på <strong>Genoptag</strong>. Hvis den oprindelige afsender mistede adgangen, kan en person, der kan sende fra kanalen, trykke på <strong>Genoptag</strong>. Siden viser tidspunktet for at prøve igen, når udbyderen beder Nessie om at sænke tempoet, eller kanalen midlertidigt er utilgængelig.",
+      "Hvis du vil stoppe et batch, der allerede sendes, skal du vælge <strong>Mere</strong> › <strong>Stop afsendelse</strong>. Beskeder, der allerede er afleveret til udbyderen, kan stadig blive færdige. Hvis du vil stoppe et planlagt batch, før det starter, skal du vælge <strong>Mere</strong> › <strong>Annuller batch</strong>. Opret et nyt batch, hvis du vil sende en anden ordlyd."
+    ]
+  },
+  "templates": {
+    "title": "Hold formuleringer i skabeloner",
+    "steps": [
+      "Gå til <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Skabeloner</strong>, og tryk på <strong>Ny skabelon</strong>.",
+      "Udfyld <strong>Navn</strong>, <strong>Hvad den er til</strong> og <strong>Skrevet først på</strong>, og tryk derefter på <strong>Opret skabelon</strong>.",
+      "Skriv formuleringen for hver kanal. En sms kan være op til 1.600 tegn; en mail har et emne og en besked.",
+      "Tryk på <strong>Tilføj et sprog</strong>, eller brug <strong>Oversæt…</strong> på det første sprog, for at tilføje de andre.",
+      "Til WhatsApp åbner du formuleringens menu og vælger <strong>Indsend til godkendelse</strong>. Meta tjekker hver WhatsApp-formulering, før den kan åbne en samtale."
+    ],
+    "after": [
+      "En skabelon kan også indsættes i et svar i indbakken med <strong>Indsæt skabelon</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Kontrollér, hvad en agent har forberedt",
+    "steps": [
+      "Få en kanaladministrator til at føje din delte agent til mailkanalen med <strong>På anmodning</strong> eller til SMS-kanalen med <strong>Hjælper, når den bliver spurgt</strong>. Bed agenten i en samtale om at forberede beskeder til gennemgang.",
+      "Agenten poster et kort, der siger, hvor mange den forberedte. Tryk på <strong>Gennemgå i udbakken</strong>, eller åbn <strong>Clients</strong> › <strong>Udbakke</strong> › <strong>Til gennemgang</strong>.",
+      "Åbn en besked. Beskeden kommer først, med hvem den er til, og hvem den er fra. Under den viser <strong>Hvorfor denne besked</strong>, hvorfor agenten valgte dem, hvad den fandt, og beviset.",
+      "Færdig med en del af begrundelsen? Tryk på dens overskrift for at folde den sammen. Den forbliver foldet for hver besked, du åbner på denne enhed; tryk igen for at åbne den.",
+      "Vælg en tilsluttet postkasse, du må sende fra for teamet, under <strong>Fra</strong> i en mail. Rediger eller tilføj adresser under <strong>Til</strong>, og tryk på <strong>Cc</strong> for at sende en kopi til andre. Adskil adresser med kommaer. Her kan du vælge din private postkasse. Kun du kan sende fra den. Når du beder om udkast, kan du angive din private mailadresse som afsender. Agenten beholder den valgte afsender, når du sender et udkast tilbage til rettelse.",
+      "Redigér emnet eller teksten, hvis du vil. <strong>Fortryd mine rettelser</strong> sætter agentens version tilbage.",
+      "Tryk på <strong>Send mail</strong> eller <strong>Send sms</strong>, eller <strong>Planlæg…</strong> for at sende den senere. Den næste besked åbner."
+    ],
+    "after": [
+      "I Udbakke → Sendt kan du filtrere mails efter resultat. Kontaktens samtaler viser returnerede mails og årsagen.",
+      "Sporing af åbninger er slået til. Slå den fra ved beskedens overskrift for én mail eller i kundeindstillingerne for hele teamet. Under Sendt vises tidspunktet for billedets indlæsning. Mailprogrammet kan hente det automatisk.",
+      "Ikke rigtigt? <strong>Send tilbage til agent…</strong> beder om en omskrivning med din note. Markér indstillingen for at medtage hver ventende besked fra den samme anmodning, eller bed i din note om at tjekke alle de andre i batchen; når din feedback fastsætter en generel regel for indholdet, gemmer agenten den regel til fremtidige henvendelser og tjekker også de øvrige ventende kladder. <strong>Spring over</strong> lægger en til side; <strong>Gennemgå igen</strong> henter den tilbage.",
+      "For at opsætte en agent, der researcher en liste af virksomheder og forbereder en besked til hver, se <salesAgent>Opsæt en salgsresearch-agent</salesAgent>.",
+      "Alle i teamet kan læse Udbakken. At sende en besked kræver en person, der besvarer dens kanal. At redigere, springe over og sende tilbage kræver det samme, eller at du er den, der bad agenten om beskederne. Alle andre ser hver besked med linjen <strong>Du kan læse disse beskeder. Én, der besvarer denne kanal, kan ændre og sende dem.</strong>",
+      "Når du beder en agent om beskeder i Udbakken, kan den bruge alt, du selv kan læse, herunder din direkte samtale med den og dokumenter, kun du kan åbne. Alle i teamet kan læse Udbakken, så tjek hvad beskederne siger. Ved en plan eller en anden automatisk kørsel bruger agenten kun det, hele teamet kan læse.",
+      "En agent på kanalen læser også Udbakken, i hver liste: hvad der venter på gennemgang, hvad der er planlagt, hvad der er sendt, og hvad der er sprunget over. For en sendt besked ser den, om den er leveret og læst, og om kunden har skrevet siden."
+    ],
+    "figure": {
+      "alt": "Udbakken med en liste over forberedte mails til gennemgang og en åben ved siden af: mailen først, derefter hvorfor agenten valgte den person.",
+      "caption": "Hver forberedt besked bærer agentens begrundelser og beviser, så du kan beslutte hurtigt."
+    }
+  },
+  "followUp": {
+    "title": "Forbered et svar i Outbox",
+    "steps": [
+      "Åbn kundens samtale i <strong>Kunder</strong>. Vælg mail- eller SMS-svarskanalen, og skriv dit svar.",
+      "For en berettiget samtale skal du trykke på <strong>Forbered i Outbox</strong>. Det åbner kladden under <strong>Til gennemgang</strong>, hvor du kan kontrollere den, før du sender.",
+      "Hvis Nessie siger, at kladden måske allerede findes, skal du trykke på <strong>Kontrollér forberedt kladde</strong>. Hvis samtalen er ændret, skal du læse den seneste besked og kontrollere dit svar, før du prøver igen."
+    ],
+    "after": [
+      "Hvis knappen ikke er tilgængelig, skal du kontrollere, at du har skrevet et svar, udfyldt alle skabelonfelter og fjernet eventuelle vedhæftede filer."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Kladde",
+        "meaning": "En batch under opsætning. Intet sendes."
+      },
+      {
+        "term": "Foreslået",
+        "meaning": "En agent skrev batchen og venter på, at en person godkender den."
+      },
+      {
+        "term": "Planlagt",
+        "meaning": "Batchen sendes på det viste tidspunkt. Annullering afslutter batchen."
+      },
+      {
+        "term": "Sender",
+        "meaning": "Beskeder går ud et par stykker i minuttet."
+      },
+      {
+        "term": "Pauset",
+        "meaning": "Afsendelsen stoppede. Siden siger, om den venter på dig, eller om den fortsætter af sig selv."
+      },
+      {
+        "term": "Ikke sendt",
+        "meaning": "En person på listen blev udeladt, med årsagen: svarede STOP, intet samtykke, intet nummer eller en batch inden for de seneste 24 timer."
+      },
+      {
+        "term": "Ubekræftet",
+        "meaning": "Udbyderen tog beskeden, men sagde aldrig, om den kom frem. Den sendes ikke igen, så ingen får den to gange."
+      },
+      {
+        "term": "Til gennemgang",
+        "meaning": "En forberedt besked, der venter på en person i Udbakken."
+      },
+      {
+        "term": "Hos agenten",
+        "meaning": "En besked, du sendte tilbage med en note, der venter på agentens omskrivning."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "En batch når højst 500 personer, og ingen får mere end én batch inden for 24 timer.",
+      "Markedsføringssms'er får en fravalgslinje, og markedsføringsmails et afmeldingslink, tilføjet for dig.",
+      "Du kan opsætte WhatsApp-batcher og få deres skabeloner godkendt, men WhatsApp-batcher leveres endnu ikke. Brug sms eller mail indtil videre.",
+      "Udbakken virker for sms- og mailkanaler. Den personlige assistent forbereder ikke udbakkebeskeder; en agent på kanalen gør."
+    ]
+  }
+}

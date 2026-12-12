@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Keep Help and Assistant open or closed across pages",
+  "changes": [
+    "The right-hand panel now remembers one open or closed state across all pages on this device, including after a reload.",
+    "Help stays selected when you move to another page with guidance. Assistant stays on Assistant. Leaving a design assistant shows the general page assistant.",
+    "Reopening the panel keeps your last choice instead of switching back to the design assistant."
+  ]
+}

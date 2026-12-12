@@ -1,0 +1,36 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000106",
+  "slug": "microsoft-teams",
+  "kind": "builtin",
+  "listing": {
+    "name": "nessie-builtin-microsoft-teams",
+    "displayName": "Microsoft Teams",
+    "vendor": "Microsoft",
+    "integration": "microsoft-365",
+    "authMethod": "oauth2",
+    "shortDescription": "Your agents read your Teams chats and channels, post when you approve, and make Teams call links.",
+    "longDescription": "Sign in with a Microsoft work or school account on the Microsoft 365 page and choose what agents may do. The agents you talk to can list your chats, teams and channels and read their recent messages, and post a message in a chat or a channel after you approve it. Your Personal Assistant can create a Teams meeting link, or start a call with one.\n\nReading channel messages needs your Microsoft 365 administrator to approve Nessie first. Your account is used only in your own conversations, when you ask.",
+    "websiteUrl": "https://teams.microsoft.com",
+    "primaryCategory": "communication",
+    "secondaryCategories": [
+      "productivity"
+    ],
+    "tags": [
+      "chat",
+      "channels",
+      "messages",
+      "video calls",
+      "meeting links",
+      "microsoft 365"
+    ],
+    "aliases": [
+      "microsoft teams",
+      "teams",
+      "ms teams",
+      "teams chat",
+      "teams meeting",
+      "office 365",
+      "microsoft 365"
+    ]
+  }
+}

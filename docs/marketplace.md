@@ -1,5 +1,8 @@
 # Marketplace and Agent Library
 
+Agent publication is implemented by the [Agent Store](standards/agent-store.md);
+this document remains the broader marketplace proposal.
+
 > **Status:** aspirational target-state design — not implemented in code.
 
 One marketplace. One library. MCP servers, API connectors, skills, workflow templates, and generated plugins all enter through the same marketplace/library flow. The marketplace is where you discover them. The library is where you manage what's installed. Agents consume assignable capabilities from the library, while workflows and plugins are installed, activated, and invoked by the platform.
@@ -1210,20 +1213,20 @@ Skills are building blocks. Workflow templates compose them into automated pipel
 ### Workflow Template API
 
 ```
-POST   /api/v1/workflows                       — create workflow template
-GET    /api/v1/workflows                       — list workflows
-GET    /api/v1/workflows/{id}                  — get workflow detail
-PATCH  /api/v1/workflows/{id}                  — update workflow
-DELETE /api/v1/workflows/{id}                  — archive workflow
+POST   /api/workflows                       — create workflow template
+GET    /api/workflows                       — list workflows
+GET    /api/workflows/{id}                  — get workflow detail
+PATCH  /api/workflows/{id}                  — update workflow
+DELETE /api/workflows/{id}                  — archive workflow
 
-POST   /api/v1/workflows/{id}/install          — create workflow installation
-GET    /api/v1/workflows/installations/{id}     — get installation detail
-POST   /api/v1/workflows/installations/{id}/activate  — enable materialized triggers
-POST   /api/v1/workflows/installations/{id}/pause     — disable materialized triggers
-POST   /api/v1/workflows/installations/{id}/run       — manual trigger (for testing)
+POST   /api/workflows/{id}/install          — create workflow installation
+GET    /api/workflow-installations/{id}     — get installation detail
+POST   /api/workflow-installations/{id}/activate  — enable materialized triggers
+POST   /api/workflow-installations/{id}/pause     — disable materialized triggers
+POST   /api/workflow-installations/{id}/run       — manual trigger (for testing)
 
-GET    /api/v1/workflows/installations/{id}/runs       — execution history
-GET    /api/v1/workflows/installations/{id}/runs/{rid} — specific run detail with step results
+GET    /api/workflow-installations/{id}/runs       — execution history
+GET    /api/workflow-installations/{id}/runs/{rid} — specific run detail with step results
 ```
 
 ## 9. Generated Plugins

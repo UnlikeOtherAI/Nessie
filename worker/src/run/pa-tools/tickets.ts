@@ -1,3 +1,7 @@
+import { throwTicketTransitionError } from './ticket-transition-errors.js'
+import { ticketLineFor, ticketLinesFor } from './ticket-display.js'
+import { assertPrivateTicketMoveColumn, privateTicketAuthorityFor } from './private-ticket-authority.js'
+import { boardColumnDisplayName } from '@nessie/schemas'
 import {
   archiveProjectDoneTasks,
   assignProjectTask,
@@ -6,13 +10,16 @@ import {
   listBoards,
   listTaskFieldDefinitions,
   listProjectTasks,
+  getProjectTask,
   createBoardSourceWriteBack,
   moveProjectTaskToColumn,
+  publishTaskUpdated,
   setProjectTaskIteration,
+  taskTeamScope,
   transitionProjectTask,
   updateProjectTask,
 } from '@nessie/team-admin'
-import { TaskLabelIdsSchema } from '@nessie/schemas'
+import { CreateTicketInputSchema, updateTicketInputSchemaFor } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -39,31 +46,27 @@ import {
 } from './ticket-hierarchy-lines.js'
 import { runTicketLabelCreateTool, runTicketLabelsReadTool } from './ticket-labels.js'
 import { postTicketListCard, presentedTicketListNote } from './ticket-list-card.js'
-import { throwIfHierarchyRefused, throwIfLabelRefused, throwIfSourceRefused, throwIfTypeRefused } from './ticket-refusals.js'
+import {
+  throwIfHierarchyRefused, throwIfLabelRefused, throwIfSourceRefused, throwIfTypeRefused, throwTaskCreateRefusal,
+} from './ticket-refusals.js'
 import {
   assertProjectWriteDestination,
   canTicketMemberReadRunDerived,
   IdSchema,
-  PrioritySchema,
+  ticketAudienceUserIds,
   TicketStatusSchema,
   projectFor,
   projectTicketFor,
   recordProjectRead,
   result,
-  ticketLine,
   ticketProjectIdFor,
 } from './ticket-context.js'
 
-/**
- * The write-back collaborator, built from the same registry the API uses so the
- * assistant reaches a provider exactly as a person's click does — and gets the
- * same refusal (personal-assistant-tools.md: a tool that does what a person
- * does by clicking calls the function that person's button calls).
- */
+/** The assistant reuses the API's provider write-back collaborator and refusals. */
 const writeBackFor = (context: BuiltinToolRuntimeContext) =>
   context.boardSourceEncryptionSecret
     ? createBoardSourceWriteBack({
-        prisma: context.prisma,
+        prisma: context.prisma, humanAuthority: context.humanAuthorityAdmission,
         encryptionSecret: context.boardSourceEncryptionSecret,
       })
     : undefined
@@ -84,10 +87,12 @@ export const runTicketListTool = async (
   const args = { ...parsed, projectId: ticketProjectIdFor(context, parsed.projectId) }
   const member = await resolveTicketMember(context)
   await projectFor(context, member, args.projectId)
-  const tickets = await listProjectTasks(context.prisma, member.organizationId, {
-    projectId: args.projectId,
-    status: args.status,
-  })
+  const privateWork = await privateTicketAuthorityFor(context)
+  const ownTicket = privateWork
+    ? await getProjectTask(context.prisma, privateWork.taskId, member.organizationId) : null
+  const tickets = privateWork
+    ? (ownTicket && (!args.status || ownTicket.status === args.status) ? [ownTicket] : [])
+    : await listProjectTasks(context.prisma, member.organizationId, { projectId: args.projectId, status: args.status })
   const readableTickets = await Promise.all(tickets.map(async (ticket) => ({
     readable: await canTicketMemberReadRunDerived(context, member, ticket.runId ?? null),
     ticket,
@@ -97,7 +102,7 @@ export const runTicketListTool = async (
     .filter(({ readable }) => readable)
     .map(({ ticket }) => ticket)
   const output = visibleTickets.length
-    ? `Tickets (${visibleTickets.length})\n${visibleTickets.map(ticketLine).join('\n')}`
+    ? `Tickets (${visibleTickets.length})\n${(await ticketLinesFor(context, member, visibleTickets)).join('\n')}`
     : 'No tickets in this project.'
   // Presenting is a second, visible act: the model reads the same list either
   // way, and a card appears only because it asked for one.
@@ -126,7 +131,7 @@ export const runTicketReadTool = async (
     'ticket_read',
     `ticketId=${ticketId}`,
     [
-      ticketLine(ticket),
+      await ticketLineFor(context, member, ticket),
       // A type is its board's, like a label: ticket_board_read lists that board's.
       ticketTypeLine(ticket),
       ...(await ticketEpicLines(context, member, ticket)),
@@ -141,6 +146,10 @@ export const runTicketReadTool = async (
         + `${ticket.labels.length ? ticket.labels.map((label) => `${label.name} (labelId=${label.id})`).join(', ') : 'none'}`,
       `Attachments: ${ticket.attachmentCount}`,
       `Comments: ${ticket.commentCount}`,
+      // How the ticket is judged done; their wording and links are one ticket_evals_read away.
+      `Evals: ${ticket.evalProgress
+        ? `${ticket.evalProgress.checked} of ${ticket.evalProgress.total} ticked (read them with ticket_evals_read)`
+        : 'none'}`,
       `iterationId=${ticket.iterationId ?? 'none'} storyPoints=${ticket.storyPoints ?? 'none'}`,
     ].join('\n'),
   )
@@ -157,21 +166,21 @@ export const runTicketBoardReadTool = async (
   const projectId = ticketProjectIdFor(context, BoardInput.parse(input).projectId)
   const member = await resolveTicketMember(context)
   await projectFor(context, member, projectId)
-  const boards = await withBoardTypes(context.prisma, await listBoards(context.prisma, {
-    id: projectId,
-    organizationId: member.organizationId,
-  }))
+  const privateWork = await privateTicketAuthorityFor(context)
+  const availableBoards = await listBoards(context.prisma, { id: projectId, organizationId: member.organizationId })
+  const boards = await withBoardTypes(context.prisma,
+    privateWork ? availableBoards.filter(board => board.id === privateWork.boardId) : availableBoards)
   recordProjectRead(context, member, projectId)
   const output = boards.length
     ? boards
         .map((board) =>
           [
-            `Board "${board.name}" | boardId=${board.id} style=${board.style}${
+            `Board "${board.name}" | boardId=${board.id}${
               board.isDefault ? ' (default)' : ''
             } — owns its own tickets`,
             ...board.columns.map(
               (column) =>
-                `  - ${column.name} (${column.category}) | columnId=${column.id} position=${column.position}`,
+                `  - ${boardColumnDisplayName(column)} (${column.category}) | columnId=${column.id} position=${column.position}`,
             ),
             ...formatBoardTypeLines(board.types),
           ].join('\n'),
@@ -181,43 +190,37 @@ export const runTicketBoardReadTool = async (
   return result('ticket_board_read', `projectId=${projectId}`, output)
 }
 
-const CreateInput = z.object({
-  projectId: IdSchema.optional(),
-  /** From `ticket_board_read`; absent lands the card on the default board. */
-  boardId: IdSchema.optional(),
-  title: z.string().trim().min(1),
-  purpose: z.string().optional(),
-  detail: z.string().optional(),
-  priority: PrioritySchema.optional(),
-  dueDate: z.coerce.date().optional(),
-  assigneeUserId: IdSchema.optional(),
-  assigneeAgentId: IdSchema.optional(),
-  labelIds: TaskLabelIdsSchema.optional(),
-  /** A type of the board the ticket lands on, from ticket_board_read. */
-  typeId: IdSchema.optional(),
-  /** An open epic of the board the ticket lands on. */
-  parentTicketId: IdSchema.optional(),
-})
-
+/**
+ * `ticket_create`. The arguments are the one input schema of the verb
+ * (`CreateTicketInputSchema` in `@nessie/schemas`), which `POST /api/v1/tasks` and
+ * `nessie_task_create` parse too; the model's schema is generated from it.
+ *
+ * The caller is settled before the ticket's project or board is read: who is
+ * asking, then the project the call names and this agent's reach into it, then
+ * whether what is written may be released to the project's readers.
+ */
 export const runTicketCreateTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const { parentTicketId, ...parsed } = CreateInput.parse(input)
-  const args = { ...parsed, projectId: ticketProjectIdFor(context, parsed.projectId) }
+  const args = CreateTicketInputSchema.parse(input)
+  const projectId = ticketProjectIdFor(context, args.projectId)
   const member = await resolveActingMember(context)
-  await projectFor(context, member, args.projectId)
+  await projectFor(context, member, projectId)
   await assertProjectWriteDestination(context, {
     organizationId: member.organizationId,
-    projectId: args.projectId,
-    taskUserIds: [args.assigneeUserId ?? null],
+    projectId,
+    taskUserIds: ticketAudienceUserIds(args),
   })
   const created = await createProjectTask(context.prisma, {
+    rosterDeps: { assuranceResolver: context.uoaAssuranceResolver },
     ...args,
+    projectId,
     actorContext: member.actorContext,
     organizationId: member.organizationId,
+    // A projectless ticket is in the run's team, like everything the run reads.
+    teamId: member.teamId,
     createdByUserId: member.userId,
-    parentTaskId: parentTicketId,
     parentReadable: parentReadableFor(context, member),
     assignmentAttention: createProjectTaskAssignmentAttention,
     ...ticketEventAuthorFor(context),
@@ -237,47 +240,30 @@ export const runTicketCreateTool = async (
         }
       : {}),
   })
-  if ('error' in created) {
-    throwIfLabelRefused(created)
-    throwIfTypeRefused(created)
-    throwIfHierarchyRefused(created)
-    const message =
-      created.error === 'PROJECT_NOT_FOUND' ||
-      created.error === 'ITERATION_NOT_FOUND' ||
-      created.error === 'BOARD_NOT_FOUND'
-        ? 'Project, board or iteration not found.'
-        : 'Assignee or owner is not available to you.'
-    throw new Error(message)
-  }
+  if ('error' in created) return throwTaskCreateRefusal(created)
+  // A new ticket reaches every open board of its team, as one made at a screen
+  // does (`POST /api/v1/tasks`).
+  await publishTaskUpdated(context.realtimeTransport, [await taskTeamScope(context.prisma, {
+    organizationId: member.organizationId, taskId: created.id, fallbackTeamId: member.teamId,
+  })], created.id, created.status)
   return result(
     'ticket_create',
-    `projectId=${args.projectId} title="${args.title}"`,
-    `Created ticket\n${ticketLine(created)}`,
+    `projectId=${projectId} title="${args.title}"`,
+    `Created ticket\n${await ticketLineFor(context, member, created)}`,
   )
 }
 
-const UpdateInput = z.object({
-  ticketId: IdSchema,
-  title: z.string().trim().min(1).optional(),
-  purpose: z.string().nullable().optional(),
-  detail: z.string().nullable().optional(),
-  priority: PrioritySchema.optional(),
-  dueDate: z.coerce.date().nullable().optional(),
-  storyPoints: z.number().int().min(0).nullable().optional(),
-  fieldValues: z.record(z.string(), z.unknown()).optional(),
-  labelIds: TaskLabelIdsSchema.optional(),
-  /** A type of the ticket's board; null clears it. */
-  typeId: IdSchema.nullable().optional(),
-  /** An epic of the ticket's board; null takes it out of its epic. */
-  parentTicketId: IdSchema.nullable().optional(),
-})
+const UpdateTarget = z.object({ ticketId: IdSchema })
+const BuiltinUpdateTicketFieldsSchema = updateTicketInputSchemaFor('builtin')
 
 export const runTicketUpdateTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const { ticketId, parentTicketId, ...rest } = UpdateInput.parse(input)
-  const fields = { ...rest, ...(parentTicketId === undefined ? {} : { parentTaskId: parentTicketId }) }
+  const { ticketId } = UpdateTarget.parse(input)
+  const rawFields = { ...input }
+  delete rawFields.ticketId
+  const fields = BuiltinUpdateTicketFieldsSchema.parse(rawFields)
   if (Object.keys(fields).length === 0) {
     throw new Error('Provide at least one ticket field to update.')
   }
@@ -286,15 +272,17 @@ export const runTicketUpdateTool = async (
   await assertProjectWriteDestination(context, {
     organizationId: member.organizationId,
     projectId: ticket.projectId!,
-    taskUserIds: [ticket.assigneeUserId, ticket.ownerUserId],
+    taskUserIds: ticketAudienceUserIds(ticket),
   })
   const updated = await updateProjectTask(
     context.prisma,
     {
+      rosterDeps: { assuranceResolver: context.uoaAssuranceResolver },
       taskId: ticketId,
       organizationId: member.organizationId,
       fields,
       actorId: member.userId,
+      actorContext: member.actorContext,
       parentReadable: parentReadableFor(context, member),
       ...ticketEventAuthorFor(context),
       ...(context.modelClient
@@ -332,7 +320,7 @@ export const runTicketUpdateTool = async (
     }
     throw new Error('Ticket not found.')
   }
-  return result('ticket_update', `ticketId=${ticketId}`, `Updated ticket\n${ticketLine(updated)}`)
+  return result('ticket_update', `ticketId=${ticketId}`, `Updated ticket\n${await ticketLineFor(context, member, updated)}`)
 }
 
 const FieldsInput = z.object({ projectId: IdSchema })
@@ -387,6 +375,7 @@ export const runTicketAssignTool = async (
     context.prisma,
     {
       taskId: args.ticketId,
+      rosterDeps: { assuranceResolver: context.uoaAssuranceResolver },
       assigneeUserId: args.assigneeUserId,
       assigneeAgentId: args.assigneeAgentId,
       organizationId: member.organizationId,
@@ -403,7 +392,7 @@ export const runTicketAssignTool = async (
   return result(
     'ticket_assign',
     `ticketId=${args.ticketId}`,
-    `Assigned ticket\n${ticketLine(assigned)}`,
+    `Assigned ticket\n${await ticketLineFor(context, member, assigned)}`,
   )
 }
 
@@ -418,6 +407,7 @@ export const runTicketMoveTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = MoveInput.parse(input)
+  await assertPrivateTicketMoveColumn(context, args.columnId)
   const member = await resolveTicketMember(context)
   await projectTicketFor(context, member, args.ticketId)
   const moved = await moveProjectTaskToColumn(
@@ -428,6 +418,7 @@ export const runTicketMoveTool = async (
       position: args.position,
       organizationId: member.organizationId,
       actorId: member.userId,
+      actorContext: member.actorContext,
       ...ticketEventAuthorFor(context),
     },
     writeBackFor(context),
@@ -443,11 +434,9 @@ export const runTicketMoveTool = async (
     }
     throw new Error('Ticket not found.')
   }
-  return result(
-    'ticket_move',
+  return result('ticket_move',
     `ticketId=${args.ticketId} columnId=${args.columnId}`,
-    // An epic and its tickets share a board, so a ticket moved to another one left its epic.
-    `Moved ticket\n${ticketLine(moved)}${moved.leftEpicId ? `\nIt left its epic (ticketId=${moved.leftEpicId}), which stays on its own board.` : ''}`,
+    `Moved ticket\n${await ticketLineFor(context, member, moved)}${moved.leftEpicId ? `\nIt left its epic (ticketId=${moved.leftEpicId}), which stays on its own board.` : ''}`,
   )
 }
 
@@ -466,15 +455,15 @@ export const runTicketTransitionTool = async (
     organizationId: member.organizationId,
     actorId: member.userId,
     ...ticketEventAuthorFor(context),
-  })
+  }, writeBackFor(context))
   if ('error' in changed) {
-    if (changed.error === 'NOT_FOUND') throw new Error('Ticket not found.')
-    throw new Error(`Cannot transition this ticket from ${changed.from ?? 'its current status'} to ${args.status}.`)
+    throwIfSourceRefused(changed)
+    return throwTicketTransitionError(changed, args.status)
   }
   return result(
     'ticket_transition',
-    `ticketId=${args.ticketId} status=${args.status}`,
-    `Changed ticket status\n${ticketLine(changed)}`,
+    `ticketId=${args.ticketId} status=${changed.status}`,
+    `Changed ticket status\n${await ticketLineFor(context, member, changed)}`,
   )
 }
 
@@ -501,7 +490,7 @@ export const runTicketIterationSetTool = async (
   return result(
     'ticket_iteration_set',
     `ticketId=${args.ticketId}`,
-    `Updated ticket iteration\n${ticketLine(updated)}`,
+    `Updated ticket iteration\n${await ticketLineFor(context, member, updated)}`,
   )
 }
 

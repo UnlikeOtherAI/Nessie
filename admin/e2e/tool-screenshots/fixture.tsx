@@ -55,7 +55,7 @@ const agentRecord = {
   visibility: 'team',
 } as unknown as AgentRecord
 
-// The runner plants this token as the stored session and answers `/api/v1/identity/auth/me`
+// The runner plants this token as the stored session and answers `/api/auth/me`
 // for it, so the page is a signed-in member's.
 const client = createApiClient({ baseUrl: '', token: 'tool-screenshots-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })

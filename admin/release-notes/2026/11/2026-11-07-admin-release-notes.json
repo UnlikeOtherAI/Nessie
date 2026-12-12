@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Read what changed before updating Nessie",
+  "changes": [
+    "Choose Not now to keep using your current version.",
+    "Show release notes in the update prompt to read the English notes for changes since your installed version. The controls follow your selected language.",
+    "Long release notes scroll inside a centred dialog that uses at most 80% of the screen height.",
+    "Every pull request now includes a separate release note. Notes are retained and can be combined when several pull requests ship in one release."
+  ],
+  "pullRequest": 1646
+}

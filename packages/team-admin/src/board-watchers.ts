@@ -1,3 +1,4 @@
+import type { TicketPersonNames } from './ticket-actor-display.js'
 import type { PrismaClient } from '@prisma/client'
 import type { BoardWatcherRecord } from '@nessie/schemas'
 
@@ -50,20 +51,19 @@ const toRecord = (row: {
   userId: string | null
   addedByUserId: string
   createdAt: Date
-  user: { displayName: string } | null
-}): BoardWatcherRecord => ({
+}, name: string | null): BoardWatcherRecord => ({
   id: row.id,
   boardId: row.boardId,
   kind: 'user',
   recipientId: row.userId as string,
-  displayName: row.user?.displayName ?? 'Unknown',
+  displayName: name,
   addedByUserId: row.addedByUserId as BoardWatcherRecord['addedByUserId'],
   createdAt: row.createdAt.toISOString(),
 })
 
 export const listBoardWatchers = async (
   prisma: PrismaClient,
-  input: { boardId: string; organizationId: string; userId: string },
+  input: { boardId: string; organizationId: string; userId: string; personNames?: TicketPersonNames },
 ): Promise<BoardWatcherRecord[]> => {
   const rows = await prisma.boardWatcher.findMany({
     where: {
@@ -71,10 +71,10 @@ export const listBoardWatchers = async (
       organizationId: input.organizationId,
       userId: { not: null },
     },
-    include: { user: { select: { displayName: true } } },
     orderBy: { createdAt: 'asc' },
   })
-  return rows.map(toRecord)
+  const names=await input.personNames?.(rows.flatMap(row=>row.userId?[row.userId]:[]))
+  return rows.map(row=>toRecord(row,names?.get(row.userId ?? '') ?? null))
 }
 
 /**
@@ -87,6 +87,8 @@ export const setBoardWatchers = async (
     boardId: string
     organizationId: string
     addedByUserId: string
+    personNames?: TicketPersonNames
+    canonicalRecipientIds?: () => Promise<readonly string[]>
     watchers: BoardWatcherInput[]
   },
 ): Promise<BoardWatcherRecord[] | BoardWatcherError> => {
@@ -101,15 +103,16 @@ export const setBoardWatchers = async (
 
   const userIds = input.watchers.map((watcher) => watcher.id)
   if (userIds.length > 0) {
-    const reachable = await prisma.organizationMember.findMany({
-      where: {
-        organizationId: input.organizationId,
-        userId: { in: userIds },
-        deactivatedAt: null,
-      },
-      select: { userId: true },
-    })
-    const found = new Set(reachable.map((row) => row.userId))
+    const organization = await prisma.organization.findUnique({where:{id:input.organizationId},
+      select:{externalOrgId:true}})
+    const reachable = organization?.externalOrgId
+      ? await (()=>{
+        if (!input.canonicalRecipientIds) throw new Error('UOA_WATCHER_RECIPIENTS_REQUIRED')
+        return input.canonicalRecipientIds()
+      })()
+      : (await prisma.organizationMember.findMany({where:{organizationId:input.organizationId,
+        userId:{in:userIds},deactivatedAt:null},select:{userId:true}})).map(row=>row.userId)
+    const found = new Set(reachable)
     const missing = userIds.find((id) => !found.has(id))
     if (missing) return { error: 'RECIPIENT_NOT_REACHABLE', recipientId: missing }
   }
@@ -131,6 +134,7 @@ export const setBoardWatchers = async (
     boardId: input.boardId,
     organizationId: input.organizationId,
     userId: input.addedByUserId,
+    personNames:input.personNames,
   })
 }
 

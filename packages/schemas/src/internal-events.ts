@@ -1,10 +1,13 @@
 import { z } from 'zod'
 
+import { BOARD_ISSUE_ARRIVED_EVENT } from './internal-events/board-issue-arrived.js'
+
 import {
   INTERNAL_EVENT_NAME_PATTERN,
   INTERNAL_EVENT_PAYLOAD_MAX_BYTES,
   type InternalEventDefinition,
 } from './internal-event-definition.js'
+import { NEWSLETTER_ACTIVITY_INTERNAL_EVENT } from './internal-events/newsletter-activity.js'
 import { SOCIAL_PAGE_COMMENT_EVENT } from './internal-events/social-page-comment.js'
 
 /**
@@ -16,16 +19,20 @@ import { SOCIAL_PAGE_COMMENT_EVENT } from './internal-events/social-page-comment
  *
  * An entry lives in its own file under `internal-events/` and joins the
  * catalogue by one line here. A name outside the catalogue is an open event:
- * `POST /api/events` and `dispatchEventTriggers` keep serving it unchanged.
+ * `POST /api/v1/workflows/events` and `dispatchEventTriggers` keep serving it unchanged.
  */
 
 /**
  * The shipped catalogue: a public comment on a connected Page or Instagram
- * account (`social.page_comment`). Every derivation below reads it at call
- * time, so a registered fixture joins it like a shipped entry.
+ * account (`social.page_comment`), and what a newsletter campaign's
+ * recipients did (`newsletter.activity`), and a new connected GitHub issue
+ * (`board.issue_arrived`). Every derivation below reads it at
+ * call time, so a registered fixture joins it like a shipped entry.
  */
 export const INTERNAL_EVENTS = [
   SOCIAL_PAGE_COMMENT_EVENT,
+  NEWSLETTER_ACTIVITY_INTERNAL_EVENT,
+  BOARD_ISSUE_ARRIVED_EVENT,
 ] as const satisfies readonly InternalEventDefinition[]
 
 /** A shipped entry, for the typed payload of a source's fire. */
@@ -167,7 +174,7 @@ export type InternalEventDeliveryOutcome = z.infer<typeof InternalEventDeliveryO
 /**
  * `agent_trigger_deliveries.payload` of a fire: metadata only — the event,
  * the subject, the entry's summary and what the fire did. The payload itself
- * is never stored here: `GET /api/triggers/:id/history` is read by whoever
+ * is never stored here: `GET /api/v1/workflows/triggers/:id/history` is read by whoever
  * may read the trigger.
  */
 export const InternalEventDeliveryPayloadSchema = z.object({

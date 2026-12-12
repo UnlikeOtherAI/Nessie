@@ -153,7 +153,7 @@ test('task embed terminally skips an origin-less signed claim', async () => {
 
 test('task embedding migration uses the shared vector dimensions', async () => {
   const migration = await readFile(new URL(
-    '../../api/prisma/migrations/20260923090000_task_embedding_projection/migration.sql',
+    '../../api/prisma/historical-test-fixtures/20260923090000_task_embedding_projection/migration.sql',
     import.meta.url,
   ), 'utf8')
   assert.match(migration, new RegExp(`"embedding" vector\\(${EMBEDDING_DIMENSIONS}\\)`))

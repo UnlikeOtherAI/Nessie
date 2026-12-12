@@ -1,0 +1,25 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "23B7GTLBN7.works.nessie.family"
+        ],
+        "components": [
+          {
+            "/": "/app"
+          },
+          {
+            "/": "/app/"
+          },
+          {
+            "/": "/app/family"
+          },
+          {
+            "/": "/app/family/*"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,8 +1,9 @@
 import { z } from 'zod'
 
 import { BoardSourceProviderSchema } from './board-sources.js'
-import { AgentIdSchema, TaskIdSchema, UserIdSchema } from './ids.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { AgentIdSchema, TaskIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
+import { DelegatedTicketOwnerSchema } from './delegated-ticket.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * Files on a ticket (data-model.md §1.4). One row shape for everything the
@@ -32,6 +33,7 @@ export const TaskAttachmentRemovalSchema = z.object({
   at: TimestampSchema,
   byUserId: UserIdSchema.nullable(),
   byAgentId: AgentIdSchema.nullable(),
+  delegatedOwner: DelegatedTicketOwnerSchema.optional(),
   reason: z.string().max(TASK_ATTACHMENT_REMOVE_REASON_MAX_CHARS).nullable(),
 })
 export type TaskAttachmentRemoval = z.infer<typeof TaskAttachmentRemovalSchema>
@@ -51,7 +53,7 @@ export const TaskAttachmentRecordSchema = z.object({
   height: z.number().int().nullable(),
   hasThumbnail: z.boolean(),
   uploaderUserId: UserIdSchema.nullable(),
-  /** `/api/v1/knowledge/attachments/<id>`, or the provider URL for a link row. */
+  /** `/api/attachments/<id>`, or the provider URL for a link row. */
   downloadPath: z.string(),
   thumbnailPath: z.string().nullable(),
   /** Referenced from the description or a comment body (`![…](downloadPath)`). */
@@ -97,11 +99,11 @@ export const RemoveTaskAttachmentBodySchema = z
 export type RemoveTaskAttachmentBody = z.infer<typeof RemoveTaskAttachmentBodySchema>
 
 /** The one URL form inline images take; the renderer and editor match it. */
-export const INLINE_ATTACHMENT_PATH = /^\/api\/v1\/knowledge\/attachments\/([0-9a-f-]{36})$/
+export const INLINE_ATTACHMENT_PATH = /^\/api\/attachments\/([0-9a-f-]{36})$/
 
 /** The inline-image path for an attachment id — what the editor inserts. */
 export const inlineAttachmentPath = (attachmentId: string): string =>
-  `/api/v1/knowledge/attachments/${attachmentId}`
+  `/api/attachments/${attachmentId}`
 
 // Fenced blocks (``` or ~~~, closed by the same fence or the end of the text)
 // and inline code spans render verbatim, so a path inside them is text, not a
@@ -115,7 +117,7 @@ const LINK_OR_IMAGE =
 
 /**
  * The attachment ids a Markdown body references through the inline form —
- * images `![…](/api/v1/knowledge/attachments/<id>)` and links `[…](/api/v1/knowledge/attachments/<id>)`.
+ * images `![…](/api/attachments/<id>)` and links `[…](/api/attachments/<id>)`.
  * Unique, in first-reference order. A path inside code is not a reference, and
  * any other URL (a provider URL still pending import, an external image) is
  * ignored.

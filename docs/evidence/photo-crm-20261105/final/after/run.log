@@ -1,0 +1,35 @@
+Revision a091608aeb47b7d4736678d9a0347ce5c54245fc; side after; actual router, headless HTTP fixtures
+hours-readback exit 0
+PASS CRM hours at 1280 location: read-only schedule, opaque JSON, empty/malformed, editable and redacted
+PASS CRM hours at 390 location: read-only schedule, opaque JSON, empty/malformed, editable and redacted
+setup-review exit 0
+PASS CRM setup 1280: saved connector scope and native template field selection/validation/recovery
+PASS CRM setup 390: saved connector scope and native template field selection/validation/recovery
+mapping-errors exit 0
+PASS CRM_MODEL_UNCONFIGURED 1280: truthful failure and healthy empty recovery
+PASS CRM_MAPPING_INVALID 1280: truthful failure and healthy empty recovery
+PASS CRM_MODEL_CONFLICT 1280: truthful failure and healthy empty recovery
+PASS CRM_MODEL_UNCONFIGURED 390: truthful failure and healthy empty recovery
+PASS CRM_MAPPING_INVALID 390: truthful failure and healthy empty recovery
+PASS CRM_MODEL_CONFLICT 390: truthful failure and healthy empty recovery
+create-recovery exit 0
+PASS create 1280 lost response and cache revision preserve original attempt
+PASS create 1280 blocked storage prevents dispatch
+PASS create 390 lost response and cache revision preserve original attempt
+PASS create 390 blocked storage prevents dispatch
+PASS create terminal not-applied proof permits correcting a refused request
+PASS create confirmation retained after dismiss/reload; only explicit Confirm continues
+PASS accepted confirmation response loss reconciles original create; no second Confirm
+Supplement: CRM_CREATE_PENDING_ONLY=1 node admin/e2e/crm-records/create-recovery.mjs; exit 0
+PASS unresolved confirmation reconciles pending state before explicit Confirm
+
+Round 5 contact-recovery-after; renderer 4ab934b734; exit 0
+PASS contact recovery 1280: typed name, visible Retry, original request and same person
+PASS contact recovery 390: typed name, visible Retry, original request and same person
+
+Round 5 initial-confirmation; renderer 4ab934b734; exit 0
+PASS lost initial confirmation returns same retained challenge before explicit Confirm
+
+Round 5 storage-refusal; renderer 4ab934b734; exit 0
+PASS create 1280 blocked storage prevents dispatch
+PASS create 390 blocked storage prevents dispatch

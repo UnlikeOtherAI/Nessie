@@ -3,25 +3,15 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { registerTaskAttachmentRoutes } from '../src/sections/tasks/routes/task-attachments.js'
-import { registerUploadRoutes } from '../src/sections/knowledge/routes/uploads.js'
+import { registerTaskAttachmentRoutes } from '../src/routes/task-attachments.js'
+import { registerUploadRoutes } from '../src/routes/uploads.js'
 import { createRouteHarness } from './task-activity-route-harness.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 runDatabaseTest('attachment routes link only the caller\'s uploads and remove by marking, through the task door', async (t) => {
   const prisma = new PrismaClient()
-  const h = await createRouteHarness(
-    prisma,
-    [registerTaskAttachmentRoutes],
-    [
-      (app, deps) => {
-        void app.register(async (scoped) => {
-          registerUploadRoutes(scoped, deps)
-        }, { prefix: '/api/v1/knowledge' })
-      },
-    ],
-  )
+  const h = await createRouteHarness(prisma, [registerTaskAttachmentRoutes, registerUploadRoutes])
   t.after(async () => {
     await h.close()
     await prisma.$disconnect()
@@ -34,11 +24,11 @@ runDatabaseTest('attachment routes link only the caller\'s uploads and remove by
   assert.equal(linked.statusCode, 200, linked.body)
   assert.deepEqual(JSON.parse(linked.body).data.attachments.map((entry: { id: string }) => entry.id), [mine])
   assert.deepEqual(h.published, [
-    { event: 'task.activity', data: { taskId: h.ids.taskId, projectId: h.ids.projectId } },
+    { event: 'task.activity', data: { taskId: h.ids.taskId, projectId: h.ids.projectId, changes: ['files'] } },
   ])
 
   // The discard-my-upload door refuses a file that is on a ticket.
-  const discard = await h.app.inject({ method: 'DELETE', url: `/api/v1/knowledge/attachments/${mine}` })
+  const discard = await h.app.inject({ method: 'DELETE', url: `/api/attachments/${mine}` })
   assert.equal(discard.statusCode, 404)
   assert.equal(await prisma.attachment.count({ where: { id: mine } }), 1)
 

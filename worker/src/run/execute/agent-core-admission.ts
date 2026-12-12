@@ -1,17 +1,17 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  agentCoreTokenBudget,
   canReadKnowledgePageVersion,
   canReadSpace,
   coreDocumentFilename,
   createNativeKnowledgeProvider,
   ensureCanonicalAgentCore,
-  estimateAgentCoreTokens,
   loadActiveAgentCoreDocuments,
   loadSpaceViewer,
   readCanonicalMarkdownAttachment,
 } from '@nessie/knowledge'
-import { attributionFromActorContext, resolveLiveEntitlements } from '@nessie/runtime'
+import { attributionFromActorContext } from '@nessie/runtime'
+import { admitTicketDeliveryPolicy, publishedReviewerPolicy } from '../ticket-work-delivery.js'
+import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { fileServiceFor } from '../file-service.js'
@@ -30,6 +30,8 @@ type CoreAdmissionRun = {
     ownerUserId: string | null
     parentAgentId: string | null
     systemManaged: boolean
+    /** The agent's own team, where its documents home is. */
+    teamId: string | null
   }
   coreDocumentCount: number
   coreDocumentsAdmittedAt: Date | null
@@ -49,6 +51,7 @@ export const admitRunAgentCore = async (input: {
   payload: RunExecuteJobPayload
   prisma: PrismaClient
   run: CoreAdmissionRun
+  consumedSources?: RunContext['consumedSources']
 }): Promise<CoreAdmissionResult> => {
   const { organizationId, payload, prisma, run } = input
   const sourceAgentId = run.agent.parentAgentId ?? run.agent.id
@@ -58,7 +61,7 @@ export const admitRunAgentCore = async (input: {
         select: { systemManaged: true },
       }))?.systemManaged === true
     : run.agent.systemManaged
-  const consumedSources = createConsumedSourceSink()
+  const consumedSources = input.consumedSources ?? createConsumedSourceSink()
 
   // App-provided agents expose code-owned read-only projections rather than
   // tenant-authored knowledge files. Never let stray mappings override that
@@ -112,8 +115,9 @@ export const admitRunAgentCore = async (input: {
           ? payload.actorContext.actor.actorId
           : undefined)
       const liveEntitlements = effectiveUserId
-        ? await resolveLiveEntitlements(prisma, {
+        ? await resolveRunLiveEntitlements(prisma, {
             organizationId,
+            actorContext: payload.actorContext,
             uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
             userId: effectiveUserId,
           })
@@ -125,8 +129,9 @@ export const admitRunAgentCore = async (input: {
         }, {
           ...(effectiveUserId ? { effectiveUserId } : {}),
           ...(liveEntitlements ? { liveEntitlements } : {}),
+          teamId: run.agent.teamId,
         }),
-        resolveDisclosureViewer(prisma, payload, organizationId, liveEntitlements),
+        resolveDisclosureViewer(prisma, payload, organizationId, run.agent.teamId, liveEntitlements),
       ])
       return { disclosureViewer, spaceViewer }
     })()
@@ -168,13 +173,6 @@ export const admitRunAgentCore = async (input: {
     })
     if (!sourceSystemManaged && admittedCore.length !== 2) {
       throw new Error('Every ordinary agent requires AGENTS.md and personality.md before a run can start')
-    }
-    const estimate = estimateAgentCoreTokens(admittedCore)
-    if (estimate > agentCoreTokenBudget()) {
-      throw new Error(
-        `Core instructions estimate ${estimate} tokens, above the ${agentCoreTokenBudget()} token limit; `
-        + 'shorten AGENTS.md or personality.md before starting a new run',
-      )
     }
     await prisma.runCoreDocumentSnapshot.createMany({
       data: admittedCore.map((document) => ({
@@ -219,6 +217,7 @@ export const admitRunAgentCore = async (input: {
             },
           },
           sourceContentHash: true,
+          versionNumber: true,
         },
       },
     },
@@ -261,15 +260,36 @@ export const admitRunAgentCore = async (input: {
     if (source.sourceContentHash !== snapshot.version.sourceContentHash) {
       throw new Error(`Core snapshot ${snapshot.role} no longer matches its approved version`)
     }
+    consumedSources.recordAdmittedVersion?.({ kind: 'knowledge_version', id: snapshot.version.id,
+      version: String(snapshot.version.versionNumber), hash: snapshot.version.sourceContentHash })
     return { markdown: source.content, role: snapshot.role, versionId: snapshot.version.id }
   }))
-  const estimate = estimateAgentCoreTokens(coreDocuments)
-  if (estimate > agentCoreTokenBudget()) {
-    throw new Error(
-      `Core instructions estimate ${estimate} tokens, above the ${agentCoreTokenBudget()} token limit; `
-      + 'shorten AGENTS.md or personality.md before resuming this run',
-    )
-  }
 
+  const workId = payload.actorContext.actionContext.ticketWorkId
+  if (workId && payload.actorContext.actionContext.purpose === 'ticket.work') {
+    await admitTicketDeliveryPolicy(prisma, { workId, organizationId, runId: run.id, agentId: run.agent.id,
+      reviewer: publishedReviewerPolicy(coreDocuments) })
+  }
   return { consumedSources, coreDocuments }
+}
+
+/** Admit instructions inside the job failure boundary, before any dispatch. */
+export const admitContextAgentCore = async (
+  prisma: PrismaClient, payload: RunExecuteJobPayload, context: RunContext,
+): Promise<void> => {
+  const run = await prisma.run.findUniqueOrThrow({
+    where: { id: context.run.id, agentId: context.agent.id, threadId: context.run.threadId,
+      thread: { channel: { organizationId: context.channel.organizationId } } },
+    select: { id: true, coreDocumentCount: true, coreDocumentsAdmittedAt: true,
+      agent: { select: { agentKind: true, id: true, ownerUserId: true,
+        parentAgentId: true, systemManaged: true, teamId: true } } },
+  })
+  const admitted = await admitRunAgentCore({
+    organizationId: context.channel.organizationId,
+    payload,
+    prisma,
+    run,
+    consumedSources: context.consumedSources,
+  })
+  context.coreDocuments = admitted.coreDocuments
 }

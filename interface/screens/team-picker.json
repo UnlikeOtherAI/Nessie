@@ -1,0 +1,18 @@
+{
+  "component": "TeamPicker",
+  "fields": {
+    "title": "string",
+    "loading": "boolean",
+    "emptyLabel": "string",
+    "closeLabel": "string",
+    "teams": "TeamPickerRow[]",
+    "invitationsTitle": "string",
+    "invitations": "TeamPickerRow[]",
+    "acceptLabel": "string",
+    "declineLabel": "string?",
+    "acceptingLabel": "string",
+    "addLabel": "string?",
+    "error": "string?",
+    "busy": "boolean"
+  }
+}

@@ -1,6 +1,8 @@
+import { serializeProviderWire } from './provider-wire.js'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { isLedgerEndpoint } from '../../ledger-identity.js'
 import { safeFetch, type SafeFetchOptions } from '../../url-safety.js'
+import { inferenceDispatcherTimeouts, inferenceTransport } from '../inference-transport.js'
 import type {
   ModelCapabilitySnapshot,
   ModelProviderConfig,
@@ -28,16 +30,14 @@ import {
   DEFAULT_OPENAI_MODEL,
   embeddingUsageFromOpenAi,
   mapMessagesToOpenAi,
-  mapToolCallsFromOpenAi,
   mapToolsToOpenAi,
-  normalizeFinishReason,
-  type OpenAiChatResponse,
+  parseOpenAiChatResponse,
   type OpenAiEmbeddingResponse,
-  reasoningTextFromOpenAi,
   resolveOpenAiTemperature,
-  usageFromOpenAi,
 } from './openai-chat-protocol.js'
+import { OpenAiProtocolError, OpenAiStreamProviderError, OpenAiStreamTransportError } from './openai-tool-protocol.js'
 import { applyReasoningDialect, resolveReasoningDialect } from './reasoning-dialect.js'
+import { applyVercelAnthropicContinuation } from './vercel-anthropic-messages.js'
 
 /** Internal test seam for the pinned direct-DeepSeek transport. */
 export type OpenAiLikeConnectorOptions = {
@@ -81,13 +81,17 @@ export const createOpenAiLikeConnector = (
     body: Record<string, unknown>,
     requestHeaders?: Record<string, string>,
     signal?: AbortSignal,
+    invocation?: ProviderInvocationRequest,
   ): Promise<Response> => {
+    const wireBody = applyVercelAnthropicContinuation(config, applyReasoningDialect(dialect, body))
     const init: RequestInit = {
-      body: JSON.stringify(applyReasoningDialect(dialect, body)),
+      body: invocation ? serializeProviderWire(invocation, wireBody, 'openai_chat') : JSON.stringify(wireBody),
       headers: { ...requestHeaders, ...headers },
       method: 'POST',
       signal,
     }
+    // On the idle-limit transport either way: a slow model is cut off only by
+    // the run's idle limit, never by the transport's five-minute default.
     const response = pinnedTransport
       ? await safeFetch(
         new URL('chat/completions', `${baseUrl.replace(/\/+$/, '')}/`),
@@ -95,10 +99,11 @@ export const createOpenAiLikeConnector = (
         {
           ...options.pinnedFetchOptions,
           credentialsPresent: true,
+          dispatcherTimeouts: inferenceDispatcherTimeouts(),
           maxRedirects: 0,
         },
       )
-      : await fetch(`${baseUrl}/chat/completions`, init)
+      : await inferenceTransport.fetch(`${baseUrl}/chat/completions`, init)
 
     if (!response.ok) {
       throw await providerHttpError({
@@ -122,7 +127,11 @@ export const createOpenAiLikeConnector = (
     ...(request.maxOutputTokens === undefined
       ? {}
       : { max_completion_tokens: request.maxOutputTokens }),
-    messages: mapMessagesToOpenAi(request.messages, { vision: supportsVision }),
+    messages: mapMessagesToOpenAi(request.messages, { vision: supportsVision,
+      deepSeekThinkingHistory: dialect === 'deepseek' && stream && request.reasoningEffort !== 'none'
+        && request.responseFormat === undefined
+        && (Boolean(request.tools?.length) || request.messages.some(message =>
+          message.role === 'assistant' && Boolean(message.toolCalls?.length))) }),
     model,
     // Routes requests with the same prefix to the same prompt cache for a
     // higher hit rate (undefined is dropped by JSON.stringify).
@@ -368,16 +377,12 @@ export const createOpenAiLikeConnector = (
           chatBody(request, model, false),
           request.requestHeaders,
           request.signal,
+          request,
         )
 
-        const json = (await response.json()) as OpenAiChatResponse
-        const message = json.choices?.[0]?.message
-        const outputText = message?.content ?? ''
-        const reasoningText = reasoningTextFromOpenAi(message)
-        const toolCalls = mapToolCallsFromOpenAi(message?.tool_calls)
-        const finishReason = normalizeFinishReason(
-          json.choices?.[0]?.finish_reason,
-        )
+        const { outputText, reasoningText, toolCalls, finishReason, usage, model: returnedModel }
+          = parseOpenAiChatResponse(new Uint8Array(await response.arrayBuffer()),
+            { capture: request.providerProtocolCapture })
 
         return {
           finishReason,
@@ -386,11 +391,11 @@ export const createOpenAiLikeConnector = (
             finishReason,
             latencyMs: Date.now() - startedAt,
             metadata: request.metadata,
-            model: json.model ?? model,
+            model: returnedModel ?? model,
             operationType: 'chat',
             provider,
             requestId: request.requestId,
-            usage: usageFromOpenAi(json.usage),
+            usage,
           }),
           outputText,
           ...(reasoningText ? { reasoningText } : {}),
@@ -406,6 +411,8 @@ export const createOpenAiLikeConnector = (
           operationType: 'chat',
           provider,
           requestId: request.requestId,
+          ...(error instanceof OpenAiProtocolError || error instanceof OpenAiStreamTransportError
+            ? { usage: error.usage, finishReason: error.finishReason } : {}),
         })
       }
     },
@@ -425,9 +432,10 @@ export const createOpenAiLikeConnector = (
           chatBody(request, model, true),
           request.requestHeaders,
           request.signal,
+          request,
         )
 
-        const stream = collectChatStream(response)
+        const stream = collectChatStream(response, { capture: request.providerProtocolCapture })
         let next = await stream.next()
         while (!next.done) {
           yield next.value
@@ -461,6 +469,9 @@ export const createOpenAiLikeConnector = (
           operationType: 'chat',
           provider,
           requestId: request.requestId,
+          ...(error instanceof OpenAiProtocolError || error instanceof OpenAiStreamTransportError
+            || error instanceof OpenAiStreamProviderError
+            ? { usage: error.usage, finishReason: error.finishReason } : {}),
         })
       }
     },

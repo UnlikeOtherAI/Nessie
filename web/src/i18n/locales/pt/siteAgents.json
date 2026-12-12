@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Dê a cada produto o seu próprio agente de site",
+    "text": "O Site Agent Toolbox liga um agente a um produto web que a sua equipa usa. No Nessie Admin, cria uma instalação para esse produto, configura a respetiva ligação e copia o seu próprio excerto de código para o site. Pode adicionar outra instalação para outro produto sem partilhar a ligação, as notas de configuração nem o acesso ao site."
+  },
+  "can": {
+    "title": "O que o agente pode fazer",
+    "inspect": "Com uma pessoa com sessão iniciada no site ligado e com permissão para agir, o agente pode inspecionar a página atual, seguir uma ligação visível, preencher um formulário e usar os respetivos controlos. Vê a página em que a pessoa está e usa as permissões já existentes do site. O chat fica na sessão atual do navegador. O Nessie não guarda uma transcrição nem um histórico de execuções deste assistente de página.",
+    "teach": "Um administrador da instalação pode ensinar um procedimento de página reutilizável a partir do chat. O Jev revê cada memória proposta. A informação específica de uma pessoa ou equipa é retirada e revista de novo antes de um procedimento poder ser guardado. Os registos de ensino descrevem controlos e passos da página, e não clientes nem conteúdos da equipa."
+  },
+  "pays": {
+    "title": "A equipa com sessão iniciada paga a utilização de IA",
+    "signIn": "As pessoas iniciam sessão com a UnlikeOtherAI no chat do Nessie e escolhem a equipa que paga a inferência. A utilização segue as regras de modelos e de créditos já em vigor nessa equipa. Uma instalação não ativa uma subscrição nem um período experimental; as taxas recorrentes de instalação e os períodos experimentais ainda não estão disponíveis.",
+    "frame": "O site recebe a ligação às ferramentas de página. A frame do Nessie mantém o início de sessão, a escolha da equipa e os pedidos de inferência na origem do Nessie."
+  },
+  "start": {
+    "title": "Primeiros passos",
+    "text": "No Nessie Admin, abra Agentes de site para a equipa selecionada, registe a origem segura exata do site e copie o respetivo script de instalação. Adicione esse único script ao site para mostrar o chat. O Nessie usa a mesma integração na sua gaveta de Ajuda, onde as pessoas podem alternar entre a ajuda da página e o Chat.",
+    "setUp": "Configurar um agente de site"
+  }
+}

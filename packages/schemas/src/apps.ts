@@ -1,7 +1,10 @@
 import { z } from 'zod'
+import { CatalogClassificationSchema } from './catalog-content-review.js'
+import { ConnectionFieldsSchema } from './connection-fields.js'
 
+import { IntegrationPathSchema } from './integration-pages.js'
 import { McpServerScopeTypeSchema } from './mcp.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * Apps catalogue — the wire contract for the consumer-facing catalogue.
@@ -54,6 +57,21 @@ export const sanitizeHttpUrl = (value: string | null | undefined): string | null
 export const HttpUrlSchema = z.string().refine(isHttpUrl, {
   message: 'Must be an http(s) URL',
 })
+
+export const CONNECTOR_ACCOUNT_IDS = {
+  odoo: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000005',
+  'google-analytics': 'b0c7e6d2-7e2a-4f1a-9c3e-000000000006',
+  stripe: '85f03a95-58ce-48db-848d-c8728e24ec85',
+  fermentea: 'a752c238-2e4e-4ba4-9e12-90a5e288888b',
+} as const
+
+const connectorSlugsById = new Map<string, keyof typeof CONNECTOR_ACCOUNT_IDS>(
+  (Object.keys(CONNECTOR_ACCOUNT_IDS) as (keyof typeof CONNECTOR_ACCOUNT_IDS)[]).map(slug =>
+    [CONNECTOR_ACCOUNT_IDS[slug], slug]),
+)
+
+export const connectorAccountSlug = (catalogId: string | undefined) =>
+  catalogId === undefined ? undefined : connectorSlugsById.get(catalogId)
 
 // ─── Categories ─────────────────────────────────────────────────────────────
 
@@ -130,8 +148,28 @@ export type AppTrustLevel = z.infer<typeof AppTrustLevelSchema>
 export const AppDistributionSchema = z.enum(['remote', 'package', 'builtin'])
 export type AppDistribution = z.infer<typeof AppDistributionSchema>
 
-export const AppSourceSchema = z.enum(['nessie', 'mcp_registry', 'custom'])
+/**
+ * Which kind of Nessie app a catalogue row is, when it comes from Nessie's own
+ * manifest (`@nessie/nessie-apps`, docs/standards/app-store.md → "Nessie's
+ * apps"): an API app, a built-in, a vendor's remote MCP server Nessie
+ * reviewed, a first-party connector or one of Nessie's products. Only the
+ * deploy-time manifest sync writes it; null on every other row.
+ */
+export const NESSIE_APP_KINDS = ['api', 'builtin', 'connector', 'first_party', 'product'] as const
+export const NessieAppKindSchema = z.enum(NESSIE_APP_KINDS)
+export type NessieAppKind = z.infer<typeof NessieAppKindSchema>
+
+export const AppSourceSchema = z.enum(['nessie', 'mcp_registry', 'nessie_catalog', 'custom'])
 export type AppSource = z.infer<typeof AppSourceSchema>
+
+/** Public, bounded review evidence; no server configuration or reviewer profile. */
+export const AppNessieApprovalSchema = z.object({
+  testedAt: TimestampSchema,
+  expiresAt: TimestampSchema,
+  evidenceUrl: HttpUrlSchema,
+  limitations: z.array(z.string().max(4000)).max(20),
+})
+export type AppNessieApproval = z.infer<typeof AppNessieApprovalSchema>
 
 // ─── Card state ─────────────────────────────────────────────────────────────
 
@@ -190,6 +228,10 @@ export const AppSummaryRecordSchema = z.object({
    */
   aliases: z.array(z.string()),
   trustLevel: AppTrustLevelSchema,
+  nessieApproved: z.boolean().default(false),
+  madeByNessie: z.boolean().default(false),
+  nessieApproval: AppNessieApprovalSchema.nullable().default(null),
+  classification: CatalogClassificationSchema.optional(),
   distribution: AppDistributionSchema,
   /**
    * How connecting will authenticate, so the Connect dialog can say "this opens
@@ -197,7 +239,28 @@ export const AppSummaryRecordSchema = z.object({
    * only, never the configuration behind it.
    */
   authMethod: AppAuthMethodSchema,
+  /**
+   * What connecting asks for besides the credential, when the app lives at the
+   * customer's own address (a Freshdesk subdomain, an Odoo server). Declared
+   * by reviewed code or the signed owned catalogue; the words for each field
+   * come from the admin by kind. Absent means none.
+   */
+  connectionFields: ConnectionFieldsSchema.optional(),
+  /**
+   * The fields are asked before connecting, whatever the sign-in: they build
+   * the address of a remote MCP server at the customer's own address, which
+   * the connection is created with. Absent, an OAuth app asks them before its
+   * sign-in and a key app beside its key.
+   */
+  fieldsBeforeConnect: z.literal(true).optional(),
   appSource: AppSourceSchema,
+  /**
+   * Which kind of Nessie app the row is, when Nessie's own manifest lists it;
+   * null otherwise. The trust state reads it (`appTrustState`), and a reviewed
+   * connector's chip explains that Nessie checked the vendor's own listing.
+   * Optional so a bundle meets an older server without failing.
+   */
+  nessieApp: NessieAppKindSchema.nullable().optional(),
   featured: z.boolean(),
   featuredOrder: z.number().int().nullable(),
   // Null until the app has been probed — absent capability counts are a card
@@ -211,6 +274,18 @@ export const AppSummaryRecordSchema = z.object({
   // holds, so the number on the card is the number the detail view lists.
   connectionCount: z.number().int().nonnegative(),
   state: AppCardStateSchema,
+  /**
+   * Where a built-in app connects: the Integrations page of the Nessie
+   * connector it lists, as a Nessie-relative path. Null for every other app.
+   * Optional so a bundle meets an older server without failing.
+   */
+  integrationPath: IntegrationPathSchema.nullable().optional(),
+  /**
+   * A built-in Google product none of whose permissions the operator has
+   * approved for this installation's Google sign-in: it is not offered yet,
+   * and the row says so instead of offering Connect.
+   */
+  operatorNotEnabled: z.literal(true).optional(),
 })
 export type AppSummaryRecord = z.infer<typeof AppSummaryRecordSchema>
 
@@ -225,7 +300,16 @@ export const AppConnectionStatusSchema = z.enum([
 ])
 export type AppConnectionStatus = z.infer<typeof AppConnectionStatusSchema>
 
+export const AppCustomAudienceSchema = z.object({
+  userIds: z.array(z.string().uuid()).max(100),
+  projectIds: z.array(z.string().uuid()).max(100),
+  allProjects: z.boolean(),
+}).strict().refine(audience => audience.userIds.length + audience.projectIds.length > 0 || audience.allProjects)
+export type AppCustomAudience = z.infer<typeof AppCustomAudienceSchema>
+
 export const AppConnectionSummaryRecordSchema = z.object({
+  customAudience: AppCustomAudienceSchema.optional(),
+  fullToolset: z.boolean().optional(),
   // A server-derived permission, computed from the same live membership check
   // as DELETE /api/v1/integrations/app-connections/:id. A shared account is visible to everyone
   // it serves, but only its manager may remove it.
@@ -237,6 +321,7 @@ export const AppConnectionSummaryRecordSchema = z.object({
   canReconnect: z.boolean(),
   canRefreshCapabilities: z.boolean(),
   id: z.string().uuid(),
+  accountLabel: z.string().max(80).optional(),
   displayName: NonEmptyStringSchema,
   scopeType: McpServerScopeTypeSchema,
   scopeId: z.string().uuid(),
@@ -312,6 +397,11 @@ export const AppAgentAccessRecordSchema = z.object({
 export type AppAgentAccessRecord = z.infer<typeof AppAgentAccessRecordSchema>
 
 export const AppDetailRecordSchema = AppSummaryRecordSchema.extend({
+  /** Catalog admission for new accounts; existing accounts remain manageable. */
+  availableForNewConnections: z.boolean().default(true),
+  canCurate: z.boolean().optional(),
+  /** Owner/admin decision only; the member app record never carries an endpoint. */
+  canEditTransport: z.boolean(),
   longDescription: z.string().nullable(),
   // http(s) only — see `HttpUrlSchema`. These are the fields an ingested
   // registry record fills, and the detail page renders each as an `href`.

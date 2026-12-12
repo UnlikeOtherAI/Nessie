@@ -258,3 +258,13 @@ test("a starred agent's home DM resolves before it is used, so Starred can draw 
   )
   assert.deepEqual(resolveAgentDms({ ...input, starredChannelIds: new Set(['elsewhere']) }), [])
 })
+
+
+test('a local agent DM retains its exact inference binding for the shared readiness indicator', () => {
+  const home = channel({ id: 'dm-local', label: 'Maxis' })
+  const local = { ...agent('agent-local', 'Maxis', ['dm-local']),
+    provider: 'local/ollama', localInferenceBindingId: 'binding-local' }
+  const rows = resolveAgentDms({ agents: [local], channels: [home], currentChannelId: 'dm-local',
+    pinnedChannelIds: new Set(), systemAgents: [] })
+  assert.deepEqual(rows[0]?.localInference, { provider: 'local/ollama', localInferenceBindingId: 'binding-local' })
+})

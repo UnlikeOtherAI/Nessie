@@ -12,6 +12,7 @@ import { TicketSearchPicker } from './TicketSearchPicker'
 import { useTicketLink } from './useTicketLink'
 
 type TaskEpicFieldProps = {
+  id?: string
   /**
    * The ticket's home board: an epic and its tickets share one, so its epics
    * are the only ones offered. Null until the boards load, or — in the Create
@@ -43,6 +44,7 @@ type Shown = { id: string; title: string | null; type: TaskTypeSummary | null }
  * this one's place, and Back returns here.
  */
 export const TaskEpicField = ({
+  id: fieldId = 'task-epic',
   boardId,
   disabled = false,
   draftIsEpic,
@@ -54,6 +56,7 @@ export const TaskEpicField = ({
   waitingForBoard = false,
 }: TaskEpicFieldProps) => {
   const { t } = useTranslation('projects')
+  const { t: commonT } = useTranslation('common')
   const ticketLink = useTicketLink(projectId)
   const typesQuery = useBoardTaskTypes(projectId, boardId)
   // The epic chosen in this dialog, as the picker found it; otherwise the
@@ -70,10 +73,10 @@ export const TaskEpicField = ({
       : epicQuery.data?.id === value
         ? { id: value, title: epicQuery.data.title ?? epicQuery.data.purpose, type: epicQuery.data.type }
         : null
-  const fieldId = 'task-epic'
 
   return (
-    <div className="grid gap-1.5" data-task-epic-field>
+    // A long epic title must truncate inside the dialog, not widen it.
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5" data-task-epic-field>
       <FieldLabel htmlFor={fieldId}>{t('taskDialog.epic')}</FieldLabel>
       <TicketSearchPicker
         disabled={disabled || !boardId}
@@ -90,7 +93,12 @@ export const TaskEpicField = ({
       >
         {shown?.type ? <TaskTypeMark type={shown.type} /> : null}
         <span className="min-w-0 flex-1 truncate" data-task-epic-value>
-          {value ? shown?.title ?? t('task.untitled') : t('taskDialog.epicNone')}
+          {!value
+            ? t('taskDialog.epicNone')
+            : shown
+              ? shown.title ?? t('task.untitled')
+              // Still reading the epic: not yet known to be untitled.
+              : epicQuery.isError ? t('task.untitled') : commonT('loading')}
         </span>
         <Icon className="text-[color:var(--tx3)]" name="chevronDown" size="xs" />
       </TicketSearchPicker>

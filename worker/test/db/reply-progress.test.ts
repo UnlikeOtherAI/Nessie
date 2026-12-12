@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { MessageReactionEventSchema } from '@nessie/schemas'
+import { threadTokenOf } from '../../src/run/execute/thread-token.js'
 import { startRoomHarness } from './room-run-harness.js'
 import { runDatabaseTest } from './support.js'
 
@@ -27,6 +28,9 @@ runDatabaseTest('scheduled and interactive replies announce work before setup an
   const room = await harness.seedRoom(t, ['Owner', 'Colleague'])
   const scheduled = await harness.fire(room, 'Here is a new joke.')
   assert.equal(scheduled.posted.rootMessageId, null)
+  // A scheduled fire has no live person to take steers from: its claim stored nobody.
+  const scheduledRun = await harness.prisma.run.findUniqueOrThrow({ where: { id: scheduled.runId } })
+  assert.equal(scheduledRun.steeringRequesterUserId, null)
   assert.match(scheduled.sent, /Writing the requested content as your answer is how you post it there/)
   assert.match(scheduled.sent, /new top-level message/)
   const requests = scheduled.sent.split('\n').map((line) => JSON.parse(line) as Record<string, unknown>)
@@ -34,14 +38,22 @@ runDatabaseTest('scheduled and interactive replies announce work before setup an
     'the actual completion reviewer request enables JSON mode')
   const review = requests.find((request) => (request.response_format as { type?: string })?.type === 'json_object')!
   const reviewMessages = review.messages as Array<{ role: string; content: string }>
-  const evidence = JSON.parse(reviewMessages.find((message) => message.role === 'user')!.content)
+  // Exact protected user instructions also precede utility input. Select the
+  // review's structured evidence by its contract, not by its message position.
+  const evidence = reviewMessages.filter(message => message.role === 'user').flatMap(message => {
+    try { return [JSON.parse(message.content) as { delivery?: { destination: string; toolRequired: boolean } }] }
+    catch { return [] }
+  }).find(value => value?.delivery)
+  assert(evidence?.delivery, 'the reviewer receives structured delivery evidence alongside protected instructions')
   assert.equal(evidence.delivery.destination, 'channel', 'the live execution wires its resolved destination into review')
   assert.equal(evidence.delivery.toolRequired, false)
   const reply = await harness.ask(room, {
     asUserId: room.ownerId, question: 'Můžeš mi to vysvětlit?', text: 'Here is the explanation.',
   })
   assert.ok(reply.posted.rootMessageId)
-  assert.match(reply.sent, /inside the current message reply thread/)
+  // A top-level question in a shared room opens its own thread, named by its token.
+  const token = threadTokenOf(reply.posted.rootMessageId)
+  assert.ok(reply.sent.includes(`Your answer is posted inside the thread ${token} that opens under the message you were asked in.`))
   assert.deepEqual(started, [scheduled.runId, reply.runId])
   await harness.deliver(reply.runId)
   const events = await harness.prisma.$queryRaw<Array<{ event_name: string }>>`

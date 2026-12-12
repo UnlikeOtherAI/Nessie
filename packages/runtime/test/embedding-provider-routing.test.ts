@@ -8,6 +8,12 @@ import {
 } from '../src/inference/embedding-provider.js'
 import { createModelClient } from '../src/model.js'
 import type { ModelProviderConfig } from '../src/inference/types.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { mockInferenceTransport } from './mock-inference-transport.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(mockInferenceTransport)
 
 // The deployment shape this exists for: chat on Ledger's DeepSeek adapter,
 // which serves no embeddings endpoint at all.

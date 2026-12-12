@@ -9,9 +9,9 @@ import { loadConfig } from '../src/index.js'
 // directory so the developer's own config file cannot colour the result.
 const EMPTY_DIR = mkdtempSync(`${tmpdir()}/nessie-env-overrides-`)
 
-const load = (env: NodeJS.ProcessEnv) =>
+const load = (env: NodeJS.ProcessEnv, argv: string[] = []) =>
   loadConfig({
-    argv: [],
+    argv,
     cwd: EMPTY_DIR,
     env: {
       NESSIE_AUTH_SECRET: 'a'.repeat(64),
@@ -19,6 +19,16 @@ const load = (env: NodeJS.ProcessEnv) =>
       ...env,
     },
   })
+
+test('shared document IP and token limits have independent defaults and overrides', () => {
+  const defaults = load({}).api.rateLimit
+  assert.deepEqual(defaults.sharedDocumentIp, { max: 300, windowMs: 60_000 })
+  assert.deepEqual(defaults.sharedDocumentToken, { max: 1_200, windowMs: 60_000 })
+  const configured = load({ NESSIE_RATE_LIMIT_SHARED_DOCUMENT_IP_MAX: '90',
+    NESSIE_RATE_LIMIT_SHARED_DOCUMENT_TOKEN_WINDOW_MS: '30000' }).api.rateLimit
+  assert.deepEqual(configured.sharedDocumentIp, { max: 90, windowMs: 60_000 })
+  assert.deepEqual(configured.sharedDocumentToken, { max: 1_200, windowMs: 30_000 })
+})
 
 // `DATABASE_URL= pnpm test` is the documented way to skip database suites in a
 // run: the variable is present but empty, and only `undefined` marks a shell
@@ -97,6 +107,14 @@ test('an encryption ring cannot select a missing active key', () => {
     }),
     /activeKeyVersion/i,
   )
+})
+
+test('environment and CLI overrides preserve exact encryption key labels', () => {
+  const keyRing = JSON.stringify({ '001': 'a'.repeat(32), 'true': 'b'.repeat(32) })
+  const env = { NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: '001', NESSIE_ENCRYPTION_KEY_RING: keyRing }
+  assert.equal(load(env).encryption.activeKeyVersion, '001')
+  assert.equal(load(env, ['--encryption.activeKeyVersion=true']).encryption.activeKeyVersion, 'true')
+  assert.throws(() => load(env, ['--encryption.activeKeyVersion=1']), /activeKeyVersion/i)
 })
 
 // Pool sizing had no env mapping at all: only `nessie.config.json` could move
@@ -181,4 +199,23 @@ test('the rejection names the retirement rather than only the legal value', () =
 
 test('NESSIE_QUEUE_PROVIDER=local still loads', () => {
   assert.equal(load({ NESSIE_QUEUE_PROVIDER: 'local' }).queue.provider, 'local')
+})
+
+test('NESSIE_STORAGE_PUBLIC_ASSET_URL feeds storage.publicAssetUrl and stays unset by default', () => {
+  assert.equal(load({}).storage.publicAssetUrl, undefined)
+  assert.equal(load({ NESSIE_STORAGE_PUBLIC_ASSET_URL: '' }).storage.publicAssetUrl, undefined)
+  assert.equal(
+    load({ NESSIE_STORAGE_PUBLIC_ASSET_URL: 'https://assets.nessie.works/nessie' }).storage.publicAssetUrl,
+    'https://assets.nessie.works/nessie',
+  )
+})
+
+test('the approved Google capabilities are read from a comma-separated list, and unset by default', () => {
+  assert.equal(load({}).integrations.googleApprovedCapabilities, undefined)
+  assert.deepEqual(
+    load({ NESSIE_GOOGLE_APPROVED_CAPABILITIES: 'gmail.read, drive.read,docs.read' }).integrations
+      .googleApprovedCapabilities,
+    ['gmail.read', 'drive.read', 'docs.read'],
+  )
+  assert.throws(() => load({ NESSIE_GOOGLE_APPROVED_CAPABILITIES: 'Drive' }))
 })

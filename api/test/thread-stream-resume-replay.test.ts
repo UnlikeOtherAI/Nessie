@@ -144,6 +144,11 @@ dbTest('a resumed thread stream replays every durable event above its watermark,
       const status = await hub.publishSse(seed.threadId, 'stream.thinking.status', {
         chunkId: '4244', content: 'checking_completion', runId,
       })
+      // A message the run read: published and replayed through the same
+      // parse as every other row, and live-only like the other thought lines.
+      const readMessage = await hub.publishSse(seed.threadId, 'stream.thinking.message', {
+        chunkId: '4245', messageId: randomUUID(), runId,
+      })
       const delta = await hub.publishSse(seed.threadId, 'stream.delta', {
         content: 'the team has a handful of channels', runId,
       })
@@ -179,11 +184,12 @@ dbTest('a resumed thread stream replays every durable event above its watermark,
       // (2) The live-only rows are skipped, not re-emitted: replaying a delta
       // or a thought chunk against a finished run is the zombie bubble the skip
       // exists to prevent. Their content is durable elsewhere (the finished
-      // message, and `GET /api/threads/:id/runs/:runId/thinking`).
+      // message, and `GET /api/v1/messaging/threads/:id/runs/:runId/thinking`).
       for (const [label, event] of [
         ['stream.reasoning', reasoning],
         ['stream.thinking.tool', toolLine],
         ['stream.thinking.status', status],
+        ['stream.thinking.message', readMessage],
         ['stream.delta', delta],
       ] as const) {
         assert.ok(
@@ -221,3 +227,60 @@ dbTest('a resumed thread stream replays every durable event above its watermark,
       await hub.close()
     }
   })
+
+dbTest('UOA identity survives hub registration, authorizes live replies and observes revocation', async () => {
+  const userId = randomUUID()
+  const teamId = randomUUID()
+  const uoaIdentity = { subject: 'stream-viewer', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 1 }
+  let allowed = true
+  let authorityChecks = 0
+  let channelId = ''
+  const admission = (async (scope) => {
+    authorityChecks += 1
+    assert.deepEqual(scope.uoaIdentity, uoaIdentity)
+    assert.equal(scope.userId, userId)
+    assert.equal(scope.teamId, teamId)
+    return allowed ? { status: 'allowed', recheckBy: null, entitlements: {
+      kind: 'uoa', organizationId: scope.organizationId, userId,
+      organizationRole: 'member', teamIds: [teamId], teamRoles: { [teamId]: 'member' },
+    } } : { status: 'denied', interactionRequired: false }
+  }) as import('@nessie/runtime').HumanAuthorityAdmission
+  const hub = await createRealtimeHub({ databaseUrl: databaseUrl!, poolMax: 3, poolMin: 0,
+    humanAuthority: admission,
+    canAccessChannelEvent: async (scope) => {
+      assert.deepEqual(scope.uoaIdentity, uoaIdentity)
+      return scope.channelId === channelId
+    },
+    prisma: {
+      organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
+      thread: { findUnique: async () => ({ channelId }) },
+    } as unknown as PrismaClient,
+  })
+  const seed = await seedThread((text, values) => hub.pool.query(text, values))
+  channelId = (await hub.pool.query('SELECT channel_id FROM threads WHERE id = $1', [seed.threadId])).rows[0].channel_id
+  const recorder = createRecorder()
+  try {
+    const connection = await hub.addSseConnection({ kind: 'thread', organizationId: seed.organizationId,
+      threadId: seed.threadId, userId, teamId, uoaIdentity }, recorder.sink)
+    const first = await hub.publishSse(seed.threadId, 'stream.done', {
+      agentId: parseAgentId(seed.agentId), runId: parseRunId(seed.runId), messageId: randomUUID(), content: 'Saved.',
+    })
+    const waitUntil = async (ready: () => boolean) => {
+      const deadline = Date.now() + 15_000
+      while (!ready() && Date.now() < deadline) await delay(25)
+      assert.equal(ready(), true, 'live transport delivered the notification')
+    }
+    await waitUntil(() => recorder.ids().includes(first.sequence))
+    const previousChecks = authorityChecks
+    allowed = false
+    await hub.publishSse(seed.threadId, 'stream.done', {
+      agentId: parseAgentId(seed.agentId), runId: parseRunId(seed.runId), messageId: randomUUID(), content: 'Withheld.',
+    })
+    await waitUntil(() => authorityChecks > previousChecks)
+    assert.deepEqual(recorder.ids(), [first.sequence], 'revocation is not extended by a second positive cache')
+    hub.removeSseConnection(connection)
+  } finally {
+    await hub.pool.query('DELETE FROM organizations WHERE id = $1', [seed.organizationId])
+    await hub.close()
+  }
+})

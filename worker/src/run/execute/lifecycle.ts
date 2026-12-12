@@ -1,25 +1,23 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomUUID } from 'node:crypto'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import {
+  claimRunExecution,
+  EXECUTOR_TAKEOVER_MS,
+  type RunExecutionClaimOptions,
+} from '@nessie/db'
 import {
   applyReplyBookkeeping,
   QueueRetryAfterError,
-  resolveSoleReaderScopes,
-  soleReaderCandidateOf,
-  soleReaderOfChannel,
   type PgRealtimeTransport,
 } from '@nessie/runtime'
 import {
-  type RunExecuteJobPayload,
   type RunStatus,
   type TaskStatus,
 } from '@nessie/schemas'
-import { parseAgentRunLimits } from '../run-budget.js'
 import type { ReplyPlacement, RunContext } from './types.js'
-import { cleanupRunResumeState, cleanupTerminalRun } from './terminal-cleanup.js'
-import { admitRunAgentCore } from './agent-core-admission.js'
-import { loadCommsConversationIdForThread } from './comms-conversation-context.js'
+import { cleanupRunResumeState, cleanupTerminalRun, dropUnreadThoughtSteers } from './terminal-cleanup.js'
 /**
  * This executor no longer owns the run: another one claimed it (our heartbeat
  * went stale, or we were slow), and its outcome belongs to that executor. The
@@ -36,13 +34,9 @@ export class RunFencedError extends Error {
   }
 }
 
-/**
- * How long an executor may go silent before another may take its run. Applied
- * with the database's clock, never the worker's: with N workers the comparison
- * is between machines whose clocks drift.
- */
-const EXECUTOR_TAKEOVER_INTERVAL = '2 minutes'
-export const EXECUTOR_TAKEOVER_MS = 2 * 60 * 1000
+// How long an executor may go silent before another may take its run is
+// `EXECUTOR_TAKEOVER_MS` in `@nessie/db` (`run-recovery.ts`), applied with the
+// database's clock by the claim statement there.
 const EXECUTOR_HEARTBEAT_MS = 30_000
 
 type ExecutorFence = { fenced: boolean; runId: string; token: string | null }
@@ -96,6 +90,14 @@ export const releaseExecutorFence = (runId: string): void => {
  */
 export const currentExecutorToken = (runId: string): string | null =>
   heldFence(runId)?.token ?? null
+
+/** New dispatches must not escape an execution that already released its claim. */
+export const invocationExecutorToken = (runId: string): string | null => {
+  const fence = executorFence.getStore()
+  if (!fence) return null
+  if (fence.runId !== runId || fence.token === null || fence.fenced) throw new RunFencedError(runId)
+  return fence.token
+}
 
 /**
  * Hand a run back mid-flight when this execution intentionally asks the queue
@@ -206,14 +208,10 @@ export const updateTaskStatus = async (
   })
 }
 
-export const updateRunStatus = async (
-  prisma: PrismaClient,
-  runId: string,
-  status: RunStatus,
-  // Runtime callers must carry their transport so every visible copy of the
-  // working marker clears. A transport-free caller must explicitly say so.
-  transport: PgRealtimeTransport | null,
-): Promise<void> => {
+type PersistedRunStatus = { terminal: boolean; suspended: boolean; fenceToken: string | null }
+
+const persistRunStatus = async (prisma: PrismaClient | Prisma.TransactionClient,
+  runId: string, status: RunStatus): Promise<PersistedRunStatus> => {
   const terminal =
     status === 'completed' || status === 'failed' || status === 'cancelled'
   // A suspended run is parked for a person, and no executor ever claims this
@@ -257,9 +255,15 @@ export const updateRunStatus = async (
     }
     // The row no longer carries the token we would fence on, so stop pretending
     // it does; the heartbeat reads the same registry and falls silent with it.
-    if (suspended) releaseExecutorFence(runId)
   }
 
+  return { terminal, suspended, fenceToken }
+}
+
+const finishRunStatusEffects = async (prisma: PrismaClient, runId: string, status: RunStatus,
+  transport: PgRealtimeTransport | null, persisted: PersistedRunStatus): Promise<void> => {
+  const { terminal, suspended, fenceToken } = persisted
+  if (suspended) releaseExecutorFence(runId)
   // Crash state is shed here for the same reason the working marker below is:
   // fused to the one status chokepoint rather than to any single path, so a
   // ninth terminal path added later cannot leave a resumable checkpoint behind
@@ -276,6 +280,9 @@ export const updateRunStatus = async (
       executorToken: fenceToken,
       mode: 'best-effort',
     })
+    // A thought steer is addressed to this execution, and a parked run is
+    // over: the run that resumes it is a new one, so nothing waits for it.
+    await dropUnreadThoughtSteers(prisma, runId, { mode: 'best-effort', status })
   }
 
   // Clearing the "looking at this" reaction is fused to the terminal
@@ -290,6 +297,19 @@ export const updateRunStatus = async (
   })
 }
 
+export const updateRunStatus = async (prisma: PrismaClient, runId: string, status: RunStatus,
+  transport: PgRealtimeTransport | null): Promise<void> => {
+  const persisted = await persistRunStatus(prisma, runId, status)
+  await finishRunStatusEffects(prisma, runId, status, transport, persisted)
+}
+
+/** Park with the exact approval/checkpoint transaction; effects release the ambient fence only after commit. */
+export const parkRunInTransaction = async (tx: Prisma.TransactionClient, prisma: PrismaClient,
+  runId: string, status: 'waiting_approval' | 'waiting_input'): Promise<() => Promise<void>> => {
+  const persisted = await persistRunStatus(tx, runId, status)
+  return () => finishRunStatusEffects(prisma, runId, status, null, persisted)
+}
+
 export type RunClaim =
   | {
     claimed: true
@@ -302,55 +322,59 @@ export type RunClaim =
     priorStatus: RunStatus
     token: string
   }
-  | { claimed: false; priorStatus: null; token: null }
+  | {
+    claimed: false
+    /**
+     * The run was claimable but its Stop was requested, so it was left
+     * unclaimed: the caller ends it rather than executing it.
+     */
+    reason: 'cancel_requested'
+    priorStatus: RunStatus
+    token: null
+  }
+  | {
+    claimed: false
+    /** Terminal, suspended, held by a live executor, or (`priorStatus: null`) gone. */
+    reason: 'not_claimable'
+    priorStatus: RunStatus | null
+    token: null
+  }
 
 // Atomic start claim: flips a still-claimable run to `running` and stamps this
-// executor's fencing token in a single statement. A terminal run
-// (completed/failed/cancelled) matches nothing, so a re-driven job for a
-// finished run is not resurrected.
+// executor's fencing token in one compare-and-set statement
+// (`claimRunExecution`, `@nessie/db`). A terminal run matches nothing, so a
+// re-driven job for a finished run is not resurrected; nor is a run cancelled,
+// suspended or claimed while the statement waited for its row lock — the
+// conditions are evaluated on the locked row, not on a snapshot from before
+// the wait.
 //
-// `running` stays in the WHERE, but no longer unconditionally. It used to be
-// admitted outright because the queue's lock renewal made a re-claim mean
-// "the previous worker crashed" — true with one worker, false with N, where the
-// previous executor may simply have missed a renewal or be slow. So a `running`
-// run is admitted only when its executor has gone silent for longer than the
-// takeover window, measured on the database's clock. `count === 0` means a live
-// executor holds it: the caller acks its job rather than nacking, because the
-// work is being done, just not here.
+// A `running` run is admitted only when its executor has gone silent for
+// longer than the takeover window, measured on the database's clock. A refusal
+// because a live executor holds it means the caller acks its job rather than
+// nacking, because the work is being done, just not here.
+//
+// A claimable run whose Stop was requested is refused with `cancel_requested`
+// by default, so it is never executed; `cancelRequested: 'admit'` is for a
+// caller that honours the Stop itself under the claim (task sets).
+//
+// The same statement stores who the run takes steers from mid-run
+// (`steeringRequesterOf`, decided by the caller), so a reader that sees the run
+// `running` sees that answer with it. A caller that names nobody stores null:
+// the run takes nothing mid-run.
 export const claimRunForExecution = async (
   prisma: PrismaClient,
   runId: string,
+  options: RunExecutionClaimOptions = {},
+  authorize?: ((tx: Prisma.TransactionClient) => Promise<void>) | null,
 ): Promise<RunClaim> => {
   const token = randomUUID()
-  // The CTE reads the pre-update snapshot, so `prior.status` is what the run
-  // carried when the statement started — which is how the caller learns it is
-  // taking a run over rather than starting one, and therefore whether to look
-  // for a crash checkpoint.
-  const rows = await prisma.$queryRaw<{ prior_status: RunStatus }[]>`
-    WITH prior AS (SELECT id, status, executor_heartbeat_at FROM runs WHERE id = ${runId}::uuid)
-    UPDATE runs
-    SET status = 'running',
-        started_at = now(),
-        executor_token = ${token}::uuid,
-        executor_heartbeat_at = now()
-    FROM prior
-    WHERE runs.id = prior.id
-      AND (
-        prior.status = 'pending'
-        OR (
-          prior.status = 'running'
-          AND (
-            prior.executor_heartbeat_at IS NULL
-            OR prior.executor_heartbeat_at < now() - ${EXECUTOR_TAKEOVER_INTERVAL}::interval
-          )
-        )
-      )
-    RETURNING prior.status AS prior_status
-  `
-  const priorStatus = rows[0]?.prior_status
-  if (rows.length !== 1 || !priorStatus) return { claimed: false, priorStatus: null, token: null }
+  const claim = authorize ? await prisma.$transaction(async tx => {
+    await authorize(tx)
+    return claimRunExecution(tx, runId, token, options)
+  }) : await claimRunExecution(prisma, runId, token, options)
+  if (!claim.claimed) return { ...claim, token: null }
   registerExecutorFence(runId, token)
-  return { claimed: true, priorStatus, token }
+  return { claimed: true, priorStatus: claim.priorStatus, token }
 }
 
 export const setAgentStatus = async (
@@ -388,147 +412,4 @@ export const applyRunReplyBookkeeping = async (
   return { rootMessageId, meta }
 }
 
-export const loadRunContext = async (
-  prisma: PrismaClient,
-  payload: RunExecuteJobPayload,
-): Promise<RunContext | null> => {
-  const run = await prisma.run.findUnique({
-    where: { id: payload.runId },
-    include: {
-      agent: {
-        select: {
-          agentKind: true,
-          // A soft-deleted agent must not start work. Selected here so run
-          // admission can refuse one without a second query — see the guard in
-          // `run-job.ts`, which cancels the run quietly rather than failing it.
-          deletedAt: true,
-          effort: true,
-          executionMode: true,
-          id: true,
-          model: true,
-          localInferenceBindingId: true,
-          modelSubscriptionId: true,
-          name: true,
-          parentAgentId: true,
-          ownerUserId: true,
-          provider: true,
-          // Optional explicit per-run caps; absent keys fall through to the
-          // deployment backstop (see run-budget.ts).
-          runLimits: true,
-          speakingStyle: true,
-          systemManaged: true,
-          systemPrompt: true,
-          systemSlug: true,
-          visibility: true,
-        },
-      },
-      thread: {
-        select: {
-          id: true,
-          channel: {
-            select: {
-              id: true,
-              organizationId: true,
-              projectId: true,
-              teamId: true,
-              visibility: true,
-              systemChannelType: true,
-              dmKey: true,
-            },
-          },
-        },
-      },
-      tasks: {
-        where: { id: payload.taskId },
-        select: { id: true },
-        take: 1,
-      },
-      trigger: { select: { agentId: true, targetThreadId: true } },
-    },
-  })
-
-  const task = run?.tasks[0]
-  if (!run || !task) {
-    return null
-  }
-
-  const organizationId = run.thread.channel.organizationId
-  const { consumedSources, coreDocuments } = await admitRunAgentCore({
-    organizationId,
-    payload,
-    prisma,
-    run,
-  })
-
-  // One indexed lookup, cached on the context. The live stream gate calls the
-  // disclosure predicate for every delta and must never perform IO itself.
-  const [boundAgents, emailConversation, members, commsConversationId] = await Promise.all([
-    prisma.agentBinding.findMany({
-      where: { channelId: run.thread.channel.id },
-      select: { agentId: true },
-    }),
-    // Cached with the context for the same reason as the bindings: the live
-    // disclosure gate consults it per delta and must not perform IO. Non-null
-    // only when this thread IS an email conversation's operations thread, which
-    // is what makes reading that one conversation unprivileged here.
-    prisma.emailConversation.findUnique({
-      where: { threadId: run.thread.id },
-      select: { id: true, mailboxId: true },
-    }),
-    // The same for the sole reader, which only a room its key names can have.
-    soleReaderCandidateOf(run.thread.channel)
-      ? prisma.channelMember.findMany({
-        where: { channelId: run.thread.channel.id },
-        select: { userId: true },
-        take: 2,
-      })
-      : Promise.resolve([]),
-    loadCommsConversationIdForThread(prisma, run.thread.id),
-  ])
-  const soleReaderUserId = soleReaderOfChannel({ ...run.thread.channel, members })
-  // Resolved once, before anything streams: the gate is monotone only while
-  // what the destination implies stays fixed for the whole run.
-  const soleReaderScopes = await resolveSoleReaderScopes(prisma, organizationId, soleReaderUserId)
-
-  return {
-    agent: {
-      ...run.agent,
-      ...(run.outcomeModelProvider && run.outcomeModel
-        ? { provider: run.outcomeModelProvider, model: run.outcomeModel,
-          localInferenceBindingId: null, modelSubscriptionId: null } : {}),
-      runLimits: parseAgentRunLimits(run.agent.runLimits),
-    },
-    coreDocuments,
-    boundAgentIds: boundAgents.map((binding) => binding.agentId),
-    emailConversationId: emailConversation?.id ?? null,
-    emailMailboxId: emailConversation?.mailboxId ?? null,
-    commsConversationId,
-    soleReaderScopes,
-    soleReaderUserId,
-    channel: run.thread.channel,
-    consumedSources,
-    run: {
-      id: run.id,
-      outcomeJobId: run.outcomeJobId,
-      outcomeProfileRevisionId: run.outcomeProfileRevisionId,
-      outcomeModelProvider: run.outcomeModelProvider,
-      outcomeModel: run.outcomeModel,
-      delegationRootRunId: run.delegationRootRunId,
-      delegationInvocationId: run.delegationInvocationId,
-      delegationDepth: run.delegationDepth,
-      delegationAwaitingResults: run.delegationRootRunId
-        ? await prisma.agentDelegation.count({ where: { parentRunId: run.id, deliveredAt: null } }) > 0
-        : false,
-      triggerId: run.triggerId,
-      triggerDeliveryId: run.triggerDeliveryId,
-      principalUserId: run.principalUserId,
-      threadId: run.thread.id,
-      createdAt: run.createdAt,
-      replyPlacement: run.replyPlacement,
-      trigger: run.trigger,
-      modelSubscriptionId: run.modelSubscriptionId,
-      modelSubscriptionEpoch: run.modelSubscriptionEpoch,
-    },
-    task,
-  }
-}
+export { loadRunContext } from './run-context.js'

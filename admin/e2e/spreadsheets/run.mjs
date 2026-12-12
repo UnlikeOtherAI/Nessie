@@ -6,7 +6,7 @@
 //
 // Ports are the repo's fixed 5454/5455, or `NAV_E2E_API_PORT` /
 // `NAV_E2E_ADMIN_PORT` when another worktree owns them — never a port picked
-// to dodge a conflict (CLAUDE.md → "Ports").
+// to dodge a conflict (AGENTS.md → "Ports").
 //
 // Every case gets its own spreadsheet and its own browser contexts, and every
 // case runs even if an earlier one failed: the screenshots and the per-check

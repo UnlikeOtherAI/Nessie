@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Laat je team groeien met AI-medewerkers",
+    "homeDescription": "Nessie geeft je team AI-medewerkers die in dezelfde chat werken als je mensen. Ze vinden nieuwe opdrachten, bouwen software op je eigen computers, voeren je marketing uit via eigen browsers en beantwoorden klanten vanuit je documenten. Een Europees alternatief voor Slack. Zakelijke klanten kunnen het Nessie-platform ook op hun eigen infrastructuur draaien, met onze ondersteuning. Installeer Nessie Computer om je eigen computer aan te sluiten.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Hoofdmenu",
+    "team": {
+      "label": "Je team",
+      "items": {
+        "employees": {
+          "label": "AI-medewerkers",
+          "summary": "Kijk hoe ze onderzoek doen, antwoorden geven en terugrapporteren."
+        },
+        "teamwork": {
+          "label": "Samenwerken",
+          "summary": "Een team van agents dat werkt als een echt team."
+        },
+        "people": {
+          "label": "Je mensen",
+          "summary": "Meer tijd voor klanten, focus en creatief werk."
+        },
+        "control": {
+          "label": "Controle",
+          "summary": "Een groter team. Volledige controle."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Oplossingen",
+      "areas": {
+        "sales": {
+          "label": "Verkoop",
+          "summary": "Wij vinden de opdrachten. Jouw verkopers sluiten de deal."
+        },
+        "development": {
+          "label": "Ontwikkeling",
+          "summary": "Tickets geschreven en gebouwd op je eigen computers."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Agents met browsers werken in je eigen accounts."
+        },
+        "communication": {
+          "label": "Communicatie",
+          "summary": "De teamchat waarin ook je agents werken."
+        },
+        "support": {
+          "label": "Klantenservice",
+          "summary": "Antwoorden uit je eigen documenten, op elk kanaal."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Nieuwe opdrachten winnen",
+          "summary": "Wij volgen elke aanbesteding en koper in jouw markt; jouw verkopers krijgen geplande gesprekken."
+        },
+        "sales": {
+          "label": "Verkoopafdeling"
+        },
+        "crm": {
+          "label": "CRM en klantkanalen"
+        },
+        "development": {
+          "label": "Softwareontwikkeling"
+        },
+        "projectManagement": {
+          "label": "Projectmanagement"
+        },
+        "localAi": {
+          "label": "Eigen AI-modellen"
+        },
+        "marketing": {
+          "label": "Social media en campagnes"
+        },
+        "browsers": {
+          "label": "Agents met browsers"
+        },
+        "communication": {
+          "label": "Teamchat"
+        },
+        "agents": {
+          "label": "AI-agents"
+        },
+        "support": {
+          "label": "Klantenservice"
+        },
+        "sharedDocuments": {
+          "label": "Gedeelde documenten"
+        },
+        "employees": {
+          "label": "Digitale medewerkers"
+        },
+        "industries": {
+          "label": "Sectoren",
+          "summary": "Escape rooms, restaurants, architecten, bouwbedrijven, brouwerijen en meer."
+        },
+        "teamFinance": {
+          "label": "Teamfinanciën"
+        }
+      }
+    },
+    "pricing": "Prijzen",
+    "docs": "Documentatie",
+    "why": "Waarom Nessie",
+    "download": "Download"
+  },
+  "header": {
+    "search": "Zoeken",
+    "menu": "Menu",
+    "signIn": "Inloggen",
+    "account": "Je account"
+  },
+  "language": {
+    "button": "Taal: {{language}}",
+    "search": "Talen zoeken",
+    "list": "Talen",
+    "noMatch": "Geen taal komt overeen met die zoekopdracht."
+  },
+  "cookie": {
+    "label": "Cookietoestemming",
+    "text": "We gebruiken noodzakelijke cookies om deze site te laten werken. Met jouw toestemming gebruiken we ook analysecookies om te zien welke pagina’s mensen helpen.",
+    "policy": "Cookiebeleid",
+    "essential": "<strong>Noodzakelijk</strong> Nodig voor inloggen en beveiliging. Altijd aan.",
+    "analytics": "<strong>Analyse</strong> Helpt ons begrijpen welke pagina’s nuttig zijn.",
+    "save": "Keuzes opslaan",
+    "preferences": "Voorkeuren",
+    "reject": "Weiger niet-noodzakelijke",
+    "accept": "Alles accepteren"
+  },
+  "footer": {
+    "product": {
+      "title": "Product",
+      "employees": "AI-medewerkers",
+      "teamwork": "Samenwerken",
+      "people": "Je mensen",
+      "control": "Controle",
+      "pricing": "Prijzen",
+      "download": "Download"
+    },
+    "solutions": {
+      "title": "Oplossingen",
+      "sales": "Verkoopafdeling",
+      "crm": "CRM en klantkanalen",
+      "development": "Softwareontwikkeling",
+      "projectManagement": "Projectmanagement",
+      "localAi": "Eigen AI-modellen",
+      "marketing": "Social media en campagnes",
+      "browsers": "Agents met browsers",
+      "communication": "Teamchat",
+      "agents": "AI-agents",
+      "support": "Klantenservice",
+      "sharedDocuments": "Gedeelde documenten",
+      "employees": "Digitale medewerkers",
+      "industries": "Sectoren",
+      "teamFinance": "Teamfinanciën"
+    },
+    "documentation": {
+      "title": "Documentatie"
+    },
+    "why": {
+      "title": "Waarom Nessie",
+      "eu": "Made in de EU en dataopslag in de EU",
+      "contact": "Contact"
+    },
+    "privacy": "Privacy",
+    "terms": "Voorwaarden",
+    "cookiePreferences": "Cookievoorkeuren",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Instellen van siteagent",
+      "title": "Site Agent Toolbox",
+      "summary": "Hoe een digitale medewerker wordt geïnstalleerd: de oorsprong, het script, wat hij mag doen en wie betaalt voor zijn AI-gebruik."
+    },
+    "eu": {
+      "navLabel": "Made in de EU en dataopslag",
+      "title": "Made in de EU, en waar je data staat",
+      "summary": "Waar Nessie wordt gebouwd, waar je data staat en wat jij beheert bij een zakelijke implementatie."
+    },
+    "contact": {
+      "navLabel": "Contact",
+      "title": "Neem contact met ons op",
+      "summary": "Vraag ons alles over Nessie, van een eerste kennismaking tot Nessie voor je hele bedrijf."
+    },
+    "terms": {
+      "navLabel": "Voorwaarden",
+      "title": "Algemene voorwaarden",
+      "summary": "De voorwaarden waarmee je akkoord gaat wanneer je Nessie Cloud gebruikt."
+    },
+    "privacy": {
+      "navLabel": "Privacy",
+      "title": "Privacybeleid",
+      "summary": "Welke persoonsgegevens Nessie verwerkt, waarom, en wat je ons kunt vragen daarmee te doen."
+    }
+  },
+  "legal": {
+    "translationNotice": "Deze pagina is een vertaling, zodat je hem in jouw taal kunt lezen. Als hij afwijkt van de Engelse versie, geldt de Engelse versie."
+  },
+  "notFound": {
+    "title": "Die pagina staat hier niet.",
+    "lede": "Het adres is misschien veranderd, of heeft nooit bestaan. Dit zijn de pagina’s die wel bestaan.",
+    "home": "De startpagina"
+  }
+}

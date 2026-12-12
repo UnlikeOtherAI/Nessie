@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Recover iOS Clients reads when the session renews",
+  "changes": [
+    "Mail and Clients can finish loading after Nessie renews your sign-in. The mail composer keeps your draft.",
+    "Open mail folders whose names contain a plus sign."
+  ]
+}

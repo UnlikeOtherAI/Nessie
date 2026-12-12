@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify, { type FastifyReply } from 'fastify'
 
-import { registerMcpToolsRoutes } from '../src/sections/integrations/routes/mcp/tools.js'
+import { registerMcpToolsRoutes } from '../src/routes/mcp/tools.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000002'
@@ -84,25 +84,23 @@ const makeApp = (input: {
     },
   } as unknown as PrismaClient
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerMcpToolsRoutes(scoped, {
-      prisma,
-      requireActorContext: () => ({
-        ...actorContext,
-        actor: { ...actorContext.actor, roles: [role] },
-      }),
-      requireOwner: (
-        _context: AuthorizedActionContext,
-        reply: FastifyReply,
-      ) => {
-        if (role === 'owner') return true
-        void reply.code(403).send({
-          error: { code: 'FORBIDDEN', message: 'Owner access required' },
-        })
-        return false
-      },
-    } as unknown as Parameters<typeof registerMcpToolsRoutes>[1])
-  }, { prefix: '/api/v1/integrations' })
+  registerMcpToolsRoutes(app, {
+    prisma,
+    requireActorContext: () => ({
+      ...actorContext,
+      actor: { ...actorContext.actor, roles: [role] },
+    }),
+    requireOrgAdmin: (
+      _context: AuthorizedActionContext,
+      reply: FastifyReply,
+    ) => {
+      if (role === 'owner' || role === 'admin') return true
+      void reply.code(403).send({
+        error: { code: 'FORBIDDEN', message: 'Owner or admin access required' },
+      })
+      return false
+    },
+  } as unknown as Parameters<typeof registerMcpToolsRoutes>[1])
   return {
     app,
     get updateCalls() {

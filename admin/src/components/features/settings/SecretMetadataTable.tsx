@@ -12,9 +12,8 @@ import type { SecretRecord } from '../../../facades/secrets/hooks'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { EmptyState } from '../../shared/EmptyState'
-
-/** Which of the three Secrets pages this table is rendering. */
-export type SecretPageScope = 'personal' | 'team' | 'organization'
+import { SecretValueReveal } from '../secrets/SecretValueReveal'
+import { settingsRevealCopy } from './secret-reveal-settings-copy'
 
 export type SecretsTab = 'active' | 'revoked'
 
@@ -22,9 +21,9 @@ export type SecretRow = SecretWithPrecedence<SecretRecord>
 
 type SecretMetadataTableProps = {
   isLoading: boolean
+  /** Opens the edit dialog for a row the viewer may manage. */
+  onEdit: (secret: SecretRow) => void
   onRevoke: (reference: string) => void
-  /** The page's own level, which decides whether a Scope column earns its place. */
-  pageScope: SecretPageScope
   revokingReference: string | null
   /** One page of rows, already resolved and paged by `SecretsPanel`. */
   rows: SecretRow[]
@@ -42,21 +41,17 @@ const statusTone: Record<SecretRecord['status'], PillTone> = {
 }
 
 /**
- * The rows one page shows. Each level sees itself and everything above it,
- * because that is the whole point of the cascade: the organisation page is the
- * base and shows only its own, a team also carries what the organisation set,
- * and a person carries all three. A team a viewer does not belong to never
- * appears — `computeSecretPrecedence` would not resolve it either.
+ * The rows the page shows: every level that reaches the person through the
+ * team they are working in — the organisation's, that team's, their session's
+ * project's and their own. Another team's never appears —
+ * `computeSecretPrecedence` would not resolve it either.
  */
-export const belongsToSecretsPage = (
+export const reachesViewer = (
   secret: Pick<SecretRecord, 'scopeId' | 'scopeType'>,
-  pageScope: SecretPageScope,
   context: SecretPrecedenceContext,
 ): boolean => {
   if (secret.scopeType === 'organization') return true
-  if (pageScope === 'organization') return false
   if (secret.scopeType === 'team') return secret.scopeId === context.teamId
-  if (pageScope === 'team') return false
   if (secret.scopeType === 'project') return secret.scopeId === context.projectId
   return secret.scopeId === context.userId
 }
@@ -72,10 +67,9 @@ export const belongsToSecretsPage = (
  */
 export const resolveSecretRows = (
   secrets: SecretRecord[],
-  pageScope: SecretPageScope,
   context: SecretPrecedenceContext,
 ): SecretRow[] => computeSecretPrecedence(secrets, context)
-  .filter((secret) => belongsToSecretsPage(secret, pageScope, context))
+  .filter((secret) => reachesViewer(secret, context))
 
 /** The tab a row belongs under: Active holds live secrets, Revoked the rest. */
 export const secretMatchesTab = (secret: SecretRow, tab: SecretsTab): boolean =>
@@ -140,12 +134,33 @@ const CopySecretMetadataButton = ({ label, value }: CopySecretMetadataButtonProp
   )
 }
 
-const MetadataCell = ({ label, value }: { label: string; value: string }) => (
+const MetadataCell = ({ label, maxWidth, value }: { label: string; maxWidth?: string; value: string }) => (
   <div className="flex min-w-0 items-center gap-2">
-    <code className="min-w-0 truncate font-mono text-sm text-[color:var(--tx)]" title={value}>{value}</code>
+    <code className={['min-w-0 truncate font-mono text-sm text-[color:var(--tx)]', maxWidth].filter(Boolean).join(' ')}
+      title={value}>{value}</code>
     <CopySecretMetadataButton label={label} value={value} />
   </div>
 )
+
+/**
+ * The key; under it the login details a person keeps beside it; and, on a
+ * live key the viewer may manage, its value behind Show and Copy. The server
+ * refuses everyone else, so nobody else is offered them.
+ */
+const KeyCell = ({ revealable, secret }: { revealable: boolean; secret: SecretRow }) => {
+  const { t } = useTranslation('settings')
+  const details = [secret.userName, secret.webAddress].filter(Boolean).join(' · ')
+  return (
+    <div className="grid min-w-0 gap-1">
+      <MetadataCell label={t('secrets.secretKey')} value={secret.name} />
+      {details ? <span className="max-w-[16rem] truncate text-xs text-[color:var(--tx3)]" title={details}>{details}</span> : null}
+      {revealable && secret.viewerMayManage ? (
+        <SecretValueReveal className="max-w-[22rem]" copy={settingsRevealCopy(t, secret.name)}
+          reference={secret.reference} />
+      ) : null}
+    </div>
+  )
+}
 
 const PrecedenceCell = ({ secret }: { secret: SecretRow }) => {
   const { t } = useTranslation('settings')
@@ -191,8 +206,8 @@ const PrecedenceCell = ({ secret }: { secret: SecretRow }) => {
  */
 export const SecretMetadataTable = ({
   isLoading,
+  onEdit,
   onRevoke,
-  pageScope,
   revokingReference,
   rows,
   tab,
@@ -205,26 +220,27 @@ export const SecretMetadataTable = ({
     {
       header: t('secrets.secretKey'),
       key: 'name',
-      render: (secret) => <MetadataCell label={t('secrets.secretKey')} value={secret.name} />,
+      render: (secret) => <KeyCell revealable={active} secret={secret} />,
     },
     {
       header: t('secrets.reference'),
       key: 'reference',
       render: (secret) => <MetadataCell label={t('secrets.reference')} value={secret.reference} />,
+      width: '13rem',
     },
-    // The organisation page is a single level, so every row would read
-    // "Organisation" — the page title already says it.
-    pageScope === 'organization' ? null : {
+    {
       header: t('secrets.scope'),
       key: 'scope',
       render: (secret) => secretScopeLabel(secret.scopeType, t),
       secondary: true,
+      width: '7rem',
     },
     active ? {
       header: t('secrets.whereFrom'),
       key: 'precedence',
       render: (secret) => <PrecedenceCell secret={secret} />,
       secondary: true,
+      width: '10rem',
     } : {
       // Revoked and expired are different facts and the tab holds both; on the
       // Active tab the tab itself is the status and a column would only repeat it.
@@ -241,16 +257,28 @@ export const SecretMetadataTable = ({
       header: t('secrets.actions'),
       key: 'actions',
       render: (secret) => (
-        <button
-          className="admin-button admin-button-secondary admin-button-compact"
-          disabled={revokingReference === secret.reference}
-          onClick={() => setPendingRevoke(secret)}
-          type="button"
-        >
-          {revokingReference === secret.reference ? t('secrets.revoking') : t('secrets.revoke')}
-        </button>
+        <div className="flex flex-wrap justify-end gap-2">
+          {secret.viewerMayManage ? (
+            <button
+              aria-label={t('secrets.editTitle', { name: secret.name })}
+              className="admin-button admin-button-secondary admin-button-compact"
+              onClick={() => onEdit(secret)}
+              type="button"
+            >
+              {t('secrets.edit')}
+            </button>
+          ) : null}
+          <button
+            className="admin-button admin-button-secondary admin-button-compact"
+            disabled={revokingReference === secret.reference}
+            onClick={() => setPendingRevoke(secret)}
+            type="button"
+          >
+            {revokingReference === secret.reference ? t('secrets.revoking') : t('secrets.revoke')}
+          </button>
+        </div>
       ),
-      width: '7rem',
+      width: '9.5rem',
     } : null,
   ]
 
@@ -258,11 +286,14 @@ export const SecretMetadataTable = ({
     <>
       <DataTable
         columns={columns.filter((column): column is DataTableColumn<SecretRow> => column !== null)}
-        empty={<EmptyState>{t(`secrets.empty.${pageScope}.${tab}`)}</EmptyState>}
+        empty={<EmptyState>{t(`secrets.empty.${tab}`)}</EmptyState>}
         expandable={false}
+        // Fixed widths keep Actions in view beside a settings sidebar; the key
+        // takes the rest, and long names, references and details truncate.
+        layout="fixed"
         label={t('secrets.table')}
         loading={isLoading}
-        minWidth="46rem"
+        minWidth="52rem"
         rowClassName={(secret) => (secret.lockedBy ? 'opacity-60' : undefined)}
         rowKey={(secret) => secret.reference}
         rows={rows}

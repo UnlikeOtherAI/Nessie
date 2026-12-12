@@ -1,3 +1,8 @@
+import { beforeEach as beforeTransportTest } from 'node:test'
+import { mockPinnedFetch } from '../../packages/runtime/test/mock-pinned-fetch.js'
+
+beforeTransportTest(mockPinnedFetch)
+
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -5,16 +10,18 @@ import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerUserRoutes } from '../src/sections/identity/routes/users.js'
+import { registerUserRoutes } from '../src/routes/users.js'
 import {
   fetchUoaUserAvatar,
   resolveUoaAvatarSubject,
   UoaAvatarUnavailableError,
-} from '../src/sections/identity/services/uoa-avatar.js'
+} from '../src/services/uoa-avatar.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000099'
 const projectId = '00000000-0000-4000-8000-000000000002'
+const teamId = '00000000-0000-4000-8000-000000000013'
+const siblingTeamId = '00000000-0000-4000-8000-000000000014'
 const actorUserId = '00000000-0000-4000-8000-00000000000a'
 const linkedUserId = '00000000-0000-4000-8000-00000000000b'
 const unlinkedUserId = '00000000-0000-4000-8000-00000000000c'
@@ -90,6 +97,12 @@ const makePrisma = (): PrismaClient =>
         where,
       }: {
         where: {
+          organization: { externalOrgId: null }
+          user: {
+            uoaSub: null
+            organizationMembers: { some: { organizationId: string; deactivatedAt: null } }
+            teamMembers: { some: { teamId: string; team: { project: { organizationId: string } } } }
+          }
           organizationId_userId_productSlug: {
             organizationId: string
             productSlug: string
@@ -98,6 +111,14 @@ const makePrisma = (): PrismaClient =>
         }
       }) => {
         const key = where.organizationId_userId_productSlug
+        assert.deepEqual(where.organization, { externalOrgId: null })
+        assert.equal(where.user.uoaSub, null)
+        assert.deepEqual(where.user.organizationMembers.some, {
+          organizationId: key.organizationId, deactivatedAt: null,
+        })
+        const selected = where.user.teamMembers.some
+        assert.equal(selected.team.project.organizationId, key.organizationId)
+        if (selected.teamId !== teamId) return null
         return (
           links.find(
             (link) =>
@@ -112,21 +133,19 @@ const makePrisma = (): PrismaClient =>
 
 const actorContext: AuthorizedActionContext = {
   actor: { actorType: 'user', actorId: actorUserId, roles: ['member'] },
-  tenant: { organizationId, projectId },
+  tenant: { organizationId, projectId, teamId },
   actionContext: { requestId: 'req-uoa-avatar' },
 }
 
 const makeApp = () => {
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerUserRoutes(scoped, {
+  registerUserRoutes(app, {
     MEMBERSHIP_ROLES: ['owner', 'admin', 'member', 'viewer'],
     prisma: makePrisma(),
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     resolveMembershipRole: (role: string) => role,
   } as unknown as Parameters<typeof registerUserRoutes>[1])
-  }, { prefix: '/api/v1/identity' })
   return app
 }
 
@@ -134,17 +153,20 @@ test('resolveUoaAvatarSubject returns the subject only for a linked user in the 
   const prisma = makePrisma()
 
   assert.equal(
-    await resolveUoaAvatarSubject(prisma, { organizationId, userId: linkedUserId }),
+    await resolveUoaAvatarSubject(prisma, { organizationId, teamId, userId: linkedUserId }),
     linkedUoaSub,
   )
   assert.equal(
-    await resolveUoaAvatarSubject(prisma, { organizationId, userId: unlinkedUserId }),
+    await resolveUoaAvatarSubject(prisma, { organizationId, teamId, userId: unlinkedUserId }),
     null,
   )
+  assert.equal(await resolveUoaAvatarSubject(prisma, {
+    organizationId, teamId: siblingTeamId, userId: linkedUserId,
+  }), null)
   // The link exists, but in a different organization — a caller in this org
   // must not be able to resolve it.
   assert.equal(
-    await resolveUoaAvatarSubject(prisma, { organizationId, userId: otherOrgUserId }),
+    await resolveUoaAvatarSubject(prisma, { organizationId, teamId, userId: otherOrgUserId }),
     null,
   )
 })

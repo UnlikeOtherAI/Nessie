@@ -95,7 +95,7 @@ must not be committed.
 
 ### Measuring the trusted proxy hop count
 
-`NESSIE_API_TRUSTED_PROXY_HOPS` is the single trust decision behind every
+Set `trusted_proxy_peers` to the verified source addresses or CIDRs of the load balancer as seen by the API. It defaults to loopback. Only those peers count toward `NESSIE_API_TRUSTED_PROXY_HOPS`, which limits every
 rate-limit client-IP key and every `request.ip`. Too low and every client shares
 the load balancer's bucket (degraded); too high and a client can forge its own
 address (exploitable). The default of 1 is the fail-safe direction, not a
@@ -108,7 +108,7 @@ Measure it once the load balancer serves:
    receives from the Cloud Run request log.
 2. Count the addresses appended *after* your own client address. That count is
    the hop value.
-3. Set `trusted_proxy_hops`, apply, and confirm `/api/v1/billing-platform/ops/health`'s rate-limiter
+3. Set `trusted_proxy_hops`, apply, and confirm `/api/ops/health`'s rate-limiter
    counters key on distinct client addresses rather than one.
 
 ## The environment each service gets
@@ -136,7 +136,7 @@ all four are here.
 | `NESSIE_STORAGE_FORCE_PATH_STYLE` | plain | `true`; the XML API is path-style |
 | `NESSIE_STORAGE_BUCKET` | plain | From the storage module |
 | `NESSIE_STORAGE_PUBLIC_ENDPOINT` | plain | The store's address **as a browser sees it**, and the switch for signed-URL downloads. On GCS interop it is the same string as `NESSIE_STORAGE_ENDPOINT`, and still stated rather than inferred: on a deployment where the store is private (Hetzner's MinIO) the two differ and a signed URL would name an unreachable host |
-| `NESSIE_STORAGE_SIGNED_DOWNLOAD_MIN_BYTES` | plain | Above this, `GET /api/v1/knowledge/attachments/:id` answers `302` to a signed URL instead of proxying. 8 MiB by default; the budget is the drain, not the request timeout |
+| `NESSIE_STORAGE_SIGNED_DOWNLOAD_MIN_BYTES` | plain | Above this, `GET /api/attachments/:id` answers `302` to a signed URL instead of proxying. 8 MiB by default; the budget is the drain, not the request timeout |
 | `NESSIE_MAX_UPLOAD_BYTES` | plain | Also pins the API multipart limit |
 | `NESSIE_MODEL_PROVIDER` / `_BASE_URL` / `_SERVICE_ID` / `_NAME` | plain | Ledger routing; `_BASE_URL` is derived as `<ledger_public_url>/v1/openai` |
 | `NESSIE_EMBEDDING_PROVIDER` / `_SERVICE_ID` / `_MODEL` | plain | Embeddings do not follow chat. Without these, memory recall and `kb_search` degrade to lexical-only |
@@ -174,6 +174,7 @@ in [configuration.md](configuration.md).
 | `NESSIE_API_HOST` | plain | `0.0.0.0` |
 | `NESSIE_CORS_ORIGINS` | plain | From `cors_origins` |
 | `NESSIE_API_TRUSTED_PROXY_HOPS` | plain | Measure it |
+| `NESSIE_API_TRUSTED_PROXY_PEERS` | plain | Verified proxy addresses or CIDRs |
 | `PORT` | injected by Cloud Run | `NESSIE_API_PORT` is deliberately **not** set: `packages/config` accepts `PORT` as a lower-precedence fallback, which is exactly this case |
 
 ### Worker
@@ -339,7 +340,7 @@ image → deploy the API revision with `--no-traffic` → deploy the worker pool
 shift traffic → verify the public endpoints → roll back on failure.
 
 `--no-traffic` still waits for the revision to become Ready, and Ready for the
-API means its startup probe passed, which is `/api/v1/health/ready` — a real
+API means its startup probe passed, which is `/api/health/ready` — a real
 `SELECT 1` against Cloud SQL over the VPC. A revision that cannot reach the
 database therefore never reaches the traffic shift.
 

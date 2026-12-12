@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "title": "Expand memory catalogue tests",
+  "changes": ["Added automated checks for memory retrieval, access changes and saved records."],
+  "pullRequest": 81
+}

@@ -1,0 +1,5 @@
+Nessie — Android
+
+Current 0.1.3 (6) compiled on Maxis, passed signature checks, and updated the owner's existing tablet installation in place. The included original native screenshot shows the public landing screen. Login reached Google passkey verification; signed-in flows were not completed. Google accepted the AAB into a saved internal draft, but its generated APK has a different app-signing certificate, so rollout is held. Correct key copies and protected passwords are verified on Mac, Minis and Maxis.
+
+A web reference is not evidence of a native platform run. Original image dimensions are retained.

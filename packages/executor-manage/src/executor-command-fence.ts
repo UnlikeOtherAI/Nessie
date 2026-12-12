@@ -1,5 +1,8 @@
+import { executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
+import { channelInTeamWhere } from '@nessie/db'
+import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { Prisma } from '@prisma/client'
-import { ExecutorCapabilityDescriptorSchema } from '@nessie/schemas'
+import { ExecutorCapabilityDescriptorSchema, TICKET_WORK_PURPOSE } from '@nessie/schemas'
 import type { ExecutorCodingSessionOwner } from './executor-coding-session-owner.js'
 import { isExecutorLeaseLive } from './executor-conversation-lease.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
@@ -7,8 +10,12 @@ import { expireStaleExecutorHeartbeats } from './executor-liveness.js'
 import { resolveExecutorAvailability } from './availability.js'
 import { ensureExecutorLogicalTools } from './executor-logical-tools.js'
 import { resolveExecutorSharedAccess } from './executor-shared-access.js'
+import { executorHumanOrganizationRole } from './executor-human-authority.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { matchesCapturedHumanAuthority } from '@nessie/runtime'
 import { resolveExecutorScopeFacts } from './executor-scope-facts.js'
 import { assertStandingPolicyBindingCurrent, isStandingBinding } from './executor-standing-policy-fence.js'
+import { assertTicketMachineBindingCurrent } from './executor-ticket-binding.js'
 import { resolveChatReminderMachines } from './executor-chat-reminder-binding.js'
 
 const CODING_SESSION_OPERATION_KEYS = new Set([
@@ -50,6 +57,7 @@ export const assertExecutorCommandBindingCurrent = async (
   tx: Prisma.TransactionClient,
   bindingId: string,
   options: {
+    actorContext?: AuthorizedActionContext
     allowPendingBrowserOpen?: boolean
     allowPendingCodingLaunch?: boolean
     allowPendingCommandRun?: boolean
@@ -60,6 +68,7 @@ export const assertExecutorCommandBindingCurrent = async (
     where: { id: bindingId },
     select: {
       authorizationRevision: true,
+      humanAuthority: true,
       candidateHandleDigest: true,
       capabilityRevisionId: true,
       executorId: true,
@@ -82,6 +91,7 @@ export const assertExecutorCommandBindingCurrent = async (
     where: { id: bindingId },
     select: {
       authorizationRevision: true,
+      humanAuthority: true,
       candidateHandleDigest: true,
       capabilityRevisionId: true,
       executorId: true,
@@ -101,6 +111,10 @@ export const assertExecutorCommandBindingCurrent = async (
     )
   }
   binding = lockedBinding
+  if (options.actorContext?.actionContext.uoaIdentity
+    && !matchesCapturedHumanAuthority(lockedBinding.humanAuthority, options.actorContext)) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED, 'Executor binding needs its original sign-in proof.')
+  }
   // A binding made under a conversation lease lives only as long as the lease:
   // ended by a person or a fencing transition, or past either window, it is
   // fenced like a revoked grant. Read under the executor lock every lease
@@ -127,6 +141,7 @@ export const assertExecutorCommandBindingCurrent = async (
     select: {
       actorUserId: true,
       agentId: true,
+      consumedAt: true,
       authorizationRevision: true,
       executorId: true,
       runId: true,
@@ -136,6 +151,9 @@ export const assertExecutorCommandBindingCurrent = async (
     !candidate
     || candidate.executorId !== binding.executorId
     || candidate.authorizationRevision !== binding.authorizationRevision
+    || (lockedBinding.ticketWorkId && options.actorContext?.actionContext.purpose === TICKET_WORK_PURPOSE
+      && !options.actorContext.actionContext.uoaIdentity && !lockedBinding.standingPolicyId
+      && (!candidate.consumedAt || candidate.runId !== binding.runId))
     || (candidate.runId !== null && candidate.runId !== binding.runId)
   ) {
     throw new ExecutorError(
@@ -174,11 +192,13 @@ export const assertExecutorCommandBindingCurrent = async (
     )
   }
   const executor = await tx.executor.findUnique({
-    where: { id: binding.executorId },
+    where: { id: binding.executorId, ...(options.actorContext
+      ? { AND: [await executorInSelectedTeamWhere(tx, options.actorContext.tenant)] } : {}) },
     select: {
       authorizationRevision: true,
       id: true,
       organizationId: true,
+      ownerPausedAt: true,
       projectId: true,
       scopeKind: true,
       status: true,
@@ -188,37 +208,31 @@ export const assertExecutorCommandBindingCurrent = async (
         select: { state: true },
       },
       privateAssignments: {
+            where: { OR: [{ principalKind: 'agent' }, executorHumanAssignmentWhere(candidate.actorUserId, options.actorContext)] },
         select: { agentId: true, principalKind: true, role: true, userId: true },
       },
     },
   })
-  if (!executor) {
+  if (!executor || !await executorHumanOrganizationRole(
+    tx, executor.organizationId, candidate.actorUserId, options.actorContext)) {
     throw new ExecutorError(
       EXECUTOR_ERROR_CODES.BINDING_FENCED,
       'Executor binding is no longer authorized for new work.',
     )
   }
-  const [capabilityRevision, run, membership, agent, logicalTools] = await Promise.all([
+  const [capabilityRevision, run, agent, logicalTools] = await Promise.all([
     tx.executorCapabilityRevision.findUnique({
       where: { id: binding.capabilityRevisionId },
       select: { descriptor: true, reviewStatus: true },
     }),
     tx.run.findUnique({
-      where: { id: binding.runId },
+      where: { id: binding.runId, ...(options.actorContext?.tenant.teamId
+        ? { thread: { channel: { AND: [channelInTeamWhere(options.actorContext.tenant.teamId)] } } } : {}) },
       select: {
         agentId: true,
         triggerMessage: { select: { userId: true } },
         thread: { select: { channel: { select: { organizationId: true, projectId: true } } } },
       },
-    }),
-    tx.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: executor.organizationId,
-          userId: candidate.actorUserId,
-        },
-      },
-      select: { deactivatedAt: true },
     }),
     tx.agent.findFirst({
       where: { id: candidate.agentId, organizationId: executor.organizationId },
@@ -246,6 +260,7 @@ export const assertExecutorCommandBindingCurrent = async (
       && executor.capabilityRevisions[0]?.id === binding.capabilityRevisionId
       && descriptor?.success === true,
     executorStatus: executor.status,
+    ownerPaused: executor.ownerPausedAt !== null,
     localPolicyAllows: Boolean(
       descriptor?.success && descriptor.data.operationKeys.includes(binding.operationKey as never),
     ),
@@ -258,7 +273,8 @@ export const assertExecutorCommandBindingCurrent = async (
       candidate.actorUserId,
       candidate.agentId,
       { projectId, projectMember: Boolean(projectMembership),
-        sharedUse: (await resolveExecutorSharedAccess(tx, executor.id, candidate.actorUserId, projectId)).use },
+        sharedUse: (await resolveExecutorSharedAccess(
+          tx, executor.id, candidate.actorUserId, projectId, options.actorContext)).use },
     ),
   })
   // A standing policy's binding answers to its policy and work record
@@ -266,7 +282,9 @@ export const assertExecutorCommandBindingCurrent = async (
   // and every other binding to its trigger's author.
   const standing = isStandingBinding(lockedBinding)
     ? await assertStandingPolicyBindingCurrent(tx, lockedBinding, candidate)
-    : null
+    : lockedBinding.ticketWorkId
+      ? await assertTicketMachineBindingCurrent(tx, lockedBinding, candidate)
+      : null
   const reminder = !standing && !lockedBinding.leaseId && run?.triggerMessage?.userId === null
     && (binding.operationKey === 'mcp.tools' || binding.operationKey === 'mcp.call')
     ? await resolveChatReminderMachines(tx, binding.runId) : null
@@ -278,8 +296,6 @@ export const assertExecutorCommandBindingCurrent = async (
     || run.agentId !== candidate.agentId
     || (!standing && !reminderAuthorized && run.triggerMessage?.userId !== candidate.actorUserId)
     || run.thread.channel.organizationId !== executor.organizationId
-    || !membership
-    || membership.deactivatedAt !== null
     || !decision.available
   ) {
     throw new ExecutorError(

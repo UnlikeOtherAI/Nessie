@@ -1,0 +1,141 @@
+import { useMemo, useState, type FormEvent } from 'react'
+import { MEETING_MAX_GUESTS, MeetingCreateSchema, type MeetingRefusal, type TeamCalendarRosterPerson } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
+
+import { meetingRefusalOf, useScheduleMeeting, useTeamGuestAddresses } from '../../../facades/team-calendar/meetings'
+import { userDisplayLabel } from '../../../lib/user-display-label'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { Dialog } from '../../shared/Dialog'
+import { Input, Textarea } from '../../shared/FormControls'
+import { FormField } from '../../shared/FormField'
+import { guestAddressesOf } from './calendar-address'
+import { dayKey } from './days'
+
+/** A local date and time as `<input type="datetime-local">` writes it. */
+const localInputValue = (date: Date): string =>
+  `${dayKey(date)}T${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+
+/**
+ * Schedule a meeting from the Calendar: one event on the organiser's own
+ * calendar, with the guests invited by its provider. The teammates on screen
+ * are filled in by the addresses the directory shows for them, and the
+ * organiser reads the list before anything is sent. Nobody else's calendar is
+ * written; each guest answers in their own.
+ */
+export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, onCreated }: {
+  teamId: string | null
+  /** The time the meeting opens on. */
+  slot: { start: Date; end: Date }
+  /** The teammates to invite, other than the organiser. */
+  people: readonly TeamCalendarRosterPerson[]
+  /** Addresses to invite besides the teammates, such as a client. */
+  guests?: readonly string[]
+  onClose: () => void
+  onCreated: (invited: number) => void
+}) => {
+  const { t } = useTranslation('teamCalendar')
+  const openRoute = useOpenRoute()
+  const schedule = useScheduleMeeting()
+  const addresses = useTeamGuestAddresses(teamId, true)
+  const [title, setTitle] = useState('')
+  const [start, setStart] = useState(() => localInputValue(slot.start))
+  const [end, setEnd] = useState(() => localInputValue(slot.end))
+  const [location, setLocation] = useState('')
+  // Null until the organiser edits the field: until then it follows the directory as it arrives.
+  const [edited, setEdited] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [refusal, setRefusal] = useState<MeetingRefusal | null>(null)
+
+  const invitable = useMemo(() => people.filter((person) => !person.self), [people])
+  const filled = useMemo(() => [
+    ...invitable.flatMap((person) => addresses.get(person.userId) ?? []),
+    ...(guests ?? []),
+  ].join(', '), [addresses, guests, invitable])
+  const guestText = edited ?? filled
+  // A teammate the directory gives no address for is named, so the organiser can add one.
+  const unaddressed = invitable.filter((person) => !addresses.has(person.userId))
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    setRefusal(null)
+    const from = new Date(start)
+    const until = new Date(end)
+    const parsed = MeetingCreateSchema.safeParse({
+      title,
+      start: Number.isNaN(from.getTime()) ? '' : from.toISOString(),
+      end: Number.isNaN(until.getTime()) ? '' : until.toISOString(),
+      guests: guestAddressesOf(guestText),
+      ...(location.trim() ? { location } : {}),
+    })
+    if (!parsed.success) {
+      const field = parsed.error.issues[0]?.path[0]
+      setError(t(field === 'title' ? 'schedule.titleRequired'
+        : field === 'guests' ? 'schedule.guestsInvalid' : 'schedule.timeInvalid', { max: MEETING_MAX_GUESTS }))
+      return
+    }
+    setError(null)
+    try {
+      const created = await schedule.mutateAsync(parsed.data)
+      onCreated(created.invited)
+    } catch (failure) {
+      const reason = meetingRefusalOf(failure)
+      setRefusal(reason)
+      if (!reason) setError(t('schedule.failed'))
+    }
+  }
+
+  return (
+    <Dialog
+      dismissDisabled={schedule.isPending}
+      footer={(
+        <div className="tcal-dialog-actions">
+          <button className="admin-button" disabled={schedule.isPending} onClick={onClose} type="button">{t('schedule.cancel')}</button>
+          <button className="admin-button admin-button-primary" disabled={schedule.isPending} form="tcal-schedule-form" type="submit">
+            {t('schedule.create')}
+          </button>
+        </div>
+      )}
+      onClose={onClose}
+      open
+      size="lg"
+      title={t('schedule.title')}
+    >
+      <form className="tcal-schedule-form" id="tcal-schedule-form" noValidate onSubmit={(event) => void submit(event)}>
+        <FormField id="tcal-schedule-title" label={t('schedule.what')} required>
+          <Input autoComplete="off" onChange={(event) => setTitle(event.target.value)} value={title} />
+        </FormField>
+        <div className="tcal-schedule-when">
+          <FormField id="tcal-schedule-start" label={t('schedule.start')} required>
+            <Input onChange={(event) => setStart(event.target.value)} type="datetime-local" value={start} />
+          </FormField>
+          <FormField id="tcal-schedule-end" label={t('schedule.end')} required>
+            <Input min={start} onChange={(event) => setEnd(event.target.value)} type="datetime-local" value={end} />
+          </FormField>
+        </div>
+        <FormField help={t('schedule.guestsHelp')} id="tcal-schedule-guests" label={t('schedule.guests')}>
+          <Textarea onChange={(event) => setEdited(event.target.value)} rows={3} value={guestText} />
+        </FormField>
+        {unaddressed.length > 0 && edited === null ? (
+          <p className="tcal-schedule-note">
+            {t('schedule.noAddress', {
+              names: unaddressed.map((person) => userDisplayLabel(person.displayName)).join(', '),
+            })}
+          </p>
+        ) : null}
+        <FormField id="tcal-schedule-location" label={t('schedule.where')}>
+          <Input autoComplete="off" onChange={(event) => setLocation(event.target.value)} value={location} />
+        </FormField>
+        <p className="tcal-schedule-note">{t('schedule.howItWorks')}</p>
+        {error ? <p className="tcal-schedule-note tcal-error" role="alert">{error}</p> : null}
+        {refusal ? (
+          <div className="tcal-schedule-refusal" data-meeting-refusal={refusal} role="alert">
+            <p>{t(`schedule.refusal.${refusal}`)}</p>
+            <button className="admin-button" onClick={() => void openRoute('/settings/accounts?tab=mail')} type="button">
+              {t('schedule.openAccounts')}
+            </button>
+          </div>
+        ) : null}
+      </form>
+    </Dialog>
+  )
+}

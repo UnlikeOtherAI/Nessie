@@ -1,3 +1,4 @@
+import { agentMessageDisplayText } from '../../../../i18n/agent-failure-notice'
 import type { AgentConversationRecord } from '@nessie/schemas'
 import type { PillTone } from '../../../primitives/Pill'
 import i18n from '../../../../i18n/i18n'
@@ -70,12 +71,15 @@ export const conversationBodyLine = (
   {
     activeRun,
     lastMessagePreview,
-  }: Pick<AgentConversationRecord, 'activeRun' | 'lastMessagePreview'>,
+    lastMessageNotice,
+  }: Pick<AgentConversationRecord, 'activeRun' | 'lastMessagePreview' | 'lastMessageNotice'>,
   // A list row and a card say the empty case differently — "No messages yet"
   // in a list of rooms, "Nothing said yet" on a card about one conversation —
   // so the caller supplies the words and the precedence stays here.
   empty?: string,
-): string => activeRun?.progressLine || lastMessagePreview
+): string => activeRun?.progressLine || (lastMessageNotice
+  ? agentMessageDisplayText({ content: lastMessagePreview ?? '', metadata: { agentPresentationNotice: lastMessageNotice } })
+  : lastMessagePreview)
   || empty || conversationText('body.nothingYet', 'Nothing said yet')
 
 /**

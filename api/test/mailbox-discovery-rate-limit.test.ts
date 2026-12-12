@@ -41,49 +41,30 @@ test('discovery is only limited on the write; reading connections is not', () =>
 })
 
 test('local daemon pairing is tight before proof and flood-limited after proof', () => {
+  // A model host spends one challenge per connection, so it does not share the
+  // pairing challenge's allowance: one failing host used all of it.
   assert.equal(
     resolveGlobalRateLimitBucket({
       isPublic: true,
       method: 'POST',
-      routePath: '/api/v1/inference/local/daemon/challenge',
+      routePath: '/api/local-inference/daemon/challenge',
     }),
+    'localInferenceChallengeIp',
+  )
+  assert.equal(
+    resolveGlobalRateLimitBucket({ isPublic: true, method: 'POST', routePath: '/api/executor-daemon/challenge' }),
     'executorDaemonIp',
   )
+  // Attempts, frames and heartbeats ride the host's signed socket now; only the
+  // claim handshake and the executor-host enrollment remain HTTP requests.
   for (const routePath of [
-    '/api/v1/inference/local/daemon/claim',
-    '/api/v1/inference/local/daemon/heartbeat',
-    '/api/v1/inference/local/daemon/attempts/poll',
-    '/api/v1/inference/local/daemon/attempts/frame',
-    '/api/v1/inference/local/daemon/attempts/result',
-    '/api/v1/executors/daemon/claim',
-    '/api/v1/executors/daemon/heartbeat',
-    '/api/v1/executors/daemon/descriptor',
-    '/api/v1/executors/daemon/commands/poll',
-    '/api/v1/executors/daemon/session-views',
-    '/api/v1/executors/daemon/commands/receipt',
-    '/api/v1/executors/daemon/browser-cookie-imports/pending',
-    '/api/v1/executors/daemon/browser-cookie-imports/upload',
-    '/api/v1/executors/enrollments/submit',
+    '/api/local-inference/daemon/claim',
+    '/api/local-inference/daemon/executor-host',
+    '/api/local-inference/daemon/executor-cli-host',
   ]) {
     assert.equal(
       resolveGlobalRateLimitBucket({ isPublic: true, method: 'POST', routePath }),
       'executorDaemonSessionIp',
     )
   }
-  assert.equal(
-    resolveGlobalRateLimitBucket({
-      isPublic: true,
-      method: 'POST',
-      routePath: '/api/v1/executors/daemon/challenge',
-    }),
-    'executorDaemonIp',
-  )
-  assert.equal(
-    resolveGlobalRateLimitBucket({
-      isPublic: true,
-      method: 'POST',
-      routePath: '/api/v1/executors/daemon/commands/attachment',
-    }),
-    'executorAttachmentIp',
-  )
 })

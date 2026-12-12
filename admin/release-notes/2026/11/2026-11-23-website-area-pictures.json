@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "nessie.works shows each area in colour",
+  "changes": [
+    "Each of the five area cards on the home page has its own colour and a drawing of the area at work, in place of a small icon.",
+    "The Development, Marketing, Communication and Support pages open with the same drawing as their card.",
+    "Nine pages gain a chart or diagram drawn from their own text: a marketing agent's example week, the way a support question is answered, development from plan to review, who holds a board's tickets, where a local AI request goes, which websites each browser reaches, what an agent can reach, a salesperson's day and one customer record fed by every channel. Their words are translated into all 41 languages.",
+    "The Marketing page shows the newsletter report instead of the builder, and Shared documents gains a drawing of an agent answering from the team's documents.",
+    "This change has no effect inside the app."
+  ]
+}

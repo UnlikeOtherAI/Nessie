@@ -8,7 +8,7 @@ const source = readFileSync(
 )
 
 test('the addressed-agent drawer reuses local availability once, with owner-only repair', () => {
-  assert.match(source, /import \{ AgentAvailability \} from '\.\.\/agents\/AgentAvailability'/)
+  assert.match(source, /import \{ AgentAvailability \} from '\.\.\/\.\.\/shared\/AgentAvailability'/)
   assert.equal([...source.matchAll(/<AgentAvailability/g)].length, 1)
   assert.match(source, /<AgentAvailability\s+agentId=\{agent\.id\}/)
   assert.match(source, /canRepair=\{agent\.ownerUserId === meUserId && agent\.systemManaged !== true\}/)

@@ -66,6 +66,10 @@ const fakePrisma = (input: { args?: Record<string, unknown>; toolName?: string }
         },
       },
       policyRule: { findMany: async () => [] },
+      teamSectionRule: { findMany: async ({ where }: { where: unknown }) => {
+        assert.deepEqual(where, { teamId: TEAM, subject: { in: ['', 'person'] } })
+        return []
+      } },
       run: { findUnique: async () => ({ continuationOfRunId: SUSPENDED }) },
     },
   }
@@ -121,78 +125,6 @@ test('an exact structural proof bypasses once and is consumed only at dispatch',
   assert.equal(replay.decision.decision, 'deny')
 })
 
-test('preparing a private share does not consume a second model judgement at dispatch', async () => {
-  const privateContext = context()
-  privateContext.consumedSources.addPrivateConversationSource({
-    sourceAuthorUserId: 'person',
-    sourceChannelId: CHANNEL,
-  })
-  const fake = fakePrisma()
-  let utilityCalls = 0
-  const prisma = {
-    ...fake.prisma,
-    channel: {
-      findFirst: async () => ({
-        id: CHANNEL,
-        label: 'Group',
-        systemChannelType: null,
-        team: { name: 'Team', project: { name: 'Project' } },
-        type: 'standard',
-      }),
-      findUnique: async () => ({ agentBindings: [], organizationId: ORG }),
-    },
-    message: {
-      findFirst: async () => ({
-        agentId: null,
-        content: 'Could you send this to the group?',
-        metadata: null,
-        onBehalfOfUserId: null,
-        role: 'user',
-        userId: 'person',
-      }),
-    },
-    thread: {
-      findFirst: async () => ({ id: THREAD }),
-      findUnique: async () => ({ id: THREAD, title: 'General' }),
-    },
-  }
-  const args = { channelId: CHANNEL, content: 'private details' }
-  const authorization = {
-    agentKind: 'shared' as const,
-    allowedToolIds: new Set(['send_message']),
-    maySuspendForApproval: false,
-    parentAgentId: null,
-    resolvedBuiltinToolIds: new Set(['send_message']),
-    resumeState: { actorContext: actor(), interactive: true, messageId: 'trigger' },
-    runUtility: async () => {
-      utilityCalls += 1
-      return utilityCalls === 1 ? '{"share":false}' : '{"share":true}'
-    },
-    toolPolicy: { send_message: true },
-  }
-  const hooks = {
-    deepWaterHandoffGuard: { suppressBuiltin: async () => false } as never,
-    emitAudit: async () => undefined,
-  }
-
-  const prepared = await authorizeToolExecution(
-    prisma as never, actor(), privateContext, 'send_message', args, 'call-share',
-    { ...authorization, consumeApprovalProof: false }, hooks,
-  )
-  assert.equal(prepared.decision, 'allow')
-  assert.equal(utilityCalls, 0)
-
-  const dispatched = await authorizeToolExecution(
-    prisma as never, actor(), privateContext, 'send_message', args, 'call-share', authorization, hooks,
-  )
-  assert.equal(dispatched.decision, 'allow')
-  assert.equal(utilityCalls, 1)
-  assert.equal(
-    dispatched.decision === 'allow' && dispatched.disclosureShareAuthorized === true,
-    false,
-  )
-})
-
 test('private conversation schema discovery is allowed while external content dispatch stays closed', async () => {
   const privateContext = context()
   privateContext.consumedSources.addPrivateConversationSource({
@@ -240,4 +172,40 @@ test('private conversation schema discovery is allowed while external content di
     content.decision === 'deny' && content.result.output.includes('private conversation'),
     true,
   )
+})
+
+test('an outsider send after a private read is closed while nobody is asking', async () => {
+  const hooks = {
+    deepWaterHandoffGuard: { suppressBuiltin: async () => false } as never,
+    emitAudit: async () => undefined,
+  }
+  // A live turn with no approval proof in hand.
+  const { actor: person, actionContext, tenant } = actor()
+  const live: AuthorizedActionContext = { actor: person, actionContext, tenant }
+  const send = async (sources: ReturnType<typeof createConsumedSourceSink>) => {
+    const decision = await authorizeToolExecution(
+      fakePrisma().prisma as never, live, { ...context(), consumedSources: sources },
+      'mailbox_send', ARGS, 'send-call',
+      {
+        agentKind: 'shared',
+        allowedToolIds: new Set(['mailbox_send']),
+        maySuspendForApproval: false,
+        parentAgentId: null,
+        resolvedBuiltinToolIds: new Set(['mailbox_send']),
+        structuralGate: async () => ({ escalate: true }),
+        toolPolicy: { mailbox_send: true },
+      },
+      hooks,
+    )
+    return decision.decision === 'deny' ? (JSON.parse(decision.result.output) as { reason: string }).reason : null
+  }
+
+  // Opening the send for a requester who reads every source needs their live
+  // reach, so it is proven against Postgres
+  // (worker/test/db/requester-authority-messages.test.ts).
+  // Its room was read and nobody is asking: the private gate closes the send first.
+  const unattended = createConsumedSourceSink()
+  unattended.add({ scopeType: 'channel', scopeId: CHANNEL })
+  unattended.addPrivateConversationSource({ sourceAuthorUserId: 'person', sourceChannelId: CHANNEL })
+  assert.equal(await send(unattended), 'private_conversation_disclosure_required')
 })

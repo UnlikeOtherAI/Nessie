@@ -1,0 +1,427 @@
+{
+  "intro": "Documents és on el teu equip guarda el que escriu: plans, notes, spreadsheets, maquetes i cada fitxer que puja. Les persones i els agents treballen als mateixos documents, amb les mateixes regles d'accés, i cada canvi es guarda com una versió a la qual pots tornar.",
+  "sections": {
+    "find": {
+      "title": "On trobar-ho",
+      "items": [
+        "<strong>Docs</strong> a la barra de l'esquerra obre Documents per a l'equip en què ets. En un telèfon, és <strong>Docs</strong> a la barra de sota.",
+        "Els documents d'un projecte també són al projecte: obre <strong>Projectes</strong>, tria el projecte i obre <strong>Docs</strong>.",
+        "Els documents propis d'un agent són sota <strong>Agents</strong> a Documents.",
+        "Un enllaç que algú t'envia a un document l'obre directament, si tens permís per veure'l."
+      ]
+    },
+    "before": {
+      "title": "Abans de començar",
+      "text": [
+        "No cal configurar res. Cada persona té <strong>Els meus documents</strong> des del principi, i cada projecte té la seva pròpia carpeta. Només veus els documents de l'equip en què ets; canvia d'equip per veure els d'un altre."
+      ]
+    },
+    "browse": {
+      "title": "Explora els teus documents",
+      "text": [
+        "La columna de l'esquerra enumera els llocs on viuen els documents. Obre'n un i les seves carpetes i documents apareixen al costat. Tria com els veus amb <strong>Vista</strong> a la barra d'eines:"
+      ],
+      "items": [
+        "<strong>Columnes</strong> — cada carpeta s'obre en una columna nova a la dreta, de manera que sempre veus d'on vens.",
+        "<strong>Arbre</strong> — totes les carpetes en un sol arbre a l'esquerra, amb el document obert al costat.",
+        "<strong>Llista</strong> — una carpeta a la vegada, amb la data de modificació, la mida i el tipus de cada element."
+      ],
+      "after": [
+        "Per obrir un document des de l’arbre de documents o del menú <strong>Docs</strong> d’un projecte, fes-hi clic o toca’l una vegada.",
+        "<strong>Ordena</strong> ordena una carpeta per nom, data de modificació, data de creació, mida o tipus. La franja de sota compta el que hi ha a la carpeta i mostra quant de l'emmagatzematge de la teva organització s'utilitza."
+      ]
+    },
+    "search": {
+      "title": "Troba un document",
+      "steps": [
+        "Obre <strong>Cerca</strong> a la barra superior i escriu com a mínim dos caràcters.",
+        "Tria <strong>Text complet</strong> per buscar les paraules que has introduït o <strong>Semàntica</strong> per incloure coincidències per significat quan estigui disponible.",
+        "Obre un document dels resultats de <strong>Coneixement</strong>. La cerca utilitza l'equip seleccionat i el teu accés."
+      ],
+      "after": [
+        "Si falta un fitxer pujat als resultats, fes clic dret a la seva fila i obre <strong>Obté informació</strong>. <strong>Es pot cercar</strong> mostra si Nessie l'ha indexat o per què no ha pogut fer-ho."
+      ]
+    },
+    "places": {
+      "title": "Recents, Compartits amb mi, Els meus documents, Taules, Agents i espais",
+      "items": [
+        "<strong>Recents</strong> — el que tu i el teu equip heu editat més recentment, el més nou primer.",
+        "<strong>Compartits amb mi</strong> — documents que altres persones han compartit directament amb tu. El número al costat els compta.",
+        "<strong>Els meus documents</strong> — els teus propis documents. Només els veus tu, i qui tu vulguis que els vegi.",
+        "<strong>Taules</strong> — les llistes del vostre equip amb una columna per a cada dada, separades de les carpetes. Vegeu les <tables>taules</tables>.",
+        "<strong>Projectes</strong> — una carpeta per a cada projecte del qual formes part. La veu tothom del projecte. Els propietaris i administradors de l’organització també poden llegir les carpetes dels projectes de l’equip seleccionat sense unir-se al projecte.",
+        "<strong>Agents</strong> — els documents que guarda cada agent. Les persones que poden veure l'agent els poden llegir.",
+        "<strong>Espais</strong> — carpetes compartides per a un grup de persones, com una per a tota l'empresa."
+      ]
+    },
+    "spaces": {
+      "title": "Crea un espai",
+      "text": [
+        "Un espai és una carpeta compartida amb el seu propi accés. Fes-ne servir un per als documents que pertanyen a un grup, i no a un sol projecte o a una sola persona."
+      ],
+      "steps": [
+        "Obre Documents i tria <strong>Nou</strong> → <strong>Espai…</strong>, o prem <strong>+</strong> al costat d'<strong>Espais</strong> a l'arbre.",
+        "Posa-li un <strong>Nom</strong>.",
+        "Tria la seva <strong>Visibilitat</strong>. <strong>Organització</strong> l'obre a tothom de l'equip, i <strong>Projecte</strong> a tothom d'un projecte. Els espais <strong>Privat</strong>, <strong>Equip</strong> i <strong>Canal</strong> només estan oberts a les persones i als agents que hi afegeixis.",
+        "Marca els <strong>Agents</strong> que han de poder llegir i escriure-hi.",
+        "Prem <strong>Crea l'espai</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Canvia qui és en un espai",
+      "text": [
+        "Obre l'espai i prem <strong>Compartició &amp; configuració</strong> (el botó de controls de la barra d'eines), o tria <strong>Compartició &amp; configuració…</strong> des del seu menú. Allà canvies el nom, la descripció i la visibilitat, afegeixes o treus les <strong>Persones amb accés</strong> i els <strong>Agents amb accés</strong>, i actives <strong>Restringeix l'edició</strong> perquè només les persones que enumeris puguin canviar res; la resta pot continuar llegint. Cada canvi es desa a mesura que el fas."
+      ]
+    },
+    "create": {
+      "title": "Crea un document, un spreadsheet, una taula o una maqueta",
+      "steps": [
+        "Obre la carpeta on ha d'anar.",
+        "Prem <strong>Nou</strong> i tria <strong>Carpeta</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Taula</strong>, <strong>Maqueta</strong> o <strong>Puja…</strong>.",
+        "Escriu un títol. Un document nou s'obre a l'editor; un spreadsheet o una maqueta s'obre a punt per fer-los servir."
+      ],
+      "after": [
+        "En fer clic dret en una part buida d'una carpeta s'ofereixen les mateixes opcions. Una carpeta buida també mostra botons per a les que hi van.",
+        "Una taula no es guarda a la carpeta: s'obre a <strong>Taules</strong>, i la que es fa a la carpeta d'un projecte pertany a aquest projecte."
+      ]
+    },
+    "write": {
+      "title": "Escriu i publica un document",
+      "steps": [
+        "Obre el document i prem <strong>Edita</strong>.",
+        "Escriu. Els títols, les llistes, les taules, els enllaços i les imatges funcionen, i els teus canvis es desen mentre escrius.",
+        "Prem <strong>Publica</strong> quan estigui a punt perquè ho vegin els altres, o deixa'l com a esborrany. Prem <strong>Fet</strong> per deixar d'editar."
+      ],
+      "items": [
+        "Pots publicar documents normals des de l'apartat Documents d'un agent del qual ets propietari, d'acord amb les normes d'aprovació de la teva organització. A la conversa, obre la targeta d'aprovació per veure si s'ha publicat la versió revisada. Si el document ha canviat o si el teu accés s'ha acabat, la targeta explica per què s'ha aturat la publicació. Revisa el document i el teu accés abans de demanar una nova revisió.",
+        "<strong>Esborranys.</strong> Un document marcat com a <strong>Esborrany</strong> encara no està publicat. La cerca només el troba quan ho està.",
+        "<strong>Etiquetes.</strong> Escriu etiquetes sota el text; una coma o un espai converteix cadascuna en una etiqueta amb què pots trobar documents.",
+        "<strong>Enllaços entre documents.</strong> Escriu <strong>[[</strong> i l'inici d'un títol per enllaçar un altre document. Si encara no existeix, Nessie ofereix crear-lo. Un document enumera els documents que l'enllacen sota <strong>Enllaçat des de</strong>.",
+        "<strong>Adjunts.</strong> <strong>Afegeix un adjunt</strong> a la part inferior d'un document hi afegeix un fitxer, sense posar-lo a la carpeta.",
+        "<strong>Assistent.</strong> El botó <strong>Assistent</strong> a la part superior dreta obre un agent al costat del document. Llegeix el document on ets i pot editar-lo per tu, mitjançant el mateix Edita i desa que fas servir tu."
+      ]
+    },
+    "files": {
+      "title": "Puja fitxers i obre'ls",
+      "steps": [
+        "Obre una carpeta i tria <strong>Nou</strong> → <strong>Puja…</strong>, o arrossega fitxers des del teu ordinador fins a la carpeta.",
+        "Segueix el progrés de la pujada a la part inferior de la carpeta. Pots pujar fins a 500 fitxers, i 5 GB, cada vegada."
+      ],
+      "items": [
+        "<strong>Previsualitzacions.</strong> Els PDF, les imatges, els vídeos, l’àudio i els fitxers de text s’obren a Documents. La resta de fitxers d’Office, els llibres i els fitxers llargs s’obren com una previsualització de text cercable; baixa el fitxer per veure’n el disseny original.",
+        "<strong>Documents de Word.</strong> Puja un fitxer .docx per importar-ne el text i l’estructura bàsica a un document de Nessie editable. El format pot variar. El fitxer original continuarà disponible per baixar-lo, fins i tot després d’editar el document.",
+        "<strong>Fitxers de spreadsheet.</strong> Un fitxer .xlsx, .csv o .tsv pujat es converteix en un spreadsheet que pots editar aquí. Consulta <spreadsheets>Spreadsheets</spreadsheets>.",
+        "<strong>Fitxers de text.</strong> Els fitxers Markdown, HTML i de text pla es poden editar al mateix lloc amb <strong>Edita el Markdown</strong>, <strong>Edita l'HTML</strong> o <strong>Edita el fitxer de text</strong>.",
+        "<strong>Una versió nova d'un fitxer.</strong> Si edites un fitxer en una altra aplicació, tria <strong>Puja una versió nova…</strong> al menú del fitxer i selecciona el fitxer revisat. L'enllaç i l'historial de versions es conserven.",
+        "<strong>Arxius.</strong> Un .zip o un altre arxiu mostra el seu contingut amb <strong>View archive contents</strong>. <strong>Unarchive</strong> els posa en una carpeta nova al costat. Pots conservar el ZIP per baixar-lo més endavant. El fitxer original es manté al seu lloc després de descomprimir-lo."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Desa un fitxer d'una conversa",
+      "steps": [
+        "Obre el fitxer adjunt a la conversa i prem <strong>Desa a Documents</strong>.",
+        "Tria una carpeta on puguis escriure. El fitxer desat adopta les regles d'accés de la carpeta, així que comprova qui el pot llegir abans de desar-lo."
+      ]
+    },
+    "htmlMockups": {
+      "title": "Maquetes en HTML",
+      "text": [
+        "Puja un fitxer HTML independent si ja tens una pàgina maquetada. Tria un wireframe per esbossar diverses pàgines que comparteixen components; les seves pàgines s’escriuen en YAML. Un agent pot editar-ne qualsevol dels dos per tu.",
+        "Documents mostra maquetes HTML i wireframes dins d’un marc de previsualització. Un fitxer HTML té tres vistes: <strong>Preview</strong> mostra la pàgina, <strong>Code</strong> mostra el seu HTML en un editor, i <strong>Side by side</strong> les mostra totes dues, amb la pàgina que s’actualitza mentre escrius. Tria <strong>Phone</strong> per veure la pàgina a l’amplada d’un telèfon.",
+        "Per canviar el text sense tocar el codi, prem <strong>Edit text</strong> a Preview i escriu a la pàgina. Tot el que canviïs, a la pàgina o al codi, es desa mentre treballes, i en sortir del fitxer es tanca aquella versió. El JavaScript queda desactivat fins que activis la <strong>Interactive preview</strong>, que executa un fitxer HTML autocontingut perquè puguis provar els seus controls.",
+        "Per fer que un agent canviï la pàgina, escriu el que vols al xat que hi ha al costat. En pantalla ampla, el xat és obert a l’esquerra; <strong>Chat</strong> l’amaga o el mostra. La conversa és privada per a tu. L’agent desa cada canvi com una versió nova, i tothom qui pugui obrir el fitxer ho veu.",
+        "Quan altres persones tenen el fitxer obert, les seves fotos de perfil apareixen a la barra de sobre, juntament amb el nom de qui el canvia, també l’agent. Els seus canvis es mostren a mesura que es desen. Si escrius alhora que algú més, es conserven tots dos canvis; on heu canviat les mateixes paraules, es queda el teu, i l’altre es manté a l’historial de versions.",
+        "Per actualitzar una maqueta existent, tria <strong>Upload new version…</strong> al menú del fitxer i selecciona l’HTML revisat. L’enllaç i l’historial de versions es conserven."
+      ]
+    },
+    "wireframes": {
+      "title": "Maquetes",
+      "text": [
+        "Tria <strong>Nou</strong> → <strong>Wireframe</strong> per esbossar un lloc web o una aplicació. Segueix els enllaços de la previsualització o fes servir <strong>Fitxers</strong> per saltar a una pàgina. Canviar <strong>Estil del wireframe</strong> a <strong>Targetes</strong> o <strong>Línies</strong> el canvia per a tothom qui obri el wireframe.",
+        "Prem <strong>Edita amb l'agent</strong> i digues què vols canviar. La conversa és privada per a tu. Les edicions desades apareixen per a tothom qui pugui obrir el wireframe."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Importa un paquet de wireframe",
+      "text": [
+        "Per moure una còpia, tria <strong>Download .wf.zip</strong>. A la carpeta de destinació, tria <strong>New</strong> → <strong>Upload…</strong> i selecciona el paquet. El wireframe importat es pot editar i inclou els seus components compartits."
+      ]
+    },
+    "versions": {
+      "title": "Torna a una versió anterior",
+      "steps": [
+        "Obre el menú del document i tria <strong>Historial de versions</strong>, o prem el botó del rellotge a la part inferior d'un document obert.",
+        "Tria una versió. Les dues columnes mostren què deia i què diu el document ara, amb les diferències marcades.",
+        "Prem <strong>Restaura com a versió nova</strong> per recuperar-la. El text actual també es manté a l'historial, de manera que no es perd res."
+      ],
+      "after": [
+        "<strong>Posa un nom a aquesta versió…</strong> al menú d'edició d'un document dóna un nom a la versió actual, perquè la llista tingui sentit un mes més tard. L'historial d'un fitxer et permet descarregar qualsevol versió anterior."
+      ]
+    },
+    "comments": {
+      "title": "Comentaris i notes",
+      "items": [
+        "Els <strong>comentaris</strong> es mostren sota el document. Escriu a <strong>Afegeix un comentari…</strong>, respon, reacciona, i <strong>Resol</strong> un fil quan estigui fet; <strong>Torna a obrir</strong> el recupera.",
+        "Les <strong>notes</strong> pertanyen a un passatge. Selecciona un text i prem <strong>Afegeix una nota</strong>; el passatge es manté ressaltat. Si algú suprimeix després aquest text, la nota es manté a la llista, marcada com a orfena."
+      ],
+      "after": [
+        "Els agents llegeixen els comentaris i les notes, i també els poden escriure, de manera que pots deixar una nota per a un agent sobre la frase exacta que vols dir."
+      ]
+    },
+    "sharing": {
+      "title": "Qui pot veure què",
+      "text": [
+        "On viu un document decideix qui el pot veure. Obre <strong>Obté informació</strong>, o <strong>Compartició…</strong> al seu menú, per veure la resposta per a qualsevol document en paraules senzilles."
+      ],
+      "items": [
+        "<strong>Els meus documents</strong> — només tu, més qualsevol persona amb qui comparteixis un document.",
+        "<strong>Docs d'un projecte</strong> — tothom del projecte. Per canviar qui els veu, canvia els membres del projecte; no hi ha una compartició separada.",
+        "<strong>Un espai</strong> — les persones que permeten la seva visibilitat i la seva configuració.",
+        "<strong>Els documents d'un agent</strong> — les persones que poden veure aquest agent."
+      ]
+    },
+    "share": {
+      "title": "Comparteix un document des de Els meus documents",
+      "steps": [
+        "Fes clic dret al document, fitxer o carpeta i tria <strong>Compartició…</strong>.",
+        "Tria una persona a <strong>Afegeix una persona…</strong>.",
+        "Tria <strong>Pot veure</strong> per deixar-la llegir-lo i descarregar-lo, o <strong>Pot editar</strong> per deixar-la canviar-lo també.",
+        "Prem <strong>Fet</strong>. Ho veu de seguida a <strong>Compartits amb mi</strong>; ningú no l'ha d'aprovar."
+      ],
+      "after": [
+        "Algú que pot editar el teu document encara no el pot compartir, moure, publicar ni suprimir. Els seus canvis es desen com a versions amb el seu nom, i tu els publiques. En compartir una carpeta, també es comparteix el contingut que s’hi afegeix més endavant. Gestiona l’accés des de l’equip al qual pertany el document. Els destinataris només veuen els documents i els noms de les carpetes als quals tenen accés. Els documents compartits no apareixen a la cerca de l'altra persona.",
+        "Si comparteixes un document directament amb algú, un objectiu que s’executi en nom seu en podrà llegir el text mentre duri la compartició. La persona destinatària pot llegir la resposta desada a la conversa de l’objectiu mentre el document continuï compartit i tingui accés a les altres fonts."
+      ]
+    },
+    "links": {
+      "title": "Envia un enllaç",
+      "text": [
+        "<strong>Copia l’enllaç</strong> al menú d’un document copia la seva adreça. <strong>Comparteix l’enllaç</strong>, a dalt d’un document obert, fa el mateix, i en un telèfon obre la fulla de compartició del propi telèfon. El destinatari ha d’iniciar sessió i ja ha de tenir accés."
+      ]
+    },
+    "publicLinks": {
+      "title": "Compartir un document amb un enllaç",
+      "text": [
+        "Comparteix un document o fitxer amb algú que no tingui un compte de Nessie. Pots compartir un document d’equip o de projecte que puguis obrir i editar, o un document que sigui teu a <strong>Els meus documents</strong>, si el teu equip permet compartir amb enllaç. Els documents sensibles i els documents privats d’un agent no es poden compartir d’aquesta manera."
+      ],
+      "steps": [
+        "A Documents o als fitxers d’un agent, feu clic amb el botó dret sobre el fitxer i trieu Comparteix.",
+        "Limiteu les baixades (tres per defecte), fixeu una data de caducitat o doneu accés a tothom amb l’enllaç o a un únic destinatari. Aquest ha d’introduir un codi rebut per correu. L’enllaç caduca una hora després de la primera baixada.",
+        "Creeu l’enllaç i copieu-lo o envieu-lo per correu. El destinatari obre la pàgina i prem Baixa. Podeu deixar de compartir des del mateix diàleg."
+      ],
+      "after": [
+        "Un enllaç pot mostrar versions posteriors del document. Deixa d'obrir-se si el document s'arxiva, s'elimina o es marca com a sensible. Moure el document a un altre equip revoca l'enllaç.",
+        "Un propietari o administrador de l'organització pot obrir <strong>Seguretat</strong> → <strong>Compartició de documents</strong> a l'equip seleccionat. Desactivar-hi la compartició d'enllaços bloqueja els enllaços existents mentre la configuració estigui desactivada. Per retirar permanentment un URL concret, tria <strong>Atura la compartició</strong> per a aquest enllaç. Tornar a compartir el document crea un URL nou."
+      ]
+    },
+    "organise": {
+      "title": "Canvia de nom, mou i suprimeix",
+      "text": [
+        "Fes clic dret a qualsevol document o carpeta —o prem el seu botó <strong>⋯</strong>, o manté'l premut en una pantalla tàctil— per al seu menú."
+      ],
+      "items": [
+        "<strong>Canvia el nom</strong> (F2) canvia el seu nom al mateix lloc.",
+        "<strong>Mou a…</strong> obre un selector de carpetes. També pots arrossegar elements sobre una carpeta. Si el moviment canviaria qui el pot veure, Nessie t'ho indica i et pregunta abans.",
+        "<strong>Suprimeix</strong> demana una vegada per a un sol document o una carpeta petita. Suprimir una carpeta amb més coses a dins, o diversos elements alhora, demana una segona vegada, perquè elimina tot el que hi ha dins per a tothom. Suprimir no es pot desfer."
+      ]
+    },
+    "bulk": {
+      "title": "Descarrega, mou o suprimeix diversos alhora",
+      "steps": [
+        "Obre la carpeta real i prem <strong>Selecciona documents</strong>. En un telèfon, comprova el menú <strong>Més</strong>. Des de <strong>Més recents</strong> o <strong>Compartit amb mi</strong>, ves primer a la carpeta de l'element.",
+        "Marca els elements que vulguis, o <strong>Selecciona-ho tot</strong>.",
+        "Prem <strong>Descarrega el ZIP</strong>, <strong>Mou a…</strong> o <strong>Suprimeix</strong>."
+      ],
+      "after": [
+        "Pots baixar els elements que pots llegir. Per moure'ls o eliminar-los cal accés d'escriptura. Si no es pot moure o eliminar un element, pots tornar a intentar els elements inacabats des de la mateixa carpeta.",
+        "Un ZIP conté fins a 500 elements i 60 MiB. Inclou el contingut de les carpetes seleccionades que pots llegir. Els documents arriben com a Markdown o HTML, els fulls de càlcul com a .xlsx, els wireframes com a .wf.zip i els fitxers en el seu format original. Si la selecció és massa gran, baixa-la en lots més petits."
+      ]
+    },
+    "phone": {
+      "title": "Al teu telèfon",
+      "text": [
+        "Documents funciona igual en un telèfon. Les carpetes s'obren una a una; <strong>Nou</strong> → <strong>Puja…</strong> afegeix fotos i fitxers del telèfon a la carpeta en què ets, i <strong>Comparteix l'enllaç</strong> envia un document per la fulla de compartició del telèfon."
+      ]
+    },
+    "download": {
+      "title": "Baixa un fitxer al teu dispositiu",
+      "steps": [
+        "Obre un fitxer pujat des de <strong>Documents</strong> o els <strong>Documents</strong> d'un projecte i prem <strong>Baixa</strong>. També pots triar <strong>Baixa</strong> al menú de fila del fitxer.",
+        "A l'aplicació d'Android, tria una carpeta de destinació. A l'aplicació d'iPhone o iPad, tria <strong>Desa a Fitxers</strong> al full de compartició. En un navegador, el fitxer passa per les baixades del navegador."
+      ],
+      "after": [
+        "Si l'aplicació et demana que actualitzis per baixar fitxers, instal·la l'actualització o obre Nessie al navegador. Per als fitxers de més de 64 MiB, fes servir el navegador."
+      ]
+    },
+    "project": {
+      "title": "Els Docs d'un projecte",
+      "text": [
+        "Cada projecte té la seva pròpia carpeta de documents, mostrada al projecte sota <strong>Docs</strong> i a Documents sota <strong>Projectes</strong>. És la mateixa carpeta en tots dos llocs. Tothom del projecte hi pot llegir i escriure, i també ho poden fer els agents que treballen al projecte. <strong>Taules</strong>, a dalt, enumera les taules que pertanyen al projecte."
+      ]
+    },
+    "linkedTickets": {
+      "title": "Consulta els tiquets enllaçats a un document",
+      "text": [
+        "Un tiquet pot enllaçar documents i carpetes des de la seva secció <strong>Documents</strong>; consulta <boards>Taulers i tiquets</boards>. Cada document enllaçat llista després aquests tiquets a <strong>Tiquets enllaçats</strong>, sota el seu text.",
+        "La mateixa mena de llista apareix en dos llocs més. En un tiquet, <strong>Presentat a</strong> mostra els missatges en què un agent l’ha presentat. A la pàgina d’un client, a Clients, <strong>Tiquets</strong> mostra els tiquets creats a partir de les seves converses."
+      ],
+      "steps": [
+        "Obre el document i desplaça't per sota del seu text.",
+        "Tria un tiquet per obrir-lo al seu tauler. <strong>Enrere</strong> et torna al document."
+      ],
+      "after": [
+        "Només veus els tiquets que pots obrir, i només mentre el projecte del tiquet encara pugui llegir el document. Els altres tiquets s'ometen i no es compten. <strong>Mostra més tiquets</strong> carrega els següents."
+      ]
+    },
+    "activity": {
+      "title": "Veure què ha canviat en un document",
+      "text": [
+        "Sota el text, cada document té un grup <strong>Activitat</strong>. Respon una sola pregunta: què ha canviat i qui ho ha canviat."
+      ],
+      "steps": [
+        "Obriu el document i baixeu per sota del text.",
+        "Premeu <strong>Activitat</strong> per mostrar la llista, de més recent a més antic: quan es va crear el document, cada versió desada amb autor i nota, i els canvis de nom, moviments, arxivaments, restauracions i publicacions.",
+        "Premeu <strong>Mostra'n més</strong> per veure canvis més antics."
+      ],
+      "after": [
+        "Les versions desades i la creació romanen mentre el document existeixi. Els canvis de nom, moviments, arxivaments i publicacions es conserven 31 dies, i la llista indica des de quina data pot respondre. Una llista retallada ho diu; mai no sembla completa."
+      ]
+    },
+    "agents": {
+      "title": "Agents i documents",
+      "text": [
+        "Els agents fan servir Documents com ho fan les persones, i mai no veuen més del que tenen permès: un agent llegeix un espai només quan la visibilitat o la configuració de l'espai li ho permet."
+      ]
+    },
+    "agentsRead": {
+      "title": "Demana a un agent que llegeixi o escrigui",
+      "text": [
+        "En una conversa, demana a un agent que trobi, llegeixi, resumeixi o escrigui un document. Cerca els documents que pot llegir, els obre i respon a partir d'ells. Quan escriu un document nou, una finestra mostra el text a mesura que l'agent l'escriu; prem <strong>Amaga</strong> per continuar treballant mentre acaba, o <strong>Atura — no es desa res</strong> per cancel·lar. Quan es desa, <strong>Obre el document</strong> et porta fins a ell."
+      ]
+    },
+    "agentsReview": {
+      "title": "Revisa què ha canviat un agent",
+      "text": [
+        "Un document que ha redactat un agent es marca com a <strong>Esborrany de l'agent</strong>, i la barra d'eines de la carpeta mostra <strong>Cal revisar</strong> amb el nombre que espera. Obre'n un i prem <strong>Revisa els canvis</strong> per veure què ha canviat, <strong>Sol·licita canvis</strong> per dir-li a l'agent en un comentari, o <strong>Publica</strong>. Cada edició que fa un agent és una versió, de manera que sempre pots restaurar una de anterior."
+      ]
+    },
+    "agentsLive": {
+      "title": "Mira qui és en un document",
+      "text": [
+        "Quan altres —persones o agents— tenen obert el mateix document o spreadsheet, les seves imatges apareixen a la part superior, i la seva posició al text queda marcada. Passa el cursor per sobre d'una imatge per veure on són."
+      ]
+    },
+    "triggers": {
+      "title": "Avisa un agent quan canvia un document",
+      "text": [
+        "Un agent pot revisar els documents d'un projecte cada vegada que algú els desa —comprovant un contracte, actualitzant un resum o explicant a un canal què ha canviat."
+      ],
+      "steps": [
+        "Als Docs d'un projecte, o en un espai que tothom de l'organització pot veure, fes clic dret en una carpeta, un document o un fitxer i tria <strong>Avisa un agent quan això canviï…</strong>.",
+        "Tria l'agent i el canal on informa.",
+        "Tria què el desperta: documents, fitxers o tots dos, a <strong>Cada desament</strong> o només a <strong>Una publicació</strong>.",
+        "Defineix la <strong>Finestra de calma</strong>: quant espera l'agent després del primer desament, perquè una ràfega d'edicions esdevingui una sola revisió.",
+        "Escriu les <strong>Instruccions</strong> de l'agent i desa."
+      ],
+      "after": [
+        "Aleshores el document mostra <strong>Enviat a</strong> l'agent per revisar-lo, i <strong>Revisat per</strong> quan ja l'ha mirat; <strong>Obre el fil de revisió</strong> al seu menú obre la conversa. Pots pausar-lo o canviar-lo a <strong>Admin</strong> → <strong>Automatitzacions</strong>. L'agent mai no es desperta amb les seves pròpies edicions, i els spreadsheets no el despertan."
+      ]
+    },
+    "sync": {
+      "title": "Guarda una còpia al teu ordinador",
+      "text": [
+        "Amb l'aplicació Nessie Computer, una carpeta del teu propi ordinador pot contenir una còpia dels documents del teu equip que es manté sincronitzada en les dues direccions. Consulta <folderSync>Sincronitza els documents amb el teu ordinador</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Què volen dir les paraules",
+      "items": [
+        "<strong>Esborrany</strong> — encara no publicat. La cerca el troba quan es publica.",
+        "<strong>Esborrany de l'agent</strong> — un agent l'ha escrit o canviat, i una persona encara no l'ha revisat.",
+        "<strong>Cal revisar</strong> — esborranys d'agent en aquesta carpeta que t'esperen.",
+        "<strong>Cercable</strong> — la cerca el pot trobar. <strong>Indexant…</strong> vol dir que s'està llegint; <strong>No indexat</strong> indica per què no es pot trobar.",
+        "<strong>Pot veure</strong> / <strong>Pot editar</strong> — el que pot fer una persona amb qui has compartit.",
+        "<strong>Sincronitzat a</strong> — una còpia d'aquests documents es manté en un ordinador."
+      ]
+    },
+    "good": {
+      "title": "Per saber-ho",
+      "items": [
+        "Els documents pertanyen a un sol equip. Res d'un altre equip no apareix aquí, ni per als propietaris i administradors de l'organització.",
+        "Un document suprimit no es pot restaurar. Un document arxivat desapareix de la seva carpeta, però les seves versions es mantenen.",
+        "Els agents segueixen el mateix accés que les persones. Un agent que no pot entrar a un espai no pot llegir el que hi ha, per molt que ho demani qui sigui.",
+        "Les aplicacions d'IA connectades, com ChatGPT i Claude, poden llegir i editar els teus documents com si fossis tu. Consulta <connect>Connecta ChatGPT i Claude</connect>."
+      ]
+    },
+    "research": {
+      "title": "Recerca amb DeepWater",
+      "text": [
+        "Obre <strong>Recerca</strong> al costat del camp de missatge d’una conversa o fil de respostes, o a <strong>Documents</strong>. Si no està disponible, segueix les instruccions de configuració; un propietari o administrador de l’organització pot activar-la per a l’equip."
+      ],
+      "steps": [
+        "Introdueix la pregunta i el context i planifica amb DeepWater. Respon al planificador per concretar els capítols. Revisa les propostes abans de començar.",
+        "Tria la profunditat de la recerca, el detall dels capítols i l’idioma de l’informe. Els paràmetres avançats inclouen qualitat de cerca, idiomes de les fonts, antiguitat i estil d’escriptura. La profunditat determina l’esforç de recerca; el detall dels capítols no fixa un nombre exacte de paraules. Els canvis s’envien amb la resposta següent o en iniciar.",
+        "Tria un informe complet o només un resum i inicia la recerca. La targeta s’actualitza a la conversa. Pots obrir un resum desat mentre s’elabora l’informe complet. Obre el resultat a Documents per revisar les citacions, o descarrega l’informe i les fonts."
+      ],
+      "items": [
+        "Cancel·lar sol·licita una aturada; espera la confirmació. Una recerca aturada no es pot reprendre. Tornar a importar desa de nou un resultat existent, sense repetir la recerca. Si l’accés ha canviat, segueix les instruccions per iniciar una recerca nova.",
+        "L’encàrrec encara no iniciat és privat. La publicació a research.deepwater.live està desactivada per defecte; activar-la fa públic l’informe acabat.",
+        "Al detall de l’informe, Dissertació selecciona capítols exhaustius amb una redacció més extensa i revisió de les proves. Pot trigar més, sense una extensió fixa. La profunditat de recerca continua sent independent. Només resum omet l’informe final, inclosa la dissertació. Deixa que DeepWater triï retorna les dues opcions de detall al planificador."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Documents en la vista Columnes: Explora, Els meus documents i la carpeta del menú Llançament de primavera, una al costat de l'altra.",
+      "caption": "Columnes: cada carpeta s'obre al costat de la que has deixat."
+    },
+    "tree": {
+      "alt": "Documents en la vista Arbre, amb el document Pla de llançament obert al costat de l'arbre de carpetes.",
+      "caption": "Arbre: totes les carpetes a l'esquerra, el document obert a la dreta."
+    },
+    "list": {
+      "alt": "La vista Llista d'una carpeta, amb la data de modificació, la mida i el tipus de cada element.",
+      "caption": "Llista: una carpeta, amb dates, mides i tipus."
+    },
+    "newSpace": {
+      "alt": "El diàleg Crea un espai amb Nom, opcions de visibilitat i Agents.",
+      "caption": "Crea un espai: un nom, qui el pot veure i quins agents hi poden treballar."
+    },
+    "newMenu": {
+      "alt": "El menú Nou: Carpeta, Document, Spreadsheet, Maqueta i Puja.",
+      "caption": "Nou afegeix una carpeta, un document, un spreadsheet o una maqueta, o puja fitxers."
+    },
+    "archive": {
+      "alt": "El contingut d'un arxiu enumerat en un diàleg, amb un botó Desarxiva.",
+      "caption": "Mira dins d'un arxiu, i després desarxiva'l en una carpeta al costat."
+    },
+    "versions": {
+      "alt": "Historial de versions que compara una versió anterior del Pla de llançament amb l'actual.",
+      "caption": "L'historial de versions marca què ha canviat. Restaura com a versió nova en torna una d'anterior."
+    },
+    "share": {
+      "alt": "El diàleg de compartició del Pla de llançament, amb una persona que pot editar.",
+      "caption": "Comparteix des de Els meus documents: tria una persona i si pot veure o editar."
+    },
+    "menu": {
+      "alt": "El menú d'un document: Obre, Edita, Obté informació, Compartició, Historial de versions, Canvia el nom, Mou a, Copia l'enllaç i Suprimeix.",
+      "caption": "Fes clic dret a qualsevol document o carpeta per al seu menú."
+    },
+    "select": {
+      "alt": "Elements seleccionats en una carpeta, amb dos marcats i els botons Descarrega el ZIP, Mou a i Suprimeix.",
+      "caption": "Selecciona documents: descarrega un ZIP, mou o suprimeix diversos alhora."
+    },
+    "phoneFolder": {
+      "alt": "Una carpeta de documents en un telèfon.",
+      "caption": "Una carpeta en un telèfon."
+    },
+    "phoneDocument": {
+      "alt": "Un document obert en un telèfon, amb Comparteix l'enllaç a la part superior i Edita a la part inferior.",
+      "caption": "Un document en un telèfon, amb Comparteix l'enllaç."
+    },
+    "project": {
+      "alt": "Els Docs d'un projecte, amb les seves carpetes al menú del projecte i una carpeta buida a punt per als fitxers.",
+      "caption": "Els Docs d'un projecte: la mateixa carpeta que a Documents, dins del projecte."
+    }
+  }
+}

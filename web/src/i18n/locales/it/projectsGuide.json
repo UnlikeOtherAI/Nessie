@@ -1,0 +1,163 @@
+{
+  "purpose": {
+    "title": "A cosa servono i progetti",
+    "text": [
+      "Un progetto riunisce i board, i ticket, i documenti, le conversazioni e i dashboard per un'unica parte di lavoro."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarli",
+    "items": [
+      "<strong>Progetti</strong> nella navigazione principale elenca i progetti del tuo team. Espandine uno per raggiungere la sua <strong>Panoramica</strong>, <strong>Bacheche</strong>, <strong>Docs</strong>, <strong>Dashboard</strong> e <strong>Impostazioni</strong>.",
+      "<strong>Browse all projects</strong>, sotto la lista, mostra i progetti nel tuo team attuale, inclusi i progetti pubblici a cui non hai aderito.",
+      "<strong>Nuovo progetto</strong>, sotto l’elenco, e <strong>Crea nuovo</strong> → <strong>Progetto</strong> avviano entrambi un progetto nuovo.",
+      "Su un telefono, usare il progetto espanduto in <strong>Projects</strong> per scegliere la sua sezione."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "text": [
+      "Devi aver effettuato l’accesso a un team. Un progetto appartiene al team in cui lavori, e nulla al suo interno viene mostrato agli altri team.",
+      "Apri l’e-mail di invito, accetta l’invito e prosegui su Nessie. Accedi se richiesto; Nessie apre il team che ti ha invitato."
+    ]
+  },
+  "create": {
+    "title": "Creare un progetto",
+    "steps": [
+      "In <strong>Progetti</strong>, scegli <strong>Nuovo progetto</strong>.",
+      "Dagli un <strong>Nome</strong>.",
+      "Scegli la sua <strong>Visibilità</strong>: <strong>Pubblico</strong> o <strong>Protetto</strong>. Puoi cambiarla in seguito.",
+      "Scegli <strong>Crea progetto</strong>."
+    ],
+    "after": [
+      "Il nuovo progetto ha una bacheca, <strong>Bacheca principale</strong>, con le colonne Da fare, In corso, Revisione e Completato, e i tipi di ticket Bug, Funzionalità ed Epic. Rinominale o cambiane una qualsiasi; vedi <boards>Bacheche e ticket</boards>."
+    ]
+  },
+  "overview": {
+    "title": "La panoramica",
+    "text": [
+      "<strong>Overview</strong> è la pagina principale del progetto. I suoi tile aprono <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> e <strong>Settings</strong>."
+    ]
+  },
+  "people": {
+    "title": "Persone e visibilità",
+    "text": [
+      "I membri sono le persone che lavorano nel progetto. Qualsiasi membro, e qualsiasi proprietario o amministratore dell’organizzazione, può modificare il progetto: le sue impostazioni, le persone, le bacheche, le colonne e i campi."
+    ]
+  },
+  "addPeople": {
+    "title": "Aggiungere o rimuovere persone",
+    "steps": [
+      "Apri le <strong>Impostazioni</strong> del progetto e scegli <strong>Persone</strong>. <strong>Membri</strong> in cima alla maggior parte delle pagine del progetto apre lo stesso elenco.",
+      "Sotto <strong>Aggiungi a questo progetto</strong>, trova la persona e scegli <strong>Aggiungi</strong>.",
+      "Per rimuovere qualcuno, scegli <strong>Rimuovi dal progetto</strong> accanto al suo nome."
+    ],
+    "after": [
+      "Se il progetto replica un team dal tuo provider di accesso, le sue persone vengono gestite lì, e l’elenco lo indica."
+    ]
+  },
+  "visibility": {
+    "title": "Pubblico o protetto",
+    "items": [
+      "<strong>Public</strong> dà alle persone nel team attuale accesso al progetto, soggetto alle autorizzazioni sui suoi contenuti.",
+      "<strong>Protetta</strong> concede accesso ai membri del progetto e ai proprietari e amministratori dell'organizzazione nel team attuale. Se non hai aderito, usa <strong>Ricerca</strong> per cercare il progetto per nome. Il risultato può mostrare il nome, la descrizione e i membri, così sai a chi chiedere."
+    ],
+    "after": [
+      "Cambialo in <strong>Impostazioni</strong> → <strong>Generale</strong> → <strong>Visibilità</strong>. La pagina spiega il significato della modifica non appena la fai."
+    ]
+  },
+  "agents": {
+    "title": "Agenti in un progetto",
+    "text": [
+      "Gli agenti non sono membri; lavorano in un progetto attraverso ciò che gli dai. Assegna un ticket a un agente, aggiungi un agente a uno dei canali del progetto, oppure fai impostare la bacheca al Project Manager così gli agenti prendono in carico il lavoro da soli. <boards>Bacheche e ticket</boards> spiega ciascuna cosa.",
+      "Il lavoro di programmazione che gli agenti svolgono sui tuoi computer è trattato in <development>Sviluppo</development>. I computer condivisi con il progetto sono elencati in <strong>Impostazioni</strong> → <strong>Computer</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Docs, conversazioni e dashboard",
+    "items": [
+      "Scegli <strong>Docs</strong> sotto il progetto nella barra laterale o dalla sua riquadri <strong>Overview</strong> per esplorare le sue note, fogli di calcolo, file e cartelle. Vedi <documents>Documenti</documents> per lavorare con essi.",
+      "<strong>Canali</strong> nella panoramica apre la conversazione più attiva del progetto. Per aggiungerne una, vai su <strong>Canali</strong> nella navigazione principale, apri il menu sulla riga del progetto e scegli <strong>Aggiungi canale al progetto</strong>.",
+      "<strong>Dashboard</strong> mostra numeri in tempo reale dai servizi che il progetto collega. Avviane una da una <strong>Dashboard vuota</strong>, oppure descrivi ciò che vuoi con <strong>Chiedi a Dashboard Designer</strong>; vedi <dashboards>Dashboard</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Nome, descrizione e immagine",
+    "text": [
+      "In <strong>Impostazioni</strong> → <strong>Generale</strong>, cambia il <strong>Nome</strong>, la <strong>Descrizione</strong> o l'<strong>Immagine del progetto</strong> del progetto. Scegli un emoji o carica un'immagine. Le modifiche vengono salvate mentre le fai."
+    ]
+  },
+  "shortcut": {
+    "title": "Aggiungere una scorciatoia",
+    "steps": [
+      "Apri le <strong>Impostazioni</strong> → <strong>Generale</strong> del progetto.",
+      "Attiva <strong>Aggiungi alla barra laterale/barra delle schede</strong>."
+    ],
+    "after": [
+      "Il progetto ottiene la sua propria voce nella tua barra laterale o nella barra delle schede del telefono. Spegni l'interruttore per rimuoverlo, o riordinalo in <strong>Aspetto</strong> → <strong>Sezioni</strong>. Su un telefono, controlla <strong>Altro</strong> se la barra delle schede è piena.",
+      "Chiunque possa aprire il progetto può impostare la propria scorciatoia. Un progetto archiviato o un progetto a cui perdi l'accesso scompare dalla tua navigazione."
+    ]
+  },
+  "archive": {
+    "title": "Archiviare un progetto",
+    "steps": [
+      "In <strong>Progetti</strong>, apri il menu sulla riga del progetto.",
+      "Scegli <strong>Archivia progetto</strong>, poi conferma con <strong>Archivia progetto</strong>."
+    ],
+    "after": [
+      "Un progetto archiviato passa in <strong>Progetti archiviati</strong> in fondo all’elenco. Tutto ciò che contiene può ancora essere letto, ma nessuno può modificarlo né aggiungere documenti, bacheche o dashboard, e le sue dashboard conservano i dati che avevano. Per riportarlo indietro, apri il menu sulla sua riga lì e scegli <strong>Ripristina</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Eliminare un progetto",
+    "steps": [
+      "Apri le <strong>Impostazioni</strong> → <strong>Generale</strong> del progetto.",
+      "Sotto <strong>Elimina progetto</strong>, scegli <strong>Elimina progetto</strong>, poi <strong>Elimina</strong>."
+    ],
+    "after": [
+      "L’eliminazione non può essere annullata. Nessie la rifiuta finché il progetto contiene ancora documenti o ha computer condivisi con esso, e ti collega a ciascuno, così nulla va perso per sbaglio. Un progetto che replica un team non può essere eliminato. Quando vuoi solo toglierlo di mezzo, archivialo invece. Dopo aver spostato o eliminato i documenti rimanenti, prova a eliminare di nuovo il progetto."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "items": [
+      "<strong>Membro</strong>: una persona aggiunta al progetto. I membri possono modificarlo.",
+      "<strong>Pubblico</strong> e <strong>Protetto</strong>: chi può aprire il progetto, come sopra.",
+      "<strong>Preferito</strong>: progetti che hai contrassegnato, tenuti in cima al tuo elenco.",
+      "<strong>Archiviato</strong>: in sola lettura finché qualcuno non lo ripristina."
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Un progetto appartiene a un solo team. I team di un’organizzazione sono separati: un altro team non vede mai i tuoi progetti, nemmeno i suoi amministratori.",
+      "Solo i membri, e i proprietari e gli amministratori dell’organizzazione, possono modificare un progetto. Chiunque altro possa aprirlo può leggerlo e lavorare sui ticket che gli vengono assegnati."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "La panoramica di un progetto: a sinistra l’elenco Progetti con il progetto espanso in Panoramica, Bacheche, Docs, Dashboard e Impostazioni, e a destra i riquadri per Bacheche, Docs, Dashboard, Canali, Persone e Impostazioni sopra il lavoro della persona e gli ultimi documenti.",
+      "caption": "La panoramica di un progetto, con le sue sezioni nell’elenco Progetti."
+    },
+    "create": {
+      "alt": "La finestra Crea progetto con un campo Nome, una scelta di Visibilità impostata su Pubblico e un pulsante Crea progetto.",
+      "caption": "Creazione di un progetto."
+    },
+    "people": {
+      "alt": "Le impostazioni Persone del progetto: tre membri con i loro indirizzi email e un pulsante di rimozione, e sotto di loro Aggiungi a questo progetto con un pulsante Aggiungi.",
+      "caption": "Impostazioni → Persone."
+    },
+    "archive": {
+      "alt": "Una finestra intitolata Archiviare il lancio del menu Primavera? che spiega che tutto può ancora essere consultato ma nessuno può modificarlo, con i pulsanti Annulla e Archivia progetto.",
+      "caption": "Archiviare mantiene tutto leggibile."
+    }
+  },
+  "activity": {
+    "title": "Trova il lavoro recente e i documenti",
+    "items": [
+      "Apri <strong>Overview</strong> e guarda sotto i riquadri. <strong>Il tuo lavoro</strong> mostra i ticket aperti assegnati a te. Se non ne hai, la lista mostra i ticket <strong>Da fare</strong> se ce ne sono, poi <strong>Lavoro aperto</strong>.",
+      "Scegli un ticket per aprirlo sulla sua bacheca. Usa i nomi delle bacheche sopra la lista per vedere il resto del lavoro. I conteggi <strong>Scaduto</strong>, <strong>Urgente</strong>, <strong>Fallito</strong> e <strong>In attesa di approvazione</strong> segnalano il lavoro che richiede attenzione.",
+      "<strong>Documenti recenti</strong> mostra i documenti modificati più recentemente. Scegli uno per aprirlo, o scegli <strong>Docs</strong> per esplorare le cartelle del progetto."
+    ]
+  }
+}

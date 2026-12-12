@@ -1,0 +1,8 @@
+{
+  "package": "@tanstack/react-virtual",
+  "version": "3.14.21",
+  "coreVersion": "3.19.6",
+  "method": "esbuild ESM bundle/minify target es2022, export useVirtualizer/defaultRangeExtractor, React and ReactDOM external; gzip of isolated module, not final app chunk delta",
+  "minifiedBytes": 34108,
+  "gzipBytes": 10346
+}

@@ -21,7 +21,7 @@ test('a Page message: the customer, the text and the instant it was sent', () =>
     inbound({ mid: 'm_1', text: 'Dobrý den, kdy mi příjde balík? 📦', unknown_field: { nested: true } }),
   ])), [{
     provider: 'facebook', accountId: PAGE, customerId: CUSTOMER, kind: 'message', messageId: 'm_1',
-    text: 'Dobrý den, kdy mi příjde balík? 📦', attachments: [],
+    text: 'Dobrý den, kdy mi příjde balík? 📦', attachments: [], attachmentUrls: [],
     occurredAt: new Date(T).toISOString(), metadata: null,
   }])
 })
@@ -87,6 +87,22 @@ test('attachment-only messages arrive as what they are', () => {
     ['a_6', 'Tohle je krásný!!', ['story_reply']],
     ['a_7', '', ['unsupported', 'unsupported', 'unsupported']],
     ['a_8', '', ['unsupported']],
+  ])
+})
+
+test('each attachment carries its download link, by position, and only an https one', () => {
+  const events = normalizeMetaWebhook(delivery('page', PAGE, [
+    inbound({ mid: 'u_1', attachments: [
+      { type: 'image', payload: { url: 'https://lookaside.fbsbx.com/ig_messaging_cdn/?asset_id=1' } },
+      { type: 'share', payload: { url: 'http://plain.example/post' } },
+      { type: 'file' },
+    ], reply_to: { story: { id: 's_1', url: 'https://story.example' } } }),
+    inbound({ mid: 'u_2', is_deleted: true }),
+  ]))
+  assert.deepEqual(events.map((event) => [event.messageId, event.attachments, event.attachmentUrls]), [
+    ['u_1', ['image', 'share', 'file', 'story_reply'],
+      ['https://lookaside.fbsbx.com/ig_messaging_cdn/?asset_id=1', null, null, null]],
+    ['u_2', [], []],
   ])
 })
 

@@ -1,38 +1,46 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 
 import type { SidebarMenuExpansionController } from '../../../components/shared/sidebar-menu'
-import { CONTACTS_EXPANSION_ID, INBOX_EXPANSION_ID } from './buildClientsMenuModel'
+import { useTeamContentContext } from '../../../providers/useTeamContentContext'
+import { isCurrentTeamContent, scopedContentStorageKey } from '../../../lib/team-content-context'
+import { useCookieBackedSidebarSections } from '../useCookieBackedSidebarSections'
+import { OUTBOX_LIFECYCLE_EXPANSION_ID } from './lifecycle-menu'
+import { CALENDARS_EXPANSION_ID } from './calendars-menu-group'
+import {
+  ACCOUNTS_EXPANSION_ID, INBOX_LIFECYCLE_EXPANSION_ID, BUSINESSES_EXPANSION_ID,
+  CONTACTS_EXPANSION_ID, INBOX_EXPANSION_ID, NEWSLETTER_EXPANSION_ID, OUTREACH_EXPANSION_ID, PEOPLE_EXPANSION_ID,
+  MAILBOXES_EXPANSION_ID, OUTBOX_EXPANSION_ID,
+} from './buildClientsMenuModel'
 
-type Pressable = typeof CONTACTS_EXPANSION_ID | typeof INBOX_EXPANSION_ID
+const IDS: readonly string[] = [
+  ACCOUNTS_EXPANSION_ID, INBOX_LIFECYCLE_EXPANSION_ID, OUTBOX_LIFECYCLE_EXPANSION_ID, OUTBOX_EXPANSION_ID,
+  INBOX_EXPANSION_ID, NEWSLETTER_EXPANSION_ID, OUTREACH_EXPANSION_ID, CONTACTS_EXPANSION_ID, PEOPLE_EXPANSION_ID,
+  BUSINESSES_EXPANSION_ID, CALENDARS_EXPANSION_ID,
+  MAILBOXES_EXPANSION_ID,
+] as const
 
-const isPressable = (id: string): id is Pressable => id === INBOX_EXPANSION_ID || id === CONTACTS_EXPANSION_ID
-
-/**
- * What is open in the Clients menu. Inbox and Contacts are the two rows the
- * reader opens and closes, each on its own: both start open wherever the
- * reader is, and one being open never closes the other. A chevron pressed
- * closed stays closed for as long as the menu is on screen, on every route.
- * Settings always shows its two rows, and the menu has no title to fold.
- */
+/** Each fold retains the reader's choice across routes, remounts and reloads. */
 export const useClientsMenuExpansion = () => {
-  const [closed, setClosed] = useState<ReadonlySet<Pressable>>(() => new Set())
-
+  const context = useTeamContentContext()
+  const scopeKey = scopedContentStorageKey('clients-menu', context) ?? 'unadmitted'
+  const cookieName = useCallback((id: string) =>
+    `clientsMenuCollapsed-${encodeURIComponent(scopeKey).replaceAll('.', '%2E')}-${id}`, [scopeKey])
+  const { collapsedSections, toggleSection } = useCookieBackedSidebarSections(
+    IDS, cookieName, (id) => id === PEOPLE_EXPANSION_ID || id === CALENDARS_EXPANSION_ID, scopeKey,
+  )
   const controller = useMemo<SidebarMenuExpansionController>(() => ({
-    isExpanded: (id, fallback) => (isPressable(id) ? !closed.has(id) : fallback),
-    toggle: (id, expanded) => {
-      if (!isPressable(id)) return
-      setClosed((previous) => {
-        const next = new Set(previous)
-        if (expanded) next.add(id)
-        else next.delete(id)
-        return next
-      })
+    isExpanded: (id, fallback) => IDS.includes(id)
+      ? !collapsedSections[id] : fallback,
+    toggle: (id) => {
+      if (IDS.includes(id) && isCurrentTeamContent(context)) toggleSection(id)
     },
-  }), [closed])
+  }), [collapsedSections, context, toggleSection])
 
   return {
-    contactsExpanded: !closed.has(CONTACTS_EXPANSION_ID),
+    contactsExpanded: !collapsedSections[CONTACTS_EXPANSION_ID],
+    recordsExpanded: !collapsedSections[CONTACTS_EXPANSION_ID] && !collapsedSections[PEOPLE_EXPANSION_ID],
+    inboxLifecycleExpanded: !collapsedSections[INBOX_EXPANSION_ID] && !collapsedSections[INBOX_LIFECYCLE_EXPANSION_ID],
     controller,
-    inboxExpanded: !closed.has(INBOX_EXPANSION_ID),
+    inboxExpanded: !collapsedSections[INBOX_EXPANSION_ID],
   }
 }

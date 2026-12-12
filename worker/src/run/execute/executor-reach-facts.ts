@@ -21,12 +21,14 @@ import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
   ExecutorCapabilityDescriptorSchema,
   ExecutorLocalMcpReportSchema,
+  freshExecutorCodingModelCatalog,
 } from '@nessie/schemas'
 
 import {
   CODING_AGENT_LABELS, STRUCTURED_CODING_SESSION_TOOL_NAMES, TERMINAL_SESSION_TOOL_NAMES,
 } from '../coding-session-tools.js'
 import type { ExecutorHostOutputDisclosure } from '../executor-host-output.js'
+import { ticketModelCatalogText } from '../ticket-coding-model-guidance.js'
 import { executorToolName } from '../executor-toolset.js'
 import type { TicketWorkMachine } from './ticket-work-setup.js'
 import type { ExecutorLeaseCarryOutcome, ExecutorLeaseRefusalReason } from './types.js'
@@ -36,6 +38,7 @@ export type ExecutorCodingSessionsReach = {
   /** The coding agents the reviewed facts offer, as a person knows them. */
   agents: string[]
   roots: string[]
+  modelOptions?: string
   terminal?: true
   /**
    * The open sessions this agent holds there for this person, as the machine
@@ -68,6 +71,14 @@ export type ExecutorReachFacts =
     /** Bound through a standing policy: coding sessions only, never another program. */
     standing?: true
   }
+  /**
+   * A person started this run on their machine with a bundle other than local
+   * apps — files, a command, the browser — and these are its tools, already
+   * loaded. Said so the model reaches for them first: told nothing, a small
+   * model read "folder" and spent eleven turns in the knowledge base and the
+   * sandbox file tools before it found the machine.
+   */
+  | { executorLabel: string | null; kind: 'operations'; toolNames: string[] }
   /** A lease covers this conversation and did not reach this run. */
   | { kind: 'refused'; reason: ExecutorLeaseRefusalReason }
   /**
@@ -78,6 +89,12 @@ export type ExecutorReachFacts =
   | { kind: 'standing_refused'; reason: StandingPolicyRefusalReason }
   /** The agent is granted local apps, and nothing in this conversation binds them. */
   | { kind: 'unbound' }
+  /**
+   * A `ticket.work` run with no computer it can code on: none bound, or one
+   * bound that offers it no coding sessions. Told nothing, an agent searched
+   * its tool catalog turn after turn for a coding tool that was never there.
+   */
+  | { kind: 'ticket_no_computer'; bound: boolean }
 
 const LOCAL_APPS_TOOL_NAMES = EXECUTOR_LOCAL_APPS_OPERATION_KEYS.map(executorToolName)
 const NO_MACHINE_TOOLS = 'You have no machine tools this turn.'
@@ -122,6 +139,8 @@ const codingSentences = (coding: ExecutorCodingSessionsReach, machine: string): 
       + '(any folder, the home folder by default), `terminal_session_read` shows its screen and status, and '
       + '`terminal_session_write` types into it. Use `coding_session_close` when finished; do not repeat completed '
       + 'commands.'] : []),
+    ...(coding.modelOptions ? ['Refresh these reported choices with coding_session_list before starting either ticket role.',
+      coding.modelOptions] : []),
   ].join(' ')
   if (coding.sessions === null) return reach
   if (coding.sessions.length === 0) return `${reach} You hold no open coding sessions there.`
@@ -144,7 +163,7 @@ export const buildExecutorReachBlock = (facts: ExecutorReachFacts | null): strin
     case 'bound': {
       // A ticket's machine is its owner's, never the person reading the thread.
       const named = facts.standing
-        ? 'the ticket owner\'s machine'
+        ? 'a computer available to this agent'
         : facts.executorLabel
           ? `the person's machine, ${JSON.stringify(facts.executorLabel)}`
           : 'the person\'s machine'
@@ -163,8 +182,8 @@ export const buildExecutorReachBlock = (facts: ExecutorReachFacts | null): strin
         // "This machine", never "this session": beside the coding sessions it
         // would read as one of them.
         ...(facts.standing
-          ? ['This ticket’s machine access covers its coding sessions alone: no other program on the machine is '
-            + 'offered to you.']
+          ? ['Use any available computer granted to you in Computers. If none is available, follow the workflow '
+            + 'instructions and choose a check_back_in time.']
           : []),
         ...(facts.leaseExpiresAt
           ? [`The person can keep using this machine in this conversation until `
@@ -174,12 +193,27 @@ export const buildExecutorReachBlock = (facts: ExecutorReachFacts | null): strin
       return sentences.join(' ') + (!facts.standing && !facts.leaseExpiresAt
         ? ' Existing machine access needs no additional approval or code.' : '')
     }
+    case 'operations': {
+      const machine = facts.executorLabel
+        ? `the person's machine, ${JSON.stringify(facts.executorLabel)},`
+        : 'the person\'s machine'
+      const tools = facts.toolNames.map((name) => `\`${name}\``).join(' / ')
+      return `The person started this run on ${machine} with ${tools}, already loaded: use them for anything on `
+        + 'that computer, which no other tool here reaches. Existing machine access needs no additional approval or code.'
+    }
     case 'refused':
       return `${NO_MACHINE_TOOLS} ${REFUSAL_LINES[facts.reason]}`
     case 'standing_refused':
       return `${NO_MACHINE_TOOLS} ${STANDING_POLICY_REFUSAL_SENTENCES[facts.reason]}`
     case 'unbound':
       return `${NO_MACHINE_TOOLS} A person starts them from the composer: Run on executor → Local apps on this machine.`
+    case 'ticket_no_computer':
+      return `${NO_MACHINE_TOOLS} ${facts.bound
+        ? 'The computer bound to this ticket offers you no coding sessions: on its Computers page its owner has '
+          + 'to confirm it is theirs, or allow coding sessions and your access.'
+        : 'None of the computers granted to you in Computers is online, confirmed by its owner and open to you.'} `
+        + 'Do not search for other tools. Comment on the ticket naming what is missing; you are woken again within '
+        + 'the hour to try again.'
   }
 }
 
@@ -305,9 +339,10 @@ export const loadExecutorReachFacts = async (
     }
     return { kind: 'machines', machines }
   }
-  const standing = input.standing?.binding
-  if (standing?.kind === 'refused') return { kind: 'standing_refused', reason: standing.reason }
-  if (standing?.kind === 'not_applicable') return null
+  const standing = input.standing?.bound
+  if (input.standing && !standing && (!input.lease || input.lease.kind === 'no_lease')) {
+    return { kind: 'ticket_no_computer', bound: false }
+  }
   const lease: ExecutorLeaseCarryOutcome | undefined = standing
     ? { kind: 'already_bound', lease: null }
     : input.lease
@@ -338,7 +373,9 @@ export const loadExecutorReachFacts = async (
     const descriptor = ExecutorCapabilityDescriptorSchema.safeParse(binding?.capabilityRevision.descriptor)
     const facts = descriptor.success ? descriptor.data.codingSessions : undefined
     // A ticket's work is told only what its policy pinned: Claude Code, in the pinned folders.
-    const scope = input.standing?.coding
+    const scope = input.standing?.coding.find((entry) => entry.executorId === binding?.executorId)
+    const catalog = scope?.modelCatalog && facts
+      ? freshExecutorCodingModelCatalog(scope.modelCatalog, facts.configDigest) : undefined
     const codingSessions: ExecutorCodingSessionsReach | undefined = coding && facts && binding
       ? {
           agents: facts.agents.filter((agent) => (agent === 'terminal' ? terminal : structured)
@@ -346,10 +383,13 @@ export const loadExecutorReachFacts = async (
             .map((agent) => CODING_AGENT_LABELS[agent]),
           roots: facts.rootNames.filter((root) => !scope || scope.allowedRootNames.includes(root)),
           sessions: reportedOwnSessions(binding, input.agentId, ownDm, scope?.contextId),
+          ...(scope && catalog && structured
+            ? { modelOptions: ticketModelCatalogText(catalog, scope.codingAgents) } : {}),
           ...(terminal && facts.terminalCommands === 'commandRules' ? { terminal: true as const } : {}),
         }
       : undefined
-    if (codingSessions?.sessions?.some((session) => session.title !== undefined) && input.hostOutput) {
+    if ((codingSessions?.modelOptions || codingSessions?.sessions?.some((session) => session.title !== undefined))
+      && input.hostOutput) {
       input.hostOutput.sink.addHostOutputScope(input.hostOutput.launchScope)
     }
     const servers = descriptor.success ? descriptor.data.mcpServers ?? [] : null
@@ -368,7 +408,21 @@ export const loadExecutorReachFacts = async (
   }
   // Carried or launched under a live lease, yet the toolset exposed no pair.
   if (leaseSummary) return { kind: 'refused', reason: 'executor_unavailable' }
-  // Another bundle is bound; it says nothing about local apps.
-  if (lease.kind === 'already_bound') return null
+  // A ticket's machine is bound for coding sessions only, and offers none.
+  if (standing) return { kind: 'ticket_no_computer', bound: true }
+  // Another bundle is bound: it says nothing about local apps, and names its own tools.
+  if (lease.kind === 'already_bound') {
+    const operations = [...input.toolNames].filter((name) => name.startsWith('executor_')).sort()
+    if (!operations.length) return null
+    const [binding, ownDm] = await Promise.all([
+      prisma.executorBinding.findFirst({
+        where: { runId: input.runId, ...(input.executorId ? { executorId: input.executorId } : {}) },
+        select: { executor: { select: { label: true } } },
+      }),
+      isPersonsOwnDm(prisma, input.channelId, input.personUserId),
+    ])
+    return { executorLabel: ownDm && binding ? labelFor(binding.executor.label) : null, kind: 'operations',
+      toolNames: operations }
+  }
   return await holdsLocalAppsGrant(prisma, input) ? { kind: 'unbound' } : null
 }

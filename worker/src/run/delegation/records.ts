@@ -1,5 +1,7 @@
+import { matchesCapturedHumanAuthority, prepareActorHumanAuthority, consumeActorHumanAuthority, type HumanAuthorityAdmission, type LiveEntitlements } from '@nessie/runtime'
 import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import {
   insertMessageBasis, insertMessageDisclosureSources, resolveDisclosureViewer, viewerSatisfiesBasis,
 } from '@nessie/runtime'
@@ -70,13 +72,19 @@ export const delegationActor = (
   source: AuthorizedActionContext,
   input: {
     agentId: string; channelId: string; organizationId: string; projectId?: string | null;
+    /**
+     * The team of the room the work runs in: its project's (a home is in its
+     * team's channel root), never a home's hidden system team
+     * (docs/standards/team-model.md → "The team is the data boundary").
+     */
     teamId?: string | null; taskId?: string; threadId: string
   },
 ): AuthorizedActionContext => AuthorizedActionContextSchema.parse({
   actor: source.actor,
   tenant: {
     organizationId: input.organizationId, projectId: input.projectId ?? undefined,
-    teamId: input.teamId ?? undefined, channelId: input.channelId,
+    teamId: input.teamId ?? undefined,
+    channelId: input.channelId,
   },
   actionContext: {
     requestId: source.actionContext.requestId,
@@ -94,14 +102,60 @@ export const delegationActor = (
 export const assertDelegationLineageReadable = async (
   prisma: PrismaClient,
   record: AgentDelegation,
-  lineage: DelegationLineage,
+  lineage: DelegationLineage, deps: { humanAuthority?: HumanAuthorityAdmission;
+    sourceActor?: AuthorizedActionContext } = {},
 ): Promise<void> => {
   const actor = AuthorizedActionContextSchema.parse(record.actorContext)
+  let liveEntitlements: LiveEntitlements | undefined
+  if (record.requestingUserId && deps.sourceActor) {
+    if (!matchesCapturedHumanAuthority(actor, deps.sourceActor)) throw new Error('SPECIALIST_SOURCE_MISMATCH')
+    const current = await consumeActorHumanAuthority(prisma, deps.sourceActor)
+    if (current.status === 'unavailable') throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+    if (current.status === 'allowed') liveEntitlements = current.entitlements
+    else if (current.status !== 'expired' || deps.sourceActor.actionContext.uoaIdentity) {
+      throw new Error('SPECIALIST_SOURCE_REVOKED')
+    }
+  } else if (record.requestingUserId && deps.humanAuthority) {
+    if (!('$transaction' in prisma)) throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+    const prepared = await prepareActorHumanAuthority(deps.humanAuthority, delegationViewerActor(actor))
+    if (prepared.decision.status === 'unavailable') throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+    if (prepared.decision.status !== 'allowed' || !prepared.actorContext) throw new Error('SPECIALIST_SOURCE_REVOKED')
+    const current = await consumeActorHumanAuthority(prisma, prepared.actorContext)
+    if (current.status === 'unavailable' || current.status === 'expired') throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+    if (current.status !== 'allowed') throw new Error('SPECIALIST_SOURCE_REVOKED')
+    liveEntitlements = current.entitlements
+  } else if (actor.actionContext.uoaIdentity) throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+  // Judged in the team of the room the result returns to.
+  const returnThread = await prisma.thread.findUnique({
+    where: { id: record.returnThreadId },
+    select: { channelId: true },
+  })
+  const teamId = returnThread
+    ? await resolveChannelOwningTeamId(prisma, {
+      channelId: returnThread.channelId,
+      organizationId: record.organizationId,
+    })
+    : null
   const viewer = await resolveDisclosureViewer(prisma, record.organizationId, record.requestingUserId ?? undefined, {
     agentId: record.requestingUserId ? undefined : actor.actor.actorId,
-    uoaIdentity: actor.actionContext.uoaIdentity,
+    teamId,
+    uoaIdentity: actor.actionContext.uoaIdentity, liveEntitlements,
   })
   if (!viewerSatisfiesBasis(lineage.basis, viewer)) {
     throw new Error('The requesting person can no longer read the sources for this assignment.')
   }
+}
+
+/** Derive only the original effective human through the worker app's admission factory. */
+export async function prepareDelegationViewer(context: { actorContext: AuthorizedActionContext;
+  humanAuthorityAdmission?: HumanAuthorityAdmission }): Promise<AuthorizedActionContext> {
+  const actor = delegationViewerActor(context.actorContext)
+  if (!context.humanAuthorityAdmission) {
+    if (actor.actionContext.uoaIdentity) throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+    return actor
+  }
+  const prepared = await prepareActorHumanAuthority(context.humanAuthorityAdmission, actor)
+  if (prepared.decision.status === 'unavailable') throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+  if (prepared.decision.status !== 'allowed' || !prepared.actorContext) throw new Error('SPECIALIST_SOURCE_REVOKED')
+  return prepared.actorContext
 }

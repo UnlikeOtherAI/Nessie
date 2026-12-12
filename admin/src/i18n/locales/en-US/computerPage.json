@@ -1,0 +1,361 @@
+{
+  "back": "Back to Computers",
+  "fallbackTitle": "Computer",
+  "loading": "Loading computer…",
+  "loadFailed": "This computer could not be loaded.",
+  "staleBuild": "This Nessie is older than the server it is talking to, so it cannot read this computer. Update or reinstall Nessie Desktop.",
+  "missing": "This computer could not be found, or you can no longer see it.",
+  "modelsDialog": "AI models on this computer",
+  "modelsNone": "This computer runs no AI models of its own.",
+  "deviceDialog": "On this device",
+  "ownerConfirmation": {
+    "body": "Nessie can’t confirm you still own this computer, so it can’t show its team or use its ChatGPT plans. Confirm it to fix that.",
+    "action": "Confirm it’s mine",
+    "failed": "This computer could not be confirmed."
+  },
+  "lifecycle": {
+    "menu": "Turn off or remove",
+    "pause": "Turn off for now",
+    "resume": "Turn on",
+    "revoke": "Disconnect",
+    "remove": "Remove from Nessie"
+  },
+  "status": {
+    "lastSeen": "last seen {{ago}}"
+  },
+  "tabs": {
+    "label": "Computer sections",
+    "overview": "Overview",
+    "agents": "Agents",
+    "people": "People",
+    "sessions": "Sessions",
+    "activity": "Activity",
+    "sync": "Sync"
+  },
+  "condition": {
+    "disconnected": {
+      "label": "Disconnected",
+      "title": "It is no longer connected to Nessie. Connect it again from Nessie Computer to use it."
+    },
+    "error": {
+      "label": "Problem",
+      "title": "It reported a problem. Check Nessie Computer on the computer."
+    },
+    "finishing": {
+      "label": "Finishing",
+      "title": "It is finishing the work it has and takes nothing new."
+    },
+    "unfinished": {
+      "label": "Not finished",
+      "title": "Nessie Computer on it has not been in touch since it was added. Keep the app open there; this page updates by itself."
+    }
+  },
+  "overview": {
+    "now": "Right now",
+    "lastSeen": "Last seen {{ago}}.",
+    "runningNone": "No session is running on it.",
+    "running_one": "One session is running on it.",
+    "running_other": "{{count}} sessions are running on it.",
+    "seeSessions": "See sessions",
+    "onThisDevice": "Start or stop Nessie Computer on this device",
+    "setHere": "Set in Nessie",
+    "setHereDescription": "Change these here.",
+    "setHereReadOnly": "Only its administrators can change these.",
+    "name": "Name:",
+    "agents": "Agents that may use it:",
+    "agentsNone": "none yet",
+    "chooseAgents": "Choose agents",
+    "who": "Who can use it:",
+    "whoTeam": "everyone in {{team}}",
+    "whoPeople": "{{owner}} and {{names}}",
+    "whoOwner": "only {{owner}}",
+    "whoProjects": ", and the projects {{names}}",
+    "change": "Change",
+    "setThere": "Set on {{name}}",
+    "setThereDescription": "Set on {{name}} itself, in Nessie Computer. You cannot change these from Nessie.",
+    "allowedHidden": "Only its administrators can see what is allowed on it.",
+    "allowedNone": "Nothing yet. Open Nessie Computer on {{name}} and allow folders, programs or apps there; this page updates by itself.",
+    "folders": "Folders agents may read",
+    "foldersNone": "No folders yet",
+    "programs": "Programs agents may run (command-line tools)",
+    "programsNone": "No programs yet",
+    "apps": "Apps agents may use",
+    "appsNone": "No apps yet",
+    "models": "AI that runs on this computer",
+    "modelsNone": "No model is ready on it yet",
+    "manageModels": "Turn them off or on",
+    "renameHint": "Press the name at the top of the page to change it.",
+    "syncRequest": "{{name}} asks to keep a copy of your documents in its {{folder}} folder.",
+    "syncReview": "Review and allow"
+  },
+  "agents": {
+    "title": "Agents that may use it",
+    "description": "An agent you switch on can use {{name}} within what Nessie Computer allows there. Changes save at once.",
+    "adminsOnly": "Only {{name}}’s administrators can see and change this.",
+    "list": "Agents",
+    "allow": "Let {{agent}} use {{name}}",
+    "none": "There are no agents you could allow yet.",
+    "pausesWork": "May pause all work",
+    "allowPausesWork": "Let {{agent}} pause all work on {{name}}",
+    "pausesWorkHint": "An agent that may pause all work can stop and resume everything running on {{name}}."
+  },
+  "people": {
+    "title": "Who can use it",
+    "description": "They can start any agent allowed on the Agents tab, for their own work. Letting the whole team or a project use it also lets the team’s administrators manage it.",
+    "adminsOnly": "Only its administrators can see and change who may use it.",
+    "everyone": "Everyone in {{team}}",
+    "everyoneHint": "Everyone who is in the team now or joins later.",
+    "everyoneLabel": "Everyone in {{team}} can use {{name}}",
+    "owner": "Owner",
+    "canUse": "Can use",
+    "admin": "Admin",
+    "accessFor": "Access for {{name}}",
+    "remove": "Remove",
+    "add": "Add people",
+    "search": "Search people",
+    "access": "Access",
+    "addCount_one": "Add person",
+    "addCount_other": "Add {{count}} people"
+  },
+  "projects": {
+    "title": "Projects",
+    "description": "Members of these projects can use it for that project’s work.",
+    "none": "No project yet.",
+    "choose": "Add a project",
+    "placeholder": "Choose a project",
+    "add": "Add project"
+  },
+  "sessions": {
+    "running": "Running now",
+    "runningList": "Sessions running now",
+    "description": "A session is a command window or coding tool an agent opened here. Open one to watch it live; only the agent can type.",
+    "noneRunning": "Nothing is running on {{name}} right now.",
+    "earlier": "Earlier",
+    "earlierList": "Earlier sessions",
+    "earlierDescription": "Open one to read what happened.",
+    "noneEarlier": "No sessions yet.",
+    "active": "active {{ago}}",
+    "openToSeeWhy": "open it to see why",
+    "open": "Watch",
+    "openLabel": "Watch {{title}}",
+    "close": "Close",
+    "closing": "Closing…",
+    "status": {
+      "done": "Finished",
+      "failed": "Stopped with an error",
+      "unknown": "Saved",
+      "waiting": "Waiting for the agent",
+      "working": "Working"
+    },
+    "existing": "started outside Nessie",
+    "closeLabel": "Close {{title}}",
+    "ticketAuthor": "ticket work under {{author}}’s standing access",
+    "ticketHidden": "A ticket’s work under {{author}}’s standing access",
+    "unchecked": "The computer has not said yet which coding sessions are open on it.",
+    "ownerCloses": "Only the person who connected {{name}} can close its sessions; they run as that person."
+  },
+  "inUse": {
+    "title": "Apps in use",
+    "description": "Agents using this computer’s apps for someone, in one conversation, until the time shown.",
+    "detail": "for {{person}} · until {{until}}",
+    "agentHidden": "An agent you cannot see",
+    "conversationHidden": "In a conversation you cannot open",
+    "end": "End",
+    "endLabel": "End this use for {{person}}",
+    "none": "Nobody is using its apps right now."
+  },
+  "drafts": {
+    "title": "Waiting for your approval",
+    "description": "An agent edited a copy of a folder. Your real files stay as they are until you review the edits and approve them.",
+    "list": "Edits waiting for approval",
+    "files_one": "Edits to one file",
+    "files_other": "Edits to {{count}} files",
+    "edited": "Edited {{ago}}",
+    "review": "Review edits",
+    "none": "Nothing is waiting for you."
+  },
+  "history": {
+    "title": "Recently",
+    "line": "{{work}}: {{state}}",
+    "conversation": "Open the conversation",
+    "none": "Nothing has run on it yet.",
+    "work": {
+      "browser": "Browser in your Chrome",
+      "coding": "Coding session",
+      "files": "Work in folder copies"
+    },
+    "state": {
+      "attention": "needs a look",
+      "detached": "lost its connection",
+      "failed": "failed",
+      "running": "running",
+      "starting": "starting",
+      "stopped": "finished"
+    }
+  },
+  "rename": {
+    "label": "Rename computer"
+  },
+  "errors": {
+    "agent": "That agent’s access could not be changed. Try again.",
+    "close": "That session could not be closed. Try again.",
+    "draft": "Those edits could not be opened for review. Try again.",
+    "endUse": "That use could not be ended. Try again.",
+    "lifecycle": "That change could not be started. Try again.",
+    "rename": "The computer could not be renamed. Try again.",
+    "share": "Who can use it could not be changed. Try again."
+  },
+  "sync": {
+    "title": "Your documents on this computer",
+    "description": "Keep a copy of this team’s documents in a folder on {{name}}. Editable files sync both ways; some documents are read-only on this computer.",
+    "folderUnknown": "Nessie",
+    "syncingLine": "{{count}} files to bring up to date.",
+    "syncingLine_one": "One file to bring up to date.",
+    "syncingLine_other": "{{count}} files to bring up to date.",
+    "checkingLine": "Checking for changes.",
+    "state": {
+      "not_requested": {
+        "label": "Not set up",
+        "line": "In Nessie Computer on {{name}}, open Documents and turn on keeping a copy. Its request shows up here."
+      },
+      "requested": {
+        "label": "Waiting for you",
+        "line": "Nessie Computer on {{name}} asks to keep your documents in its {{folder}} folder."
+      },
+      "starting": {
+        "label": "Starting",
+        "line": "Allowed. {{name}} has not sent its first report yet."
+      },
+      "up_to_date": {
+        "label": "Up to date",
+        "line": "The folder on {{name}} matches Nessie."
+      },
+      "syncing": {
+        "label": "Syncing"
+      },
+      "needs_attention": {
+        "label": "Needs you",
+        "line": "Some changes wait for your decision below."
+      },
+      "paused": {
+        "label": "Paused",
+        "line": "Nothing moves between Nessie and {{name}} until you resume."
+      },
+      "needs_reauthorization": {
+        "label": "Stopped",
+        "line": "Sync can no longer act for you. Allow it again to continue."
+      },
+      "error": {
+        "label": "Problem",
+        "line": "Sync stopped with a problem on {{name}}."
+      },
+      "disabled": {
+        "label": "Off",
+        "line": "Sync is off. The files already on {{name}} stay there. To start again, turn it on under Documents in Nessie Computer."
+      },
+      "root_missing": {
+        "label": "Folder missing",
+        "line": "{{name}} cannot find the {{folder}} folder. Choose it again in Nessie Computer; nothing is deleted meanwhile."
+      },
+      "disk_full": {
+        "label": "Disk full",
+        "line": "{{name}} has no room for new files. Free some space and sync carries on."
+      },
+      "offline": {
+        "label": "Offline",
+        "line": "{{name}} is not connected. Changes wait on both sides until it is."
+      }
+    },
+    "health": {
+      "needs_reauthorization": "Sync stopped because it could no longer act for you. Press Allow again.",
+      "root_missing": "{{name}} cannot find its sync folder.",
+      "disk_full": "{{name}} ran out of disk space.",
+      "engine_error": "Sync on {{name}} hit a problem. Check Nessie Computer there."
+    },
+    "allow": {
+      "disclosure": "Allowing this stores copies of every document you can read in this team, sensitive and restricted ones included, unencrypted on {{name}}’s disk in the {{folder}} folder. Anyone who can use that computer account can read them.",
+      "button": "Allow sync on this computer"
+    },
+    "facts": {
+      "folder": "Folder",
+      "files": "Files and folders",
+      "lastReport": "Last report",
+      "never": "Not yet"
+    },
+    "notSynced": "{{count}} items aren’t synced: spaces left out on purpose, such as restricted ones, documents with nothing to copy yet, and links.",
+    "notSynced_one": "One item isn’t synced: a space left out on purpose, a document with nothing to copy yet, or a link.",
+    "notSynced_other": "{{count}} items aren’t synced: spaces left out on purpose, such as restricted ones, documents with nothing to copy yet, and links.",
+    "controls": {
+      "pause": "Pause",
+      "resume": "Resume",
+      "reauthorize": "Allow again",
+      "turnOff": "Turn off",
+      "decline": "Decline",
+      "turnOffTitle": "Turn off sync on {{name}}?",
+      "turnOffBody": "Nessie stops updating the folder. The files already on {{name}} stay there; nothing is deleted."
+    },
+    "ownerOnly": "Only the person who connected {{name}} sees file names and decides what syncs. You can turn sync off.",
+    "held": {
+      "title": "Deletions waiting for you",
+      "reason": {
+        "mass_delete": "{{count}} files were deleted on {{name}} at once. Nessie keeps them until you decide.",
+        "mass_delete_one": "One file was deleted on {{name}}. Nessie keeps it until you decide.",
+        "mass_delete_other": "{{count}} files were deleted on {{name}} at once. Nessie keeps them until you decide.",
+        "space_folder_missing": "A whole folder of documents is gone from {{name}}. Nessie keeps them until you decide.",
+        "team_folder_missing": "This team’s folder is gone from {{name}}. Nessie keeps every document until you decide."
+      },
+      "restore": "Put the files back",
+      "delete": "Delete in Nessie too",
+      "confirmTitle": "Delete {{count}} documents in Nessie?",
+      "confirmTitle_one": "Delete one document in Nessie?",
+      "confirmTitle_other": "Delete {{count}} documents in Nessie?",
+      "confirmBody": "They are archived in Nessie for everyone. {{name}} keeps its own copies under Deleted files in Nessie Computer for 30 days."
+    },
+    "conflicts": {
+      "title": "Needs your decision",
+      "description": "Files sync could not settle by itself. Nothing is lost: both versions are kept until you choose.",
+      "list": "Files that need a decision",
+      "none": "Nothing needs your decision.",
+      "more": "More are waiting; they appear here as you decide these.",
+      "keepMine": "Keep mine",
+      "keepMineHint": "Keep the version from {{name}}",
+      "keepNessie": "Keep Nessie’s",
+      "keepNessieHint": "Keep the version in Nessie",
+      "dismiss": "Dismiss",
+      "open": "Open document",
+      "applying": "Waiting for {{name}} to apply your choice…"
+    },
+    "notes": {
+      "title": "Notes from sync",
+      "description": "What sync settled by itself, or can’t sync yet. Nothing here needs a choice; dismiss a note once you’ve read it.",
+      "list": "Notes from sync"
+    },
+    "reason": {
+      "edited_on_both_sides": "Changed in Nessie and on {{name}} at the same time. Both versions are kept: yours as a conflicted copy.",
+      "created_on_both_sides": "Created in both places with the same name. Both are kept: yours as a conflicted copy.",
+      "deleted_in_nessie_edit_kept": "Deleted in Nessie while you edited it on {{name}}. Your edit was kept as a new document.",
+      "deleted_here_restored": "Deleted on {{name}} while it changed in Nessie. Nessie’s version was put back.",
+      "folder_deleted_here_child_restored": "Its folder was deleted on {{name}}, but this file changed in Nessie, so both were put back.",
+      "folder_deleted_in_nessie_child_recreated": "Its folder was deleted in Nessie while you edited this file. Both were created again.",
+      "renamed_in_nessie": "Renamed or moved in Nessie while you renamed it. Nessie’s name was kept.",
+      "moved_to_other_space": "Files can’t move between spaces on {{name}}, so it was put back. Move it to the other space in Nessie.",
+      "type_changed": "A file and a folder had the same name. The one on {{name}} was renamed.",
+      "read_only_document_formatting": "This document has formatting a file cannot hold, so it is read-only on {{name}}. Your edit is kept beside it.",
+      "read_only_spreadsheet": "Spreadsheets are read-only on {{name}}; edit them in Nessie. Your edit is kept beside it.",
+      "read_only_published": "You can read this document but not change it. Your edit is kept beside it.",
+      "read_only_no_write_access": "You cannot change this document. Your edit is kept beside it.",
+      "access_removed": "You no longer have access to this space in Nessie, so its folder was moved to Deleted files on {{name}}.",
+      "access_removed_edit_kept": "You lost access while editing. Your edit was not uploaded and is kept on {{name}}.",
+      "too_large": "Too large to sync. It stays on {{name}}.",
+      "storage_full": "Your organization’s storage is full. Sync tries again later.",
+      "link_not_synced": "A shortcut or link. Links are never synced.",
+      "file_in_use": "Open in another app. It syncs once that app lets go of it.",
+      "name_not_supported": "Its name cannot be used on {{name}}."
+    },
+    "cancel": "Cancel",
+    "errors": {
+      "change": "That change could not be made. Try again.",
+      "stale": "This changed while you were looking. The screen now shows the latest; choose again."
+    }
+  }
+}

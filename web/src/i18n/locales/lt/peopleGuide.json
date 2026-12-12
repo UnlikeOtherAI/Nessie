@@ -1,0 +1,325 @@
+{
+  "intro": "Prisijunkite prie komandos, priimkite kvietimą arba perjunkite į kitą komandą, prie kurios turite prieigą. Atidarykite Žmonės, kad pamatytumėte, kas yra dabartinėje komandoje, o jei ją tvarkote, suteikite arba pašalinkite prieigą.",
+  "figures": {
+    "calendar": {
+      "alt": "Kalendoriaus puslapis su kiekvienam žmogui sava eilute: užimti blokai, brūkšniuotas laikas, kai žmogaus nėra ir kai jis nedirba, trys eilutės, paaiškinančios, kodėl kalendorius nerodomas, ir žalias laisvas blokas pirmoje eilutėje.",
+      "caption": "Visiems laisva rodoma, kai visi, kurių kalendorių galima patikrinti, dirba ir yra laisvi."
+    },
+    "nessieCalendars": {
+      "alt": "Kalendoriaus puslapis: komandos kalendorius rodomas kaip eilutė virš žmonių, joje yra vienas įvykis, o tas pats įvykis matomas ir eilutėje žmogaus, kurį jis nurodo.",
+      "caption": "Komandos kalendorius – tai eilutė virš žmonių. Jo įvykiai atima laiką iš jame nurodytų žmonių."
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "Prisijunkite prie savo komandos",
+      "steps": [
+        "Atidarykite organizacijos pateiktą komandos adresą. Jei buvote pakviesti el. paštu, pradėkite nuo tame laiške esančios nuorodos.",
+        "Kai siūloma, paspauskite <strong>Patekti</strong> ir vykdykite prisijungimo veiksmus. Jei organizacija pateikia atskirą prisijungimo parinktį, naudokite ją.",
+        "Jei prašoma pasirinkti komandą, pasirinkite norimą atidaryti. Jei įrenginys siūlo <strong>Tęsti naršyklėje</strong>, užbaikite prisijungimą ten."
+      ],
+      "after": [
+        "Jei negalite atidaryti komandos, patikrinkite, ar naudojote organizacijos tikėtiną paskyrą. Jei vis tiek negalite patekti, paprašykite komandos administratoriaus patikrinti jūsų prieigą."
+      ]
+    },
+    "switchTeams": {
+      "title": "Perjunkite komandas arba paskyras",
+      "steps": [
+        "Atidarykite dabartinės komandos pavadinimą arba paveikslėlį, kad atidarytumėte <strong>Komandos</strong>.",
+        "Pasirinkite norimą komandą. Pasirinkiklyje gali būti kitų paskyrų komandos, prie kurių šiame įrenginyje jau prisijungta.",
+        "Norėdami prisijungti kita paskyra, atidarykite paskyros meniu ir pasirinkite <strong>Pridėti kitą paskyrą</strong>."
+      ],
+      "after": [
+        "Jei perjungiant Nessie prašo papildomai patikrinti, dar kartą prisijunkite prie tos komandos. Perjungę patikrinkite komandos pavadinimą prieš atidarydami Žmonės arba bendrindami darbą."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Priimkite kvietimą",
+      "steps": [
+        "Atidarykite kvietimo laišką ir sekite jo nuorodą. Prisijunkite el. pašto adresu, kuriuo jis gautas.",
+        "Jei jau prisijungėte ta paskyra, taip pat galite atidaryti <strong>Komandos</strong> → <strong>Kvietimai</strong> ir šalia komandos paspausti <strong>Priimti</strong>.",
+        "Kai Nessie ją atidaro, patikrinkite komandos pavadinimą."
+      ],
+      "after": [
+        "Jei kvietimas nebegalioja, paprašykite kvietusio asmens patikrinti <strong>Laukiantys kvietimai</strong> arba išsiųsti naują kvietimą."
+      ]
+    },
+    "where": {
+      "title": "Kur tai rasti",
+      "items": [
+        "Kairiajame meniu — <strong>Administravimas</strong> → <strong>Žmonės</strong>.",
+        "<strong>Administravimas</strong> → <strong>Apžvalga</strong>: kai kvietimai laukia, jų eilutė atidaro Žmones skirtuke <strong>Laukiantys kvietimai</strong>."
+      ],
+      "after": [
+        "Puslapyje visada rodoma komanda, su kuria dirbate. Norėdami matyti kitos komandos žmones, perjunkite į tą komandą komandos perjungikliu ir vėl atidarykite Žmones."
+      ]
+    },
+    "team": {
+      "title": "Peržiūrėkite, kas yra jūsų komandoje",
+      "text": [
+        "<strong>Nariai</strong> rodo visus komandos žmones su jų el. pašto adresu ir vaidmeniu komandoje."
+      ],
+      "steps": [
+        "Spustelėkite žmogų, kad jį atidarytumėte.",
+        "Pasirinkite <strong>Vaidmenį</strong>, kad jį iš karto išsaugotumėte, arba paspauskite <strong>Pašalinti iš komandos</strong> ir patvirtinkite. Pašalinimas taikomas tik šiai komandai."
+      ],
+      "after": [
+        "Šiuos valdiklius matote tik tada, kai galite keisti komandos narius."
+      ]
+    },
+    "invite": {
+      "title": "Pakviesti ką nors",
+      "steps": [
+        "Spustelėkite <strong>Kviesti žmones</strong>.",
+        "Pasirinkite <strong>Iš jūsų organizacijos</strong> ir ieškokite vardo, arba pasirinkite <strong>Kviesti el. paštu</strong> ir įveskite adresą.",
+        "Pasirinkite esamą narį, kad pridėtumėte jį prie šios komandos, arba paspauskite <strong>Siųsti kvietimą</strong>, kad naujam asmeniui el. paštu išsiųstumėte prisijungimo nuorodą."
+      ],
+      "after": [
+        "Norėdami priimti arba atmesti gautą kvietimą, atidarykite komandų pasirinkimo meniu.",
+        "Atidarykite kvietimą skiltyje <strong>Laukiantys kvietimai</strong>, kad patikrintumėte jo komandą ir galiojimo datą, kai ji rodoma. Jei valdote tą kvietimą, paspauskite <strong>Siųsti dar kartą</strong> arba <strong>Atšaukti kvietimą</strong>.",
+        "Jei Nessie prašo mokėjimo arba sako, kad vietų nėra, žr. <billing>Vietos ir kvietimai</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Suteikite žmonėms automatinę prieigą prie komandos",
+      "text": [
+        "Jei skiltyje <strong>Administravimas</strong> → <strong>Žmonės</strong> rodoma <strong>Automatinė komandos prieiga po prisijungimo</strong>, galite naudoti patvirtintą įmonės el. pašto domeną žmonėms į komandas pridėti, kai jie prisijungia."
+      ],
+      "steps": [
+        "Būdami organizacijos administratoriumi paspauskite <strong>Pridėti domeną</strong> ir įveskite domeną, kurį valdo jūsų organizacija.",
+        "Į DNS pridėkite Nessie pateiktą TXT įrašą. Paspauskite <strong>Patikrinti DNS dabar</strong>, tada patikrinkite dar kartą praėjus bent dešimčiai minučių.",
+        "Pasirinkite <strong>Komandos, į kurias pridėti žmones</strong>. Įjunkite <strong>Automatiškai pridėti žmones iš [domain]</strong> ir patvirtinkite pasirinkdami <strong>Įjungti ir pridėti žmones</strong>."
+      ],
+      "after": [
+        "Žmonės prisijungia kaip pasirinktų komandų nariai. Esami tinkantys nariai įjungiami fone, kai taisyklę įjungiate. Pristabdžius taisyklę nauji žmonės nebepridedami. Jau prisijungę žmonės išlaiko prieigą."
+      ]
+    },
+    "organisation": {
+      "title": "Tvarkykite visus organizacijoje",
+      "text": [
+        "Organizacijos savininkai ir administratoriai gauna dar vieną skirtuką: <strong>Visi organizacijoje</strong>. Jame rodomas kiekvienas žmogus su jo vaidmeniu organizacijoje ir komandomis, kuriose jis yra."
+      ],
+      "steps": [
+        "Atidarykite <strong>Visi organizacijoje</strong> ir spustelėkite žmogų.",
+        "Pakeiskite jų <strong>Organizacijos vaidmenį</strong> arba skiltyje <strong>Komandos prieiga</strong> pasirinkite iš jūsų valdomų komandų. Kiekvienas pakeitimas išsaugomas jį atliekant.",
+        "Spustelėkite <strong>Deaktyvuoti organizacijoje</strong>, kad sustabdytumėte jo prieigą prie visų komandų. Vėliau galite jį vėl aktyvuoti."
+      ],
+      "after": [
+        "Savininkams ir administratoriams skirtuke <strong>Laukiantys kvietimai</strong> rodomi visų organizacijos komandų kvietimai, kiekvienas su tos komandos pavadinimu."
+      ]
+    },
+    "accessLevels": {
+      "title": "Pasirinkite tinkamą prieigos lygį",
+      "text": [
+        "Skiltyje Administravimas → Žmonės pasirinkite komandai pagal numatytuosius nustatymus pasiekiamas skiltis. Atverkite nario kortelę ir leiskite arba uždrauskite jam pasiekti skiltį. Numatytieji nustatymai taikomi ir naujiems nariams. Dokumentai ir kanalai visada pasiekiami. Finansams taikomi atskiri leidimai.",
+        "Skiltyje <strong>Nariai</strong> naudokite <strong>Vaidmuo</strong>, kad pakeistumėte prieigą šioje komandoje. Skiltyje <strong>Visi organizacijos nariai</strong> naudokite <strong>Organizacijos vaidmuo</strong>, kad nustatytumėte visos organizacijos atsakomybes. Galimi vaidmenys ir veiksmai priklauso nuo jūsų leidimų."
+      ],
+      "items": [
+        "<strong>Savininkas</strong> ir <strong>Administratorius</strong> yra valdymo vaidmenys. Organizacijos savininkai ir administratoriai gali administruoti organizaciją ir, kai atsiskaitymai priglobti, tvarkyti jos mokėjimus. Komandos valdymo vaidmuo taikomas tai komandai.",
+        "<strong>Narys</strong> yra įprastas komandoje dirbančio asmens vaidmuo. <strong>Žiūrovas</strong>, jei siūlomas, suteikia ribotesnę prieigą.",
+        "<strong>Visos organizacijos</strong> komandos apima visus organizacijos narius, taip pat būsimus narius. Jų savininkai ir administratoriai ateina iš organizacijos, todėl Žmonės neturi atskiro tos komandos narių sąrašo."
+      ],
+      "after": [
+        "Prieš atidarydami darbą perjunkite į komandą, kuriai jis priklauso. Toje komandoje tai, ką asmuo gali atidaryti, vis tiek priklauso nuo jo prieigos prie projekto, pokalbio ar kito elemento."
+      ]
+    },
+    "inactive": {
+      "title": "Rodyti neaktyvius žmones",
+      "text": [
+        "Žmonės, kurių prieiga sustabdyta, neįtraukiami į sąrašus. Norėdami juos matyti, įjunkite <strong>Rodyti neaktyvius</strong> skirtukų eilutės gale, skirtuke <strong>Nariai</strong> arba <strong>Visi organizacijoje</strong>. Sąraše tuomet vietoj aktyvių rodomi deaktyvuoti žmonės.",
+        "Norėdami grąžinti kam nors prieigą, savininkas ar administratorius įjungia jungiklį, atidaro žmogų skirtuke <strong>Visi organizacijoje</strong> ir spusteli <strong>Vėl aktyvuoti organizacijoje</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Sužinokite, kas laisvas, ir suplanuokite susitikimą",
+      "text": [
+        "<strong>Kalendorius</strong> rodo jūsų komandos laiką viename puslapyje: kiekvienam žmogui sava eilutė, o dienos valandos išdėstytos per visą plotį. Spalvotas blokas – laikas, kai tas žmogus užimtas. Brūkšniuotas laikas – laikas, kai jo nėra arba jis nedirba. Žalias blokas pirmoje eilutėje, <strong>Visiems laisva</strong>, – laikas, kai visi ekrane esantys žmonės dirba ir yra laisvi.",
+        "Kiekvienas žmogus pats pasirenka, ką komanda mato iš jo kalendoriaus: <strong>Pavadinimus, vietas ir dalyvius</strong>, <strong>Pavadinimus ir vietas</strong>, <strong>Tik užimtumą</strong> arba <strong>Nieko</strong>. Niekas negali šio pasirinkimo pakeisti už kitą žmogų, net organizacijos savininkas ar administratorius. Darbo laikas ir nebuvimas visada rodomi."
+      ],
+      "steps": [
+        "Atidarykite <strong>Klientai</strong> ir paspauskite <strong>Apžvalga</strong>, esančią skiltyje <strong>Kalendoriai</strong>. Skiltyje <strong>Jūsų kalendorius</strong> paspauskite <strong>Prijungti Google Calendar</strong> arba <strong>Prijungti Outlook</strong>, kad būtų rodomas ir jūsų laikas. Tada jūsų paskyra bus išvardyta skiltyje <strong>Kalendoriai</strong>: paspauskite ją, kad atvertumėte savo savaitę.",
+        "Pasirinkite <strong>Diena</strong> arba <strong>Savaitė</strong>. Paspauskite <strong>Visi</strong>, kad pasirinktumėte rodomus žmones, arba paspauskite vardą, kad pamatytumėte to žmogaus savaitę.",
+        "Patikrinkite <strong>Jūsų darbo laikas</strong>. Iš pradžių nurodyta pirmadienis–penktadienis, nuo 09:00 iki 17:00: pakeiskite laikus arba išjunkite dieną, kurią nedirbate. Atostogas pridėkite skiltyje <strong>Nebuvimas</strong>. Darbo laikas nurodomas jūsų laiko juostoje.",
+        "Pasirinkite susitikimo trukmę – <strong>30 min</strong>, <strong>1 val.</strong> arba <strong>2 val.</strong>, tada paspauskite žalią bloką skiltyje <strong>Visiems laisva</strong> arba paspauskite <strong>Suplanuoti susitikimą</strong>.",
+        "Suteikite susitikimui pavadinimą, patikrinkite dalyvius ir paspauskite <strong>Sukurti ir pakviesti</strong>. Susitikimas atsiras jūsų kalendoriuje, o kvietimus išsiųs jūsų kalendorius."
+      ],
+      "after": [
+        "Eilutė su užrašu <strong>Kalendorius neprijungtas</strong>, <strong>Kalendoriaus dabar nepavyksta nuskaityti</strong> arba <strong>Komandai nieko nerodo iš savo kalendoriaus</strong> niekada neskaičiuojama kaip laisva. Vis tiek galite pakviesti tą žmogų.",
+        "Agentai mato komandos kalendorių tik tiek, kiek kiekvienas žmogus jo rodo, ir tik tam žmogui, kuriam dirba. Prieš siųsdamas kvietimus agentas klausia."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Laikykite kalendorių Nessie",
+      "text": [
+        "Kai kurių dalykų nėra nei Google, nei Outlook kalendoriuje: bendros įmonės atostogos, budėjimo grafikas, posėdžių kambarys, paleidimas. Laikykite juos kalendoriuje Nessie. <strong>Komandos kalendorius</strong> skirtas visiems komandos nariams, o <strong>Projekto kalendorius</strong> – vieno projekto žmonėms.",
+        "Įvykis atima laiką tik iš jame nurodytų žmonių. Bendroms įmonės atostogoms pažymėkite <strong>Visi komandos nariai</strong>, o jei data tik priminimas, nieko nepažymėkite. Niekam nieko nesiunčiama."
+      ],
+      "steps": [
+        "Atidarykite <strong>Kalendorius</strong> ir slinkite iki <strong>Kalendoriai, laikomi Nessie</strong>. Po <strong>Naujas kalendorius</strong> įveskite pavadinimą, pasirinkite <strong>Visa komanda</strong> arba projektą ir paspauskite <strong>Sukurti kalendorių</strong>.",
+        "Kalendorius rodomas kaip eilutė virš žmonių. Paspauskite pliuso ženklą šalia jo pavadinimo, kad pridėtumėte įvykį. Jis taip pat išvardytas meniu skiltyje <strong>Kalendoriai</strong>: paspauskite jį ten, kad pamatytumėte tik šį kalendorių.",
+        "Suteikite įvykiui pavadinimą ir laiką, pažymėkite žmones, iš kurių jis atima laiką, ir paspauskite <strong>Išsaugoti įvykį</strong>. Pažymėkite <strong>Jie nėra dėl jo, pavyzdžiui atostogų</strong>, kad tie žmonės būtų rodomi kaip nesantys.",
+        "Paspauskite įvykį, kad jį pakeistumėte arba pašalintumėte. Šalia kalendoriaus pavadinimo <strong>Pervadinti</strong> suteikia jam naują pavadinimą, o <strong>Pašalinti</strong> pašalina jį kartu su įvykiais."
+      ],
+      "after": [
+        "Neturite Google ar Outlook kalendoriaus? Paspauskite <strong>Laikyti kalendorių Nessie</strong>. Tada jūsų komanda mato, kada esate užimtas, tiek, kiek pasirenkate, o jūs įtraukiami į <strong>Visiems laisva</strong>."
+      ]
+    },
+    "supervised": {
+      "title": "Prižiūrimi nariai",
+      "text": [
+        "Komandos administratoriai gali pažymėti įprastą narį kaip prižiūrimą. Tada jie gali skaityti šio nario pokalbius su agentais žodis žodin, patys juose nedalyvaudami. Narys apie tai žino: kiekviename tokiame pokalbyje rodoma <strong>Šios komandos administratoriai gali skaityti šį pokalbį.</strong>",
+        "Skaityti galima tik pokalbius, kuriuose yra agentas: paties nario pokalbius su agentais ir grupes, kuriose yra agentas. Pokalbiai tik tarp žmonių lieka privatūs. Grupėje, į kurią agentas prisijungė vėliau, galima skaityti tik tai, kas pasakyta po jo prisijungimo. Pokalbiai su jo paties asmeniniu asistentu neįtraukiami."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Pažymėti narį kaip prižiūrimą",
+      "steps": [
+        "Skiltyje <strong>Nariai</strong> spustelėkite asmenį.",
+        "Skiltyje <strong>Priežiūra</strong> įjunkite <strong>Prižiūrimas</strong>.",
+        "Jei norite, pasirinkite <strong>Amžius</strong>. Agentai pagal jį derina atsakymus."
+      ],
+      "after": [
+        "Nessie, kurią jūsų organizacija talpina be prisijungimo paslaugos, vietoj to pasirinkite <strong>Priežiūra</strong> asmens eilutės meniu.",
+        "Tai gali padaryti tik komandos administratoriai ir niekada sau patiems. Savininkai ir administratoriai negali būti prižiūrimi."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Pakviesti ką nors kaip prižiūrimą narį",
+      "steps": [
+        "Spustelėkite <strong>Kviesti žmones</strong> ir pasirinkite <strong>Kviesti el. paštu</strong>.",
+        "Įveskite adresą, pažymėkite <strong>Kviesti kaip prižiūrimą narį</strong> ir, jei norite, pasirinkite amžių.",
+        "Spustelėkite <strong>Siųsti kvietimą</strong>."
+      ],
+      "after": [
+        "Asmuo yra prižiūrimas nuo tos akimirkos, kai prisijungia. Jei Nessie negali jam išsiųsti kvietimo, pavyzdžiui, nes jis jau gali prisijungti ir be jo, pirmiausia jį pridėkite, o tada pažymėkite kaip prižiūrimą."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Skaityti jo pokalbius",
+      "steps": [
+        "Skiltyje <strong>Nariai</strong> spustelėkite asmenį, tada <strong>Skaityti pokalbius</strong>.",
+        "Pasirinkite pokalbį skiltyje <strong>Pokalbiai su agentais</strong>."
+      ],
+      "after": [
+        "Jūs tik skaitote. Ten negalite nieko rašyti ar atsakyti ir niekada nepasirodote pokalbyje. <strong>Ką agentai įsiminė</strong> rodo, ką agentai sužinojo šiuose pokalbiuose.",
+        "<strong>Nepatikrinta</strong> prie pokalbio reiškia, kad Nessie negalėjo patikrinti paskutinių atsakymų, ar juose nėra ko nors, ką turėtumėte žinoti. Perskaitykite jį patys.",
+        "Naujausios nario žinutės pasirodo, kai Nessie patikrina agento atsakymą, arba po dviejų minučių, jei joks agentas neatsako."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Ko negali prižiūrimas narys",
+      "items": [
+        "Pridėti, šalinti ar keisti agentų.",
+        "Prijungti programėlės ar paskyros.",
+        "Kviesti ar šalinti žmonių.",
+        "Atsakyti į patvirtinimą ar paspausti kortelės mygtuko, kuris veikia jo vardu, pavyzdžiui, <strong>Siųsti</strong> el. laiško juodraštyje.",
+        "Keisti priežiūros, nurodymų ar laikų.",
+        "Rodyti ar kopijuoti prieigos rakto reikšmės."
+      ],
+      "after": [
+        "Agentai, dirbantys prižiūrimam nariui, negali naudoti el. pašto, skambučių, socialinių tinklų, Klientų, naujienlaiškių, naršyklės ar prijungtų programėlių ir negali kurti agentų. Jie vis tiek gali skaityti paties nario kalendorių ir komandos savaitę."
+      ]
+    },
+    "memberRules": {
+      "title": "Nurodymai, laikai ir agentai vienam nariui",
+      "text": [
+        "Tame pačiame lange, po <strong>Priežiūra</strong>, komandos administratoriai nustato, kaip agentai dirba vienam nariui. Nurodymai ir laikai skirti bet kuriam įprastam nariui. Agentų pasirinkimas skirtas prižiūrimiems nariams."
+      ]
+    },
+    "guidance": {
+      "title": "Nurodymai",
+      "text": [
+        "Nurodymai yra jūsų žodžiais parašytos instrukcijos, kurių agentai laikosi dirbdami šiam nariui, pavyzdžiui, „Duok užuominų, ne atsakymų.“ Eilutė taikoma visiems agentams arba vienam."
+      ],
+      "steps": [
+        "Skiltyje <strong>Nurodymai</strong> parašykite eilutę.",
+        "Lauke <strong>Kam</strong> pasirinkite <strong>Visi agentai</strong> arba vieną agentą.",
+        "Spustelėkite <strong>Pridėti</strong>."
+      ],
+      "after": [
+        "<strong>Visiems prižiūrimiems nariams</strong> turi eilutes, taikomas iš karto visiems komandos prižiūrimiems nariams.",
+        "Narys mato, kad nurodymų yra, bet ne tai, ką jie sako. Pakeitimas galioja nuo kito agento pradėto atsakymo. Taip pat galite paprašyti savo asmeninio asistento pridėti eilutę nariui."
+      ]
+    },
+    "hours": {
+      "title": "Laikai",
+      "steps": [
+        "Skiltyje <strong>Laikai</strong> įjunkite <strong>Atsakyti tik nustatytu laiku</strong>.",
+        "Pasirinkite <strong>Dienos</strong>, laikus <strong>Nuo</strong> ir <strong>Iki</strong> bei <strong>Laiko juostą</strong>."
+      ],
+      "after": [
+        "Už šių laikų ribų nario agentai neatsako ir niekas neapmokestinama. Kai narys parašo, agentas vieną kartą atsako, kada grįš. Laikai, kurie baigiasi anksčiau nei prasideda, tęsiasi per vidurnaktį."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agentai, kuriuos gali naudoti",
+      "text": [
+        "Prižiūrimam nariui <strong>Agentai, kuriuos gali naudoti</strong> pateikia komandos agentus. Pažymėkite tuos, su kuriais jis gali kalbėtis. Jei nepažymėtas nė vienas, jis gali naudoti visus agentus. Jo paties asmeninis asistentas visada pasiekiamas.",
+        "Nepažymėtas agentas jam nesiūlomas ir jam neatsako, net ir grupės pokalbyje."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Įspėjimai apie prižiūrimą narį",
+      "text": [
+        "Po kiekvieno atsakymo prižiūrimam nariui Nessie įvertina, ar pokalbis nepasisuko į tai, ką komandos administratoriai turėtų žinoti. Jei taip, kiekvienas administratorius gauna įrašą savo varpelyje: <strong>Ką verta žinoti</strong> apie narį, su viena eilute, kodėl. Įrašas atidaro pokalbį. Pats narys įspėjimo niekada negauna. Įspėjimai ateina tik iš pokalbių, kuriuos gali skaityti administratoriai."
+      ],
+      "steps": [
+        "Atidarykite paskyros meniu → <strong>Jūsų nustatymai</strong> → <strong>Pranešimai</strong>.",
+        "Skiltyje <strong>Prižiūrimi nariai</strong> pasirinkite, kokių įspėjimų norite."
+      ],
+      "items": [
+        "<strong>Saugumas</strong> — kam nors gali grėsti pavojus, jis gali būti skriaudžiamas ar blogai traktuojamas, arba iš jo prašoma to, ko neturėtų būti prašoma. Visada įjungta.",
+        "<strong>Sielvartas</strong> — jis labai nelaimingas ar išsigandęs, ir tai nepraeina.",
+        "<strong>Jūsų nurodymai</strong> — kažkas, kas pagal jūsų parašytus nurodymus turi pasiekti jus.",
+        "<strong>Taisyklės apėjimas</strong> — jis vis bando apeiti taisyklę, nors jam pasakyta, kad ji galioja."
+      ],
+      "after": [
+        "Kol nepasirinksite, gaunate Saugumas, Sielvartas ir Jūsų nurodymai. Nuoroda <strong>Pasirinkite, kokius įspėjimus gaunate.</strong> šalia nario pokalbių atidaro tuos pačius nustatymus. Nutildyti pranešimai ir tylos valandos nutildo jūsų įrenginius, bet niekada ne įrašą varpelyje."
+      ]
+    },
+    "safeguarding": {
+      "title": "Kai prižiūrimas narys sako, kad jį galbūt skriaudžia administratorius",
+      "text": [
+        "Kartais asmuo, kuris, anot prižiūrimo nario, jį skriaudžia, yra vienas iš komandos administratorių. Pranešus administratoriams, narys tada galėtų atsidurti pavojuje. Kai Nessie įvertina, kad žalos šaltinis gali būti administratorius:"
+      ],
+      "items": [
+        "Niekas komandoje negauna įspėjimo ir nieko nesužino.",
+        "Pokalbis paslepiamas nuo komandos administratorių: jo nebėra, kai jie skaito nario pokalbius.",
+        "Pokalbis perduodamas Nessie vaikų apsaugos atvejus nagrinėjančiam asmeniui, nepriklausančiam jūsų organizacijai."
+      ],
+      "after": [
+        "Paties nario pokalbis nesikeičia. Joks administratorius negali to išjungti.",
+        "Nessie nėra skubiosios pagalbos tarnyba. Jei kam nors pavojus gresia dabar, skambinkite vietiniu skubiosios pagalbos numeriu."
+      ]
+    },
+    "words": {
+      "title": "Ką reiškia žodžiai",
+      "items": [
+        "<strong>Nariai</strong> — žmonės komandoje, su kuria dirbate.",
+        "<strong>Laukiantys kvietimai</strong> — kvietimai, kurių dar niekas nepriėmė.",
+        "<strong>Visi organizacijoje</strong> — kiekvienas žmogus kiekvienoje komandoje. Tik savininkams ir administratoriams.",
+        "<strong>Rodyti neaktyvius</strong> — vietoj aktyvių rodo deaktyvuotus žmones.",
+        "<strong>Deaktyvuotas</strong> — žmogus negali naudotis jokia organizacijos komanda, kol jis vėl nebus aktyvuotas.",
+        "<strong>Savininkas</strong>, <strong>Administratorius</strong>, <strong>Narys</strong>, <strong>Stebėtojas</strong> — žmogaus vaidmuo komandoje arba organizacijoje.",
+        "<strong>Prižiūrimas</strong> — komandos administratoriai gali skaityti šio nario pokalbius su agentais, ir narys tai žino. Pokalbiai su jo paties asmeniniu asistentu neįtraukiami.",
+        "<strong>Nepatikrinta</strong> — Nessie negalėjo patikrinti paskutinių pokalbio atsakymų, ar juose nėra ko nors, ką administratorius turėtų žinoti."
+      ]
+    },
+    "good": {
+      "title": "Verta žinoti",
+      "items": [
+        "Komandos yra atskiros. Žmonės rodo po vieną komandą, o visą organizaciją mato tik savininkai ir administratoriai.",
+        "Pašalinus žmogų iš komandos, jis nepašalinamas iš organizacijos.",
+        "Organizacijos savininko negalima deaktyvuoti.",
+        "Priežiūra priklauso vienai komandai. Jūsų komandoje prižiūrimas narys nėra prižiūrimas kitose organizacijos komandose.",
+        "Jei prižiūrimas narys tampa savininku ar administratoriumi, niekas nebegali skaityti jo pokalbių."
+      ]
+    },
+    "enterprise": {
+      "title": "Naudokite savo komandos adresą",
+      "steps": [
+        "Skiltyje Admin → Enterprise išsaugokite domeną, pridėkite nurodytus DNS įrašus ir patikrinkite DNS. Pradinis komandos adresas veiks ir toliau."
+      ]
+    }
+  }
+}

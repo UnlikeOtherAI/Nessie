@@ -1,0 +1,236 @@
+import {
+  AgentIdSchema,
+  ProjectIdSchema,
+  TaskDetailRecordSchema,
+  TaskPrioritySchema,
+  PaginationParamsSchema,
+  PersonColourSchema,
+  TaskRecordSchema,
+  TaskStatusSchema,
+  UpdateTicketFieldsInputSchema,
+  UserIdSchema,
+  type TaskDetailRecord,
+  type TaskPriority,
+  type TaskRecord,
+} from '@nessie/schemas'
+import { z } from 'zod'
+
+import { NonEmptyStringSchema } from './shared.js'
+
+// ─── Tasks (human work distribution) ──────────────────────────────────────
+//
+// The task record the admin renders directly lives in `@nessie/schemas`
+// (`task-records.ts`) because the admin has no import path into `api/src`.
+// Re-exported here so route modules keep one contract import.
+export {
+  TaskPrioritySchema,
+  TaskDetailRecordSchema,
+  TaskRecordSchema,
+  type TaskDetailRecord,
+  type TaskPriority,
+  type TaskRecord,
+}
+
+// Creating a ticket takes the one input schema of the verb
+// (`task-create.ts` in `@nessie/schemas`), which the Personal Assistant's
+// `ticket_create` and the paired `nessie_task_create` parse too. Re-exported
+// so a route module keeps one contract import.
+export { CreateTicketInputSchema } from '@nessie/schemas'
+
+export const SetTaskPriorityBodySchema = z.object({
+  expectedRevision: z.string().datetime(),
+  expectedPriority: TaskPrioritySchema,
+  priority: TaskPrioritySchema,
+}).strict()
+
+export const UpdateTaskBodySchema = UpdateTicketFieldsInputSchema
+
+// Archive completed work from one explicit project, and — when the caller is a
+// board's own Done column — one explicit board. A board action must never
+// silently affect another board, or another project in the same organisation.
+export const ArchiveDoneTasksBodySchema = z.object({
+  projectId: ProjectIdSchema,
+  boardId: z.string().uuid().optional(),
+  olderThanDays: z.number().int().positive().nullable().optional(),
+})
+
+export const SetTaskIterationBodySchema = z.object({
+  iterationId: z.string().uuid().nullable(),
+})
+
+// Assignment is to a person (assigneeUserId) or an agent (assigneeAgentId);
+// the two are mutually exclusive. Both null/absent clears the assignment.
+export const AssignTaskBodySchema = z.object({
+  assigneeUserId: UserIdSchema.nullable().optional(),
+  assigneeAgentId: AgentIdSchema.nullable().optional(),
+})
+
+/** A query-string id filter that can also ask for "none". */
+const IdOrNoneSchema = z.union([z.literal('none'), z.string().uuid()])
+/** A query-string flag: the literal words, never `Boolean('false')`. */
+const QueryFlagSchema = z.enum(['true', 'false'])
+
+/** The filters that narrow a search, so a request may name one instead of text. */
+export const SEARCH_TASKS_NARROWING_FILTERS = ['boardId', 'typeId', 'isEpic', 'parentTaskId'] as const
+
+/**
+ * A human's ticket lookup. Access is decided at the route, not by a UI scope.
+ * The global search box sends text alone; an epic's ticket list and the
+ * dialog's epic pickers send filters, with or without text — an epic's
+ * tickets are `parentTaskId=<epic>&includeArchived=true`, the epic picker
+ * `boardId=&isEpic=true`, *Add existing* `boardId=&isEpic=false&parentTaskId=none`.
+ * Text and filters always combine; ranked search with meaning is `GET /api/v1/messaging/search`.
+ * A request that names neither text nor a filter is refused.
+ */
+export const SearchTasksQuerySchema = z.object({
+  query: z.string().trim().min(2).max(200).optional(),
+  boardId: z.string().uuid().optional(),
+  typeId: IdOrNoneSchema.optional(),
+  isEpic: QueryFlagSchema.optional(),
+  parentTaskId: IdOrNoneSchema.optional(),
+  includeArchived: QueryFlagSchema.optional(),
+}).merge(PaginationParamsSchema).superRefine((value, context) => {
+  if (value.query !== undefined || SEARCH_TASKS_NARROWING_FILTERS.some((key) => value[key] !== undefined)) return
+  context.addIssue({
+    code: z.ZodIssueCode.custom,
+    path: ['query'],
+    message: 'Search for at least two characters, or name a filter.',
+  })
+})
+export type SearchTasksQuery = z.infer<typeof SearchTasksQuerySchema>
+
+const flag = (value: 'true' | 'false' | undefined): boolean | undefined =>
+  value === undefined ? undefined : value === 'true'
+
+/** The search's filters and page as the shared ticket search takes them. */
+export const ticketSearchFiltersOf = (query: SearchTasksQuery) => ({
+  cursor: query.cursor,
+  direction: query.direction,
+  limit: query.limit,
+  text: query.query,
+  boardId: query.boardId,
+  typeId: query.typeId,
+  isEpic: flag(query.isEpic),
+  parentTaskId: query.parentTaskId,
+  includeArchived: flag(query.includeArchived),
+})
+
+/**
+ * `GET /api/v1/tasks?ids=` — exactly these tickets, comma-separated, as the viewer
+ * may read them. A chat ticket list reads back one page of its pointer this
+ * way; a ticket the viewer may not read is left out, never refused as a whole.
+ */
+export const TASK_IDS_FILTER_MAX = 50
+export const TaskIdsFilterSchema = z
+  .string()
+  .transform((value) => value.split(',').filter((id) => id.length > 0))
+  .pipe(z.string().uuid().array().min(1).max(TASK_IDS_FILTER_MAX))
+
+export const TransitionTaskBodySchema = z.object({
+  status: TaskStatusSchema,
+})
+
+// `colour` is the person's own choice (`person.colour`, read through
+// `readPersonColours`), null for none: the assignee list shows people side by
+// side, so it carries what docs/standards/person-settings.md lets such a read show.
+export const AssignableUserSchema = z.object({
+  id: UserIdSchema,
+  displayName: NonEmptyStringSchema.nullable(),
+  colour: PersonColourSchema.nullable(),
+})
+export type AssignableUser = z.infer<typeof AssignableUserSchema>
+
+export const MoveTaskBodySchema = z.object({
+  columnId: z.string().uuid(),
+  // Target index within the destination column (0 = top). Omitted = append.
+  position: z.number().int().nonnegative().optional(),
+})
+
+// ─── Boards ───────────────────────────────────────────────────────────────
+//
+// Board shapes live in `@nessie/schemas` (`boards.ts`, `board-lifecycle.ts`)
+// because the worker's ticket tools and the admin read them too. Re-exported
+// here so route modules keep one contract import.
+
+export {
+  BOARD_TASK_LIMIT,
+  BoardColumnRecordSchema,
+  BoardFilterSchema,
+  BoardRecordSchema,
+  ColumnCategorySchema,
+  CreateBoardBodySchema,
+  CreateBoardColumnBodySchema,
+  UpdateBoardBodySchema,
+  UpdateBoardColumnBodySchema,
+  type BoardColumnRecord,
+  type BoardFilter,
+  type BoardRecord,
+  type ColumnCategory,
+} from '@nessie/schemas'
+
+export {
+  CreateTaskFieldBodySchema,
+  TaskFieldDefinitionRecordSchema,
+  TaskFieldTypeSchema,
+  UpdateTaskFieldBodySchema,
+  type TaskFieldDefinitionRecord,
+  type TaskFieldType,
+} from '@nessie/schemas'
+
+export { BoardTaskRecordSchema, type BoardTaskRecord } from '@nessie/schemas'
+
+// ─── Iterations (scrum sprints) ───────────────────────────────────────────
+
+export const IterationStatusSchema = z.enum(['planned', 'active', 'completed'])
+export type IterationStatusValue = z.infer<typeof IterationStatusSchema>
+
+export const IterationRecordSchema = z.object({
+  id: z.string().uuid(),
+  projectId: ProjectIdSchema,
+  name: NonEmptyStringSchema,
+  goal: z.string().nullable(),
+  status: IterationStatusSchema,
+  startDate: z.string().nullable(),
+  endDate: z.string().nullable(),
+  capacity: z.number().int().nullable(),
+  position: z.number().int(),
+  completedAt: z.string().nullable(),
+  taskCount: z.number().int(),
+  pointsTotal: z.number().int(),
+  pointsDone: z.number().int(),
+})
+export type IterationRecord = z.infer<typeof IterationRecordSchema>
+
+export const CreateIterationBodySchema = z.object({
+  name: NonEmptyStringSchema,
+  goal: z.string().optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  capacity: z.number().int().positive().optional(),
+})
+
+export const UpdateIterationBodySchema = z.object({
+  name: NonEmptyStringSchema.optional(),
+  goal: z.string().nullable().optional(),
+  startDate: z.string().nullable().optional(),
+  endDate: z.string().nullable().optional(),
+  capacity: z.number().int().positive().nullable().optional(),
+  action: z.enum(['start', 'complete']).optional(),
+})
+
+export const ProjectInsightsRecordSchema = z.object({
+  velocity: z
+    .object({ iterationId: z.string().uuid(), name: z.string(), points: z.number() })
+    .array(),
+  burndown: z
+    .object({
+      iterationId: z.string().uuid(),
+      name: z.string(),
+      totalPoints: z.number(),
+      days: z
+        .object({ date: z.string(), remaining: z.number(), ideal: z.number() })
+        .array(),
+    })
+    .nullable(),
+})
+export type ProjectInsightsRecord = z.infer<typeof ProjectInsightsRecordSchema>

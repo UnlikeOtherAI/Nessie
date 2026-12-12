@@ -1,3 +1,5 @@
+import i18n from '../../../i18n/i18n'
+import { agentMessageDisplayText } from '../../../i18n/agent-failure-notice'
 import { createContext, useContext } from 'react'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 
@@ -46,13 +48,13 @@ export const buildFeedMessageRefs = (
     find: (messageId) => {
       const message = loaded.get(messageId)
       if (!message) return null
-      const flat = message.restricted ? '' : message.content.replace(/\s+/g, ' ').trim()
+      const flat = message.restricted ? '' : agentMessageDisplayText(message).replace(/\s+/g, ' ').trim()
       return {
         authorName: message.role === 'assistant' && message.agentId
           ? options.agentName(message.agentId)
           : message.userId === options.meUserId
-            ? 'You'
-            : message.author?.displayName ?? 'Someone',
+            ? i18n.t('reactions.you', { ns: 'channels' })
+            : message.author?.displayName ?? i18n.t('reactions.someone', { ns: 'channels' }),
         excerpt: flat.length <= EXCERPT_LENGTH ? flat : `${flat.slice(0, EXCERPT_LENGTH)}…`,
       }
     },

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Let your assistant open Browser on this device",
+  "changes": [
+    "Your assistant can bring Browser forward inside Nessie on the phone, tablet or computer that sent your message.",
+    "Browser can open your local profile before its connection for agent control is available.",
+    "Returning to Nessie on Windows keeps Browser tabs available for your next visit."
+  ]
+}

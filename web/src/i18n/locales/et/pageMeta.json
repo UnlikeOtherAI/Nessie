@@ -1,0 +1,291 @@
+{
+  "docs": {
+    "sidebar": "Dokumentatsioon",
+    "categories": {
+      "agents": {
+        "label": "Agendid",
+        "summary": "Loo agente, vestle nendega ja pane nad tööle ajastuste ja sündmuste järgi."
+      },
+      "projects": {
+        "label": "Projektid ja tahvlid",
+        "summary": "Korralda töö projektideks, tahvliteks ja piletiteks ning jälgi seda armatuurlaudadel."
+      },
+      "documents": {
+        "label": "Dokumendid",
+        "summary": "Kirjuta, jaga ja sünkrooni dokumente ja spreadsheeteid inimeste ja agentidega."
+      },
+      "clients": {
+        "label": "Kliendid ja müük",
+        "summary": "Vasta klientidele kõigis kanalites, halda CRM-i ja saada sõnumeid loenditele."
+      },
+      "computers": {
+        "label": "Arvutid",
+        "summary": "Anna agentidele päris arvuti ja käita neid mudelitel, mis sul juba on."
+      },
+      "connect": {
+        "label": "Paigaldamine ja ühendamine",
+        "summary": "Paigalda Nessie, kasuta selle API-t ning ühenda ChatGPT, Claude ja MCP tööriistad."
+      }
+    },
+    "menu": {
+      "expand": "Kuva lehed kategoorias {{category}}"
+    },
+    "search": {
+      "label": "Otsige dokumentatsioonist",
+      "placeholder": "Otsige dokumentidest",
+      "noResults": "Dokumentatsioonist ei leitud vasteid päringule „{{query}}“."
+    }
+  },
+  "pages": {
+    "newBusiness": {
+      "navLabel": "Uued kliendid ja tellimused",
+      "title": "Leiame tellimused. Sinu müügiinimesed sõlmivad tehingu.",
+      "summary": "Meie tehisintellekti müügiagendid jälgivad iga hanget ja iga ostjat sinu turul, võtavad ühendust, teevad järelkontakte ja panevad kohtumise paika. Sinu müügiinimene tuleb kohtumisele täieliku lühiülevaatega."
+    },
+    "sales": {
+      "navLabel": "Müügiosakond",
+      "title": "Teie müügiosakond, kus agendid teevad eeltöö",
+      "summary": "Agendid koostavad müügivihjete loendid, võtavad esimest korda ühendust ja teevad järelkontakte. Teie müügiinimesed räägivad huvi üles näidanud klientidega."
+    },
+    "crm": {
+      "navLabel": "CRM ja kliendikanalid",
+      "title": "CRM ja kõik kliendikanalid koos teie agentidega",
+      "summary": "Üks CRM inimestele ja agentidele koos veebivestluse, tekstisõnumite, Facebooki, Instagrami, ühiste postkastide, uudiskirjade ja sotsiaalmeediaga."
+    },
+    "employees": {
+      "navLabel": "Digitöötajad",
+      "title": "Digitöötajad teie enda tarkvaras",
+      "summary": "Üks koodilõik lisab Nessie agendi veebirakendusse või halduspaneeli, mida teie meeskond juba kasutab."
+    },
+    "browsers": {
+      "navLabel": "Brauseriga agendid",
+      "title": "Agendid, kes kasutavad brauserit nagu iga teine inimene",
+      "summary": "Logige kontole üks kord sisse ja agendid saavad töötada igal teie ettevõttes kasutataval veebilehel, olenemata liidese olemasolust."
+    },
+    "docs": {
+      "navLabel": "Ülevaade",
+      "title": "Nessie dokumentatsioon",
+      "summary": "Kuidas kasutada Nessiet ja selle agente, seadistada Nessie ning ühendada see juba kasutatavate tööriistadega."
+    },
+    "installation": {
+      "navLabel": "Alusta",
+      "title": "Alusta Nessiega",
+      "summary": "Logi Nessie Cloudi sisse, leia oma meeskond või juuruta ettevõttekliendina Nessie platvorm oma organisatsiooni taristus."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "Kõigi Nessie klientide kasutatav HTTP API ja selle autentimine."
+    },
+    "connect": {
+      "navLabel": "Ühendage ChatGPT ja Claude",
+      "title": "Ühendage ChatGPT, Claude ja muud AI-rakendused",
+      "summary": "Lisage Nessie ChatGPTsse, Claude’i, Claude Code’i või mis tahes MCP-klienti ning valige, mida see võib teie nimel teha."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP ja ühendatud tööriistad",
+      "summary": "Ühendage Nessie MCP-serveritega ja siduge väline agent, et see saaks Nessies teie nimel töötada."
+    },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Microsoft 365 ühendamine",
+      "summary": "Las oma agentidel töötada sinu nimel Outlooki, Teamsi, OneDrive'i, SharePointi ja Exceliga ning vali, mida nad tohivad teha."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Andke agendile töötamiseks päris arvuti Linuxi, macOSi või Windowsiga."
+    },
+    "executorSetup": {
+      "navLabel": "Installige Nessie Computer",
+      "title": "Seadistage Nessie Computer",
+      "summary": "Installige, siduge ja hallake arvutit, mis töötab koos Nessie agentidega."
+    },
+    "browsersGuide": {
+      "navLabel": "Brauserid",
+      "title": "Töötage koos agendi brauseriga",
+      "summary": "Jälgige agendi brauserit vestlusest, hoidke seda eraldi aknas ja võtke vajaduse korral juhtimine üle."
+    },
+    "docsClients": {
+      "navLabel": "Klientide postkast",
+      "title": "Vastake klientidele klientide postkastis",
+      "summary": "Vastake kõigi kanalite kliendivestlustele, määrake need vastutajatele ja lahendage koos agentidega."
+    },
+    "docsCrm": {
+      "navLabel": "Kontaktid ja CRM",
+      "title": "Kontaktid ja CRM",
+      "summary": "Lisage ja importige kontakte, pidage loendeid ning hallake oma klientide ja ettevõtete kirjeid."
+    },
+    "docsChannels": {
+      "navLabel": "Kliendikanalid",
+      "title": "Ühendage kliendikanalid",
+      "summary": "Koondage veebivestlus, Facebook, Instagram, ühine e-post ja tekstisõnumid klientide postkasti ning valige vastajad."
+    },
+    "docsNewsletters": {
+      "navLabel": "Uudiskirjad ja vormid",
+      "title": "Uudiskirjad, liitumis- ja kontaktivormid",
+      "summary": "Alusta uudiskirja valmis kujundusest, saada see kontaktiloendile, vaata tulemusi ning kogu veebilehel registreerumisi ja sõnumeid."
+    },
+    "docsOutreach": {
+      "navLabel": "Teavitused ja väljundkaust",
+      "title": "Teavitused ja väljundkaust",
+      "summary": "Saatke kogu loendile tekstisõnum või e-kiri ning kontrollige agentide koostatud sõnumeid enne saatmist."
+    },
+    "projectManagement": {
+      "navLabel": "Projektijuhtimine",
+      "title": "Projektijuhtimine agentidega tahvlil",
+      "summary": "Tahvlid ja ülesanded, kus inimesed ja agendid töötavad kõrvuti, töö on nähtav ning reeglid on kirjas lihtsas keeles."
+    },
+    "projectsGuide": {
+      "navLabel": "Projektid",
+      "title": "Projektid",
+      "summary": "Looge projekt, valige, kes seda näevad, ning hoidke selle töö, dokumendid ja vestlused ühes kohas."
+    },
+    "boardsGuide": {
+      "navLabel": "Tahvlid ja ülesanded",
+      "title": "Tahvlid ja ülesanded",
+      "summary": "Korraldage projekti töö tahvlite, veergude ja ülesannetena ning määrake ülesanded inimestele või agentidele."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Ühendatud allikad",
+      "title": "Ühendage GitHub, Jira, Linear või Trello",
+      "summary": "Tooge GitHubi, Jira, Lineari või Trello töö projekti tahvlile ja valige, kas Nessie võib seda muuta."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Töölauad",
+      "title": "Töölauad",
+      "summary": "Kuvage ajakohaseid näitajaid projekti ühendatud teenustest ja ülesannetest, kirjeldades, mida soovite näha."
+    },
+    "agents": {
+      "navLabel": "AI-agendid",
+      "title": "Agendid, kes töötavad nagu kolleegid ja alluvad teile",
+      "summary": "Kirjeldage agenti vestluses, andke talle ainult vajalikud õigused ja säilitage kontroll tema töö üle."
+    },
+    "agentsGuide": {
+      "navLabel": "Agendid",
+      "title": "Agendid",
+      "summary": "Looge agent, öelge talle, mida teha, ja valige, mida ta võib kasutada ning kes temaga töötada saavad."
+    },
+    "agentConversations": {
+      "navLabel": "Agendiga töötamine",
+      "title": "Agendiga töötamine",
+      "summary": "Suhelge agentidega vestlustes ja kanalites, suunake või peatage nende töö ning vastake nende küsimustele."
+    },
+    "agentAutomations": {
+      "navLabel": "Päästikud ja automatiseerimine",
+      "title": "Päästikud ja automatiseerimine",
+      "summary": "Pange agent ajakava järgi tööle või käivitage ta e-kirja saabumisel, ülesande liikumisel või dokumendi salvestamisel."
+    },
+    "documents": {
+      "navLabel": "Dokumendid",
+      "title": "Dokumendid",
+      "summary": "Korraldage, kirjutage, jagage ja vaadake üle dokumente ja faile, milles inimesed ja agendid koos töötavad."
+    },
+    "spreadsheets": {
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Looge, importige, muutke ja eksportige spreadsheeteid, milles inimesed ja agendid töötavad samal ajal."
+    },
+    "tablesGuide": {
+      "navLabel": "Andmetabelid",
+      "title": "Andmetabelid",
+      "summary": "Hoia oma meeskonna loendid andmetabelites: impordi need, filtreeri ja loenda, küsi oma sõnadega ning lase agentidel need ajakohasena hoida."
+    },
+    "folderSync": {
+      "navLabel": "Sünkroonige dokumendid arvutiga",
+      "title": "Sünkroonige dokumendid arvutiga",
+      "summary": "Hoidke meeskonna dokumentide koopiat oma arvuti kaustas, sünkroonituna mõlemas suunas."
+    },
+    "teamFinance": {
+      "navLabel": "Meeskonna rahandus",
+      "title": "Pidage meeskonna raamatupidamist Nessie Financega",
+      "summary": "Vaadake, kui palju klient veel võlgu on, leidke kulu juurde kuitt ja kontrollige raamatuid pangaväljavõttega."
+    },
+    "sharedDocuments": {
+      "navLabel": "Jagatud dokumendid",
+      "title": "Jagatud dokumendid, millega teie agendid saavad töötada",
+      "summary": "Üks koht meeskonna dokumentidele, spreadsheetidele ja failidele, kus agendid loevad ja kirjutavad teie kõrval samade juurdepääsureeglite järgi."
+    },
+    "development": {
+      "navLabel": "Tarkvaraarendus",
+      "title": "Tarkvaraarendus CTO-agendi ja teie arvutitega",
+      "summary": "Agent kirjutab piletid ja arendab neid sinu masinates T3 Code'i või Nessie Computeri kaudu ning Dev jälgib iga piletit, sind vajavad eespool."
+    },
+    "developmentGuide": {
+      "navLabel": "Arendus",
+      "title": "Arendus",
+      "summary": "Seadistage CTO-agent, saatke piletid oma arvutitesse ning jälgige tööd ja vastake Devis ja T3 Code'is."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: piletid, kodeerimisseansid ja masinad",
+      "summary": "Jälgi pileteid, mida agendid arendavad, loe, mida iga kodeerimisseanss tegi, ning otsusta, kus töö käib ja kui palju iga masin võtab."
+    },
+    "localAi": {
+      "navLabel": "Teie AI-mudelid",
+      "title": "Kasutage agentide jaoks oma olemasolevat tehisaru",
+      "summary": "Kasutage iga oma agendi jaoks enda Codexi või Claude Code’i paketti või oma riistvaras töötavat mudelit."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Müügiuuringute agent",
+      "title": "Seadistage müügiuuringute agent",
+      "summary": "Andke agendile ettevõtete loend, laske tal iga ettevõtet uurida ja leiud CRMi salvestada ning kontrollige iga koostatud sõnumit enne saatmist."
+    },
+    "localModelsGuide": {
+      "navLabel": "AI-mudelid teie arvutites",
+      "title": "AI-mudelid teie arvutites",
+      "summary": "Käitage agenti oma Codexi või Claude Code’i paketiga või mudeliga, mida majutate Ollama või muu OpenAIga ühilduva serveri abil."
+    },
+    "download": {
+      "navLabel": "Allalaadimine",
+      "title": "Laadige Nessie alla",
+      "summary": "Nessie rakendus Macile ja Windowsile ning Nessie Computer, mis lubab teie agentidel töötada valitud arvutis."
+    },
+    "dictation": {
+      "title": "Tasuta ingliskeelne dikteerimine",
+      "summary": "Dikteeri mustand, kontrolli teksti ja saada, kui oled valmis. Minutitasu pole.",
+      "navLabel": "Tasuta ingliskeelne dikteerimine"
+    },
+    "billingGuide": {
+      "navLabel": "Krediit ja arveldus",
+      "title": "Krediit ja arveldus",
+      "summary": "Seadista maksed, kutsu inimesi ja taasta juurdepääs."
+    },
+    "peopleGuide": {
+      "navLabel": "Inimesed",
+      "title": "Inimesed sinu meeskonnas",
+      "summary": "Vaata, kes on sinu meeskonnas, kutsu uus inimene ja halda kõiki organisatsioonis."
+    },
+    "usingNessie": {
+      "title": "Nessie kasutamine",
+      "summary": "Leia oma töö, otsi meeskonnast, vaata hoiatusi ja saa Nessies abi.",
+      "navLabel": "Nessie kasutamine"
+    },
+    "yourSettings": {
+      "navLabel": "Sinu seaded",
+      "title": "Sinu seaded",
+      "summary": "Vali, kuidas sa välja paistad ja mida su tiim su kalendrist näeb, ning hoolitse ühendatud kontode ja juurdepääsuvõtmete eest."
+    },
+    "marketing": {
+      "navLabel": "Sotsiaalmeedia ja kampaaniad",
+      "title": "Turundus agentidega, kellel on brauserid",
+      "summary": "Agendid töötavad sinu sotsiaalmeedia kontodel ja igal veebilehel brauseris, kuhu logisid üks kord sisse, ning saadavad sinu uudiskirjad ja kampaaniad. Sina kinnitad kõik, mis välja läheb."
+    },
+    "communication": {
+      "navLabel": "Tiimivestlus",
+      "title": "Tiimivestlus, kus ka sinu agendid töötavad",
+      "summary": "Kanalid, lõimed, otsesõnumid ja kõned kogu meeskonnale, loodud ja majutatud Euroopas, ning agendid, kes vastavad lõimes ja küsivad enne, kui midagi loeb."
+    },
+    "support": {
+      "navLabel": "Klienditugi",
+      "title": "Klienditugi, mis vastab sinu teadmistest",
+      "summary": "Kõik kliendikanalid ühes postkastis. Agent vastab sinu valitud dokumentidest, kliendi keeles, ning annab vestluse inimesele, kui ta ei ole kindel."
+    },
+    "inboxGuide": {
+      "navLabel": "Postkast",
+      "title": "E-post ja lugemata sõnumid Postkastis",
+      "summary": "Ühenda postkastid, korrasta ja vasta kirjadele, saa vastustega järjele ja tee sõnumitest tööd."
+    }
+  }
+}

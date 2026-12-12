@@ -5,14 +5,14 @@ import {
   COMPACTION_NOTE_MARKER,
   collectSourceUrls,
   compactContext,
+  finishCompaction,
   runContextCompaction as runSharedContextCompaction,
   selectCompactionSlice,
   type CompactionSlice,
 } from '@deep/agent'
 import type { ProviderMessage } from '@nessie/runtime'
-import { estimateShownToolImageTokens } from './context-management.js'
+import { estimateMessagesTokens, estimateTokens, groupMessages } from './context-management.js'
 import { deriveProviderInputComponent } from './execute/provenanced-provider-input.js'
-import { isToolImagesMessage } from './tool-images.js'
 
 export {
   buildCompactionPrompt,
@@ -31,41 +31,64 @@ export const normalizeLegacyCompactionNotes = (messages: ProviderMessage[]): Pro
       return message
     }
     const normalized = buildCompactedMessages(
-        { elder: [], previousNote: null, system: [], tail: [] },
+        { elder: [], kept: [], previousNote: null, system: [], tail: [] },
         message.content.slice(COMPACTION_NOTE_MARKER.length).trim(),
       )[0]!
     return deriveProviderInputComponent(message, normalized, 'compaction')
   })
 
-// A tool-images turn belongs right after the tool results it carries the
-// pictures of; anywhere else it names calls the transcript no longer holds.
-const withoutOrphanedToolImages = (messages: ProviderMessage[]): ProviderMessage[] =>
-  messages.filter((message, index) => !isToolImagesMessage(message) || messages[index - 1]?.role === 'tool')
+// What the note prompt costs beyond the transcript it renders, and what one
+// rendered message costs: the shared prompt shows a tool result's first 2,000
+// characters only.
+const NOTE_PROMPT_OVERHEAD_TOKENS = 1_500
+const RENDERED_TOOL_CHARS = 2_000
+const renderedTokens = (group: ProviderMessage[]): number => group.reduce((sum, message) =>
+  sum + estimateTokens(message.role === 'tool' ? message.content.slice(0, RENDERED_TOOL_CHARS)
+    : message.content ?? '') + 8, 0)
 
 /**
- * Nessie owns the utility invocation, its metering, the crash checkpoint and
- * all run disclosure state. The shared helper is deliberately only the pure
- * transcript-to-transcript transformation.
- *
- * That helper groups and prices the transcript by `@deep/agent`'s own rules,
- * which know nothing of a tool-images turn (`tool-images.ts`): it prices none
- * of its pictures, and it can keep the turn in the tail while folding the
- * batch it answers into the note. So the target it is handed leaves room for
- * the pictures still shown, and a tool-images turn the rebuilt transcript no
- * longer places right after its tool results is dropped — the note carries
- * what those calls found. The emergency trim uses Nessie's own grouping
- * (`context-management.ts`), which keeps the turn with its batch.
+ * The newest elder groups whose rendered transcript fits the summarising
+ * model's own input, newest first. A 1.05M-token run hands its note to a far
+ * smaller utility model; what does not fit is not summarised, and stays
+ * retained evidence that the work log lists.
+ */
+const elderWithin = (elder: ProviderMessage[], tokens: number): { kept: ProviderMessage[]; omitted: number } => {
+  const groups = groupMessages(elder)
+  let used = 0
+  let cut = groups.length
+  while (cut > 0 && used + renderedTokens(groups[cut - 1]!) <= tokens) {
+    used += renderedTokens(groups[cut - 1]!)
+    cut -= 1
+  }
+  return { kept: groups.slice(cut).flat(), omitted: cut }
+}
+
+/**
+ * Shared compaction uses Nessie's canonical call/result/image groups and
+ * prices. `noteInputTokens` bounds the note prompt to the summarising model's
+ * window; the source URLs of every folded step are kept in the note either way.
  */
 export const runContextCompaction = async (input: {
   generateNote: (prompt: string) => Promise<string | null>
   messages: ProviderMessage[]
   targetTokens: number
+  noteInputTokens?: number
 }): Promise<ProviderMessage[] | null> => {
   const messages = normalizeLegacyCompactionNotes(input.messages)
-  const compacted = await runSharedContextCompaction({
-    ...input,
-    messages,
-    targetTokens: Math.max(0, input.targetTokens - estimateShownToolImageTokens(messages)),
-  })
-  return compacted && withoutOrphanedToolImages(compacted)
+  const options = { group: groupMessages, estimate: estimateMessagesTokens }
+  if (!input.noteInputTokens) return runSharedContextCompaction({ ...input, messages, ...options })
+  const slice = selectCompactionSlice(messages, input.targetTokens, options)
+  if (!slice) return null
+  const room = input.noteInputTokens - NOTE_PROMPT_OVERHEAD_TOKENS - estimateTokens(slice.previousNote ?? '')
+  const elder = elderWithin(slice.elder, Math.max(0, room))
+  let note: string | null
+  try {
+    note = await input.generateNote(buildCompactionPrompt({ elder: elder.kept, previousNote: slice.previousNote }))
+  } catch {
+    return null
+  }
+  if (!note?.trim()) return null
+  return finishCompaction(slice, note.trim() + (elder.omitted ? `\n\n(${elder.omitted} older steps were too `
+    + 'long for the summarising model and are not summarised here. Their results stay retained evidence; the '
+    + 'work log lists them.)' : ''))
 }

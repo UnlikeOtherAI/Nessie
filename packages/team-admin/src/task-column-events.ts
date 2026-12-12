@@ -48,6 +48,7 @@ export const recordColumnEntered = async (
     fromColumnId: string | null
     toColumnId: string | null
     authorship: { by?: string; origin: TaskEventOrigin }
+    mergedWork?: Parameters<typeof applyTicketWorkColumnEntry>[1]['mergedWork']
   },
 ): Promise<{ id: string } | null> => {
   const by = input.authorship.by ? { by: input.authorship.by } : {}
@@ -66,6 +67,7 @@ export const recordColumnEntered = async (
     },
     scope: input.scope,
   })
-  await applyTicketWorkColumnEntry(tx, { taskId: input.taskId, toColumnId: input.toColumnId, eventId: event.id, ...by })
+  await applyTicketWorkColumnEntry(tx, { taskId: input.taskId, toColumnId: input.toColumnId, eventId: event.id, ...by,
+    ...(input.mergedWork ? { mergedWork: input.mergedWork } : {}) })
   return event
 }

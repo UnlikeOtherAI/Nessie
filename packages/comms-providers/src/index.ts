@@ -15,7 +15,7 @@ import { createSlackConnector } from '@nessie/comms-slack'
  * used by BOTH the API (OAuth callback → `connect`) and the worker (sync jobs).
  *
  * The env var names are kept identical to the API's OAuth-start source of truth
- * (`api/src/sections/comms/routes/comms/oauth-config.ts`), which reads the same client ids to
+ * (`api/src/routes/comms/oauth-config.ts`), which reads the same client ids to
  * build authorization URLs.
  */
 
@@ -88,6 +88,8 @@ export const registerCommsConnectorsFromEnv = (
       fetch,
       clientId: microsoftClientId,
       clientSecret: env[MICROSOFT_CLIENT_SECRET_ENV],
+      ...(env.NESSIE_API_PUBLIC_URL?.startsWith('https://')
+        ? { notificationUrl: `${env.NESSIE_API_PUBLIC_URL.replace(/\/$/, '')}/api/comms/webhooks/microsoft` } : {}),
     })
     registerConnector('microsoft', () => microsoft)
     registered.push('microsoft')
@@ -95,3 +97,6 @@ export const registerCommsConnectorsFromEnv = (
 
   return registered
 }
+
+export { decodeMicrosoftMailNotifications, microsoftClientStateMatches } from '@nessie/comms-microsoft'
+export { SlackApiError, SlackClient, type FetchLike as SlackFetchLike } from '@nessie/comms-slack'

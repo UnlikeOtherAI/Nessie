@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { registerTaskRoutes } from '../src/sections/tasks/routes/tasks.js'
+import { registerTaskRoutes } from '../src/routes/tasks.js'
 import { createRouteHarness } from './task-activity-route-harness.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -31,8 +31,9 @@ runDatabaseTest('GET /api/v1/tasks?ids= answers exactly the named tickets the vi
   assert.deepEqual(titles, ['Second', 'Ticket'])
   assert.equal(titles.includes(unasked!.title!), false)
 
-  // Somebody outside the project gets no rows rather than a refusal: the card
+  // Somebody outside a protected project gets no rows: the card
   // counts what is missing instead of failing the whole page.
+  await prisma.project.update({ where: { id: h.ids.projectId }, data: { visibility: 'protected' } })
   h.as(h.ids.outsiderId)
   const outside = await read(`${h.ids.taskId},${second!.id}`)
   assert.equal(outside.statusCode, 200, outside.body)

@@ -3,52 +3,32 @@ import { register } from 'node:module'
 import test from 'node:test'
 
 /**
- * `PATCH /api/v1/identity/auth/me/avatar` stores a local attachment that used to sit ON TOP
+ * `PATCH /api/auth/me/avatar` stores a local attachment that used to sit ON TOP
  * of the picture UnlikeOtherAI holds. UOA owns the profile of everyone who
  * signs in through it, so that route now refuses a UOA session outright
  * (`403 PROFILE_MANAGED_BY_SSO`) and those sessions change the photo at the
- * source through `PUT/DELETE /api/v1/identity/auth/me/avatar/uoa`. Deployments with no UOA
+ * source through `PUT/DELETE /api/auth/me/avatar/uoa`. Deployments with no UOA
  * keep the local path exactly as it was.
  */
 
-// --- @nessie/db stub: the route module graph imports it transitively --------
-// `api/src/services/rate-limit.ts` takes the `rate_limit_buckets` statement from
-// @nessie/db (`rate-limit-window.ts`), shared with the worker's outbound UOA
-// pacer, so the stub must carry those exports. They are re-exported from the
-// real module by file URL rather than faked: a data: URL module cannot resolve
-// a bare specifier, and resolving '@nessie/db' from inside the stub would
-// re-enter this loader.
-const dbRateLimitUrl = new URL(
-  '../../packages/db/src/rate-limit-window.ts',
-  import.meta.url,
-).href
-// Standing machine access digests its terms with the audit chain's canonical
-// JSON, reached through @nessie/executor-manage and @nessie/team-admin, so the
-// stub carries that one real export too.
-const dbAuditChainUrl = new URL('../../packages/db/src/audit-chain.ts', import.meta.url).href
+// Use the real package export surface by file URL so transitive consumers do
+// not require another hand-maintained list of named exports. Prisma connects
+// lazily; the explicit overrides below isolate database and queue effects.
+// Rate-limit SQL and scope predicates remain the canonical implementations.
 const dbStub = [
-  `export { lockThreadRunSlot } from ${JSON.stringify(
-    new URL('../../packages/db/src/thread-serialization.ts', import.meta.url).href,
-  )}`,
-  `export { stableStringify } from ${JSON.stringify(dbAuditChainUrl)}`,
-  'export {',
-  '  clearRateLimitWindows,',
-  '  countRateLimitHit,',
-  '  pruneRateLimitWindows,',
-  '  rateLimitKeyHash,',
-  '  rateLimitWindowStart,',
-  '  summarizeRateLimitWindows,',
-  '  takeRateLimitSlot,',
-  `} from ${JSON.stringify(dbRateLimitUrl)}`,
+  `export * from ${JSON.stringify(new URL('../../packages/db/src/index.ts', import.meta.url).href)}`,
   'export const disconnectPrismaClient = async () => {}',
   'export const getPrismaClient = () => {',
   '  throw new Error("@nessie/db is stubbed in profile-avatar-patch-gate.test.ts")',
   '}',
   'export const writeAuditEntry = async () => {}',
   'export const enqueueQueueJob = async () => {}',
+  'export const enqueueRunExecution = async () => { throw new Error("Unexpected run dispatch in route gate test") }',
   'export const buildVisibleAgentWhere = () => {',
   '  throw new Error("agent visibility is not used by profile-avatar-patch-gate.test.ts")',
   '}',
+  'export const agentInSelectedTeamWhere = () => ({})',
+  'export const agentWorkingInTeamWhere = () => ({})',
   'export const buildAgentVisibilityWhere = () => {',
   '  throw new Error("agent visibility is not used by profile-avatar-patch-gate.test.ts")',
   '}',
@@ -74,7 +54,7 @@ export async function resolve(specifier, context, nextResolve) {
 register(`data:text/javascript,${encodeURIComponent(dbLoader)}`, import.meta.url)
 
 const { default: Fastify } = await import('fastify')
-const { registerAuthCoreRoutes } = await import('../src/sections/identity/routes/auth-core.js')
+const { registerAuthCoreRoutes } = await import('../src/routes/auth-core.js')
 
 const userId = '00000000-0000-4000-8000-00000000000a'
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -118,6 +98,8 @@ const makeApp = async (providerType: 'local-bootstrap' | 'uoa') => {
     organizationMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
     teamMember: { findMany: async () => [] },
+    teamSectionRule: { findMany: async () => [] },
+    scopedSetting: { findMany: async () => [] },
     productAccountLink: { findUnique: async () => null },
     team: { findMany: async () => [] },
     user: {
@@ -128,9 +110,8 @@ const makeApp = async (providerType: 'local-bootstrap' | 'uoa') => {
     },
   }
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerAuthCoreRoutes(
-    scoped,
+  registerAuthCoreRoutes(
+    app,
     {
       authenticateRequest: async () => ({
         actorContext: {
@@ -139,16 +120,16 @@ const makeApp = async (providerType: 'local-bootstrap' | 'uoa') => {
           actionContext: { requestId: 'req-avatar-gate' },
         },
         claims,
-        me: { user: { preferences: {} } },
+        user: userRow,
       }),
-      config: { auth: { autoRedirectToSso: false, providers: [] }, automaticMembership: { enabled: false }, mode: 'hosted' },
+      config: { auth: { autoRedirectToSso: false, providers: [] }, automaticMembership: { enabled: false },
+        teamData: { enabled: false }, mode: 'hosted' },
       getAuthorizationToken: () => 'token',
       prisma,
       resolveBootstrapState: async () => null,
     } as unknown as Parameters<typeof registerAuthCoreRoutes>[1],
     (async () => {}) as unknown as Parameters<typeof registerAuthCoreRoutes>[2],
   )
-  }, { prefix: '/api/v1/identity' })
   return { app, updates }
 }
 
@@ -157,7 +138,7 @@ test('a UOA session cannot store a local avatar that would override UOA', async 
   try {
     const response = await app.inject({
       method: 'PATCH',
-      url: '/api/v1/identity/auth/me/avatar',
+      url: '/api/auth/me/avatar',
       payload: { avatarAttachmentId: attachmentId },
     })
 
@@ -175,7 +156,7 @@ test('a UOA session cannot clear a local avatar through the local route either',
   try {
     const response = await app.inject({
       method: 'PATCH',
-      url: '/api/v1/identity/auth/me/avatar',
+      url: '/api/auth/me/avatar',
       payload: { avatarAttachmentId: null },
     })
 
@@ -191,7 +172,7 @@ test('a non-UOA session keeps the local avatar path unchanged', async () => {
   try {
     const response = await app.inject({
       method: 'PATCH',
-      url: '/api/v1/identity/auth/me/avatar',
+      url: '/api/auth/me/avatar',
       payload: { avatarAttachmentId: null },
     })
 

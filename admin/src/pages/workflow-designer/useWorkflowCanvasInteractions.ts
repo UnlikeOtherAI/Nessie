@@ -1,18 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { listWorkflowClassifierOutcomes } from '@nessie/schemas'
 import type {
   Dispatch,
   MutableRefObject,
   PointerEvent as ReactPointerEvent,
   SetStateAction,
 } from 'react'
+import { nodeThemes } from '../../lib/workflow-designer/constants'
 import {
-  CANVAS_NODE_HEIGHT,
-  CANVAS_NODE_WIDTH,
-  CANVAS_PADDING,
-  nodeThemes,
-} from '../../lib/workflow-designer/constants'
-import {
-  clamp,
   getWorkflowConnectionLayouts,
   getDraftConnectionCandidate,
   getNodeInputAnchor,
@@ -22,39 +17,82 @@ import {
 import type {
   WorkflowCanvasNode,
   WorkflowConnection,
+  WorkflowConnectionCandidate,
   WorkflowConnectionLayout,
   WorkflowDraftConnection,
   WorkflowHoveredHandle,
 } from '../../lib/workflow-designer/types'
+import type { CanvasPoint, WorkflowViewport } from '../../lib/workflow-designer/viewport'
+
+/**
+ * Dragging steps and drawing connections. Both happen in world coordinates:
+ * a pointer's movement is divided by the zoom before it moves a step, and a
+ * connection being drawn follows the pointer's world position, so the canvas
+ * behaves the same at every zoom.
+ */
 
 type UseWorkflowCanvasInteractionsInput = {
-  canvasRef: MutableRefObject<HTMLDivElement | null>
   connections: WorkflowConnection[]
   setConnections: Dispatch<SetStateAction<WorkflowConnection[]>>
   nodes: WorkflowCanvasNode[]
   setNodes: Dispatch<SetStateAction<WorkflowCanvasNode[]>>
   setSelectedNodeId: Dispatch<SetStateAction<string | null>>
+  /** The hand tool pans from anywhere, so a press on a step is not a drag then. */
+  effectiveToolRef: MutableRefObject<'pan' | 'select'>
+  /** The pointer's world position, read from the live viewport. */
+  toWorld: (clientX: number, clientY: number) => CanvasPoint
+  viewportRef: MutableRefObject<WorkflowViewport>
 }
 
+export type WorkflowNodeDragState = {
+  moved: boolean
+  nodeId: string
+  originX: number
+  originY: number
+  pointerId: number
+  startClientX: number
+  startClientY: number
+}
+
+const DRAG_THRESHOLD = 3
+
 export const useWorkflowCanvasInteractions = ({
-  canvasRef,
   connections,
   setConnections,
   nodes,
   setNodes,
   setSelectedNodeId,
+  effectiveToolRef,
+  toWorld,
+  viewportRef,
 }: UseWorkflowCanvasInteractionsInput) => {
-  const dragStateRef = useRef<{
-    offsetX: number
-    offsetY: number
-    nodeId: string
-    pointerId: number
-  } | null>(null)
+  const dragStateRef = useRef<WorkflowNodeDragState | null>(null)
 
   const [draftConnection, setDraftConnection] = useState<WorkflowDraftConnection | null>(null)
   const [hoveredHandle, setHoveredHandle] = useState<WorkflowHoveredHandle | null>(null)
   const [hoveredConnectionId, setHoveredConnectionId] = useState<string | null>(null)
   const [isDraggingNode, setIsDraggingNode] = useState(false)
+  const selectNode = (nodeId: string) => {
+    if (!nodes.some((node) => node.id === nodeId)) return false
+    setSelectedNodeId(nodeId)
+    return true
+  }
+  const moveNode = useCallback((nodeId: string, x: number, y: number) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return
+    setNodes((current) => current.map((node) => node.id === nodeId
+      ? { ...node, x: Math.round(x), y: Math.round(y) } : node))
+  }, [setNodes])
+  const connectNodes = useCallback((candidate: WorkflowConnectionCandidate) => {
+    const source = nodes.find((node) => node.id === candidate.fromNodeId)
+    const target = nodes.find((node) => node.id === candidate.toNodeId)
+    if (!source || !target || target.type === 'trigger'
+      || (source.type === 'classifier' ? !listWorkflowClassifierOutcomes(source.config)
+        .some((outcome) => !outcome.stops && outcome.id === candidate.fromPort) : Boolean(candidate.fromPort))
+      || isInvalidWorkflowConnection(candidate, connections)) return false
+    setConnections((current) => isInvalidWorkflowConnection(candidate, current) ? current
+      : [...current, { ...candidate, id: crypto.randomUUID() }])
+    return true
+  }, [connections, nodes, setConnections])
 
   const connectionLayouts = useMemo<WorkflowConnectionLayout[]>(
     () => getWorkflowConnectionLayouts(nodes, connections),
@@ -99,30 +137,12 @@ export const useWorkflowCanvasInteractions = ({
         currentHoveredHandle,
       )
 
-      if (
-        candidateConnection &&
-        !isInvalidWorkflowConnection(candidateConnection, connections)
-      ) {
-        setConnections((currentConnections) => {
-          if (isInvalidWorkflowConnection(candidateConnection, currentConnections)) {
-            return currentConnections
-          }
-
-          return [
-            ...currentConnections,
-            {
-              fromNodeId: candidateConnection.fromNodeId,
-              id: crypto.randomUUID(),
-              toNodeId: candidateConnection.toNodeId,
-            },
-          ]
-        })
-      }
+      if (candidateConnection) connectNodes(candidateConnection)
 
       setDraftConnection(null)
       setHoveredHandle(null)
     },
-    [connections, setConnections],
+    [connectNodes],
   )
 
   useEffect(() => {
@@ -185,44 +205,19 @@ export const useWorkflowCanvasInteractions = ({
     const handlePointerMove = (event: PointerEvent) => {
       const dragState = dragStateRef.current
 
-      if (
-        dragState &&
-        dragState.pointerId === event.pointerId &&
-        canvasRef.current
-      ) {
-        const canvasBounds = canvasRef.current.getBoundingClientRect()
-        const maxX = Math.max(
-          CANVAS_PADDING,
-          canvasBounds.width - CANVAS_NODE_WIDTH - CANVAS_PADDING,
-        )
-        const maxY = Math.max(
-          CANVAS_PADDING,
-          canvasBounds.height - CANVAS_NODE_HEIGHT - CANVAS_PADDING,
-        )
-
-        setNodes((currentNodes) =>
-          currentNodes.map((node) =>
-            node.id === dragState.nodeId
-              ? {
-                  ...node,
-                  x: clamp(
-                    event.clientX - canvasBounds.left - dragState.offsetX,
-                    CANVAS_PADDING,
-                    maxX,
-                  ),
-                  y: clamp(
-                    event.clientY - canvasBounds.top - dragState.offsetY,
-                    CANVAS_PADDING,
-                    maxY,
-                  ),
-                }
-              : node,
-          ),
-        )
+      if (dragState && dragState.pointerId === event.pointerId) {
+        const dx = event.clientX - dragState.startClientX
+        const dy = event.clientY - dragState.startClientY
+        if (!dragState.moved && Math.hypot(dx, dy) >= DRAG_THRESHOLD) {
+          dragState.moved = true
+        }
+        if (dragState.moved) {
+          const zoom = viewportRef.current.zoom
+          moveNode(dragState.nodeId, dragState.originX + dx / zoom, dragState.originY + dy / zoom)
+        }
       }
 
-      if (draftConnection && canvasRef.current) {
-        const canvasBounds = canvasRef.current.getBoundingClientRect()
+      if (draftConnection) {
         const hoveredHandleElement = document
           .elementFromPoint(event.clientX, event.clientY)
           ?.closest('[data-workflow-node-id][data-workflow-handle-kind]')
@@ -233,6 +228,9 @@ export const useWorkflowCanvasInteractions = ({
                   | 'input'
                   | 'output',
                 nodeId: hoveredHandleElement.dataset.workflowNodeId ?? '',
+                ...(hoveredHandleElement.dataset.workflowPort
+                  ? { port: hoveredHandleElement.dataset.workflowPort }
+                  : {}),
               }
             : null
 
@@ -240,14 +238,9 @@ export const useWorkflowCanvasInteractions = ({
           nextHoveredHandle?.nodeId ? nextHoveredHandle : null,
         )
 
+        const point = toWorld(event.clientX, event.clientY)
         setDraftConnection((currentDraft) =>
-          currentDraft
-            ? {
-                ...currentDraft,
-                x: event.clientX - canvasBounds.left,
-                y: event.clientY - canvasBounds.top,
-              }
-            : currentDraft,
+          currentDraft ? { ...currentDraft, x: point.x, y: point.y } : currentDraft,
         )
       }
     }
@@ -288,13 +281,17 @@ export const useWorkflowCanvasInteractions = ({
       document.removeEventListener('pointercancel', handlePointerCancel)
       window.removeEventListener('blur', handleWindowBlur)
     }
-  }, [canvasRef, draftConnection, hoveredHandle, finishDraftConnection, setNodes])
+  }, [draftConnection, hoveredHandle, finishDraftConnection, moveNode, toWorld, viewportRef])
 
   const handleNodePointerDown = (
     event: ReactPointerEvent<HTMLDivElement>,
     nodeId: string,
   ) => {
-    if (event.button !== 0 || !canvasRef.current) {
+    if (event.button !== 0) {
+      return
+    }
+    // Under the hand the press is the canvas's: it pans from the step.
+    if (effectiveToolRef.current === 'pan') {
       return
     }
 
@@ -303,18 +300,26 @@ export const useWorkflowCanvasInteractions = ({
       return
     }
 
+    // The press bubbles on to the canvas: with the arrow its pan ignores
+    // steps, and its long-press is how a step's own menu opens under a finger.
     event.preventDefault()
-    event.currentTarget.setPointerCapture(event.pointerId)
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } catch {
+      // A synthetic pointer has no capture to take.
+    }
 
-    setSelectedNodeId(nodeId)
+    selectNode(nodeId)
     setIsDraggingNode(true)
 
-    const canvasBounds = canvasRef.current.getBoundingClientRect()
     dragStateRef.current = {
+      moved: false,
       nodeId,
-      offsetX: event.clientX - canvasBounds.left - node.x,
-      offsetY: event.clientY - canvasBounds.top - node.y,
+      originX: node.x,
+      originY: node.y,
       pointerId: event.pointerId,
+      startClientX: event.clientX,
+      startClientY: event.clientY,
     }
   }
 
@@ -322,20 +327,21 @@ export const useWorkflowCanvasInteractions = ({
     event: ReactPointerEvent<HTMLButtonElement>,
     nodeId: string,
     startHandleKind: 'input' | 'output',
+    port?: string,
   ) => {
     event.preventDefault()
     event.stopPropagation()
 
     const node = nodes.find((candidate) => candidate.id === nodeId)
-    const canvasBounds = canvasRef.current?.getBoundingClientRect()
-    if (!node || !canvasBounds) {
+    if (!node) {
       return
     }
 
     const startAnchor =
       startHandleKind === 'input'
         ? getNodeInputAnchor(node)
-        : getNodeOutputAnchor(node)
+        : getNodeOutputAnchor(node, port)
+    const point = toWorld(event.clientX, event.clientY)
 
     setHoveredConnectionId(null)
     setHoveredHandle(null)
@@ -343,10 +349,11 @@ export const useWorkflowCanvasInteractions = ({
       color: nodeThemes[node.type].border,
       startHandleKind,
       startNodeId: nodeId,
+      ...(port ? { startPort: port } : {}),
       startX: startAnchor.x,
       startY: startAnchor.y,
-      x: event.clientX - canvasBounds.left,
-      y: event.clientY - canvasBounds.top,
+      x: point.x,
+      y: point.y,
     })
   }
 
@@ -371,5 +378,6 @@ export const useWorkflowCanvasInteractions = ({
     handleNodePointerDown,
     handleConnectionStart,
     handleConnectionDelete,
+    selectNode, moveNode, connectNodes,
   }
 }

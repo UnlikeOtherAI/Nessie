@@ -169,7 +169,7 @@ test('the idle sweep compacts a page that stopped short of the cadence, once per
     // `compactEveryBatches` on its own.
     await seedHead(seed, idle, {
       headSeq: 19,
-      batchesSinceSnapshot: 19,
+      batchesSinceSnapshot: 0, // older snapshots could undercount outstanding edits
       lastOpAt: new Date(Date.now() - IDLE - 60_000),
     })
     const busy = await seed.page()
@@ -181,7 +181,8 @@ test('the idle sweep compacts a page that stopped short of the cadence, once per
     const saved = await seed.page()
     await seedHead(seed, saved, {
       headSeq: 19,
-      batchesSinceSnapshot: 0,
+      batchesSinceSnapshot: 0, snapshotSeq: 19,
+      snapshotVersionId: randomUUID(),
       lastOpAt: new Date(Date.now() - IDLE - 60_000),
     })
     const gone = await seed.page({ deletedAt: new Date() })
@@ -222,6 +223,36 @@ test('the idle sweep compacts a page that stopped short of the cadence, once per
       (await compactJobsFor(seed, idle)).map((row) => row.idempotencyKey).sort(),
       [spreadsheetIdleCompactJobKey(idle, 19n), spreadsheetIdleCompactJobKey(idle, 26n)].sort(),
     )
+  } finally {
+    await seed.teardown()
+  }
+})
+
+test('the idle sweep gives a never-edited page its first version at once', { skip: !dbAvailable }, async () => {
+  const seed = await seedOrg('sheet-sweep-first')
+  try {
+    // Created a second ago and never edited: no batch will ever land, so
+    // without the sweep it would have no xlsx of record and folder sync
+    // would show it as "no content yet" for good.
+    const fresh = await seed.page()
+    await seedHead(seed, fresh, { headSeq: 0, batchesSinceSnapshot: 0, lastOpAt: null })
+    // Edited and then saved: nothing new to capture.
+    const versioned = await seed.page()
+    await seedHead(seed, versioned, { headSeq: 0, batchesSinceSnapshot: 0,
+      lastOpAt: null, snapshotVersionId: randomUUID() })
+    // Never versioned but being edited now: the ordinary quiet window applies.
+    const editing = await seed.page()
+    await seedHead(seed, editing, { headSeq: 3, batchesSinceSnapshot: 3, lastOpAt: new Date() })
+
+    await sweepIdleSpreadsheets(seed.prisma)
+    assert.deepEqual(
+      (await compactJobsFor(seed, fresh)).map((row) => row.idempotencyKey),
+      [spreadsheetIdleCompactJobKey(fresh, 0n)],
+    )
+    assert.deepEqual(await compactJobsFor(seed, versioned), [])
+    assert.deepEqual(await compactJobsFor(seed, editing), [])
+    await sweepIdleSpreadsheets(seed.prisma)
+    assert.equal((await compactJobsFor(seed, fresh)).length, 1)
   } finally {
     await seed.teardown()
   }
@@ -302,7 +333,10 @@ test('the engine sweep enqueues a rebuild only for a page it can rebuild', { ski
   const seed = await seedOrg('sheet-sweep-engine')
   try {
     const stale = await seed.page()
-    await seedHead(seed, stale, { engineVersion: '0.0.1-previous', snapshotVersionId: randomUUID() })
+    const snapshot = randomUUID()
+    await seedHead(seed, stale, { engineVersion: '0.0.1-previous', snapshotVersionId: snapshot })
+    const dirty = await seed.page()
+    await seedHead(seed, dirty, { engineVersion: '0.0.1-previous', snapshotVersionId: randomUUID(), headSeq: 1 })
     // No durable version: `migrateSpreadsheetEngine` refuses this one, so
     // enqueuing would only burn its attempts. It is the pre-swap snapshot
     // step's failure, not the sweep's.
@@ -326,8 +360,9 @@ test('the engine sweep enqueues a rebuild only for a page it can rebuild', { ski
     assert.equal(result.failed, 0)
 
     assert.deepEqual(await migrateKeysFor(stale), [
-      spreadsheetEngineMigrateJobKey(stale, engineVersion()),
+      spreadsheetEngineMigrateJobKey(stale, engineVersion(), snapshot),
     ])
+    assert.deepEqual(await migrateKeysFor(dirty), [])
     assert.deepEqual(await migrateKeysFor(unrebuildable), [])
     assert.deepEqual(await migrateKeysFor(current), [])
 

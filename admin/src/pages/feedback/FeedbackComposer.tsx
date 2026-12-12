@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Card } from '../../components/shared/Card'
+import { Dialog } from '../../components/shared/Dialog'
 import { FormActions, FormError } from '../../components/shared/FormActions'
 import { FormField } from '../../components/shared/FormField'
 import { Input, Textarea } from '../../components/shared/FormControls'
-import { SectionLabel } from '../../components/primitives/SectionLabel'
 import { EMPTY_FORM_ERRORS, toFormErrors, type FormErrors } from '../../facades/forms/form-errors'
 import { useCreateFeedback } from '../../facades/feedback/hooks'
 import { uploadAttachment } from '../../lib/uploads'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useShakeFeedback } from '../../providers/ShakeFeedbackContext'
 
-export const FeedbackComposer = ({ onSubmitted }: { onSubmitted: () => void }) => {
+export const FeedbackComposer = ({ onClose, onSubmitted, open }: {
+  onClose: () => void; onSubmitted: () => void; open: boolean
+}) => {
   const { t } = useTranslation('feedback')
+  const { t: commonT } = useTranslation('common')
   const { token } = useAuthSession()
   const createFeedback = useCreateFeedback()
   const { screenshot, setScreenshot } = useShakeFeedback()
@@ -25,7 +27,7 @@ export const FeedbackComposer = ({ onSubmitted }: { onSubmitted: () => void }) =
   const [formErrors, setFormErrors] = useState<FormErrors>(EMPTY_FORM_ERRORS)
 
   const busy = submitting || createFeedback.isPending
-  const canSubmit = title.trim().length > 0 && body.trim().length > 0 && !busy
+  const canSubmit = !busy
 
   // A device shake delivers a screenshot via the native shell bridge; pick it up
   // as the attachment and clear it from the shared context.
@@ -56,6 +58,13 @@ export const FeedbackComposer = ({ onSubmitted }: { onSubmitted: () => void }) =
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
     if (!canSubmit) return
+    const requiredErrors: Record<string, string> = {}
+    if (!title.trim()) requiredErrors.title = commonT('required')
+    if (!body.trim()) requiredErrors.body = commonT('required')
+    if (Object.keys(requiredErrors).length > 0) {
+      setFormErrors({ fieldErrors: requiredErrors, formError: undefined })
+      return
+    }
     setSubmitting(true)
     setFormErrors(EMPTY_FORM_ERRORS)
     try {
@@ -77,9 +86,8 @@ export const FeedbackComposer = ({ onSubmitted }: { onSubmitted: () => void }) =
   }
 
   return (
-    <Card variant="section">
-      <form onSubmit={handleSubmit}>
-        <SectionLabel>{t('compose.heading')}</SectionLabel>
+    <Dialog dismissDisabled={busy} onClose={onClose} open={open} size="lg" title={t('compose.heading')}>
+      <form noValidate onSubmit={handleSubmit}>
         <div className="mt-2 text-sm text-[color:var(--tx2)]">
           {t('compose.description')}
         </div>
@@ -87,7 +95,11 @@ export const FeedbackComposer = ({ onSubmitted }: { onSubmitted: () => void }) =
         <FormField className="mt-4" error={formErrors.fieldErrors.title} label={t('compose.title')} required>
           <Input
             maxLength={200}
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={(event) => {
+              const value = event.target.value
+              setTitle(value)
+              if (value.trim()) setFormErrors((current) => ({ ...current, fieldErrors: { ...current.fieldErrors, title: '' } }))
+            }}
             placeholder={t('compose.titlePlaceholder')}
             type="text"
             value={title}
@@ -98,7 +110,11 @@ export const FeedbackComposer = ({ onSubmitted }: { onSubmitted: () => void }) =
           <Textarea
             className="min-h-[120px]"
             maxLength={20000}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={(event) => {
+              const value = event.target.value
+              setBody(value)
+              if (value.trim()) setFormErrors((current) => ({ ...current, fieldErrors: { ...current.fieldErrors, body: '' } }))
+            }}
             placeholder={t('compose.detailsPlaceholder')}
             value={body}
           />
@@ -145,6 +161,6 @@ export const FeedbackComposer = ({ onSubmitted }: { onSubmitted: () => void }) =
           </button>
         </FormActions>
       </form>
-    </Card>
+    </Dialog>
   )
 }

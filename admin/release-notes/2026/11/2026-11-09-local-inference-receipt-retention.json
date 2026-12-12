@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep local model responses available for recovery",
+  "changes": [
+    "Local model responses stay available while their original work is active, queued or still has unresolved usage. The one-hour cleanup window now starts after the run and its accounting root close."
+  ]
+}

@@ -1,0 +1,1868 @@
+{
+  "baseRevision": "7b625d4d134489e5dc5352bdcea353af9c6fd852",
+  "finalSource": "The repository commit containing this manifest",
+  "theme": "nessie",
+  "browser": "Headless Chrome, Playwright",
+  "uiSha256": {
+    "admin/src/components/features/agents/designer/ToolPicker.tsx": "8a670f20a2ce48b6070c2be5b3dabe9e25750bbfe7edac7e3a74580b3ea757f5",
+    "admin/src/components/features/channels/AgentCardBlocks.tsx": "18e209993432c028a9213bc7a1414e24f1fc84a0995a68b5c4cf738e8294533a",
+    "admin/src/components/features/channels/ApprovalGate.tsx": "d26adcb48f153fb68145821e6a9b0baaec44d14d9a30e987d2959908f83b7703",
+    "admin/src/components/features/comms/CommsConversationComposer.tsx": "fe2d08bd304577834a1abe744e967cc090fd9496e9cbb081e2cb0b2124918664",
+    "admin/src/components/features/comms/CommsMessageGroup.tsx": "28cee0e737b09d3bbc39c8191ac9043eb10421a76d9f98e6574fd064cf608c95",
+    "admin/src/components/features/comms/CommsReader.tsx": "b809727b274247ea2d4aaea28b4c0216c513afabc79df40181b8224bb12be798",
+    "admin/src/components/features/comms/CommsServiceRequestLines.tsx": "43cd4e2cef8ca2144807fac282ea542f6169a8c6d94f86e12439dafa8a1795b4",
+    "admin/src/components/features/comms/CommsTimeline.tsx": "4f53603225daf9865e1356526f77379254f5d652956ad3c8518b3e8b124fff10",
+    "admin/src/components/features/comms/delivery/DeliveryProgress.tsx": "c13bd7208c66ee3d2b5517b9e2422a280968e36c6a32dfc86e4ee9d8c574f3d5",
+    "admin/src/components/features/comms/delivery/RecipientsTable.tsx": "8b38b40e1b8c3758083031f0af47108460cd0f9b57da16d4e47beaf30f409c0e",
+    "admin/src/components/features/comms/newsletter/AudiencePanel.tsx": "963d029b73fd25e375a2f3addfda1151fd4b041dc35509417b32cffa6318fb36",
+    "admin/src/components/features/comms/newsletter/NewsletterRecordBlock.tsx": "fdd5830b96e36fc6740f8ea214bd19b83701897d7da505cdb142f9715f6af0db",
+    "admin/src/components/features/comms/newsletter/RecipientsTab.tsx": "bf104ab02535198c9806eeb0aaeb9e8f4e49b3686f3415d962f0b995dda3a983",
+    "admin/src/components/features/comms/newsletter/RecipientsTable.tsx": "a1f89860f14c2e60918c131ccee35558f7dc871337bbfd1e44726362a57d8a36",
+    "admin/src/components/features/comms/newsletter/SendingProgress.tsx": "466b0e28b6bef7448dd88ea54f7c4843580b2832fbace0ff7a41f309e9a18679",
+    "admin/src/components/features/comms/outreach-templates/ApprovalChip.tsx": "1753b28839892115bd1045656b05b74669ab6dc30161dd10cd607ba8fdc686f4",
+    "admin/src/components/features/comms/outreach-templates/FieldsSection.tsx": "2a6e86f29de25386637c42c81147fb2aeadafffd6dea32ab588ceaef3cbac40a",
+    "admin/src/components/features/comms/outreach-templates/InsertTemplate.tsx": "5faef21149b4754294372c5dd2706eb1c194fe773611a7fa7a29306e571b5b62",
+    "admin/src/components/features/comms/outreach-templates/NewTemplateDialog.tsx": "e9825f99e1119b9c6f688d6ff804e91e6c14f3443db83e600afdde51679aa383",
+    "admin/src/components/features/comms/outreach-templates/OutreachTemplatesTab.tsx": "ecb4550e62c4032af69569542513fea223f6008d211f070926d5cd7785a8e3ff",
+    "admin/src/components/features/comms/outreach-templates/SubmitForApprovalDialog.tsx": "9a7e828a038533104a2b066e3658219ab3b50c9b96af6655166e1d48df0e9f5d",
+    "admin/src/components/features/comms/outreach-templates/TemplateScreen.tsx": "5d81581698e5fba3fe981a0203d324446ce34715aeb78c480ac8307c53282607",
+    "admin/src/components/features/comms/outreach-templates/TranslateVariantDialog.tsx": "2ddb308b2c379ed2b65e59bbc49079d047d46a93b34d505c07d4c6f29f5ab479",
+    "admin/src/components/features/comms/outreach-templates/VariantDialog.tsx": "51f13f12f18f93b52e3610881932b123b83ba99e0d159be55f82f8641f24b8d0",
+    "admin/src/components/features/comms/outreach-templates/VariantTable.tsx": "4bc8104185e9b86e4d2828d3f63e56e4b9c9f0227e43a81f60a02db29595094c",
+    "admin/src/components/features/comms/outreach-templates/WhatsAppTemplatesLine.tsx": "232fd2eaba752345b0e721ef6a4b8bdc97927f018bc2a78018e28e2a702b620a",
+    "admin/src/components/features/comms/outreach-templates/template-errors.ts": "f79939ded63568e3967f6cb8f9cfa368f1ad86eab2f32bd8e87b9c3fa7989bbd",
+    "admin/src/components/features/comms/outreach-templates/template-model.ts": "3cab212f933549788c282a237edc7f408c9a887a2e2a45fb10f996e0d89b5857",
+    "admin/src/components/features/comms/outreach-templates/useTemplateWriter.ts": "387c6c1f3aa32308dc0617792899ec9c0006dd5272ee7c6564040cbe40838613",
+    "admin/src/components/features/comms/outreach/BatchDelivery.tsx": "32266126bb342a0d40b151d0f3d8ca7cfeaa6caa81a5ae92e084c7eaa4096961",
+    "admin/src/components/features/comms/outreach/BatchMergeFields.tsx": "64aee1a290e98169eb4bc98d130bac472594d06b6922d3a84697bcbe3e975e58",
+    "admin/src/components/features/comms/outreach/BatchReviewDialog.tsx": "1ea992eaec1bc6b81f400b03bd28cc6a6b6954f5d5edd82d91881c892c9c3b8f",
+    "admin/src/components/features/comms/outreach/BatchScreen.tsx": "9a5ecfd4f2112c2ebb7dbaf214b34a6742ea0d0be2235e8df4aa66df1af5c237",
+    "admin/src/components/features/comms/outreach/BatchSetup.tsx": "eb38758d54689800d373423d54aff12159c6900b40cff2532b34d4933d7219b2",
+    "admin/src/components/features/comms/outreach/BatchSetupRows.tsx": "0a68174afb81f3631659b49daef53239fcd1ade08b1a1d94fce9c936852af6e2",
+    "admin/src/components/features/comms/outreach/BatchesTable.tsx": "f58cc49e9879c91c158e66f58d8964536b6436081d47dcbdf515aa45ae2c9f63",
+    "admin/src/components/features/comms/outreach/CancelBatchDialog.tsx": "41cfab34db7cbb5f058cd4c9158ef4a416148305514cd5202111a5df19ac2871",
+    "admin/src/components/features/comms/outreach/MessageFields.tsx": "eaaa82a0188e04b7217c9ed424bd32d9ea3f94dece8550b87d8840d3da4dabe0",
+    "admin/src/components/features/comms/outreach/NewBatchDialog.tsx": "d311d28eab0b81514e23cd9f8de0fb27fc915cd234635fa59d0795633a87db36",
+    "admin/src/components/features/comms/outreach/OutreachApprovalCard.tsx": "d3053c25c9253bd0cca84a044864580555512717be7124a13addd26ee02d02d2",
+    "admin/src/components/features/comms/outreach/OutreachConversationChip.tsx": "0e8307827159285f4657203badb0095bc7d66526fbeafc9941a86f118f06dca1",
+    "admin/src/components/features/comms/outreach/OutreachHelpRail.tsx": "3deb84f5644502acc68c32592346c1aafd42892f47e5f410af4a972a8d71ca3d",
+    "admin/src/components/features/comms/outreach/OutreachHome.tsx": "c5f57a2898fc4bb376b234292b05b01890b275b9403dc97196c2e392c3f31dbe",
+    "admin/src/components/features/comms/outreach/OutreachPreviewBlocks.tsx": "4ed8bf2f079f9554dfa7f61f9f581ed9a434521e00b4dda7cf2730899107e4d4",
+    "admin/src/components/features/comms/outreach/OutreachRecipientsTab.tsx": "972f1feac07e8acbb03355e20c631316a7a20cdc7f5b02e297438863727d3625",
+    "admin/src/components/features/comms/outreach/OutreachRecordBatches.tsx": "d19582ed0bb100b3e4f3fa13fee1ac8984f08151c236a85bad5dc7b759aa4bc3",
+    "admin/src/components/features/comms/outreach/outreach-errors.ts": "b21687f07d184a58565c30ae43c06e6a39711a424fc24807785b6995c0b86977",
+    "admin/src/components/features/comms/outreach/outreach-model.ts": "d8d0fc718bd7ff8e91050d2662e421d1155e08c10f05c1d52e8a6724a45c4605",
+    "admin/src/components/features/comms/outreach/useBatchDraft.ts": "8c34f9ac2030559b504b7bd9ba66f1585b6ab95be4c7e36fd4af11fa87e7b4a9",
+    "admin/src/components/features/comms/outreach/useOutreachReview.ts": "eaa404123b716eafdf5b7c8a6ffeec72cbb1ef1e9b5c7639e6b9df2e320a0c5b",
+    "admin/src/components/features/comms/reply-draft-state.ts": "4be0dbd8ff1d19aabb58efe99f3550836d71671d45a6d37bb3fa5dec88a16c89",
+    "admin/src/components/features/comms/services/ChannelServicesSection.tsx": "8c254f32bd9c0b9f28595403755e679a3bb8e0b2511e64126ed862082ad775ee",
+    "admin/src/components/features/comms/services/ServiceCapabilityEditor.tsx": "cff836514e30e03dd6031a2b04b0bab6ed0e07363f6b3a512da708d4868f9231",
+    "admin/src/components/features/comms/services/ServiceDialog.tsx": "7c974fb0a8313509a09fbdea15eb7b5eb9efe7c82594fe3af43f0d3814cf0603",
+    "admin/src/components/features/comms/services/ServiceFieldsEditor.tsx": "b5480ef2a75bccd706e7fb375c8a1f4cb9c80201cc13dfcf2891ddd4c412846f",
+    "admin/src/components/features/comms/services/ServiceRow.tsx": "657ec036b4dd454ca75ae6d253f91882dffd586975e748d111bf4533fa7a451f",
+    "admin/src/components/features/comms/services/service-draft.ts": "fd8b8738086524bb8848e56f5b64dd9fea9d68cafba020d0b5a2fbb977fc35a5",
+    "admin/src/components/features/comms/services/service-refusal.ts": "29c249979b5153a34c34709266a1eefd6558247fc32d82f7c5bbaef2e7d9f014",
+    "admin/src/components/features/comms/setup/ClientsSetupGuide.tsx": "07ef014e5a6d306757dca42ba3b614afe54f3183876a985b514a267338e2e373",
+    "admin/src/components/shared/AlertRow.tsx": "351272e3d44fedd2d232fe60ae7c876de00d28d36e50a5187702019d739817a4",
+    "admin/src/facades/alerts/hooks.ts": "d7ddd6f1eaa31018a8fad4959776bc0dedec24b6941e507b6c0a62e2fbb800c7",
+    "admin/src/facades/approvals/hooks.ts": "5dffac49a44072a7b822714b43b860fad7ec9c9be77125eeb1772ff24b806810",
+    "admin/src/facades/comms-outreach-templates/hooks.ts": "9f874020fc4e781a137f53241034308026d481fa91bdefcea8f45233caa450b7",
+    "admin/src/facades/comms/keys.ts": "9f0e8bd3431272eebfe903431a825218834f29e1a1b1e92941920467a1ea6e6d",
+    "admin/src/facades/comms/outreach.ts": "827a5f375f60637ae91f5bddae1c31818c95f9d25e6ff6dd08927f778ac163af",
+    "admin/src/facades/comms/services.ts": "1f7a1043f6f947d7326bcdecb05ad45364f636bd2d00abca81991121ee443a49",
+    "admin/src/facades/designer/tool-catalog.ts": "7d7540eb298d5199794af58996b9f10122823f2369ba572b553b9019fc72bd76",
+    "admin/src/i18n/locales/cs/agents.json": "3e80ae4a988677a3d5e6e373282a8296086bc03b1cbb7b6421e4386c0b1ec8b6",
+    "admin/src/i18n/locales/cs/catalog.ts": "fbc3ee9731b79fd0ae01e4227082cb47831e5660a6ccd8e75edba4b9d81c448d",
+    "admin/src/i18n/locales/cs/comms.json": "47e65545b3bdf8066cc03398ba9c0e9044b4ff3ccea925bbbee3738d5b35d006",
+    "admin/src/i18n/locales/cs/commsNewsletter.json": "a6a7bb8a9d644945a4a8c11328ba508018fbadf21591db574c9cb2bed87ef71e",
+    "admin/src/i18n/locales/cs/commsOutreach.json": "de80e81a1fa6ed2672315fdfa38514710b930f1ac5a91ead17584880fb0e218c",
+    "admin/src/i18n/locales/cs/inbox.json": "e3bb25ebbf4f430b03035b86c9c1a8a2439c74a99e9e31e3b2f3fd205fa1581b",
+    "admin/src/i18n/locales/cs/outreachTemplates.json": "3246ebce5c7ae323f93eff494b33f0cd01d9bd50c8a691408645ff3e9ea08f01",
+    "admin/src/i18n/locales/cs/settings.json": "19554f1ee11e491963c5d607517a47a137bbdc9fabde39bf93cabbd8931e972b",
+    "admin/src/i18n/locales/cs/shell.json": "2c9380e60be445fe3e7e1c5b87ce6862c55acf9e9eaa5e44c522783627fcd899",
+    "admin/src/i18n/locales/de/agents.json": "8868c084127a5b7838fb7b9c28a33f0917e650a004cd0746345debda74dea5f0",
+    "admin/src/i18n/locales/de/catalog.ts": "fbc3ee9731b79fd0ae01e4227082cb47831e5660a6ccd8e75edba4b9d81c448d",
+    "admin/src/i18n/locales/de/comms.json": "02b8c292a929c47af23578b0d0303657bf9f1700c4eb88b2d7f074320897caca",
+    "admin/src/i18n/locales/de/commsNewsletter.json": "50d54e60b7f0c3034de63b887b5d2543ff235bbd9270ef322fc1534c49eaa59e",
+    "admin/src/i18n/locales/de/commsOutreach.json": "94254a0963e77b9c97af3aa42703a1d11394ed70c97370f4950af6c675a6d96d",
+    "admin/src/i18n/locales/de/inbox.json": "86a8580922110937ebc07adee00d0ca58f6ef3f48b2ba178037ff222fe2ffce7",
+    "admin/src/i18n/locales/de/outreachTemplates.json": "604586b3132937135d73c81074dff7d01b67345180593e6df0e5b50e6ca83a98",
+    "admin/src/i18n/locales/de/settings.json": "ef1cb7fbe1187a7dd25ef1afa34ce37cfe51477dc60fb3506849abd6f903370c",
+    "admin/src/i18n/locales/de/shell.json": "961ea8fc037e684946b28e6012f73125ee0c178dcadddc7ef211745f9642d7e3",
+    "admin/src/i18n/locales/en-GB/agents.json": "078087c624852ff29715f391e7656e7cf85e9bf9b7218ff45c20e7d4d98f75eb",
+    "admin/src/i18n/locales/en-GB/catalog.ts": "fbc3ee9731b79fd0ae01e4227082cb47831e5660a6ccd8e75edba4b9d81c448d",
+    "admin/src/i18n/locales/en-GB/comms.json": "888c1a84a7682db73593b04d6c24cad65e8e52165ecab3b928985e6d5ea2f2f7",
+    "admin/src/i18n/locales/en-GB/commsNewsletter.json": "4a73992ff779e3c4ced736a5be3d7c5646d45035969ce134cc1a32969720fae0",
+    "admin/src/i18n/locales/en-GB/commsOutreach.json": "11b20eee6cde72fe63a62998df99cdaadf4698226702f076fe86ef1c563fdb85",
+    "admin/src/i18n/locales/en-GB/inbox.json": "1b6df194ab091fa992f71323fc12b04c992a761dc8c620c6471ad96421eaa297",
+    "admin/src/i18n/locales/en-GB/outreachTemplates.json": "1d44adcb331801c25daade689fc8001c98bbb9c02a82b78c69fb15c36968c97d",
+    "admin/src/i18n/locales/en-GB/settings.json": "e9af0fbd26807fe29874a180215bbb622fa14d068eeb85892507592bdbf7b407",
+    "admin/src/i18n/locales/en-GB/shell.json": "8db49a40d3b31406ee2a12421d226a8743a10d576011fc30e567fd52b9e43249",
+    "admin/src/i18n/locales/en-US/agents.json": "3f20a2c9ced6f1cb670ece38f8c0bf04f97bb99ab312fb199f27b74866799a03",
+    "admin/src/i18n/locales/en-US/catalog.ts": "fbc3ee9731b79fd0ae01e4227082cb47831e5660a6ccd8e75edba4b9d81c448d",
+    "admin/src/i18n/locales/en-US/comms.json": "524b9ec2f801cb112cfbd121f57c164fd9b88953e40b966697204652c9584111",
+    "admin/src/i18n/locales/en-US/commsNewsletter.json": "0c71c3607550e2bb02bbf9456ec4f4788f73e25f445f9376d289513c47f3eaef",
+    "admin/src/i18n/locales/en-US/commsOutreach.json": "4d152283a34db0618b250fe1481d7bf361b349352ae143eeeecc9c45419b0488",
+    "admin/src/i18n/locales/en-US/inbox.json": "f3721e59c75b2b83b714c21b4ffb02ac792f3f0024578eb541f46346a20a00a5",
+    "admin/src/i18n/locales/en-US/outreachTemplates.json": "c58d00c757fe8889036f55ccdba36fa632ef853c3120c549754498bbbdbaa3aa",
+    "admin/src/i18n/locales/en-US/settings.json": "ade6d8097bb179ce54ec1823623210fd7359cee4d1cc8b7dd658a7d3357e5eef",
+    "admin/src/i18n/locales/en-US/shell.json": "25723ad1f83e838d1528a4aa243c8c91e435e2298ad98b4c91019f5fb75a886e",
+    "admin/src/i18n/locales/es/agents.json": "f4574260c86a45b66e395c2fb727463cca932a927475cd7cab11bdaf7f8b356f",
+    "admin/src/i18n/locales/es/catalog.ts": "fbc3ee9731b79fd0ae01e4227082cb47831e5660a6ccd8e75edba4b9d81c448d",
+    "admin/src/i18n/locales/es/comms.json": "1f27df2c6282bd6f07a1fc245c273ceba6dec64983bd0b84c1daac81cbc12ef2",
+    "admin/src/i18n/locales/es/commsNewsletter.json": "44caf25c9a51ecef980ae80253f44576d5527f5091d4372741b03f0a7b10b397",
+    "admin/src/i18n/locales/es/commsOutreach.json": "3c98c855cea78baeee96b12406faac34d7e455ab0df26b90eda528703f518e56",
+    "admin/src/i18n/locales/es/inbox.json": "423d6250cfb6b78ef0794ed3ca825f429f59442879c7a7eb4782d27cc2a85db2",
+    "admin/src/i18n/locales/es/outreachTemplates.json": "093eda6f73e7311272bb8e9e1bba5c990423ff79eefa3f6ddf8c8e5f315036f4",
+    "admin/src/i18n/locales/es/settings.json": "c64a769492fab208b70cd4091ad6b636939b53e05a76fb333c01fac4c81e3dd6",
+    "admin/src/i18n/locales/es/shell.json": "1f4a02afb0776e5af973f3ddd5c854cf6c64b31f78e29434e7aa170c8d40fb9b",
+    "admin/src/i18n/locales/fr/agents.json": "cbe16f8acccff8da40682d5157b0057626c20bf3c3357035c10eff260ececfa1",
+    "admin/src/i18n/locales/fr/catalog.ts": "fbc3ee9731b79fd0ae01e4227082cb47831e5660a6ccd8e75edba4b9d81c448d",
+    "admin/src/i18n/locales/fr/comms.json": "b49f450198dcafac89b49e4867220fd3f68161783ea2fa9b274ce89f33f7f3b5",
+    "admin/src/i18n/locales/fr/commsNewsletter.json": "6d2817734cc0b004696a233454ad32defec3d83db8fd5ea51f21b5ba556bddec",
+    "admin/src/i18n/locales/fr/commsOutreach.json": "fc74b734bd773d78d7b0a45e5245a1f5a48638c818c0ef21ed62dff133f3ec4c",
+    "admin/src/i18n/locales/fr/inbox.json": "8566399ad9282919f4f98c1cdac0489a664923b35d23a9b6c8f1a53f52f267b7",
+    "admin/src/i18n/locales/fr/outreachTemplates.json": "06aa21d2fab11785d1ec9fe436803ef6635a923d66ca9c3a6a64dab33d45fca0",
+    "admin/src/i18n/locales/fr/settings.json": "34196b1b7618249d338d20ece0507a5ad988c779a2e3c20450ca93384b0ea309",
+    "admin/src/i18n/locales/fr/shell.json": "f4e17c588eec48884b89ee049f8e6aa042c33a11a39ed848185c850a5e67659d",
+    "admin/src/i18n/locales/it/agents.json": "cbec34a36c9ad58ae110f4c81730d793c1493e9c048640bb578f4758c3a5683a",
+    "admin/src/i18n/locales/it/catalog.ts": "fbc3ee9731b79fd0ae01e4227082cb47831e5660a6ccd8e75edba4b9d81c448d",
+    "admin/src/i18n/locales/it/comms.json": "29f63046af6835821e46472d5aaeca26ac7a7eed13470c412ee9f4f8a5409102",
+    "admin/src/i18n/locales/it/commsNewsletter.json": "4c7ab9697d9337b4f3520fc9abe27297d3564b61fa3562de6fde96b1fe65b551",
+    "admin/src/i18n/locales/it/commsOutreach.json": "0167f5c9dde6dd619ef9eb4f61eca5882ea903d0677dafe69abb1822dfd30d5b",
+    "admin/src/i18n/locales/it/inbox.json": "0cad3c24a90d5d1385297391b146a248a5a36137d0efa134d8bf79c3c2726fa6",
+    "admin/src/i18n/locales/it/outreachTemplates.json": "939c2182e22f6ed5a02ff83a973501577b43a01a0abfbd5cd70c5507e7f210a9",
+    "admin/src/i18n/locales/it/settings.json": "3dc98967dbe45be77feb61f4f35c083dfc6078a51426648a07dc89a4c2f4c4b8",
+    "admin/src/i18n/locales/it/shell.json": "a4a19d1ef0d65f164f8b4680e15cc9c92de3203c83a820d4d7e796554dd288ff",
+    "admin/src/i18n/namespaces.ts": "fa4eeb9e339d1e8e1b5bcd87a5e74b2fe26a4a9d7453800fa74b26595c067d50",
+    "admin/src/layouts/admin-shell/clients-menu/buildClientsMenuModel.tsx": "5d8eacc75cf7c1d331ee62af436bfcffe339afa4c5c2de69adc28f25bd00e4ec",
+    "admin/src/layouts/admin-shell/clients-menu/useClientsMenuExpansion.ts": "06eedbb6e56fc802301c44f38db33dc6f474ebb61e193f6b825a39c7796e17f6",
+    "admin/src/layouts/admin-shell/comms-menu.ts": "e333de4183869efbf111e21ebabcd9bc5eeb63da1d32d0a29f0fbe2180ba0631",
+    "admin/src/navigation/clients-surfaces.ts": "72fec4dee59c1ba93645261cf9a8b6f33b00e37cba81b775ccd9010397045269",
+    "admin/src/navigation/route-back-labels.ts": "14c7f63f78c93df7e78c99a3f69b3a2442b7aea761386359d623a6b922e39733",
+    "admin/src/navigation/useDraft.ts": "421508664a41182c7aea5609502643d98c1c597dd9555e965ea09670e41eca97",
+    "admin/src/pages/comms/ChannelDetail.tsx": "2235a015c5d44ced3b0c4c7329438b1eaff63e5894b00519148f61b1fd306766",
+    "admin/src/pages/comms/CommsContactsPage.tsx": "f21361a58314b9e69b5cd22a3bcbbfcfd03127439afbeb7b000e305e54dddd15",
+    "admin/src/pages/comms/CommsOutreachBatchPage.tsx": "1d28fec7dd925179c3487dfba86a1e10640877b21bbdacd2bbb60549062fe09c",
+    "admin/src/pages/comms/CommsOutreachHomePage.tsx": "18c80583510cfffc0079f85d2685dd1c4a47b34c6707e322d1cbc73d8a53ab31",
+    "admin/src/pages/comms/CommsOutreachTemplatePage.tsx": "ade6bc2fd1180c25372df984a87b962df632c5bfc31134a31a9697981ac1899d",
+    "admin/src/pages/comms/WebsiteChatPage.tsx": "fe24b958c6e796bd49c617cadb1ab376b2eb56af7bf81a8fc503650f2e916171",
+    "admin/src/providers/useDirectConversationNavigation.ts": "13775657948c013cca1e921613786ded5df808ae121fea78b929e5ea2b24e0a8",
+    "admin/src/router-clients-routes.tsx": "45ef68f247c615c40fb9d4643ada34cb34fbad0fc82d21ae759154f06cde339d",
+    "admin/src/router-lazy-pages.ts": "4a5e3c2fe3826ea2713f47490768e9ae58b0d905031a77855279e49e53224899"
+  },
+  "pairs": [
+    {
+      "category": "Customer services",
+      "state": "add-dialog-empty",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/desktop-add-dialog-empty.png",
+        "sha256": "79a33cdde6606859c5e0e7d30eacd6efcf8b967c8abbefac631c14870c8b5a57",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "add-dialog-filled",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/desktop-add-dialog-filled.png",
+        "sha256": "c7fce4ba7efa4c7cbbb637417b9baf407e64fd19b242f794a804094a6ca3e0f3",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "add-dialog-refused",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/desktop-add-dialog-refused.png",
+        "sha256": "fb82918fbeabb8a5d3b6bfc1af244abc18d32ec6d2f0021c903867e2d4a71477",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "channel-services-changed",
+      "device": "desktop",
+      "before": {
+        "file": "before/desktop-channel.png",
+        "sha256": "fa34a93adc4f64cb69f2a9749e4ca5da9cf349236993868c3b8de69ecd93f03a",
+        "width": 1280,
+        "height": 800
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/services/desktop-channel-services-changed.png",
+        "sha256": "549ae605029c3f0037a1dfc958b21c066737578c1ed3f47a559b4efac0345070",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "channel-services",
+      "device": "desktop",
+      "before": {
+        "file": "before/desktop-channel.png",
+        "sha256": "fa34a93adc4f64cb69f2a9749e4ca5da9cf349236993868c3b8de69ecd93f03a",
+        "width": 1280,
+        "height": 800
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/services/desktop-channel-services.png",
+        "sha256": "658948fd1a1cee8d08e1210da20de3ff0af149e6e7ac3bc276301625f9f70576",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "edit-dialog-saved",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/desktop-edit-dialog-saved.png",
+        "sha256": "a2cab78d905176031b4cc4d4ea8bde9a14fb8d87e7b4e256612bf19507424529",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "inbox-insert-template",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/desktop-inbox-insert-template.png",
+        "sha256": "9ba79107e5b1692845db257c42d27e0273a19438015da049c77f030053267c41",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "inbox-many-template-fields",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/desktop-inbox-many-template-fields.png",
+        "sha256": "9f8928fd2b901a6ff38ec1066eaeb3ac70ecb016e5582efedf9cbb61347370c2",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "inbox-requests",
+      "device": "desktop",
+      "before": {
+        "file": "before/desktop-inbox.png",
+        "sha256": "22caa85ba541bb02cd46a3567e28ba07bb4957de8c459826ceb9527d28ade445",
+        "width": 1280,
+        "height": 800
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/services/desktop-inbox-requests.png",
+        "sha256": "57bb70f62630646d52fb19c78cfeb2122a34bbdafefa79bae6326cd8cd50b71c",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "inbox-template-filled",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/desktop-inbox-template-filled.png",
+        "sha256": "04ff84acb4df186c00fad94bd3398932327c8c1f14c7b02d03b00dbdd0975042",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "inbox-template-inserted",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/desktop-inbox-template-inserted.png",
+        "sha256": "20c83580d616d93f9e2531b926519854881a18b6dfdf2d29d18b2799f69f7992",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "website-chat-add-dialog",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/desktop-website-chat-add-dialog.png",
+        "sha256": "b8007deab7e1942796ed8201c16aa836f31bdd0b9a1963e3cda5efabe05f1ab3",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "website-chat-services",
+      "device": "desktop",
+      "before": {
+        "file": "before/desktop-website-chat.png",
+        "sha256": "0a9a589cf032feeab045964c7fae905f8d43971f4b3f9d0c31586c8698294f43",
+        "width": 1280,
+        "height": 800
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/services/desktop-website-chat-services.png",
+        "sha256": "1c87f1dcf69438bf6eb409ce5c44ddf5caee5857497164e59af287dcf36806d7",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "add-dialog-empty",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/phone-add-dialog-empty.png",
+        "sha256": "a8e2f77396d1eacee5526e363e321e26fb5baf1316e8cf86d107aaa2041b2500",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "add-dialog-filled",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/phone-add-dialog-filled.png",
+        "sha256": "3036907d8a7e533821be5a40d2c09590890b541321c4be4cb63c5cf53588c2b7",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "add-dialog-refused",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/phone-add-dialog-refused.png",
+        "sha256": "520afcaf867cbc93975bfcdd518d9b7fc12e2d450a93913d60686356f3bb4440",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "channel-services-changed",
+      "device": "phone",
+      "before": {
+        "file": "before/phone-channel.png",
+        "sha256": "12ca95489ff5b1c3cfb9a3fd1f879aeeed1ab7286d437ba783babf70849b0f7f",
+        "width": 390,
+        "height": 844
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/services/phone-channel-services-changed.png",
+        "sha256": "d8d90a730b0dbcdc5a39650d68b2cab9883d114dfd87c61060c72029af34bf71",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "channel-services",
+      "device": "phone",
+      "before": {
+        "file": "before/phone-channel.png",
+        "sha256": "12ca95489ff5b1c3cfb9a3fd1f879aeeed1ab7286d437ba783babf70849b0f7f",
+        "width": 390,
+        "height": 844
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/services/phone-channel-services.png",
+        "sha256": "023884cffa56be9d20973fc17605d48e86e73a8fb180543c7d089b3a3519fe06",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "edit-dialog-saved",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/phone-edit-dialog-saved.png",
+        "sha256": "9bbd1d6dc34a8362804d2c22d345cb0f3db81cad3bae558424ffae2362b4a652",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "inbox-insert-template",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/phone-inbox-insert-template.png",
+        "sha256": "d226df508a46b24100e4499d6e71b024d5622c7cf528b5aaa74a0ee8b4a3a358",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "inbox-many-template-fields",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/phone-inbox-many-template-fields.png",
+        "sha256": "2c6bee15679df1c43a8f7cd5e9d5f7f80446f9f3dccc1f262c620304cd3c2d0e",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "inbox-requests",
+      "device": "phone",
+      "before": {
+        "file": "before/phone-inbox.png",
+        "sha256": "ab84fc22578d1c0362c042f1ac3a4327118d0d177837fa47a420824ddd426c7e",
+        "width": 390,
+        "height": 844
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/services/phone-inbox-requests.png",
+        "sha256": "a2b08d77d21682cffd53ada7838e25abdd6268ec7636e32207ca9907cec96993",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "inbox-template-filled",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/phone-inbox-template-filled.png",
+        "sha256": "7e0fcb28ebd52ad5e5764a5df79702c70b636217243a9dd10938c93f31446626",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "inbox-template-inserted",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/phone-inbox-template-inserted.png",
+        "sha256": "02b7eb18df08f57507bb2966bc2ba2ea3e1c3e2c79ccb4b41fae65c1fe2ae4b0",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "website-chat-add-dialog",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/phone-website-chat-add-dialog.png",
+        "sha256": "c6e00d3d78bb8612b969f5bb96d9fbf5302b83ddfc1878218cc13c8a8e51024a",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "website-chat-services",
+      "device": "phone",
+      "before": {
+        "file": "before/phone-website-chat.png",
+        "sha256": "4b448a9c55a3783ceda8677007a4298e2d2342f445ec72c9ac43512ae8de3d33",
+        "width": 390,
+        "height": 844
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/services/phone-website-chat-services.png",
+        "sha256": "28b448382a6da3a2bba08bee53a9bf8e9fa030f849f700e29d0c73d3398df16f",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "approval-reading",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/approval-reading-1280.png",
+        "sha256": "d212f54d1a074da5b72aa285dd4c0baec8a65a366b7c7a55c92b83097ca8ad90",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "approval-reading",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/approval-reading-390.png",
+        "sha256": "65d03a21969cc4208bffada5878aed55533214444a16641139cac1e636223cdc",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "approval-ready",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/approval-ready-1280.png",
+        "sha256": "b4412a704a026d60ffdc0f1291b4e790bd638c5616dd7cfc7967e45cf194aefa",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "approval-ready",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/approval-ready-390.png",
+        "sha256": "c117d2815cfeed77726719da331af87070d257e538d9b6c2f6440d3a413d40da",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "approval-review-replaced",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/approval-review-replaced-1280.png",
+        "sha256": "4b943256a1e017268ebefc5db88f7115a33275b4861f3e17c9a93c1225c97e78",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "approval-review-replaced",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/approval-review-replaced-390.png",
+        "sha256": "c434c2094d80cfa0f52e698c56fd9998659f0b99cfacf15036570ecae1411d67",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "approval-sent",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/approval-sent-1280.png",
+        "sha256": "5f9e821cc397f64f63b603eb62a800336f5458f18c6e5d137b583a54532fc981",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "approval-sent",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/approval-sent-390.png",
+        "sha256": "7e055592ed258d4359152aab0d1abba3c85c18ad8fed157d388f2390c827bfda",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-cancelled",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-cancelled-1280.png",
+        "sha256": "476290a03a7c36806a54fffcfb60aaf502572c9ac9f9d69f9efcf5826a687944",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-cancelled",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-cancelled-390.png",
+        "sha256": "d21c263b36c08026f7f3faf3c1825cc6e750e78399b70f5be2cceb225898f3b6",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-draft",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-draft-1280.png",
+        "sha256": "75122ef3780eb7c2c3383dd1740dbfa6f9d22edb8b8057ee555620e0a162e545",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-draft",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-draft-390.png",
+        "sha256": "67994dc9bc3d521883a1ca2e1cfbefa9aa3a31e4c9fd5a8fb000b51d7734d223",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-gone",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-gone-1280.png",
+        "sha256": "9ce32837bb8411be44eca823f9a92ec27221118725e6692260135b371c5facc3",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-gone",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-gone-390.png",
+        "sha256": "28f7a109599a76dce16d954ef24d6401038851f2cfe57fc61e680f34e71acbc8",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-paused-credits",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-paused-credits-1280.png",
+        "sha256": "12765a02c5bd4f07443cae65bf294271b1ddc0763786f64a02ebd4d828aa01f0",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-paused-credits",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-paused-credits-390.png",
+        "sha256": "9c9238bd2d05be998e7cf7842ea94db50ca65c1dbe9797c96c6d8834def95e79",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-proposed",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-proposed-1280.png",
+        "sha256": "ee8d2a3c733c083129091438ad824ab7227e2ebad058863805d469b080591f63",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-proposed",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-proposed-390.png",
+        "sha256": "ccfc1315bbbc5cc1b2cc729806d8255a99adaef7d0941292a6e11bb825631a18",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-scheduled",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-scheduled-1280.png",
+        "sha256": "34e7c369f148d887e9a3d279f498399b4fdc74a04353f261e196fe69032c16a2",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-scheduled",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-scheduled-390.png",
+        "sha256": "849581d6ba4b2f3703d2941f5c635e07efc88b522774ea5aaf3bdeb4d7a21494",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-sending",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-sending-1280.png",
+        "sha256": "716766b4c10fdaec204b5f7208f21a9c7d38b7337cfbc28d453f64cef1ad8100",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-sending",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-sending-390.png",
+        "sha256": "c82483b85c326358171d38fd46033a678516e12181667a8de070bba6df6709d5",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-sent",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-sent-1280.png",
+        "sha256": "62e6d1750e5d7e1046a7d23fb2f31057c8d453bf9638bf14f7c0f48a45210765",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-sent",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-sent-390.png",
+        "sha256": "42d1ec78f1751f8bf07f3f20d347a75f72347d51a0f447748e7262ca96a03e00",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-sent-failed",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-sent-failed-1280.png",
+        "sha256": "4506f8d319a51c4b40bad3805478f9f82a01695fcea07a0890f105de96db1c90",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "batch-sent-failed",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/batch-sent-failed-390.png",
+        "sha256": "6cf66ddca8c3d4ed7071b48bcd60d4ef63fd2eb389dd2912d1276eda42397de3",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-cancel",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-cancel-1280.png",
+        "sha256": "881c8fc212526e94d5902f3823178807cb5853ffeaeca355d9ed5e7d7034406c",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-cancel",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-cancel-390.png",
+        "sha256": "eba65707bc1345ae003b1c127850abfa6708e100ee3bb7ebab2770ed8ed46d8f",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-new-batch",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-new-batch-1280.png",
+        "sha256": "ebd3f84c3dafbf0b2a7dbe69f0ac9639ecde5f96f4b96cf1d311508b322b421d",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-new-batch",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-new-batch-390.png",
+        "sha256": "fe28a7e704f5bf5c4cbbd2cb844dfdb10388dc38dda0e7e7e7d15bd1ecc09261",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-new-batch-empty-submit",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-new-batch-empty-submit-1280.png",
+        "sha256": "04dbfac9b58ec447444c7f6c3c5ed48cffc0cc200392fb1bb01ea2a07f16d800",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-new-batch-empty-submit",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-new-batch-empty-submit-390.png",
+        "sha256": "d0265b5f320b269d138799c0687b315e30e6e9bdab883cb7703400aa2b5b0ccf",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-review",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-review-1280.png",
+        "sha256": "ba4c747d0558202e0716ae7816c66ced0a49802059ea6b2afdb68e6aae7776c2",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-review",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-review-390.png",
+        "sha256": "e148d3ef159ca0174dcac1d3f7f5b9cdcfbf05cc90bf9942264e30c7a840bdac",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-review-list-moved",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-review-list-moved-1280.png",
+        "sha256": "249f657fc8a2e7740cff178ca39503c0a533c1f1143e9261e03fdb23e553b2fd",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-review-list-moved",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-review-list-moved-390.png",
+        "sha256": "391f140306a0785a09f0d96e3f25a65adb96bb4e0588a201cf4142c1d0ed201a",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-review-reading",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-review-reading-1280.png",
+        "sha256": "1fb5f184c4c5fd1e7c948b3b9495de48d51c4b67e5158a6c22be699b77864f44",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-review-reading",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-review-reading-390.png",
+        "sha256": "fad64afe22a3682cc84c0f3b411784be322f31ff6d457aad25f3f897c987bc0f",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-review-replaced",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-review-replaced-1280.png",
+        "sha256": "04ba832cdb4ef91df310fc2ca07fffb1e2cfc4cc746e26a74d92097a2021e859",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-review-replaced",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-review-replaced-390.png",
+        "sha256": "e43f7ff1454a03c224b1ad2c7fc23937cf34bb931258b9dbcc8c8bc5f7ed0f83",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-stop",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-stop-1280.png",
+        "sha256": "0acda81ccdca6279b6175c3f626454702e46c9ef1cb3674cf8cf97c07c79c897",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "dialog-stop",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/dialog-stop-390.png",
+        "sha256": "80d0db09d26618486f236e5e8942aaa616f977173f4ace7c5799b7c659de6914",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "doorway-conversation",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/doorway-conversation-1280.png",
+        "sha256": "c2147200b3394122e12fe493aa5bb02b91065f2690c2c903caa10600b8a7e69f",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "doorway-conversation",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/doorway-conversation-390.png",
+        "sha256": "fa0a673774848a8fd2a762d6f0ca65f60b2ef0171a4c4b24ac7820076f09601d",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "flow-braces",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/flow-braces-1280.png",
+        "sha256": "3003d1e292f2b86d25c13af951b85b2d75462d2d08adb71af77fd6554025cf29",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "flow-braces",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/flow-braces-390.png",
+        "sha256": "f00489cffc3f9087fa05ad387fc9bf563146b21e5c83ab2946069a3574c2fa77",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "flow-created",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/flow-created-1280.png",
+        "sha256": "93c04a2e82a8cb65b04d75b8006ee5308a670fe6941a5e0eb0a823f74a00e90d",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "flow-created",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/flow-created-390.png",
+        "sha256": "07376e9e8033c7af668087d4b37aa128c576b152858ed9ba207376c021aa3a08",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "flow-message-values",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/flow-message-values-1280.png",
+        "sha256": "6dcb6c0f246cb7c0df8c6b15e1a07f3b4387132c8f86a89d220804ea37c4f9eb",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "flow-message-values",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/flow-message-values-390.png",
+        "sha256": "303104dd7097c7df172433811e056a71a22ff144c8f98eb103ea88715dbed3e5",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "flow-resumed",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/flow-resumed-1280.png",
+        "sha256": "7bd71136a85fc360e18ba476b1c2da8360f7cf3c726d322274ae808e41c0ea8a",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "flow-resumed",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/flow-resumed-390.png",
+        "sha256": "b00288df66f29b4482d7db9d843ca1d6fb8e97cc840715e6d50a85e2eabc3516",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "flow-sent",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/flow-sent-1280.png",
+        "sha256": "868d8d1f81ea679ef719e54431542fc2459f70ecb8d115b70c3c41ab1b4e635e",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "flow-sent",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/flow-sent-390.png",
+        "sha256": "4a95b17c86e3e83827d648f48ba204e767519f805efbf93b9e951c3a18b09b01",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "flow-template-values",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/flow-template-values-1280.png",
+        "sha256": "c6d14c6c309aff4c570da4769e3ccdba71f0f6eb60f7811afb9e898bba888436",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "flow-template-values",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/flow-template-values-390.png",
+        "sha256": "bdb9fbb9144fe0d3f461d7e6713116ed883ccd51aa645cb6947ea9f9cf6d0b2a",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "home-batches",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/home-batches-1280.png",
+        "sha256": "fe1690d6b6c4f1a8384cde75dc28ac6b80226e83bf44f82aca86e83db314e961",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "home-batches",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/home-batches-390.png",
+        "sha256": "219cae6f36bca0a51573ee081a26854b459090920d3907903b7277cfc9717a66",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "home-batches-no-help",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/home-batches-no-help-1280.png",
+        "sha256": "8548939a38897105919123daaef77bf215080e1f2d4125cf3924a8e67d0255b5",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "home-batches-no-help",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/home-batches-no-help-390.png",
+        "sha256": "219cae6f36bca0a51573ee081a26854b459090920d3907903b7277cfc9717a66",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "home-failed",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/home-failed-1280.png",
+        "sha256": "911719d81a5444766cef3396e383df395ab52bc2eb7b24b4aaf64ca4bc8479fc",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "home-failed",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/home-failed-390.png",
+        "sha256": "89a7941af9fb989dd4ec2b087c210ec21cc4cc6d5c95d16a3c799dd28f8132c2",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "home-first-time",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/home-first-time-1280.png",
+        "sha256": "e78a8cb755ea0abd2ffa1e4816e5455b75fe2a955232a407fd25bd0b4104a8df",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "home-first-time",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/home-first-time-390.png",
+        "sha256": "c01d30e0022169659e54945e9a208031c1fd54dd60dfb7a61cd034c60b9a6016",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "home-loading",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/home-loading-1280.png",
+        "sha256": "214d394d042d4c122d00d19d62a9784d8c70f442f9c263eec8ed501c1c79660f",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "home-loading",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/home-loading-390.png",
+        "sha256": "e525d56d9d16f84ada4b61534178f4971bff2f042d28ef2b8008f7f7931068a0",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-email-read-wording",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-email-read-wording-1280.png",
+        "sha256": "f93f36413ea1b6b7df1e824161b9e2db4d84a676c931e84d60563605f4edf3ec",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-email-read-wording",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-email-read-wording-390.png",
+        "sha256": "a040b4e1503988f5aa3e318f333a06edf816ffea9299c5ceef93e7aadd22b40a",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-email-reader",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-email-reader-1280.png",
+        "sha256": "eb489966b1ec9595bd3d7dcc4f47d4996ab5b5da1e194faa036c854dfd541708",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-email-reader",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-email-reader-390.png",
+        "sha256": "6aabe3159f715427588af24d2a6b3dcc5854064dfea4a07c39aa3ca51ef6faa1",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-no-whatsapp-number",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-no-whatsapp-number-1280.png",
+        "sha256": "aebec527e41da1bafda6910bf73abfcc263fb8ba1da228d527df45ad2bc7c251",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-no-whatsapp-number",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-no-whatsapp-number-390.png",
+        "sha256": "b50b403e6c695babd9861fdb92596aa12301654aed5de4b6f3e7be3cabac5e49",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-sms-read-wording",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-sms-read-wording-1280.png",
+        "sha256": "2d86ed4c0fe7b707e0fb1dbc68626cd452f807ea42ea491bef7b9d52d59006d6",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-sms-read-wording",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-sms-read-wording-390.png",
+        "sha256": "744845547a3bab2ebf04a9e816fae6145e5c77e7cce6c5338ea552f7a24583ef",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-sms-reader",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-sms-reader-1280.png",
+        "sha256": "e6501a395979adc230ba1e4e168dd450e98e2f61f08d29c877eb04618b2795ba",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-sms-reader",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-sms-reader-390.png",
+        "sha256": "c0cbb9d546d2a05b4e05a2e3354affb71c18509c4a9fa1c7da16907ba5f0ca5c",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-submit",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-submit-1280.png",
+        "sha256": "16d37718fab5b0b58622ac30c1b1c36b38ce0518edc93e60cb83e6bda70f1306",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-submit",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-submit-390.png",
+        "sha256": "0247b1c837d6ed7db51c733c5854b5f24a28662577d1974815dede69e1108fd3",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-submitted",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-submitted-1280.png",
+        "sha256": "b720d7a06cb6b49b266234f9387878584bfd47276c44c0769099b0f52d98a521",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-submitted",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-submitted-390.png",
+        "sha256": "1092cc59d60215d23a7638d1cfbbd77883b63cf4b685c86f0f4f1923b95762f1",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-translate",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-translate-1280.png",
+        "sha256": "9460a6e20f97f101f4c528ce56ee51b08a387b628618254cf1df013e562b16e5",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-translate",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-translate-390.png",
+        "sha256": "8662c2ec6e13a356a01869ad9c9599d23105a904cd9d82cbee033badd02956d1",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-whatsapp",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-whatsapp-1280.png",
+        "sha256": "1e58fd645264433ffcc122dbb110f5b65bcc90d181af95e0d53ea21a9ada1be9",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "template-whatsapp",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/template-whatsapp-390.png",
+        "sha256": "6016e6e1a3ed9383f5979039ad1d69e2f2632311014e9edd655cfe523da44019",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "templates-home",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/templates-home-1280.png",
+        "sha256": "8c5d7f74fd740345d2abf6b0733eea7727ad192de8dac6cf306894543fd46822",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "Outreach",
+      "state": "templates-home",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New outreach page or state; no prior equivalent.",
+      "after": {
+        "file": "after/outreach/templates-home-390.png",
+        "sha256": "24c0bf36ce1abb58271c9977104fe87b4051e7e86518768652f1fb3299bbcb42",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "Existing entry points",
+      "state": "clients-setup-guide",
+      "device": "desktop",
+      "before": {
+        "file": "before/doorways/desktop-clients-setup-guide.png",
+        "sha256": "cd35351bafa8033d5a41fd22d0ca95959aba005b934a03fcb096b75584558d7f",
+        "width": 1280,
+        "height": 800
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/doorways/desktop-clients-setup-guide.png",
+        "sha256": "0398d14bfdc13fb15bbfc07f6de42f20095e0a8c0bf504ff080ee9b74e3ba890",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Existing entry points",
+      "state": "clients-setup-guide",
+      "device": "phone",
+      "before": {
+        "file": "before/doorways/phone-clients-setup-guide.png",
+        "sha256": "63e425e205ab1ce04a7c831e5c4ff58c13c644533da72c518f3e2840ca4a42ec",
+        "width": 390,
+        "height": 844
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/doorways/phone-clients-setup-guide.png",
+        "sha256": "9bd956a113b1861319eed1b2ac529cdb21c76a6241bb65e4f3b872acc892b236",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Existing entry points",
+      "state": "record",
+      "device": "desktop",
+      "before": {
+        "file": "before/doorways/desktop-record.png",
+        "sha256": "42fae2c892d6225b38942baa052d135892371e1b984a0a342cce24f7cf4aa92b",
+        "width": 1280,
+        "height": 800
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/doorways/desktop-record.png",
+        "sha256": "33dc8b7a10fffa5e2cb3cb6648df68364405c0d4ce4c30169ae5755bf8fd0ee8",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Existing entry points",
+      "state": "record",
+      "device": "phone",
+      "before": {
+        "file": "before/doorways/phone-record.png",
+        "sha256": "83cde8b3cb2d0679769c696cd9c0ae235eb45fc471e0af8f7be99b681f52b3d8",
+        "width": 390,
+        "height": 844
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/doorways/phone-record.png",
+        "sha256": "11d4dc4a4a0ae64a81ad3219fb1f0e33184aa96a53b1144c7f5282760ea81542",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Existing entry points",
+      "state": "list-menu",
+      "device": "desktop",
+      "before": {
+        "file": "before/doorways/desktop-list-menu.png",
+        "sha256": "b3d68cda3b5c07ee2d025d6f6c5eb94b9db5dfaefb73a8038197f4379e980e80",
+        "width": 1280,
+        "height": 800
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/doorways/desktop-list-menu.png",
+        "sha256": "5663c27d2b8f70ca27c046debca5aaa742935621079f89dbb3aa60723b45ba08",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Existing entry points",
+      "state": "list-menu",
+      "device": "phone",
+      "before": {
+        "file": "before/doorways/phone-list-menu.png",
+        "sha256": "64b164ce5c547b5052223834a5b45e8352b177bf5dc613a24db5d7d8f939b916",
+        "width": 390,
+        "height": 844
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/doorways/phone-list-menu.png",
+        "sha256": "ffa7a417ce91084ecb1c2b852ec64bcb6dcf54d92f6c3edf4c6f85a5400320de",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Existing entry points",
+      "state": "whatsapp-channel",
+      "device": "desktop",
+      "before": {
+        "file": "before/doorways/desktop-whatsapp-channel.png",
+        "sha256": "3b2e8d1d3800f6588ada080e5a3c0da983ea1e4afa5278949171bb2ded2f443c",
+        "width": 1280,
+        "height": 800
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/doorways/desktop-whatsapp-channel.png",
+        "sha256": "311764a57d987b242673edc2accfaab16fe44034d93e22fcc92a903b80fd5daf",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Existing entry points",
+      "state": "whatsapp-channel",
+      "device": "phone",
+      "before": {
+        "file": "before/doorways/phone-whatsapp-channel.png",
+        "sha256": "88592367df543393c88d13568d77a3ef9c20ac9dd7e4e668b812a779cc1240b4",
+        "width": 390,
+        "height": 844
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/doorways/phone-whatsapp-channel.png",
+        "sha256": "c12f56914e2c2a482c061f7d337396cd7b1b245094ed04f0fbab32cd73104365",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "MCP permissions",
+      "state": "consent",
+      "device": "desktop",
+      "before": {
+        "file": "before/mcp/desktop-consent.png",
+        "sha256": "af13f3756091ab4a70bd76ca378ee060a85403ab6bd081951955d58e6a294af4",
+        "width": 1280,
+        "height": 900
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/mcp/desktop-consent.png",
+        "sha256": "ce6d7781f6db3b8565a2ea7152a8322b23c8b8b7648e7447107e93b13f15a521",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "MCP permissions",
+      "state": "consent",
+      "device": "phone",
+      "before": {
+        "file": "before/mcp/phone-consent.png",
+        "sha256": "8b11e6c4902f0d6ae780a25f8e2b38f0ab8deb2f82df0a8ba46078ffba57ef9e",
+        "width": 390,
+        "height": 900
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/mcp/phone-consent.png",
+        "sha256": "ae413c161a1fdb84c8cf777a6e64dbfdea2f72397e05708ab1fbbd755f51b603",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "MCP permissions",
+      "state": "program-detail",
+      "device": "desktop",
+      "before": {
+        "file": "before/mcp/desktop-program-detail.png",
+        "sha256": "cb928205692fa80d06b9199c4de3f37469971ff2e1cb01a66d4d828dede25f4f",
+        "width": 1280,
+        "height": 900
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/mcp/desktop-program-detail.png",
+        "sha256": "7d567834fc7e923f0b79485ba8b9e030d25a4c80cac76f5b9cae6229adfd10a7",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "MCP permissions",
+      "state": "program-detail",
+      "device": "phone",
+      "before": {
+        "file": "before/mcp/phone-program-detail.png",
+        "sha256": "14484a29f35c07741df971900e0978af58544f853aaef42f4a8de8c5721a4608",
+        "width": 390,
+        "height": 900
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/mcp/phone-program-detail.png",
+        "sha256": "891d9872c8853b6ee176415757940fa2350a67460a425e6e42f97128bec7e9e2",
+        "width": 390,
+        "height": 900
+      }
+    }
+  ]
+}

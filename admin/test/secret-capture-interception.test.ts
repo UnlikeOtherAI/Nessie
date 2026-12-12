@@ -201,14 +201,14 @@ const room = (overrides: Partial<ChannelRecord> = {}): ChannelRecord => ({
 }) as ChannelRecord
 
 test('only an organisation owner in an ordinary project room is offered its project', () => {
-  const owner = { viewerIsOwner: true }
+  const owner = { viewerIsOrganizationAdmin: true }
   assert.equal(secretCaptureProjectId(room(), owner), 'project-1')
   // `canManageSecretScope` refuses every other role a project write, admins too.
-  assert.equal(secretCaptureProjectId(room(), { viewerIsOwner: false }), null)
+  assert.equal(secretCaptureProjectId(room(), { viewerIsOrganizationAdmin: false }), null)
 })
 
 test('a room whose project is only where it is stored never offers it', () => {
-  const owner = { viewerIsOwner: true }
+  const owner = { viewerIsOrganizationAdmin: true }
   for (const [kind, stored] of [
     ['a DM', room({ type: 'dm' })],
     ['a group DM', room({ isGroupDm: true })],

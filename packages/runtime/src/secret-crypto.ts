@@ -66,24 +66,40 @@ const ENVELOPE_MARKER = 'nsk1'
  * when both rows live in the same Postgres table.
  */
 export const AT_REST_SECRET_PURPOSE = {
+  // A rotated agent refresh token's successor pair, for a client whose response was lost. Outside
+  // the rotation inventory: it is only read within 120 seconds of being written.
+  agentRefreshSuccessor: 'agent.refresh.successor',
   boardSourceCredential: 'board-source.credential',
   boardSourceWebhook: 'board-source.webhook',
   browserConnection: 'browser.connection',
+  // A password typed on a secure-entry card, until the worker enters it into a
+  // page. Deliberately outside the rotation inventory: rotating would open it a
+  // third way, and it lives no longer than one browser session.
+  browserSecretFill: 'browser.secret-fill',
   browserSessionCapability: 'browser.session-capability',
   commsCredential: 'comms.credential',
   // A Facebook Page's access token, shared by the Page's two Clients channels.
   commsMetaCredential: 'comms.meta.credential',
+  whatsAppSetupProof: 'comms.whatsapp.setup',
+  whatsAppCredential: 'comms.whatsapp.credential',
   // A connect session's discovered Pages and their tokens, until the person confirms.
   commsMetaDiscovery: 'comms.meta.discovery',
   dashboardCredential: 'dashboard.credential',
   executorCommand: 'executor.command',
+  // A secret a person typed to answer a coding session's request, until it is
+  // handed to the computer once. Outside the rotation inventory for the same
+  // reason as `browserSecretFill`: it lives ten minutes at most.
+  executorSessionAnswer: 'executor.session-answer',
+  kelpieJob: 'kelpie.job',
   mailboxCredential: 'mailbox.credential',
+  mailboxShare: 'mailbox.share-pending',
   localInferenceAttempt: 'local-inference.attempt',
   mcpCredential: 'mcp.credential',
   mcpOauth: 'mcp.oauth',
   productWebhook: 'product.webhook',
   pushCredential: 'push.credential',
   uoaRefresh: 'uoa.refresh',
+  uoaAssurance: 'uoa.assurance',
 } as const
 
 const keyForPurpose = (

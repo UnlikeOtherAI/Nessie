@@ -6,7 +6,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   runDeepWaterEnablementTransition,
   runWithDeepWaterTransitionLock,
-} from '../src/sections/integrations/services/deepwater-activation.js'
+} from '../src/services/deepwater-activation.js'
 
 type Deferred = {
   promise: Promise<void>

@@ -127,6 +127,23 @@ const assertChannels = async (page, viewport) => {
   }
 }
 
+const assertStarred = async (page) => {
+  for (const column of ['channels-project-channel', 'projects-second-board']) {
+    const menu = page.locator(`[data-menu-column="${column}"]`)
+    const starred = menu.locator('.sidebar-menu-group').filter({
+      has: page.locator('[data-menu-item="header"][data-menu-label="Starred"]'),
+    })
+    assert.equal(await starred.locator('[data-menu-part="star"]').count(), 0,
+      'Starred rows do not repeat the section’s star')
+    for (const row of await starred.locator('[data-menu-item="row"]').all()) {
+      await row.locator('[data-menu-part="menu"]').click()
+      const panel = page.getByRole('menu')
+      await panel.getByRole('menuitem', { name: /^(Remove star|Star)$/u }).click()
+      await panel.waitFor({ state: 'detached' })
+    }
+  }
+}
+
 const assertKeyboard = async (page) => {
   const menu = page.locator('[data-menu-column="channels-project-channel"]')
   const row = menu.locator('[data-menu-item="row"][data-menu-label="Delivery"]')
@@ -148,9 +165,13 @@ const assertKeyboard = async (page) => {
   await row.locator('[data-menu-part="menu"]').click()
   const panel = page.getByRole('menu', { name: 'Actions for Delivery' })
   await panel.getByRole('menuitem', { name: 'Project settings' }).waitFor()
-  await menu.locator('[data-menu-label="Website"] [data-menu-part="menu"]').click()
-  await page.getByRole('menu', { name: 'Actions for Website' }).waitFor()
+  const websiteMenu = menu.locator('[data-menu-label="Website"] [data-menu-part="menu"]')
+  // The shared popover consumes an outside press. Only a fresh press activates the next row.
+  await websiteMenu.click()
   await panel.waitFor({ state: 'detached' })
+  assert.equal(await websiteMenu.getAttribute('aria-expanded'), 'false')
+  await websiteMenu.click()
+  await page.getByRole('menu', { name: 'Actions for Website' }).waitFor()
   await page.keyboard.press('Escape')
   await page.getByRole('menu').waitFor({ state: 'detached' })
 }
@@ -283,6 +304,7 @@ try {
     await page.locator('[data-sidebar-menu]').first().waitFor()
 
     await assertChannels(page, viewport)
+    await assertStarred(page)
     if (!shell) {
       await assertKeyboard(page)
       await assertCollapse(page)

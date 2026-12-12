@@ -1,30 +1,96 @@
 {
+  "phoneShare": {
+    "sms": "Všichni v týmu {{team}} budou moci číst nové SMS na čísle {{number}} a odpovídat na ně. Uvidí také starší SMS s ověřenými externími odesílateli a odpovědi asistenta včetně uvedených volných termínů. Odpovědi hradí tým.",
+    "funding": "V části Správa › Telefonní čísla nastavte předplacené kredity a povolte týmu hradit odpovědi agenta. Pak to zkuste znovu.",
+    "action": "Sdílet s týmem {{team}}",
+    "consequence": "Všichni v týmu {{team}} budou moci číst dosavadní i budoucí zprávy WhatsApp na čísle {{number}}, vidět kontakty a soubory a odpovídat. Sdílená historie týmu zůstane.",
+    "private": "Vaše dřívější soukromé poznámky, koncepty a žádosti o schválení zůstanou jen vám.",
+    "sending": "Čeká se na potvrzení odeslané odpovědi. Zkuste to znovu po aktualizaci jejího stavu.",
+    "oneWay": "Potom ho už nemůžete vrátit na osobní."
+  },
+  "smsChannel": {
+    "choose": "Vyberte číslo",
+    "unavailable": "Toto číslo není dostupné.",
+    "privateHistory": "Zprávy, které napíšete v těchto konverzacích, zůstanou v Nessie.",
+    "empty": "Zatím žádné SMS.",
+    "more": "Zobrazit starší konverzace"
+  },
+  "whatsappSetup": {
+    "description": "Přijímejte zprávy a odpovídejte do 24 hodin.",
+    "meta": "Pokračovat přes Meta",
+    "checking": "Ověřujeme vaše číslo pro WhatsApp…",
+    "number": "Číslo končící na {{digits}}",
+    "pin": "PIN pro WhatsApp",
+    "pinHelp": "Zadejte šestimístný PIN čísla. Pokud ho číslo ještě nemá, zvolte si ho nyní.",
+    "pinMismatch": "PIN neodpovídá tomuto číslu. Můžete ho obnovit ve Správci WhatsAppu.",
+    "pinRequired": "Zadejte šestimístný PIN pro registraci čísla.",
+    "manager": "Otevřít Správce WhatsAppu",
+    "limited": "Příliš mnoho pokusů. Zkuste to později.",
+    "finishing": "Dokončujeme nastavení. Zkuste to znovu pro ověření čísla a dokončení připojení.",
+    "expired": "Platnost přihlášení vypršela. Přihlaste se znovu přes Meta.",
+    "duplicate": "Toto číslo už je připojené k Nessie.",
+    "member": "Číslo může připojit pouze stávající člen týmu.",
+    "unavailable": "Číslo se nepodařilo ověřit. Přihlaste se znovu přes Meta.",
+    "retry": "Zkusit znovu"
+  },
+  "audience": {
+    "question": "Pro koho je to?",
+    "personal": "Osobní",
+    "team": "Týmový",
+    "personalHint": "Zprávy můžete číst a odpovídat na ně jen vy.",
+    "teamHint": "Zprávy mohou číst a odpovídat na ně všichni v týmu {{team}}.",
+    "back": "Zpět",
+    "connectPersonal": "Připojit pro mě",
+    "connectTeam": "Připojit pro tým {{team}}",
+    "onlyYou": "Jen vy",
+    "sharedWithTeam": "Sdíleno s týmem {{team}}",
+    "shareTitle": "Sdílet {{address}} s týmem {{team}}?",
+    "cancel": "Zrušit"
+  },
   "navigation": {
+    "businesses": "Firmy",
+    "locations": "Místa",
     "section": "Klienti",
+    "campaigns": "Kampaně",
+    "performance": "Výkon",
+    "newsletter": "Newsletter",
     "inbox": "Doručené",
     "mailboxes": "Poštovní schránky",
+    "connectMailbox": "Připojit schránku",
+    "connectFirstMailbox": "Připojte první schránku",
+    "mailboxesAll": "Všechny",
     "settings": "Nastavení",
     "crmSettings": "Záznamy zákazníků",
     "dashboard": "Přehled",
     "contacts": "Kontakty",
+    "people": "Lidé",
+    "unlinked": "Zatím nejsou v CRM",
     "teams": "Týmy",
     "accounts": "Účty",
-    "contactsAll": "Všechny",
     "mergeSuggestions": "Návrhy sloučení",
     "lifecycle": "Životní cyklus",
-    "crmRecords": "Záznamy CRM"
+    "businessesAll": "Všechny",
+    "lists": "Seznamy",
+    "signupForms": "Přihlašovací formuláře",
+    "contactForms": "Kontaktní formuláře",
+    "tasks": "Úkoly",
+    "outreach": "Oslovení",
+    "outreachRows": {
+      "batches": "Rozesílky",
+      "templates": "Šablony"
+    }
   },
   "accounts": {
     "title": "Kanály",
     "loading": "Načítání kanálů…",
     "error": "Kanály se nepodařilo načíst.",
-    "empty": "Nejsou připojeny žádné sdílené kanály.",
+    "empty": "Zatím žádné kanály.",
     "chooseMailbox": "Vyberte schránku",
     "enrollConsequence": "Přidáním této schránky zpřístupníte historii sdílených zpráv členům týmu. Osobní pošta zůstane soukromá.",
     "enroll": "Přidat schránku",
     "enrollError": "Schránku se nepodařilo přidat.",
     "select": "Vyberte kanál",
-    "access": "Lidé s přístupem",
+    "access": "Kdo může odpovídat",
     "grantsError": "Přístupy se nepodařilo načíst.",
     "grantsLoading": "Načítání přístupů…",
     "roles": {
@@ -32,17 +98,18 @@
       "manager": "Správce"
     },
     "remove": "Odebrat",
-    "addPerson": "Vyberte osobu",
+    "addPerson": "Přidat osobu",
     "grantRole": "Role",
     "addAccess": "Přidat přístup",
     "morePeople": "Další lidé",
-    "monitor": "Dohled nad doručenými",
-    "chooseMonitor": "Vyberte dohlížející osobu",
+    "monitor": "Příchozí poštu čte jako",
+    "chooseMonitor": "Vyberte osobu",
     "changeError": "Změnu se nepodařilo uložit.",
     "activateTitle": "Začít odesílat z Nessie",
     "activateHelp": "Potvrďte, kdy předchozí odesílatel skončil, a zaznamenejte předání. Nessie před aktivací ověří připravenost účtu.",
     "priorSenderStopped": "Předchozí odesílatel skončil",
     "handoverReference": "Odkaz na předání",
+    "handoverReferenceTooShort": "Zadejte alespoň 8 znaků.",
     "activate": "Aktivovat odesílání",
     "activateError": "Odesílání se nepodařilo aktivovat. Zkontrolujte účet, dohled a předání.",
     "historyIncomplete": "Synchronizace historie stále probíhá.",
@@ -77,19 +144,35 @@
       "action": "Přidat kanál",
       "title": "Přidat kanál",
       "meta": "Facebook a Instagram",
-      "metaDescription": "Zprávy odeslané na vaši facebookovou stránku a instagramový účet",
+      "metaDescription": "Zprávy na vaši facebookovou stránku a instagramový účet.",
       "metaNotConfigured": "Facebook a Instagram zatím na tomto serveru Nessie nejsou nastavené.",
       "metaOpening": "Otevírá se Facebook…",
       "metaFailed": "Facebook se nepodařilo kontaktovat. Zkuste to za chvíli znovu.",
-      "mailbox": "Sdílená schránka",
-      "mailboxDescription": "E-maily ze schránky, kterou sdílí váš tým",
-      "mailboxUnavailable": "Nejprve připojte sdílenou schránku ve firemních propojeních",
+      "mailbox": "E-mail",
+      "mailboxDescription": "E-maily na vaši vlastní adresu nebo na adresu, kterou sdílí váš tým.",
+      "mailboxUnavailable": "Váš tým zatím nemá žádnou sdílenou e-mailovou adresu.",
       "mailboxLabel": "Schránka",
-      "mailboxOption": "{{label}} · {{address}}"
+      "mailboxOption": "{{label}} · {{address}}",
+      "lead": "Kam vám zákazníci píší? Každý kanál přináší své zprávy do Schránky.",
+      "whatsapp": "WhatsApp",
+      "whatsappDescription": "Zprávy na vaše číslo WhatsApp Business.",
+      "whatsappUnavailable": "Zatím není k dispozici.",
+      "connect": "Připojit",
+      "mailboxChoose": "Vybrat schránku",
+      "mailboxConnect": "Přidat e-mailovou adresu",
+      "sms": "SMS",
+      "smsDescription": "SMS na vaše vlastní mobilní číslo nebo na číslo, ze kterého odesílá váš tým.",
+      "smsAction": "Telefonní čísla",
+      "web": "Webový chat",
+      "webDescription": "Chatová bublina na vašem vlastním webu. Návštěvníci vám sem píší; vy odpovídáte ze Schránky, nebo to necháte na agentovi.",
+      "webAction": "Přidat webový chat",
+      "webAdminOnly": "Kanály přidává administrátor.",
+      "metaAdminOnly": "Facebook a Instagram připojuje vlastník nebo administrátor organizace."
     },
     "channelState": {
       "connected": "Připojeno",
       "read_only": "Pouze pro čtení",
+      "finishing_setup": "Dokončuje se nastavení",
       "needs_reconnecting": "Je třeba znovu připojit",
       "disconnected": "Odpojeno"
     },
@@ -97,6 +180,15 @@
       "needsReconnecting": "Facebook přestal přijímat přístup Nessie k tomuto účtu. Nové zprávy nepřicházejí.",
       "askAdministrator": "Požádejte administrátora, aby ho znovu připojil.",
       "reconnect": "Znovu připojit"
+    },
+    "whatsapp": {
+      "finishing": "Nastavení není dokončené. Odpovědi a agenti zůstanou vypnutí, dokud WhatsApp toto číslo nepotvrdí.",
+      "finishSetup": "Dokončit nastavení",
+      "needsReconnecting": "WhatsApp přestal přijímat přístup Nessie k tomuto číslu. Odpovědi jsou pozastavené, dokud ho znovu nepřipojíte."
+    },
+    "sharedMail": {
+      "needsReconnecting": "Nessie nemůže tuto poštu číst ani odesílat, dokud její vlastník znovu nepřipojí účet Google, ze kterého ji sdílel.",
+      "askOwner": "Požádejte toho, kdo ji sdílel, aby ji znovu připojil."
     },
     "metaHealth": {
       "title": "Příchozí zprávy",
@@ -138,6 +230,26 @@
       "title": "Odpojit {{label}}?",
       "body": "Nessie přestane pro {{label}} přijímat a odesílat zprávy. Konverzace, které už jsou v Doručených, zůstanou.",
       "error": "Kanál se nepodařilo odpojit. Zkuste to znovu."
+    },
+    "emptyHelp": "Kanál je adresa, na kterou zákazníci píší. Přidejte jeden a jeho zprávy přijdou do Schránky Klientů.",
+    "priorSenderStoppedHelp": "Kdy přestal z této schránky odpovídat váš dřívější helpdesk nebo poštovní program, aby nikdo nedostal dvě odpovědi.",
+    "handoverReferenceHelp": "Poznámka pro záznam: kdo přechod schválil, nebo číslo tiketu. Nejméně 8 znaků.",
+    "monitorHelp": "Nessie čte sdílenou schránku s přístupem této osoby. Vyberte někoho, kdo v týmu zůstává.",
+    "accessHelp": "Odpovídající čtou a odpovídají. Správci navíc mění, kdo má přístup a jak je kanál nastavený.",
+    "choosePerson": "Vyberte osobu",
+    "webNoSite": "Zatím žádný web",
+    "webWaiting": "Čeká na kód na vašem webu",
+    "webLive": "Živě",
+    "websites": {
+      "title": "Weby",
+      "seen": "Přihlašovací formulář · naposledy {{when}}",
+      "seenContact": "Kontaktní formulář · naposledy {{when}}"
+    },
+    "rename": {
+      "title": "Přejmenovat kanál",
+      "name": "Název",
+      "help": "Pod tímto názvem váš tým v Klientech uvidí adresu {{address}}. Adresa se nemění a heslo i přihlášení zůstávají u Googlu.",
+      "failed": "Kanál se nepodařilo přejmenovat. Zkuste to znovu."
     }
   },
   "sync": {
@@ -162,7 +274,10 @@
     "allStates": "Všechny stavy",
     "open": "Otevřené",
     "stateButton": "Stav: {{state}}",
-    "endpointOption": "{{provider}} · {{label}}"
+    "endpointOption": "{{provider}} · {{label}}",
+    "listSummary": "{{state}}, {{order}}",
+    "listButton": "Zobrazit: {{state}}, řazení {{order}}",
+    "unreplied": "Bez odpovědi"
   },
   "states": {
     "needs_reply": "Čeká na odpověď",
@@ -181,7 +296,89 @@
     "accountUnavailable": "Účet není dostupný",
     "selectConversation": "Vyberte konverzaci",
     "resize": "Změnit šířku seznamu konverzací",
-    "agentNeedsHelp": "{{agent}} žádá o pomoc"
+    "agentNeedsHelp": "{{agent}} žádá o pomoc",
+    "noChannels": "Zatím není připojený žádný kanál. Jakmile bude, zprávy od zákazníků přijdou sem.",
+    "noChannelsAction": "Přidat kanál",
+    "noChannelsAskAdmin": "Požádejte administrátora, aby jeden přidal.",
+    "nothingWaiting": "Nic nečeká. Nové zprávy na vašich kanálech se objeví tady.",
+    "unread_one": "{{count}} nepřečtená zpráva",
+    "unread_few": "{{count}} nepřečtené zprávy",
+    "unread_other": "{{count}} nepřečtených zpráv",
+    "unread": "{{count}} nepřečtených zpráv",
+    "stageTitle": "Fáze životního cyklu: {{stage}}",
+    "stageError": "Fázi se nepodařilo načíst ze zákaznických záznamů. Odeberte filtr fáze, nebo to zkuste za minutu znovu.",
+    "attachmentPreview": "({{label}})",
+    "refreshFailed": "Konverzace se nepodařilo obnovit. Zobrazuje se naposledy načtený seznam.",
+    "channelSettings": "Nastavení kanálu"
+  },
+  "crmSuggestions": {
+    "found": "Nalezeno v této zprávě",
+    "folded": {
+      "details": "{{count}} údajů přidáno",
+      "details_one": "{{count}} údaj přidán",
+      "details_few": "{{count}} údaje přidány",
+      "details_other": "{{count}} údajů přidáno",
+      "added": "{{count}} přidáno",
+      "added_one": "{{count}} přidán",
+      "added_few": "{{count}} přidány",
+      "added_other": "{{count}} přidáno",
+      "notAdded": "{{count}} nepřidáno",
+      "notAdded_one": "{{count}} nepřidán",
+      "notAdded_few": "{{count}} nepřidány",
+      "notAdded_other": "{{count}} nepřidáno"
+    },
+    "show": "Zobrazit",
+    "hide": "Skrýt",
+    "describe": {
+      "person": "nová osoba",
+      "personAt": "nová osoba ve firmě {{company}}",
+      "possiblePerson": "možná nová osoba",
+      "cc": "v kopii",
+      "business": "nová firma",
+      "location": "nová adresa",
+      "locationFor": "nová adresa firmy {{company}}",
+      "ownerPhone": "číslo pro {{name}}",
+      "ownerEmail": "e-mail pro {{name}}",
+      "ownerOther": "kontaktní údaj pro {{name}}",
+      "whosePhone": "čí je to číslo?",
+      "whoseEmail": "čí je to e-mail?",
+      "whoseOther": "komu patří?",
+      "newPhone": "nové číslo",
+      "newEmail": "nový e-mail",
+      "newOther": "nový kontaktní údaj"
+    },
+    "whose": {
+      "phone": "Čí je číslo {{value}}?",
+      "email": "Čí je e-mail {{value}}?",
+      "other": "Komu patří {{value}}?"
+    },
+    "add": "Přidat",
+    "addTo": "Přidat k {{name}}",
+    "someoneElse": "Někdo jiný…",
+    "dismiss": "Zamítnout {{name}}",
+    "confirm": "Potvrdit",
+    "added": "{{name}} · přidáno",
+    "notConfirmed": "{{name}} · přidání se nepodařilo ověřit",
+    "openRecords": "Otevřít záznamy",
+    "findPerson": "Najít mezi lidmi",
+    "nameLabel": "Jméno",
+    "targetLoading": "Načítání záznamů…",
+    "targetFailed": "Záznamy se nepodařilo načíst.",
+    "targetUnavailable": "Není ke komu tento údaj přidat",
+    "reason": {
+      "crmNotConfigured": "Připojte CRM, abyste to mohli přidat",
+      "noAccess": "K přidání nemáte přístup",
+      "unsupported": "Sem to přidat nelze",
+      "confirmationPending": "Potvrzuje to někdo jiný",
+      "crmChanged": "CRM se změnilo",
+      "lookupUnavailable": "Nepodařilo se ověřit, zda je e-mail nový",
+      "inProgress": "Přidává se z jiné zprávy"
+    },
+    "saveFailed": "Nepodařilo se uložit. Zkuste to znovu.",
+    "checkDeferred": "Nové údaje o klientovi zatím nebylo možné zkontrolovat",
+    "retry": "Zkusit znovu",
+    "recheck": "Zkontrolovat znovu",
+    "retryFailed": "Opakování se nezdařilo. Zkuste to znovu."
   },
   "reader": {
     "title": "Konverzace",
@@ -197,13 +394,13 @@
     "earlierMessages": "Starší zprávy",
     "historyLoading": "Načítání starších zpráv…",
     "historyError": "Starší zprávy se nepodařilo načíst. Zkuste to znovu.",
-    "internalNote": "Interní poznámka",
+    "internalNote": "Poznámka",
     "notePlaceholder": "Napište poznámku pro tým",
     "addNote": "Přidat poznámku",
     "composerMode": "Typ zprávy",
     "reply": "Odpověď",
     "replyAccount": "Účet pro odpověď",
-    "replyPlaceholder": "Napište odpověď zákazníkovi",
+    "replyPlaceholder": "Napište odpověď…",
     "noReplyTarget": "Není k dispozici zpráva zákazníka, na kterou lze odpovědět",
     "replySent": "Odpověď byla odeslána.",
     "replyChanged": "Konverzace se změnila. Před dalším odesláním zkontrolujte poslední zprávu.",
@@ -218,7 +415,11 @@
       "dispatching": "Odesílá se",
       "sent": "Odesláno",
       "delivery_unknown": "Doručení nepotvrzeno",
-      "failed": "Odeslání selhalo"
+      "failed": "Odeslání selhalo",
+      "sentAt": "Odesláno {{time}}",
+      "sentNoReceipt": "Odesláno {{time}} · e-mail doručení nepotvrzuje",
+      "deliveredAt": "Doručeno {{time}}",
+      "readAt": "Zobrazeno {{time}}"
     },
     "resolve": "Vyřešit",
     "assignToMe": "Přiřadit mně",
@@ -226,6 +427,7 @@
     "replyFirst": "Nejdřív zákazníkovi odpovězte, nebo u jeho zprávy označte, že odpověď není potřeba.",
     "stateMenu": "Změnit stav",
     "waitingFor": "čeká {{wait}}",
+    "lastActive": "Naposledy aktivní {{time}}",
     "more": "Další akce",
     "copyLink": "Kopírovat odkaz",
     "linkCopied": "Odkaz zkopírován",
@@ -237,12 +439,15 @@
     "needsReconnecting": "Facebook přestal přijímat přístup Nessie k tomuto kanálu, takže odpověď nebyla odeslána. Aby bylo možné odpovídat, kanál znovu připojte.",
     "recipientUnavailable": "Tento člověk teď nemůže z tohoto účtu přijímat zprávy. Možná účet zablokoval nebo zrušil svůj vlastní.",
     "replyUnavailable": "Z tohoto kanálu teď Nessie nemůže odesílat odpovědi. Koncept zůstává uložený.",
-    "openChannel": "Otevřít kanál"
+    "openChannel": "Otevřít kanál",
+    "filesUnavailable": "Jeden ze souborů už nelze odeslat. Odeberte ho a přiložte znovu.",
+    "filesTooLarge": "Soubory jsou dohromady příliš velké. Pošlete jich méně nebo menší.",
+    "filesUnsupported": "Tento kanál posílá jen text. Odeberte soubory a odpověď odešlete."
   },
   "messages": {
     "inbound": "Zákazník",
     "outbound": "Odpověď",
-    "note": "Interní poznámka",
+    "note": "Poznámka",
     "unknownAuthor": "Neznámý odesílatel",
     "unsent": "Odeslání této zprávy bylo zrušeno.",
     "sentFrom": "Odesláno z aplikace {{provider}}",
@@ -256,24 +461,44 @@
     }
   },
   "menu": {
+    "addContact": "Přidat kontakt",
     "openCount_one": "{{count}} otevřená konverzace",
     "openCount_few": "{{count}} otevřené konverzace",
     "openCount_other": "{{count}} otevřených konverzací",
     "openCount": "{{count}} otevřených konverzací",
-    "contactCount_one": "{{count}} kontakt",
-    "contactCount_few": "{{count}} kontakty",
-    "contactCount_other": "{{count}} kontaktů",
-    "contactCount": "{{count}} kontaktů",
     "suggestionCount_one": "{{count}} otevřený návrh sloučení",
     "suggestionCount_few": "{{count}} otevřené návrhy sloučení",
     "suggestionCount_other": "{{count}} otevřených návrhů sloučení",
     "suggestionCount": "{{count}} otevřených návrhů sloučení",
+    "unlinkedCount_one": "{{count}} kontakt zatím není v CRM",
+    "unlinkedCount_few": "{{count}} kontakty zatím nejsou v CRM",
+    "unlinkedCount_other": "{{count}} kontaktů zatím není v CRM",
+    "unlinkedCount": "{{count}} kontaktů zatím není v CRM",
     "stageCount_one": "{{count}} zákazník v této fázi",
     "stageCount_few": "{{count}} zákazníci v této fázi",
     "stageCount_other": "{{count}} zákazníků v této fázi",
     "stageCount": "{{count}} zákazníků v této fázi",
     "expand": "Rozbalit {{name}}",
-    "collapse": "Sbalit {{name}}"
+    "collapse": "Sbalit {{name}}",
+    "attentionCount": "Nové konverzace vyžadující pozornost: {{count}}",
+    "reorderMailbox": "Přesunout {{label}}",
+    "onlyYou": "Jen vy",
+    "sharedMailboxTeam": "Sdíleno s týmem {{team}}",
+    "teamMailbox": "Týmová schránka",
+    "reorderInstructions": "Stisknutím mezerníku vyberte schránku, šipkami ji přesuňte a mezerníkem ji umístěte. Klávesou Escape přesun zrušíte.",
+    "reorderPosition": "{{label}}, pozice {{position}} z {{total}}.",
+    "reorderCancelled": "Přesun schránky {{label}} zrušen.",
+    "expandPeople": "Zobrazit fáze životního cyklu",
+    "collapsePeople": "Skrýt fáze životního cyklu",
+    "addContacts": "Přidat kontakty",
+    "newList": "Nový seznam",
+    "contactsMenu": "Přidat do Kontaktů",
+    "deleteList": "Smazat seznam",
+    "listMenu": "Další možnosti pro {{name}}",
+    "listCount_one": "{{count}} kontakt v tomto seznamu",
+    "listCount_few": "{{count}} kontakty v tomto seznamu",
+    "listCount_other": "{{count}} kontaktů v tomto seznamu",
+    "listCount": "{{count}} kontaktů v tomto seznamu"
   },
   "chips": {
     "label": "Aktivní filtry",
@@ -286,15 +511,16 @@
     "accountUnknown": "Jeden účet",
     "search": "Hledání: {{query}}",
     "contact": "Kontakt: {{name}}",
-    "contactUnknown": "Jeden kontakt"
+    "contactUnknown": "Jeden kontakt",
+    "stage": "Fáze: {{name}}",
+    "stageUnknown": "Jedna fáze"
   },
   "dashboard": {
     "title": "Přehled",
     "allTeams": "Všechny týmy",
     "teamLabel": "Tým",
     "chooseTeam": "Vyberte tým",
-    "lastUpdated": "Naposledy aktualizováno {{time}}",
-    "timeZone": "Časové pásmo · {{zone}} ({{offset}})",
+    "lastUpdated": "Aktualizováno {{time}}",
     "updatedLabel": "Naposledy aktualizováno",
     "refresh": "Obnovit",
     "refreshing": "Obnovuji…",
@@ -308,7 +534,9 @@
       "unavailable": "Fáze životního cyklu teď nejsou z {{provider}} dostupné",
       "retry": "Zkusit znovu",
       "loading": "Načítám fáze životního cyklu…",
-      "error": "Fáze životního cyklu se nepodařilo načíst."
+      "error": "Fáze životního cyklu se nepodařilo načíst.",
+      "refreshFailed": "Fáze se nepodařilo obnovit.",
+      "denied": "K těmto fázím nemáte přístup."
     },
     "inbox": {
       "title": "Doručené",
@@ -319,7 +547,6 @@
         "unassigned": "Nepřiřazené"
       },
       "empty": "Žádné otevřené konverzace",
-      "connect": "Připojit kanál",
       "viewAll": "Zobrazit vše",
       "waiting": "Čeká na odpověď od {{date}}",
       "customerWroteLast": "Naposledy psal zákazník",
@@ -337,6 +564,8 @@
         "away": "Pryč",
         "offline": "Offline"
       },
+      "since": "Od {{time}}",
+      "stateSince": "{{state}} od {{time}}",
       "open_one": "{{count}} otevřená konverzace",
       "open_few": "{{count}} otevřené konverzace",
       "open_other": "{{count}} otevřených konverzací",
@@ -365,14 +594,18 @@
     }
   },
   "providers": {
+    "apple_business": "Apple Messages for Business",
     "email": "E-mail",
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",
     "facebook": "Facebook",
     "customer": {
       "facebook": "Zákazník z Facebooku",
-      "instagram": "Zákazník z Instagramu"
-    }
+      "instagram": "Zákazník z Instagramu",
+      "web": "Návštěvník webu"
+    },
+    "sms": "SMS",
+    "web": "Webový chat"
   },
   "sort": {
     "label": "Řazení konverzací",
@@ -391,18 +624,24 @@
     "needsReply": "Potřebuje odpověď",
     "copyText": "Kopírovat text",
     "messageActions": "Akce zprávy",
-    "noteLabel": "Interní poznámka · {{author}} · {{time}}"
+    "noteLabel": "Poznámka · {{author}} · {{time}}"
   },
   "composer": {
     "fromTo": "Od {{from}} → {{to}}",
     "chooseStream": "Odpovědět z: {{current}}",
-    "replyPlaceholderSlash": "Napište odpověď… Napište / pro uložené odpovědi",
     "savedReplies": "Uložené odpovědi",
     "noteHint": "Uvidí to jen váš tým",
     "send": "Odeslat",
     "windowClosed": "Meta umožňuje odpovědět jen do 24 hodin od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
     "windowClosedExtended": "Meta umožňuje odpovědět jen do 7 dnů od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
-    "counter": "{{used}} / {{max}}"
+    "counter": "{{used}} / {{max}}",
+    "attachFiles": "Přiložit soubory",
+    "draftWithAi": "Navrhnout s AI",
+    "drafting": "Připravuji návrh…",
+    "emailDraft": "Návrh e-mailu",
+    "aiEmailError": "E-mail se nepodařilo navrhnout. Zkuste to znovu.",
+    "sentIn": "Odpovědi se odesílají v jazyce {{language}}",
+    "templateFields": "Před odesláním doplňte: {{fields}}."
   },
   "connect": {
     "title": "Připojit Facebook a Instagram",
@@ -457,14 +696,16 @@
     "error": "Agenty se nepodařilo načíst.",
     "empty": "Na tomto kanálu zatím neodpovídá žádný agent.",
     "modes": {
+      "read": "Pouze čte",
       "on_request": "Pomáhá na požádání",
       "draft": "Připravuje koncepty ke schválení",
       "auto": "Odpovídá automaticky"
     },
     "modeHelp": {
+      "read": "Čte konverzace, K odeslání a oslovení na tomto kanálu. Nikdy neodpovídá, nepíše koncepty ani nepřipravuje zprávy.",
       "on_request": "Čte a připravuje koncepty, když ho někdo požádá. Cokoli odešle, schvaluje člověk.",
       "draft": "Na každou novou zprávu připraví koncept odpovědi. Každý schvaluje člověk.",
-      "auto": "Na nové zprávy odpovídá sám. Když si neví rady, předá konverzaci člověku."
+      "auto": "Na nové zprávy odpovídá sám."
     },
     "roleFor": "Role pro {{agent}}",
     "unauthorized": "Pozastaveno: osoba, která tuto roli nastavila, už tento kanál nespravuje.",
@@ -481,7 +722,30 @@
     "accessUnavailable": "Na tento kanál nelze přidat agenty.",
     "changeError": "Změnu se nepodařilo uložit. Zkuste to znovu.",
     "openActivity": "Otevřít aktivitu agentů",
-    "anAgent": "Agent"
+    "anAgent": "Agent",
+    "questionChannelFor": "Zeptat se kolegů v · {{agent}}",
+    "questionOff": "Neptat se v projektovém kanálu",
+    "questionHelp": "Kolegové mohou sdílet odpověď pro uvedeného zákazníka. Sdílením povolí agentovi odpovědět s použitím této odpovědi bez dalšího stisknutí Odeslat.",
+    "questionOpen": "Otevřít kanál pro dotazy",
+    "questionUnavailable": "Uložený kanál pro dotazy už není dostupný.",
+    "questionToolDisabled": "Dotazy kolegům jsou pro tohoto agenta vypnuté. Zapněte nástroj pro dotazy v",
+    "questionTools": "Nástrojích agenta",
+    "emailIntro": "Agenti připravují odpovědi pro {{label}}. Navržené e-maily zkontrolujte a odešlete sami.",
+    "emailModes": {
+      "read": "Pouze čte",
+      "on_request": "Na požádání",
+      "draft": "Koncept"
+    },
+    "emailModeHelp": {
+      "read": "Čte poštu tohoto účtu a to, co se z ní připravuje. Nikdy neodpovídá ani nepíše koncepty.",
+      "on_request": "Čte a připravuje koncepty na požádání. E-mail zkontrolujte a sami stiskněte Odeslat.",
+      "draft": "Připravuje odpovědi na nové zprávy. Každý e-mail zkontrolujte a sami stiskněte Odeslat."
+    },
+    "instructions": {
+      "label": "Pokyny pro odpovědi zákazníkům v tomto kanálu",
+      "placeholder": "Například: odpovídejte stručně a vlídně. Když se někdo ptá na ceny pro více než deset lidí, nabídněte hovor.",
+      "help": "Agent je dostane, když přijde zpráva od zákazníka, odděleně od toho, co zákazník napsal. Nejvýše 4 000 znaků."
+    }
   },
   "agentLine": {
     "on": "Automatické odpovědi zapnuté · {{agent}}",
@@ -500,7 +764,18 @@
     "openChannel": "Otevřít kanál",
     "activity": "Aktivita agenta",
     "noResponder": "Na tomto kanálu už neodpovídá žádný agent, takže automatické odpovědi nelze obnovit.",
-    "changed": "Konverzace se změnila. Zkontrolujte poslední zprávu a zkuste to znovu."
+    "changed": "Konverzace se změnila. Zkontrolujte poslední zprávu a zkuste to znovu.",
+    "languageRequired": "Tento zákazník vyžaduje operátora, který mluví jedním z jeho jazyků.",
+    "emailOnRequest": "{{agent}} připravuje koncepty na požádání · Odeslat stiskne člověk",
+    "emailOnDraft": "{{agent}} připravuje koncepty · Odeslat stiskne člověk",
+    "emailWorking": "{{agent}} připravuje koncept e-mailu…",
+    "emailAwaitingApproval": "{{agent}} připravil e-mail ke kontrole a odeslání",
+    "emailPausedByPerson": "Příprava konceptů pozastavena",
+    "emailPausedLimit": "Příprava konceptů pozastavena",
+    "emailLimitDetail": "Obnovení připraví nové koncepty. Každý e-mail stále odesílá člověk tlačítkem Odeslat.",
+    "emailPausedAuthority": "Příprava konceptů pozastavena: žádný správce tohoto účtu agenta nepověřil",
+    "emailResume": "Obnovit přípravu konceptů",
+    "emailNoResponder": "Pro tento účet už žádný agent koncepty nepřipravuje, takže přípravu nelze obnovit."
   },
   "attachments": {
     "image": "Fotka",
@@ -513,7 +788,14 @@
     "story_reply": "Odpověď na příběh",
     "reel": "Reel",
     "unsupported": "Příloha",
-    "openToView": "Zobrazíte je v aplikaci {{provider}}"
+    "openToView": "Zobrazíte je v aplikaci {{provider}}",
+    "openNamed": "Otevřít {{name}}",
+    "playNamed": "Přehrát {{name}}",
+    "downloadNamed": "Stáhnout {{name}}",
+    "download": "Stáhnout",
+    "fetching": "Načítáme soubor…",
+    "failed": "Soubor se nepodařilo načíst",
+    "retry": "Zkusit znovu"
   },
   "window": {
     "byToday": "Lhůta pro odpověď: dnes {{time}}",
@@ -525,5 +807,499 @@
     "within_other": "Odpovězte do {{count}} minut",
     "personOnly": "Odpovědět teď může jen člověk — agenti už ne.",
     "within": "Odpovězte do {{count}} minut"
+  },
+  "setup": {
+    "intro": {
+      "title": "Klienti",
+      "lead": "Každá konverzace se zákazníkem na jednom místě, odpovídá váš tým nebo vaši agenti.",
+      "inbox": {
+        "title": "Jedna schránka",
+        "body": "Zprávy z e-mailu, Facebooku, Instagramu, SMS a WhatsAppu přicházejí společně, každá s celou historií toho, kdo píše."
+      },
+      "agents": {
+        "title": "Agenti, kteří odpovídají",
+        "body": "Agenti používají dokumenty a uložené odpovědi vašeho týmu k pomoci na požádání nebo k přípravě odpovědí. E-mail vždy čeká na člověka, který stiskne Odeslat; na jiných kanálech můžete povolit automatické odpovědi."
+      },
+      "records": {
+        "title": "S kým mluvíte",
+        "body": "Kontakty, firmy a fáze obchodního procesu uložené v DeepCRM a automaticky propojené s vaším týmem."
+      },
+      "trial": "Vyzkoušet Klienty měsíc zdarma",
+      "back": "Zpět",
+      "trialNote": "První měsíc je zdarma. Nic se neúčtuje, dokud si nevyberete plán."
+    },
+    "guide": {
+      "lead": "Připojte kanál a určete, kdo odpovídá.",
+      "channel": {
+        "title": "Připojte kanál",
+        "body": "Kanál je adresa, na kterou zákazníci píší: sdílená schránka, vaše facebooková stránka a instagramový účet, SMS číslo nebo WhatsApp číslo. Jeho zprávy přistávají ve Schránce.",
+        "add": "Přidat kanál",
+        "askAdmin": "Kanály přidává administrátor. Požádejte svého, aby jeden připojil.",
+        "mailboxFirst": "Pro e-mail nejdřív připojte sdílenou schránku v",
+        "companyConnections": "Firemní připojení",
+        "webWaiting": "{{label}} čeká na svůj kód na vašem webu.",
+        "webFinish": "Dokončit nastavení"
+      },
+      "answer": {
+        "title": "Rozhodněte, kdo odpovídá",
+        "body": "Lidé odpovídají z doručené pošty. Agenti mohou připravit e-mailové odpovědi ke kontrole a odeslání člověkem; na jiných kanálech můžete povolit i automatické odpovědi.",
+        "open": "Zvolit, kdo odpovídá na {{channel}}",
+        "docs": "Napsat, co mají agenti vědět",
+        "replies": "Uložené odpovědi",
+        "perChannel": "Tohle zvolíte u každého kanálu, jakmile je připojený.",
+        "services": "Pokud má agent zkontrolovat objednávku nebo vytvořit rezervaci, nastavte na kanálu službu. Každá služba smí používat jen aplikaci, týmový prohlížeč nebo kalendář, který vyberete."
+      }
+    },
+    "help": {
+      "what": {
+        "title": "K čemu Klienti slouží",
+        "body": "Konverzace se zákazníky ze všech kanálů, lidé a firmy za nimi a agenti, kteří pomáhají odpovídat."
+      },
+      "who": {
+        "title": "Kdo co dělá",
+        "body": "Správci připojují kanály. DeepCRM uchovává zákaznické záznamy týmu. Členové týmu odpovídají, přiřazují a řeší konverzace; agenti používají oprávnění nastavená pro jednotlivé kanály."
+      },
+      "terms": {
+        "title": "Co znamenají slova",
+        "channel": {
+          "term": "Kanál",
+          "meaning": "adresa, na kterou zákazníci píší, připojená k Nessie."
+        },
+        "inbox": {
+          "term": "Schránka",
+          "meaning": "každá otevřená konverzace na vašich kanálech."
+        },
+        "mine": {
+          "term": "Moje",
+          "meaning": "konverzace přiřazené vám."
+        },
+        "unassigned": {
+          "term": "Nepřiřazené",
+          "meaning": "konverzace, které si ještě nikdo nevzal."
+        },
+        "contact": {
+          "term": "Lidé",
+          "meaning": "všichni ve vašem CRM, s e-maily a čísly, ze kterých píšou."
+        },
+        "records": {
+          "term": "Zatím nejsou v CRM",
+          "meaning": "někdo, kdo napsal na kanál, ale ve vašem CRM zatím nemá osobu."
+        },
+        "business": {
+          "term": "Firma",
+          "meaning": "společnost, které prodáváte: potenciální nebo stávající klient."
+        },
+        "location": {
+          "term": "Pobočka",
+          "meaning": "místo, které firma má: obchod, kancelář, provozovna."
+        },
+        "lifecycle": {
+          "term": "Obchodní cyklus",
+          "meaning": "fáze, ve které člověk je, od zájemce po klienta, tak jak ji pojmenovává vaše CRM."
+        },
+        "mergeSuggestions": {
+          "term": "Návrhy sloučení",
+          "meaning": "dva kontakty, které můžou být tatáž osoba."
+        },
+        "savedReplies": {
+          "term": "Uložené odpovědi",
+          "meaning": "krátké odpovědi, které tým používá opakovaně. V odpovědi napište / a vložíte ji."
+        },
+        "mailboxes": {
+          "term": "Schránky",
+          "meaning": "schránka připojená jako vy, kterou tu čtete a odpovídáte sami za sebe. Kanály sdílené týmem jsou ve Schránce."
+        }
+      }
+    }
+  },
+  "newSms": {
+    "open": "Nová SMS",
+    "title": "Napsat zákazníkovi SMS",
+    "from": "Odesílatel",
+    "to": "Mobilní číslo",
+    "toHelp": "Včetně předvolby země, například +420 777 123 456.",
+    "message": "Zpráva",
+    "messageHelp": "Odejde z čísla týmu a hradí se z jeho předplacených kreditů. Konverzace bude vaše.",
+    "send": "Odeslat",
+    "cancel": "Zrušit",
+    "addressInvalid": "Zadejte číslo s předvolbou země, začínající znakem +.",
+    "noCredit": "Tým nemá na tuto zprávu dost předplaceného kreditu. Doplňte kredit a zkuste to znovu.",
+    "billingUnavailable": "Předplacené SMS nejsou na tomto serveru Nessie nastavené, nic nebylo odesláno.",
+    "unavailable": "Toto číslo teď na tento cíl odesílat nemůže, nic nebylo odesláno.",
+    "failed": "SMS se nepodařilo odeslat. Zkuste to znovu.",
+    "existingSaved": "S tímto zákazníkem už existuje konverzace. Nic se neodeslalo; zpráva je zde uložená.",
+    "openExisting": "Otevřít konverzaci"
+  },
+  "sender": {
+    "conversations": "{{count}} konverzací",
+    "askAgent": "Požádat {{agent}}",
+    "selected": "{{count}} vybraných e-mailů",
+    "all": "Všech {{count}} e-mailů",
+    "clear": "Zrušit výběr",
+    "instructions": "Pokyny pro agenta",
+    "placeholder": "Co má {{agent}} odpovědět?",
+    "placeholderNoAgent": "Co má agent odpovědět?",
+    "prepare": "Navrhnout odpovědi",
+    "noAgent": "Pro přípravu odpovědí přidejte v nastavení e-mailového kanálu odpovídajícího agenta.",
+    "select": "Vybrat e-mail: {{subject}}",
+    "openConversation": "Otevřít konverzaci",
+    "retry": "Zkusit pokyn znovu",
+    "retryHelp": "Než pokyn upravíte, zkuste znovu ověřit jeho přijetí.",
+    "replyTarget": "Odpověď na tento e-mail"
+  },
+  "activityHistory": {
+    "work": "Práce",
+    "started": "Zahájeno",
+    "updated": "Poslední aktualizace {{date}}",
+    "noUpdates": "Agent zatím nepřidal žádnou aktualizaci.",
+    "open": "Otevřít {{title}}"
+  },
+  "newMessage": "Nová zpráva",
+  "newEmail": {
+    "open": "Nový e-mail",
+    "title": "Napsat zákazníkovi e-mail",
+    "from": "Od",
+    "to": "E-mailová adresa",
+    "subject": "Předmět",
+    "message": "Zpráva",
+    "messageHelp": "Odešle se z e-mailového účtu tohoto týmu. Konverzace bude přiřazená vám.",
+    "send": "Odeslat",
+    "cancel": "Zrušit",
+    "unavailable": "Z tohoto účtu nyní nelze odesílat.",
+    "failed": "Doručení se nepodařilo potvrdit. Opakováním zkontrolujete tutéž zprávu.",
+    "changed": "Předchozí odeslání mělo jiné údaje. Před opakováním obnovte původní údaje."
+  },
+  "translation": {
+    "settingsTitle": "Jazyky a překlad",
+    "yourLanguages": "Vaše jazyky",
+    "spokenLanguages": "Jazyky, kterými mluvíte",
+    "readMessagesIn": "Překládat zprávy zákazníků do",
+    "defaultMode": "Výchozí nastavení nových konverzací",
+    "thisTeam": "Tento tým",
+    "modeOff": "Ponechat původní zprávy",
+    "modeOnRequest": "Překládat na vyžádání",
+    "modeAutomatic": "Překládat automaticky",
+    "teamTranslation": "Překlad pomocí AI pro tento tým",
+    "aiTranslation": "Překlad pomocí AI",
+    "loading": "Načítání nastavení překladu…",
+    "loadFailed": "Nastavení překladu se nepodařilo načíst.",
+    "noLanguages": "Nejsou vybrané žádné jazyky",
+    "addLanguage": "Přidat jazyk",
+    "removeLanguage": "Odebrat jazyk {{language}}",
+    "clientCommunication": "Jazyky",
+    "clientLanguages": "Jazyky, kterými zákazník mluví",
+    "speaks": "Mluví",
+    "replyIn": "Odpovídat v",
+    "sharedLanguageOnly": "Zákazníka smí obsluhovat jen lidé, kteří mluví některým z těchto jazyků",
+    "changedElsewhere": "Právě to změnil někdo jiný",
+    "clientPolicyPermissionChanged": "Už nemáte oprávnění měnit nastavení jazyků tohoto zákazníka.",
+    "translateConversation": "Přeložit tuto konverzaci",
+    "showOriginalConversation": "Zobrazit konverzaci v původních jazycích",
+    "changeFailed": "Nastavení překladu konverzace se nepodařilo změnit.",
+    "translateMessage": "Přeložit zprávu",
+    "showOriginal": "Zobrazit originál",
+    "showTranslation": "Zobrazit překlad",
+    "translating": "Překládání…",
+    "translatedFrom": "Přeloženo z jazyka {{language}}",
+    "customerWroteIn": "Zákazník napsal v jazyce {{language}}",
+    "sentToClientIn": "Odesláno zákazníkovi v jazyce {{language}}",
+    "unknownLanguage": "Neznámý jazyk",
+    "translateFailed": "Zprávu se nepodařilo přeložit. Zkuste to znovu.",
+    "sendFailed": "Odpověď se nepodařilo přeložit. Nebyla odeslána.",
+    "level": "Úroveň překladu",
+    "chooseLevel": "Vyberte úroveň",
+    "chooseLevelFirst": "Pro zapnutí vyberte úroveň.",
+    "noLevels": "Pro místo, kde smí běžet modely tohoto týmu, není nastaven žádný model."
+  },
+  "services": {
+    "title": "Služby",
+    "intro": "Úkoly, které agent kanálu smí pro zákazníka udělat, třeba zarezervovat stůl nebo zjistit stav objednávky. Zákazník se zeptá vlastními slovy, agent vyplní údaje, které určíte, a samostatný krok úkol provede jen s tím, co tady povolíte. Tento krok konverzaci nikdy nevidí.",
+    "webNote": "Návštěvníci webu jsou anonymní, proto tento chat nabízí jen služby, které smí použít kdokoli.",
+    "noAgent": "Služby si vyžádá agent kanálu. Nejdřív přidejte agenta.",
+    "empty": "Zatím žádné služby.",
+    "add": "Přidat službu",
+    "loading": "Načítání služeb…",
+    "error": "Služby se nepodařilo načíst.",
+    "edit": "Upravit",
+    "editNamed": "Upravit {{name}}",
+    "switchLabel": "Službu {{name}} lze vyžádat",
+    "paused": "Vypnuto",
+    "effect": {
+      "read": "Něco zjišťuje",
+      "act": "Něco mění"
+    },
+    "approval": {
+      "ask": "Každý požadavek schvaluje člověk",
+      "automatic": "Běží bez ptaní"
+    },
+    "identity": {
+      "sender": "Pro zákazníka, který píše",
+      "none": "Pro kohokoli"
+    },
+    "capability": {
+      "team_browser": "Týmový prohlížeč na {{origins}}",
+      "connector": "Připojená aplikace: {{count}} nástrojů",
+      "connector_one": "Připojená aplikace: {{count}} nástroj",
+      "connector_few": "Připojená aplikace: {{count}} nástroje",
+      "connector_other": "Připojená aplikace: {{count}} nástrojů",
+      "calendar": "Kalendář {{calendar}}: {{operations}}"
+    },
+    "operations": {
+      "freebusy": "zjistit volné termíny",
+      "create": "přidat události"
+    },
+    "today": "Dnes {{count}} požadavků",
+    "today_one": "Dnes {{count}} požadavek",
+    "today_few": "Dnes {{count}} požadavky",
+    "today_other": "Dnes {{count}} požadavků",
+    "lastFailure": {
+      "not_possible": "Poslední požadavek nešlo splnit ({{time}})",
+      "needs_person": "Poslední požadavek převzal člověk ({{time}})",
+      "failed": "Poslední požadavek selhal ({{time}})",
+      "expired": "Poslední požadavek nebyl včas schválen ({{time}})"
+    },
+    "unhealthy": "Tato služba přestala fungovat a byla vypnuta. Zkontrolujte, co používá, a pak ji znovu zapněte.",
+    "noSignIn": "Týmový prohlížeč zatím není přihlášený na {{origin}}.",
+    "signIn": "Přihlásit se",
+    "signInError": "Prohlížeč se nepodařilo otevřít.",
+    "unauthorized": "Člověk, který službu nastavil, už tento kanál nespravuje, takže nemůže běžet sama.",
+    "reauthorize": "Spouštět pod mým oprávněním",
+    "changeError": "Službu se nepodařilo změnit.",
+    "refusals": {
+      "nameTaken": "Tento kanál už má službu s tímto názvem.",
+      "openRequests": "Požadavek na tuto službu ještě probíhá. Odeberte ji, až skončí.",
+      "notManager": "Spouštět službu bez ptaní může povolit jen ten, kdo tento kanál spravuje.",
+      "noBrowser": "Tento tým zatím nemá cloudový prohlížeč, který by mohl používat.",
+      "tooMany": "Kanál může mít nejvýš 20 služeb.",
+      "capabilityUnavailable": "To, co služba používá, není tomuto týmu dostupné. Vyberte to znovu.",
+      "senderOnWebsite": "Návštěvníci webu jsou anonymní, proto chat na webu může nabízet jen služby pro kohokoli.",
+      "unavailable": "K tomuto kanálu nelze služby přidat."
+    },
+    "dialog": {
+      "addTitle": "Přidat službu",
+      "editTitle": "Upravit {{name}}",
+      "name": "Název",
+      "namePlaceholder": "Rezervace stolu",
+      "procedure": "Postup",
+      "procedureHelp": "Co udělat, vlastními slovy. Zákazník tento postup nikdy neuvidí a nic, co napíše, ho nemůže změnit.",
+      "procedurePlaceholder": "Otevřete rezervační stránku, vyberte datum a čas, zadejte počet hostů a jméno zákazníka a potvrďte.",
+      "fields": "Údaje od zákazníka",
+      "fieldsHelp": "Agent se na ně zákazníka zeptá. K úkolu se dostanou jen tyto hodnoty.",
+      "fieldNumbered": "Údaj {{number}}",
+      "fieldName": "Název údaje {{number}}",
+      "fieldNamePlaceholder": "Datum",
+      "fieldType": "Druh odpovědi pro {{name}}",
+      "fieldTypes": {
+        "text": "Text",
+        "date": "Datum",
+        "time": "Čas",
+        "integer": "Číslo",
+        "enum": "Výběr"
+      },
+      "fieldRequired": "Povinné",
+      "fieldRequiredNamed": "{{name}} je povinné",
+      "fieldMaxLength": "Nejdelší odpověď ve znacích",
+      "fieldOptions": "Možnosti pro {{name}}, každá na řádek",
+      "fieldOptionsPlaceholder": "Terasa\nUvnitř",
+      "addField": "Přidat údaj",
+      "removeField": "Odebrat {{name}}",
+      "capability": "Co smí používat",
+      "kinds": {
+        "team_browser": "Týmový prohlížeč",
+        "connector": "Připojená aplikace",
+        "calendar": "Kalendář"
+      },
+      "origins": "Weby, každý na řádek",
+      "originsHelp": "Úkol smí v přihlášeném týmovém prohlížeči otevřít jen tyto weby. Cokoli jiného je odmítnuto.",
+      "app": "Aplikace",
+      "chooseApp": "Vyberte aplikaci",
+      "noApps": "V tomto týmu zatím nejsou připojené žádné aplikace.",
+      "connection": "Účet",
+      "chooseAccount": "Vyberte účet",
+      "currentConnection": "Dříve zvolený účet",
+      "tools": "Nástroje, které smí používat",
+      "calendarAccount": "Účet Google",
+      "noCalendarAccounts": "Nemáte připojený žádný účet Google.",
+      "calendarId": "Kalendář",
+      "calendarIdHelp": "„primary“ je hlavní kalendář účtu.",
+      "operations": "Smí",
+      "operationChoices": {
+        "freebusy": "Zjistit volné termíny",
+        "create": "Přidávat události"
+      },
+      "effect": "Co dělá",
+      "identity": "Pro koho je",
+      "identityHelp": {
+        "sender": "Úkol dostane adresu nebo číslo zákazníka tak, jak je kanál přijal, nikdy takové, které zákazník napíše, takže se zákazník může ptát jen na své věci.",
+        "none": "Úkol nedostane žádnou adresu zákazníka. Použijte to pro dotazy, které smí položit kdokoli, například otevírací dobu nebo volné stoly."
+      },
+      "webSender": "Návštěvníci webu jsou anonymní, proto chat na webu nabízí jen služby pro kohokoli.",
+      "approval": "Každý požadavek schvaluje člověk",
+      "approvalHelp": {
+        "ask": "Správci kanálu dostanou ve vlákně požadavku tlačítka Schválit a Zrušit. Zákazník se mezitím dozví, že se mu někdo ozve.",
+        "automatic": "Úkol začne hned, jak se zákazník zeptá, pod vaším oprávněním."
+      },
+      "more": "Limity",
+      "limitsSummary": "{{customer}} denně na zákazníka, {{channel}} za hodinu",
+      "perCustomerPerDay": "Požadavků na zákazníka za den",
+      "perEndpointPerHour": "Požadavků na tomto kanálu za hodinu",
+      "limitsHelp": "Nejvýš {{customer}} na zákazníka za den a {{channel}} na kanálu za hodinu.",
+      "create": "Přidat službu",
+      "creating": "Přidávání…",
+      "cancel": "Zrušit",
+      "remove": "Odebrat službu",
+      "removeTitle": "Odebrat {{name}}?",
+      "removeBody": "Agent si ji už nebude moci vyžádat a její dřívější požadavky se odeberou s ní.",
+      "approvalManagerOnly": "Nemáte oprávnění správce tohoto kanálu, proto každý požadavek čeká na schválení správcem kanálu."
+    },
+    "issues": {
+      "name": {
+        "missing": "Pojmenujte službu.",
+        "tooLong": "Použijte nejvýš 80 znaků."
+      },
+      "procedure": {
+        "missing": "Napište postup.",
+        "tooLong": "Použijte nejvýš 4 000 znaků."
+      },
+      "fields": {
+        "nameMissing": "Pojmenujte tento údaj.",
+        "nameTwice": "Každý údaj potřebuje vlastní název.",
+        "optionsMissing": "Přidejte aspoň jednu možnost.",
+        "maxLength": "Použijte celé číslo od 1 do 200."
+      },
+      "capability": {
+        "originsMissing": "Přidejte web, na kterém úkol pracuje.",
+        "originInvalid": "„{{value}}“ není adresa webu. Použijte jen začátek adresy, například https://booking.example.com",
+        "originTwice": "Uveďte každý web jen jednou.",
+        "originsTooMany": "Uveďte nejvýš 10 webů.",
+        "connectorMissing": "Vyberte aplikaci a účet.",
+        "toolsMissing": "Vyberte aspoň jeden nástroj.",
+        "calendarMissing": "Vyberte účet Google.",
+        "operationsMissing": "Vyberte, co smí dělat."
+      },
+      "identity": {
+        "webSender": "Návštěvníci webu jsou anonymní: zvolte Pro kohokoli."
+      },
+      "limits": {
+        "range": "Na zákazníka: 1 až 20 za den. Na kanálu: 1 až 100 za hodinu."
+      },
+      "form": {
+        "invalid": "Něco tady zatím nejde uložit. Zkontrolujte jednotlivé údaje."
+      }
+    },
+    "request": {
+      "label": "Služba: {{name}}",
+      "status": {
+        "proposed": "Vyžádáno",
+        "awaiting_approval": "Čeká na schválení člověkem",
+        "running": "Probíhá",
+        "done": "Hotovo",
+        "not_possible": "Nešlo splnit",
+        "needs_person": "Předáno člověku",
+        "failed": "Selhalo",
+        "expired": "Nebylo včas schváleno"
+      },
+      "open": "Otevřít"
+    }
+  },
+  "records": {
+    "by": "{{agent}}: {{what}}",
+    "outcome": "výsledek {{outcome}}",
+    "outcomes": {
+      "interested": "má zájem",
+      "not_now": "teď ne",
+      "not_a_fit": "nehodí se",
+      "wants_a_call": "chce zavolat",
+      "won": "koupil(a)",
+      "complaint": "stížnost",
+      "spam": "spam",
+      "other": "jiné"
+    },
+    "note": "uložil(a) poznámku",
+    "notify": "upozornil(a) tým: {{reason}}",
+    "notifyReasons": {
+      "hot_lead": "Zákazník s vážným zájmem",
+      "complaint": "stížnost",
+      "needs_review": "potřebuje kontrolu"
+    },
+    "returnAt": "vrátí se {{time}}",
+    "returned": "vrátil(a) se {{time}}",
+    "stage": {
+      "proposed": "navrhuje přesunout {{client}} do fáze „{{stage}}“",
+      "done": "Přesunuto: {{client}} je ve fázi „{{stage}}“"
+    },
+    "followUp": {
+      "proposed": "navrhuje další krok pro {{client}}: „{{title}}“, pro {{assignee}}, do {{date}}",
+      "done": "Další krok vytvořen pro {{client}}: „{{title}}“, pro {{assignee}}, do {{date}}"
+    },
+    "status": {
+      "applied": "Hotovo",
+      "scheduled": "Naplánováno",
+      "woke": "Hotovo",
+      "dropped": "Nevrátil(a) se",
+      "awaiting_approval": "Čeká na člověka",
+      "declined": "Zrušeno",
+      "expired": "Nikdo včas nerozhodl",
+      "failed": "Nepodařilo se použít"
+    },
+    "approve": "Schválit",
+    "cancel": "Zrušit",
+    "decideError": "Nepovedlo se. Zkuste to znovu, nebo otevřete kartu v aktivitě agenta.",
+    "flagged": "Než odpovíte, zkontrolujte tuto zprávu. Může obsahovat pokyny určené agentovi.",
+    "stageFrom": "navrhuje přesunout {{client}} z fáze „{{from}}“ do fáze „{{to}}“",
+    "thisClient": "tohoto klienta",
+    "unknownAssignee": "člověka, jehož jméno se nepodařilo načíst",
+    "suggestion": "Návrh agenta podle zprávy zákazníka.",
+    "waitingForResponder": "Čeká na člověka, který odpovídá v tomto kanálu",
+    "assigneeUnknown": "Jméno řešitele se nepodařilo načíst, proto to tady nelze schválit.",
+    "openRecord": "Otevřít záznam klienta",
+    "loading": "Načítání…",
+    "cardFallback": "Agent navrhl změnu záznamu klienta. Podívejte se na ni v konverzaci ve Schránce.",
+    "failures": {
+      "person_required": "Použít to může jen člověk, proto se nic nezměnilo.",
+      "other_team": "Bylo to schváleno z jiného týmu, proto se nic nezměnilo.",
+      "presser_not_on_channel": "Kdo to schválil, v tomto kanálu neodpovídá, proto se nic nezměnilo.",
+      "malformed": "Návrh se nepodařilo přečíst, proto se nic nezměnilo.",
+      "no_record": "Zákazník už není propojený se záznamem klienta, proto se nic nezměnilo.",
+      "no_stage_field": "Záznam klienta nemá fázi, kterou by šlo změnit.",
+      "unknown_stage": "Záznam klienta nemá fázi s tímto názvem.",
+      "crm_confirmation": "CRM změnu nepotvrdilo. Zkontrolujte záznam klienta.",
+      "record_changed": "Konverzace teď patří k jinému záznamu klienta, proto se nic nezměnilo.",
+      "cancelled": "Někdo to zrušil.",
+      "expired": "Nikdo nerozhodl do jednoho dne.",
+      "crm_refused": "CRM změnu odmítlo. Zkontrolujte záznam klienta."
+    }
+  },
+  "tickets": {
+    "create": "Vytvořit tiket",
+    "createFromMessage": "Vytvořit tiket z této zprávy",
+    "from": "Z konverzace s klientem {{name}}",
+    "writtenIn": "Napsáno v jazyce: {{language}}",
+    "drafting": "Připravuji tiket z konverzace…",
+    "writeMyself": "Napíšu ho sám",
+    "draftFailed": "Návrh se nepodařilo napsat. Zkuste to znovu, nebo tiket napište sami.",
+    "modelUnavailable": "Pro místo, kde smí běžet modely tohoto týmu, není nastavený žádný AI model. Tiket napište sami.",
+    "noCredits": "Na AI návrh už nezbývají kredity. Tiket napište sami, jeho vytvoření nic nestojí.",
+    "retry": "Zkusit znovu",
+    "draftAgain": "Navrhnout znovu",
+    "draftWithAi": "Navrhnout pomocí AI",
+    "draft": "Navrhnout",
+    "cancel": "Zrušit",
+    "instructionLabel": "Na co se má návrh zaměřit",
+    "instructionPlaceholder": "Nepovinné, například: problém s exportem, ne otázka k přihlášení",
+    "boardChanged": "Návrh byl napsán pro jinou nástěnku.",
+    "replaceTitle": "Nahradit vaše úpravy?",
+    "replaceBody": "Nový návrh nahradí současný název, shrnutí a popis.",
+    "replace": "Nahradit",
+    "files": "Soubory z konverzace",
+    "audience": "Tento tiket si bude moct přečíst každý, kdo může otevřít projekt {{project}}.",
+    "audienceWithFiles": "Tento tiket a soubory, které zaškrtnete, si bude moct přečíst každý, kdo může otevřít projekt {{project}}.",
+    "projectRequired": "Vyberte projekt pro tiket.",
+    "chip": "Tiket: {{title}}",
+    "open": "Otevřít",
+    "hidden_one": "{{count}} tiket, který nemůžete otevřít",
+    "hidden_few": "{{count}} tikety, které nemůžete otevřít",
+    "hidden_other": "{{count}} tiketů, které nemůžete otevřít",
+    "hidden": "{{count}} tiketů, které nemůžete otevřít"
   }
 }

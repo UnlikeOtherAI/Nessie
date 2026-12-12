@@ -1,0 +1,416 @@
+/* The area pages' charts and diagrams (pages/area-visuals/*.tsx), drawn in
+   code so their words are translated. They sit in a prose column, so every
+   list, paragraph and margin the prose styles set is reset inside `.n-av`.
+   Blue is an agent's work, sand a person's, green the result and orange what
+   comes back to a person; each also has an icon, a label or a legend, so no
+   colour is read alone. */
+
+.n-av {
+  --n-av-agent: var(--n-sea);
+  --n-av-agent-soft: #dce9fe;
+  --n-av-person: var(--n-deep);
+  --n-av-person-soft: var(--n-sand);
+  --n-av-done: #12a876;
+  --n-av-back: #d97706;
+  margin: 28px 0 36px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.n-av p,
+.n-av li {
+  margin: 0;
+}
+
+.n-av ul,
+.n-av ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.n-av .n-av-title {
+  margin-bottom: 14px;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.n-av .n-av-heading {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.n-av .n-av-text,
+.n-av-node p:not(.n-av-heading) {
+  color: var(--n-muted);
+}
+
+.n-av figcaption {
+  margin-top: 12px;
+  color: var(--n-muted);
+  font-size: 14px;
+}
+
+.n-av-sr {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.n-av-panel {
+  padding: 18px 20px;
+  border: 1px solid var(--n-line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.n-av-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+
+
+.n-av-chip {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  align-self: flex-start;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--n-foam);
+  color: var(--n-sea);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.n-av-arrow {
+  display: grid;
+  place-items: center;
+  color: #9aa7b8;
+  font-size: 14px;
+}
+
+[dir="rtl"] .n-av-arrow svg {
+  transform: scaleX(-1);
+}
+
+.n-av .n-av-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 12px;
+  font-size: 13.5px;
+}
+
+.n-av-key {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.n-av-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* ------------------------------------------------ the marketing week --- */
+
+.n-av .n-av-bars {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.n-av-bar-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13.5px;
+}
+
+.n-av-bar-track {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.n-av-bar-fill {
+  display: block;
+  width: calc(var(--n-av-share) * 0.85);
+  height: 14px;
+  border-radius: 4px;
+  background: #8db5f7;
+}
+
+.n-av-bar-approved .n-av-bar-fill {
+  background: var(--n-av-person);
+}
+
+.n-av-bar-published .n-av-bar-fill {
+  background: var(--n-av-done);
+}
+
+.n-av .n-av-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.n-av-days li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.n-av-day-stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: 30px;
+  height: 104px;
+  gap: 2px;
+}
+
+.n-av-day-stack i {
+  display: block;
+  height: var(--n-av-share);
+  border-radius: 4px;
+}
+
+.n-av-day-name {
+  color: var(--n-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.n-av-answered {
+  background: var(--n-av-agent);
+}
+
+.n-av-brought {
+  background: var(--n-av-back);
+}
+
+/* -------------------------------- support flow and the CRM record ------ */
+
+.n-av-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) 22px minmax(0, 1fr) 22px minmax(0, 1fr) 22px minmax(0, 1.15fr);
+  gap: 6px;
+  align-items: center;
+}
+
+.n-av-flow-step > .n-av-heading {
+  margin-bottom: 8px;
+  font-size: 13.5px;
+}
+
+.n-av-channels {
+  display: grid;
+  gap: 6px;
+}
+
+.n-av-channels li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid var(--n-line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.n-av-channels svg {
+  width: 14px;
+  color: var(--n-sea);
+}
+
+.n-av-node {
+  padding: 14px;
+  border: 1px solid var(--n-line);
+  border-radius: 14px;
+  background: #fff;
+  font-size: 13.5px;
+}
+
+.n-av-node p + p {
+  margin-top: 4px;
+}
+
+.n-av-node-agent {
+  border-color: transparent;
+  background: var(--n-av-agent-soft);
+}
+
+
+.n-av-node-done {
+  border-color: transparent;
+  background: #dcf5ec;
+}
+
+.n-av-node-done .n-av-heading::before,
+.n-av-node-person .n-av-heading::before {
+  display: block;
+  width: 22px;
+  height: 4px;
+  margin-bottom: 8px;
+  border-radius: 2px;
+  background: var(--n-av-done);
+  content: '';
+}
+
+.n-av-node-person .n-av-heading::before {
+  background: var(--n-av-back);
+}
+
+.n-av-outcomes {
+  display: grid;
+  gap: 10px;
+}
+
+
+.n-av-node-person {
+  border-color: transparent;
+  background: var(--n-av-person-soft);
+}
+
+
+.n-av-record {
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1.7fr);
+}
+
+.n-av-record-card {
+  padding: 18px 20px;
+  border: 1px solid var(--n-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgb(11 23 42 / 0.1);
+}
+
+.n-av-record-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--n-line);
+}
+
+.n-av-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--n-teal);
+  color: var(--n-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.n-av-record-head .n-av-heading {
+  font-size: 16px;
+}
+
+.n-av .n-av-record-label {
+  margin: 14px 0 10px;
+  color: var(--n-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.n-av-record-items {
+  display: grid;
+  gap: 10px;
+}
+
+.n-av-record-items li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, auto) minmax(0, 1fr);
+  gap: 4px 10px;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+.n-av-record-items svg {
+  color: var(--n-sea);
+}
+
+.n-av-record-channel {
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .n-av-flow,
+  .n-av-record {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .n-av-flow .n-av-arrow svg,
+  [dir="rtl"] .n-av-flow .n-av-arrow svg {
+    transform: rotate(90deg);
+  }
+
+  .n-av-flow .n-av-channels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .n-av-outcomes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .n-av-record-items li {
+    grid-template-columns: 18px minmax(0, 1fr);
+  }
+
+  .n-av-record-items li > span:last-child {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .n-av-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .n-av-panel {
+    padding: 16px;
+  }
+}
+
+/* A drawing in a prose page, not a screenshot: no frame or shadow, its own
+   light blue is its background. Used by /shared-documents. */
+.n-doc-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 8px 0 24px;
+  border-radius: var(--n-radius);
+}
+
+/* The scene an area's lead page opens with (area-hero.tsx). */
+.n-area-hero {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 28px;
+  border-radius: 16px;
+}

@@ -1,0 +1,74 @@
+{
+  "intro": "Softwarové týmy ztrácejí celé dny v mezeře mezi plánem a funkčním kódem: převádějí plán na úkoly, nastavují každý úkol zvlášť a čekají na programovacího asistenta, který se před dvěma hodinami zastavil kvůli jedné otázce, kterou nikdo neviděl. V Nessie agent, kterému říkáte CTO, píše úkoly a vyvíjí je na vašich vlastních strojích a sekce Vývoj ukazuje každý vyvíjený úkol, jako první ty, které čekají na vás.",
+  "plan": {
+    "title": "CTO převede plán na úkoly",
+    "text": "Řekněte CTO, co chcete vytvořit, ve své konverzaci nebo v kanálu projektu. Zeptá se, co potřebuje vědět, a pak na nástěnce projektu napíše úkoly — popisy, kontrolní seznamy, štítky a správný sloupec — abyste si je mohli přečíst dřív, než cokoli začne. Pokud má oprávnění provozovatele projektu, spolu s vámi nastaví i nové nástěnky, sloupce a workflow úkolů, a to přesně s vašimi právy a nic navíc."
+  },
+  "machines": {
+    "title": "Úkoly jdou na vaše vlastní počítače",
+    "text": "Práce začne, když řeknete. Přiřaďte úkol agentovi CTO nebo ho přesuňte do sloupce, ze kterého si ho jeho workflow bere, a CTO pro něj spustí programovací relaci na jednom z vašich strojů: na buildovacím Macu v kanceláři, na linuxovém serveru nebo na vašem notebooku. Relace běží v T3 Code, open-source aplikaci, kterou si každý vývojář sám nainstaluje a přihlásí se do ní, nebo v Nessie Computer, a pracuje ve vašem repozitáři s nástroji a přihlášeními daného stroje. Úkol může mít několik relací, jedna píše kód a druhá ho kontroluje, a CTO se řídí workflow, které s vámi sepsal Project Manager.",
+    "steps": [
+      "<strong>Plán.</strong> Popíšete práci; CTO napíše úkoly.",
+      "<strong>Přiřadit.</strong> Přiřadíte úkol, nebo ho přetáhnete do sloupce pro převzetí.",
+      "<strong>Sestavit.</strong> CTO spustí pro úkol programovací relaci na stroji, který ho může přijmout.",
+      "<strong>Odpovědět.</strong> Když relace potřebuje schválení nebo má otázku, odpovíte jí v T3 Code, u relace Nessie Computer v sekci Vývoj.",
+      "<strong>Zkontrolovat.</strong> Úkol se přesune do Kontroly a vy zkontrolujete výsledek."
+    ]
+  },
+  "dev": {
+    "title": "Každý vyvíjený úkol a ty, které čekají na vás",
+    "text": "Vývoj začíná u úkolu, ne u relace. Stránka Práce vypisuje každý vyvíjený úkol s jeho fází, relacemi, které na něm pracují, strojem, na kterém běží, a pull requestem; úkoly čekající na vaši odpověď jsou první. Každý úkol říká, proč je tam, kde je: na jeho stroji není volný slot, relace selhala, kontroly neprošly. Otevřete úkol a krok za krokem si přečtěte, co která relace udělala. Relaci T3 Code otevřete v T3 Code jedním tlačítkem a tam na ni odpovídáte a řídíte ji, na počítači, na webu i v telefonu. Na relace, které spouští sama Nessie Computer, odpovídáte v sekci Vývoj a na počítači nebo v telefonu dostanete upozornění, když vás některá potřebuje, skončí nebo selže."
+  },
+  "computers": {
+    "title": "Vaše stroje, vaše pravidla",
+    "text": "Stránka Stroje v sekci Vývoj ukazuje, kam teď může jít práce: týmové stroje vyhrazené pro práci týmu, vaše vlastní počítače a počítače sdílené s vámi, u každého obsazené relace, zátěž a důvod, proč nepřijímá práci. Nessie Computer, malá aplikace, která připojuje Mac, PC nebo linuxový stroj k Nessie, se připojuje směrem ven, takže do vaší sítě nic nezasahuje.",
+    "items": [
+      "<strong>Pevný limit na každém stroji.</strong> Nastavíte, kolik programovacích relací na stroji běží najednou. Spuštění nad limit se odmítne, ať se agent rozhodne jakkoli, takže stroj nelze přetížit.",
+      "<strong>Hodiny a půjčování osobních počítačů.</strong> Určete, kdy stroj přijímá práci, například jen v noci a o víkendech. Osobní počítač přijímá týmové úkoly jen tehdy, když ho vlastník půjčí, a vlastní práce vlastníka má vždy přednost.",
+      "<strong>Vyberete, kde úkol poběží.</strong> Na stránce úkolu vyžadujte platformu nebo zvolte jeden stroj. Agenti spouštějí práci jen na stroji, který ji může přijmout; když je zvolený stroj obsazený, úkol na něj počká.",
+      "<strong>Pozastavit všechnu práci.</strong> Jedno tlačítko zastaví probíhající kroky na stroji na hodinu, do rána, nebo dokud je někdo neobnoví. Relace a jejich složky zůstanou a u stroje je vidět, kdo ho pozastavil a do kdy.",
+      "<strong>Vyberete, na co smí sahat a kdo ho smí používat.</strong> Složky, programy a weby se nastavují přímo na počítači. Volíte, kteří lidé a agenti ho smějí používat a kteří agenti na něm smějí pozastavit všechnu práci."
+    ]
+  },
+  "today": {
+    "title": "Co funguje dnes a co ještě ne",
+    "now": "<strong>Dnes:</strong> CTO píše a zpracovává úkoly, workflow úkolů se nastavují s Project Managerem, v sekci Vývoj jsou stránky Práce, stránka úkolu a Stroje, programovací relace běží přes T3 Code a Nessie Computer na Macu, Windows a Linuxu, fungují limity relací, hodiny, půjčování, volba, kde úkol poběží, a Pozastavit všechnu práci.",
+    "coming": "<strong>Ještě ne:</strong> stroj, na kterém se uvolní slot, si sám nevezme další čekající úkol; CTO spustí práci, až se na úkol příště podívá. Nessie nezobrazuje využití ani náklady z T3 Code. CTO je agent, kterého si vytvoříte a popíšete sami; hotový zatím není."
+  },
+  "start": {
+    "title": "Začněte",
+    "text": "Nainstalujte Nessie Computer na stroj, na kterém má práce běžet, připojte T3 Code, pokud ho vaši vývojáři používají, vytvořte svého CTO a nastavte workflow nástěnky. <guide>Návod k vývoji</guide> vás provede každým krokem, kapitola <dev>Sekce Vývoj</dev> vysvětluje Práci, Stroje a T3 Code a <setup>Nastavení Nessie Computer</setup> popisuje instalaci.",
+    "cta": "Požádat o pozvánku"
+  },
+  "figure": {
+    "alt": "Stránka Práce v sekci Vývoj: seznam úkolů s jejich fází, agentem a relacemi, které na nich pracují, strojem a pull requestem. Dva úkoly nahoře čekají na vás.",
+    "caption": "Práce vypisuje vyvíjené úkoly, jako první ty, které čekají na vás."
+  },
+  "flow": {
+    "label": "Od plánu ke zkontrolovanému kódu",
+    "you": "Vy",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plán",
+        "text": "Vy popíšete práci."
+      },
+      {
+        "title": "Úkoly",
+        "text": "CTO je zapíše na nástěnku."
+      },
+      {
+        "title": "Relace",
+        "text": "Claude Code nebo Codex pracuje na vašem počítači."
+      },
+      {
+        "title": "Schválení",
+        "text": "Na jeho otázky odpovídáte v T3 Code nebo v sekci Vývoj."
+      },
+      {
+        "title": "Kontrola",
+        "text": "Vy ověříte výsledek."
+      }
+    ]
+  }
+}

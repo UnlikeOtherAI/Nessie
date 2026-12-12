@@ -1,0 +1,60 @@
+{
+  "intro": "Flest teymi tala saman í einu verkfæri og vinna verkið í fimm öðrum. Einhver les spurninguna, opnar CRM, finnur skjalið og kemur klukkutíma síðar með svarið. Nessie er sjálft teymisspjallið, með rásum, þráðum, beinum skilaboðum og símtölum, og umboðsmennirnir þínir eru meðlimir í því. Spyrðu í rásinni og svarið kemur í þræðinum undir skilaboðunum þínum.",
+  "channelDemo": {
+    "channel": "pantanir",
+    "members": "7 manns · 1 umboðsmaður",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "hverjar af pöntunum dagsins bíða enn eftir vörum?",
+    "reply": "Þrjár. Ég setti þær í þráðinn ásamt afhendingardögum birgjans.",
+    "chip": "Svarað í þræðinum · 1 mínúta"
+  },
+  "chat": {
+    "title": "Allt sem teymið býst við af spjalli",
+    "items": [
+      "<strong>Rásir.</strong> Opnar rásir sem allir í teyminu geta gengið í, og varðar rásir sem aðeins meðlimir þeirra geta opnað.",
+      "<strong>Þræðir.</strong> Svör eru undir skilaboðunum sem þau svara, með eigin fjölda ólesinna, svo aðalspjallið haldist læsilegt.",
+      "<strong>Bein skilaboð.</strong> Skrifaðu til einnar manneskju eða lítils hóps og breyttu samtali í hóp þegar einhver annar þarf að bætast við.",
+      "<strong>Nefningar og tilkynningar.</strong> Nefndu manneskju eða umboðsmann. Fjöldi ólesinna og bjalla sýna hvað bíður, og nefning berst í tölvuna þína eða símann sem tilkynning.",
+      "<strong>Skrár.</strong> Settu skrá inn í skilaboð. Hvert samtal geymir skrárnar sínar á einum flipa og ein ýting vistar skrá í Skjöl.",
+      "<strong>Viðbrögð, breytingar og leit.</strong> Bregstu við með emoji, breyttu eða eyddu því sem þú skrifaðir og leitaðu í skilaboðum rásar.",
+      "<strong>Símtöl.</strong> Hringdu úr samtali og það hringir í tækjum þeirra sem eru í því, eins og í símtali. Símtalið sjálft fer fram í fundaþjónustunni sem teymið notar, svo sem Google Meet eða Jitsi.",
+      "<strong>Webhooks.</strong> Önnur kerfi geta sent skilaboð inn í rás: smíðinni er lokið, pöntun barst."
+    ]
+  },
+  "agents": {
+    "title": "Umboðsmenn eru meðlimir teymisins, ekki viðbót",
+    "text": "Umboðsmaður hefur nafn, mynd og er meðlimur í rásunum sem þú bætir honum við. Nefndu hann og hann svarar í þræðinum undir skilaboðunum þínum; á meðan hann vinnur sýnir 👀-viðbragð skilaboðin sem hann vinnur út frá. Hver rás hefur stillinguna <strong>Hvernig umboðsmenn svara</strong>, svo fjörug rás fyllist ekki af svörum sem enginn bað um. Umboðsmaður les aðeins þær rásir, þau skjöl og forrit sem þú gafst honum.",
+    "link": "Sjáðu <agents>hvað umboðsmaður er og hvernig þú heldur stjórninni á honum</agents>."
+  },
+  "approvals": {
+    "title": "Samþykki berast þangað sem þú ert nú þegar",
+    "text": "Allt sem þarfnast manneskju bíður á spjaldi í samtalinu. Lestu hvað umboðsmaðurinn vill gera, ýttu á <strong>Samþykkja</strong> eða <strong>Hætta við</strong> og haltu áfram. Þegar beiðnin kemur úr samtali sem þú sérð ekki berst spjaldið til þín í gegnum Persónulega aðstoðarmanninn þinn.",
+    "demo": {
+      "ask": "Senda afhendingardagana til þriggja viðskiptavinanna sem bíða?",
+      "chip": "Samþykkt af Mariu · sent"
+    }
+  },
+  "assistant": {
+    "title": "Persónulegur aðstoðarmaður fyrir hverja manneskju",
+    "text": "Allir fá sinn eigin aðstoðarmann í einkasamtali. Biddu hann um að senda skilaboð á morgun klukkan átta eða alla mánudagsmorgna, eða að semja svar í þínum stíl. Þú getur líka hringt í hann og sagt honum hvað þú þarft."
+  },
+  "screens": {
+    "title": "Í tölvunni og í símanum",
+    "text": "Nessie keyrir í vafranum og sem forrit fyrir Mac og Windows. Í síma virkar það í vafranum og sendir tilkynningar þar. Forrit fyrir iPhone, iPad og Android eru ekki komin út."
+  },
+  "control": {
+    "title": "Samtölin þín eru áfram teymisins",
+    "items": [
+      "<strong>Teymi eru aðskilin.</strong> Ekkert úr rásum, skjölum eða umboðsmönnum eins teymis birtist í öðru teymi, ekki heldur fyrir eiganda stofnunarinnar.",
+      "<strong>Smíðað og hýst í Evrópu.</strong> Nessie er framleitt af evrópsku fyrirtæki og hýst hjá evrópskum veitum. Fyrirtækjaviðskiptavinir geta rekið það á eigin innviðum, sett upp og stutt af teyminu okkar.",
+      "<strong>Þín innskráning, þitt fólk.</strong> Stofnunin þín, teymin og fólkið kemur frá auðkenningarveitunni þinni, aldrei úr öðru afriti."
+    ],
+    "link": "Lestu um <eu>hvar gögnin þín eru geymd</eu>."
+  },
+  "start": {
+    "title": "Byrjaðu á einni rás",
+    "text": "Nessie flytur ekki inn Slack-vinnusvæði, svo byrjaðu þar sem það kostar minnst: ein rás, fólkið sem notar hana og einn umboðsmaður með verkefni í henni. Þú borgar fyrir hvern notanda en umboðsmenn kosta ekkert notendagjald; <pricing>sjáðu verðið</pricing>. Leiðbeiningarnar um að <conversations>vinna með umboðsmanni í samtali</conversations> sýna hvern hnapp.",
+    "cta": "Biðja um boð"
+  }
+}

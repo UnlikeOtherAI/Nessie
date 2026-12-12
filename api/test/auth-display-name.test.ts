@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { PrismaClient, User } from '@prisma/client'
 
 import type { SessionTokenClaims } from '../src/auth/session.js'
-import { buildMeResponse } from '../src/sections/identity/services/auth.js'
+import { buildMeResponse } from '../src/services/auth.js'
 
 const userId = '00000000-0000-4000-8000-00000000000a'
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -16,8 +16,8 @@ const claims: SessionTokenClaims = {
   iat: 1_700_000_000,
   org: organizationId,
   proj: projectId,
-  providerId: 'uoa',
-  providerType: 'uoa',
+  providerId: 'local',
+  providerType: 'local',
   roles: ['owner'],
   sid: 'session-1',
   sub: userId,
@@ -32,6 +32,7 @@ const makeUser = (displayName: string): User => ({
   email: 'ada.lovelace@example.com',
   id: userId,
   passwordHash: null,
+  uoaSub: null,
   preferences: null,
   pronouns: null,
   superAdmin: false,
@@ -48,9 +49,10 @@ const makePrisma = () => {
     },
     projectMember: { findMany: async () => [] },
     teamMember: { findMany: async () => [] },
-    // The UOA directory is served from the in-memory cache with a local
-    // Team-mapping fallback; neither is seeded here, so this person has none.
     team: { findMany: async () => [] },
+    // The team interface read; nothing stored means every team is work.
+    teamSectionRule: { findMany: async () => [] },
+    scopedSetting: { findMany: async () => [] },
     user: {
       update: async ({ data, where }: { data: { displayName: string }; where: { id: string } }) => {
         updates.push({ displayName: data.displayName, id: where.id })
@@ -62,29 +64,29 @@ const makePrisma = () => {
   return { prisma, updates }
 }
 
-test('buildMeResponse no longer manufactures a display name from the email', async () => {
-  // The synthesizer is gone: the profile is UOA's, and a row still named by its
-  // address renders that way until UOA supplies a name (the mirror is re-synced
-  // from verified claims at login/switch/refresh, never here).
+test('local buildMeResponse no longer manufactures a display name from the email', async () => {
+  // Local profiles remain local; canonical bound profiles are covered by auth-uoa-directory.
   const { prisma, updates } = makePrisma()
   const me = await buildMeResponse(
     prisma,
     makeUser('ada.lovelace@example.com'),
     claims,
-    { auth: { autoRedirectToSso: true }, automaticMembership: { enabled: false }, mode: 'hosted' } as Parameters<typeof buildMeResponse>[3],
+    { auth: { autoRedirectToSso: true }, automaticMembership: { enabled: false }, teamData: { enabled: false },
+      mode: 'hosted' } as Parameters<typeof buildMeResponse>[3],
   )
 
   assert.equal(me.user.displayName, 'ada.lovelace@example.com')
   assert.deepEqual(updates, [])
 })
 
-test('buildMeResponse writes nothing while hydrating a session', async () => {
+test('local buildMeResponse writes nothing while hydrating a session', async () => {
   const { prisma, updates } = makePrisma()
   const me = await buildMeResponse(
     prisma,
     makeUser('Ada L.'),
     claims,
-    { auth: { autoRedirectToSso: true }, automaticMembership: { enabled: false }, mode: 'hosted' } as Parameters<typeof buildMeResponse>[3],
+    { auth: { autoRedirectToSso: true }, automaticMembership: { enabled: false }, teamData: { enabled: false },
+      mode: 'hosted' } as Parameters<typeof buildMeResponse>[3],
   )
 
   assert.equal(me.user.displayName, 'Ada L.')

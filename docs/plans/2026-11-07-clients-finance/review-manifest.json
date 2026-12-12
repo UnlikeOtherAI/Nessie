@@ -1,0 +1,227 @@
+{
+  "baseRevision": "a18ffeb1d824366be32cdbd379e318d133e92863",
+  "rounds": [
+    {
+      "round": 1,
+      "status": "complete",
+      "reviewers": [
+        {
+          "area": "security",
+          "branch": "t3/review-security",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-a200e8f2",
+          "commit": "d11191637856e1bacd66f4029dbad76ce144de79"
+        },
+        {
+          "area": "authority",
+          "branch": "t3/client-finance-authority",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-403a85d5",
+          "commit": "cb8afaa3eb81038f0cafaa4f24c79fe4b272dc9b"
+        },
+        {
+          "area": "experience",
+          "branch": "t3/956dcba5",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-956dcba5",
+          "commit": "a9b5ed056c62e16d1a72fed975a112c450747a74"
+        },
+        {
+          "area": "accounting",
+          "branch": "t3/accounting-finance-discovery",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-f0feb880",
+          "commit": "f226690b836cffce00d413a26e71c8416ab3bac0"
+        },
+        {
+          "area": "forecasting",
+          "branch": "t3/crm-finance-forecasting",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-a2e27cf1",
+          "commit": "0e44f70d554f4b642356b4b2d74653804420e5cd"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "status": "complete",
+      "reviewers": [
+        {
+          "area": "forecasting",
+          "branch": "t3/review-forecasting",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-bb8739b6",
+          "commit": "094b0a42393851f965cb141c1dd78c8240a102e1"
+        },
+        {
+          "area": "authority",
+          "branch": "t3/clients-finance-authority-review",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-7162af7f",
+          "commit": "b7c5a75b06c98e418eb95d12859d06827db84bde"
+        },
+        {
+          "area": "experience",
+          "branch": "t3/experience-journey-review",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-42e7cfd2",
+          "commit": "0b898078c360f1a2c597f9c8b17160a46f4d1891"
+        },
+        {
+          "area": "accounting",
+          "branch": "t3/e9069abc",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-e9069abc",
+          "commit": "a61d517717c59d7360a25f60d3a6eb56ecf266af"
+        },
+        {
+          "area": "security",
+          "branch": "t3/2446a3c2",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-2446a3c2",
+          "commit": "f8eeca628e47bc217e71d5e237a67d5b8710395b"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "status": "complete",
+      "reviewers": [
+        {
+          "area": "experience",
+          "branch": "t3/client-finance-journey-review",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-bf17b359",
+          "commit": "7d23528a6b44441aafd8e37a3ba9c4ed1ad0389d"
+        },
+        {
+          "area": "authority",
+          "branch": "t3/client-finance-authority-review",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-1502820f",
+          "commit": "aadce10d4c7c93ccdd3aa2783847ce1a10ac0415",
+          "commits": [
+            "2441c52d8db715db6542f27e54a95a65907e3bfd",
+            "aadce10d4c7c93ccdd3aa2783847ce1a10ac0415"
+          ]
+        },
+        {
+          "area": "accounting",
+          "branch": "t3/client-finance-discovery-1",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-bc8dac52",
+          "commit": "f18bdfe55f0803632e5d8d7debbc669c2b686199"
+        },
+        {
+          "area": "forecasting",
+          "branch": "t3/review-forecasting-gates",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-749ef0ab",
+          "commit": "f6b661ff160f373a499712d550592ac90e0b6f6e"
+        },
+        {
+          "area": "security",
+          "branch": "t3/round-three-security-review",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-d937792a",
+          "commit": "7fbd071b156996c8b6b9eb569455564d46da91d6"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "status": "complete",
+      "reviewers": [
+        {
+          "area": "authority",
+          "branch": "t3/client-finance-authority-review-1",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-e4568a88",
+          "commit": "783d1faff1c4440f4bf36a534c0ada5868b950a4"
+        },
+        {
+          "area": "experience",
+          "branch": "t3/client-finance-discovery-2",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-03f6a1b8",
+          "commit": "9b8e6b29265a20e6377c2c9165da5825b781284c"
+        },
+        {
+          "area": "accounting",
+          "branch": "t3/review-finance-accounting",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-d241b21f",
+          "commit": "72a6c1f2f52b20ae948a4975761c920674a6dae8"
+        },
+        {
+          "area": "forecasting",
+          "branch": "t3/forecast-validity-review",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-c908cb3d",
+          "commit": "7a066fa3e03687082eb99e090127d2db962352dc"
+        },
+        {
+          "area": "security",
+          "branch": "t3/client-finance-discovery-review",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-b8e106cf",
+          "commit": "607eee9c0e0eee707ef7baf255cb26535b8fd6f9"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "status": "complete",
+      "reviewers": [
+        {
+          "area": "experience",
+          "branch": "t3/review-round5-experience",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-64032171",
+          "commit": "767141cb3a68e34ec7028e0e26c8583bed431ad4"
+        },
+        {
+          "area": "authority",
+          "branch": "t3/review-finance-authority",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-fce995f1",
+          "commit": "df9ee01d296fcde1175a10c68febe340c6e1133e"
+        },
+        {
+          "area": "accounting",
+          "branch": "t3/finance-accounting-review",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-2e93215f",
+          "commit": "7398c1e01825a3a7aeb59189f20905deac6240b2"
+        },
+        {
+          "area": "forecasting",
+          "branch": "t3/forecasting-review",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-9de5f74e",
+          "commit": "1c53d453b69b643cfb410843f37514f5b15db29c"
+        },
+        {
+          "area": "security",
+          "branch": "t3/review-finance-security",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-1b991883",
+          "commit": "2275bfe5e7c9f5f821247dcc8621ca88fdbbf708"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "status": "complete",
+      "reviewers": [
+        {
+          "area": "experience",
+          "branch": "t3/review-r6-experience",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-30bd9683",
+          "commit": "672b952efad49368a8611b7d0c1c0b5cb91de2b1"
+        },
+        {
+          "area": "authority",
+          "branch": "t3/review-authority",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-a0a1be47",
+          "commit": "a7c3250e2399e31d82fe0b690b1f0f1d6190149a"
+        },
+        {
+          "area": "accounting",
+          "branch": "t3/finance-accounting-review-1",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-0630b1f2",
+          "commit": "4c0702505d0af37a9da64ca97c9d78bac6f87eed"
+        },
+        {
+          "area": "forecasting",
+          "branch": "t3/review-forecasting-round-6",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-3cf71a1a",
+          "commit": "4330c764f0eed938a3749152d617006fe38d4ab6"
+        },
+        {
+          "area": "security",
+          "branch": "t3/clients-finance-security-review",
+          "worktree": "C:/Users/ondre/.t3/worktrees/Nessie/t3-fa95341f",
+          "commit": "c89ba48d2607698c887d725f90a576cafc33a677"
+        }
+      ]
+    }
+  ],
+  "discoveryStatus": "complete",
+  "implementationStatus": "starting"
+}

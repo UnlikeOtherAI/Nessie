@@ -10,7 +10,7 @@ import {
   userB,
 } from './device-token-routes-harness.js'
 
-test('POST /api/devices registers a new native device token for the caller', async () => {
+test('POST /api/v1/messaging/devices registers a new native device token for the caller', async () => {
   const { app, rows } = makeApp(userA)
   const response = await app.inject({
     method: 'POST',
@@ -39,7 +39,7 @@ test('POST /api/devices registers a new native device token for the caller', asy
   await app.close()
 })
 
-test('POST /api/devices upserts one physical token with no duplicate row', async () => {
+test('POST /api/v1/messaging/devices upserts one physical token with no duplicate row', async () => {
   const { app, rows } = makeApp(userA)
   await app.inject({
     method: 'POST',
@@ -62,7 +62,7 @@ test('POST /api/devices upserts one physical token with no duplicate row', async
   await app.close()
 })
 
-test('DELETE /api/devices/:token removes the caller token and is idempotent', async () => {
+test('DELETE /api/v1/messaging/devices/:token removes the caller token and is idempotent', async () => {
   const { app, rows } = makeApp(userA)
   await app.inject({
     method: 'POST',

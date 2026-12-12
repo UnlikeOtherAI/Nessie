@@ -12,7 +12,7 @@ import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify'
  * bytes, but Fastify's built-in **exact-match** parser for `application/json`
  * outranks a regexp one — so for the single content type every webhook
  * actually sends, the regexp parser never ran. `rawBody` stayed undefined,
- * which meant `POST /api/v1/workflows/triggers/:triggerId/webhook` could not verify an HMAC
+ * which meant `POST /api/triggers/:triggerId/webhook` could not verify an HMAC
  * over the bytes it received and answered 401 to every correctly signed
  * delivery, and the comms webhooks silently hashed a re-serialised body.
  *
@@ -26,7 +26,7 @@ import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 const { registerRawBodyJsonParser } = await import('../src/lib/raw-body-json-parser.js')
-const { registerTriggerIntakeRoutes } = await import('../src/sections/workflows/routes/trigger-intake.js')
+const { registerTriggerIntakeRoutes } = await import('../src/routes/trigger-intake.js')
 
 type RawBodyRequest = FastifyRequest & { rawBody?: Buffer }
 
@@ -88,19 +88,17 @@ const buildIntakeApp = async (
   app.addHook('preHandler', async (request) => {
     seenRawBodies.push((request as RawBodyRequest).rawBody)
   })
-  await app.register(async (scoped) => {
-    registerTriggerIntakeRoutes(scoped, {
-      prisma,
-      requireActorContext: () => null,
-      requireOwner: () => false,
-      readWebhookApiKey: () => undefined,
-      isJsonContentType: (request: FastifyRequest) =>
-        /^application\/([a-z0-9.+-]+\+)?json($|;)/i.test(
-          String(request.headers['content-type'] ?? ''),
-        ),
-      readFirstHeader: () => undefined,
-    } as never)
-  }, { prefix: '/api/v1/workflows' })
+  registerTriggerIntakeRoutes(app, {
+    prisma,
+    requireActorContext: () => null,
+    requireOrgAdmin: () => false,
+    readWebhookApiKey: () => undefined,
+    isJsonContentType: (request: FastifyRequest) =>
+      /^application\/([a-z0-9.+-]+\+)?json($|;)/i.test(
+        String(request.headers['content-type'] ?? ''),
+      ),
+    readFirstHeader: () => undefined,
+  } as never)
   await app.ready()
   return { app, seenRawBodies }
 }
@@ -112,7 +110,7 @@ const fireSigned = (
   triggerId: string,
 ) => app.inject({
   method: 'POST',
-  url: `/api/v1/workflows/triggers/${triggerId}/webhook`,
+  url: `/api/triggers/${triggerId}/webhook`,
   headers: {
     'content-type': 'application/json',
     'x-nessie-signature': `sha256=${

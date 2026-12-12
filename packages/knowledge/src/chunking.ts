@@ -73,11 +73,10 @@ const trimChunk = (input: {
   }
 }
 
-export const chunkKnowledgePageBody = async (
-  htmlBody: string | null,
+export const chunkPlainText = async (
+  plainText: string,
   options: ChunkKnowledgePageBodyOptions = {},
 ): Promise<KnowledgePageChunkDraft[]> => {
-  const plainText = htmlToPlainText(htmlBody ?? '')
   if (!plainText) return []
   const chunker = await chunkerFor(
     options.chunkSize ?? DEFAULT_KNOWLEDGE_CHUNK_SIZE,
@@ -100,3 +99,8 @@ export const chunkKnowledgePageBody = async (
       contentHash: contentHash(chunk.content),
     }))
 }
+
+/** HTML knowledge bodies use the same tokenizer and content/offset contract as other plain-text sources. */
+export const chunkKnowledgePageBody = (
+  htmlBody: string | null, options: ChunkKnowledgePageBodyOptions = {},
+): Promise<KnowledgePageChunkDraft[]> => chunkPlainText(htmlToPlainText(htmlBody ?? ''), options)

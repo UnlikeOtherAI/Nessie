@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { TICKET_INHERITED_TOOL_IDS } from '@nessie/schemas'
 import {
   deepCrmCatalogueGroupLines,
   isDeepCrmCatalogueEntry,
@@ -22,6 +23,8 @@ const describeCatalogEntry = (entry: AgentToolCatalogEntry): string =>
   `- ${entry.label} | key=${entry.key} | ${entry.allowMode ? 'off by default, set true to enable' : 'on by default, set false to disable'}`
   + (entry.projectChannelOnly ? ' | works only in the project channels it is bound to' : '')
   + (entry.requiresTodos ? ' | needs to-dos enabled' : '')
+  + (TICKET_INHERITED_TOOL_IDS.includes(entry.key)
+    ? ' | also follows the existing ticket grants at their read/write level' : '')
   + `\n  ${entry.summary}`
 
 const RESTRICTION_REASONS: Record<AgentToolCatalogRestrictedEntry['restriction'], string> = {

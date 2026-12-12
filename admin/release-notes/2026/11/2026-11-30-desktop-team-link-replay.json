@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Stay in the team you selected on desktop",
+  "changes": [
+    "Switching teams and opening Clients no longer reopens a previous team’s email setup from an earlier desktop link."
+  ]
+}

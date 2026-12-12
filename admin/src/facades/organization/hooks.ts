@@ -1,21 +1,27 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
+import { adminQueryClient } from '../../providers/QueryProvider'
+import { useMutation } from '../../providers/useContentMutation'
 import type { OrganizationTheme } from '@nessie/schemas'
 import type { OrganizationSummary } from '../../lib/api-client'
-import { organizationKeys } from './keys'
+import { organizationKeys, themeSettingsKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useSessionQueryClient } from '../../providers/session-query-client'
 
-export const useCurrentOrganization = () => {
+export const useCurrentOrganization = (enabled = true) => {
   const apiClient = useApiClient()
-  const { sessionState } = useAuthSession()
+  const { sessionState, startupSettled } = useAuthSession()
+  // The same organisation whichever team is showing: one entry, in the
+  // session's client, not one per content generation (session-query-client.ts).
+  const queryClient = useSessionQueryClient()
 
   return useQuery<OrganizationSummary>({
     // ThemeProvider observes this to paint the organisation's palette, so it
     // must not fire on the sign-in screen, which has no session to answer with.
-    enabled: sessionState === 'authenticated',
+    enabled: enabled && sessionState === 'authenticated' && startupSettled !== false,
     queryKey: organizationKeys.current,
     queryFn: () => apiClient.get('/api/v1/identity/organizations/current'),
-  })
+  }, queryClient)
 }
 
 export type OrganizationAdministrationStatus = OrganizationSummary['administration']['status']
@@ -40,7 +46,7 @@ export const useOrganizationAdministration = (): OrganizationAdministrationStatu
 // the cached summary so the Logo panel and sidebar badge re-render immediately.
 export const useUpdateOrganizationLogo = () => {
   const apiClient = useApiClient()
-  const queryClient = useQueryClient()
+  const queryClient = useSessionQueryClient()
 
   return useMutation({
     mutationFn: (logoAttachmentId: string | null) =>
@@ -55,7 +61,7 @@ export const useUpdateOrganizationLogo = () => {
 // org name re-renders everywhere it is shown.
 export const useUpdateOrganization = () => {
   const apiClient = useApiClient()
-  const queryClient = useQueryClient()
+  const queryClient = useSessionQueryClient()
 
   return useMutation({
     mutationFn: (input: { name: string }) =>
@@ -75,13 +81,15 @@ export const useUpdateOrganization = () => {
  */
 export const useUpdateOrganizationTheme = () => {
   const apiClient = useApiClient()
-  const queryClient = useQueryClient()
+  const queryClient = useSessionQueryClient()
 
   return useMutation({
     mutationFn: (theme: OrganizationTheme | null) =>
       apiClient.patch<OrganizationSummary>('/api/v1/identity/organizations/current', { theme }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: organizationKeys.current })
+      void adminQueryClient.invalidateQueries({ queryKey: themeSettingsKeys.all })
+      void adminQueryClient.invalidateQueries({ queryKey: organizationKeys.current })
     },
   })
 }

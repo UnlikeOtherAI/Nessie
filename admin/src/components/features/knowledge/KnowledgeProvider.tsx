@@ -1,3 +1,5 @@
+import { useKnowledgeRouteSelection } from './useKnowledgeRouteSelection'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import {
   createContext,
   useCallback,
@@ -6,11 +8,12 @@ import {
   useMemo,
   type ReactNode,
 } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { reportPushSurface } from '../../../lib/push-surface'
 import {
   useEnsureMyDocsSpace,
+  useEnsureProjectDocumentsSpace,
   useKnowledgePages,
   useKnowledgeSpace,
   useKnowledgeSpaces,
@@ -19,7 +22,10 @@ import {
   type SavePageInput,
   type UpdateSpaceInput,
 } from '../../../facades/knowledge/hooks'
+import { useKnowledgeItemRead } from './useKnowledgeItemRead'
+import { useKnowledgeDocumentRoute } from './useKnowledgeDocumentRoute'
 import { useKnowledgeMutations } from './useKnowledgeMutations'
+import type { PageSaveAttempt } from './page-save-attempt'
 import {
   useKnowledgeNavigation,
   type KnowledgeEditorState,
@@ -52,10 +58,12 @@ type KnowledgeContextValue = {
     pageCount: number
     pageSize: number
   }
-  // A document-attention read is only safe after the scoped space list has
-  // resolved; loading an empty placeholder must not clear unseen documents.
+  // Display readiness may include a saved projection; attention clearing waits
+  // for the corresponding live read and current page facts.
   spacesLoaded: boolean
+  spacesVerified: boolean
   spacesLoadFailed: boolean
+  spaceReadPending: boolean
   refetchSpaces: () => unknown
   // The caller's personal "My Docs" space, read separately from the paged
   // shared-space list so its pinned doorway never vanishes on another page.
@@ -68,6 +76,7 @@ type KnowledgeContextValue = {
    */
   selectedRoot: KnowledgeSelectedRoot
   selectedSpaceId?: string
+  sharedItemAccess?: 'view' | 'edit'
   selectedSpace: KnowledgeSpaceRecord | null
   selectSpace: (spaceId: string) => void
   /** Open an agent home while retaining Agents as its route ancestor. */
@@ -89,7 +98,6 @@ type KnowledgeContextValue = {
   openSpaceSettings: () => void
   closeSpaceSettings: () => void
   updateSpace: (input: Omit<UpdateSpaceInput, 'spaceId'>) => Promise<void>
-  updateSpacePending: boolean
   pages: KnowledgePageRecord[]
   // The selected space's page list fetch — surfaced so the filesystem browser
   // can show a real loading/error+Retry state instead of treating a failed
@@ -105,7 +113,7 @@ type KnowledgeContextValue = {
   browseTo: (path: string[]) => void
   openPagePath: (path: string[]) => void
   openRootPage: (pageId: string) => void
-  openPageDeepLink: (input: { spaceId: string; pageId: string }) => void
+  openPageDeepLink: (input: { spaceId: string; pageId: string; replace?: boolean }) => void
   drillTo: (depth: number, childPageId: string) => void
   popTo: (depth: number) => void
   editor: KnowledgeEditorState
@@ -117,12 +125,12 @@ type KnowledgeContextValue = {
   closeEditor: () => void
   createFolder: (parentPageId: string | null, title: string) => Promise<void>
   createFolderPending: boolean
-  savePage: (input: SavePageInput) => Promise<void>
+  savePage: (input: SavePageInput, publish?: boolean, attempt?: PageSaveAttempt) => Promise<void>
   savePending: boolean
   historyPageId?: string
   openHistory: (pageId: string) => void
   closeHistory: () => void
-  publishPage: (pageId: string) => void
+  publishPage: (pageId: string, expectedVersionId: string) => void
   publishPending: boolean
   archivePage: (pageId: string) => Promise<void>
   archivePending: boolean
@@ -131,9 +139,10 @@ type KnowledgeContextValue = {
 }
 
 const KnowledgeContext = createContext<KnowledgeContextValue | null>(null)
+export const useOptionalKnowledge = () => useContext(KnowledgeContext)
 
 export const useKnowledge = (): KnowledgeContextValue => {
-  const value = useContext(KnowledgeContext)
+  const value = useOptionalKnowledge()
   if (!value) {
     throw new Error('useKnowledge must be used within a KnowledgeProvider')
   }
@@ -145,16 +154,22 @@ export const useKnowledge = (): KnowledgeContextValue => {
  * points outside the scoped/capped list. The detail response is authoritative
  * for permissions; list membership is only navigation state.
  */
-export const useDisplayedKnowledgeSpace = (
+const useDisplayedKnowledgeSpaceRead = (
   spaces: KnowledgeSpaceRecord[],
   selectedSpaceId?: string,
-): KnowledgeSpaceRecord | null => {
+) => {
   const listedSpace = spaces.find((space) => space.id === selectedSpaceId)
   const detailQuery = useKnowledgeSpace(listedSpace ? undefined : selectedSpaceId)
   // keepPreviousData may still be serving the last space while this one's
   // detail is in flight. Its permissions and title must never flash here.
-  return listedSpace ?? (detailQuery.data && detailQuery.data.id === selectedSpaceId ? detailQuery.data : null)
+  return {
+    space: listedSpace ?? (detailQuery.data && detailQuery.data.id === selectedSpaceId ? detailQuery.data : null),
+    isSaved: !listedSpace && detailQuery.isSaved,
+  }
 }
+
+export const useDisplayedKnowledgeSpace = (spaces: KnowledgeSpaceRecord[], selectedSpaceId?: string) =>
+  useDisplayedKnowledgeSpaceRead(spaces, selectedSpaceId).space
 
 // The provider is the team parameterisation seam: it wires the knowledge
 // facade's queries to `useKnowledgeNavigation` (where the reader is) and
@@ -174,18 +189,24 @@ export const KnowledgeProvider = ({
   spaceId?: string
 }) => {
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const me = useOptionalAuthSession()?.me ?? null
   const spacesQuery = useKnowledgeSpaces(projectId, !spaceId)
-  const spaceQuery = useKnowledgeSpace(spaceId)
   const myDocsQuery = useEnsureMyDocsSpace(!projectId && !spaceId)
+  const listedSpaceIds = spacesQuery.items.map(space => space.id)
+  if (myDocsQuery.data) listedSpaceIds.push(myDocsQuery.data.spaceId)
+  const itemRead = useKnowledgeItemRead(location.pathname, listedSpaceIds)
+  const spaceQuery = useKnowledgeSpace(itemRead.withholdSpace ? undefined : spaceId)
+  const projectDocumentsQuery = useEnsureProjectDocumentsSpace(spaceId ? undefined : projectId)
   const myDocsSpaceQuery = useKnowledgeSpace(myDocsQuery.data?.spaceId)
   const spaces = useMemo(() => {
     const all = spaceId
       ? spaceQuery.data ? [spaceQuery.data] : []
       : spacesQuery.items
-    return [...all].sort((left, right) => left.name.localeCompare(right.name))
-  }, [spaceId, spaceQuery.data, spacesQuery.items])
+    const canonical = projectDocumentsQuery.data
+    const resolved = canonical ? [canonical, ...all.filter((space) => space.id !== canonical.id)] : all
+    return [...resolved].sort((left, right) => left.name.localeCompare(right.name))
+  }, [projectDocumentsQuery.data, spaceId, spaceQuery.data, spacesQuery.items])
 
   const navigation = useKnowledgeNavigation({ navigate, scopeSpaceId: spaceId })
   const {
@@ -198,14 +219,31 @@ export const KnowledgeProvider = ({
     setSelectedSpaceId,
     spaceSettingsOpen,
   } = navigation
-  const selectedSpace = useDisplayedKnowledgeSpace(spaces, selectedSpaceId)
+  // A retained directory can still hold the previous selection during Back or an item jump.
+  const inDirectory = !spaceId && !projectId
+    && /^\/knowledge-base(?:\/(?:latest|agents|shared-with-me))?$/.test(location.pathname)
+  const wholeSpaceId = itemRead.withholdSpace || inDirectory ? undefined : selectedSpaceId
+  const displayedRead = useDisplayedKnowledgeSpaceRead(spaces, wholeSpaceId)
+  const displayedSpace = displayedRead.space
+  useKnowledgeRouteSelection(navigation, spaceId)
 
-  const pagesQuery = useKnowledgePages(selectedSpaceId)
+  const shared = itemRead.shared?.page.spaceId === selectedSpaceId ? itemRead.shared : undefined
+  const sharedFolder = shared ? itemRead.sharedFolderId : undefined
+  const pagesQuery = useKnowledgePages(sharedFolder ? selectedSpaceId : wholeSpaceId, sharedFolder)
+  const spaceReadPending = pagesQuery.isSaved || (spaceId ? spaceQuery.isSaved
+    : projectId ? projectDocumentsQuery.isSaved : displayedRead.isSaved)
+  // A live space grant cannot authorize actions against a saved page revision.
+  const selectedSpace = useMemo(
+    () => spaceReadPending && displayedSpace
+      ? { ...displayedSpace, canWrite: false, canManageAccess: false } : displayedSpace,
+    [displayedSpace, spaceReadPending],
+  )
   // A previous space's pages are useful to the query cache, but cannot be
   // rendered beneath the newly selected folder or used to resolve its path.
   const pages = useMemo(
-    () => pagesQuery.isPlaceholderData ? [] : pagesQuery.data ?? [],
-    [pagesQuery.data, pagesQuery.isPlaceholderData],
+    () => shared && !sharedFolder ? [shared.page]
+      : pagesQuery.isPlaceholderData || (!wholeSpaceId && !sharedFolder) ? [] : pagesQuery.data ?? [],
+    [pagesQuery.data, pagesQuery.isPlaceholderData, shared, sharedFolder, wholeSpaceId],
   )
 
   useEffect(() => {
@@ -219,15 +257,24 @@ export const KnowledgeProvider = ({
     // root column, so there it still opens the scope's own space. A virtual
     // folder is a deliberate "no space" and must not be overwritten either.
     if (!projectId) return
-    if (navigation.selectedRoot === null && spaces[0]) setSelectedSpaceId(spaces[0].id)
+    if (navigation.selectedRoot === null && projectDocumentsQuery.data) {
+      setSelectedSpaceId(projectDocumentsQuery.data.id)
+    }
   }, [
     navigation.selectedRoot,
     projectId,
+    projectDocumentsQuery.data,
     selectedSpaceId,
     setSelectedSpaceId,
     spaceId,
     spaces,
   ])
+
+  const { refetch: retryItem } = itemRead
+  const { refetch: retryPages } = pagesQuery
+  const retryExact = itemRead.failed || itemRead.pending || (!wholeSpaceId && !sharedFolder)
+  const refetchPages = useCallback(() => retryExact ? retryItem() : retryPages(), [retryExact, retryItem, retryPages])
+  const documentRoute = useKnowledgeDocumentRoute(navigation, pages, refetchPages, Boolean(shared), itemRead.pending)
 
   const pagesById = useMemo(() => {
     const map = new Map<string, KnowledgePageRecord>()
@@ -282,7 +329,7 @@ export const KnowledgeProvider = ({
   const validOpenPageId = openPageId && validPath.at(-1) === openPageId ? openPageId : undefined
 
   const mutations = useKnowledgeMutations({
-    navigation,
+    navigation: { ...navigation, ...documentRoute },
     pagesById,
     projectId,
     sessionProjectId: me?.context.projectId,
@@ -298,9 +345,8 @@ export const KnowledgeProvider = ({
     return () => reportPushSurface(null, location)
   }, [activeProductView, location, selectedSpaceId])
 
-  const { refetch: refetchPagesQuery } = pagesQuery
-  const refetchPages = useCallback(() => refetchPagesQuery(), [refetchPagesQuery])
-  const refetchSpacesQuery = spaceId ? spaceQuery.refetch : spacesQuery.query.refetch
+  const refetchSpacesQuery = spaceId ? spaceQuery.refetch
+    : projectId ? projectDocumentsQuery.refetch : spacesQuery.query.refetch
   const refetchSpaces = useCallback(() => refetchSpacesQuery(), [refetchSpacesQuery])
   const childrenOf = useCallback(
     (parentPageId: string) => pagesByParent.get(parentPageId) ?? [],
@@ -341,15 +387,22 @@ export const KnowledgeProvider = ({
     scopeAgentId: agentId,
     scopeProjectId: projectId,
     spaces,
+    spaceReadPending,
     spacePagination,
-    spacesLoaded: spaceId ? spaceQuery.isSuccess : spacesQuery.query.isSuccess,
-    spacesLoadFailed: spaceId ? spaceQuery.isError : spacesQuery.query.isError,
+    spacesLoaded: spaceId ? spaceQuery.isSuccess
+      : projectId ? projectDocumentsQuery.isSuccess : spacesQuery.query.isSuccess,
+    spacesVerified: !spaceReadPending && (spaceId ? spaceQuery.isSuccess
+      : projectId ? projectDocumentsQuery.isSuccess : spacesQuery.query.isSuccess),
+    spacesLoadFailed: spaceId ? spaceQuery.isError
+      : projectId ? projectDocumentsQuery.isError : spacesQuery.query.isError,
     refetchSpaces,
     myDocsSpace: myDocsSpaceQuery.data ?? null,
     selectedRoot: navigation.selectedRoot,
+    sharedItemAccess: shared ? shared.page.id === validOpenPageId && shared.canEditSharedPage && !spaceReadPending
+      ? 'edit' : 'view' : undefined,
     selectedSpaceId,
     selectedSpace,
-    selectSpace: navigation.selectSpace,
+    selectSpace: documentRoute.selectSpace,
     selectAgentSpace: navigation.selectAgentSpace,
     selectVirtual: navigation.selectVirtual,
     activeProductView,
@@ -360,22 +413,22 @@ export const KnowledgeProvider = ({
     openSpaceSettings: navigation.openSpaceSettings,
     closeSpaceSettings: navigation.closeSpaceSettings,
     updateSpace: mutations.updateSpace,
-    updateSpacePending: mutations.updateSpacePending,
     pages,
-    pagesLoading: pagesQuery.isLoading || pagesQuery.isPlaceholderData,
-    pagesLoadFailed: pagesQuery.isError,
+    pagesLoading: itemRead.pending || pagesQuery.isLoading || pagesQuery.isPlaceholderData
+      || (Boolean(projectId) && !spaceId && projectDocumentsQuery.isPending),
+    pagesLoadFailed: itemRead.failed || pagesQuery.isError,
     refetchPages,
     rootPages,
     childrenOf,
     pageById,
     pagePath: validPath,
     openPageId: validOpenPageId,
-    browseTo: navigation.browseTo,
-    openPagePath: navigation.openPagePath,
-    openRootPage: navigation.openRootPage,
-    openPageDeepLink: navigation.openPageDeepLink,
-    drillTo: navigation.drillTo,
-    popTo: navigation.popTo,
+    browseTo: documentRoute.browseTo,
+    openPagePath: documentRoute.openPagePath,
+    openRootPage: documentRoute.openRootPage,
+    openPageDeepLink: documentRoute.openPageDeepLink,
+    drillTo: documentRoute.drillTo,
+    popTo: documentRoute.popTo,
     editor,
     openCreate: navigation.openCreate,
     openEdit: navigation.openEdit,
@@ -395,6 +448,10 @@ export const KnowledgeProvider = ({
     restorePending: mutations.restorePending,
   }), [
     activeProductView,
+    itemRead.failed,
+    itemRead.pending,
+    shared,
+    documentRoute,
     agentId,
     childrenOf,
     editor,
@@ -408,6 +465,9 @@ export const KnowledgeProvider = ({
     pagesQuery.isLoading,
     pagesQuery.isPlaceholderData,
     projectId,
+    projectDocumentsQuery.isError,
+    projectDocumentsQuery.isPending,
+    projectDocumentsQuery.isSuccess,
     refetchPages,
     refetchSpaces,
     rootPages,
@@ -419,6 +479,7 @@ export const KnowledgeProvider = ({
     spaceQuery.isSuccess,
     spaceSettingsOpen,
     spaces,
+    spaceReadPending,
     spacesQuery.query.isError,
     spacesQuery.query.isSuccess,
     validOpenPageId,

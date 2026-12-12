@@ -154,6 +154,17 @@ export const validateWorkflowSecretWrite = (input: {
   return errors
 }
 
+// The PostgreSQL secret store appends 16 random bytes in hex. A result can
+// carry one of these handles after the installation has replaced its binding.
+const maskWorkflowRefs = (text: string, refs: ReadonlySet<string>): string => {
+  if (refs.has(text)) return WORKFLOW_SECRET_REDACTION
+  let masked = text.replace(/secret_[a-z0-9]+_[0-9a-f]{32}/g, WORKFLOW_SECRET_REDACTION)
+  for (const ref of refs) {
+    if (masked.includes(ref)) masked = masked.split(ref).join(WORKFLOW_SECRET_REDACTION)
+  }
+  return masked
+}
+
 /**
  * Deep projection that masks every tainted ref reachable in an arbitrary JSON
  * value: a string equal to a ref becomes the marker, and a ref embedded
@@ -167,30 +178,19 @@ export const redactWorkflowSecretValues = (
   value: unknown,
   refs: ReadonlySet<string>,
 ): unknown => {
-  if (refs.size === 0) {
-    return value
-  }
   if (typeof value === 'string') {
-    if (refs.has(value)) {
-      return WORKFLOW_SECRET_REDACTION
-    }
-    let masked = value
-    for (const ref of refs) {
-      if (masked.includes(ref)) {
-        masked = masked.split(ref).join(WORKFLOW_SECRET_REDACTION)
-      }
-    }
-    return masked
+    return maskWorkflowRefs(value, refs)
   }
   if (Array.isArray(value)) {
     return value.map((entry) => redactWorkflowSecretValues(entry, refs))
   }
   if (isPlainObject(value)) {
     return Object.fromEntries(
-      Object.entries(value).map(([key, entry]) => [
-        key,
-        redactWorkflowSecretValues(entry, refs),
-      ]),
+      // A tool can return a map indexed by a credential. Omit those fields so
+      // masking two keys can never overwrite an unrelated field with the same label.
+      Object.entries(value)
+        .filter(([key]) => maskWorkflowRefs(key, refs) === key)
+        .map(([key, entry]) => [key, redactWorkflowSecretValues(entry, refs)]),
     )
   }
   return value

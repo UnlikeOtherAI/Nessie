@@ -1,3 +1,4 @@
+import { useTranscriptRowRetention } from '../primitives/transcript-row-state'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { holdNativeChromeSuspended } from '../../navigation/full-bleed-layers'
 import { useLocalBack } from '../../navigation/LocalBackContext'
@@ -34,7 +35,9 @@ export type UseOverlayOptions = {
   dismissDisabled?: boolean
   // An anchored popover owned by a modal remains above and closes before that
   // modal, while still yielding to a blocking overlay.
-  ownerKind?: 'modal'
+  ownerKind?: 'modal' | 'sheet'
+  /** Menus opened by controls outside the WebView also clear the help drawer. */
+  nativeChrome?: boolean
   escapeAnchorRef?: RefObject<HTMLElement | null>
   initialFocusRef?: RefObject<HTMLElement | null>
   side?: SheetSide
@@ -49,6 +52,7 @@ export type OverlayState = {
   // Open, but its screen is covered by one pushed over it (see above).
   covered: boolean
   panelRef: RefObject<HTMLDivElement | null>
+  layer: number
   layerStyle: { zIndex: string }
   requestClose: () => void
   scrimProps: ReturnType<typeof useOverlayDismiss>
@@ -67,6 +71,7 @@ export const useOverlay = ({
   onClose,
   dismissDisabled = false,
   ownerKind,
+  nativeChrome = false,
   escapeAnchorRef,
   initialFocusRef,
   side,
@@ -79,13 +84,18 @@ export const useOverlay = ({
   const reducedMotion = useReducedMotion()
   const layout = useNavigationLayout()
   const [closing, setClosing] = useState(false)
-  const effectiveKind = kind === 'popover' && ownerKind === 'modal' ? 'modalPopover' : kind
+  const effectiveKind = kind === 'popover' && ownerKind ? `${ownerKind}Popover` as const : kind
+  // A modal's phone action sheet keeps sheet motion and focus ownership while
+  // using the same layer and Back precedence as its desktop menu.
+  const layerKind = nativeChrome && kind === 'popover' ? 'nativePopover'
+    : kind === 'sheet' && ownerKind === 'modal' ? 'modalPopover' : effectiveKind
   // Opened from a screen something is now pushed over: the overlay stays
   // mounted (its state and draft survive) but is dormant — no Back, no focus
   // trap, no Escape, no native-chrome hold — until its screen is on top again.
   // OverlayPortal hides it through the same hook.
   const covered = useOverlayLayerCovered()
   const live = open && !covered
+  useTranscriptRowRetention(open || closing)
 
   // The live handler and the live dismiss gate ride in refs so the callback
   // handed to the a11y hook stays stable: call sites rebuild `onClose` on
@@ -106,17 +116,17 @@ export const useOverlay = ({
   // before any route change. A modal-owned popover stays above its owner on
   // every layout; an ordinary popover owns Back on a single column only.
   useLocalBack({
-    active: live && (kind !== 'popover' || ownerKind === 'modal' || layout === 'single'),
+    active: live && (kind !== 'popover' || Boolean(ownerKind) || nativeChrome || layout === 'single'),
     id: `overlay:${id}`,
     label,
     onBack: requestClose,
-    priority: OVERLAY_BACK_PRIORITY[effectiveKind],
+    priority: OVERLAY_BACK_PRIORITY[layerKind],
   })
 
-  // A modal covers the document, so any native chrome placed over the page
+  // Modal and blocking dialogs cover the document, so native chrome over the page
   // beneath it is pointing at something the reader can no longer see.
   useEffect(() => {
-    if (!live || kind !== 'modal') return undefined
+    if (!live || (kind !== 'modal' && kind !== 'blocking')) return undefined
     return holdNativeChromeSuspended()
   }, [kind, live])
 
@@ -127,7 +137,7 @@ export const useOverlay = ({
   useFocusedOverlayControl(panelRef, live && trapsFocus)
   useEffect(() => {
     if (!live || trapsFocus) return undefined
-    const registration = { document, layer: OVERLAY_LAYER[effectiveKind] }
+    const registration = { document, layer: OVERLAY_LAYER[layerKind] }
     popoverEscapes.add(registration)
     const onKeyDown = (event: KeyboardEvent) => {
       // A row may prevent Escape's default while focus is returning from a
@@ -136,7 +146,7 @@ export const useOverlay = ({
       const top = [...popoverEscapes].filter((entry) => entry.document === document)
         .reduce((highest, entry) => entry.layer >= highest.layer ? entry : highest, registration)
       if (top !== registration) return
-      if (ownerKind === 'modal') {
+      if (ownerKind || nativeChrome) {
         const target = event.target
         const panel = panelRef.current
         const domNode = panel?.ownerDocument.defaultView?.Node
@@ -154,12 +164,12 @@ export const useOverlay = ({
     // A portalled popover can be owned by a modal while focus remains on its
     // trigger inside that modal. Capture closes that focused menu before the
     // modal's focus trap sees Escape; a blocking panel owns focus, so it wins.
-    document.addEventListener('keydown', onKeyDown, ownerKind === 'modal')
+    document.addEventListener('keydown', onKeyDown, Boolean(ownerKind) || nativeChrome)
     return () => {
       popoverEscapes.delete(registration)
-      document.removeEventListener('keydown', onKeyDown, ownerKind === 'modal')
+      document.removeEventListener('keydown', onKeyDown, Boolean(ownerKind) || nativeChrome)
     }
-  }, [effectiveKind, escapeAnchorRef, live, ownerKind, requestClose, trapsFocus])
+  }, [escapeAnchorRef, layerKind, live, nativeChrome, ownerKind, requestClose, trapsFocus])
 
   const scrimProps = useOverlayDismiss(requestClose)
 
@@ -182,7 +192,9 @@ export const useOverlay = ({
   useLayoutEffect(() => {
     const closedNow = wasOpen.current && !open
     wasOpen.current = open
-    if (!closedNow) return undefined
+    // A persistent panel becoming an ordinary wide-screen rail has no overlay
+    // exit. A closing transform here would move that still-visible rail away.
+    if (!closedNow || !motionReady) return undefined
     const element = panelRef.current
     if (!element) return undefined
     setClosing(true)
@@ -199,12 +211,13 @@ export const useOverlay = ({
       run.cancel()
       setClosing(false)
     }
-  }, [effectiveKind, open, reducedMotion, side])
+  }, [effectiveKind, motionReady, open, reducedMotion, side])
 
   return {
     closing,
     covered,
-    layerStyle: { zIndex: `var(--layer-${effectiveKind.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}, ${OVERLAY_LAYER[effectiveKind]})` },
+    layer: OVERLAY_LAYER[layerKind],
+    layerStyle: { zIndex: `var(--layer-${layerKind.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}, ${OVERLAY_LAYER[layerKind]})` },
     mounted: open || closing,
     panelRef,
     requestClose,

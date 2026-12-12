@@ -1,21 +1,20 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  closeTicketWorkSessionsInTransaction,
-  endTicketWork,
-  enqueueTicketWorkSweep,
   writeTicketWorkThreadRow,
 } from '@nessie/executor-manage'
 import {
-  AuthorizedActionContextSchema,
+  AuthorizedActionContextSchema, GoalMetadataSchema, goalView, HumanAuthorizationOriginSchema,
   TICKET_WORK_PURPOSE,
   TicketWorkKickoffMetadataSchema,
   withActionContext,
   type TicketWorkKickoffEvent,
   type TicketWorkKickoffMetadata,
 } from '@nessie/schemas'
+import { insertMessageBasis } from '@nessie/runtime'
+import { channelRoomTeamId } from '@nessie/db'
 
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
-import { loadTicketWorkKickoffFacts, renderTicketWorkKickoff, ticketWorkConfigOf } from './ticket-work-kickoff.js'
+import { loadTicketWorkKickoffFacts, renderTicketWorkKickoff } from './ticket-work-kickoff.js'
 import type { DescribedWakeEvent } from './ticket-work-events.js'
 import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serialization.js'
 
@@ -38,10 +37,8 @@ import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serializa
  * - **Pending wakes for the same record coalesce when they are enqueued.**
  *   Under the thread's claim/drain lock, a wake for a record whose kickoff is
  *   still pending folds its event into that kickoff instead of adding a
- *   second, so the one run that drains lists every event in order and counts
- *   once against `wakesPerTicket`. Every other purpose still drains alone.
- * - **The wake limit is the platform's.** A wake that would start a run past
- *   `wakesPerTicket` starts nothing and says so; the caller stops the work.
+ *   second, so the one run that drains lists every event in order.
+ *   Every other purpose still drains alone.
  * - Every wake, folded or not, writes one compact thread row
  *   (`metadata.ticketWorkEvent`) naming why the agent woke.
  */
@@ -51,61 +48,31 @@ export type TicketWorkRunTarget = {
   trigger: { id: string; agentId: string; organizationId: string; config: unknown }
   event: DescribedWakeEvent
   deliveryId: string
+  /** The independent source rule, when a document delivery wakes this work. */
+  deliveryTriggerId?: string
 }
 
 export type TicketWorkRunOutcome =
   | { kind: 'started' | 'pended'; messageId: string }
   | { kind: 'folded'; messageId: string }
-  | { kind: 'over_limit'; wakesUsed: number; limit: number }
+  | { kind: 'suppressed'; reason: 'goal_suspended' }
 
-/** A thread row: compact, and never ticket text. The writer is executor-manage's, which a limit's stop shares. */
+/** A thread row: compact, and never ticket text. Shared with the work lifecycle writer. */
 export { writeTicketWorkThreadRow }
 
-/**
- * The wake limit is spent: the record fails with `limit_wakes`, its reminders
- * are cancelled with it, its coding sessions get session-scoped `work_limit`
- * closes, the pool dispatcher is enqueued for the machine it frees, and its
- * thread and ticket say how to continue. Shared by a wake that found the limit
- * spent and the sweep that finds a record over a limit a person lowered.
- */
-export const stopTicketWorkAtWakeLimit = async (
-  tx: Prisma.TransactionClient,
-  input: {
-    work: { id: string; taskId: string; triggerId: string | null; agentId: string; threadId: string }
-    wakesUsed: number
-  },
-): Promise<boolean> => {
-  const sessions = await tx.agentTicketWork.findUnique({
-    where: { id: input.work.id },
-    select: { executorId: true, policyId: true, sessionIds: true },
-  })
-  const ended = await endTicketWork(tx, { work: input.work, status: 'failed', reason: 'limit_wakes', by: 'system' })
-  if (!ended) return false
-  if (sessions) await closeTicketWorkSessionsInTransaction(tx, [{ ...input.work, ...sessions }], 'work_limit', null)
-  await enqueueTicketWorkSweep(tx)
-  await writeTicketWorkThreadRow(tx, {
-    threadId: input.work.threadId,
-    event: {
-      kind: 'stopped',
-      workId: input.work.id,
-      reason: 'limit_wakes',
-      summary: `${input.wakesUsed} wakes used. Move the ticket out of and back into a start-work column to continue`,
-    },
-  })
-  return true
-}
 
-type PendingKickoff = { messageId: string; metadata: Prisma.JsonValue }
+type PendingKickoff = { content: string; messageId: string; metadata: Prisma.JsonValue }
 
 /** The kickoff still pending for this record in its thread, if there is one. */
 export const findPendingKickoff = async (
   tx: Prisma.TransactionClient,
-  input: { agentId: string; threadId: string; workId: string },
+  input: { agentId: string; threadId: string; workId: string; replyRootMessageId?: string; triggerId?: string },
 ): Promise<PendingKickoff | null> => {
   const pendings = await tx.runThreadPendingMessage.findMany({
-    where: { agentId: input.agentId, threadId: input.threadId, principalUserId: null },
+    where: { agentId: input.agentId, threadId: input.threadId, principalUserId: null, triggerId: input.triggerId,
+      message: { rootMessageId: input.replyRootMessageId ?? null } },
     orderBy: { seq: 'asc' },
-    select: { messageId: true, actorContext: true, message: { select: { metadata: true } } },
+    select: { messageId: true, actorContext: true, message: { select: { content: true, metadata: true } } },
   })
   for (const pending of pendings) {
     const context = AuthorizedActionContextSchema.safeParse(pending.actorContext)
@@ -114,7 +81,7 @@ export const findPendingKickoff = async (
       && context.data.actionContext.purpose === TICKET_WORK_PURPOSE
       && context.data.actionContext.ticketWorkId === input.workId
     ) {
-      return { messageId: pending.messageId, metadata: pending.message.metadata }
+      return { messageId: pending.messageId, metadata: pending.message.metadata, content: pending.message.content }
     }
   }
   return null
@@ -144,7 +111,7 @@ export const loadDetailSeen = async (
   const kickoffs = await tx.message.findMany({
     where: { threadId: work.threadId, role: 'system', metadata: { path: ['ticketWorkKickoff', 'workId'], equals: work.id } },
     orderBy: { createdAt: 'desc' },
-    // A record runs at most its wake ceiling of kickoffs.
+    // Bound this history read; newer kickoffs normally carry the latest description.
     take: 100,
     select: { metadata: true },
   })
@@ -200,21 +167,27 @@ export const queueTicketWorkRun = async (
   input: TicketWorkRunTarget,
 ): Promise<TicketWorkRunOutcome> => {
   const { work, trigger } = input
-  // The claim/drain lock first: the record's wake count and its pending
+  // Goal owner locks precede the thread lock, matching Stop and continuation.
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`goal:ticket_work:${work.id}`}, 0))`
+  // The claim/drain lock next: the record's wake count and its pending
   // kickoff are then read consistently with every other wake and drain.
   await lockThreadRunSlot(tx, { agentId: trigger.agentId, threadId: work.threadId })
   const record = await tx.agentTicketWork.findUniqueOrThrow({
     where: { id: work.id },
-    select: { wakeCount: true },
+    select: { wakeCount: true, status: true, goalMetadata: true, ownerOrigin: true },
   })
-  const limit = ticketWorkConfigOf(trigger.config).limits.wakesPerTicket
+  if (record.goalMetadata && goalView({ kind: 'ticket_work', id: work.id }, record.status,
+    GoalMetadataSchema.parse(record.goalMetadata)).state !== 'active') {
+    return { kind: 'suppressed', reason: 'goal_suspended' }
+  }
   const touch = { lastWakeAt: new Date(), lastWakeReason: input.event.reason }
   const row = () => writeTicketWorkThreadRow(tx, {
     threadId: work.threadId,
     event: {
       kind: 'woken', workId: work.id, reason: input.event.reason, summary: input.event.summary,
       ...(input.event.session
-        ? { session: { sessionId: input.event.session.sessionId, turn: input.event.session.turn } }
+        ? { session: { sessionId: input.event.session.sessionId, turn: input.event.session.turn,
+          ...(input.event.session.questionId ? { questionId: input.event.session.questionId } : {}) } }
         : {}),
     },
   })
@@ -224,7 +197,18 @@ export const queueTicketWorkRun = async (
     ? { text: (await tx.task.findUnique({ where: { id: work.taskId }, select: { detail: true } }))?.detail ?? null }
     : undefined
 
-  const pending = await findPendingKickoff(tx, { agentId: trigger.agentId, threadId: work.threadId, workId: work.id })
+  const privateAgent = await tx.agent.findUnique({ where: { id: trigger.agentId }, select: { visibility: true } })
+  const stampKickoff = (messageId: string) => insertMessageBasis(tx, {
+    messageId, organizationId: trigger.organizationId,
+    basis: [{ scopeType: 'project', scopeId: work.projectId },
+      ...(privateAgent?.visibility === 'private' ? [{ scopeType: 'agent' as const, scopeId: trigger.agentId }] : [])],
+  })
+
+  // A reply to one list cannot fold into a kickoff that will answer a different root.
+  const replyRootMessageId = input.event.replyRootMessageId
+  const pending = !input.deliveryTriggerId && await findPendingKickoff(tx, {
+    agentId: trigger.agentId, threadId: work.threadId, workId: work.id, replyRootMessageId, triggerId: trigger.id,
+  })
   if (pending) {
     const events = [...kickoffEvents(pending.metadata), kickoffEvent(input.event)]
     const facts = await loadTicketWorkKickoffFacts(tx, { workId: work.id, wakeNumber: record.wakeCount, trigger })
@@ -240,12 +224,12 @@ export const queueTicketWorkRun = async (
         } as Prisma.InputJsonValue,
       },
     })
+    await stampKickoff(pending.messageId)
     await tx.agentTicketWork.update({ where: { id: work.id }, data: touch })
     await row()
     return { kind: 'folded', messageId: pending.messageId }
   }
 
-  if (record.wakeCount >= limit) return { kind: 'over_limit', wakesUsed: record.wakeCount, limit }
   const wakeNumber = record.wakeCount + 1
   await tx.agentTicketWork.update({ where: { id: work.id }, data: { ...touch, wakeCount: wakeNumber } })
   await row()
@@ -255,6 +239,7 @@ export const queueTicketWorkRun = async (
   const kickoff = await tx.message.create({
     data: {
       threadId: work.threadId,
+      ...(replyRootMessageId ? { rootMessageId: replyRootMessageId } : {}),
       role: 'system',
       content,
       metadata: {
@@ -264,20 +249,24 @@ export const queueTicketWorkRun = async (
     select: { id: true },
   })
 
+  await stampKickoff(kickoff.id)
+
   const thread = await tx.thread.findUniqueOrThrow({
     where: { id: work.threadId },
-    select: { channelId: true, channel: { select: { teamId: true } } },
+    select: { channelId: true, channel: { select: { teamId: true, project: { select: { teamId: true } } } } },
   })
   // As the agent, and never as a person: not the mover, not the trigger's
   // author, not a machine's owner (docs/standards/ticket-work.md).
+  const authorizer = HumanAuthorizationOriginSchema.safeParse(record.ownerOrigin)
   const actorContext = withActionContext(buildAgentActorContext({
+    ...(authorizer.success ? { authorizerOrigin: authorizer.data } : {}),
     agentId: trigger.agentId,
     channelId: thread.channelId,
     effectiveUserId: null,
     organizationId: trigger.organizationId,
     projectId: work.projectId,
     source: TICKET_WORK_PURPOSE,
-    teamId: thread.channel.teamId,
+    teamId: channelRoomTeamId(thread.channel),
     threadId: work.threadId,
   }), { ticketWorkId: work.id })
 
@@ -290,7 +279,7 @@ export const queueTicketWorkRun = async (
       interactive: false,
       messageId: kickoff.id,
       replyPlacement: 'channel',
-      triggerId: trigger.id,
+      triggerId: input.deliveryTriggerId ?? trigger.id,
       triggerDeliveryId: input.deliveryId,
     },
   })
@@ -304,7 +293,7 @@ export const queueTicketWorkRun = async (
       purpose: `Ticket work (${input.event.reason})${facts.ticket.title ? `: ${facts.ticket.title}` : ''}`,
       threadId: work.threadId,
       triggerDeliveryId: input.deliveryId,
-      triggerId: trigger.id,
+      triggerId: input.deliveryTriggerId ?? trigger.id,
     })
   }
   return { kind: claim === 'claimed' ? 'started' : 'pended', messageId: kickoff.id }

@@ -50,22 +50,25 @@ test('truncateToolResult keeps output at exactly the cap untouched', () => {
   const output = 'x'.repeat(200)
   assert.equal(truncateToolResult(output, 200), output)
   // One character over is the first truncated case.
-  assert.notEqual(truncateToolResult(`${output}x`, 200), `${output}x`)
-  assert.match(truncateToolResult(`${output}x`, 200), /truncated 1 chars/)
+  const shortened = truncateToolResult(`${output}x`, 200)
+  assert.ok(shortened.length <= 200)
+  assert.match(shortened, /truncated \d+ chars/)
 })
 
 test('truncateToolResult cuts the middle, keeping both head and tail', () => {
   const output = `${'H'.repeat(120)}${'M'.repeat(50)}${'T'.repeat(80)}`
   const result = truncateToolResult(output, 200)
 
-  // 70% head / 30% tail of the budget: 140 head chars, 60 tail chars.
-  assert.ok(result.startsWith('H'.repeat(120)))
-  assert.ok(result.endsWith('T'.repeat(60)))
-  assert.match(result, /\n\n\[\.\.\. truncated 50 chars \.\.\.\]\n\n/)
+  assert.ok(result.startsWith('H'.repeat(100)))
+  assert.ok(result.endsWith('T'.repeat(40)))
+  const notice = result.match(/\n\n\[\.\.\. truncated (\d+) chars \.\.\.\]\n\n/)
+  assert.ok(notice)
 
-  // The kept content is exactly the cap; the marker is additive.
+  // The notice fits inside the cap and reports exactly the omitted source text.
   const [head, tail] = result.split(/\n\n\[\.\.\. truncated \d+ chars \.\.\.\]\n\n/)
-  assert.equal((head ?? '').length + (tail ?? '').length, 200)
+  const kept = (head ?? '').length + (tail ?? '').length
+  assert.equal(kept + Number(notice[1]), output.length)
+  assert.ok(result.length <= 200)
   // Everything dropped came from the middle.
   assert.equal(result.includes('M'.repeat(50)), false)
 })
@@ -84,8 +87,29 @@ test('a per-tool truncation survives the 32k chokepoint unchanged', () => {
   // to every result. The already-truncated string must pass through as-is.
   const capped = truncateToolResult('z'.repeat(50_000), MAX_RAW_BODY_CHARS)
   assert.equal(truncateToolResult(capped, MAX_TOOL_RESULT_CHARS), capped)
-  // And re-applying an even smaller cap still detects the marker.
-  assert.equal(truncateToolResult(capped, 500), capped)
+  // A smaller downstream cap must still be enforced.
+  assert.ok(truncateToolResult(capped, 500).length <= 500)
+})
+
+test('literal truncation notices cannot bypass a tool result cap', () => {
+  const marker = '\n\n[... truncated 123 chars ...]\n\n'
+  for (const output of [marker + 'A'.repeat(50_000), 'A'.repeat(25_000) + marker + 'B'.repeat(25_000),
+    'B'.repeat(50_000) + marker]) {
+    const shortened = truncateToolResult(output)
+    assert.ok(shortened.length <= MAX_TOOL_RESULT_CHARS)
+    assert.equal(truncateToolResult(shortened), shortened)
+  }
+})
+
+test('truncation notices and tiny previews stay within their whole output budget', () => {
+  for (const length of [99, 100, 999, 1000, 10_000]) {
+    const output = 'X'.repeat(length)
+    for (const cap of [0, 1, 20, 50, 90, 200]) {
+      const shortened = truncateToolResult(output, cap)
+      assert.ok(shortened.length <= cap, `length ${length}, cap ${cap}`)
+      assert.equal(truncateToolResult(shortened, cap), shortened)
+    }
+  }
 })
 
 test('tool result caps keep discovery tools within one order of magnitude', () => {

@@ -1,0 +1,35 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000113",
+  "slug": "google-slides",
+  "kind": "builtin",
+  "listing": {
+    "name": "nessie-builtin-google-slides",
+    "displayName": "Google Slides",
+    "vendor": "Google",
+    "integration": "google-workspace",
+    "googleCapabilities": [
+      "slides.read"
+    ],
+    "authMethod": "oauth2",
+    "shortDescription": "Your agents read the text and speaker notes of your Google Slides.",
+    "longDescription": "Connect your Google account on the Google Workspace page and allow Slides. The agents you talk to can then read the text and speaker notes of each slide in a presentation you link to. They do not change presentations.\n\nYour account is used only in your own conversations, when you ask.",
+    "websiteUrl": "https://slides.google.com",
+    "primaryCategory": "files_documents",
+    "secondaryCategories": [
+      "productivity"
+    ],
+    "tags": [
+      "presentations",
+      "slides",
+      "decks"
+    ],
+    "aliases": [
+      "google slides",
+      "slides",
+      "gslides",
+      "presentation",
+      "deck",
+      "google workspace"
+    ]
+  }
+}

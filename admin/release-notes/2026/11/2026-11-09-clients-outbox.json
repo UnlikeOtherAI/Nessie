@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Review, schedule and send the messages agents prepare in Clients › Outbox",
+  "changes": [
+    "Ask an agent on a Clients email or SMS channel to prepare messages and each one waits in Clients › Outbox, written for one person, with the agent's reason and evidence. Nothing goes out until you send it.",
+    "Send a prepared message now, or schedule it for a time you choose. A scheduled message waits in the new Scheduled list until it goes, sent as the person who scheduled it; you can send it now or cancel the schedule.",
+    "Send a message back to the agent with a note, optionally for every message still waiting from the same request. The agent rewrites them and they return to To review marked as rewritten.",
+    "Each request gets a card in the conversation it came from, showing how many of its messages wait for review, are scheduled or have been sent. A conversation started from the Outbox links back to the message and its reasons.",
+    "Agents now tell sending and preparing apart: the send tools send as soon as they are allowed, while preparing only adds messages to the Outbox for a person to review."
+  ],
+  "pullRequest": 1663
+}

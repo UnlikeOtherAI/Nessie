@@ -11,7 +11,7 @@
 > `worker/src/run/executor-toolset.ts`, `executor/guest/*.go`,
 > `executor/vm/Sources/NessieExecutorVMCore/*.swift`.
 > Supersedes nothing; it *finishes* two catalog rows
-> (`packages/schemas/src/executor.ts` `ExecutorOperationKeySchema`) that today
+> (`executor/packages/protocol/src/executor.ts` `ExecutorOperationKeySchema`) that today
 > have no schema, no descriptor, and no daemon handler.
 
 ## 0. The one-paragraph version
@@ -49,7 +49,7 @@ not an omission.
 Read these before proposing a change; every anchor below was verified against
 the tree.
 
-- **Operation-key enum** — `packages/schemas/src/executor.ts:96-114`
+- **Operation-key enum** — `executor/packages/protocol/src/executor.ts:96-114`
   (`ExecutorOperationKeySchema`) declares `command.run`, `browser.act`, and
   `coding.attach/prompt/interrupt/close` alongside the shipped keys. Only the
   shipped keys have arg schemas: `ExecutorFileList/Read/WriteArgumentsSchema`,
@@ -69,7 +69,7 @@ the tree.
   descriptor alone cannot enable an operation. Add its hardened companion
   backend and exact model schema before it is reachable.*" — `browser.act` and
   `command.run` hit that default.
-- **Bundle binding** — `packages/schemas/src/executor.ts:428-469`
+- **Bundle binding** — `executor/packages/protocol/src/executor.ts:428-469`
   (`ExecutorRunLaunchRequestSchema`) hard-codes two exact bundles: browser =
   `[browser.open, browser.observe, sandbox.stop]`; coding = `[coding.launch,
   coding.observe, workspace.review, sandbox.stop]`, `max(4)` keys, browser and
@@ -186,7 +186,7 @@ existing 64 KiB frame without bumping `protocol.go` deliberately and updating
 ### 3.2 The actuation verb
 
 - **Schema** — add `ExecutorBrowserActArgumentsSchema` to
-  `packages/schemas/src/executor.ts`, a `discriminatedUnion('action', …)`:
+  `executor/packages/protocol/src/executor.ts`, a `discriminatedUnion('action', …)`:
   - `{ action: 'navigate', url }` — re-validated against the origin allowlist
     exactly as `browser.open` is (`assertExecutorEgressOrigin`); a navigate to a
     non-allowlisted origin is `EXECUTOR_BROWSER_DENIED`, never a silent redirect.
@@ -227,7 +227,7 @@ existing 64 KiB frame without bumping `protocol.go` deliberately and updating
 `browser.act` must join the browser bundle. Change **both** enforcement points
 together (they must agree or the toolset silently drops the tool):
 
-- `packages/schemas/src/executor.ts` `ExecutorRunLaunchRequestSchema`: the
+- `executor/packages/protocol/src/executor.ts` `ExecutorRunLaunchRequestSchema`: the
   browser bundle becomes `[browser.open, browser.observe, browser.act,
   sandbox.stop]`, and `max(4)` stays (still four). Update the `superRefine`
   message and membership check.
@@ -249,7 +249,7 @@ browsing agent and an actuating agent are one grant apart.
 ### 4.1 Schema and dispatch
 
 - **Schema** — `ExecutorCommandRunArgumentsSchema` in
-  `packages/schemas/src/executor.ts`:
+  `executor/packages/protocol/src/executor.ts`:
   `{ program: string(1..256), args: string[](≤64, each ≤4096), cwd?: relative
   path within workspace }`, `.strict()`. No `env`, no shell, no absolute cwd, no
   `..`. Result cap mirrors the coding lane: bounded combined stdout+stderr
@@ -574,7 +574,7 @@ each ships its audit entry and untrusted-framing in the same change.
 
 ## 12. File-change checklist (concrete)
 
-- `packages/schemas/src/executor.ts` — `ExecutorBrowserActArgumentsSchema`,
+- `executor/packages/protocol/src/executor.ts` — `ExecutorBrowserActArgumentsSchema`,
   `ExecutorCommandRunArgumentsSchema`, upgraded observe result type, widened
   browser bundle + new command bundle in `ExecutorRunLaunchRequestSchema`.
 - `packages/executor-manage/src/executor-logical-tools.ts` — descriptions

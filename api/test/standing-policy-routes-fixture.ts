@@ -31,6 +31,9 @@ export const seedStandingPolicyRoutes = async (prisma: PrismaClient, suffix: str
     data: [author!, colleague!].map((user) => ({ projectId: project.id, role: 'member' as const, userId: user.id })),
   })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({
+    data: [author!, colleague!].map(user => ({ teamId: team.id, role: 'member' as const, userId: user.id })),
+  })
   const board = await prisma.board.create({
     data: { isDefault: true, name: 'Engineering', organizationId, position: 0, projectId: project.id },
   })
@@ -42,7 +45,7 @@ export const seedStandingPolicyRoutes = async (prisma: PrismaClient, suffix: str
       label: 'eng', organizationId, projectId: project.id, slug: `eng-${suffix}`, teamId: team.id, visibility: 'public',
     },
   })
-  const agent = await prisma.agent.create({ data: { name: 'CTO', organizationId, projectId: project.id } })
+  const agent = await prisma.agent.create({ data: { name: 'CTO', organizationId, projectId: project.id, teamId: team.id } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const trigger = await createAgentTrigger(prisma, agent.id, {
     config: { instructions: { general: 'Have Claude fix it.' }, pickup: { columns: [{ name: 'In progress' }] } },
@@ -73,6 +76,7 @@ export const seedStandingPolicyRoutes = async (prisma: PrismaClient, suffix: str
           },
         },
         label, lastSeenAt: new Date(), organizationId, pairingOwnerUserId: author!.id,
+        pairingTeamId: team.id,
         privateAssignments: { create: { principalKind: 'user', role: 'admin', userId: author!.id } },
         profiles: ['workspace_sandbox'], scopeKind: 'private', status: 'online',
       },

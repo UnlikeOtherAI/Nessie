@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type { ChannelRecord, GlobalAgentHomeResponse } from '../../lib/api-client'
 import { channelKeys } from '../channels/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -22,13 +23,15 @@ export const DASHBOARD_DESIGNER_SLUG = 'dashboard-designer'
  * doorway that assumed the channel already existed would fail silently for the
  * people it did not run for.
  */
-export const useOpenGlobalAgentHome = () => {
+export const useOpenGlobalAgentHome = (board?: { projectId: string; boardId: string }) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (slug: string) =>
-      apiClient.post<GlobalAgentHomeResponse>(`/api/v1/agents/global/${slug}/home`),
+      apiClient.post<GlobalAgentHomeResponse>(board
+        ? `/api/v1/messaging/projects/${board.projectId}/boards/${board.boardId}/project-manager`
+        : `/api/v1/messaging/global-agents/${slug}/home`),
     onSuccess: (response) => {
       queryClient.setQueryData<ChannelRecord[] | undefined>(
         channelKeys.all,

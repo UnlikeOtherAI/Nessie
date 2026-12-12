@@ -15,7 +15,8 @@ import type { SrvRecord } from './mailbox-discovery-network.js'
  * is this* is a ranking over evidence scores, and a near-tie is a conflict
  * rather than a winner. *May this configuration receive a password* is a trust
  * predicate that scoring cannot influence: an endpoint earns it by being
- * published under the person's own domain, by matching a reviewed provider
+ * published under the person's own domain, by that domain's same-origin HTTPS
+ * autoconfig document explicitly delegating it, by matching a reviewed provider
  * entry, or by being a reviewed snapshot entry — never by outscoring the
  * alternatives. Keeping the two apart is what stops a loud but untrusted signal
  * from being promoted into a credential destination.

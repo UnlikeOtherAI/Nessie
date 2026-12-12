@@ -1,3 +1,5 @@
+import { pushEndpointCandidateIds } from './push-source-authority.js'
+import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import type { BudgetAlertDispatchJobPayload, UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
@@ -17,7 +19,7 @@ import {
  * has crossed its warn threshold ('threshold') or first blocked a run
  * ('blocked') this period; the once-per-period dedupe was already claimed by the
  * `budget_alerts` marker before enqueue. This resolves the people who should
- * know — the organisation owners who can inspect and change operational
+ * know — the organisation owners and admins who can inspect and change operational
  * budgets — writes each of them a durable `budget_alert` bell row, then filters
  * them by their push preferences and delivers through the shared
  * {@link deliverToRecipients} core, deep-linking to `/admin/usage`.
@@ -34,7 +36,7 @@ import {
 export type BudgetAlertDispatchPrisma = PushDeliveryPrisma &
   Pick<PrismaClient, 'budgetAlert' | 'organizationMember' | 'user' | 'userAlert'>
 
-export type BudgetAlertDispatchDeps = {
+export type BudgetAlertDispatchDeps = PushAuthorityDeps & {
   prisma: BudgetAlertDispatchPrisma
   /** Independently rotated key ring for stored APNs/FCM credentials. */
   encryptionKeyRing: import('@nessie/runtime').EncryptionKeyRingInput
@@ -49,7 +51,7 @@ export type BudgetAlertDispatchDeps = {
 }
 
 /**
- * Budget management and the operational-usage page are owner-only. Keep the
+ * Budget management and the operational-usage page require organisation management access. Keep the
  * recipient set to the people who can act on the alert instead of taking a
  * project or team manager to a page they cannot read. Deactivated members are
  * excluded.
@@ -58,11 +60,15 @@ const resolveRecipientUserIds = async (
   prisma: BudgetAlertDispatchPrisma,
   payload: BudgetAlertDispatchJobPayload,
 ): Promise<string[]> => {
+  const organization = await prisma.organization.findUnique({ where: { id: payload.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return []
+  if (organization.externalOrgId) return pushEndpointCandidateIds(prisma, payload.organizationId)
   const orgMembers = await prisma.organizationMember.findMany({
     where: {
       organizationId: payload.organizationId,
       deactivatedAt: null,
-      role: 'owner',
+      role: { in: ['owner', 'admin'] },
     },
     select: { userId: true },
   })
@@ -178,6 +184,8 @@ export const handleBudgetAlertDispatch = async (
   }
 
   const delivered = await deliverToRecipients({
+    humanAuthorityAdmission: deps.humanAuthorityAdmission,
+    personDisplays: deps.personDisplays,
     prisma: deps.prisma,
     apnsCreds,
     fcmCreds,
@@ -202,7 +210,10 @@ export const handleBudgetAlertDispatch = async (
       payload.kind,
       payload.periodStart ?? `period:${payload.period}`,
     ].join(':'),
+    authorityTarget: { kind: 'budget', scopeType: payload.scopeType, scopeId: payload.scopeId },
     surface: { kind: 'ops_usage' },
+    payloadForRecipient: async (recipient, current, locale) => recipient.entitlements.kind === 'uoa'
+      ? buildBudgetAlertPayload({ ...payload, scopeName: '' }, locale) : current,
     now: deps.now ?? (() => new Date()),
   })
   summary.sent += delivered.sent

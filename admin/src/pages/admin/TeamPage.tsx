@@ -1,4 +1,5 @@
-import { useNavigate, useParams } from 'react-router-dom'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { TabBar } from '../../components/primitives/TabBar'
@@ -9,10 +10,12 @@ import { useTeams } from '../../facades/projects/hooks'
 import { useTabParam } from '../../navigation/useTabParam'
 import { TeamOverridesPage } from '../settings/team/TeamOverridesPage'
 import { TeamProfilePage } from '../settings/team/TeamProfilePage'
+import { TeamNumbersPanel } from '../../components/features/sms/TeamNumbers'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 
-type TeamTab = 'general' | 'overrides'
+type TeamTab = 'general' | 'overrides' | 'phoneNumbers'
 
-const TEAM_TABS: readonly TeamTab[] = ['general', 'overrides']
+const TEAM_TABS: readonly TeamTab[] = ['general', 'overrides', 'phoneNumbers']
 
 /**
  * One team's page, reached from Admin › Teams. The team is the one the address
@@ -24,24 +27,28 @@ const TEAM_TABS: readonly TeamTab[] = ['general', 'overrides']
  * those pages at this team's scope.
  */
 export const TeamPage = () => {
+  const { t: smsT } = useTranslation('sms')
   const { t: operationsT } = useTranslation('operations')
   const { t: shellT } = useTranslation('shell')
   const { teamId } = useParams<{ teamId: string }>()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const canManage = useIsOrganizationAdmin()
+  const { me } = useAuthSession()
   const teams = useTeams()
-  const [tab, setTab] = useTabParam('tab', TEAM_TABS, 'general')
+  const visibleTabs = canManage ? TEAM_TABS : ['phoneNumbers'] as const
+  const [tab, setTab] = useTabParam('tab', visibleTabs, canManage ? 'general' : 'phoneNumbers')
   const team = teams.data?.find((row) => row.id === teamId)
 
   const host: SettingsTabHostProps = {
     backLabel: shellT('navigation.parents.backTeams'),
     eyebrow: operationsT('adminPages.teams'),
     onBack: () => void navigate('/admin/teams'),
-    tabs: team && canManage ? (
+    tabs: team ? (
       <TabBar
         ariaLabel={operationsT('adminPages.teamSections')}
-        items={TEAM_TABS.map((value) => ({
-          label: operationsT(value === 'general' ? 'adminPages.general' : 'adminPages.overrides'), value,
+        items={visibleTabs.map((value) => ({
+          label: value === 'phoneNumbers' ? smsT('phoneNumbers')
+            : operationsT(value === 'general' ? 'adminPages.general' : 'adminPages.overrides'), value,
         }))}
         onChange={setTab}
         value={tab}
@@ -50,9 +57,10 @@ export const TeamPage = () => {
     title: team?.name ?? operationsT('adminPages.team'),
   }
 
-  if (!canManage) {
+  if (!canManage && me?.context.teamId !== teamId) {
     return (
-      <SettingsPanel eyebrow={operationsT('adminPages.teams')} host={host} title={operationsT('adminPages.team')}>
+      <SettingsPanel eyebrow={operationsT('adminPages.teams')} host={host}
+        pending={teams.isLoading} title={operationsT('adminPages.team')}>
         <p className="text-sm text-[color:var(--tx2)]">
           {operationsT('adminPages.teamsRefusal')}
         </p>
@@ -65,7 +73,7 @@ export const TeamPage = () => {
     // of this screen, under its own header, never a fall-back to another team.
     return (
       <SettingsPanel eyebrow={operationsT('adminPages.teams')} host={host} title={operationsT('adminPages.team')}>
-        <QueryState
+        <QueryState loadingVariant="detail"
           className="py-12"
           emptyLabel={operationsT('adminPages.teamUnavailable')}
           errorLabel={operationsT('adminPages.teamsLoadFailed')}
@@ -80,5 +88,6 @@ export const TeamPage = () => {
   }
 
   if (tab === 'overrides') return <TeamOverridesPage host={host} team={team} />
+  if (tab === 'phoneNumbers') return <TeamNumbersPanel host={host} teamId={team.id} />
   return <TeamProfilePage host={host} team={team} />
 }

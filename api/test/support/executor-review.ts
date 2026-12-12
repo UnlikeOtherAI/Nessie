@@ -5,12 +5,12 @@ import { prepareExecutorAccessChange, type ExecutorAccessChange } from '@nessie/
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 import { createRequestHelpers } from '../../src/lib/request-helpers.js'
-import { registerAgentCardRoutes } from '../../src/sections/agents/routes/agent-cards.js'
+import { registerAgentCardRoutes } from '../../src/routes/agent-cards.js'
 import type { RouteDeps } from '../../src/routes/types.js'
 
 export const REVIEW_CARD = {
   schemaVersion: 1,
-  title: 'Confirm an executor change',
+  title: 'Confirm a computer change',
   subtitle: 'Pause this executor',
   blocks: [{ type: 'text', markdown: 'Review opens exactly what changes.' }],
   actions: [{ key: 'review', label: 'Review', style: 'primary', submits: true }],
@@ -19,6 +19,7 @@ export const REVIEW_CARD = {
 export type Seed = {
   actor: AuthorizedActionContext
   agentId: string
+  teamId: string
   channelId: string
   executorId: string
   organizationId: string
@@ -28,11 +29,11 @@ export type Seed = {
   userId: string
 }
 
-export const actorFor = (userId: string, organizationId: string): AuthorizedActionContext =>
+export const actorFor = (userId: string, organizationId: string, teamId?: string): AuthorizedActionContext =>
   AuthorizedActionContextSchema.parse({
     actionContext: { requestId: randomUUID() },
     actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId },
+    tenant: { organizationId, ...(teamId ? { teamId } : {}) },
   })
 
 const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
@@ -72,6 +73,7 @@ const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
       lastSeenAt: new Date(),
       organizationId: organization.id,
       pairingOwnerUserId: user!.id,
+      pairingTeamId: team.id,
       privateAssignments: { create: { principalKind: 'user', role: 'admin', userId: user!.id } },
       profiles: ['workspace_sandbox'],
       scopeKind: 'private',
@@ -79,8 +81,9 @@ const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
     },
   })
   return {
-    actor: actorFor(user!.id, organization.id),
+    actor: actorFor(user!.id, organization.id, team.id),
     agentId: agent.id,
+    teamId: team.id,
     channelId: channel.id,
     executorId: executor.id,
     organizationId: organization.id,
@@ -100,7 +103,7 @@ export const prepareWithCard = async (
 ) => {
   const prepared = await prepareExecutorAccessChange(prisma, s.actor, { change, executorId: s.executorId })
   const message = await prisma.message.create({
-    data: { agentId: s.agentId, content: 'Confirm an executor change', role: 'assistant', threadId: s.threadId },
+    data: { agentId: s.agentId, content: 'Confirm a computer change', role: 'assistant', threadId: s.threadId },
   })
   const card = await prisma.agentCard.create({
     data: {
@@ -155,6 +158,7 @@ export type Published = { data: Record<string, unknown>; event: string; scopes: 
 
 /** The realtime and actor deps every route here needs, recording what is published. */
 export const routeDeps = (prisma: PrismaClient, s: Seed, userId: string, published: Published[]) => ({
+  config: { storage: { maxUploadBytes: 5 * 1024 ** 3 } },
   buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
   prisma,
   realtimeHub: {
@@ -163,24 +167,22 @@ export const routeDeps = (prisma: PrismaClient, s: Seed, userId: string, publish
       return { ...input, ts: new Date().toISOString(), type: 'event' }
     },
   },
-  requireActorContext: () => actorFor(userId, s.organizationId),
+  requireActorContext: () => actorFor(userId, s.organizationId, s.teamId),
   requireUserActor: () => true,
 })
 
 export const press = async (prisma: PrismaClient, s: Seed, cardId: string, userId = s.userId, published: Published[] = [], actionKey = 'review') => {
   const app = Fastify()
-  await app.register(async (scoped) => {
-    registerAgentCardRoutes(scoped, {
-      ...routeDeps(prisma, s, userId, published),
-      dashboardCredentials: {},
-      mcpSecretStore: {},
-      messageMemoryCaptureConfig: null,
-    } as unknown as Parameters<typeof registerAgentCardRoutes>[1])
-  }, { prefix: '/api/v1/agents' })
+  registerAgentCardRoutes(app, {
+    ...routeDeps(prisma, s, userId, published),
+    dashboardCredentials: {},
+    mcpSecretStore: {},
+    messageMemoryCaptureConfig: null,
+  } as unknown as RouteDeps & { dashboardCredentials: unknown })
   const response = await app.inject({
     method: 'POST',
     payload: { actionKey },
-    url: `/api/v1/agents/cards/${cardId}/respond`,
+    url: `/api/v1/agents/agent-cards/${cardId}/respond`,
   })
   await app.close()
   return response

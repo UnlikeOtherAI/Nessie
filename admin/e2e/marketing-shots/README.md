@@ -1,6 +1,8 @@
 # Marketing screenshots
 
-Every picture on nessie.works, cut out of the running product by one command.
+The marketing pictures, cut out of the running product by one command. The
+site stopped showing them when the 3D desktop was removed, and screenshots
+never enter the repository, so they are written outside the checkout.
 
 Before this existed, three files rotated through all fifteen slots on the
 homepage and none of them showed what the copy beside it claimed — the open
@@ -15,7 +17,7 @@ DATABASE_URL=postgresql://… pnpm --filter @nessie/admin shots
 
 It starts this checkout's API and admin, seeds
 [the fixture organisation](fixture.mjs), walks [the manifest](manifest.mjs) and
-writes `web/public/screenshots/`. Add names to capture only those:
+writes `MARKETING_SHOTS_DIR` (default `~/.nessie/testing/marketing-shots`). Add names to capture only those:
 
 ```bash
 DATABASE_URL=… pnpm --filter @nessie/admin shots teamwork-handoff control-audit

@@ -1,0 +1,441 @@
+{
+  "whatIs": {
+    "heading": "什么是 MCP",
+    "body": "模型上下文协议（MCP）是一种小型、开放的约定，用于向语言模型描述工具并调用它们。服务器声明其能够做什么——一份已命名工具的列表，每个工具的参数都附有 JSON 架构——客户端则发现该列表，并代表模型调用它们。它刻意保持平淡：其价值在于，一次编写的集成，可以用于每一个模型和每一款支持该协议的产品。"
+  },
+  "bothSides": {
+    "heading": "Nessie 位于协议的两端",
+    "intro": "有必要说得准确一些，因为这两个方向很容易混淆，而且它们刻意位于不同的路径上。",
+    "items": [
+      "<strong>出站。</strong>Nessie 是 MCP <em>客户端</em>。你连接由他人运行的服务器，它们所暴露的工具便成为你的智能体可以使用的工具。管理接口为 <code>/api/v1/integrations/mcp/*</code>。",
+      "<strong>入站。</strong>Nessie 同时也是 MCP <em>服务器</em>。在其他地方运行的智能体——例如开发者电脑上的 Claude Code 或 Codex——可以调用你的看板和文档。该端点为 <code>POST /mcp</code>，刻意置于 <code>/api</code> 之外，使两个截然相反的含义不会只相差一个路径段。"
+    ]
+  },
+  "connectService": {
+    "title": "在 Apps 中连接服务",
+    "steps": [
+      "打开 <strong>Apps › Public store</strong> 并搜索服务。如果你信任的提供商提供远程 MCP 地址，请选择 <strong>Add a custom app</strong>，将 HTTPS URL 粘贴到 <strong>App address</strong>，然后选择 <strong>Add app</strong>。",
+      "在应用列表中选择 <strong>Connect for you</strong>，在自己的对话中使用它。如果应用提供 <strong>Connect for a project or channel</strong>，选择它为项目或频道设置连接。",
+      "检查连接并完成提供商的登录。如果应用要求密钥，请选择 <strong>Add the key</strong>，并在 <strong>API key or token</strong> 中输入。Nessie 会加密存储密钥，之后不会再次显示。",
+      "对于项目或频道连接，使用 <strong>Agents with access</strong> 选择可以使用它的代理。"
+    ]
+  },
+  "reconnectService": {
+    "title": "修复或断开服务",
+    "items": [
+      "如果提供商窗口被阻止，请在连接对话框中选择 <strong>Open sign-in ↗</strong>。使用想要连接的账户登录。",
+      "如果连接显示 <strong>Needs reconnecting</strong>，请在应用页面打开它并选择 <strong>Reconnect</strong>。按提示完成提供商登录或提供新密钥。",
+      "要停止今后通过应用使用该账户，请打开连接并选择 <strong>Disconnect</strong>。"
+    ]
+  },
+  "outbound": {
+    "heading": "将 MCP 服务器连接到 Nessie",
+    "objects": {
+      "heading": "目录条目与实例",
+      "intro": "有两类对象，二者的区别很重要：",
+      "items": [
+        "<strong>目录条目</strong>是服务器的定义——其名称、传输方式以及身份验证方式。它只需编写一次，并且可以共享。",
+        "<strong>实例</strong>是该条目在某一范围内的安装，并带有可访问它的凭据。你可以为任意应用连接所需数量的实例——无论跨团队还是在同一受众范围内。"
+      ],
+      "appStore": "打开 <strong>Apps</strong> 查找列表并管理连接。操作员可以在 <code>/api/v1/integrations/mcp/catalog</code> 和 <code>/api/v1/integrations/mcp/instances</code> 读取底层条目和实例。",
+      "discovery": "如果某个服务器尚未出现在目录中，<code>POST /api/v1/integrations/mcp/discover</code> 接受一个 URL，并返回该服务器对自身的描述；<code>POST /api/v1/integrations/mcp/library/import</code> 则从公共服务器库中拉取一个条目。首次运行的连接还可以通过 <code>POST /api/v1/integrations/apps/custom</code> 直接从一个 URL 创建。"
+    },
+    "transports": {
+      "heading": "传输方式",
+      "http": "Nessie 通过 HTTP 连接远程服务器。有两种传输方式可用：可流式传输的 HTTP（当前的 MCP 传输方式）和较旧的 HTTP+SSE 传输方式。除非服务器只提供 <code>sse</code>，否则请选择 <code>http</code>。",
+      "stdio": "<strong>对于你编写的连接器，拒绝使用 <code>stdio</code> 传输。</strong>stdio 意味着 MCP 服务器是由宿主启动的本地进程，而让任意程序在 Nessie 服务器内运行，是运维人员无法进行有效审查的。出于同样的原因，仅作为可在本地运行的软件包发布的服务器，会从库导入中被剔除。协议字段中存在 <code>ws</code> 值，但尚未实现——使用它的连接在 Nessie 尝试打开时会失败。"
+    },
+    "authentication": {
+      "heading": "Nessie 如何向服务器进行身份验证",
+      "methods": "一个目录条目会声明五种方式之一：<code>none</code>、<code>api_key</code>、<code>bearer</code>、<code>basic</code> 或 <code>oauth2</code>。",
+      "apiKey": "<code>api_key</code> 是请求头注入，该条目会指明使用哪个请求头以及哪种前缀——因此 <code>Authorization: Bearer …</code>、<code>X-API-Key: …</code> 和 <code>X-Auth-Token: Token …</code> 都是同一种方式，只是配置不同。密钥本身通过 <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> 粘贴一次，之后永远无法再次读取；实例路由的任何响应都不会包含凭据引用。",
+      "oauth": "<code>oauth2</code> 有两种形式。具有固定端点的服务器，会将其端点写在目录条目中。发布了标准元数据的服务器则完全无需配置：Nessie 会读取受保护资源和授权服务器文档，并通过动态客户端注册，或通过其在自身 well-known 路径下发布的客户端 ID 元数据文档，为自己创建一个客户端。无论哪种方式，握手流程都是 <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>，随后由提供方重定向回 <code>GET /api/mcp/oauth/callback</code>。state 令牌只能使用一次，保存在数据库中，有效期为十分钟，并且始终使用 PKCE。",
+      "personal": "有一条规则会令人感到意外：即使是组织所有者，也无法将个人令牌或 OAuth 令牌附加到他人身上。只有经过验证为有效的 API 密钥条目才可能使用共享凭据；其他任何情况都会被拒绝。属于某人的凭据，始终只属于该人。"
+    },
+    "credentials": {
+      "heading": "凭据存放在哪里",
+      "body": "连接器的密钥和 OAuth 令牌包会存放在你自己的 Postgres 数据库中，以用途绑定的 AES-256-GCM 信封形式保存，加密密钥环由部署方独立进行版本管理，并且只能通过不透明的 <code>secret_*</code> 引用进行寻址。它们刻意<em>不</em>存放在保存其他 Nessie 密钥的外部密钥保险库中。尚未配置加密存储的生产部署会拒绝启动，而不是完成一次之后会被丢弃的 OAuth 握手。"
+    },
+    "reach": {
+      "heading": "连接能够触及的范围",
+      "scopes": "实例会安装在六种范围之一：<code>system</code>、<code>organization</code>、<code>project</code>、<code>team</code>、<code>channel</code> 或 <code>user</code>。该范围是哪些运行可以使用它的硬性上限，而授权只能进一步收窄，绝不能扩大——因此，你用自己的账户安装的连接器，不会悄悄变成组织范围的连接器。",
+      "who": "谁可以在何处安装，遵循相同的形式：组织所有者和管理员可以在任何范围内管理安装；其他人则在自己的 <code>user</code> 范围内安装连接器，并且可以看到他们有权触及的共享安装。"
+    },
+    "tools": {
+      "heading": "为智能体提供工具",
+      "projection": "连接服务器并不会把它的工具交给任何人。安装实例时，Nessie 会对其进行探测，并将它所宣告的每个工具投射到工具注册表中，管理后台在 <code>/admin/advanced/tools</code> 中显示的正是该注册表——内置工具、MCP 工具、套件工具和电脑工具汇集在同一列表中，每个都附有其来源和状态。",
+      "status": "被投射的工具有三种状态之一：<code>active</code>、<code>pending_review</code> 或 <code>disabled</code>。来自共享范围安装的工具会以 <code>pending_review</code> 状态到达，必须在该页面上获批准，智能体才能看到它们；来自你自己 <code>user</code> 范围安装的工具则会立即处于 active 状态，因为唯一会受到影响的人就是你。审阅是持续进行的，而不是一次性的仪式：如果之后的某次探测发现某工具的描述或架构发生了漂移，它会回到 <code>pending_review</code> 状态，并在有人查看该变更之前停止提供。",
+      "whoMayCall": "随后，哪些智能体可以调用一个处于 active 状态的工具，由以下两种方式之一决定：",
+      "callItems": [
+        "通过应用商店创建的连接<strong>需要明确的授权</strong>。只有当某项授权指明了该工具时，智能体才能获得它，并且该授权会与工具当前的指纹进行核对，因此工具一旦发生变化，就需要重新做出决定。",
+        "否则，该工具默认对其范围内可触及的智能体开放，并且可以在该工具的详情面板中为各个智能体单独关闭。"
+      ],
+      "grants": "一项授权只能指定一个主体——一个角色或一个智能体，二者不能同时指定——并且拒绝优先于允许。对于 <code>user</code> 范围的连接，这个问题不会出现：该人员与之交谈的任何智能体都可以使用它，只有明确的关闭操作才能阻止其使用。",
+      "wrongPlace": "有一件事很容易在错误的地方查找：管理后台中的 <code>/settings/accounts</code> 是<em>已连接的账户</em>——Slack、邮箱、模型订阅，以及支撑外部看板的 Linear、Jira、GitHub 和 Trello 的 OAuth 链接。MCP 连接器位于 <code>/admin/apps</code>，它们所产生的工具则位于 <code>/admin/advanced/tools</code>。"
+    },
+    "approvals": {
+      "heading": "工具调用的审批闸门",
+      "body": "某些工具调用会停下来等待人工处理。当发生这种情况时，运行并不会失败：该调用会被冻结——包括工具名称、其参数的哈希值，以及恢复所需的足够状态——并且一个审批请求会出现在 <code>/api/v1/workflows/approvals</code> 中，供某人作答。恢复操作是幂等的，因此重复的审批不会使调用被执行两次。做出决定的人会看到所请求事项的有界摘要；确切的参数和发起运行则保留在服务器端。",
+      "intro": "有两种不同的闸门，它们的配置方式各不相同。",
+      "items": [
+        "<strong>结构性闸门</strong>是某些内置工具的固有属性，无法配置。从智能体自己的邮箱或已连接邮箱发送邮件、发送 Gmail 草稿、断开邮件账户、创建、更改或取消日历事件，以及可能写入浏览器未登录网站的浏览器操作，都以这种方式进行门控。它们获得 24 小时的答复时间窗口，而不是通常的 30 分钟。",
+        "<strong>策略闸门</strong>来自针对 <code>tool</code>/<code>invoke</code> 组合的策略规则。允许某次调用的规则可以附带 <code>requiresApproval</code>；若没有经过验证的审批，评估会返回 <code>APPROVAL_REQUIRED</code>，而不会执行。规则采用拒绝优先的方式评估，并按范围排序。"
+      ],
+      "gap": "哪个管理后台界面负责为某工具编写 <code>requiresApproval</code> 策略规则，我们尚未能够确认。数据模型和执行机制都已到位，但无法确认编写此类规则的界面。"
+    }
+  },
+  "officialConnectors": {
+    "heading": "官方连接器",
+    "intro": "Nessie 为部分服务提供官方连接器。你可以在 <strong>Apps</strong> 中查找和管理它们；这些步骤涵盖 Google、Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR、LinkedIn、Slack、Twilio、WhatsApp Business 和 Google Ads。",
+    "supported": {
+      "heading": "Nessie 支持的所有应用",
+      "body": "打开 <strong>Apps</strong>，选择 <strong>Verified by Nessie</strong>。在 <strong>Every app Nessie supports</strong> 中可以搜索 Nessie 连接的每一项服务；<strong>Load more</strong> 会显示列表的其余部分。<strong>Made by Nessie</strong> 表示由 Nessie 自己运行的应用，<strong>Built into Nessie</strong> 表示 Nessie 自带的连接器，<strong>Reviewed by Nessie</strong> 表示供应商自己的连接器：Nessie 已核实供应商公开发布了它以及登录方式，但尚未用真实账户试用。",
+      "audience": "连接应用时，选择谁可以使用该账号。选择“自定义”可添加人员、项目或所有项目。之后可以在应用的“账号”选项卡中修改访问权限。",
+      "accounts": "任意应用都可以保存所需数量的已连接账号，即使在同一受众范围内也是如此。连接时可输入可选的账号标签（例如“沙盒”或“正式”），或稍后通过“编辑受众”修改。对于 Odoo、Google Analytics、Stripe 和 Fermentea，每个账号在 <strong>Accounts</strong> 下还提供 <strong>Basic tools</strong> 和 <strong>Full toolset</strong> 开关：Basic 为代理提供日常工具，Full 则加入服务文档中列出的所有操作。",
+      "required": "每位成员都要为每个必连应用连接自己的账号。团队管理员可以要求整个团队连接某个应用，组织管理员还可以对整个组织或某个项目提出此要求。登录或刷新页面后，点击每个必连应用旁的“连接”。优先级数字较小的排在前面。"
+    },
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "代理可以按你的账户权限读取、创建、更新和删除 Odoo 记录。每项更改都需要你批准。",
+      "where": "打开 <strong>Apps</strong>，找到 <strong>Verified by Nessie</strong> 货架并选择 <strong>Odoo</strong>。查看详情，选择谁可以使用此连接，然后确认 <strong>Connect Odoo</strong>。",
+      "before": "请使用具有外部 API 访问权限的 Odoo 19 或更高版本。Odoo Online 需要 Custom 套餐。在 <strong>Preferences → Account Security → New API Key</strong> 中创建 API 密钥。请参阅 <odooApi>Odoo 外部 JSON-2 API 指南</odooApi>。准备好 Odoo 网站的 HTTPS 地址。仅当服务器需要时才填写数据库名称。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "对于项目或频道连接，请选择 <strong>Shared key</strong>，这样获得访问权限的代理才能使用。<strong>Personal key</strong> 仅适用于代表你运行的任务。输入 Odoo 网站的 HTTPS 地址、可选的数据库名称和 API 密钥，然后选择 <strong>Save key</strong>。",
+        "Nessie 检查连接后，即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "只能在已遮蔽的输入框中填写 API 密钥，切勿在对话中发送。在 <strong>Accounts</strong> 中可以重新连接、刷新或断开账号。 除非拒绝访问，否则个人连接可供你运行中的代理使用。对于项目或频道连接，请在 <strong>Agents with access</strong> 中向每个代理授予访问权限。"
+    },
+    "google": {
+      "heading": "Google：Gmail、Calendar、Drive、Docs、Sheets 和 Slides",
+      "purpose": "连接您的 Google 账号后，与您对话的智能体就能使用您的 Gmail、Google Calendar、Meet、联系人、Drive、Docs、Sheets 和 Slides。每项权限都由您选择，智能体只会在您自己的对话中使用您的账号。",
+      "where": "在设置中选择 <strong>Google</strong>。在 <strong>Apps</strong> 中，Gmail、Google Drive、Google Docs、Google Sheets 和 Google Slides 也会带您到那里：选择 <strong>Connect</strong>，然后选择 <strong>Manage Google services</strong>。",
+      "before": "请使用您自己的 Google 账号。在 Google Workspace 组织中，由管理员决定可以授予哪些权限。",
+      "steps": [
+        "在 <strong>Permissions</strong> 下，开启允许智能体执行的操作，例如 <strong>Find and read your Google Drive files</strong>、<strong>Create and add to your Google Docs</strong> 或 <strong>Add and change rows in your Google Sheets</strong>。",
+        "选择 <strong>Grant selected permissions</strong>，或选择 <strong>Grant all permissions</strong> 授予列表中的全部权限。",
+        "在 Google 的同意页面上批准这些权限。您会回到 Nessie，您的账号会显示在列表中。",
+        "以后要添加权限，请打开账号并选择旁边的 <strong>Grant</strong>。要在不断开连接的情况下停用某项权限，请选择 <strong>Block</strong>。"
+      ],
+      "goodToKnow": "智能体以您的身份工作，只能看到您的 Google 账号能打开的内容。智能体在创建 Google 文档、向其中添加文字或更改 Google 表格之前，Nessie 会向您显示确切的文字或每个单元格，并等待您的批准。智能体不会更改、移动、共享或删除 Drive 中的文件。如果智能体需要您尚未授予的权限，它会在您与个人助理的对话中放置一个前往 Google 设置的按钮。 标为 <strong>Not available yet</strong> 的权限尚未在您的 Nessie 安装中开启；由负责运行它的人启用即可。"
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "读取 GA4 报告并管理媒体资源、数据流、关键事件和自定义定义。",
+      "where": "打开 <strong>Apps</strong>，找到 <strong>Verified by Nessie</strong> 货架并选择 <strong>Google Analytics</strong>。查看详情，选择谁可以使用此连接，然后确认 <strong>Connect Google Analytics</strong>。",
+      "before": "使用有权读取所需 GA4 媒体资源的 Google 账号登录。如果无法登录，请联系 Nessie 管理员配置 Google Analytics 连接。",
+      "steps": [
+        "登录 Google 并检查权限。如需编辑，请重新连接原有的只读账户。",
+        "Nessie 检查连接后，即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "在 <strong>Accounts</strong> 中可以刷新访问权限或断开连接。 除非拒绝访问，否则个人连接可供你运行中的代理使用。对于项目或频道连接，请在 <strong>Agents with access</strong> 中向每个代理授予访问权限。 项目或频道连接不会共享你的 Google 登录信息；每位在运行中使用该连接的人都必须连接自己的 Google 账号。"
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "连接 Brave Search API 密钥后，智能体可以搜索网页、新闻和图片。此连接只读取搜索结果。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Brave Search。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Brave Search API 控制台中创建 API 密钥。每次搜索（包括连接检查）都会计入你的 Brave 套餐。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "将密钥粘贴到 <strong>API key or token</strong>。对于项目或频道连接，请选择 <strong>Shared key</strong>，以便获得访问权限的智能体可以使用。<strong>Personal key</strong> 只在代表你运行时有效。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Brave Search 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "只在隐藏输入的表单中输入密钥，切勿在对话中输入。除非被拒绝访问，与你对话的智能体可以在你的对话中使用个人连接。项目或频道连接只能由在那里工作的智能体在 <strong>Agents with access</strong> 中获得访问权限后使用。在 <strong>Accounts</strong> 中，你可以重新连接、刷新或断开该账户。"
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "连接 Discord 机器人后，智能体可以列出机器人可见的服务器和频道，读取最近的消息，并以机器人身份发布消息。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Discord。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Discord Developer Portal 中创建带机器人的应用，并复制机器人令牌。邀请机器人加入你的服务器，并授予查看频道、读取消息历史和发送消息的权限。要读取消息正文，请为机器人开启 Message Content intent。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "将密钥粘贴到 <strong>API key or token</strong>。对于项目或频道连接，请选择 <strong>Shared key</strong>，以便获得访问权限的智能体可以使用。<strong>Personal key</strong> 只在代表你运行时有效。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Discord 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "智能体在发布消息前会在对话中询问你，只有在你批准后消息才会发布。无论智能体自身的审批设置如何，都是如此。 只在隐藏输入的表单中输入密钥，切勿在对话中输入。除非被拒绝访问，与你对话的智能体可以在你的对话中使用个人连接。项目或频道连接只能由在那里工作的智能体在 <strong>Agents with access</strong> 中获得访问权限后使用。在 <strong>Accounts</strong> 中，你可以重新连接、刷新或断开该账户。"
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "连接 Freshdesk 账户后，代理可以读取工单、工单对话和联系人，回复客户，并添加私密备注。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Freshdesk。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "准备好你的 Freshdesk 子域名：即地址的第一部分，例如 yourcompany.freshdesk.com 中的 yourcompany。从 Freshdesk 个人资料设置中复制你的 API 密钥。代理以你所用密钥对应的 Freshdesk 用户的权限工作。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "输入<strong>Freshdesk subdomain</strong>。将密钥粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Freshdesk 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在回复客户或添加备注前会在对话中询问你，在你批准之前不会发送任何内容。Freshdesk 密钥是个人的：在项目或频道连接中，每个人添加自己的密钥。只在隐藏输入的表单中输入密钥，切勿在对话中输入。"
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "连接 Zendesk 账户后，代理可以读取和搜索工单、工单评论和用户，并在工单中添加公开回复或内部备注。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Zendesk。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "准备好你的 Zendesk 子域名：即地址的第一部分，例如 yourcompany.zendesk.com 中的 yourcompany。Zendesk 通过 OAuth 让你登录。如果 Nessie 要求你自己的 OAuth 客户端，由 Zendesk 管理员在 Admin Center 的 Apps and integrations → APIs → OAuth clients 中创建，并填入 Nessie 显示的重定向地址。",
+      "steps": [
+        "输入<strong>Zendesk subdomain</strong>，然后选择<strong>Connect Zendesk</strong>。",
+        "在打开的窗口中登录 Zendesk 并允许访问。Zendesk 把你送回后，连接即可使用。",
+        "如果 Nessie 需要你自己的 OAuth 客户端，请改为在对话中连接：当代理提供 Zendesk 时，选择<strong>Connect Zendesk</strong>，输入子域名，选择<strong>Continue to Zendesk sign-in</strong>，然后输入客户端的标识符和密钥。"
+      ],
+      "goodToKnow": "代理在添加评论前会在对话中询问你，在你批准之前不会发送任何内容。代理以登录的 Zendesk 用户的权限工作。在<strong>Accounts</strong>中，你可以重新连接或断开该账户。"
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "连接 Telegram 机器人后，代理可以读取人们发给机器人的消息，查看聊天，并以机器人身份发送消息。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Telegram。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Telegram 中打开 @BotFather，用 /newbot 创建机器人并复制你得到的令牌。把机器人添加到它要工作的群组或频道。Nessie 读取等待机器人的更新，因此机器人不能设置 webhook。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "将密钥粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Telegram 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在发送消息前会在对话中询问你，在你批准之前不会发送任何内容。Telegram 会保留机器人的更新 24 小时，读取它们不会将其标记为已处理。机器人令牌是个人的：在项目或频道连接中，每个人添加自己的令牌。只在隐藏输入的表单中输入令牌，切勿在对话中输入。"
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "连接 WordPress.com，让代理可以阅读你网站的文章和页面、撰写新草稿并发布草稿。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 WordPress.com。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "使用管理该网站的 WordPress.com 账号登录。通过 Jetpack 连接到 WordPress.com 的网站也可以；没有 Jetpack 的自托管网站不行。",
+      "steps": [
+        "选择 <strong>Connect WordPress.com</strong>。",
+        "在打开的窗口中登录并允许访问。回到 Nessie 后，连接即可使用。"
+      ],
+      "goodToKnow": "草稿在发布前没有人能看到，所以代理可以不经询问保存草稿。发布前它会在对话中询问你，在你批准之前不会发布任何内容。"
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "连接 WooCommerce 商店，让代理可以阅读订单及其备注、商品和客户，并为订单添加备注。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 WooCommerce。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 WordPress 中打开你的用户资料并创建一个应用程序密码。准备好商店域名（例如 shop.example.com）和你的 WordPress 用户名。代理以该用户的权限工作。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "输入 <strong>Store domain</strong> 和 <strong>WooCommerce user name</strong>。将应用程序密码粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 WooCommerce 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在添加备注前会在对话中询问你，在你批准之前不会添加任何内容。给客户的备注由 WooCommerce 通过电子邮件发送给客户。密码是个人的：在项目或频道连接中，每个人添加自己的密码。"
+    },
+    "shopifyAdmin": "在应用中打开 Shopify Admin，选择为自己连接。在 Shopify Dev Dashboard 中为组织的应用配置所需权限，发布版本并将应用安装到商店。在 Nessie 中输入商店子域名、客户端 ID 和客户端密钥。你可以让智能体检查权限或读取商店数据。每次更改都需要你在对话中批准。",
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "连接 Shopify 商店，让代理可以阅读订单、商品和客户，并替换订单的备注。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Shopify。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "准备好商店的子域名：.myshopify.com 之前的部分。在 Nessie 拥有自己的 Shopify 应用之前，店主需在 Shopify Dev Dashboard 中使用 Nessie 显示的重定向地址创建一个应用，并在代理于对话中提供 Shopify 时输入该应用的客户端 ID 和密钥。",
+      "steps": [
+        "输入<strong>Shopify subdomain</strong>，然后选择<strong>Connect Shopify</strong>。",
+        "在打开的窗口中登录并允许访问。回到 Nessie 后，连接即可使用。"
+      ],
+      "goodToKnow": "代理在更改订单备注前会在对话中询问你，在你批准之前不会有任何更改。新备注会替换旧备注。"
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "连接 Square，让代理可以阅读你的门店、付款、订单、客户和发票，创建订单并为其准备发票草稿。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Square。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Square Developer Console 中打开你的应用程序，选择 Production，然后复制其访问令牌。该令牌可以访问你的整个 Square 账号。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "将密钥粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Square 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在创建订单前会在对话中询问你。它可以不经询问准备发票草稿，因为在你于 Square 中发布发票之前，Square 不会向客户发送任何内容。令牌是个人的：在项目或频道连接中，每个人添加自己的令牌。"
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "连接 QuickBooks Online，让代理可以查找客户、发票、供应商账单和其他记录，运行损益表、资产负债表和现金流量表，并创建发票。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 QuickBooks Online。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "准备好你的 QuickBooks 公司 ID；QuickBooks 会在公司的账号设置中显示它。在 Nessie 拥有自己的 Intuit 应用之前，请使用 Intuit Developer 门户中的应用，并使用 Nessie 显示的重定向地址。",
+      "steps": [
+        "输入 <strong>QuickBooks Online company ID</strong>，然后选择 <strong>Connect QuickBooks Online</strong>。",
+        "在打开的窗口中登录并允许访问。回到 Nessie 后，连接即可使用。"
+      ],
+      "goodToKnow": "QuickBooks 没有发票草稿，因此获批的发票会直接进入你的账簿。代理在创建发票前会在对话中询问你，Nessie 也从不通过电子邮件发送发票。"
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "连接 Mailchimp，让代理可以阅读你的受众、联系人和营销活动结果，并将联系人添加到受众。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Mailchimp。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Mailchimp 账号的 API Keys 部分创建一个 API 密钥。该密钥可以访问你的整个 Mailchimp 账号。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "将密钥粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Mailchimp 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在添加联系人前会在对话中询问你，在你批准之前不会添加任何内容。以 pending 状态添加的联系人会收到 Mailchimp 的确认邮件。密钥是个人的：在项目或频道连接中，每个人添加自己的密钥。"
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "连接 Vercel，让代理可以阅读你的团队、项目、部署和构建日志，并重新部署已有的部署。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Vercel。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Vercel 账号设置中创建一个访问令牌，并让它可以访问代理需要查看的团队。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "将密钥粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Vercel 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在重新部署前会在对话中询问你，在你批准之前不会构建任何内容。重新部署到生产环境会改变访客看到的内容。令牌是个人的：在项目或频道连接中，每个人添加自己的令牌。"
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "连接 BambooHR，让代理可以阅读公司员工名录、员工信息、休假申请以及谁不在岗。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 BambooHR。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "准备好公司域名：BambooHR 地址中 .bamboohr.com 之前的部分。要创建 API 密钥，请在 BambooHR 中选择你的名字，然后选择 API Keys。代理只能看到该用户可以看到的内容。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "输入<strong>BambooHR subdomain</strong>。将密钥粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 BambooHR 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "该连接只读：代理无法在 BambooHR 中更改任何内容。密钥是个人的：在项目或频道连接中，每个人添加自己的密钥。"
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "连接 LinkedIn，让代理可以阅读你管理的公司主页及其帖子，并发布帖子。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 LinkedIn。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "使用管理这些主页的 LinkedIn 账号登录。LinkedIn 必须先批准 Nessie 登录所用的应用，才允许访问主页；在此之前，LinkedIn 会拒绝登录。",
+      "steps": [
+        "选择 <strong>Connect LinkedIn</strong>。",
+        "在打开的窗口中登录并允许访问。回到 Nessie 后，连接即可使用。"
+      ],
+      "goodToKnow": "代理在发布帖子前会在对话中询问你，在你批准之前不会发布任何内容。LinkedIn 没有草稿，因此获批的帖子会立即公开。"
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "连接你自己的 Slack 帐号，让与你交谈的代理能搜索 Nessie 为你导入的 Slack 消息、阅读完整的讨论串，并在你批准后以你的身份发帖。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Slack。它的 Connect 会打开 Slack 页面，你在那里登录。",
+      "before": "每个人连接自己的 Slack 帐号。Slack 工作区管理员可能需要先允许 Nessie 的 Slack 应用。",
+      "steps": [
+        "选择 <strong>Connect Slack</strong>，在打开的窗口中登录 Slack 并允许访问。",
+        "在 <strong>Accounts</strong> 中打开 Slack 帐号，为每个需要 Nessie 导入的频道或私信打开开关。频道默认打开，私信默认关闭。"
+      ],
+      "goodToKnow": "代理只读取 Nessie 已导入的内容，并且只在你提问时或按你自己设置的计划读取。你的个人助理可以马上使用；其他代理需要打开其 Slack 工具。代理以你的身份发帖前会向你展示准确的文本，你批准之前不会发出任何内容。在发帖功能加入之前连接的帐号需要先重新连接。代理不能在 Slack 中回应、编辑或删除任何内容。发帖功能需要先由你的 Nessie 运营方开启；在此之前，Slack 页面会显示它暂不可用。"
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "连接你自己的 Twilio 帐号，让代理能读取它的短信、通话和电话号码，发送短信并拨打电话。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Twilio。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Twilio Console 的帐号仪表板中复制 Account SID 和 Auth Token。该令牌可访问你的整个 Twilio 帐号。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "在 <strong>Twilio account ID</strong> 中输入以 AC 开头的 Account SID。将 Auth Token 粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Twilio 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在发送短信或拨打电话前会在对话中询问你，你批准之前不会发出任何内容。Twilio 会为每一条向你的帐号收费。通话会按照代理提供的地址上的 TwiML 指令进行。Nessie 自己的代理电话号码不使用这个帐号。令牌是个人的：在项目或频道连接中，每个人添加自己的令牌。"
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "通过 Meta 的 Cloud API 连接 WhatsApp Business 号码，让代理能读取号码详情和你的消息模板，并发送 WhatsApp 消息。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 WhatsApp Business。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Meta Business Settings 中为你的 WhatsApp Business 帐号创建系统用户，并用 whatsapp_business_messaging 和 whatsapp_business_management 权限生成其令牌。从你的应用的 WhatsApp API Setup 页面复制电话号码 ID 和 WhatsApp Business 帐号 ID。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "在 <strong>WhatsApp Business phone number ID</strong> 和 <strong>WhatsApp Business account ID</strong> 中输入这两个 ID。将令牌粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Meta 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在发送消息前会在对话中询问你，你批准之前不会发出任何内容。已批准的模板随时都能发送；自由文本只有在对方最后一次给你发消息后的 24 小时内才能送达。Meta 会为消息向你的帐号收费。这不会把 WhatsApp 加入 <strong>Clients</strong>，那里目前仍不可用。令牌是个人的：在项目或频道连接中，每个人添加自己的令牌。"
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "连接 Google Ads，让代理能列出你可访问的广告帐号，并报告广告系列、关键字、预算及其效果。此连接只读。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Google Ads。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "使用管理你广告的 Google 帐号登录。如果你通过经理帐号访问该帐号，请先在 <strong>Google Ads manager account ID</strong> 中输入其 10 位 ID。只有当 Nessie 登录背后的 Google 项目拥有 Google Ads API 的 Explorer 或更高权限时，Google 才会对真实广告帐号作出响应。",
+      "steps": [
+        "选择 <strong>Connect Google Ads</strong>。",
+        "在打开的窗口中登录并允许访问。回到 Nessie 后，连接即可使用。"
+      ],
+      "goodToKnow": "代理无法更改广告系列、出价或预算，Google 会应用登录帐号的权限。说明你想看的日期和广告系列，例如过去 30 天每个广告系列的点击次数和费用。"
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "在应用中打开 Stripe，添加受限密钥。要在 Stripe 中创建，请打开 <strong>Developers → API keys → Create secret key</strong>，选择 <strong>Sharing with a third-party service</strong> 并设置其权限。每次更改（包括退款）都需要你在 Nessie 中批准。Nessie 使用正式环境密钥时只读，因此请使用沙盒密钥进行更改。"
+    }
+  },
+  "inbound": {
+    "teamAvatar": {
+      "heading": "更换团队头像",
+      "consent": "打开团队，连接或重新连接你的程序。在 Nessie 的授权页面选择当前团队，并允许更换团队头像。若要收回权限，请在安全设置中撤销该程序的连接。",
+      "upload": "让程序更换头像。<code>nessie_team_avatar_upload</code> 工具通过 <code>contentBase64</code> 接收 Base64 编码的 PNG、JPEG 或 WebP 图片，上限为 1 MiB。"
+    },
+    "heading": "将外部智能体连接到 Nessie",
+    "intro": "这是相反的方向。Nessie 在 <code>POST /mcp</code> 上运行其自己的 MCP 服务器，采用可流式传输的 HTTP，并且它是无状态的：每次调用都携带其自身的凭据，并解析自身的执行者，因此没有会话可以将客户端固定到某个副本上。ChatGPT、Claude、Claude Code、Codex，或某人笔记本电脑上的智能体，都可以在该人已在使用的任何工具之中，处理你的看板、文档和客户。每个应用的分步说明请参阅<connect>连接 ChatGPT、Claude 和其他 AI 应用</connect>。",
+    "credential": {
+      "heading": "配对凭据究竟是什么",
+      "intro": "这一部分需要理解清楚，因为最显而易见的心智模型——附带权限的 API 密钥——是错误的。",
+      "notIdentity": "配对的凭据会标识授权它的人员。每次调用都会检查所授予的权限范围以及该人员当前的访问权限。某些操作还需要人员的审批。",
+      "liveness": "每次调用时都会重新读取其有效性，而绝不信任令牌本身：撤销、过期、用户的令牌版本、其组织成员资格以及当前角色。降级、停用或“在所有设备上登出我”的操作，会在智能体的下一次调用时生效，而不必等到凭据过期。",
+      "token": "令牌是不透明的，以 <code>nag1_</code> 作为前缀，仅以 SHA-256 哈希的形式存储。会刷新的连接有效，直到被撤销或连续 90 天未使用；不会刷新的连接则有效，直到批准人的登录结束。在 MCP 端点之外的任何路由上出示它，都会被拒绝并返回特定的 <code>403</code>——在其他地方出示它并不是可以重试的部分成功，正是这一点避免了“我把我的看板借给了一个智能体”变成“我把我的账户借给了它”。"
+    },
+    "connect": {
+      "heading": "两种连接方式",
+      "browser": "能够打开浏览器的应用——ChatGPT、Claude、Claude Code、Codex——使用 MCP 授权规范：采用 PKCE（S256）的 OAuth 2.1、位于 <code>POST /mcp/oauth/register</code> 的动态客户端注册、刷新令牌以及资源指示符。应用会将用户引导至 <code>/settings/security</code>，用户在那里选择它可以执行的操作，以及它可以触及他们的哪些团队，然后浏览器携带一个代码返回应用。其访问令牌有效期为一小时，每个刷新令牌只能使用一次；连接会一直有效，直到被撤销或连续 90 天未使用。",
+      "device": "命令行智能体无法控制浏览器，也无法托管回调 URL，因此它改用设备授权授予（RFC 8628）进行配对。",
+      "steps": [
+        "智能体携带 <code>clientName</code> 和它所需的 <code>scopes</code> 调用 <code>POST /mcp/auth/device</code>。它会返回一个 <code>device_code</code>、一个简短的 <code>user_code</code>、一个 <code>verification_uri</code>，以及一个在查询参数中已包含代码的 <code>verification_uri_complete</code>，此外还有轮询的 <code>interval</code> 和 <code>expires_in</code>。智能体会打印该 URI。",
+        "人员在登录状态下打开该 URI，即 <code>/settings/security</code>。他们会看到是哪个智能体在请求、它将以谁的账户工作、有效期至何时，以及它将能够执行的确切操作——并选择<strong>允许</strong>或<strong>不允许</strong>。",
+        "智能体携带 <code>deviceCode</code> 轮询 <code>POST /mcp/auth/token</code>，并遵循 <code>authorization_pending</code>、<code>slow_down</code>、<code>expired_token</code> 和 <code>access_denied</code>。成功后，它会收到 <code>{ access_token, token_type, scope, expires_at }</code>。以 <code>\"refresh\": true</code> 启动的智能体还会收到 <code>refresh_token</code> 和 <code>expires_in</code>，通过同一路由刷新，并在被使用期间保持连接。"
+      ],
+      "humanStep": "默认选中所有请求的权限。取消勾选后可以逐项选择，也可以先全选，再取消不想授予的权限。切换到逐项选择时，起初没有选中任何权限。无论哪种方式，都存在一个人工步骤，因为该凭据继承了某人的权限，因此必须由某人选择将其出借。这里没有任何东西能凭空产生访问权限。整个组织也可以在 <code>/admin/security?tab=programs</code> 中关闭连接功能，而该设置会在有人允许连接时进行检查，而非在智能体发起连接时检查。"
+    },
+    "discovery": {
+      "heading": "发现",
+      "chain": "未经身份验证的 <code>POST /mcp</code> 会返回 <code>401</code>，并附带一个 <code>WWW-Authenticate</code> 请求头，指向 <code>/.well-known/oauth-protected-resource</code>（RFC 9728），后者将当前来源指定为授权服务器；其元数据位于 <code>/.well-known/oauth-authorization-server</code>（RFC 8414），其中指定了注册、授权、令牌和撤销端点。客户端一旦拿到地址，这一链条便是它所需的全部内容。若要通过域名找到地址，智能体会读取 <code>/.well-known/ai-catalog.json</code>，其中指向位于 <code>/mcp/server-card</code> 的服务器卡片（MCP 服务器卡片，SEP-2127）。设备授权的端点列在受保护资源文档中的 <code>x-nessie-device-authorization</code> 之下。",
+      "alias": "一个部署还可以在第二个更短的地址上作答：Nessie Cloud 的 <code>https://nessie.works/mcp</code> 会被代理到 API，以这种方式进入的客户端会被返回该地址作为资源，而登录仍然在 API 上进行。重定向并不可行，因为客户端会拒绝元数据中指向其所获地址以外任何地址的内容。运维人员在 <code>NESSIE_MCP_ALIAS_ORIGINS</code> 中列出这些来源。"
+    },
+    "scopes": {
+      "outboxSender": "在 Clients › 发件箱 › 待审核中，具有 Clients 写入权限的已配对应用可在发件人栏选择你已连接的私人邮箱地址。请自行从发件箱发送草稿。",
+      "heading": "范围与工具",
+      "intro": "使用 <strong>Your settings › Security › Nessie MCP</strong> 查看程序访问权限并添加当前团队。<strong>All my teams</strong> 包含你之后加入的团队。使用 <code>nessie_team_list</code> 查看已连接团队，使用 <code>nessie_team_target</code> 查找团队。",
+      "scopeHeader": "范围",
+      "reachesHeader": "可触及",
+      "htmlEdit": "要编辑“文档”中的 HTML 文件，请告诉助手文件中只出现一次的文字，以及要替换成的内容。",
+      "archiveUpload": "请让已连接的助手将 ZIP 文件上传到文档。助手可以保留压缩包、将其解压到文件夹，或将 <code>.wf.zip</code> 导入为可编辑的线框图。",
+      "rows": {
+        "boardsRead": "项目、看板和工单，连同其评论、文件、标签、类型和清单",
+        "boardsWrite": "创建、编辑和移动工单。永久删除 Nessie 工单，以及移除清单项或整个清单。",
+        "documentsRead": "读取可访问的知识空间、文档、电子表格和表格。",
+        "documentsWrite": "创建团队文档空间，并编辑文档和电子表格。修改表格以及删除行、列或表格。管理共享策略，并在允许的情况下撤销公开链接。",
+        "clientsRead": "读取你可访问的会话、联系人、新闻通讯、投递报告和频道设置。",
+        "clientsWrite": "管理会话、联系人、快捷回复、频道、频道代理和邮件签名。准备导入和新闻通讯，删除草稿并取消定时发送。准备重发新闻通讯的草稿。",
+        "clientsSend": "发送消息和已审核的外联内容。发送、安排、测试或恢复新闻通讯。发送或安排前需先确定受众。",
+        "websiteTools": "你团队已注册网站的页面工具，在你可以控制的托管浏览器中运行。",
+        "agentsRead": "你可以看到的智能体、每个智能体的设置方式，以及它把工作交给哪些子智能体",
+        "agentsWrite": "创建和管理智能体，包括技能、子智能体、渠道、触发器和工具。编辑你当前有权修改的智能体的 <code>AGENTS.md</code> 和 <code>personality.md</code>。发布需要审批。",
+        "calendarRead": "你团队的日历（每人各自允许显示的内容）、大家共同有空的时间，以及你自己的工作时间和休假",
+        "calendarWrite": "更改可用性和可见性，安排邀请外部来宾的会议，以及创建、编辑或删除保存在 Nessie 中的日历和日程。",
+        "codingSessionsRead": "在可访问各次会话的前提下，读取编码会话以及已连接计算机上获准访问的文件。",
+        "codingSessionsExecute": "启动和控制编码工作，请求保留导入内容，并在允许的情况下撤销导入授权。编码工作可能修改文件或运行命令。读取历史记录需要单独的权限。",
+        "financeRead": "在你的权限范围内读取所选团队的财务记录、报表和货币换算预览。客户详情还需要“读取客户”权限。预览银行 CSV 文件、查找匹配的收据并下载已保存的报表。",
+        "financeWrite": "准备财务记录，并保存报表设置、导出文件和发票草稿。仍需由人员导入对账单并批准财务操作。",
+        "mailRead": "搜索并读取实时邮件，范围限于你批准的邮箱，或账户访问权限设置所开放的邮箱。",
+        "mailWrite": "整理这些邮箱中的邮件、起草，以及对邮件执行操作",
+        "mailSend": "无需每次询问即可从这些邮箱发送。每封邮件可在 15 秒内撤销",
+        "channelsRead": "您的未读摘要、讨论串、频道和私信",
+        "channelsWrite": "将对话标为已读，并以您的身份发布消息"
+      },
+      "missingScope": "缺少所需范围的调用，会以工具结果的形式返回，并指明应当请求哪个范围，而不会作为传输错误返回，因此模型可以报告有用的信息，而不是反复撞上同一堵墙。",
+      "trackers": "外部跟踪工具没有单独的工具系列。无论看板上的任务源自 Nessie 还是镜像自 Linear、Jira、GitHub 或 Trello，它都是一块看板，因此同一套工具可以覆盖两者，且每个任务都会说明其来源。真正的区别在于写入：从只读来源镜像而来的看板会以文字拒绝写入，告知智能体工单由另一个系统所有，且重试无济于事。"
+    },
+    "inheritance": {
+      "heading": "配对应用的访问权限 (Let paired apps use my access)",
+      "body": "在「你的设置 › 安全性 › Nessie MCP」中开启此选项。现有及未来已配对的设备应用，若未设置令牌或资源限制，即可在你获授权访问的团队中使用你当前的权限。OAuth 应用会保留其当前令牌上的范围（scope）以及该令牌的签发端点。已与特定团队端点配对的应用则保留其原有的授权。",
+      "limits": "团队成员身份以及对每项资源的访问权限仍然适用。借助 <code>mail_read</code>，符合条件且已获授权的应用可以读取你自己已连接的邮箱，以及在获授权团队中你有权读取的任何共享邮箱。在此处关闭该设置即可恢复每个应用原本的范围和邮箱选择，也可以单独撤销某个应用的权限。"
+    },
+    "publishing": {
+      "heading": "发布文档属于审批，而绝非范围",
+      "rule": "在文档发布之前，需由人员审批该文档和版本。",
+      "approval": "<code>nessie_doc_publish</code> 会发起一次审批，并返回 <code>{ status: \"awaiting_approval\", approvalId }</code>。对同一草稿重复发起请求将返回已有的审批。",
+      "noScope": "<code>nessie_doc_publish</code> 需要 <code>documents_write</code> 权限才能发起审批。",
+      "identities": "请求上记录着两个身份，而二者的区别至关重要。<strong>请求者是该凭据</strong>，绝不是它代表的人。<strong>所需的审批人是该人</strong>，且只有此人可以作答。若请求将该人员记为请求者，那么禁止任何人批准自己请求的规则，便会取消唯一有权决定之人的资格。"
+    },
+    "revoking": {
+      "heading": "查看并撤销已配对的内容",
+      "list": "打开 <strong>Your settings › Security › Nessie MCP</strong> 查看并撤销自己的连接。组织所有者和管理员可以在 <strong>Admin › Security › Nessie MCP</strong> 中查看和撤销组织连接。",
+      "audit": "通过凭据所做的写入，会归属于借出凭据的人，并在审计元数据中附带该凭据的 ID，因此日志能够区分某人自己的编辑与其智能体代为完成的编辑。"
+    },
+    "gaps": {
+      "heading": "权限与审批",
+      "intro": "某些操作有额外的要求。",
+      "items": [
+        "私有触发器仅对其所有者可见，并且通常以该人员的身份运行。团队范围的触发器通常以智能体的身份运行。Sentry webhook 和工作流触发器拥有各自的权限。MCP 触发器的变更还需要组织所有者或管理员访问权限。",
+        "新闻通讯报告为只读。请在投递前确认新的受众。",
+        "批准在 Nessie 中发布文档。财务操作（如记账、签核报表以及开具或发送发票）仍需要由人来完成。"
+      ]
+    }
+  }
+}

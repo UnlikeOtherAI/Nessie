@@ -4,7 +4,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { collectRouterPaths } from '../../scripts/lint-navigation-surfaces.mjs'
-import { dashboardCloseTarget } from '../src/pages/channels/dashboard-close-target'
+import { dashboardCloseTarget } from '../src/components/features/channels/workspace/dashboard-close-target'
 
 /**
  * Close on the dashboard workspace panel went to a 404.

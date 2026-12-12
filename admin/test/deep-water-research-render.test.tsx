@@ -1,15 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { JSDOM } from 'jsdom'
-import * as React from 'react'
-import { createElement, type ReactElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { MemoryRouter } from 'react-router-dom'
-import { I18nextProvider } from 'react-i18next'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import { createElement } from 'react'
+import i18n from '../src/i18n/i18n.js'
+import { render, texts } from './deep-water-render-fixture.js'
 
 import { BriefAnalysisSummary } from '../src/components/features/deep-water/BriefAnalysisSummary.js'
 import { BriefConversation } from '../src/components/features/deep-water/BriefConversation.js'
@@ -23,12 +17,8 @@ import {
   ResearchReadinessUnread,
 } from '../src/components/features/deep-water/ResearchReadinessScreen.js'
 import { ResearchRunOutcome } from '../src/components/features/deep-water/ResearchRunOutcome.js'
-import { AuthSessionProvider } from '../src/providers/AuthSessionProvider.js'
 import { AGENT, COLLEAGUE, REQUESTER, completedRun, researchBrief, researchRun } from './deep-water-research-fixtures.js'
 
-;(globalThis as typeof globalThis & { React: typeof React }).React = React
-await initializeLocalization()
-await i18n.changeLanguage('en-GB')
 
 /**
  * What the research surfaces draw for a given view: the real components,
@@ -36,54 +26,6 @@ await i18n.changeLanguage('en-GB')
  * clipboard fallback — are walked in the browser suite
  * (`e2e/research-brief/run.mjs`); this pins what each state shows.
  */
-
-const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost:5455/' })
-
-const apiClient = {
-  delete: async () => ({}),
-  get: async () => null,
-  patch: async () => ({}),
-  post: async () => ({}),
-  put: async () => ({}),
-} as unknown as ApiClient
-
-const render = (element: ReactElement): Document => {
-  // The session provider reads the stored token in a state initialiser.
-  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
-  Object.defineProperty(globalThis, 'localStorage', {
-    configurable: true,
-    value: dom.window.localStorage,
-    writable: true,
-  })
-  try {
-    const html = renderToStaticMarkup(
-      createElement(
-        I18nextProvider,
-        { i18n },
-        createElement(
-        QueryClientProvider,
-        { client: new QueryClient() },
-        createElement(
-          AuthSessionProvider,
-          null,
-          createElement(
-            ApiClientProvider,
-            { client: apiClient },
-            createElement(MemoryRouter, { initialEntries: ['/channels/c'] }, element),
-          ),
-        ),
-        ),
-      ),
-    )
-    return new JSDOM(`<body>${html}</body>`).window.document
-  } finally {
-    if (previous) Object.defineProperty(globalThis, 'localStorage', previous)
-    else Reflect.deleteProperty(globalThis, 'localStorage')
-  }
-}
-
-const texts = (doc: Document, selector: string): string[] =>
-  [...doc.querySelectorAll(selector)].map((node) => node.textContent?.trim() ?? '')
 
 test('a finished research offers its report, sources, Copy markdown and nothing public by default', () => {
   const doc = render(createElement(ResearchArtifactActions, { run: completedRun() }))
@@ -137,6 +79,10 @@ test('a blocked delivery names its remedy, and only the requester gets Retry imp
   }))
   assert.match(own.body.textContent ?? '', /Retry import puts it back/)
   assert.ok(texts(own, 'button').includes('Retry import'))
+  const receipt = render(createElement(ResearchRunOutcome, {
+    meUserId: REQUESTER, onStartAgain: null, projectedReceipt: true, run: blocked(true), shownIn: 'its_conversation',
+  }))
+  assert.equal(texts(receipt, 'button').includes('Retry import'), false)
   // Someone else in the room reads what happened, never a remedy that is not theirs.
   const theirs = render(createElement(ResearchRunOutcome, {
     meUserId: COLLEAGUE, onStartAgain: null, run: blocked(false), shownIn: 'its_conversation',
@@ -148,40 +94,45 @@ test('a blocked delivery names its remedy, and only the requester gets Retry imp
   assert.doesNotMatch(theirs.body.textContent ?? '', /Retry import puts it back/)
 })
 
-test('a sign-in that changed is the requester\'s to fix: nobody else is told to sign in again', () => {
+test('withdrawn research authority offers a blank brief instead of retrying with a newer sign-in', () => {
   const identity = (canRetryDelivery: boolean) => researchRun({
     delivery: { blockedReason: 'requester_identity_changed', state: 'blocked' },
     status: 'running',
     viewer: { canCancel: false, canEdit: false, canRetryDelivery, canStart: false },
   })
   const own = render(createElement(ResearchRunOutcome, {
-    meUserId: REQUESTER, onStartAgain: null, run: identity(true), shownIn: 'its_conversation',
+    meUserId: REQUESTER, onStartAgain: () => {}, run: identity(true), shownIn: 'its_conversation',
   }))
   assert.ok(texts(own, 'p').includes(
-    'Your sign-in has changed since this research was asked for. Sign in again, then choose Retry.',
+    'Start a new research brief to continue. The permission for this one is no longer valid.',
   ))
-  assert.ok(texts(own, 'button').includes('Retry'))
+  assert.ok(texts(own, 'button').includes('New research'))
+  assert.equal(texts(own, 'button').includes('Retry'), false)
+  const failed = render(createElement(ResearchRunOutcome, {
+    meUserId: REQUESTER, onStartAgain: () => {}, run: { ...identity(true), status: 'failed' }, shownIn: 'its_conversation',
+  }))
+  assert.deepEqual(texts(failed, 'button'), ['New research'])
   const theirs = render(createElement(ResearchRunOutcome, {
     meUserId: COLLEAGUE, onStartAgain: null, run: identity(false), shownIn: 'its_conversation',
   }))
   assert.deepEqual(texts(theirs, '[data-testid="research-run-outcome"] p'),
-    ['This research is waiting for the person who asked for it to sign in again.'])
+    ['The permission for this research is no longer valid. The requester needs to start a new brief.'])
   assert.equal(theirs.querySelectorAll('button').length, 0)
 })
 
-test('the requester of a brief whose sign-in changed is asked to sign in again, an agent\'s brief too', () => {
+test('an original source that ended offers new research for a person or agent brief', () => {
   const blocked = { delivery: { blockedReason: 'requester_identity_changed' as const, state: 'blocked' as const } }
   const viewer = { canCancel: true, canEdit: false, canRetryDelivery: true, canStart: false }
   const agentOrigin = { ...researchRun().origin, agentId: AGENT, kind: 'agent' as const }
   const notice = (brief: ReturnType<typeof researchBrief>, meUserId = REQUESTER) =>
-    render(createElement(BriefIdentityNotice, { brief, meUserId }))
+    render(createElement(BriefIdentityNotice, { brief, meUserId, onStartAgain: () => {} }))
       .querySelector('[data-testid="research-brief-sign-in"]')
 
   const own = notice(researchBrief({ ...blocked, viewer }))
-  assert.match(own?.textContent ?? '', /Sign in again to continue this brief\./)
+  assert.match(own?.textContent ?? '', /Start a new research brief/)
   const agents = notice(researchBrief({ ...blocked, origin: agentOrigin, viewer }))
-  assert.match(agents?.textContent ?? '', /the agent can’t carry on with this brief/)
-  assert.deepEqual(texts(agents!.ownerDocument, 'button'), ['Sign in again', 'I’ve signed in again — retry'])
+  assert.match(agents?.textContent ?? '', /Start a new research brief/)
+  assert.deepEqual(texts(agents!.ownerDocument, 'button'), ['New research'])
   // Not the requester: not theirs to fix.
   assert.equal(notice(researchBrief({ ...blocked, origin: agentOrigin, viewer }), COLLEAGUE), null)
   // An agent's own action refused for its sign-in is the agent's to redo, not the person's.
@@ -272,7 +223,9 @@ const startBar = (brief = researchBrief(), overrides: Record<string, unknown> = 
     error: null,
     onCancel: () => undefined,
     onPublishChange: () => undefined,
+    onOutputTierChange: () => undefined,
     onStart: () => undefined,
+    outputTier: 'full',
     publish: false,
     starting: false,
     ...overrides,
@@ -280,12 +233,18 @@ const startBar = (brief = researchBrief(), overrides: Record<string, unknown> = 
 
 test('the requester\'s drafting brief offers the publish switch, off, and Start', () => {
   const doc = startBar()
+  assert.deepEqual(texts(doc, 'select option'), ['Full report', 'Summary only'])
+  assert.equal(doc.querySelector('option[selected]')?.getAttribute('value'), 'full')
   const toggle = doc.querySelector('[role="switch"]')
   assert.equal(toggle?.getAttribute('aria-label'), 'Publish on research.deepwater.live')
   assert.equal(toggle?.getAttribute('aria-checked'), 'false')
   assert.match(doc.body.textContent ?? '', /Anyone with the link can read the finished report\./)
-  assert.ok(texts(doc, 'button').includes('Start research'))
+  assert.ok(texts(doc, 'button').includes('Start full report'))
   assert.ok(texts(doc, 'button').includes('Discard brief'))
+  assert.doesNotMatch(doc.body.textContent ?? '', /Will be published on/)
+  const summary = startBar(researchBrief(), { outputTier: 'summary', publish: true })
+  assert.ok(texts(summary, 'button').includes('Start summary'))
+  assert.match(summary.body.textContent ?? '', /Will be published on research\.deepwater\.live\./)
 })
 
 test('a brief being discarded says so, and offers neither Discard again nor Start', () => {
@@ -301,9 +260,11 @@ test('a brief being discarded says so, and offers neither Discard again nor Star
 
 test('Start that cannot be pressed yet says why', () => {
   const doc = startBar(researchBrief(), { blockedReason: 'Add at least one pillar.' })
-  const start = [...doc.querySelectorAll('button')].find((button) => button.textContent === 'Start research')
+  const start = [...doc.querySelectorAll('button')].find((button) => button.textContent === 'Start full report')
   assert.ok(start?.hasAttribute('disabled'))
   assert.ok(texts(doc, 'p').includes('Add at least one pillar.'))
+  assert.equal(doc.getElementById(start?.getAttribute('aria-describedby') ?? '')?.textContent,
+    'Add at least one pillar.')
 })
 
 test('an agent\'s brief has no publish switch and says it stays private', () => {
@@ -312,26 +273,36 @@ test('an agent\'s brief has no publish switch and says it stays private', () => 
   })
   const doc = startBar(agentBrief, { canOfferStart: false })
   assert.equal(doc.querySelector('[role="switch"]'), null)
-  assert.equal(texts(doc, 'button').includes('Start research'), false)
+  assert.equal(texts(doc, 'button').includes('Start full report'), false)
   assert.match(doc.body.textContent ?? '', /An agent started this research, so it stays private/)
 })
 
-test('the seven settings render with their labels, and a person\'s choice shows its lock', () => {
+test('the settings render with their labels, and a person\'s choice is distinguished from a planner suggestion', () => {
   const brief = researchBrief()
   const doc = render(createElement(BriefSettingsEditor, {
     editable: true,
     editedKeys: new Set(['recency' as const]),
     locked: new Set(['outputLanguage' as const, 'recency' as const]),
-    onChange: () => undefined,
+    onChange: () => undefined, onReportDetailChange: () => undefined,
     settings: { ...brief.settings!, recency: 'year' },
   }))
   const rows = [...doc.querySelectorAll('[data-setting]')].map((row) => row.getAttribute('data-setting'))
-  assert.deepEqual(rows, ['depth', 'chapterDepth', 'searchQuality', 'languages', 'outputLanguage', 'recency', 'writingStyle'])
+  assert.deepEqual(rows, ['depth', 'chapterDepth', 'outputLanguage', 'languages', 'searchQuality', 'recency', 'writingStyle'])
   const label = (key: string) => doc.querySelector(`[data-setting="${key}"]`)?.textContent ?? ''
   assert.match(label('outputLanguage'), /Report language.*Your choice/)
   assert.match(label('recency'), /Your choice.*Not sent yet/)
-  assert.match(label('depth'), /DeepWater chooses/)
+  assert.match(label('depth'), /Suggested by DeepWater/)
+  assert.match(doc.body.textContent ?? '', /The planner may change your choices and will explain why\./)
   assert.ok(texts(doc, 'button').includes('Let DeepWater choose'))
+  assert.ok(doc.querySelector('button[aria-label="Let DeepWater choose: Report language"]'))
+  const advanced = doc.querySelector('[data-testid="research-brief-advanced"]')
+  assert.equal(advanced?.tagName, 'DETAILS')
+  assert.equal(advanced?.hasAttribute('open'), false)
+  assert.deepEqual([...advanced!.querySelectorAll('[data-setting]')].map((row) => row.getAttribute('data-setting')),
+    ['languages', 'searchQuality', 'recency', 'writingStyle'])
+  assert.equal(doc.querySelector('[data-setting="depth"]')?.closest('details'), null)
+  assert.equal(doc.querySelector('[data-setting="chapterDepth"]')?.closest('details'), null)
+  assert.equal(doc.querySelector('[data-setting="outputLanguage"]')?.closest('details'), null)
 })
 
 test('read-only settings show values, not controls', () => {
@@ -339,7 +310,7 @@ test('read-only settings show values, not controls', () => {
     editable: false,
     editedKeys: new Set(),
     locked: new Set(),
-    onChange: () => undefined,
+    onChange: () => undefined, onReportDetailChange: () => undefined,
     settings: { ...researchBrief().settings!, languages: ['cs', 'de'] },
   }))
   assert.equal(doc.querySelectorAll('select').length, 0)
@@ -368,18 +339,18 @@ test('the planner\'s assessment offers its suggested depth with one tap, only wh
   assert.equal(texts(same, 'button').length, 0)
 })
 
-test('not ready: an owner is sent to turn DeepWater on; a member is told who can', () => {
-  const owner = render(createElement(ResearchReadinessScreen, { onClose: () => undefined, state: 'team_off', viewerIsOwner: true }))
+test('not ready: a manager is sent to turn DeepWater on; a member is told who can', () => {
+  const owner = render(createElement(ResearchReadinessScreen, { onClose: () => undefined, state: 'team_off', viewerIsOrganizationAdmin: true }))
   const turnOn = owner.querySelector('a')
   assert.equal(turnOn?.textContent, 'Turn on DeepWater')
   assert.equal(turnOn?.getAttribute('href'), '/admin/apps/deep-water')
-  const member = render(createElement(ResearchReadinessScreen, { onClose: () => undefined, state: 'team_off', viewerIsOwner: false }))
+  const member = render(createElement(ResearchReadinessScreen, { onClose: () => undefined, state: 'team_off', viewerIsOrganizationAdmin: false }))
   assert.equal(member.querySelector('a'), null)
-  assert.match(member.body.textContent ?? '', /Ask a team owner to turn it on/)
+  assert.match(member.body.textContent ?? '', /Ask a team owner or admin to turn it on/)
   const unlinked = render(createElement(ResearchReadinessScreen, {
     onClose: () => undefined,
     state: 'account_not_linked',
-    viewerIsOwner: false,
+    viewerIsOrganizationAdmin: false,
   }))
   assert.ok(texts(unlinked, 'button').includes('Sign in again'))
 })
@@ -458,4 +429,63 @@ test('a readiness verdict that could not be read says so, with Try again, never 
   assert.match(block?.textContent ?? '', /couldn’t be loaded/)
   assert.doesNotMatch(block?.textContent ?? '', /\boff\b|Turn on/)
   assert.deepEqual(texts(doc, 'button'), ['Try again'])
+})
+
+
+test('report options cannot change while Start is being accepted', () => {
+  const doc = startBar(researchBrief(), { outputTier: 'summary', starting: true })
+  assert.equal(doc.querySelector('select')?.hasAttribute('disabled'), true)
+  assert.equal(doc.querySelector('option[selected]')?.getAttribute('value'), 'summary')
+  assert.equal(doc.querySelector('[role="switch"]')?.hasAttribute('disabled'), true)
+  const start = [...doc.querySelectorAll('button')].find((button) => button.textContent === 'Starting…')
+  assert.equal(start?.hasAttribute('disabled'), true)
+})
+
+test('source languages and the report language remain separate selections', () => {
+  const doc = render(createElement(BriefSettingsEditor, {
+    editable: true, editedKeys: new Set(), locked: new Set(),
+    onChange: () => undefined, onReportDetailChange: () => undefined,
+    settings: { ...researchBrief().settings!, languages: ['cs', 'de'], outputLanguage: 'fr' },
+  }))
+  const sources = doc.querySelector('[data-setting="languages"]')!
+  assert.ok(sources.querySelector('button[aria-label="Remove Czech"]'))
+  assert.ok(sources.querySelector('button[aria-label="Remove German"]'))
+  assert.equal(sources.querySelector('option[value="cs"]'), null)
+  assert.equal(sources.querySelector('option[value="de"]'), null)
+  assert.equal(doc.querySelector('[data-setting="outputLanguage"] option[selected]')?.getAttribute('value'), 'fr')
+})
+
+test('a composing restriction also disables suggested replies despite a stale canSend flag', () => {
+  const doc = render(createElement(BriefConversation, {
+    brief: researchBrief(), canCompose: false, canSend: true, error: null, meUserId: REQUESTER,
+    message: '', onMessageChange: () => undefined, onSend: () => undefined, sendAgain: null, sending: false,
+  }))
+  assert.equal(doc.querySelector('textarea'), null)
+  assert.ok([...doc.querySelectorAll('[data-testid="research-brief-questions"] button')]
+    .every((button) => button.hasAttribute('disabled')))
+})
+
+test('the planner reply box has a visible label and keeps typing available while waiting', () => {
+  const doc = render(createElement(BriefConversation, {
+    brief: researchBrief({ plannerTurn: { status: 'replying', actionId: null, since: '2026-09-23T09:00:00.000Z' } }),
+    canCompose: true, canSend: false, error: null, meUserId: REQUESTER,
+    message: 'Please focus on Czech sources.', onMessageChange: () => undefined,
+    onSend: () => undefined, sendAgain: null, sending: false,
+  }))
+  const textarea = doc.querySelector('textarea')!
+  assert.equal(textarea.hasAttribute('disabled'), false)
+  assert.equal(doc.querySelector('label')?.getAttribute('for'), textarea.id)
+  assert.match(doc.querySelector('label')?.textContent ?? '', /Reply to/)
+  assert.equal(doc.querySelector('[data-testid="research-brief-replying"]')?.getAttribute('role'), 'status')
+  assert.equal([...doc.querySelectorAll('button')].find((button) => button.textContent === 'Send')
+    ?.hasAttribute('disabled'), true)
+})
+
+test('unsafe public artifact links never become navigation actions', () => {
+  for (const publicUrl of ['javascript:alert(1)', 'https://user:password@example.org', '//example.org/report']) {
+    const run = { ...completedRun(), publicUrl }
+    const doc = render(createElement(ResearchArtifactActions, { run }))
+    assert.equal(doc.querySelector('a'), null)
+    assert.ok(texts(doc, 'button').includes('Download report (.md)'))
+  }
 })

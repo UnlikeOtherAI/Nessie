@@ -1,0 +1,39 @@
+{
+  "open": "Enviar el PDF por correo",
+  "title": "Enviar el PDF por correo",
+  "close": "Cerrar",
+  "back": "Atrás",
+  "retry": "Volver a enviar",
+  "send": "Enviar correo",
+  "record": "Registrar el envío",
+  "check": "Comprobar estado de envío",
+  "review": "Revisar correo",
+  "failed": "No se pudo completar este paso. Comprueba el estado del envío antes de volver a intentarlo.",
+  "working": "Comprobando el estado del envío…",
+  "noMailboxes": "Conecta en Correo un buzón compartido con este equipo para enviar el PDF.",
+  "from": "De",
+  "to": "Para",
+  "subject": "Asunto",
+  "attachment": "Adjunto",
+  "message": "Mensaje",
+  "acceptedAt": "Hora de aceptación del servidor",
+  "chooseMailbox": "Elige un buzón del equipo",
+  "retryUnavailable": "Quien inició el envío debe seguir teniendo acceso al buzón para volver a intentarlo.",
+  "defaultBody": "Adjunto el PDF del documento {{number}}.",
+  "state": {
+    "ready": "El servidor no aceptó el correo. Puedes volver a enviar el mismo mensaje.",
+    "sending": "Esperando al servidor de correo.",
+    "unknown": "Es posible que el servidor haya aceptado el correo. Comprueba los registros antes de enviar otra copia.",
+    "accepted": "El servidor de correo aceptó el mensaje. Puedes guardar el registro de envío.",
+    "recorded": "El servidor de correo aceptó el mensaje y Finanzas guardó el registro de envío."
+  },
+  "blocked": {
+    "recipient_missing": "Este documento no tiene un correo de entrega guardado. Si lo envías por otra vía, puedes guardar un justificante independiente.",
+    "issue_date": "Puedes enviarlo por correo en la fecha de emisión que figura en el PDF, en UTC.",
+    "existing_delivery": "Finanzas ya tiene un registro de entrega o un intento de entrega sin resolver.",
+    "other_pdf": "Ya hay un intento de envío de otro PDF archivado de este documento.",
+    "recipient_changed": "El correo de este documento ha cambiado en Clientes. Comprueba la dirección actual antes de enviarlo."
+  },
+  "openMail": "Abrir Correo",
+  "sendingEmail": "Enviando correo…"
+}

@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Bővítsd a csapatodat AI-munkatársakkal",
+    "homeDescription": "A Nessie olyan AI-munkatársakat ad a csapatodnak, akik ugyanabban a csevegésben dolgoznak, mint az embereid. Új megrendeléseket találnak, szoftvert építenek a saját számítógépeiden, a saját böngészőikkel viszik a marketinget, és a dokumentumaid alapján válaszolnak az ügyfeleknek. Európai Slack-alternatíva, amelyet a nagyvállalati ügyfelek a saját infrastruktúrájukon is üzemeltethetnek, a mi támogatásunkkal. A saját géped csatlakoztatásához telepítsd a Nessie Computert.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Fő menü",
+    "team": {
+      "label": "A csapatod",
+      "items": {
+        "employees": {
+          "label": "AI-munkatársak",
+          "summary": "Nézd, ahogy kutatnak, válaszolnak és visszajelentenek."
+        },
+        "teamwork": {
+          "label": "Csapatmunka",
+          "summary": "Ügynökökből álló csapat, amely úgy működik, mint egy csapat."
+        },
+        "people": {
+          "label": "Az embereid",
+          "summary": "Több idő az ügyfelekre, a fókuszra és a kreatív munkára."
+        },
+        "control": {
+          "label": "Irányítás",
+          "summary": "Nagyobb csapat. Teljes irányítás."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Megoldások",
+      "areas": {
+        "sales": {
+          "label": "Értékesítés",
+          "summary": "Mi megtaláljuk a megrendeléseket. Az Ön értékesítői megkötik az üzletet."
+        },
+        "development": {
+          "label": "Fejlesztés",
+          "summary": "Megírt és megvalósított feladatok a saját számítógépeiden."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Böngészőt használó ügynökök dolgoznak a saját fiókjaidban."
+        },
+        "communication": {
+          "label": "Kommunikáció",
+          "summary": "A csapatchat, amelyben az ügynökeid is dolgoznak."
+        },
+        "support": {
+          "label": "Ügyfélszolgálat",
+          "summary": "Válaszok a saját dokumentumaidból, minden csatornán."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Új megrendelések szerzése",
+          "summary": "Figyeljük a piacán minden pályázatot és vevőt; az értékesítői lefoglalt találkozókat kapnak."
+        },
+        "sales": {
+          "label": "Értékesítési osztály"
+        },
+        "crm": {
+          "label": "CRM és ügyfélcsatornák"
+        },
+        "development": {
+          "label": "Szoftverfejlesztés"
+        },
+        "projectManagement": {
+          "label": "Projektmenedzsment"
+        },
+        "localAi": {
+          "label": "Saját MI-modellek"
+        },
+        "marketing": {
+          "label": "Közösségi média és kampányok"
+        },
+        "browsers": {
+          "label": "Böngészőt használó ügynökök"
+        },
+        "communication": {
+          "label": "Csapatchat"
+        },
+        "agents": {
+          "label": "MI-ügynökök"
+        },
+        "support": {
+          "label": "Ügyfélszolgálat"
+        },
+        "sharedDocuments": {
+          "label": "Megosztott dokumentumok"
+        },
+        "teamFinance": {
+          "label": "Csapatpénzügyek"
+        },
+        "employees": {
+          "label": "Digitális munkatársak"
+        },
+        "industries": {
+          "label": "Iparágak",
+          "summary": "Szabadulószobák, éttermek, építészek, kivitelezők, sörfőzdék és még sok más."
+        }
+      }
+    },
+    "pricing": "Árak",
+    "docs": "Dokumentáció",
+    "why": "Miért a Nessie?",
+    "download": "Letöltés"
+  },
+  "header": {
+    "search": "Keresés",
+    "menu": "Menü",
+    "signIn": "Bejelentkezés",
+    "account": "A fiókod"
+  },
+  "language": {
+    "button": "Nyelv: {{language}}",
+    "search": "Nyelvek keresése",
+    "list": "Nyelvek",
+    "noMatch": "Nincs ilyen keresésnek megfelelő nyelv."
+  },
+  "cookie": {
+    "label": "Sütihozzájárulás",
+    "text": "Az oldal működtetéséhez elengedhetetlen sütiket használunk. Ha hozzájárulsz, elemző sütiket is használunk, hogy megtudjuk, mely oldalak segítik az embereket.",
+    "policy": "Sütikre vonatkozó szabályzat",
+    "essential": "<strong>Elengedhetetlen</strong> A bejelentkezéshez és a biztonsághoz szükséges. Mindig aktív.",
+    "analytics": "<strong>Elemzés</strong> Segít megérteni, mely oldalak hasznosak.",
+    "save": "Beállítások mentése",
+    "preferences": "Beállítások",
+    "reject": "Nem elengedhetetlenek elutasítása",
+    "accept": "Mindet elfogadom"
+  },
+  "footer": {
+    "product": {
+      "title": "Termék",
+      "employees": "AI-munkatársak",
+      "teamwork": "Csapatmunka",
+      "people": "Az embereid",
+      "control": "Irányítás",
+      "pricing": "Árak",
+      "download": "Letöltés"
+    },
+    "solutions": {
+      "title": "Megoldások",
+      "sales": "Értékesítési osztály",
+      "crm": "CRM és ügyfélcsatornák",
+      "development": "Szoftverfejlesztés",
+      "projectManagement": "Projektmenedzsment",
+      "localAi": "Saját MI-modellek",
+      "marketing": "Közösségi média és kampányok",
+      "browsers": "Böngészőt használó ügynökök",
+      "communication": "Csapatchat",
+      "agents": "MI-ügynökök",
+      "support": "Ügyfélszolgálat",
+      "sharedDocuments": "Megosztott dokumentumok",
+      "teamFinance": "Csapatpénzügyek",
+      "employees": "Digitális munkatársak",
+      "industries": "Iparágak"
+    },
+    "documentation": {
+      "title": "Dokumentáció"
+    },
+    "why": {
+      "title": "Miért a Nessie?",
+      "eu": "Uniós fejlesztés és adattárolás",
+      "contact": "Kapcsolat"
+    },
+    "privacy": "Adatvédelem",
+    "terms": "Feltételek",
+    "cookiePreferences": "Sütibeállítások",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Weboldali ügynök beállítása",
+      "title": "Site Agent Toolbox",
+      "summary": "Hogyan telepítünk digitális munkatársat: az oldal címét (origin), a szkriptet, azt, mit tehet, és azt, ki fizeti az AI-használatát."
+    },
+    "eu": {
+      "navLabel": "Uniós fejlesztés és adattárolás",
+      "title": "Uniós fejlesztés és az adataid helye",
+      "summary": "Hol készül a Nessie, hol tárolódnak az adataid, és mit irányíthatsz egy nagyvállalati telepítésnél."
+    },
+    "contact": {
+      "navLabel": "Kapcsolat",
+      "title": "Lépj kapcsolatba velünk",
+      "summary": "Kérdezz bármit a Nessie-ről, az első ismerkedéstől a teljes cégedre kiterjedő üzemeltetésig."
+    },
+    "terms": {
+      "navLabel": "Feltételek",
+      "title": "Általános szerződési feltételek",
+      "summary": "Azok a feltételek, amelyeket a Nessie Cloud használatakor elfogadsz."
+    },
+    "privacy": {
+      "navLabel": "Adatvédelem",
+      "title": "Adatvédelmi tájékoztató",
+      "summary": "Milyen személyes adatokat kezel a Nessie, miért, és mit kérhetsz tőlünk velük kapcsolatban."
+    }
+  },
+  "legal": {
+    "translationNotice": "Ez az oldal fordítás, hogy a saját nyelvedén olvashasd. Ha eltér az angol változattól, az angol változat az irányadó."
+  },
+  "notFound": {
+    "title": "Ez az oldal nincs itt.",
+    "lede": "A cím megváltozhatott, vagy talán soha nem létezett. Íme az oldalak, amelyek léteznek.",
+    "home": "Főoldal"
+  }
+}

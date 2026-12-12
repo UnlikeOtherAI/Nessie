@@ -1,0 +1,129 @@
+{
+  "selection": {
+    "family": "channel",
+    "state": "room-agent"
+  },
+  "path": "/channels/33333333-3333-4333-8333-000000000002/threads/33333333-3333-4333-8333-000000000003",
+  "setup": null,
+  "generation": 1792784902370,
+  "descriptor": {
+    "layer": "channels:2:channels:channel",
+    "bar": {
+      "title": "Delivery room",
+      "subtitle": null,
+      "leading": {
+        "kind": "back",
+        "label": "Back to conversation"
+      },
+      "items": [
+        {
+          "id": "favorite",
+          "label": "Add favorite",
+          "accessibilityLabel": null,
+          "icon": "star",
+          "priority": 90,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "members",
+          "label": "Members (1)",
+          "accessibilityLabel": null,
+          "icon": "users",
+          "priority": 80,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "chat-tool-conversations",
+          "label": "Chats",
+          "accessibilityLabel": "Every conversation with this agent you can see \u2014 switch between them or start another.",
+          "icon": "conversations",
+          "priority": 95,
+          "collapse": "never",
+          "primary": true,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "chat-tool-browser",
+          "label": "Browser",
+          "accessibilityLabel": "Its own browser \u2014 watch it work, or pick up where it left off.",
+          "icon": "columns",
+          "priority": 95,
+          "collapse": "never",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "details",
+          "label": "Details",
+          "accessibilityLabel": null,
+          "icon": "settings",
+          "priority": 60,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "call",
+          "label": "You can only start a call with humans for now",
+          "accessibilityLabel": null,
+          "icon": "phone",
+          "priority": 50,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": true,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "search",
+          "label": "Search messages",
+          "accessibilityLabel": null,
+          "icon": "search",
+          "priority": 40,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        }
+      ]
+    },
+    "shell": null,
+    "path": "/channels/33333333-3333-4333-8333-000000000002/threads/33333333-3333-4333-8333-000000000003"
+  }
+}

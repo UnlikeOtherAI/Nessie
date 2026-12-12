@@ -5,6 +5,7 @@ import {
   canReadSpace,
   canWriteSpace,
   loadSpaceViewer,
+  readableKnowledgeSpaceWhere,
   type SpaceViewer,
   type SpaceViewerAgentScopes,
 } from '../src/access.js'
@@ -47,7 +48,17 @@ const agentScopes = (overrides: Partial<SpaceViewerAgentScopes> = {}): SpaceView
   ...overrides,
 })
 
+// The selected team holds both test projects and the test agents' homes, so
+// these cases exercise the arms behind the team gate; the gate itself has its
+// own cases below.
+const team = {
+  teamId,
+  projectIds: new Set([projectId, otherProjectId]),
+  agentIds: new Set([agentId, otherAgentId, childAgentId]),
+}
+
 const agentViewer = (overrides: Partial<SpaceViewerAgentScopes> = {}): SpaceViewer => ({
+  team,
   bypass: false,
   uoaMembershipVerified: false,
   userId: null,
@@ -57,6 +68,7 @@ const agentViewer = (overrides: Partial<SpaceViewerAgentScopes> = {}): SpaceView
 })
 
 const userViewer = (overrides: Partial<SpaceViewer> = {}): SpaceViewer => ({
+  team,
   bypass: false,
   uoaMembershipVerified: false,
   userId: 'user-1',
@@ -148,6 +160,26 @@ test('canReadSpace grants channel-visibility spaces only when the agent reaches 
     canReadSpace(space({ visibility: 'channel', channelId: null }), agentViewer({ channelIds: new Set([channelId]) })),
     false,
   )
+})
+
+test('a channel\'s answer folders let an agent read them, never write them, and never past the restricted or team gates', () => {
+  const folderId = '00000000-0000-4000-8000-00000000000a'
+  const outsideProjectId = '00000000-0000-4000-8000-0000000000ff'
+  const folder = space({ id: folderId, visibility: 'team', teamId })
+  const viewer = agentViewer({ answerSpaceIds: new Set([folderId]) })
+  assert.equal(canReadSpace(folder, agentViewer()), false)
+  assert.equal(canReadSpace(folder, viewer), true)
+  assert.equal(canWriteSpace(folder, viewer), false)
+  assert.equal(canReadSpace(space({ id: folderId, visibility: 'team', teamId, sensitivityTier: 'restricted' }), viewer), false)
+  // Only the listed folder, and only a fact that names its id.
+  assert.equal(canReadSpace(space({ id: '00000000-0000-4000-8000-00000000000b', visibility: 'team', teamId }), viewer), false)
+  assert.equal(canReadSpace(space({ visibility: 'team', teamId }), viewer), false)
+  // The selected team comes before every grant.
+  assert.equal(canReadSpace(space({ id: folderId, visibility: 'team', teamId, projectId: outsideProjectId }), viewer), false)
+  // The list query reads the same folder, and nothing for a viewer without one.
+  const where = readableKnowledgeSpaceWhere('org-1', viewer)
+  assert.ok(where?.OR?.some((arm) => JSON.stringify(arm) === JSON.stringify({ id: { in: [folderId] } })))
+  assert.ok(!readableKnowledgeSpaceWhere('org-1', agentViewer())?.OR?.some((arm) => 'id' in arm))
 })
 
 test('canReadSpace denies an agent a private space with no explicit grant', () => {
@@ -260,6 +292,7 @@ test('writeRestricted narrows agent-owned human writes to explicit members', () 
 test('user access semantics are unchanged: creator, org, project-membership, and explicit member arms', () => {
   const userId = 'user-1'
   const userViewer = (overrides: Partial<SpaceViewer> = {}): SpaceViewer => ({
+    team,
     bypass: false,
     userId,
     projectIds: new Set(),
@@ -292,6 +325,7 @@ test('human read and write access to an agent home follows visible agent ids', (
     visibility: 'private',
   })
   const visible: SpaceViewer = {
+    team,
     bypass: false,
     userId,
     projectIds: new Set(),
@@ -310,6 +344,7 @@ test('human read and write access to an agent home follows visible agent ids', (
 
 test('an agent home never falls through organization or project visibility', () => {
   const viewer: SpaceViewer = {
+    team,
     bypass: false,
     userId: 'user-1',
     projectIds: new Set([projectId]),
@@ -329,6 +364,7 @@ test('an agent home never falls through organization or project visibility', () 
 test('writeRestricted narrows an agent home to explicit human members', () => {
   const userId = 'user-1'
   const viewer: SpaceViewer = {
+    team,
     bypass: false,
     userId,
     projectIds: new Set(),
@@ -369,12 +405,14 @@ test('a human whose live UOA proof was denied cannot read or write an otherwise 
 test('loadSpaceViewer denies missing and mismatched human entitlement proofs before any local grant', async () => {
   const principal = { actorId: 'user-1', actorType: 'user' as const }
   const prisma = {} as never
-  const missing = await loadSpaceViewer(prisma, projectId, principal)
+  const missing = await loadSpaceViewer(prisma, projectId, principal, { teamId })
   const wrongUser = await loadSpaceViewer(prisma, projectId, principal, {
     liveEntitlements: { kind: 'local', organizationId: projectId, userId: 'user-2' },
+    teamId,
   })
   const wrongOrganization = await loadSpaceViewer(prisma, projectId, principal, {
     liveEntitlements: { kind: 'local', organizationId: otherProjectId, userId: 'user-1' },
+    teamId,
   })
   assert.equal(missing.baseEntitled, false)
   assert.equal(wrongUser.baseEntitled, false)
@@ -416,4 +454,25 @@ test('an unbound local viewer reads its current local role instead of a session 
   assert.equal(viewer.baseEntitled, true)
   assert.equal(viewer.organizationRole, 'member')
   assert.equal(viewer.uoaMembershipVerified, false)
+})
+
+test('the selected team comes before every arm, for a creator and an organisation-visible space', () => {
+  const elsewhere = space({ projectId: '00000000-0000-4000-8000-0000000000aa', visibility: 'organization' })
+  const viewer = userViewer({ organizationRole: 'admin' })
+  assert.equal(canReadSpace(elsewhere, viewer), false)
+  assert.equal(canWriteSpace(elsewhere, viewer), false)
+  assert.equal(canReadSpace({ ...elsewhere, createdBy: 'user-1' }, viewer), false)
+  assert.equal(canReadSpace({ ...elsewhere, memberUserIds: ['user-1'] }, viewer), false)
+  assert.equal(canReadSpace(space({ visibility: 'organization' }), viewer), true)
+})
+
+test('an agent home of another team is unreadable to its explicit member and to the agent', () => {
+  const home = space({ ownerAgentId: '00000000-0000-4000-8000-0000000000ab', memberUserIds: ['user-1'] })
+  assert.equal(canReadSpace(home, userViewer({ visibleAgentIds: new Set([home.ownerAgentId as string]) })), false)
+  assert.equal(canReadSpace({ ...home, memberAgentIds: [agentId] }, agentViewer({ orgBound: true })), false)
+})
+
+test('a viewer with no selected team reads nothing, and a bypass viewer is not team-scoped', () => {
+  assert.equal(canReadSpace(space({ visibility: 'organization' }), userViewer({ team: null })), false)
+  assert.equal(canReadSpace(space({ visibility: 'organization' }), { ...userViewer({ team: null }), bypass: true }), true)
 })

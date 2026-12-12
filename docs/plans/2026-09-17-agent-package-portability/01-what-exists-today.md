@@ -60,7 +60,7 @@ Kept because every decision below answers one of these facts.
   DM is an ordinary channel: `ChannelComposer` takes files (hidden multi-file input, no
   `accept` filter) through `useComposerAttachments` → `POST /api/uploads`, capped at
   `MESSAGE_ATTACHMENT_LIMIT = 10` files per message and `MESSAGE_UPLOAD_MAX_BYTES = 25
-  MiB` per file (`packages/schemas/src/messaging.ts`), and `DropZoneOverlay` is wired
+  MiB` per file (`executor/packages/protocol/src/messaging.ts`), and `DropZoneOverlay` is wired
   into `ChannelConversationSurface` and `ThreadReplyPanel`. The Agent Designer *page*'s
   sidebar chat (`DesignerChat.tsx`, the client-side form-filling face) has **no**
   attachment or drop affordance at all. On the worker side a run's context gets one

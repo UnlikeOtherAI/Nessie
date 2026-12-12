@@ -275,7 +275,7 @@ blue-green swap and buys nothing here.
   engagement call — the same branch shape as the PA-DM structural case. A
   reply inside a reply thread keeps today's behaviour. The run's
   `replyPlacement` is stamped `thread` structurally.
-- **PA tool `agent_conversation_start`** (`worker/src/run/pa-tools/agent-conversations.ts`,
+- **PA tool `agent_conversation_start`** (`worker/src/run/pa-tools/agent-conversation-start.ts`,
   registered in `@nessie/runtime` `builtin-agent-tools.ts` beside
   `agent_handoff`; member-level; visible to non-owners and refuses in words).
   Input `{ agent: string (name or id), message: string, title?: string,
@@ -926,18 +926,18 @@ source privacy, failure behavior and verification.
 the list under the agent's row in the Channels menu instead, and the page
 draws neither the column nor the section; the sidebar's **Show more** that led
 here is gone, replaced by an in-place **Load more**
-([the navigation style plan](2026-09-29-navigation-style-preference.md)).
+([the navigation style plan](../done/2026-09-29-navigation-style-preference.md)).
 Everything below describes Classic.
 
 An agent DM lists every conversation held in it beside the one on screen, so a
 long history can be searched and paged without leaving the DM. Like the
 sidebar's children it is the DM's own room (`channelId`), never the rooms the
 agent merely works in ([reply-threads.md](../standards/reply-threads.md)); the
-session home points at it rather than listing the same rows again. Neither
+session home never lists the same rows again. Neither
 place draws anything until the DM holds a conversation
 (`useAgentDmHasConversations`, reading the column's own first page): a DM
-nobody has talked in shows its home alone, and that home asks for the first
-conversation rather than pointing at an empty list. It is
+nobody has talked in shows its home alone, whose message box starts the first
+conversation ([reply-threads.md](../standards/reply-threads.md#the-homes-message-box)). It is
 one component, `AgentConversationBrowser`
 (`admin/src/components/features/agents/conversations/`), in two places:
 

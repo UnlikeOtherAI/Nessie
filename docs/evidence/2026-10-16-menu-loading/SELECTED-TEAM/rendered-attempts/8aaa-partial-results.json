@@ -1,0 +1,44 @@
+{
+  "complete": false,
+  "results": [
+    {
+      "viewport": "desktop",
+      "scenario": "resume",
+      "passed": true,
+      "refreshCalls": 1,
+      "lateReceipt": "HTTP 403",
+      "unexpected": [],
+      "caughtErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "scenario": "startup",
+      "passed": true,
+      "refreshCalls": 1,
+      "lateReceipt": null,
+      "unexpected": [],
+      "caughtErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "scenario": "unavailable",
+      "passed": true,
+      "refreshCalls": 2,
+      "lateReceipt": "HTTP 403",
+      "unexpected": [],
+      "caughtErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "scenario": "forbidden",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'GET /api/brand/logo',\n+   'GET /api/brand/logo'\n+ ]\n- []\n",
+      "refreshCalls": 1,
+      "unexpected": [
+        "GET /api/brand/logo",
+        "GET /api/brand/logo"
+      ],
+      "caughtErrors": []
+    }
+  ]
+}

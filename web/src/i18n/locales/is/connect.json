@@ -1,0 +1,130 @@
+{
+  "codingLaunch": "Til að hefja forritunarlotur úr tengdu forriti skaltu opna Stillingarnar þínar → Öryggi → Nessie MCP. Veldu forritið, T3-umhverfi og Nessie-fulltrúa og staðfestu heimildina. Þú getur afturkallað hana á sömu síðu.",
+  "address": {
+    "heading": "Vistfangið",
+    "intro": "Notaðu almenna MCP-vistfangið fyrir Claude og aðra sérsniðna biðlara.",
+    "summary": "Fyrir gervigreindarforrit sem styður fjartengt MCP með OAuth skaltu afrita þetta vistfang. Nessie opnar innskráningar- og samþykkisskjá sem sýnir forritið og hvert þú ferð aftur.",
+    "apiAddress": "Þú getur einnig notað <code>{{apiEndpoint}}</code>. Fyrir fyrirtækisuppsetningu skaltu afrita netþjónsvistfangið í <strong>Your settings › Security › Nessie MCP</strong>."
+  },
+  "chatgpt": {
+    "scope": "Skráðu þig inn með venjulega Nessie-reikningnum þínum, veldu teymi og farðu yfir heimildirnar sem þú veitir ChatGPT. Í því teymi geturðu beðið það um að finna verkefni, uppfæra verkbeiðni, birta lista yfir skjöl og lesa þau, búa til eða breyta skjaladrögum, breyta töflureikni, fletta upp viðskiptavini, lesa innhólf viðskiptavina eða semja drög að fréttabréfi. Þú getur líka undirbúið eftirfylgniskilaboð í úthólfinu eða flett upp rás eða símanúmeri sem teymið notar nú þegar.",
+    "dev": "Ef þú veitir ChatGPT lesaðgang að Dev geturðu skoðað stöðu forritunarlotu eða spurt: „Hvaða tölva vinnur að hvaða verkbeiðni?“ Opnaðu Nessie til að hefja lotu eða breyta henni.",
+    "limits": "ChatGPT-forritið getur ekki sent söluskilaboð, keypt símanúmer, innt af hendi greiðslur eða ræst forritunarlotur eða fulltrúa. Til að tengja það sjálf skaltu bæta við nýjum sérsniðnum þjóni í ChatGPT.",
+    "steps": [
+      "Opnaðu <plugins>ChatGPT Plugins</plugins>, veldu plús-hnappinn og síðan <strong>Add custom MCP server</strong>.",
+      "Gefðu honum heitið <strong>Nessie</strong>, og undir <strong>Connection</strong> skrifarðu <code>{{endpoint}}</code>.",
+      "Veldu OAuth fyrir auðkenningu. ChatGPT skráir sig hjá Nessie; þú þarft ekki að fylla út neitt annað.",
+      "Staðfestu viðvörunina um sérsniðna þjóna og veldu síðan <strong>Create as a plugin</strong>.",
+      "Settu Nessie upp úr viðbótunum þínum og veldu það í samtali með því að slá inn <code>@</code>. Þegar ChatGPT opnar Nessie skaltu skrá þig inn ef beðið er um það, fara yfir hvað það má gera og velja <strong>Allow</strong>."
+    ],
+    "plans": "Hvort þú getur bætt við sérsniðnum þjóni fer eftir ChatGPT-áskriftinni þinni og, í vinnusvæði fyrirtækis, eftir því hvað stjórnendur þess leyfa. OpenAI breytir þessum stillingum öðru hverju; ef þínar líta öðruvísi út skaltu fylgja <openai>núverandi skrefum OpenAI</openai> með vistfanginu hér að ofan."
+  },
+  "claude": {
+    "intro": "Í Claude á vefnum eða í Claude Desktop:",
+    "steps": [
+      "Undir <strong>Customize › Connectors</strong> skaltu velja <strong>Add</strong> og velja valkostinn fyrir sérsniðna veftengingu.",
+      "Nefndu tenginguna <strong>Nessie</strong>, sláðu <code>{{endpoint}}</code> inn sem URL og veldu <strong>Continue</strong>.",
+      "Farðu yfir greindar stillingar. Veldu <strong>Sign in now</strong> og <strong>Register automatically</strong> fyrir OAuth-biðlarann.",
+      "Ljúktu við að bæta tengingunni við. Þegar Claude opnar Nessie skaltu fara yfir aðganginn og velja <strong>Allow</strong>."
+    ],
+    "teamPlans": "Á Team- eða Enterprise-áskrift bætir eigandi tengiliðnum við einu sinni, undir <strong>Organization settings › Connectors</strong>, og hver og einn tengist honum síðan með sínum eigin Nessie-reikningi. Leiðbeiningar Anthropic: <anthropic>Add a connector that isn’t in the directory</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Keyrðu síðan <code>/mcp</code> í setu og veldu að auðkenna; Claude Code opnar vafrann þinn. Ekki bæta <code>Authorization</code>-haus við handvirkt."
+  },
+  "other": {
+    "heading": "Annar MCP-biðlari",
+    "body": "Nessie talar streamable HTTP og MCP-auðkenningarsniðið: OAuth 2.1 með PKCE (S256), kraftmikla skráningu biðlara, endurnýjunarmerki og resource indicators. Biðlari sem styður fjarþjóna með OAuth þarf aðeins vistfangið. Skipanalínuumboðsmaður sem getur ekki opnað vafra parar sig í staðinn með stuttum kóða; sjá <mcp>MCP og tengd verkfæri</mcp>."
+  },
+  "decide": {
+    "heading": "Það sem þú ákveður þegar þú tengir",
+    "intro": "Veldu teymið þitt í vafranum út frá heiti stofnunarinnar og mynd eða upphafsstöfum teymisins. Á <strong>Connect a program</strong> skaltu athuga reikninginn, teymið og skilavistfangið. Haltu aðeins áfram ef þú byrjaðir tenginguna rétt í þessu í því forriti.",
+    "items": [
+      "<strong>Hvað það má gera.</strong> Allar umbeðnar heimildir eru valdar í upphafi. Taktu hakið úr til að velja þær hverja fyrir sig eða veldu allar og fjarlægðu þær sem þú vilt ekki veita. Birting skjals er aldrei heimild: forritið getur aðeins beðið um það, og þú samþykkir hvert og eitt.",
+      "<strong>Hvaða teymi.</strong> Fyrir tengingar sem bjóða val skaltu byrja á núverandi teymi eða velja <strong>All my teams</strong>. Það nær einnig yfir teymi sem þú gengur í síðar. Forritið vinnur í einu teymi í einu og reglur hvers teymis gilda."
+    ],
+    "lifetime": "Tengingin gildir þar til þú afturkallar hana, eða þar til forritið hefur ekki notað hana í 90 daga. Í hvert sinn sem forritið notar hana byrjar 90 daga tímabilið upp á nýtt."
+  },
+  "can": {
+    "heading": "Það sem það getur gert",
+    "items": [
+      "<strong>Verkmiðar:</strong> finna verkefni og borð, búa til, breyta og færa verkmiða, skrifa athugasemdir, hengja við skrár, tengja skjöl sem þú getur lesið, og stjórna merkimiðum, gerðum verkmiða og gátlistum.",
+      "<strong>Skjöl:</strong> lesa þekkingarsvæðin þín, semja og breyta skjölum og spreadsheet, og biðja þig um að birta skjal.",
+      "<strong>Viðskiptavinir:</strong> lestu leyfð samtöl og tengiliði viðskiptavina, stjórnaðu samtölum og listum og undirbúðu fréttabréf eða útsendingar. Svör viðskiptavina og útsendingar þurfa <strong>Message customers</strong>. Fréttabréf eru áfram send af manneskju.",
+      "<strong>Agents:</strong> lestu umboðsmennina sem þú sérð og hvernig hver þeirra er uppsettur. Með <strong>Búa til og breyta umboðsmönnum</strong> geturðu líka búið til umboðsmenn og breytt þeim sem þú mátt breyta."
+    ],
+    "phoneVerification": "Til að staðfesta símanúmerið þitt skaltu opna hlekkinn sem forritið gefur þér og slá inn SMS-kóðann í Nessie.",
+    "start": "Hefðu samtal með einhverju á borð við „listaðu verkefnin mín í Nessie“."
+  },
+  "tools": {
+    "heading": "Hvernig forrit finnur verkfærin",
+    "body": "Nessie skiptir verkfærum sínum í hluta, til dæmis Verkefni og miða, Skjöl, Póst og Fjármál. Þegar forrit tengist fær það eina línu um hvern hluta. Það opnar hluta til að sjá heiti verkfæranna í honum og les aðeins inntak þeirra verkfæra sem það þarf. Hvert svar helst stutt, svo forritið hefur rými fyrir vinnuna þína.",
+    "skills": "Hverjum hluta fylgja stuttar leiðbeiningar sem forritið les fyrst: til hvers hlutinn er, hvaðan hvert auðkenni sem það þarf kemur og hvaða skref eru þín, til dæmis samþykki, lykilorð og greiðslur. Leiðbeiningar veita engin réttindi: hvert verkfæri keyrir áfram með þínum aðgangi og þeim heimildum sem þú merktir við."
+  },
+  "agents": {
+    "title": "Breyta umboðsmanni úr tengdu forriti",
+    "text": [
+      "Hakaðu við <strong>Búa til og breyta umboðsmönnum</strong> þegar þú tengist, og þá getur forritið breytt hvaða umboðsmanni sem þú mátt breyta, á sama hátt og síða umboðsmannsins í Nessie gerir. Biddu um það með einföldum orðum, til dæmis „Gefðu Copywriter söluskillinn okkar og vektu hann alla virka daga kl. 9:00“."
+    ],
+    "items": [
+      "<strong>Stillingar:</strong> nafn, starf, leiðbeiningar, persónuleiki, líkanstig og hugsun, áreynsla, vinnuumhverfi, röddin sem hann talar með í símtali, verkefnalistar og sjálfgefið kreditviðmið fyrir hverja keyrslu (ráðgjöf sem stöðvar aldrei vinnu).",
+      "<strong>AGENTS.md og personality.md:</strong> forritið les og vistar þessar skrár með skjalatólum sínum. Þær halda nöfnunum sínum og aðeins sá sem má breyta umboðsmanninum getur vistað þær.",
+      "<strong>Skills, undirumboðsmenn, minni, teymisrými og kveikjur:</strong> hvaða skills hann notar, hverjum hann afhendir vinnu, hvort hann geymir minni, í hvaða teymisrýmum hann er og hvað vekur hann.",
+      "<strong>Verkfæri, skýjavafri og tölvur:</strong> hvað umboðsmaðurinn má nota, eins og <strong>Access</strong> sýnir það, og á hvaða tölvum hann má vinna."
+    ],
+    "after": [
+      "Hver breyting krefst sömu heimildar og á síðu umboðsmannsins. Varin verkfæri, skýjavafrinn, teymisrými og rofinn fyrir verkefnalista þurfa eiganda eða stjórnanda stofnunar. Að leyfa umboðsmanni að nota tölvu krefst einhvers sem stýrir þeirri tölvu.",
+      "Mynd umboðsmanns, undirskriftarleyndarmál vefkróks, flutningur umboðsmanns og eyðing hans eru áfram í Nessie."
+    ]
+  },
+  "mail": {
+    "heading": "Spurningar um póstinn þinn",
+    "intro": "Forrit getur unnið með pósthólfin sem þú hefur tengt við Nessie og svarað spurningum eins og „Í hvaða innhólf barst endurskoðaða tilboðið?“. Settu það upp undir <strong>Þínar stillingar › Öryggi › Nessie MCP</strong>. Forritið les engan póst fyrr en þú leyfir það:",
+    "items": [
+      "<strong>Þú hakar við hvert pósthólf.</strong> Á samþykkisskjánum hakarðu við <strong>Lesa valin pósthólf</strong> og síðan við hvert pósthólf sem forritið má lesa. Þú sérð netfang hvers og hvort það er þitt eða deilt með teyminu. Ekkert er hakað í byrjun og hvert viðbótarteymi fær sitt eigið val.",
+      "<strong>Breyttu pósthólfslistanum.</strong> Opnaðu <strong>Your settings › Security › Nessie MCP</strong>, afturkallaðu forritið og tengdu það aftur með nýja valinu. Nýlega tengd pósthólf eru ekki hakað við.",
+      "<strong>Breytingar og sendingar eru sérstakar heimildir.</strong> Lestur leyfir forritinu að leita í völdum pósthólfum án þess að spyrja í hvert sinn. Það getur aðeins skipulagt, gert drög eða sent ef þú leyfir það líka. Sendingu má afturkalla í 15 sekúndur.",
+      "<strong>Tölvupóstrásir Viðskiptavina eru aðskildar.</strong> Forritið les samtöl rásar með heimildinni <strong>Lesa Viðskiptavini</strong>, og aðeins það sem Viðskiptavinir hafa tekið á móti."
+    ],
+    "retention": "Póstur sem forritið hefur þegar lesið verður eftir hjá því samkvæmt eigin reglum þess um persónuvernd og varðveislu. Afturköllun stöðvar frekari lestur en eyðir ekki því sem forritið geymdi."
+  },
+  "manage": {
+    "heading": "Að sjá og aftengja það sem þú tengdir",
+    "body": "Opnaðu <strong>Your settings › Security › Nessie MCP</strong> og veldu forritið til að fara yfir heimildir þess og teymi. Veldu <strong>Revoke</strong> til að ljúka aðganginum. Eigendur og stjórnendur fyrirtækis geta stjórnað fyrirtækistengingum í <strong>Admin › Security › Nessie MCP</strong>."
+  },
+  "trouble": {
+    "heading": "Ef eitthvað fer úrskeiðis",
+    "items": [
+      "<strong>„Tengdu Nessie aftur.“</strong> Forritið hefur ekki notað tenginguna í 90 daga, tengingin var afturkölluð, eða þú skráðir þig út alls staðar. Fjarlægðu Nessie úr forritinu og bættu því við aftur.",
+      "<strong>„Þessi tengibeiðni er útrunnin eða var þegar svarað.“</strong> Samþykkjaskjárinn bíður í tíu mínútur. Byrjaðu að tengja aftur úr forritinu. Lokaðu skilaboðunum til að fara aftur í öryggisstillingar Nessie.",
+      "<strong>Verkfæri segir að heimild vanti.</strong> Þú hakaðir ekki við hana þegar þú leyfðir forritinu. Afturkallaðu tengingunni og tengdu aftur, og hakaðu við hana.",
+      "<strong>„Þessi tenging nær ekki lengur til teymisins…“</strong> Þú yfirgafst það teymi. Hin teymi tengingarinnar halda áfram að virka; tengdu aftur til að bæta því við.",
+      "Ef innskráning mistekst eftir samþykki skaltu hefja tenginguna aftur úr sama forriti. Fyrir Claude Code skaltu ljúka innskráningu á tölvunni sem keyrir Claude Code."
+    ]
+  },
+  "externalServices": {
+    "title": "Tengdu þjónustu fyrir umboðsmenn í Nessie",
+    "text": [
+      "Til að leyfa umboðsmönnum innan Nessie að nota ytri þjónustu skaltu opna <strong>Apps</strong>. Fylgdu <mcp>skrefum fyrir þjónustutengingu</mcp> til að tengja reikning eða bæta við fjartengdum MCP-netþjóni."
+    ]
+  },
+  "discover": {
+    "heading": "Fyrir umboðsmenn og verkfæri sem finna þjóna",
+    "intro": "Nessie birtir þau staðlaðu skjöl sem umboðsmaður leitar að:",
+    "catalogs": "<code>{{catalog}}</code> og <code>{{apiCatalog}}</code> — AI-skráin, sem nefnir þjónaspjaldið á <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> og <code>{{authorizationServer}}</code> — hvernig skrá á sig inn (RFC 9728 og RFC 8414). Óauðkennt kall á MCP-endapunktinn vísar á það fyrra.",
+    "registry": "<code>{{registryName}}</code> í opinberu MCP-skránni.",
+    "llms": "<code>{{llms}}</code> — þessi síða og restin af skjölunum, fyrir tungumálalíkan að lesa."
+  },
+  "teamAccess": {
+    "title": "Bættu teymi við tengt forrit",
+    "steps": [
+      "Skiptu yfir í teymið sem þú vilt bæta við.",
+      "Opnaðu <strong>Your settings › Security › Nessie MCP</strong>, opnaðu forritið og veldu <strong>Add</strong>-hnappinn fyrir teymið.",
+      "Þú samþykkir aðgang einu sinni fyrir öll teymin þín. Til að deila pósthólfum í öðru teymi skaltu opna forritið í því teymi og velja pósthólfin áður en þú staðfestir."
+    ],
+    "after": [
+      "Til að taka með öll teymi sem þú getur notað skaltu opna forritið í teyminu þar sem þú tengdir það og velja <strong>Allow all teams</strong> þegar það er í boði."
+    ]
+  }
+}

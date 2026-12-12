@@ -125,10 +125,9 @@ page's Documents tab, stays. *Rejected:* a fourth "Agents" group (a heading
 for a bucket that is usually one or two rows) and hiding them from the root
 (a readable folder nobody can navigate to is Rule zero's defect).
 
-**Decision — task folders are ordinary folders.** `ensureTaskFolder` files a
-ticket's documents as a folder inside the project's Documents space; the row
-is a folder with the ticket's title. Get Info names the ticket and links to
-it. *Rejected:* a ticket badge on every task folder — most rows in a busy
+**Decision — retained task folders are ordinary folders.** New ticket documents
+are filed directly in Project Documents and reads create no folders. Existing
+folders retain their contents and ticket binding; Get Info links to the ticket. *Rejected:* a ticket badge on every task folder — most rows in a busy
 project would carry one, which says nothing.
 
 **A person with no projects** sees Latest, Shared with me, My Documents, any
@@ -168,7 +167,7 @@ Each row is decided here and specified in the linked file.
 | 9 | New file is a `Popover` menu off the one primary button: Document → the editor, Upload → the file input; a Spreadsheet item is a reserved seam that is absent, not disabled, until a spreadsheet kind exists | a `Dialog` picker (two dialogs to reach an editor); a greyed "coming soon" item | [menus-and-dialogs.md](menus-and-dialogs.md) §6 |
 | 10 | Drop uploads every file (and folders, via `webkitGetAsEntry`) into the column dropped on, two at a time, with a placeholder row per file and a queue in the status bar | first-file-only (today); an overlay card per file | [uploads-and-indexing.md](uploads-and-indexing.md) |
 | 11 | Indexing state is derived server-side from chunks, embeddings and the queue job, and polled every 5 s only while a row is pending | a status column (a second truth beside the chunks); a new realtime kind (a mixed-version deploy hazard for a progress glyph) | [uploads-and-indexing.md](uploads-and-indexing.md) §4 |
-| 12 | Rows are 44px, name middle-truncated, selected row a full-width `--accent` pill with `--on-accent` text; the browser paints `--main`, never white | hard-coded white (`.kb-reader` does that deliberately for paper; a browser must survive dark and contrast themes) | [browser-ui.md](browser-ui.md) §4, §9 |
+| 12 | Rows are 44px, name end-truncated with its extension visible, selected row a full-width `--accent` pill with `--on-accent` text; the browser paints `--main`, never white | hard-coded white (`.kb-reader` does that deliberately for paper; a browser must survive dark and contrast themes) | [browser-ui.md](browser-ui.md) §4, §9 |
 | 13 | Delete is today's archive with a `ConfirmDialog`; there is no Trash | inventing a Trash (files are purged on archive today; a restorable Trash is a storage-ledger design of its own) | [menus-and-dialogs.md](menus-and-dialogs.md) §8 |
 | 14 | A drag or Move to… across root folders **asks move or copy** at the drop point; a move rewrites the pages, every chunk's scope mirror, annotations and the storage ledger in one transaction and ends shares; a copy re-stores bytes and carries only the current version; both refuse to widen past a version's basis; above 500 pages the transfer is a job | refusing cross-root moves (the first draft — overturned by the owner); referencing the source `Attachment` from a copy (a purge on either page would delete the other's bytes); stripping the basis on move | [transfer.md](transfer.md) |
 | 15 | Alt/⌥ held on release copies without asking; nothing else is a modifier | Shift/Ctrl variants (they already mean selection) | [transfer.md](transfer.md) §1 |

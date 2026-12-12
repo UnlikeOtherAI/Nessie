@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Kegunaannya",
+    "text": [
+      "<strong>Kotak Masuk</strong> menyatukan email dan percakapan Nessie yang belum dibaca. Anda membaca, merapikan, dan membalas surat, mengejar balasan, serta mengubah pesan menjadi pekerjaan tanpa berganti alat."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Buka <strong>Kanal</strong>. <strong>Kotak Masuk</strong> adalah bagian pertama menu, di atas <strong>Berbintang</strong>, <strong>Proyek</strong>, <strong>Kanal</strong>, dan <strong>Pesan langsung</strong>.",
+      "<strong>Utas</strong> dan pesan belum dibaca kini ada di dalam <strong>Kotak Masuk</strong>, bukan di baris terpisah di atas menu. Tautan lama ke surat, utas, dan pesan belum dibaca terbuka di sana.",
+      "Di <strong>Pengaturan Anda</strong> → <strong>Akun terhubung</strong>, atau <strong>Admin</strong> → <strong>Alamat email</strong>, pilih <strong>Buka surat</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Menghubungkan akun email",
+    "steps": [
+      "Di sebelah <strong>Kotak Masuk</strong>, tekan <strong>+</strong> lalu pilih <strong>Hubungkan kotak surat</strong>.",
+      "Pilih Gmail, Microsoft 365, atau alamat lain. Gmail dan Microsoft 365 meminta Anda masuk di penyedianya. Alamat lain memakai server IMAP dan SMTP serta kata sandi.",
+      "Kotak surat muncul di bawah <strong>Kotak Masuk</strong>. Menu <strong>⋯</strong> berisi <strong>Pengaturan kotak surat</strong> dan <strong>Sinkronkan sekarang</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Kotak surat pribadi dan tim",
+    "items": [
+      "Kotak surat pribadi menampilkan gembok dan <strong>Hanya Anda</strong>. Rekan tim tidak melihat surat, file, draf, hasil pencarian, atau jumlah belum dibacanya.",
+      "Kotak surat tim terbuka bagi anggota tim terpilih yang punya akses.",
+      "Kanal pelanggan dan balasan atas pesan Kotak Keluar yang dikirim dari kotak surat pribadi ditangani di <clients>Klien › Kotak Masuk</clients>, agar balasan ditugaskan dan terlacak; email pribadi lainnya tetap privat.",
+      "Sebelum apa pun dari kotak surat <strong>Hanya Anda</strong> disalin ke tempat yang terlihat tim, Nessie meminta konfirmasi."
+    ]
+  },
+  "organise": {
+    "title": "Membaca dan merapikan surat",
+    "items": [
+      "Dengan dua kotak surat atau lebih, <strong>Semua Kotak Masuk</strong> menampilkan surat bersama, terbaru di atas. Saat membuka percakapan, pesan terbaru tampil di paling atas.",
+      "Panah pada kotak surat menampilkan folder: <strong>Kotak Masuk</strong>, <strong>Ditandai</strong>, <strong>Draf</strong>, <strong>Terkirim</strong>, <strong>Arsip</strong>, <strong>Spam</strong>, <strong>Sampah</strong>, serta folder atau label Anda. Pesan yang Anda kirim tanpa balasan tetap berada di Terkirim hingga ada yang membalas.",
+      "Tampilkan <strong>Semua</strong>, <strong>Belum dibaca</strong>, <strong>Ditandai</strong>, atau <strong>File</strong>. Dalam pencarian, persempit dengan <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code>, atau <code>since:2026-01-31</code>.",
+      "Pilih beberapa percakapan untuk menandai dibaca, memberi bendera, mengarsipkan, memindahkan, atau membuangnya sekaligus."
+    ]
+  },
+  "shortcuts": {
+    "title": "Pintasan keyboard",
+    "text": [
+      "Berfungsi di komputer dan dengan keyboard yang terpasang pada iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Percakapan berikutnya atau sebelumnya"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Balas, balas semua, teruskan"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Arsipkan, pindahkan ke sampah"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Beri bendera, tandai dibaca atau belum, pindahkan ke folder"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Email baru, cari"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Kirim"
+      },
+      {
+        "term": "Spasi",
+        "meaning": "Pratinjau file terpilih"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Batalkan pilihan atau tutup"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Mengikuti percakapan Nessie",
+    "items": [
+      "<strong>Utas</strong> memuat utas balasan yang Anda ikuti. Tetap ada di menu walau tidak ada yang belum dibaca.",
+      "Satu baris muncul untuk tiap proyek dengan pesan belum dibaca, serta untuk kanal <strong>Langsung</strong> dan <strong>Bersama</strong>. Baris hilang setelah semuanya dibaca.",
+      "Buka sebuah baris untuk melihat percakapan belum dibaca di samping yang sedang Anda baca, mulai dari pesan pertama yang belum dibaca. Balas di sana.",
+      "Klik kanan atau tekan lama pada baris untuk menandainya dibaca."
+    ]
+  },
+  "compose": {
+    "title": "Menulis dan mengirim",
+    "steps": [
+      "Pilih <strong>Email baru</strong>, atau <strong>Balas</strong>, <strong>Balas semua</strong>, atau <strong>Teruskan</strong> pada pesan.",
+      "Periksa <strong>Dari</strong>, tambahkan penerima, lalu tulis. Anda bisa memformat teks, menambah gambar dan tanda tangan, atau mendikte.",
+      "Untuk menambah file, seret, pilih dari perangkat, atau gunakan <strong>Lampirkan dari Dokumen Nessie</strong>. Lampirkan salinan atau sisipkan tautan ke dokumen.",
+      "Tekan <strong>Kirim</strong>. Anda punya 15 detik untuk menekan <strong>Urungkan</strong>, yang mengembalikan draf."
+    ]
+  },
+  "files": {
+    "title": "File dan gambar jarak jauh",
+    "items": [
+      "Buka lampiran untuk melihat pratinjau. Di iPhone dan iPad terbuka di Quick Look, di Android di penampil sistem.",
+      "Unduh file, atau pilih <strong>Simpan ke Dokumen</strong> untuk menaruh salinan di folder dalam <documents>Dokumen</documents>.",
+      "Gambar jarak jauh di email dari orang lain diblokir agar pengirim tidak tahu Anda membuka pesan; pilih <strong>Muat gambar</strong> jika Anda percaya. Email terkirim Anda sendiri selalu menampilkan gambarnya."
+    ]
+  },
+  "actions": {
+    "title": "Ubah email menjadi pekerjaan",
+    "terms": [
+      {
+        "term": "Buat tiket",
+        "meaning": "Membuat tiket berisi subjek, ringkasan, tautan ke email, dan file pilihan Anda."
+      },
+      {
+        "term": "Kirim ke Keuangan",
+        "meaning": "Meneruskan faktur atau kuitansi ke Keuangan untuk ditinjau. Anda perlu akses Keuangan di tim."
+      },
+      {
+        "term": "Terima, Mungkin, Tolak",
+        "meaning": "Menjawab undangan kalender (file .ics) dan menunjukkan apakah bentrok dengan kalender Anda."
+      },
+      {
+        "term": "Bagikan di kanal",
+        "meaning": "Memposting tautan ke email, atau kutipan yang Anda konfirmasi, di kanal atau pesan langsung."
+      },
+      {
+        "term": "Tanya agen",
+        "meaning": "Meminta agen yang punya akses ke kotak surat ini untuk meringkas, menyusun balasan, atau mendaftar tindakan."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Pakai kotak masuk dari Claude atau Codex",
+    "text": [
+      "Aplikasi AI yang terhubung dapat memakai dua bagian alat, <strong>Mail</strong> dan <strong>Channels · Inbox</strong>. Ia hanya menjangkau yang Anda jangkau, dengan izin dan kotak surat yang Anda centang di <strong>Pengaturan Anda</strong> → <strong>Keamanan</strong> → <strong>Nessie MCP</strong>. Membaca, mengubah, dan mengirim adalah izin terpisah.",
+      "Aplikasi yang boleh mengirim tidak bertanya setiap kali. Tiap email menunggu 15 detik, dan selama itu bisa diurungkan. Lihat <connect>menghubungkan aplikasi AI</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Di ponsel dan desktop",
+    "items": [
+      "iPhone dan iPad: layar surat asli dengan aksi geser dan Quick Look. iPad menampilkan menu, daftar, dan pesan berdampingan.",
+      "Android: layar asli dengan geser dan urungkan, daftar dan pesan berdampingan di layar lebar, serta penampil dan penyimpanan file milik sistem.",
+      "Aplikasi desktop: menu <strong>Mail</strong> dengan pintasan email baru, balas, balas semua, arsipkan, dan sinkronkan semua kotak surat."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Agen baru membaca kotak surat setelah diberi akses ke sana.",
+      "Apa yang dibaca agen dari kotak surat <strong>Hanya Anda</strong> tidak diperlihatkan ke rekan tim.",
+      "Pembuangan bisa dibatalkan dari <strong>Sampah</strong>."
+    ]
+  }
+}

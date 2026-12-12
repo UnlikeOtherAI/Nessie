@@ -1,0 +1,258 @@
+{
+  "purpose": {
+    "title": "Σε τι χρησιμεύει",
+    "text": [
+      "Οι απαντήσεις ενός agent γράφονται από ένα μοντέλο. Συνήθως είναι ένα μοντέλο που προσφέρει ο οργανισμός σας μέσω του Nessie, πληρωμένο με πιστώσεις ομάδας. Το Nessie Computer επιτρέπει σε έναν agent να χρησιμοποιεί AI από έναν δικό σας υπολογιστή: ένα πρόγραμμα AI που ήδη πληρώνετε, ή ένα μοντέλο που τρέχει στο δικό σας υλικό.",
+      "Ο agent μένει στο Nessie και στις δύο περιπτώσεις: οι οδηγίες, τα εργαλεία, τα δικαιώματα και οι συνομιλίες του δεν μετακινούνται. Μόνο η συγγραφή κάθε απάντησης γίνεται αλλού."
+    ]
+  },
+  "kinds": {
+    "title": "Δύο διαφορετικά πράγματα",
+    "text": [
+      "Αυτά μοιάζουν στη λίστα μοντέλων, αλλά δεν είναι το ίδιο, και η διαφορά έχει σημασία για το πού πηγαίνουν τα δεδομένα σας."
+    ],
+    "terms": [
+      {
+        "term": "Το δικό σας πρόγραμμα AI: Codex ή Claude Code",
+        "meaning": "Το Codex ή το Claude Code είναι εγκατεστημένο και συνδεδεμένο στον υπολογιστή σας. Το Nessie Computer του δίνει κάθε αίτημα, και το πρόγραμμα το στέλνει στην OpenAI ή στην Anthropic βάσει του δικού σας προγράμματος. Το μοντέλο τρέχει στο cloud τους, όχι στον υπολογιστή σας. Το Nessie δεν προσθέτει χρέωση και δεν χρησιμοποιεί πιστώσεις ομάδας γι’ αυτό."
+      },
+      {
+        "term": "Ένα μοντέλο που φιλοξενείτε: Ollama ή άλλος διακομιστής μοντέλων",
+        "meaning": "Τα βάρη του μοντέλου τρέχουν σε υλικό που ελέγχετε: Ollama, ή οποιονδήποτε διακομιστή που απαντά στο API συνομιλίας του OpenAI, όπως llama.cpp, LM Studio, vLLM ή Strata. Μπορεί να βρίσκεται στον ίδιο τον υπολογιστή ή σε άλλο μηχάνημα του τοπικού σας δικτύου. Τα αιτήματα πηγαίνουν από το Nessie Computer σε εκείνον τον διακομιστή και πουθενά αλλού."
+      }
+    ],
+    "after": [
+      "Και στις δύο περιπτώσεις το Nessie εξακολουθεί να φτιάχνει το αίτημα, οπότε το πλαίσιο του agent — η συνομιλία και ό,τι διάβασε για τη δουλειά — ταξιδεύει προς εκείνον τον υπολογιστή, και, με πρόγραμμα, στην OpenAI ή στην Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Πού το βρίσκετε",
+    "items": [
+      "<strong>Admin</strong> › <strong>Μοντέλα AI</strong> › <strong>AI στους υπολογιστές των ανθρώπων</strong>: αν επιτρέπεται στα άτομα να χρησιμοποιούν AI στους δικούς τους υπολογιστές. Μόνο ιδιοκτήτες και διαχειριστές του οργανισμού.",
+      "Το Nessie Computer στον υπολογιστή, η ομάδα στην κορυφή, και μετά η καρτέλα <strong>AI</strong>: το Claude Code και το Codex κάτω από το <strong>Σε αυτόν τον υπολογιστή</strong>, και οι <strong>Διακομιστές μοντέλων</strong>.",
+      "Η καρτέλα <strong>Ρυθμίσεις</strong> του agent › <strong>Μοντέλο</strong>, κάτω από τους <strong>Υπολογιστές σας</strong>: εκεί το επιλέγετε.",
+      "<strong>Οι ρυθμίσεις σας</strong> › <strong>Συνδεδεμένοι λογαριασμοί</strong> › <strong>Πάροχος συμπερασμού AI</strong>: τα τοπικά μοντέλα κάθε υπολογιστή, με <strong>Παύση τοπικών μοντέλων</strong> και <strong>Αποσύνδεση τοπικών μοντέλων</strong>."
+    ]
+  },
+  "before": {
+    "title": "Πριν ξεκινήσετε",
+    "items": [
+      "Το Nessie Computer εγκατεστημένο στον υπολογιστή και προστεθέν στην ομάδα με την οποία δουλεύετε. Δείτε <setup>Ρύθμιση του Nessie Computer</setup>.",
+      "Για πρόγραμμα: Codex ή Claude Code εγκατεστημένο και συνδεδεμένο σε εκείνον τον υπολογιστή.",
+      "Για φιλοξενούμενο μοντέλο: ένας διακομιστής Ollama ή άλλος διακομιστής μοντέλων σε λειτουργία, με το μοντέλο που θέλετε φορτωμένο. Το Nessie δεν κατεβάζει ούτε ξεκινά ποτέ μοντέλο για εσάς.",
+      "Ένας agent που σας ανήκει. Μόνο ο ιδιοκτήτης του υπολογιστή μπορεί να επιλέξει το AI του για τους δικούς του agents."
+    ]
+  },
+  "allow": {
+    "title": "Επιτρέψτε την AI στους υπολογιστές των ανθρώπων",
+    "text": [
+      "Ένας ιδιοκτήτης ή διαχειριστής του οργανισμού το κάνει μία φορά. Επιτρέπει τη ρύθμιση και τίποτα περισσότερο: κανενός υπολογιστής ή μοντέλο δεν επιλέγεται από αυτήν."
+    ],
+    "steps": [
+      "Ανοίξτε <strong>Admin</strong> › <strong>Μοντέλα AI</strong>.",
+      "Στην ενότητα <strong>AI στους υπολογιστές των ανθρώπων</strong>, ενεργοποιήστε το <strong>Να επιτρέπεται στα άτομα να χρησιμοποιούν AI στους δικούς τους υπολογιστές</strong>. Τώρα γράφει <strong>Ενεργό για όλους</strong>.",
+      "Για να μην το αλλάζει κάθε ομάδα για τον εαυτό της, ενεργοποιήστε επίσης το <strong>Κλείδωμα AI στους υπολογιστές των ανθρώπων για κάθε ομάδα</strong>."
+    ],
+    "after": [
+      "Η γραμμή από κάτω, με το όνομα της ομάδας στην οποία εργάζεστε, το ρυθμίζει μόνο για εκείνη την ομάδα. Για να το ρυθμίσετε για άλλη ομάδα, μεταβείτε πρώτα σε εκείνη την ομάδα. Μια ομάδα δεν μπορεί να ενεργοποιήσει ό,τι απενεργοποίησε ο οργανισμός, και όταν ο οργανισμός κλειδώνει τη ρύθμιση, η γραμμή της ομάδας δεν εμφανίζεται.",
+      "Αν το Nessie δεν μπορεί να ελέγξει τη ρύθμιση, ο διακόπτης κρύβεται. Δοκιμάστε ξανά από την ίδια γραμμή."
+    ]
+  },
+  "plan": {
+    "title": "Χρησιμοποιήστε το Codex ή το Claude Code",
+    "steps": [
+      "Στον υπολογιστή, συνδεθείτε μία φορά στο Codex ή στο Claude Code: εκτελέστε <code>codex</code> ή <code>claude</code> σε τερματικό.",
+      "Ανοίξτε το Nessie Computer, επιλέξτε την ομάδα και ανοίξτε την <strong>AI</strong>. Κάτω από το <strong>Σε αυτόν τον υπολογιστή</strong>, το πρόγραμμα δείχνει τον λογαριασμό στον οποίο είναι συνδεδεμένο, και ο διακόπτης του είναι ενεργός.",
+      "Στο Nessie, ανοίξτε τις <strong>Ρυθμίσεις</strong> › <strong>Μοντέλο</strong> του agent. Κάτω από τους <strong>Υπολογιστές σας</strong>, επιλέξτε <strong>Codex στο</strong> ή <strong>Claude Code στο</strong> και το όνομα του υπολογιστή.",
+      "Διαβάστε τη σημείωση κάτω από το πεδίο — τα αιτήματα και οι απαντήσεις σας πηγαίνουν στην OpenAI ή στην Anthropic βάσει του προγράμματός σας — και αποθηκεύστε."
+    ],
+    "after": [
+      "Περισσότερες λεπτομέρειες, συμπεριλαμβανομένου του τι κάνετε όταν έχει αποσυνδεθεί: <agents>Τρέξτε τον με Codex ή Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Η καρτέλα AI του Nessie Computer για μία ομάδα: το Claude Code συνδεδεμένο με ενεργό διακόπτη, το Codex μη εγκατεστημένο, καμία συνδρομή ChatGPT, και ένας διακομιστής μοντέλων, Studio GPU, online με το μοντέλο που αναφέρει.",
+      "caption": "Η καρτέλα AI δείχνει τι προσφέρει αυτός ο υπολογιστής στην επιλεγμένη ομάδα: Claude Code και Codex με τις δικές τους συνδέσεις, και τους διακομιστές μοντέλων που προσθέσατε."
+    }
+  },
+  "server": {
+    "title": "Προσθέστε διακομιστή μοντέλων",
+    "text": [
+      "Το Ollama στην συνηθισμένη θύρα του στον ίδιο τον υπολογιστή εντοπίζεται μόνο του. Κάθε άλλος διακομιστής — ή Ollama αλλού — τον προσθέτετε μία φορά, με τη διεύθυνσή του."
+    ],
+    "steps": [
+      "Στον υπολογιστή, ανοίξτε το Nessie Computer, επιλέξτε την ομάδα και ανοίξτε την <strong>AI</strong>.",
+      "Στους <strong>Διακομιστές μοντέλων</strong>, πατήστε <strong>Προσθήκη διακομιστή μοντέλου</strong>.",
+      "<strong>Όνομα</strong>: οποιοδήποτε όνομα αναγνωρίζετε, όπως «Studio GPU». Είναι το όνομα στη λίστα μοντέλων του agent.",
+      "<strong>Διεύθυνση διακομιστή</strong>: η διεύθυνση του API του, συνήθως με τέλος <code>/v1</code>. Ένας διακομιστής σε αυτόν τον υπολογιστή στη θύρα 8080 είναι το <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Πού τρέχει</strong>: <strong>Σε αυτόν τον υπολογιστή</strong>, ή <strong>Στο τοπικό μου δίκτυο</strong> για άλλο μηχάνημα.",
+      "<strong>Κλειδί API (προαιρετικό)</strong>: μόνο αν ο διακομιστής σας ζητά.",
+      "Πατήστε <strong>Αποθήκευση διακομιστή</strong>. Όταν ο διακομιστής απαντήσει, δείχνει <strong>Online</strong> με τα μοντέλα που αναφέρει."
+    ],
+    "after": [
+      "Το <strong>Έλεγχος συνδέσεων</strong> ρωτά ξανά κάθε διακομιστή. Το <strong>Διαχείριση</strong> σε έναν διακομιστή αλλάζει το όνομα, τη διεύθυνσή του ή το κλειδί του, ή τον αφαιρεί.",
+      "Το Nessie χρησιμοποιεί τα μοντέλα που λέει ο διακομιστής ότι έχει, με το μέγεθος πλαισίου και την υποστήριξη εικόνων που αναφέρει. Η διεύθυνση πρέπει να είναι πραγματικός διακομιστής μοντέλων στο δικό σας υλικό, και όχι αναμεταδότης προς υπηρεσία cloud· το Nessie δεν μπορεί να το διακρίνει.",
+      "Στα ελληνικά: If <strong>Check connections</strong> still shows <strong>Offline</strong>, open the model server and verify that its address and port match. For a server on another computer, check the address from the machine running Nessie Computer."
+    ],
+    "figure": {
+      "alt": "Η καρτέλα AI του Nessie Computer, με ανοιχτή τη φόρμα Διακομιστή μοντέλου: Όνομα, Διεύθυνση διακομιστή, Πού τρέχει ρυθμισμένο σε Σε αυτόν τον υπολογιστή, και ένα προαιρετικό κλειδί API.",
+      "caption": "Προσθέστε έναν διακομιστή μοντέλου μία φορά ανά ομάδα σε αυτόν τον υπολογιστή. Η λίστα μοντέλων του agent δείχνει τότε κάθε μοντέλο που αναφέρει."
+    }
+  },
+  "network": {
+    "title": "Διακομιστής σε άλλο μηχάνημα",
+    "text": [
+      "Επιλέξτε <strong>Στο τοπικό μου δίκτυο</strong> όταν το μοντέλο τρέχει σε άλλο μηχάνημα, για παράδειγμα σε ένα κουτί GPU στο γραφείο. Τον χρειάζεται μόνο ο υπολογιστής με το Nessie Computer· το μηχάνημα του διακομιστή δεν χρειάζεται τίποτα από το Nessie, αλλά πρέπει να ακούει σε διεύθυνση που μπορεί να φτάσει εκείνος ο υπολογιστής, και όχι μόνο στο δικό του loopback."
+    ],
+    "items": [
+      "Δεκτές: loopback, ιδιωτικές διευθύνσεις (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) και ιδιωτικές διευθύνσεις IPv6 (<code>fc00::/7</code>), ή ένα όνομα που επιλύεται μόνο σε αυτές.",
+      "Απορρίπτονται: δημόσιες διευθύνσεις, διευθύνσεις link-local, και εύρη VPN έξω από αυτές, όπως το <code>100.x.x.x</code> του Tailscale. Ένα όνομα που επιλύεται σε μείγμα ιδιωτικών και δημόσιων διευθύνσεων επίσης απορρίπτεται.",
+      "Ο υπολογιστής με το Nessie Computer πρέπει να είναι ανοιχτός και συνδεδεμένος για να χρησιμοποιήσει ο agent τον διακομιστή."
+    ]
+  },
+  "choose": {
+    "title": "Επιλέξτε το για έναν agent",
+    "steps": [
+      "Ανοίξτε την καρτέλα <strong>Ρυθμίσεις</strong> του agent και μεταβείτε στο <strong>Μοντέλο</strong>.",
+      "Ανοίξτε το πεδίο μοντέλου. Κάτω από τους <strong>Υπολογιστές σας</strong>, επιλέξτε το μοντέλο· ένα μοντέλο από διακομιστή που προσθέσατε παίρνει το όνομα του διακομιστή, όπως «Studio GPU · qwen3:8b». Η πληκτρολόγηση στο πεδίο αναζητά με οποιοδήποτε από τα δύο ονόματα.",
+      "Αποθηκεύστε. Η σελίδα του agent δείχνει τότε πού τρέχει."
+    ],
+    "after": [
+      "Δεν υπάρχει έγκριση στον υπολογιστή: η επιλογή και η αποθήκευση είναι η έγκριση, και μόνο ο ιδιοκτήτης του υπολογιστή μπορεί να το κάνει."
+    ]
+  },
+  "check": {
+    "title": "Ελέγξτε ότι λειτουργεί",
+    "steps": [
+      "Ρωτήστε τον agent κάτι σύντομο στη συνομιλία του.",
+      "Ελέγξτε ότι απαντά, και ότι η κεφαλίδα της συνομιλίας ή η σελίδα του αναφέρει τον υπολογιστή στον οποίο τρέχει.",
+      "Αν δεν απαντά, διαβάστε το μήνυμα κάτω από το πεδίο μοντέλου του, το <strong>AI που εκτελείται σε αυτόν τον υπολογιστή</strong> του υπολογιστή στο <strong>Admin</strong> › <strong>Υπολογιστές</strong>, και τον <strong>Πάροχο συμπερασμού AI</strong> στις ρυθμίσεις σας. Οι λέξεις εξηγούνται παρακάτω."
+    ],
+    "after": [
+      "Ένας υπολογιστής που δείχνει <strong>Online</strong> δεν σημαίνει ότι τα μοντέλα του είναι διαθέσιμα: η σύνδεση και οι διακομιστές μοντέλων αναφέρονται χωριστά. Όσο τρέχει το Nessie Computer, προσπαθεί μόνο του να επανασυνδεθεί· ανοίξτε το αντί να αποσυνδέσετε τον υπολογιστή ή να τον προσθέσετε ξανά."
+    ]
+  },
+  "share": {
+    "title": "Επιτρέψτε στην ομάδα σας να το χρησιμοποιεί",
+    "text": [
+      "Ένας agent ομάδας που τρέχει στον υπολογιστή σας απαντά στους συναδέλφους σας μόνο όσο μοιράζεστε τον υπολογιστή με όλη την ομάδα: <strong>Όλοι στο</strong> μέλος της ομάδας σας, στο μενού <strong>Πρόσβαση</strong> του υπολογιστή στη λίστα Υπολογιστών ή στην καρτέλα <strong>Άτομα</strong> του. Οι συνάδελφοί σας βλέπουν τότε το «Τρέχει στο» τον υπολογιστή, κοινοποιημένο με την ομάδα σας. Αν σβήσετε την κοινοποίηση, το επόμενο μήνυμά τους περιμένει εσάς.",
+      "Όλοι μοιράζονται τη χωρητικότητα του υπολογιστή. Ένας διακομιστής μοντέλων απαντά σε ένα αίτημα τη φορά, εκτός αν ο ιδιοκτήτης του το αυξήσει. Το Claude Code ή το Codex σε έναν υπολογιστή απαντά σε τέσσερα ταυτόχρονα, και μια συνδρομή ChatGPT σε δύο. Τα αιτήματα πέρα από αυτό περιμένουν τη σειρά τους· κανείς δεν μπαίνει πρώτος."
+    ]
+  },
+  "words": {
+    "title": "Τι σημαίνουν οι λέξεις",
+    "terms": [
+      {
+        "term": "Online",
+        "meaning": "Ο διακομιστής μοντέλων απάντησε και ανέφερε τα μοντέλα του."
+      },
+      {
+        "term": "Offline",
+        "meaning": "Το Nessie Computer ή ο διακομιστής μοντέλων δεν απαντά. Μια σύντομη διακοπή σύνδεσης αποκαθίσταται αυτόματα όταν ο υπολογιστής και ο διακομιστής μοντέλων είναι ξανά προσβάσιμοι· δεν χρειάζεται να επανασυνδεθείτε ή να επιλέξετε ξανά το μοντέλο. Αν μείνει offline, ανοίξτε το Nessie Computer σε εκείνον τον υπολογιστή και ελέγξτε ότι ο διακομιστής τρέχει."
+      },
+      {
+        "term": "Δεν αναφέρθηκαν μοντέλα",
+        "meaning": "Ο διακομιστής απάντησε αλλά δεν απαρίθμησε μοντέλα. Φορτώστε ένα μοντέλο σε αυτόν και πατήστε <strong>Έλεγχος συνδέσεων</strong>."
+      },
+      {
+        "term": "Τοπικό μοντέλο απασχολημένο — τα νέα μηνύματα περιμένουν τη σειρά τους",
+        "meaning": "Το αίτημα κάποιου άλλου τρέχει σε εκείνον τον υπολογιστή. Το δικό σας τρέχει επόμενο."
+      },
+      {
+        "term": "Το τοπικό μοντέλο δεν είναι κοινό με την ομάδα σας",
+        "meaning": "Ο agent τρέχει στον υπολογιστή ενός συναδέλφου που δεν τον έχει κοινοποιήσει με την ομάδα. Μόνο εκείνος μπορεί να τον κοινοποιήσει."
+      },
+      {
+        "term": "Επιλέξτε ξανά",
+        "meaning": "Το μοντέλο άλλαξε ή έφυγε από τον διακομιστή. Επιλέξτε το ξανά στο πεδίο μοντέλου του agent και αποθηκεύστε."
+      },
+      {
+        "term": "Αποσυνδεδεμένο, Απενεργοποιημένο στον, Δεν είναι ενεργό",
+        "meaning": "Για το Codex και το Claude Code: συνδεθείτε ξανά, ενεργοποιήστε ξανά το πρόγραμμα από την καρτέλα <strong>AI</strong> του Nessie Computer, ή εγκαταστήστε το πρόγραμμα. Δείτε <agents>Τρέξτε τον με Codex ή Claude Code</agents>."
+      },
+      {
+        "term": "Σε παύση",
+        "meaning": "Κάποιος πάτησε <strong>Παύση τοπικών μοντέλων</strong>, ή ο ιδιοκτήτης του υπολογιστή τον έβαλε σε παύση. Συνεχίστε το εκεί."
+      }
+    ]
+  },
+  "good": {
+    "title": "Καλό είναι να γνωρίζετε",
+    "items": [
+      "Ένας agent στον υπολογιστή σας δεν πέφτει ποτέ σε μοντέλο cloud. Αν ο υπολογιστής είναι κλειστός, ο agent σας λέει γιατί και περιμένει.",
+      "Το Codex και το Claude Code δεν είναι τοπικά μοντέλα. Τρέχουν στο cloud της OpenAI και της Anthropic, με το πρόγραμμά σας.",
+      "Ένας υπολογιστής προσθετός σε δύο οργανισμούς κρατά χωριστούς διακομιστές μοντέλων και δικαιώματα για καθέναν.",
+      "Μπορούν να αποθηκευτούν έως 32 διακομιστές μοντέλων για κάθε ομάδα σε έναν υπολογιστή.",
+      "Η αλλαγή της διεύθυνσης ενός διακομιστή ή η αφαίρεσή του σημαίνει ότι πρέπει να επιλέξετε ξανά το μοντέλο του agent· ποτέ δεν μετακινείται μόνο του σε άλλον διακομιστή."
+    ]
+  },
+  "chatgpt": {
+    "title": "Σύνδεση συνδρομής ChatGPT",
+    "text": [
+      "Στα ελληνικά: If your installed Nessie Computer offers <strong>Add a ChatGPT plan</strong>, you can connect a ChatGPT account you own for your own agents. The sign-in and OpenAI requests stay on your computer. Hosted Nessie schedules the work and receives the replies."
+    ],
+    "steps": [
+      "Ανοίξτε το Nessie Computer, επιλέξτε την ομάδα σας και ανοίξτε την καρτέλα <strong>AI</strong>.",
+      "Επιλέξτε <strong>Προσθήκη συνδρομής ChatGPT</strong>. Δώστε στη σύνδεση ένα όνομα που αναγνωρίζετε, όπως «ChatGPT OR Main» ή «Λογαριασμός εργασίας».",
+      "Επιλέξτε <strong>Σύνδεση με ChatGPT</strong>. Το Nessie Computer έως την έκδοση 1.0.40 ζητά πρώτα επιβεβαίωση σημείωσης για τα τερματικά και τα εργαλεία προγραμματισμού. Οι μεταγενέστερες εκδόσεις δεν το ζητούν: η συνδρομή και αυτά τα εργαλεία λειτουργούν ταυτόχρονα.",
+      "Ο περιηγητής σας ανοίγει τη σύνδεση στο OpenAI. Επιλέξτε τον λογαριασμό με τη συνδρομή που θέλετε να χρησιμοποιήσετε και ολοκληρώστε τη σύνδεση.",
+      "Επιστρέψτε στο Nessie Computer. Όταν η συνδρομή εμφανίζει <strong>Συνδεδεμένος</strong>, ανοίξτε <strong>Οι ρυθμίσεις σας</strong> › <strong>Συνδεδεμένοι λογαριασμοί</strong> › <strong>Συνδρομές AI</strong> του Nessie.",
+      "Βρείτε τη σύνδεση ChatGPT με το όνομά σας και επιλέξτε το <strong>Μοντέλο</strong> της. Η λίστα προέρχεται από τον λογαριασμό που είναι συνδεδεμένος στον υπολογιστή σας· για παράδειγμα, τα Sol, Terra ή Luna εμφανίζονται μόνο αν ο λογαριασμός τα προσφέρει."
+    ],
+    "after": [
+      "Αν δεν ανοίξει ο περιηγητής, διαβάστε το κόκκινο μήνυμα στο παράθυρο. Το <strong>Έλεγχος ξανά</strong> κρατά το όνομα που πληκτρολογήσατε και επαναλαμβάνει τον έλεγχο. Η ενημέρωση του υπολογιστή, η σύνδεση με τον διακομιστή και το πρόβλημα λογαριασμού έχουν διαφορετικά μηνύματα.",
+      "Η σύνδεση λειτουργεί και με το φιλοξενούμενο Nessie: το φιλοξενούμενο Nessie δεν συνδέεται στο OpenAI και δεν λαμβάνει τα διαπιστευτήρια ChatGPT σας. Ο υπολογιστής σας πρέπει να παραμένει ανοιχτός και συνδεδεμένος.",
+      "Κάθε σύνδεση έχει τη δική της είσοδο. Η αποσύνδεση αφαιρεί τα διαπιστευτήρια αυτής της σύνδεσης από αυτόν τον υπολογιστή. Η εργασία στο παρασκήνιο παραμένει απενεργοποιημένη μέχρι να την επιτρέψετε ρητά.",
+      "Η επιλογή μοντέλου ισχύει για τους ιδιωτικούς σας agents που ήδη χρησιμοποιούν αυτή τη σύνδεση, συμπεριλαμβανομένων των επιλογών σας για τον Personal Assistant και τον Designer. Αν μια εργασία χρησιμοποιεί τη σύνδεση, περιμένετε να τελειώσει και επιλέξτε ξανά. Μια σύνδεση χωρίς επιλογή μοντέλου διατηρεί τις υπάρχουσες επιλογές κάθε agent.",
+      "Τον ίδιο έλεγχο μοντέλου τον βρίσκετε στο <strong>Admin</strong> › <strong>Υπολογιστές</strong>: ανοίξτε τον υπολογιστή και τις συνδρομές ChatGPT του. Τα διαπιστευτήρια του λογαριασμού σας και τα αιτήματα προς το OpenAI παραμένουν στο Nessie Computer όταν αλλάζετε το μοντέλο στο Nessie."
+    ]
+  },
+  "dictation": {
+    "title": "Τοπική υπαγόρευση στα αγγλικά",
+    "text": [
+      "Στα ελληνικά: In the native Nessie app, open <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. If <strong>Local English dictation</strong> is available on your device, download its model and allow microphone access when you first record. Use the microphone in a conversation to dictate and review the text before sending.",
+      "Στα ελληνικά: On Mac and Windows builds with <strong>Nessie Dictation</strong> in the avatar menu, choose it to open the dictation window. On Mac you can also look under <strong>Nessie</strong> › <strong>Tools</strong> for <strong>Dictation</strong>. Use a native app to set up local dictation from the browser.",
+      "Ανοίξτε την υπαγόρευση και το ιστορικό για εγγραφή ή αντιγραφή αποθηκευμένου κειμένου. Στα τηλέφωνα, ακολουθήστε τη ρύθμιση πληκτρολογίου. Στις συσκευές Apple, το ιστορικό συγχρονίζεται μέσω iCloud όταν είναι διαθέσιμο· η εφαρμογή δείχνει την κατάσταση. Συγχρονίζονται και οι διαγραφές. Ο ήχος δεν συγχρονίζεται ποτέ."
+    ]
+  },
+  "article": {
+    "caption": "Μια ηχογράφηση στα αγγλικά γίνεται επεξεργάσιμο προσχέδιο. Πρόκειται για απεικόνιση· αυτή η σελίδα δεν χρησιμοποιεί το μικρόφωνό σας.",
+    "limits": "Υπαγορεύστε στα αγγλικά όσο χρειάζεστε, έως μία ώρα κάθε φορά. Χρειάζεστε συσκευή 64 bit με τουλάχιστον 8 GB μνήμης και 2 GB ελεύθερου χώρου. Η ηχογράφηση παραμένει στη συσκευή. Όταν στέλνετε το κείμενο, ισχύουν οι συνήθεις κανόνες της συνομιλίας.",
+    "guide": "Ρύθμιση τοπικής υπαγόρευσης",
+    "cta": "Λήψη του Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Πληκτρολόγιο για υπολογιστή",
+    "text": [
+      "Στα ελληνικά: If your installed Nessie app offers <strong>Keyboard setup</strong> in Dictation, download the model and allow microphone access in Nessie first. Open <strong>Keyboard setup</strong> to enable the keyboard.",
+      "Στα ελληνικά: On Android, enable <strong>Nessie Dictation</strong> in the phone’s keyboard settings and select it in a text field. Tap <strong>Dictate</strong>, speak, then tap <strong>Stop and insert</strong>. If you see <strong>Allow microphone</strong> or <strong>Set up dictation</strong>, open it to finish setup in Nessie.",
+      "Στα ελληνικά: On iPhone, add <strong>Nessie Dictation</strong> under <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> and turn on <strong>Allow Full Access</strong> for dictation. Select it with the globe key in a normal text field. Choose <strong>Dictate in Nessie</strong>, record in Nessie, then return and tap the transcript within two minutes to insert it."
+    ]
+  },
+  "dictationAppearance": "Στα Windows και στο Mac, επιλέξτε θέμα από τις Ρυθμίσεις σας → Εμφάνιση → Χρώματα. Το παράθυρο υπαγόρευσης και η γραμμή εγγραφής ενημερώνονται ενώ παραμένουν ανοιχτά. Η υπαγόρευση χρησιμοποιεί το ίδιο θέμα όταν ανοίγει από το Nessie σε iOS ή Android.",
+  "dictationLibrary": {
+    "title": "Σημειώσεις, λεξικό και μοντέλα",
+    "items": [
+      "Στα ελληνικά: On Mac or Windows, open <strong>Notes</strong> › <strong>New note</strong> to transcribe what the microphone hears. Choose <strong>Stop and save</strong>, then rename or copy the note. Notes stay on this computer.",
+      "Στα ελληνικά: Open <strong>Dictionary</strong> and choose <strong>Add word</strong>. Enter your preferred spelling and, if needed, the spellings dictation usually produces. Dictation and Notes use those replacements on this device.",
+      "Στα ελληνικά: Under <strong>Settings</strong> › <strong>Models</strong>, choose <strong>Your languages</strong> and compare the models’ grades. A dash means there is no measurement. Choose <strong>Download</strong> for a compatible model, then <strong>Use</strong>. Phones use the English model."
+    ],
+    "text": [
+      "Στα ελληνικά: Open the dictation window on Mac or Windows. Use these tools when they appear in the sidebar or under <strong>Settings</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Χρησιμοποιήστε υπαγόρευση σε άλλες εφαρμογές υπολογιστή",
+    "steps": [
+      "Στα ελληνικά: On first use, choose <strong>Enable in any app</strong> for the global shortcut or <strong>Only in Nessie</strong>. Change it later under <strong>Settings</strong> › <strong>General</strong> › <strong>Use dictation in any app</strong> in the dictation window.",
+      "Στα ελληνικά: On Mac, choose <strong>Open Accessibility settings</strong> and allow Nessie to type into other apps. If recording fails, check microphone access in your system settings.",
+      "Στα ελληνικά: Put the cursor in the app you want to type in and use the shortcut shown in Dictation settings. To set a modifier-only shortcut, choose <strong>Change</strong>, press Alt+Shift on Windows or Option+Shift on Mac, then release both keys."
+    ],
+    "after": [
+      "Στα ελληνικά: Use <strong>History</strong> to find and copy a transcript. To change how long it’s kept, open <strong>Settings</strong>. On supported Apple builds, the history screen shows whether text is syncing through iCloud. Deletions sync too. Audio stays on the device.",
+      "Στα ελληνικά: On Mac and Windows, compatible local apps can use the dictation service. In <strong>Voice and audio</strong> › <strong>Other apps</strong>, turn access off or make a new key."
+    ],
+    "text": [
+      "Όταν βλέπετε <strong>Ενεργοποίηση σε οποιαδήποτε εφαρμογή</strong> σε Mac ή Windows, μπορείτε να ρυθμίσετε υπαγόρευση στην εφαρμογή στη θέση του δρομέα."
+    ]
+  }
+}

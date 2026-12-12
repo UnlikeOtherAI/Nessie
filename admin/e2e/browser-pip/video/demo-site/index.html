@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Skyline Air — Book a flight</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="site.css" />
+</head>
+<body>
+<!-- A made-up airline for the browser demo video: nothing here is a real company, fare or person. -->
+<header class="top">
+  <span class="logo">Skyline Air</span>
+  <nav><a>Flights</a><a>Hotels</a><a>My trips</a><a>Help</a></nav>
+</header>
+
+<section class="hero" id="search">
+  <h1>Find your next flight</h1>
+  <p class="sub">Fly direct from Prague to 64 cities.</p>
+  <form class="search" onsubmit="return false">
+    <label>From<input id="from" autocomplete="off" placeholder="City or airport" /></label>
+    <label>To<input id="to" autocomplete="off" placeholder="City or airport" /></label>
+    <label>Date<input id="date" autocomplete="off" placeholder="Choose a day" /></label>
+    <button id="go" type="button">Search flights</button>
+  </form>
+</section>
+
+<section class="results" id="results" hidden>
+  <h2>Prague → Lisbon · Friday 14 November</h2>
+  <ol>
+    <li class="flight" id="f1"><b>07:05</b><span>Direct · 3 h 25 min</span><em>€84</em><button type="button">Select</button></li>
+    <li class="flight" id="f2"><b>10:40</b><span>Direct · 3 h 20 min</span><em>€112</em><button type="button">Select</button></li>
+    <li class="flight" id="f3"><b>13:15</b><span>1 stop · 5 h 05 min</span><em>€97</em><button type="button">Select</button></li>
+    <li class="flight" id="f4"><b>18:50</b><span>Direct · 3 h 25 min</span><em>€139</em><button type="button">Select</button></li>
+  </ol>
+</section>
+
+<section class="details" id="details" hidden>
+  <h2>Friday 07:05 · Prague → Lisbon · €84</h2>
+  <div class="grid">
+    <label>Passenger<input id="name" /></label>
+    <label>Email<input id="email" /></label>
+  </div>
+  <h3>Choose a seat</h3>
+  <div class="seats" id="seats"></div>
+  <label class="bag"><input id="bag" type="checkbox" /> Add a cabin bag (€0, included)</label>
+  <button class="pay" id="pay" type="button">Continue to payment</button>
+  <p class="done" id="done" hidden>Booked · confirmation SKY-4C7Q sent</p>
+</section>
+
+<script src="agent-cursor.js"></script>
+<script>
+  // The page's own behaviour, the way any booking site would have it.
+  const show = (id) => {
+    for (const section of ['results', 'details']) document.getElementById(section).hidden = section !== id
+    if (id) document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  document.getElementById('go').addEventListener('click', () => {
+    document.getElementById('search').classList.add('compact')
+    show('results')
+  })
+  for (const flight of document.querySelectorAll('.flight button')) {
+    flight.addEventListener('click', () => show('details'))
+  }
+  const seats = document.getElementById('seats')
+  for (const row of [11, 12, 13]) {
+    for (const letter of ['A', 'B', 'C', ' ', 'D', 'E', 'F']) {
+      const seat = document.createElement(letter === ' ' ? 'span' : 'button')
+      seat.type = 'button'
+      seat.className = letter === ' ' ? 'aisle' : 'seat'
+      if (letter !== ' ') {
+        seat.textContent = `${row}${letter}`
+        seat.id = `seat-${row}${letter}`
+        if (['11B', '12C', '13E', '11F'].includes(`${row}${letter}`)) seat.classList.add('taken')
+        seat.addEventListener('click', () => {
+          for (const other of seats.querySelectorAll('.picked')) other.classList.remove('picked')
+          seat.classList.add('picked')
+        })
+      }
+      seats.append(seat)
+    }
+  }
+  document.getElementById('pay').addEventListener('click', () => {
+    document.getElementById('done').hidden = false
+  })
+</script>
+</body>
+</html>

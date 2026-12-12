@@ -1,0 +1,67 @@
+{
+  "method": "AST-normalized ESM emit comparison against exact c004 archive, with build target/JSX options; no output written or loaded into application",
+  "resolutions": [
+    {
+      "name": "@nessie/client-core",
+      "path": "C:\\Users\\ondre\\Projects\\Nessie\\.worktrees\\ux-surfaces-20261023\\packages\\client-core\\dist\\index.js"
+    },
+    {
+      "name": "@nessie/schemas",
+      "path": "C:\\Users\\ondre\\Projects\\Nessie\\.worktrees\\ux-surfaces-20261023\\packages\\schemas\\dist\\index.js"
+    },
+    {
+      "name": "@nessie/screen-bar",
+      "path": "C:\\Users\\ondre\\Projects\\Nessie\\.worktrees\\ux-surfaces-20261023\\packages\\screen-bar\\src\\index.ts"
+    },
+    {
+      "name": "@nessie/sign-in-surface",
+      "path": "C:\\Users\\ondre\\Projects\\Nessie\\.worktrees\\ux-surfaces-20261023\\packages\\sign-in-surface\\src\\index.ts"
+    },
+    {
+      "name": "@nessie/site-agent-browser",
+      "path": "C:\\Users\\ondre\\Projects\\Nessie\\.worktrees\\ux-surfaces-20261023\\packages\\site-agent-browser\\src\\index.ts"
+    },
+    {
+      "name": "@nessie/spreadsheet",
+      "path": "C:\\Users\\ondre\\Projects\\Nessie\\.worktrees\\ux-surfaces-20261023\\packages\\spreadsheet\\dist\\index.js"
+    },
+    {
+      "name": "@nessie/website-chat",
+      "path": "C:\\Users\\ondre\\Projects\\Nessie\\.worktrees\\ux-surfaces-20261023\\packages\\website-chat\\src\\index.ts"
+    },
+    {
+      "name": "@unlikeotherai/billing-statement-protocol",
+      "path": "C:\\Users\\ondre\\Projects\\Nessie\\.worktrees\\ux-surfaces-20261023\\packages\\billing-statement-protocol\\dist\\index.js"
+    }
+  ],
+  "reports": [
+    {
+      "name": "client-core",
+      "compared": 13,
+      "mismatches": [],
+      "unmapped": [],
+      "digest": "4deb10b4a1e7b8313d2b49c2f31b13ada08f3573b974d910c432c8062922803e"
+    },
+    {
+      "name": "schemas",
+      "compared": 306,
+      "mismatches": [],
+      "unmapped": [],
+      "digest": "dcba415245a5a4555ed4a12b8d834d1547dd93475b6ac35272c9f31dad1c68aa"
+    },
+    {
+      "name": "spreadsheet",
+      "compared": 15,
+      "mismatches": [],
+      "unmapped": [],
+      "digest": "8652bb24ceb18c507f4aec7fa36aedb4f9a68f28d18d8748d8633f9d3df23167"
+    },
+    {
+      "name": "billing-statement-protocol",
+      "compared": 48,
+      "mismatches": [],
+      "unmapped": [],
+      "digest": "69175f8c9bdf19a3a454178d00ddf71de72e58b2ddc67e46484b3d521a0365d3"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { assertCurrentTeamContent, readTeamContentContext } from './team-content-context'
 import type { ApiResponse } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
 
@@ -10,6 +11,7 @@ export const putMultipart = async <TData>(
   fields: Record<string, string>,
   token: string | null,
 ): Promise<TData> => {
+  const context = readTeamContentContext()
   const form = new FormData()
   form.append('file', file)
   for (const [key, value] of Object.entries(fields)) {
@@ -25,6 +27,7 @@ export const putMultipart = async <TData>(
     body: form,
     headers,
     method: 'PUT',
+    signal: context.signal,
   })
 
   if (!response.ok) {
@@ -33,5 +36,6 @@ export const putMultipart = async <TData>(
   }
 
   const payload = (await response.json()) as ApiResponse<TData>
+  assertCurrentTeamContent(context)
   return payload.data
 }

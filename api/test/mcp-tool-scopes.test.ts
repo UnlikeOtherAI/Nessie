@@ -27,16 +27,17 @@ test('a held scope passes and a missing one refuses by name', () => {
 })
 
 /**
- * The one tool that takes no scope, because it grants nothing.
+ * Tools with a separate authorization decision.
  *
  * `nessie_doc_publish` cannot publish. It opens an approval for a person to
  * answer, so there is no reach to narrow and nothing to refuse — the decision
- * it asks for is the gate. Every other tool does work directly and must check.
+ * it asks for is the gate. The avatar upload requires its own UOA grant bound
+ * to one connection and team, exercised through the MCP endpoint suite.
  */
-const SCOPELESS_TOOLS = ['nessie_doc_publish']
+const SEPARATE_AUTHORIZATION_TOOLS = ['nessie_doc_publish', 'nessie_team_avatar_upload']
 
 test('every tool that does work refuses without its scope', async () => {
-  const tools = nessieMcpTools().filter((tool) => !SCOPELESS_TOOLS.includes(tool.name))
+  const tools = nessieMcpTools().filter((tool) => !SEPARATE_AUTHORIZATION_TOOLS.includes(tool.name))
   assert.ok(tools.length > 0)
 
   for (const tool of tools) {
@@ -64,6 +65,13 @@ test('read scopes never imply write ones', () => {
   assert.throws(() => requireScope([...readOnly], 'documents_write'), McpScopeError)
 })
 
+test('coding execution and history reading never imply each other', () => {
+  assert.throws(() => requireScope(['coding_sessions_execute'], 'coding_sessions_read'), McpScopeError)
+  assert.throws(() => requireScope(['coding_sessions_read'], 'coding_sessions_execute'), McpScopeError)
+  assert.doesNotThrow(() => requireScope(['coding_sessions_execute'], 'coding_sessions_execute'))
+  assert.doesNotThrow(() => requireScope(['coding_sessions_read'], 'coding_sessions_read'))
+})
+
 test('the tool set covers boards and documents, publishing included', () => {
   const names = nessieMcpTools().map((tool) => tool.name)
 
@@ -75,11 +83,24 @@ test('the tool set covers boards and documents, publishing included', () => {
     'nessie_task_update',
     'nessie_task_move',
     'nessie_space_list',
+    'nessie_space_create',
     'nessie_doc_list',
+    'nessie_doc_search',
+    'nessie_doc_versions',
     'nessie_doc_get',
+    'nessie_doc_public_link_get',
+    'nessie_doc_public_link_list',
+    'nessie_doc_public_link_revoke',
+    'nessie_doc_public_links_policy_get',
+    'nessie_doc_public_links_policy_set',
     'nessie_doc_create',
+    'nessie_doc_file_create',
     'nessie_doc_update',
     'nessie_doc_publish',
+    'nessie_doc_source_read',
+    'nessie_doc_source_update',
+    'nessie_doc_package_read',
+    'nessie_doc_package_edit',
   ]) {
     assert.ok(names.includes(expected), `${expected} is missing from the tool set`)
   }

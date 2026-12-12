@@ -10,6 +10,7 @@ import { recordChannelDirectoryRead, recordVisibleAgentRead } from './message-se
 import { resolveOperatorAwareMember } from './project-operator.js'
 import { PROJECT_OPERATOR_TOOL_RUNNERS } from './project-operator-tools.js'
 import { runProjectCreateTool, runProjectListTool, runTeamCreateTool } from './team-structure.js'
+import { runProjectDeleteTool } from './project-delete.js'
 import { recordProjectRead } from './ticket-context.js'
 import { withBoardTypes } from './ticket-hierarchy-lines.js'
 import {
@@ -74,7 +75,7 @@ const channelLines = async (
   const channels = await context.prisma.channel.findMany({
     where: {
       AND: [
-        buildVisibleChannelWhere(member.organizationId, member.userId),
+        buildVisibleChannelWhere(member.organizationId, member.userId, member.teamId),
         { archivedAt: null, dmKey: null, projectId, systemChannelType: null, type: 'standard' },
       ],
     },
@@ -123,7 +124,7 @@ const spaceLines = async (
     // Listing a space names it without reading it, as kb_list's catalogue
     // does; a folder's title is read out of its tree, and stamps like one.
     if (folders.length > 0) recordKnowledgeSpaceRead(context, [space])
-    for (const folder of folders) recordPageVersionRead(context, folder)
+    for (const folder of folders) await recordPageVersionRead(context, folder)
     return `- ${space.name} (spaceId=${space.id}, visibility=${space.visibility}) | top-level folders: `
       + (folders.length > 0
         ? folders.map((folder) => `${folder.title} (pageId=${folder.id})`).join(', ')
@@ -138,7 +139,7 @@ export const runProjectStructureReadTool = async (
   const args = InputSchema.parse(input)
   // The Designer's identity arm, or the project operator's: either way the
   // person asking, read through their own access and never wider.
-  const { member } = await resolveOperatorAwareMember(context)
+  const { member } = await resolveOperatorAwareMember(context, 'project_structure_read')
   const project = await context.prisma.project.findFirst({
     where: { deletedAt: null, id: args.projectId, organizationId: member.organizationId },
     select: { id: true, name: true },
@@ -155,12 +156,20 @@ export const runProjectStructureReadTool = async (
   const boardLines = boards.flatMap((board) => formatBoardStructureLines({ ...board, projectId: project.id }))
   const channels = await channelLines(context, member, project.id, agent)
   const spaces = await spaceLines(context, member, project.id)
+  const sources = await context.prisma.boardSource.findMany({
+    where: { organizationId: member.organizationId, projectId: project.id },
+    select: { id: true, name: true, provider: true, writeMode: true, boardId: true, healthState: true },
+    orderBy: { createdAt: 'asc' },
+  })
   return {
     inputSummary: `projectId=${project.id}${agent ? ` agentId=${agent.id}` : ''}`,
     outputPreview: [
       `Project ${formatProjectMarkdownLink(project)}`
       + (agent ? `, as seen for ${formatAgentMarkdownLink(agent)}` : ''),
       formatSection(`Boards (${boards.length})`, boardLines) || 'Boards: none.',
+      formatSection('Connected board sources', sources.map((source) =>
+        '- ' + source.name + ' | sourceId=' + source.id + ' | ' + source.provider + ' | ' + source.writeMode
+        + ' | boardId=' + source.boardId + ' | ' + source.healthState)) || 'Connected board sources: none.',
       formatSection(`Channels you can read (${channels.length})`, channels)
         || 'Channels you can read: none in this project.',
       formatSection(`Document spaces you can read (${spaces.length})`, spaces)
@@ -183,6 +192,7 @@ type ProjectStructureToolRunner = (
  */
 export const PROJECT_STRUCTURE_TOOL_RUNNERS: Readonly<Record<string, ProjectStructureToolRunner>> = {
   project_create: runProjectCreateTool,
+  project_delete: runProjectDeleteTool,
   project_list: runProjectListTool,
   project_structure_read: runProjectStructureReadTool,
   team_create: runTeamCreateTool,

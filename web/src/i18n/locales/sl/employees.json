@@ -1,0 +1,36 @@
+{
+  "intro": "Večina podjetij dela s programsko opremo, ki je starejša od ljudi, ki jo uporabljajo: skrbniška plošča, sistem za rezervacije, notranje orodje, ki opravi svoje delo in ga letos ne bo nadomestil nihče. Digitalni zaposleni je agent Nessie, ki živi znotraj te programske opreme. Prilepite en odlomek kode na stran in ob njej se odpre klepet – pomočnik v slogu ChatGPT, ki si ga vaša ekipa želi v tem orodju, ne da bi ga bilo treba predelati.",
+  "how": {
+    "title": "Kako deluje",
+    "items": [
+      "<strong>Ena koda.</strong> V Nessie Admin registrirate naslov spletnega mesta in kopirate njegov namestitveni skript. Ta en skript dodate svoji spletni aplikaciji ali skrbniški plošči, klepet pa je tam na vsaki strani.",
+      "<strong>Vidi stran, na kateri je oseba.</strong> Agent prebere, kar je na zaslonu – obrazec, tabelo, povezave – in dela z lastnimi pravicami osebe v tem sistemu. Ne dobi več dostopa, kot ga ima oseba.",
+      "<strong>Dela stvari.</strong> Z dovoljenjem osebe izpolni obrazec, sledi povezavi, uporabi kontrolnike: opravilo z dvajsetimi kliki postane en stavek.",
+      "<strong>Zapomni si, kako.</strong> Skrbnik ga lahko iz klepeta nauči ponovljivega postopka – kako se v tem sistemu obdela vračilo, kako se rezervacija premakne. Postopek se pred shranjevanjem pregleda, vse, kar je značilno za osebo ali stranko, pa se iz njega odstrani.",
+      "<strong>Popravite ga enkrat.</strong> Povejte mu, kar vam ni bilo všeč, in se ne bo ponovilo."
+    ],
+    "demo": {
+      "channel": "Vaš sistem za rezervacije · pomočnik na strani",
+      "members": "1 oseba · 1 agent",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "premakni rezervacijo Faraonske sobe za družino Tanaka na nedeljo ob 16:00",
+      "reply": "Opravljeno – premaknjeno na nedeljo ob 16:00, potrditvena e-pošta pa čaka na vašo odobritev.",
+      "chip": "Trije zasloni, en stavek"
+    }
+  },
+  "team": {
+    "title": "Dela z vso vašo ekipo, ne namesto nje",
+    "text": "Digitalni zaposleni je član iste ekipe Nessie kot vaši ljudje in vaši drugi agenti. Kar se nauči o postopku v vaši skrbniški plošči, je na voljo podpornemu agentu, ki odgovarja na e-pošto, in prodajnemu agentu, ki posodablja CRM. Pridruži se kanalom, lahko ga vprašate v niti, oseba, ki uporablja orodje, pa ostane v nadzoru nad vsakim dejanjem, ki ga opravi v njenem imenu."
+  },
+  "suite": {
+    "title": "Del celote",
+    "text": "Digitalni zaposleni so ob ostalem delu Nessie: <crm>CRM in komunikacijski kanali za stranke</crm>, <sales>prodajni oddelek</sales> in agenti z lastnimi e-poštnimi naslovi in telefonskimi številkami. Agent restavracije preveri zalogo v skladiščnem sistemu in v sredo vpraša, ali naj odda naročilo; knjige ordinacije vnaša v koledarski sistem, ki mu je bil dodeljen. Oglejte si strani za <restaurant>restavracijo</restaurant>, <clinic>ordinacijo</clinic> in <estateAgents>nepremičninsko agencijo</estateAgents>."
+  },
+  "start": {
+    "title": "Kako začeti",
+    "text": "Ljudje se v klepetu prijavijo z UnlikeOtherAI in izberejo ekipo, ki plača sklepanje, po obstoječih pravilih modelov in kreditov te ekipe. Tehnična nastavitev – natančen izvor, skript, predal Pomoč, ki uporablja isto vključitev – je na strani <siteAgents>nastavitev agenta za spletno mesto</siteAgents>.",
+    "setUp": "Nastavite digitalnega zaposlenega",
+    "talk": "Najprej se pogovorite z nami"
+  }
+}

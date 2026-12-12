@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { dirname } from 'node:path'
 
 import { PrismaClient } from '@prisma/client'
+import { assertRunAdmission, recordManualStartDelivery } from '@nessie/db'
 import { AuthorizedActionContextSchema, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 
 import { createCodingHarness, type CodingHarness } from '../../../executor/test/coding-session-harness.js'
 import { CODING_SESSIONS_CONFIG_DIGEST_ENV } from '../../../executor/src/coding-session/config.js'
+import { acceptSessionPairingSource } from '../../../executor/src/coding-session/session-authority.js'
 import { createCodingSessionsDaemon } from '../../../executor/src/coding-sessions-daemon.js'
+import { newLocalCommandPolicy } from '../../../executor/src/command-policy.js'
 import { createExecutorToolExecution } from '../../src/run/execute/executor-tool-execution.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import { buildExecutorToolset } from '../../src/run/executor-toolset.js'
@@ -39,15 +43,20 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
   const userId = randomUUID()
   const agentId = randomUUID()
   const executorId = randomUUID()
+  const pairingSource = { kind: 'unbound_local' as const, executorId,
+    acceptedPairing: { kind: 'code' as const, id: randomUUID() }, machinePublicKeyDigest: 'a'.repeat(64) }
+  const teamId = randomUUID()
   const ids: { channelId?: string; projectId?: string; runId?: string; teamId?: string; threadId?: string } = {}
   let harness: CodingHarness | undefined
   let daemon: ReturnType<typeof startStandInDaemon> | undefined
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   try {
     harness = await createCodingHarness({ reviewedDigest: true })
+    // This worker fixture pairs its own computer through the normal immutable source writer.
+    await acceptSessionPairingSource(dirname(harness.configPath), pairingSource)
     const facts: ExecutorCodingSessionsFacts = {
       agents: ['claude', 'codex'], allowedToolCount: 0,
       configDigest: harness.server.env![CODING_SESSIONS_CONFIG_DIGEST_ENV]!,
@@ -55,7 +64,8 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
       rootNames: ['work'], serverName: 'coding-sessions',
     }
     const codingBridge = createCodingSessionsDaemon({
-      executorId, facts, servers: [harness.server], sessions: harness.manager, log: () => undefined,
+      executorId, commandRules: newLocalCommandPolicy, facts, servers: [harness.server], sessions: harness.manager,
+      log: () => undefined, pairingSource: () => pairingSource,
     })
 
     await prisma.organization.create({ data: { id: organizationId, name: 'Coding session tools test' } })
@@ -63,13 +73,13 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
     const toolPolicy = await localAppsToolPolicy(prisma, organizationId)
     await prisma.agent.create({ data: { id: agentId, name: 'CTO', organizationId, toolPolicy } })
+    const project = await prisma.project.create({ data: { name: 'p', organizationId } })
+    ids.projectId = project.id
+    const team = await prisma.team.create({ data: { id: teamId, name: 't', projectId: project.id } })
+    ids.teamId = team.id
     await seedLocalAppsExecutor(prisma, actor, {
       agentId, codingSessions: facts, executorId, mcpServers: ['coding-sessions', 'kelpie'], organizationId, userId,
     })
-    const project = await prisma.project.create({ data: { name: 'p', organizationId } })
-    ids.projectId = project.id
-    const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
-    ids.teamId = team.id
     const channel = await prisma.channel.create({ data: {
       label: 'c', slug: `c-${randomUUID()}`, organizationId, projectId: project.id, teamId: team.id,
     } })
@@ -85,7 +95,9 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     daemon = startStandInDaemon(prisma, { codingBridge, executorId, sessions: harness.manager })
 
     const toolset = await buildExecutorToolset(prisma, {
-      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null, organizationId, runId: run.id,
+      actorContext: actor,
+      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null,
+      organizationId, runId: run.id,
     })
     assert.ok(toolset.handledNames.has('coding_session_wait'), [...toolset.handledNames].join(', '))
     const genericCall = toolset.descriptors.find((descriptor) => descriptor.toolName === 'executor_mcp_call')
@@ -100,6 +112,14 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     )
     let call = 0
     const tool = (name: string, args: Record<string, unknown>) => execute(name, args, `provider-${(call += 1)}`, actor)
+
+    await prisma.$transaction(async tx => {
+      const receipt = await recordManualStartDelivery(tx, actor, { agentId },
+        { kind: 'computer_launch', subjectId: thread.id, actionKey: trigger.id })
+      await tx.run.update({ where: { id: run.id }, data: { triggerDeliveryId: receipt.triggerDeliveryId } })
+      await assertRunAdmission(tx, { runId: run.id, agentId, threadId: thread.id,
+        messageId: trigger.id, actorContext: actor })
+    })
 
     // Start: task becomes the bridge's prompt, and the stamped owner reaches it.
     const started = await tool('coding_session_start', { root: 'work', task: '#sleep=1500 first task' })
@@ -144,11 +164,14 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
       content: 'Actually, stop — use the other design.', role: 'user', threadId: thread.id, userId,
     } })
     const pending = await prisma.runThreadPendingMessage.create({ data: {
-      actorContext: actor, agentId, channelId: channel.id, interactive: true, messageId: message.id, threadId: thread.id,
+      actorContext: actor, agentId, channelId: channel.id, interactive: true,
+      messageId: message.id, threadId: thread.id,
     } })
     const beforeWrite = Date.now()
     const gaveWay = await tool('coding_session_wait', { sessionId })
-    assert.match(gaveWay.output, /^The person sent a message; end your turn now with one line of status; you will read it next\./)
+    assert.match(gaveWay.output, new RegExp(
+      String.raw`^The person sent a message; end your turn now with one line of status; you will read it next\.`,
+    ))
     assert.ok(Date.now() - beforeWrite < 30_000, 'the wait did not sit out its ten minutes')
     await prisma.runThreadPendingMessage.delete({ where: { seq: pending.seq } })
 
@@ -161,6 +184,13 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     const closed = await tool('coding_session_close', { sessionId })
     assert.equal(closed.success, true, closed.output)
     assert.match(closed.output, /^(Closing the session|The session is closed)/)
+
+    const deliveries = daemon.delivered.length
+    await prisma.executor.update({ where: { id: executorId }, data: { authorizationRevision: { increment: 1 } } })
+    const revoked = await tool('coding_session_wait', { sessionId, wait: false })
+    assert.equal(revoked.success, false)
+    assert.match(revoked.output, /EXECUTOR_BINDING_FENCED/u)
+    assert.equal(daemon.delivered.length, deliveries)
     await daemon.stop()
   } finally {
     await daemon?.stop().catch(() => undefined)

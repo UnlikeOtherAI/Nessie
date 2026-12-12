@@ -23,6 +23,7 @@ import {
 } from '../src/board-source-apply-activity.js'
 import { applyInboundItem, type BoardSourceApplyContext } from '../src/board-source-apply.js'
 import { reprojectIdentityLinks } from '../src/board-source-identity.js'
+import { listTicketTextMatches } from '../src/ticket-search-match.js'
 
 /**
  * The comment, label and file halves of the board-source import, against a
@@ -417,6 +418,11 @@ runDatabaseTest('comments insert, update when newer, soft-delete on removal, and
     assert.equal(human?.externalAuthorDisplay, 'Alice Upstream')
     assert.equal(human?.createdAt.toISOString(), '2026-09-03T00:00:00.000Z')
     assert.equal(rows.find((row) => row.externalId === 'comment-bot')?.externalAuthorDisplay, 'GitHub')
+    // TK-H5: ticket search reads imported comments, so a restricted one is never searchable either.
+    const searchable = (text: string) => listTicketTextMatches(prisma,
+      { organizationId: seeded.organizationId, teamId: '', projectIds: [seeded.projectId], includeArchived: false }, text)
+    assert.equal((await searchable('linked')).length, 1)
+    assert.deepEqual(await searchable('internal'), [])
 
     // Re-applying the same page is a no-op; an older copy never overwrites.
     await applyInboundComments(prisma, source, [comment({ body: 'Stale' })])
@@ -461,7 +467,7 @@ runDatabaseTest('a mapping made later re-attributes the comments that provider u
     })
     await reprojectIdentityLinks(
       prisma,
-      { organizationId: seeded.organizationId, provider: 'linear', externalTenantKey: connectionRow.externalTenantId },
+      { organizationId: seeded.organizationId, provider: 'linear', externalTenantKey: JSON.stringify([connectionRow.id, connectionRow.externalTenantId]) },
       [{ externalUserId: 'linear-alice', displayName: 'Alice Upstream', email: null, userId: seeded.userId, agentId: null }],
     )
     const row = await prisma.taskComment.findFirstOrThrow({ where: { sourceId: seeded.sourceId } })
@@ -512,9 +518,9 @@ runDatabaseTest('a pending image is stored and its URL rewritten in the descript
     assert.equal(shot.status, 'stored')
     assert.ok(shot.attachmentId)
     const task = await prisma.task.findFirstOrThrow({ where: { projectId: seeded.projectId } })
-    assert.equal(task.detail, `Broken: ![shot](/api/v1/knowledge/attachments/${shot.attachmentId})`)
+    assert.equal(task.detail, `Broken: ![shot](/api/attachments/${shot.attachmentId})`)
     const body = (await prisma.taskComment.findFirstOrThrow({ where: { sourceId: seeded.sourceId } })).body
-    assert.equal(body, `See ![](/api/v1/knowledge/attachments/${shot.attachmentId}) and ![](/api/v1/knowledge/attachments/${clip.attachmentId})`)
+    assert.equal(body, `See ![](/api/attachments/${shot.attachmentId}) and ![](/api/attachments/${clip.attachmentId})`)
 
     const stored = await prisma.attachment.findUniqueOrThrow({ where: { id: clip.attachmentId! } })
     assert.equal(stored.taskId, task.id)
@@ -525,7 +531,7 @@ runDatabaseTest('a pending image is stored and its URL rewritten in the descript
     // stored image must not flip back to the provider URL.
     await applyInboundItem(prisma, applyContext(seeded), item({ title: 'Retitled', updatedAt: '2026-09-09T00:00:00.000Z' }))
     const reapplied = await prisma.task.findUniqueOrThrow({ where: { id: task.id } })
-    assert.equal(reapplied.detail, `Broken: ![shot](/api/v1/knowledge/attachments/${shot.attachmentId})`)
+    assert.equal(reapplied.detail, `Broken: ![shot](/api/attachments/${shot.attachmentId})`)
 
     // Re-applying the same attachments is idempotent by (sourceId, url).
     await applyInboundAssets(prisma, source, [

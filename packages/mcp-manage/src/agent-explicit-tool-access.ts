@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AgentToolPolicyTarget } from '@nessie/schemas'
 import {
   setAgentToolPoliciesForRegistryEntries,
@@ -18,6 +18,8 @@ export const setAgentExplicitToolAccess = async (
   input: {
     agentId: string
     actorUserId: string
+    /** The team the person stands in: only its agents are targets. */
+    actorTeamId: string
     enabled: boolean
     organizationId: string
     toolRegistryEntryId: string
@@ -33,10 +35,12 @@ export const setAgentExplicitToolAccess = async (
  * the batch writer the owner's group switch uses.
  */
 export const setAgentExplicitToolAccessEntries = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: {
     agentId: string
     actorUserId: string
+    /** The team the person stands in: only its agents are targets. */
+    actorTeamId: string
     enabled: boolean
     organizationId: string
     toolRegistryEntryIds: readonly string[]
@@ -45,6 +49,7 @@ export const setAgentExplicitToolAccessEntries = async (
   setAgentToolPoliciesForRegistryEntries(prisma, {
     agentId: input.agentId,
     actorUserId: input.actorUserId,
+    actorTeamId: input.actorTeamId,
     organizationId: input.organizationId,
     entries: input.toolRegistryEntryIds.map((toolRegistryEntryId) => ({
       toolRegistryEntryId,

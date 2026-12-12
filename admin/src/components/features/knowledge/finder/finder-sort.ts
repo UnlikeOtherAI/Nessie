@@ -79,6 +79,8 @@ export const familyForRow = (page: {
     // Its own family, never `document` and never the `.xlsx` a file node gets:
     // this row opens a live grid here, which is a different answer to "what
     // happens when I open it" than either of those.
+    case 'package':
+      return 'wireframe'
     case 'spreadsheet':
       return 'spreadsheet'
     default: {
@@ -92,6 +94,7 @@ const FAMILY_KEYS: Record<FileFamily, string> = {
   archive: 'familyArchive', audio: 'familyAudio', book: 'familyBook', code: 'familyCode',
   document: 'familyDocument', excel: 'familyExcel', folder: 'familyFolder', image: 'familyImage',
   mail: 'familyMail', pdf: 'familyPdf', powerpoint: 'familyPowerpoint', spreadsheet: 'familySpreadsheet',
+  wireframe: 'familyWireframe',
   text: 'familyText', unknown: 'familyUnknown', video: 'familyVideo', word: 'familyWord',
 }
 

@@ -1,0 +1,74 @@
+{
+  "intro": "Zespoły programistyczne tracą całe dni na przestrzeni między planem a działającym kodem: zamianie planu w zgłoszenia, konfigurowaniu każdego zadania i czekaniu na asystenta do kodowania, który dwie godziny temu zatrzymał się, by zadać pytanie, którego nikt nie zobaczył. W Nessie agent, którego nazywasz CTO, pisze zgłoszenia i rozwija je na twoich własnych maszynach, a Dev pokazuje każde rozwijane zgłoszenie, na początku te, które czekają na ciebie.",
+  "plan": {
+    "title": "CTO zamienia plan w zgłoszenia",
+    "text": "Powiedz CTO, co chcesz zbudować, w jego rozmowie albo na kanale projektu. Pyta, czego potrzebuje się dowiedzieć, a potem pisze za ciebie zgłoszenia na tablicy projektu — opisy, listy kontrolne, etykiety i właściwą kolumnę — abyś je przeczytał, zanim cokolwiek się zacznie. Z uprawnieniem operatora projektu razem z tobą konfiguruje też nowe tablice, kolumny i przepływy pracy zgłoszeń, z dokładnie twoimi prawami i niczym więcej."
+  },
+  "machines": {
+    "title": "Zgłoszenia trafiają na twoje własne maszyny",
+    "text": "Praca rusza, kiedy powiesz. Przypisz zgłoszenie CTO albo przenieś je do kolumny, z której podejmuje je jego przepływ pracy, a uruchomi dla niego sesję programistyczną na jednej z twoich maszyn: Macu do kompilacji w biurze, serwerze z Linuksem albo twoim laptopie. Sesja działa w T3 Code, aplikacji open source, którą każdy programista sam instaluje i do której sam się loguje, albo w Nessie Computer, i pracuje w twoim repozytorium z narzędziami i logowaniami tej maszyny. Zgłoszenie może mieć kilka sesji, jedna pisze kod, a inna go przegląda, a CTO trzyma się przepływu pracy, który Menedżer projektu spisał razem z tobą.",
+    "steps": [
+      "<strong>Plan.</strong> Ty opisujesz pracę; CTO pisze zgłoszenia.",
+      "<strong>Przypisz.</strong> Przypisujesz zgłoszenie albo przeciągasz je do kolumny odbioru.",
+      "<strong>Buduj.</strong> CTO uruchamia sesję programistyczną dla zgłoszenia na maszynie, która może je przyjąć.",
+      "<strong>Odpowiedz.</strong> Gdy sesja potrzebuje zatwierdzenia albo ma pytanie, odpowiadasz w T3 Code, a w przypadku sesji Nessie Computer w Dev.",
+      "<strong>Przegląd.</strong> Zgłoszenie przechodzi do Przeglądu, a ty sprawdzasz wynik."
+    ]
+  },
+  "dev": {
+    "title": "Każde rozwijane zgłoszenie i te, które czekają na ciebie",
+    "text": "Dev zaczyna od zgłoszenia, nie od sesji. Work wymienia każde rozwijane zgłoszenie z etapem, sesjami, które nad nim pracują, maszyną, na której działają, i pull requestem, a na początku zgłoszenia czekające na twoją odpowiedź. Każde zgłoszenie mówi, dlaczego jest tam, gdzie jest: brak wolnego miejsca na maszynie, nieudana sesja, nieprzechodzące kontrole. Otwórz zgłoszenie, aby krok po kroku przeczytać, co zrobiła każda sesja. Sesję T3 Code otworzysz w T3 Code jednym przyciskiem i tam na nią odpowiadasz i nią kierujesz, na komputerze, w przeglądarce lub na telefonie. Na sesje uruchamiane przez sam Nessie Computer odpowiadasz w Dev, a powiadomienie na komputerze lub telefonie przychodzi, gdy któraś cię potrzebuje, kończy się albo zawodzi."
+  },
+  "computers": {
+    "title": "Twoje maszyny, twoje zasady",
+    "text": "Strona Machines w Dev pokazuje, dokąd teraz może trafić praca: maszyny zespołu przeznaczone do jego pracy, twoje własne komputery i komputery udostępnione tobie, każdy z zajętymi sesjami, obciążeniem i powodem, dla którego nie przyjmuje pracy. Nessie Computer, mała aplikacja łącząca Maca, PC lub maszynę z Linuksem z Nessie, łączy się na zewnątrz, więc nic nie sięga do twojej sieci.",
+    "items": [
+      "<strong>Twardy limit na każdej maszynie.</strong> Ustawiasz, ile sesji programistycznych działa na maszynie naraz. Start ponad limit jest odrzucany, cokolwiek postanowi agent, więc maszyny nie da się przeciążyć.",
+      "<strong>Godziny i użyczanie komputerów osobistych.</strong> Określ, kiedy maszyna przyjmuje pracę, na przykład tylko w nocy i w weekendy. Komputer osobisty przyjmuje zgłoszenia zespołu tylko wtedy, gdy właściciel go użycza, a praca właściciela zawsze ma pierwszeństwo.",
+      "<strong>Wybierasz, gdzie działa zgłoszenie.</strong> Na stronie zgłoszenia wymagaj platformy albo wskaż jedną maszynę. Agenci uruchamiają pracę tylko na maszynie, która może ją przyjąć; jeśli wybrana jest zajęta, zgłoszenie na nią czeka.",
+      "<strong>Pause all work (Wstrzymaj całą pracę).</strong> Jeden przycisk zatrzymuje trwające kroki na maszynie na godzinę, do następnego ranka albo do czasu wznowienia. Sesje i ich foldery zostają, a maszyna mówi, kto ją wstrzymał i do kiedy.",
+      "<strong>Wybierasz, czego może dotykać i kto.</strong> Foldery, programy i strony internetowe ustawia się na samym komputerze. Wybierasz, które osoby i którzy agenci mogą z niego korzystać oraz którzy agenci mogą wstrzymać na nim całą pracę."
+    ]
+  },
+  "today": {
+    "title": "Co działa dziś, a czego jeszcze nie ma",
+    "now": "<strong>Dziś:</strong> CTO pisze i realizuje zgłoszenia, przepływy pracy zgłoszeń ustawia się z Menedżerem projektu, w Dev są strony Work, zgłoszenia i Machines, sesje programistyczne działają przez T3 Code i Nessie Computer na Macu, Windowsie i Linuksie, są limity sesji, godziny, użyczanie, wybór miejsca uruchomienia zgłoszenia i Pause all work.",
+    "coming": "<strong>Jeszcze nie:</strong> maszyna, na której zwolni się miejsce, nie bierze sama następnego czekającego zgłoszenia; CTO uruchamia pracę, gdy następnym razem zajrzy do zgłoszenia. Nessie nie pokazuje zużycia ani kosztów z T3 Code. CTO to agent, którego tworzysz i opisujesz sam; gotowego jeszcze nie ma."
+  },
+  "start": {
+    "title": "Zacznij",
+    "text": "Zainstaluj Nessie Computer na maszynie, na której ma działać praca, połącz T3 Code, jeśli używają go twoi programiści, utwórz swojego CTO i ustaw przepływ pracy tablicy. <guide>Przewodnik po tworzeniu oprogramowania</guide> prowadzi przez każdy krok, <dev>Dev</dev> wyjaśnia Work, Machines i T3 Code, a <setup>Konfiguracja Nessie Computer</setup> opisuje instalację.",
+    "cta": "Poproś o zaproszenie"
+  },
+  "figure": {
+    "alt": "Strona Work w Dev: lista zgłoszeń z etapem, agentem i sesjami, które nad nimi pracują, maszyną i pull requestem. Dwa zgłoszenia na górze czekają na ciebie.",
+    "caption": "Work wymienia rozwijane zgłoszenia, na początku te, które czekają na ciebie."
+  },
+  "flow": {
+    "label": "Od planu do sprawdzonego kodu",
+    "you": "Ty",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Opisujesz pracę."
+      },
+      {
+        "title": "Zgłoszenia",
+        "text": "CTO zapisuje je na tablicy."
+      },
+      {
+        "title": "Sesja",
+        "text": "Claude Code lub Codex pracuje na twoim komputerze."
+      },
+      {
+        "title": "Zatwierdzenie",
+        "text": "Odpowiadasz na jego pytania w T3 Code lub w Dev."
+      },
+      {
+        "title": "Przegląd",
+        "text": "Sprawdzasz wynik."
+      }
+    ]
+  }
+}

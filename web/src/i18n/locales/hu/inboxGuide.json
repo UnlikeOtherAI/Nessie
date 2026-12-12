@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A <strong>Beérkezett</strong> egy helyen gyűjti össze az e-mailjeit és az olvasatlan Nessie-beszélgetéseket. Olvashat, rendezhet és válaszolhat, behozhatja a válaszokat, és eszközváltás nélkül alakíthat üzenetet feladattá."
+    ]
+  },
+  "where": {
+    "title": "Hol található",
+    "items": [
+      "Nyissa meg a <strong>Csatornák</strong> részt. A <strong>Beérkezett</strong> a menü első szakasza, a <strong>Csillagozott</strong>, <strong>Projektek</strong>, <strong>Csatornák</strong> és <strong>Közvetlen üzenetek</strong> felett.",
+      "A <strong>Szálak</strong> és az olvasatlan üzenetek már a <strong>Beérkezett</strong> részben vannak, nem külön sorokban a menü tetején. A levelekre, szálakra és olvasatlanokra mutató régi linkek ott nyílnak meg.",
+      "A <strong>Saját beállítások</strong> → <strong>Csatlakoztatott fiókok</strong> vagy az <strong>Adminisztráció</strong> → <strong>E-mail-címek</strong> alatt válassza a <strong>Levelek megnyitása</strong> lehetőséget."
+    ]
+  },
+  "connect": {
+    "title": "E-mail-fiók csatlakoztatása",
+    "steps": [
+      "A <strong>Beérkezett</strong> mellett nyomja meg a <strong>+</strong> gombot, és válassza a <strong>Postafiók csatlakoztatása</strong> lehetőséget.",
+      "Válasszon Gmailt, Microsoft 365-öt vagy más címet. A Gmail és a Microsoft 365 a szolgáltatónál kér bejelentkezést. A többi cím saját IMAP- és SMTP-kiszolgálót és jelszót használ.",
+      "A postafiók a <strong>Beérkezett</strong> alatt jelenik meg. A <strong>⋯</strong> menüjében a <strong>Postafiók beállításai</strong> és a <strong>Szinkronizálás most</strong> található."
+    ]
+  },
+  "privacy": {
+    "title": "Személyes és csapatpostafiókok",
+    "items": [
+      "A személyes postafiókot lakat és a <strong>Csak Ön</strong> felirat jelöli. A kollégák nem látják a leveleit, fájljait, piszkozatait, keresési találatait és olvasatlanszámait.",
+      "A csapatpostafiók a kiválasztott csapat azon tagjai számára nyitott, akiknek van hozzáférésük.",
+      "Az ügyfélcsatornákat és a személyes postafiókból küldött Kimenő üzenetekre érkező válaszokat az <clients>Ügyfelek › Beérkezett</clients> részben kezelik, hogy a válaszok kioszthatók és követhetők legyenek; az egyéb személyes levelezés privát marad.",
+      "Mielőtt egy <strong>Csak Ön</strong> postafiókból bármi a csapat számára látható helyre kerülne, a Nessie megerősítést kér."
+    ]
+  },
+  "organise": {
+    "title": "Levelek olvasása és rendezése",
+    "items": [
+      "Két vagy több postafióknál az <strong>Összes postafiók</strong> együtt mutatja a leveleket, a legújabbal az élen. Beszélgetés megnyitásakor a legújabb üzenet jelenik meg legfelül.",
+      "A postafiók nyila mutatja a mappákat: <strong>Beérkezett</strong>, <strong>Megjelölt</strong>, <strong>Piszkozatok</strong>, <strong>Elküldött</strong>, <strong>Archívum</strong>, <strong>Levélszemét</strong>, <strong>Kuka</strong>, valamint a saját mappákat vagy címkéket. A válasz nélkül elküldött üzenetek az Elküldött mappában maradnak, amíg valaki nem válaszol.",
+      "Mutassa az <strong>Összes</strong>, <strong>Olvasatlan</strong>, <strong>Megjelölt</strong> vagy <strong>Fájlok</strong> nézetet. Keresésben szűkíthet így: <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> vagy <code>since:2026-01-31</code>.",
+      "Jelöljön ki több beszélgetést, hogy egyszerre jelölje olvasottnak, megjelölje, archiválja, áthelyezze vagy törölje őket."
+    ]
+  },
+  "shortcuts": {
+    "title": "Billentyűparancsok",
+    "text": [
+      "Számítógépen és iPadhez csatlakoztatott billentyűzettel működnek."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Következő vagy előző beszélgetés"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Válasz, válasz mindenkinek, továbbítás"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Archiválás, áthelyezés a kukába"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Megjelölés, olvasott vagy olvasatlan, áthelyezés mappába"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Új e-mail, keresés"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Küldés"
+      },
+      {
+        "term": "Szóköz",
+        "meaning": "A kijelölt fájl előnézete"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Kijelölés törlése vagy bezárás"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Nessie-beszélgetések behozása",
+    "items": [
+      "A <strong>Szálak</strong> a követett válaszszálakat sorolja fel. Akkor is a menüben marad, ha nincs olvasatlan.",
+      "Minden olvasatlan üzenetet tartalmazó projekthez, valamint a <strong>Közvetlen</strong> és <strong>Megosztott</strong> csatornákhoz megjelenik egy sor. Eltűnik, ha mindent elolvasott.",
+      "Nyisson meg egy sort: az olvasatlan beszélgetések az éppen olvasott mellett jelennek meg, az első olvasatlan üzenettől. Ott válaszolhat.",
+      "Jobb kattintással vagy hosszú nyomással a sort olvasottnak jelölheti."
+    ]
+  },
+  "compose": {
+    "title": "Írás és küldés",
+    "steps": [
+      "Válassza az <strong>Új e-mail</strong>, vagy egy üzenetnél a <strong>Válasz</strong>, <strong>Válasz mindenkinek</strong> vagy <strong>Továbbítás</strong> lehetőséget.",
+      "Ellenőrizze a <strong>Feladó</strong> mezőt, adjon meg címzetteket, és írjon. Formázhat, képet és aláírást szúrhat be, vagy diktálhat.",
+      "Fájlt húzással, az eszközről választva vagy a <strong>Csatolás a Nessie-dokumentumokból</strong> paranccsal adhat hozzá. Csatolhat másolatot, vagy beszúrhat a dokumentumra mutató linket.",
+      "Nyomja meg a <strong>Küldés</strong> gombot. 15 másodperce van a <strong>Visszavonás</strong> gombra, amely visszahozza a piszkozatot."
+    ]
+  },
+  "files": {
+    "title": "Fájlok és távoli képek",
+    "items": [
+      "Nyisson meg egy mellékletet az előnézethez. iPhone-on és iPaden Quick Lookban, Androidon a rendszer megjelenítőjében nyílik meg.",
+      "Töltse le a fájlt, vagy a <strong>Mentés a Dokumentumokba</strong> paranccsal tegyen másolatot a <documents>Dokumentumok</documents> egyik mappájába.",
+      "Mások leveleiben a távoli képek le vannak tiltva, hogy a feladó ne tudja, hogy megnyitotta az üzenetet; ha megbízik benne, válassza a <strong>Képek betöltése</strong> lehetőséget. A saját elküldött e-mailjei mindig megjelenítik a képeket."
+    ]
+  },
+  "actions": {
+    "title": "E-mailből feladat",
+    "terms": [
+      {
+        "term": "Jegy létrehozása",
+        "meaning": "Jegyet hoz létre a tárggyal, összefoglalóval, az e-mailre mutató linkkel és a kiválasztott fájlokkal."
+      },
+      {
+        "term": "Küldés a Pénzügynek",
+        "meaning": "Számlát vagy bizonylatot ad át a Pénzügynek ellenőrzésre. Ehhez pénzügyi hozzáférés kell a csapatban."
+      },
+      {
+        "term": "Elfogadás, Talán, Elutasítás",
+        "meaning": "Válaszol egy naptármeghívóra (.ics fájl), és jelzi, ha ütközik a naptárával."
+      },
+      {
+        "term": "Megosztás csatornán",
+        "meaning": "Az e-mailre mutató linket vagy egy jóváhagyott részletet tesz közzé csatornán vagy közvetlen üzenetben."
+      },
+      {
+        "term": "Ügynök megkérdezése",
+        "meaning": "A postafiókhoz hozzáférő ügynöktől összefoglalót, válaszpiszkozatot vagy teendőlistát kér."
+      }
+    ]
+  },
+  "apps": {
+    "title": "A Beérkezett használata Claude-ból vagy Codexből",
+    "text": [
+      "Egy csatlakoztatott AI-alkalmazás két eszközszakaszt használhat: <strong>Mail</strong> és <strong>Channels · Inbox</strong>. Csak azt éri el, amit Ön is, a <strong>Saját beállítások</strong> → <strong>Biztonság</strong> → <strong>Nessie MCP</strong> alatt bejelölt jogosultságokkal és postafiókokkal. Az olvasás, a módosítás és a küldés külön jogosultság.",
+      "A küldésre jogosult alkalmazás nem kérdez minden alkalommal. Minden e-mail 15 másodpercig vár, ezalatt visszavonható. Lásd: <connect>AI-alkalmazás csatlakoztatása</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Telefonon és asztali gépen",
+    "items": [
+      "iPhone és iPad: natív levélképernyők húzási műveletekkel és Quick Lookkal. Az iPad egymás mellett mutatja a menüt, a listát és az üzenetet.",
+      "Android: natív képernyők húzással és visszavonással, széles kijelzőn egymás melletti lista és üzenet, a rendszer saját fájlmegjelenítője és mentése.",
+      "Asztali alkalmazás: <strong>Mail</strong> menü billentyűparancsokkal az új e-mailhez, válaszhoz, válaszhoz mindenkinek, archiváláshoz és az összes postafiók szinkronizálásához."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Az ügynök csak azután olvas egy postafiókot, hogy hozzáférést kapott hozzá.",
+      "Amit egy ügynök <strong>Csak Ön</strong> postafiókból olvas, azt a kollégák nem látják.",
+      "A törlés a <strong>Kuka</strong> mappából visszavonható."
+    ]
+  }
+}

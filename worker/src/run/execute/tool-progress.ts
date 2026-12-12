@@ -1,4 +1,4 @@
-import { TOOL_CATALOG_NAME, type ToolCatalog } from '@nessie/runtime'
+import { CAPABILITY_USE_TOOL_ID, TOOL_CATALOG_NAME, type ToolCatalog } from '@nessie/runtime'
 
 import type { McpToolEntry } from '../mcp-toolset.js'
 import { describeToolProgress } from './thinking-recorder.js'
@@ -72,8 +72,15 @@ export const createToolProgressDescriber = (input: {
   mcpEntries: readonly McpToolEntry[]
 }): ToolProgressDescriber => {
   const connectors = new Map(input.mcpEntries.map((entry) => [entry.exposedName, entry]))
+  const apps = new Map(input.mcpEntries.map((entry) => [entry.instanceId, entry.connectorLabel]))
   return (toolName, args) => {
     if (toolName === TOOL_CATALOG_NAME) return catalogLine(input.catalog, args)
+    if (toolName === CAPABILITY_USE_TOOL_ID) {
+      // A capability worker names where it works: the connected app, else the capability.
+      const label = (typeof args['groupId'] === 'string' ? apps.get(args['groupId']) : undefined)
+        ?? (typeof args['capabilityId'] === 'string' ? input.catalog.capabilityLabel(args['capabilityId']) : null)
+      return label ? `Working in ${shown(label)}.` : describeToolProgress(toolName)
+    }
     const entry = connectors.get(toolName)
     return entry ? connectorLine(entry) : describeToolProgress(toolName)
   }

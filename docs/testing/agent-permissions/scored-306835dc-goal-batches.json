@@ -1,0 +1,63 @@
+{
+  "inventory": {
+    "file": "fresh-replay/inventory.json",
+    "sha256": "b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1"
+  },
+  "batches": [
+    {
+      "name": "private-trigger",
+      "plan": {
+        "file": "reproduced-with-grant-transition/plan.json",
+        "sha256": "9ca4b676443d2200e9634029bb8bf4f06e872cc57fe14aed3d93a94acea36200"
+      },
+      "index": {
+        "file": "reproduced-with-grant-transition/index.json",
+        "sha256": "0926e4297a482fad087c987613afcd90b148c0bdd9190ea478a235b8860fa09a"
+      }
+    },
+    {
+      "name": "weekly-recipient",
+      "plan": {
+        "file": "weekly-ten/normalized-plan.json",
+        "sha256": "b68f6567e815c7785ddaeafb64df07a316e71434bc2da2dbe9ff6aea7ffc5e28"
+      },
+      "index": {
+        "file": "weekly-ten/index.json",
+        "sha256": "67d382513b76109784018520d560fa07e166c4702d248d7cd04a01cdde882aff"
+      }
+    },
+    {
+      "name": "explicit-page",
+      "plan": {
+        "file": "independent-page-1/normalized/plan.json",
+        "sha256": "48eb961dc806526b40c14295f38dde44294b9d2f442f54c28777108dab3c0796"
+      },
+      "index": {
+        "file": "independent-page-1/normalized/index.json",
+        "sha256": "945af36ced37769c89bb045fe335e129a53a06d21f91269d17cec50cccb22087"
+      }
+    },
+    {
+      "name": "explicit-handoff",
+      "plan": {
+        "file": "independent-handoff-1/normalized/plan.json",
+        "sha256": "5c0f6c2e1671696ca30e296a74f210c47b121eb4c77065de529fe2cc602ab010"
+      },
+      "index": {
+        "file": "independent-handoff-1/normalized/index.json",
+        "sha256": "d01d31d445b6f8ce49e27ab0f6bc2b25fe29bdfb7763feb50e5521c9057928e1"
+      }
+    },
+    {
+      "name": "goal-person-page-share",
+      "plan": {
+        "file": "goal-normalized/plan.json",
+        "sha256": "5a7357e134d77b1a9e599629e49dad74cfeeff8139ff866a0234228f28a784f4"
+      },
+      "index": {
+        "file": "goal-normalized/index.json",
+        "sha256": "caa2546d140c080999dd64de5dda411f121be7ad36e58cc332236dd66c178b6c"
+      }
+    }
+  ]
+}

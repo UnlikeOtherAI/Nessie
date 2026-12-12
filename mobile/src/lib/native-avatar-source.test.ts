@@ -45,7 +45,7 @@ test('a replaced avatar at the same URL is reloaded, not served from cache', asy
   ])
 
   const first = await loadNativeAvatar(URL, { fetchImpl })
-  assert.deepEqual(first, { kind: 'raster', uri: 'data:image/png;base64,AQID' })
+  assert.deepEqual(first, { kind: 'raster', uri: 'data:image/png;base64,AQID', fit: 'cover' })
   // The first request still carries If-None-Match: it is what makes React
   // Native's iOS networking bypass the stale local URL cache.
   assert.ok(sent[0]?.['If-None-Match'])
@@ -53,7 +53,7 @@ test('a replaced avatar at the same URL is reloaded, not served from cache', asy
 
   const second = await loadNativeAvatar(URL, { fetchImpl })
   assert.equal(sent[1]?.['If-None-Match'], '"old"')
-  assert.deepEqual(second, { kind: 'raster', uri: 'data:image/png;base64,BAUG' })
+  assert.deepEqual(second, { kind: 'raster', uri: 'data:image/png;base64,BAUG', fit: 'cover' })
   assert.deepEqual(lastLoadedNativeAvatar(URL), second)
 })
 
@@ -93,4 +93,35 @@ test('a refresh request notifies subscribers and advances the generation', () =>
   requestNativeAvatarRefresh()
   assert.equal(calls, 1)
   assert.equal(nativeAvatarRefreshGeneration(), before + 2)
+})
+
+test('a bounded wide theme PNG preserves its proportions directly without fetching or accepting active content', async () => {
+  const uri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAABCAYAAAD5PA/NAAAAC0lEQVR4nGP4jwYAh4kP8cFwXsMAAAAASUVORK5CYII='
+  const fetchImpl = (() => { throw new Error('Theme PNG must not use the network') }) as typeof fetch
+  assert.deepEqual(await loadNativeAvatar(uri, { fetchImpl }), { kind: 'raster', uri, fit: 'contain' })
+  await assert.rejects(loadNativeAvatar('data:image/svg+xml;base64,PHN2Zy8+', { fetchImpl }))
+  await assert.rejects(loadNativeAvatar(`data:image/png;base64,iVBORw0KGgo${'A'.repeat(50_000)}`, { fetchImpl }))
+})
+
+test('personal UOA pictures accept the WebView byte relay without the theme-mark PNG restriction', async () => {
+  const fetchImpl = (() => { throw new Error('Inline account pictures must not refetch credentials') }) as typeof fetch
+  for (const type of ['jpeg', 'webp', 'png']) {
+    const uri = `data:image/${type};base64,AQID`
+    assert.deepEqual(await loadNativeAvatar(uri, { fetchImpl, purpose: 'person' }),
+      { kind: 'raster', uri, fit: 'cover' })
+  }
+  const xml = '<svg xmlns="http://www.w3.org/2000/svg"><text>Ž</text></svg>'
+  const uri = `data:image/svg+xml;base64,${Buffer.from(xml).toString('base64')}`
+  assert.deepEqual(await loadNativeAvatar(uri, { fetchImpl, purpose: 'person' }), { kind: 'svg', xml })
+  assert.deepEqual(await loadNativeAvatar(uri.replace(';base64,', ';charset=utf-8;base64,'), { purpose: 'person' }),
+    { kind: 'svg', xml })
+  const photo = `data:image/jpeg;base64,${'A'.repeat(400_000)}`
+  assert.deepEqual(await loadNativeAvatar(photo, { purpose: 'person' }), { kind: 'raster', uri: photo, fit: 'cover' })
+  await assert.rejects(loadNativeAvatar('data:text/html;base64,PHNjcmlwdC8+', { purpose: 'person' }))
+  await assert.rejects(loadNativeAvatar(`data:image/jpeg;base64,${'A'.repeat(7_000_000)}`, { purpose: 'person' }))
+})
+
+test('the team picker shows inline team images with their original proportions', async () => {
+  const uri = 'data:image/jpeg;base64,AQID'
+  assert.deepEqual(await loadNativeAvatar(uri, { purpose: 'team' }), { kind: 'raster', uri, fit: 'contain' })
 })

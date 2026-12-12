@@ -1,0 +1,705 @@
+
+> @nessie/admin@0.0.0 test:e2e:read-cache C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin
+> node e2e/read-cache/run.mjs
+
+[admin] 
+  VITE v7.3.2  ready in 644 ms
+
+[admin]   ➜  Local:   http://localhost:5925/
+[admin]   ➜  Network: http://192.168.1.165:5925/
+  ➜  Network: http://192.168.56.1:5925/
+[admin]   ➜  Network: http://172.28.0.1:5925/
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/auth/accounts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+Unexpected saved-read fixture route GET /api/themes
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/auth/accounts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/themes
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/auth/accounts
+Unexpected saved-read fixture route GET /api/presence
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/integrations/products
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/billing/capability
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/sources
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/sources
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+[admin] 18:31:17 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:31:17 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+Unexpected saved-read fixture route GET /api/auth/accounts
+Unexpected saved-read fixture route GET /api/auth/accounts
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/auth/accounts
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+Unexpected saved-read fixture route GET /api/themes
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+Unexpected saved-read fixture route GET /api/billing/capability
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/sources
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/labels
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/fields
+Unexpected saved-read fixture route GET /api/knowledge-base/tasks/11111111-1111-4111-8111-000000000007/pages
+Unexpected saved-read fixture route GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/themes
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/sources
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/labels
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/fields
+Unexpected saved-read fixture route GET /api/knowledge-base/tasks/11111111-1111-4111-8111-000000000007/pages
+Unexpected saved-read fixture route GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/labels
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/fields
+Unexpected saved-read fixture route GET /api/knowledge-base/tasks/11111111-1111-4111-8111-000000000007/pages
+Unexpected saved-read fixture route GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+Unexpected saved-read fixture route GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+Unexpected saved-read fixture route GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[admin] 18:31:32 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:31:32 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+Unexpected saved-read fixture route GET /api/auth/accounts
+Unexpected saved-read fixture route GET /api/auth/accounts
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+Unexpected saved-read fixture route GET /api/themes
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/auth/accounts
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/billing/capability
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/sources
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/themes
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/presence
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+[admin] 18:31:40 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:31:40 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+Unexpected saved-read fixture route GET /api/auth/accounts
+Unexpected saved-read fixture route GET /api/auth/accounts
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+Unexpected saved-read fixture route GET /api/themes
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/auth/accounts
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/billing/capability
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/sources
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/themes
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types
+Unexpected saved-read fixture route GET /api/projects/11111111-1111-4111-8111-000000000002/sources
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/billing/capability
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+[admin] 18:31:51 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:31:51 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+Unexpected saved-read fixture route GET /api/auth/accounts
+Unexpected saved-read fixture route GET /api/auth/accounts
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/auth/accounts
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+Unexpected saved-read fixture route GET /api/themes
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+Unexpected saved-read fixture route GET /api/billing/capability
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+[admin] 18:32:00 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:32:00 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/auth/accounts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+Unexpected saved-read fixture route GET /api/themes
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/auth/accounts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/billing/capability
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+Unexpected saved-read fixture route GET /api/themes
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/auth/accounts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+[admin] 18:32:11 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:32:11 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+Unexpected saved-read fixture route GET /api/auth/accounts
+Unexpected saved-read fixture route GET /api/auth/accounts
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+Unexpected saved-read fixture route GET /api/themes
+Unexpected saved-read fixture route GET /api/announcements/banner
+Unexpected saved-read fixture route GET /api/alerts
+Unexpected saved-read fixture route GET /api/presence
+Unexpected saved-read fixture route GET /api/integrations/products
+Unexpected saved-read fixture route GET /api/billing/capability
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+Unexpected saved-read fixture route GET /api/auth/accounts
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+dialog lifecycle {
+  "url": "http://127.0.0.1:5925/projects/directory",
+  "dialogs": []
+}
+{
+  errors: [],
+  pending: [
+    '/api/channels',
+    '/api/alerts/summary',
+    '/api/push-surfaces/heartbeat',
+    '/api/news',
+    '/api/announcements/banner',
+    '/api/organizations/current',
+    '/api/alerts',
+    '/api/users/88888888-8888-4888-8888-000000000999/avatar',
+    '/api/users/88888888-8888-4888-8888-000000000999/avatar',
+    '/api/projects',
+    '/api/presence',
+    '/api/presence/heartbeat',
+    '/api/agents',
+    '/api/personal-assistant',
+    '/api/teams',
+    '/api/agents',
+    '/api/favorites',
+    '/api/users',
+    '/api/integrations/products',
+    '/api/threads/activity',
+    '/api/direct-messages/unread',
+    '/api/organizations/current',
+    '/api/themes',
+    '/api/channels',
+    '/api/alerts/summary',
+    '/api/push-surfaces/heartbeat',
+    '/api/news',
+    '/api/announcements/banner',
+    '/api/organizations/current',
+    '/api/alerts',
+    '/api/users/88888888-8888-4888-8888-000000000999/avatar',
+    '/api/users/88888888-8888-4888-8888-000000000999/avatar',
+    '/api/projects',
+    '/api/presence',
+    '/api/presence/heartbeat',
+    '/api/agents',
+    '/api/personal-assistant',
+    '/api/teams',
+    '/api/agents',
+    '/api/favorites',
+    '/api/users',
+    '/api/integrations/products',
+    '/api/threads/activity',
+    '/api/direct-messages/unread',
+    '/api/push-surfaces/heartbeat',
+    '/api/billing/capability',
+    '/api/projects/directory'
+  ],
+  recent: [
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/events/stream'
+  ],
+  saved: '{"version":2,"scope":"a785cf64ac914eb74669c87165ca762424f1c383215ecc6fccb3cfe3715e2e6e","entries":[{"key":["agents","all","menu"],"data":[{"id":"77777777-7777-4777-8777-000000000001","name":"CTO","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000011"]},{"id":"77777777-7777-4777-8777-000000000002","name":"Colleague 2","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000012"]},{"id":"77777777-7777-4777-8777-000000000003","name":"Colleague 3","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000013"]},{"id":"77777777-7777-4777-8777-000000000004","name":"Colleague 4","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000014"]},{"id":"77777777-7777-4777-8777-000000000005","name":"Colleague 5","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000015"]}],"updatedAt":1792171929713},{"key":["agents","menu"],"data":[{"id":"77777777-7777-4777-8777-000000000001","name":"CTO","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000011"]},{"id":"77777777-7777-4777-8777-000000000002","name":"Colleague 2","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000012"]},{"id":"77777777-7777-4777-8777-000000000003","name":"Colleague 3","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000013"]},{"id":"77777777-7777-4777-8777-000000000004","name":"Colleague 4","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000014"]},{"id":"77777777-7777-4777-8777-000000000005","name":"Colleague 5","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000015"]}],"updatedAt":1792171929713},{"key":["channels","agent-navigation"],"data":[{"id":"11111111-1111-4111-8111-000000000008","type":"standard","lastMessageAt":null,"unreadCount":0},{"id":"11111111-1111-4111-8111-000000000009","type":"standard","lastMessageAt":null,"unreadCount":0},{"id":"77777777-7777-4777-8777-000000000011","type":"dm","lastMessageAt":"2026-10-16T17:32:08.229Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000012","type":"dm","lastMessageAt":"2026-10-16T17:32:08.229Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000013","type":"dm","lastMessageAt":"2026-10-16T17:32:08.229Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000014","type":"dm","lastMessageAt":"2026-10-16T17:32:08.229Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000015","type":"dm","lastMessageAt":"2026-10-16T17:32:08.229Z","unreadCount":0},{"id":"11111111-1111-4111-8111-000000000044","type":"dm","lastMessageAt":"2026-10-16T17:32:08.229Z","unreadCount":0}],"updatedAt":1792171929713},{"key":["favorites"],"data":[],"updatedAt":1792171929384}]}{"version":2,"scope":"4e51bacff646966a45146b58b899689ff27c2922e25105defc52353b69554a1b","entries":[{"key":["agents","all","menu"],"data":[{"id":"77777777-7777-4777-8777-000000000001","name":"CTO","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000011"]},{"id":"77777777-7777-4777-8777-000000000002","name":"Colleague 2","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000012"]},{"id":"77777777-7777-4777-8777-000000000003","name":"Colleague 3","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000013"]},{"id":"77777777-7777-4777-8777-000000000004","name":"Colleague 4","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000014"]},{"id":"77777777-7777-4777-8777-000000000005","name":"Colleague 5","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000015"]}],"updatedAt":1792171885730},{"key":["agents","menu"],"data":[{"id":"77777777-7777-4777-8777-000000000001","name":"CTO","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000011"]},{"id":"77777777-7777-4777-8777-000000000002","name":"Colleague 2","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000012"]},{"id":"77777777-7777-4777-8777-000000000003","name":"Colleague 3","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000013"]},{"id":"77777777-7777-4777-8777-000000000004","name":"Colleague 4","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000014"]},{"id":"77777777-7777-4777-8777-000000000005","name":"Colleague 5","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000015"]}],"updatedAt":1792171885730},{"key":["channels","agent-navigation"],"data":[{"id":"11111111-1111-4111-8111-000000000008","type":"standard","lastMessageAt":null,"unreadCount":0},{"id":"11111111-1111-4111-8111-000000000009","type":"standard","lastMessageAt":null,"unreadCount":0},{"id":"77777777-7777-4777-8777-000000000011","type":"dm","lastMessageAt":"2026-10-16T17:31:46.883Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000012","type":"dm","lastMessageAt":"2026-10-16T17:31:46.883Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000013","type":"dm","lastMessageAt":"2026-10-16T17:31:46.883Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000014","type":"dm","lastMessageAt":"2026-10-16T17:31:46.883Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000015","type":"dm","lastMessageAt":"2026-10-16T17:31:46.883Z","unreadCount":0},{"id":"11111111-1111-4111-8111-000000000044","type":"dm","lastMessageAt":"2026-10-16T17:31:46.883Z","unreadCount":0}],"updatedAt":1792171907141},{"key":["favorites"],"data":[],"updatedAt":1792171885590},{"key":["projects","11111111-1111-4111-8111-000000000002","boards"],"data":[{"id":"11111111-1111-4111-8111-000000000005","projectId":"11111111-1111-4111-8111-000000000002","name":"Delivery board","systemNameKey":null,"iconEmoji":null,"style":"kanban","isDefault":true,"position":0,"filter":{"sources":"all"},"columns":[{"id":"11111111-1111-4111-8111-000000000006","boardId":"11111111-1111-4111-8111-000000000005","name":"To do","iconEmoji":null,"systemNameKey":null,"category":"todo","position":0,"stateBindings":[]}]}],"updatedAt":1792171885588},{"key":["projects","directory","{}",null,"forward",25],"data":{"data":[{"id":"11111111-1111-4111-8111-000000000002","name":"Delivery","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000001","name":"Project 02","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000002","name":"Project 03","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000003","name":"Project 04","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000004","name":"Project 05","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000005","name":"Project 06","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000006","name":"Project 07","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000007","name":"Project 08","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000008","name":"Project 09","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000009","name":"Project 10","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000010","name":"Project 11","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000011","name":"Project 12","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000012","name":"Project 13","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000013","name":"Project 14","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000014","name":"Project 15","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000015","name":"Project 16","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000016","name":"Project 17","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000017","name":"Project 18","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000018","name":"Project 19","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000019","name":"Project 20","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000020","name":"Project 21","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000021","name":"Project 22","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000022","name":"Project 23","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000023","name":"Project 24","description":"Product work","visibility":"public"},{"id":"88888888-8888-4888-8888-000000000024","name":"Project 25","description":"Product work","visibility":"public"}],"meta":{"hasMore":true,"nextCursor":"25","prevCursor":null,"total":31}},"updatedAt":1792171910290},{"key":["projects"],"data":[{"id":"11111111-1111-4111-8111-000000000002","name":"Delivery","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000001","name":"Project 02","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000002","name":"Project 03","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public","memberCount":1,"createdAt":"2026-10-16T12:00:00.000Z"},{"id":"88888888-8888-4888-8888-000000000003","name":"Project 04","avatarEmoji":null,"avatarAttachmentId":null,"description":"Product work","organizationId":"11111111-1111-4111-8111-000000000001","visibility":"public",'... 8659 more characters
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: every synthetic API response needs an explicit contract
++ actual - expected
+
++ [
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/auth/accounts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/themes',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/auth/accounts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/themes',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/auth/accounts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/billing/capability',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/sources',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/sources',
++   'GET /api/auth/accounts',
++   'GET /api/auth/accounts',
++   'GET /api/auth/accounts',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/themes',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/billing/capability',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/sources',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/labels',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/fields',
++   'GET /api/knowledge-base/tasks/11111111-1111-4111-8111-000000000007/pages',
++   'GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments',
++   'GET /api/themes',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/sources',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/labels',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/fields',
++   'GET /api/knowledge-base/tasks/11111111-1111-4111-8111-000000000007/pages',
++   'GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/labels',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/fields',
++   'GET /api/knowledge-base/tasks/11111111-1111-4111-8111-000000000007/pages',
++   'GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments',
++   'GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments',
++   'GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments',
++   'GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments',
++   'GET /api/auth/accounts',
++   'GET /api/auth/accounts',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/themes',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/auth/accounts',
++   'GET /api/billing/capability',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/sources',
++   'GET /api/themes',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/presence',
++   'GET /api/auth/accounts',
++   'GET /api/auth/accounts',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/themes',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/auth/accounts',
++   'GET /api/billing/capability',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/sources',
++   'GET /api/themes',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
++   'GET /api/projects/11111111-1111-4111-8111-000000000002/sources',
++   'GET /api/billing/capability',
++   'GET /api/auth/accounts',
++   'GET /api/auth/accounts',
++   'GET /api/auth/accounts',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/themes',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/billing/capability',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/auth/accounts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/themes',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/auth/accounts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/billing/capability',
++   'GET /api/themes',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/auth/accounts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/auth/accounts',
++   'GET /api/auth/accounts',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/themes',
++   'GET /api/announcements/banner',
++   'GET /api/alerts',
++   'GET /api/presence',
++   'GET /api/integrations/products',
++   'GET /api/billing/capability',
++   'GET /api/auth/accounts'
++ ]
+- []
+
+    at file:///C:/Users/ondre/Projects/Nessie/.worktrees/menu-d-projects/admin/e2e/read-cache/run.mjs:315:14
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:472:9) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'GET /api/announcements/banner',
+    'GET /api/alerts',
+    'GET /api/auth/accounts',
+    'GET /api/presence',
+    'GET /api/integrations/products',
+    'GET /api/themes',
+    'GET /api/announcements/banner',
+    'GET /api/alerts',
+    'GET /api/auth/accounts',
+    'GET /api/presence',
+    'GET /api/integrations/products',
+    'GET /api/themes',
+    'GET /api/announcements/banner',
+    'GET /api/alerts',
+    'GET /api/auth/accounts',
+    'GET /api/presence',
+    'GET /api/integrations/products',
+    'GET /api/billing/capability',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/sources',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/sources',
+    'GET /api/auth/accounts',
+    'GET /api/auth/accounts',
+    'GET /api/auth/accounts',
+    'GET /api/announcements/banner',
+    'GET /api/alerts',
+    'GET /api/presence',
+    'GET /api/integrations/products',
+    'GET /api/themes',
+    'GET /api/announcements/banner',
+    'GET /api/alerts',
+    'GET /api/presence',
+    'GET /api/integrations/products',
+    'GET /api/billing/capability',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/sources',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/labels',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/fields',
+    'GET /api/knowledge-base/tasks/11111111-1111-4111-8111-000000000007/pages',
+    'GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments',
+    'GET /api/themes',
+    'GET /api/announcements/banner',
+    'GET /api/alerts',
+    'GET /api/presence',
+    'GET /api/integrations/products',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/sources',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/labels',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/fields',
+    'GET /api/knowledge-base/tasks/11111111-1111-4111-8111-000000000007/pages',
+    'GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/labels',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/fields',
+    'GET /api/knowledge-base/tasks/11111111-1111-4111-8111-000000000007/pages',
+    'GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments',
+    'GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments',
+    'GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments',
+    'GET /api/tasks/11111111-1111-4111-8111-000000000007/attachments',
+    'GET /api/auth/accounts',
+    'GET /api/auth/accounts',
+    'GET /api/announcements/banner',
+    'GET /api/alerts',
+    'GET /api/presence',
+    'GET /api/integrations/products',
+    'GET /api/themes',
+    'GET /api/announcements/banner',
+    'GET /api/alerts',
+    'GET /api/presence',
+    'GET /api/integrations/products',
+    'GET /api/auth/accounts',
+    'GET /api/billing/capability',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/sources',
+    'GET /api/themes',
+    'GET /api/announcements/banner',
+    'GET /api/alerts',
+    'GET /api/presence',
+    'GET /api/auth/accounts',
+    'GET /api/auth/accounts',
+    'GET /api/announcements/banner',
+    'GET /api/alerts',
+    'GET /api/presence',
+    'GET /api/integrations/products',
+    'GET /api/themes',
+    'GET /api/announcements/banner',
+    'GET /api/alerts',
+    'GET /api/presence',
+    'GET /api/integrations/products',
+    'GET /api/auth/accounts',
+    'GET /api/billing/capability',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/boards/11111111-1111-4111-8111-000000000005/types',
+    'GET /api/projects/11111111-1111-4111-8111-000000000002/sources',
+    'GET /api/themes',
+    'GET /api/announcements/banner',
+    'GET /api/alerts',
+    'GET /api/presence',
+    'GET /api/integrations/products',
+    ... 47 more items
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.17.0
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nessie/admin@0.0.0 test:e2e:read-cache: `node e2e/read-cache/run.mjs`
+Exit status 1

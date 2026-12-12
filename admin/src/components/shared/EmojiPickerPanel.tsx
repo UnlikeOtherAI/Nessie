@@ -1,3 +1,4 @@
+import { SkeletonBlock } from '../primitives/Skeleton'
 import { Suspense, lazy, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EmojiClickData, EmojiStyle, SkinTones, Theme } from 'emoji-picker-react'
@@ -70,8 +71,8 @@ export const EmojiPickerPanel = ({
   return (
     <Suspense
       fallback={
-        <div className="flex h-64 items-center justify-center text-sm text-[color:var(--tx3)]">
-          {t('emojiPicker.loading')}
+        <div aria-label={t('emojiPicker.loading')} className="p-3" role="status">
+          <SkeletonBlock className="h-64 w-full" />
         </div>
       }
     >

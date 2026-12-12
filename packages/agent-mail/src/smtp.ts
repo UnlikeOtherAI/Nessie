@@ -5,7 +5,7 @@ import { dialPlain, dialTls, upgradeToTls, type DialOptions, type MailEndpoint }
 import { MailWire } from './wire.js'
 
 /**
- * A minimal SMTP submission client — EHLO, STARTTLS, AUTH, one message.
+ * A minimal SMTP submission client — EHLO, STARTTLS, AUTH, then messages.
  *
  * Hand-written rather than delegated to a mail library for one reason that
  * matters: this connection must be dialled by a just-vetted IP with SNI pinned
@@ -17,7 +17,19 @@ import { MailWire } from './wire.js'
  * SES mailbox uses. Two message builders would drift.
  */
 
+/** The step of the conversation a reply answered: before any message, or one step of handing one over. */
+export type SmtpStage = 'session' | 'mail' | 'rcpt' | 'data' | 'body'
+
 export class SmtpError extends Error {
+  /** The step the server refused; a sender of many messages reads a refusal by where it came. */
+  readonly stage: SmtpStage
+
+  /** The reply's RFC 3463 status (`5.1.1`), when the server sent one that agrees with its code. */
+  readonly enhanced: string | null
+
+  /** The reply as the server wrote it, code first; null when the failure was not a reply. */
+  readonly reply: string | null
+
   constructor(
     message: string,
     readonly code: number | null,
@@ -25,25 +37,52 @@ export class SmtpError extends Error {
     readonly kind: 'auth' | 'protocol' | 'recipient' | 'transient',
     /** Once DATA is accepted, a lost response can no longer safely be retried. */
     readonly deliveryMayHaveStarted = false,
+    answered: { stage?: SmtpStage; enhanced?: string | null; reply?: string | null } = {},
   ) {
     super(message)
     this.name = 'SmtpError'
+    this.stage = answered.stage ?? 'session'
+    this.enhanced = answered.enhanced ?? null
+    this.reply = answered.reply ?? null
   }
 }
 
-type SmtpReply = { code: number; lines: string[] }
+type SmtpReply = { code: number; lines: string[]; original: Buffer | null }
+const MAX_RETAINED_REPLY_BYTES = 8192
 
-const readReply = async (wire: MailWire): Promise<SmtpReply> => {
+/**
+ * RFC 2034: an enhanced status opens the reply text and its class repeats the
+ * reply code's. One that disagrees with the code says nothing reliable.
+ */
+const enhancedStatus = (reply: SmtpReply): string | null => {
+  const status = /^([245])\.\d{1,3}\.\d{1,3}(?=\s|$)/.exec(reply.lines[0] ?? '')
+  return status && status[1] === String(reply.code)[0] ? status[0] : null
+}
+
+const replyText = (reply: SmtpReply): string => `${reply.code} ${reply.lines[0] ?? ''}`.trim()
+
+const answeredAt = (stage: SmtpStage, reply: SmtpReply) =>
+  ({ enhanced: enhancedStatus(reply), reply: replyText(reply), stage })
+
+const readReply = async (wire: MailWire, timeoutMs?: number, retainOriginal = false): Promise<SmtpReply> => {
   const lines: string[] = []
+  const original: Buffer[] = []
+  let byteLength = 0
   for (;;) {
-    const line = await wire.readLine()
+    const bytes = retainOriginal ? await wire.readLineBytes(timeoutMs) : null
+    const line = bytes?.toString('utf8') ?? await wire.readLine(timeoutMs)
+    if (bytes) {
+      byteLength += bytes.length + 2
+      if (byteLength <= MAX_RETAINED_REPLY_BYTES) original.push(bytes, Buffer.from('\r\n'))
+    }
     const code = Number(line.slice(0, 3))
     if (!Number.isInteger(code)) {
       throw new SmtpError('The mail server sent a reply we could not read.', null, 'protocol')
     }
     lines.push(line.slice(4))
     // `250-` continues the reply; `250 ` ends it.
-    if (line[3] !== '-') return { code, lines }
+    if (line[3] !== '-') return { code, lines,
+      original: retainOriginal && byteLength <= MAX_RETAINED_REPLY_BYTES ? Buffer.concat(original, byteLength) : null }
   }
 }
 
@@ -51,13 +90,16 @@ const expect = async (
   wire: MailWire,
   ok: (code: number) => boolean,
   what: string,
+  stage: SmtpStage = 'session',
   deliveryMayHaveStarted = false,
+  timeoutMs?: number,
+  retainOriginal = false,
 ) => {
-  const reply = await readReply(wire)
+  const reply = await readReply(wire, timeoutMs, retainOriginal)
   if (!ok(reply.code)) {
     const kind = reply.code >= 500 ? 'protocol' : 'transient'
     throw new SmtpError(
-      `${what} (${reply.code} ${reply.lines[0] ?? ''})`.trim(), reply.code, kind, deliveryMayHaveStarted,
+      `${what} (${replyText(reply)})`, reply.code, kind, deliveryMayHaveStarted, answeredAt(stage, reply),
     )
   }
   return reply
@@ -68,9 +110,10 @@ const command = async (
   line: string,
   ok: (code: number) => boolean,
   what: string,
+  stage: SmtpStage = 'session',
 ): Promise<SmtpReply> => {
   wire.write(`${line}\r\n`)
-  return expect(wire, ok, what)
+  return expect(wire, ok, what, stage)
 }
 
 const authMechanisms = (reply: SmtpReply): Set<string> => {
@@ -234,9 +277,25 @@ export const runSmtpHandshake = async (
   }
 }
 
-export const sendOverSmtp = async (
+type SmtpMessage = { from: string; recipients: string[]; mime: string }
+
+export type SmtpDeliveryOptions = {
+  /**
+   * How long to wait for the answer to the body, when longer than one read's
+   * deadline. It is the one read whose loss cannot be made good: giving up on
+   * it leaves a message that may have been delivered and can never be resent.
+   */
+  bodyAnswerTimeoutMs?: number
+  /** Actual bytes of the final positive SMTP DATA response, bounded at the wire. */
+  onAccepted?: (original: Buffer, observedAt: Date) => void
+}
+
+/** One mail transaction. `handover.body` turns true the moment the body starts to leave. */
+const transact = async (
   session: SmtpSession,
-  message: { from: string; recipients: string[]; mime: string },
+  message: SmtpMessage,
+  handover: { body: boolean },
+  options: SmtpDeliveryOptions = {},
 ): Promise<void> => {
   const { wire } = session
   const from = envelopeAddress('SMTP sender', message.from)
@@ -246,21 +305,83 @@ export const sendOverSmtp = async (
     `MAIL FROM:<${from}>`,
     (code) => code === 250,
     'The mail server rejected the sender',
+    'mail',
   )
   for (const recipient of recipients) {
     wire.write(`RCPT TO:<${recipient}>\r\n`)
     const reply = await readReply(wire)
     if (reply.code !== 250 && reply.code !== 251) {
       throw new SmtpError(
-        `The mail server rejected ${recipient} (${reply.code} ${reply.lines[0] ?? ''})`.trim(),
+        `The mail server rejected ${recipient} (${replyText(reply)})`,
         reply.code,
         'recipient',
+        false,
+        answeredAt('rcpt', reply),
       )
     }
   }
-  await command(wire, 'DATA', (code) => code === 354, 'The mail server refused the message body')
+  await command(wire, 'DATA', (code) => code === 354, 'The mail server refused the message body', 'data')
+  handover.body = true
   wire.write(`${dotStuff(message.mime)}\r\n.\r\n`)
-  await expect(wire, (code) => code === 250, 'The mail server did not accept the message', true)
+  const accepted = await expect(
+    wire, (code) => code === 250, 'The mail server did not accept the message', 'body', true,
+    options.bodyAnswerTimeoutMs, options.onAccepted !== undefined,
+  )
+  const original = accepted.original
+  if (original && /^(?:250-[^\r\n]*\r\n)*250(?: [^\r\n]*)?\r\n$/.test(original.toString('latin1')))
+    options.onAccepted?.(original, new Date())
+}
+
+export const sendOverSmtp = (session: SmtpSession, message: SmtpMessage,
+  options?: SmtpDeliveryOptions): Promise<void> => transact(session, message, { body: false }, options)
+
+/** What became of one message on a session that carries several. */
+export type SmtpDelivery =
+  | { outcome: 'accepted' }
+  /** The server answered no, so nothing was delivered. `sessionOpen`: it will take the next message. */
+  | { outcome: 'refused'; error: SmtpError; sessionOpen: boolean }
+  /** The body was handed over and no answer was read: delivered or not, nobody here can say. */
+  | { outcome: 'unknown'; error: unknown }
+
+/**
+ * A refused message leaves its transaction half open, and a second `MAIL FROM`
+ * inside one is itself refused. `421` is the server closing the channel
+ * (RFC 5321 section 3.8), so nothing more is asked of it.
+ */
+const sessionSurvives = async (session: SmtpSession, refusal: SmtpError): Promise<boolean> => {
+  if (refusal.code === 421) return false
+  try {
+    await command(session.wire, 'RSET', (code) => code === 250, 'The mail server refused to reset')
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * One message of several over the same session. A reply is an answer, whatever
+ * it says: only silence after the body left is unknown. A connection that
+ * fails before then delivered nothing, and throws.
+ */
+export const deliverOverSmtp = async (
+  session: SmtpSession,
+  message: SmtpMessage,
+  options: SmtpDeliveryOptions = {},
+): Promise<SmtpDelivery> => {
+  const handover = { body: false }
+  try {
+    await transact(session, message, handover, options)
+    return { outcome: 'accepted' }
+  } catch (error) {
+    // Only a 4yz or 5yz is a "no". Anything else where a reply belongs — a
+    // stray 2yz, a line with no code — says nothing about the message, and
+    // after the body it must not be read as "not delivered".
+    if (error instanceof SmtpError && error.code !== null && error.code >= 400 && error.code < 600) {
+      return { error, outcome: 'refused', sessionOpen: await sessionSurvives(session, error) }
+    }
+    if (handover.body) return { error, outcome: 'unknown' }
+    throw error
+  }
 }
 
 export const closeSmtpSession = (session: SmtpSession): void => {

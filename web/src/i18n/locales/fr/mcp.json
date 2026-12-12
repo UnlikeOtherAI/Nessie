@@ -1,0 +1,441 @@
+{
+  "whatIs": {
+    "heading": "Ce qu’est MCP",
+    "body": "Le Model Context Protocol est une convention ouverte et simple pour décrire des outils à un modèle de langage et les appeler. Un serveur déclare ce qu’il sait faire — une liste d’outils nommés, chacun avec un schéma JSON pour ses arguments — et un client découvre cette liste et les invoque pour le compte du modèle. Il est volontairement sobre : l’intérêt est qu’une intégration écrite une seule fois fonctionne avec chaque modèle et chaque produit qui le parle."
+  },
+  "bothSides": {
+    "heading": "Nessie se trouve des deux côtés",
+    "intro": "Il vaut la peine d’être précis, car les deux moitiés se confondent facilement, et elles vivent sur des chemins volontairement différents.",
+    "items": [
+      "<strong>Sortant.</strong> Nessie est un <em>client</em> MCP. Vous connectez des serveurs exploités par d’autres, et les outils qu’ils exposent deviennent des outils que vos agents peuvent utiliser. La surface de gestion est <code>/api/v1/integrations/mcp/*</code>.",
+      "<strong>Entrant.</strong> Nessie est aussi un <em>serveur</em> MCP. Un agent qui tourne ailleurs — Claude Code ou Codex sur l’ordinateur d’un développeur — peut agir sur vos tableaux et vos documents. Ce point d’entrée est <code>POST /mcp</code>, en dehors de <code>/api</code> à dessein, afin que les deux sens opposés ne soient pas séparés d’un seul segment de chemin."
+    ]
+  },
+  "connectService": {
+    "title": "Connecter un service dans Apps",
+    "steps": [
+      "Ouvrez <strong>Apps › Boutique publique</strong> et recherchez le service. Si un fournisseur de confiance vous a fourni une adresse MCP distante, choisissez <strong>Ajouter une application personnalisée</strong>, collez l'URL HTTPS dans <strong>Adresse de l'application</strong> et sélectionnez <strong>Ajouter l'application</strong>.",
+      "Sur la liste des applications, choisissez <strong>Connecter pour vous</strong> pour l'utiliser dans vos propres conversations. Si l'application propose <strong>Connecter pour un projet ou un canal</strong>, choisissez-le pour configurer une connexion pour ce projet ou ce canal.",
+      "Examinez la connexion et terminez la connexion du fournisseur. Si l'application demande une clé, choisissez <strong>Ajouter la clé</strong> et saisissez-la dans <strong>Clé API ou jeton</strong>. Nessie la stocke chiffrée et ne l'affiche pas à nouveau.",
+      "Pour une connexion de projet ou de canal, utilisez <strong>Agents avec accès</strong> pour choisir quels agents peuvent l'utiliser."
+    ]
+  },
+  "reconnectService": {
+    "title": "Réparer ou déconnecter un service",
+    "items": [
+      "Si la fenêtre du fournisseur a été bloquée, sélectionnez <strong>Ouvrir la connexion ↗</strong> dans la boîte de dialogue de connexion. Connectez-vous avec le compte que vous vouliez connecter.",
+      "Si la connexion indique <strong>Nécessite une reconnexion</strong>, ouvrez-la sur la page de l'application et sélectionnez <strong>Reconnecter</strong>. Terminez la connexion du fournisseur ou fournissez une nouvelle clé si demandé.",
+      "Pour arrêter l'utilisation future du compte via l'application, ouvrez la connexion et choisissez <strong>Déconnecter</strong>."
+    ]
+  },
+  "outbound": {
+    "heading": "Connecter un serveur MCP à Nessie",
+    "objects": {
+      "heading": "Entrées du catalogue et instances",
+      "intro": "Il existe deux objets, et la distinction compte :",
+      "items": [
+        "Une <strong>entrée du catalogue</strong> est la définition d’un serveur — son nom, son transport, sa manière de s’authentifier. Elle est écrite une fois et peut être partagée.",
+        "Une <strong>instance</strong> est cette entrée installée à un périmètre donné, avec les identifiants qui permettent de l’atteindre. Vous pouvez connecter autant d’instances que nécessaire pour n’importe quelle application — entre différentes équipes ou au sein d’une même audience."
+      ],
+      "appStore": "Ouvrez <strong>Apps</strong> pour trouver une liste et gérer ses connexions. Les opérateurs peuvent lire les entrées et les instances sous-jacentes à <code>/api/v1/integrations/mcp/catalog</code> et <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Si un serveur ne figure pas encore dans le catalogue, <code>POST /api/v1/integrations/mcp/discover</code> prend une URL et renvoie ce que le serveur dit de lui-même, et <code>POST /api/v1/integrations/mcp/library/import</code> importe une entrée depuis la bibliothèque publique de serveurs. Une première connexion peut aussi être créée directement à partir d’une URL avec <code>POST /api/v1/integrations/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Transports",
+      "http": "Nessie se connecte aux serveurs distants en HTTP. Deux transports fonctionnent : HTTP en flux continu (le transport MCP actuel) et l’ancien transport HTTP+SSE. Choisissez <code>http</code>, sauf si le serveur ne propose que <code>sse</code>.",
+      "stdio": "<strong>Le transport <code>stdio</code> est refusé pour les connecteurs que vous créez.</strong> stdio signifie que le serveur MCP est un processus local lancé par l’hôte, et exécuter des programmes arbitraires à l’intérieur du serveur Nessie n’est pas quelque chose qu’un opérateur peut examiner de façon significative. Les serveurs publiés uniquement comme paquet à exécuter localement sont écartés des imports de bibliothèque pour la même raison. Une valeur <code>ws</code> existe dans le champ de protocole et n’est pas implémentée : une connexion qui l’utilise échoue lorsque Nessie tente de l’ouvrir."
+    },
+    "authentication": {
+      "heading": "Comment Nessie s’authentifie auprès du serveur",
+      "methods": "Une entrée du catalogue déclare l’une de cinq méthodes : <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> ou <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> consiste à injecter un en-tête, et l’entrée indique lequel et avec quel préfixe — ainsi, <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> et <code>X-Auth-Token: Token …</code> correspondent à la même méthode, configurée différemment. La clé elle-même est collée une seule fois avec <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> et n’est plus jamais lisible ensuite ; aucune réponse des routes d’instance ne contient de référence à un identifiant.",
+      "oauth": "<code>oauth2</code> existe sous deux formes. Un serveur aux points de terminaison fixes les y déclare dans son entrée du catalogue. Un serveur qui publie des métadonnées standard n’a rien à configurer : Nessie lit les documents de ressource protégée et de serveur d’autorisation, et se crée lui-même un client par l’enregistrement dynamique de client, ou par le document de métadonnées d’identifiant client qu’il publie à son propre chemin well-known. Dans les deux cas, la poignée de main est <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, suivie de la redirection du fournisseur vers <code>GET /api/mcp/oauth/callback</code>. Le jeton d’état est à usage unique, conservé en base et valable dix minutes, et PKCE est toujours utilisé.",
+      "personal": "Une règle surprend : même un propriétaire d’organisation ne peut pas attacher à quelqu’un d’autre un jeton personnel ou OAuth. Un identifiant partagé n’est possible que pour une entrée à clé d’API validée comme telle ; tout le reste est refusé. Un identifiant qui appartient à une personne reste un identifiant qui appartient à cette personne."
+    },
+    "credentials": {
+      "heading": "Où vivent les identifiants",
+      "body": "Les secrets des connecteurs et les ensembles de jetons OAuth sont stockés dans votre propre base Postgres, dans des enveloppes AES-256-GCM liées à leur finalité, sous l’anneau de clés de chiffrement du déploiement, versionné indépendamment, et ne sont adressés que par des références opaques <code>secret_*</code>. Ils ne se trouvent délibérément <em>pas</em> dans le coffre de secrets externe qui conserve les autres secrets de Nessie. Un déploiement de production dont le magasin chiffré n’est pas configuré refuse de démarrer, plutôt que de réaliser une poignée de main OAuth qu’il laisserait ensuite tomber."
+    },
+    "reach": {
+      "heading": "Jusqu’où une connexion atteint",
+      "scopes": "Une instance est installée à l’un de six périmètres : <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> ou <code>user</code>. Ce périmètre est un plafond strict quant aux exécutions qui peuvent l’utiliser, et les octrois ne peuvent que le restreindre davantage, jamais l’élargir — ainsi, un connecteur installé avec votre propre compte ne peut pas discrètement devenir un connecteur à l’échelle de l’organisation.",
+      "who": "Qui peut installer à quel endroit suit la même logique : les propriétaires et administrateurs de l’organisation gèrent les installations à n’importe quel périmètre ; chacun d’autres installe les connecteurs à son propre périmètre <code>user</code>, et peut voir les installations partagées qu’il est habilité à atteindre."
+    },
+    "tools": {
+      "heading": "Donner un outil à un agent",
+      "projection": "Connecter un serveur ne remet ses outils à personne. Lorsqu’une instance est installée, Nessie la sonde et projette chaque outil qu’elle annonce dans le registre des outils, que l’administration affiche à <code>/admin/advanced/tools</code> — outils intégrés, outils MCP, outils de lots et outils d’ordinateur réunis dans une seule liste, chacun avec sa source et son statut.",
+      "status": "Un outil projeté a l’un de trois statuts : <code>active</code>, <code>pending_review</code> ou <code>disabled</code>. Les outils issus d’une installation de périmètre partagé arrivent en <code>pending_review</code> et doivent être approuvés sur cette page avant qu’un agent ne les voie ; les outils issus de votre propre installation de périmètre <code>user</code> sont actifs immédiatement, car la seule personne concernée est vous. La relecture est récurrente, et non une formalité ponctuelle : si une sonde ultérieure constate que la description ou le schéma d’un outil a dérivé, il repasse en <code>pending_review</code> et n’est plus proposé tant que quelqu’un n’a pas examiné la modification.",
+      "whoMayCall": "Les agents qui peuvent ensuite appeler un outil actif sont déterminés de deux façons :",
+      "callItems": [
+        "Une connexion créée depuis la boutique d’applications <strong>exige un octroi explicite</strong>. Un agent n’obtient l’outil que lorsqu’un octroi le nomme, et l’octroi est vérifié par rapport à l’empreinte actuelle de l’outil ; un outil modifié exige donc une nouvelle décision.",
+        "Sinon, l’outil est activé par défaut pour les agents à portée de son périmètre, et les agents individuels sont désactivés dans le panneau de détail de l’outil."
+      ],
+      "grants": "Un octroi nomme exactement un mandant — un rôle ou un agent, jamais les deux — et un refus l’emporte sur une autorisation. Pour une connexion de périmètre <code>user</code>, la question ne se pose pas : tout agent avec lequel cette personne parle peut l’utiliser, et une désactivation explicite est la seule chose qui le retient.",
+      "wrongPlace": "Un point facile à chercher au mauvais endroit : <code>/settings/accounts</code> dans l’administration concerne les <em>comptes connectés</em> — Slack, les boîtes de messagerie, les abonnements aux modèles et les liens OAuth vers Linear, Jira, GitHub et Trello qui alimentent les tableaux externes. Les connecteurs MCP se trouvent à <code>/admin/apps</code>, et les outils qu’ils produisent à <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Barrières d’approbation sur les appels d’outils",
+      "body": "Certains appels d’outils s’arrêtent et attendent une personne. Lorsque c’est le cas, l’exécution n’échoue pas : l’invocation est figée — le nom de l’outil, une empreinte de ses arguments et assez d’état pour reprendre — et une demande d’approbation apparaît dans <code>/api/v1/workflows/approvals</code>, pour qu’une personne y réponde. La reprise est idempotente, de sorte qu’une approbation dupliquée ne peut pas exécuter l’appel deux fois. La personne qui décide voit un résumé borné de ce qui est demandé ; les arguments exacts et l’exécution d’origine restent côté serveur.",
+      "intro": "Il existe deux barrières distinctes, et elles se configurent différemment.",
+      "items": [
+        "<strong>Les barrières structurelles</strong> sont une propriété de certains outils intégrés et ne sont pas configurables. L’envoi de courrier depuis la boîte d’un agent ou depuis une boîte connectée, l’envoi d’un brouillon Gmail, la déconnexion d’un compte de messagerie, la création, la modification ou l’annulation d’un événement de calendrier, et une action de navigateur qui écrirait sur un site où le navigateur n’est pas connecté, sont tous soumis à cette barrière. Elles disposent d’une fenêtre de 24 heures pour recevoir une réponse, au lieu des 30 minutes habituelles.",
+        "<strong>Les barrières de politique</strong> proviennent des règles de politique portant sur le couple <code>tool</code>/<code>invoke</code>. Une règle qui autorise une invocation peut porter <code>requiresApproval</code> ; sans approbation vérifiée, l’évaluation renvoie <code>APPROVAL_REQUIRED</code> au lieu d’exécuter. Les règles sont évaluées en refus d’abord et ordonnées par périmètre."
+      ],
+      "gap": "Quel écran d’administration rédige une règle de politique <code>requiresApproval</code> pour un outil — le modèle de données et l’application sont tous deux en place, mais nous n’avons pas pu confirmer l’écran qui écrit une telle règle."
+    }
+  },
+  "officialConnectors": {
+    "heading": "Connecteurs officiels",
+    "intro": "Nessie propose des connecteurs officiels pour certains services. Vous pouvez les trouver et les gérer dans <strong>Apps</strong> ; ces étapes concernent Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business et Google Ads.",
+    "supported": {
+      "heading": "Toutes les applications prises en charge par Nessie",
+      "body": "Ouvrez <strong>Apps</strong> et choisissez <strong>Vérifiée par Nessie</strong>. Sous <strong>Toutes les applications prises en charge par Nessie</strong>, vous pouvez rechercher chaque service que Nessie connecte ; <strong>Charger la suite</strong> affiche le reste de la liste. <strong>Créée par Nessie</strong> désigne une application que Nessie exécute lui-même, <strong>Intégrée à Nessie</strong> l’un des connecteurs propres à Nessie et <strong>Vérifiée par Nessie</strong> le connecteur propre d’un éditeur : Nessie a vérifié que l’éditeur le publie et comment vous vous connectez, mais ne l’a pas essayé avec un vrai compte.",
+      "audience": "Lorsque vous connectez une application, choisissez qui peut utiliser le compte. La sélection personnalisée permet d’ajouter des personnes, des projets ou tous les projets. Vous pouvez modifier cet accès dans l’onglet Comptes de l’application.",
+      "accounts": "Toute application peut contenir autant de comptes connectés que nécessaire, même au sein d’une même audience. Saisissez un libellé de compte facultatif lors de la connexion — par exemple Test ou Production — ou modifiez-le plus tard via Modifier l’audience. Pour Odoo, Google Analytics, Stripe et Fermentea, chaque compte dispose également d’un commutateur <strong>Outils de base</strong> et <strong>Tous les outils</strong> sous <strong>Comptes</strong> : le premier donne aux agents les outils du quotidien, le second ajoute toutes les opérations que documente le service.",
+      "required": "Chaque membre connecte un compte personnel à chaque application obligatoire. Les administrateurs d’équipe peuvent imposer une application à leur équipe. Les administrateurs de l’organisation peuvent aussi l’imposer à toute l’organisation ou à un projet. À la connexion ou après avoir actualisé la page, choisissez Connecter à côté de chaque application obligatoire. Les numéros de priorité les plus bas apparaissent en premier."
+    },
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Les agents peuvent lire, créer, modifier et supprimer des enregistrements Odoo selon les droits de votre compte. Vous approuvez chaque modification.",
+      "where": "Ouvrez <strong>Apps</strong>, repérez l’étagère <strong>Vérifiée par Nessie</strong>, puis sélectionnez <strong>Odoo</strong>. Consultez les détails, choisissez qui peut utiliser la connexion, puis confirmez <strong>Connecter Odoo</strong>.",
+      "before": "Utilisez Odoo 19 ou une version ultérieure avec accès à l’API externe. Odoo Online nécessite un forfait Custom. Créez une clé API dans <strong>Preferences → Account Security → New API Key</strong>. Consultez le <odooApi>guide Odoo de l’API JSON-2 externe</odooApi>. Munissez-vous de l’adresse HTTPS de votre site Odoo. Ajoutez le nom de la base de données uniquement si votre serveur le demande.",
+      "steps": [
+        "Sélectionnez <strong>Ajouter la clé</strong>.",
+        "Pour une connexion de projet ou de canal, choisissez <strong>Clé partagée</strong> afin que les agents autorisés puissent l’utiliser. Une <strong>Clé personnelle</strong> ne fonctionne que dans les exécutions effectuées en votre nom. Saisissez l’adresse HTTPS de votre site Odoo, le nom de la base de données si nécessaire et la clé API, puis sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Une fois la connexion vérifiée par Nessie, elle est prête pour le public choisi."
+      ],
+      "goodToKnow": "Saisissez la clé API uniquement dans le champ masqué, jamais dans une conversation. Dans <strong>Comptes</strong>, vous pouvez reconnecter, actualiser ou déconnecter le compte. Une connexion personnelle est accessible aux agents de vos exécutions, sauf si l’accès leur est refusé. Pour une connexion de projet ou de canal, accordez l’accès à chaque agent dans <strong>Agents autorisés</strong>."
+    },
+    "google": {
+      "heading": "Google : Gmail, Agenda, Drive, Docs, Sheets et Slides",
+      "purpose": "Connectez votre compte Google pour que les agents avec qui vous échangez puissent travailler avec votre Gmail, Google Agenda, Meet, vos contacts, Drive, Docs, Sheets et Slides. Vous choisissez chaque autorisation, et les agents n’utilisent votre compte que dans vos propres conversations.",
+      "where": "Dans vos paramètres, sélectionnez <strong>Google</strong>. Dans <strong>Applications</strong>, Gmail, Google Drive, Google Docs, Google Sheets et Google Slides y mènent aussi : sélectionnez <strong>Connecter</strong>, puis <strong>Gérer les services Google</strong>.",
+      "before": "Utilisez votre propre compte Google. Dans une organisation Google Workspace, votre administrateur décide des autorisations que chacun peut accorder.",
+      "steps": [
+        "Sous <strong>Autorisations</strong>, activez ce que les agents peuvent faire, par exemple <strong>Trouver et lire vos fichiers Google Drive</strong>, <strong>Créer des Google Docs et y ajouter du texte</strong> ou <strong>Ajouter et modifier des lignes dans vos Google Sheets</strong>.",
+        "Sélectionnez <strong>Accorder les autorisations sélectionnées</strong>, ou <strong>Accorder toutes les autorisations</strong> pour toute la liste.",
+        "Approuvez les autorisations sur l’écran de consentement de Google. Vous revenez dans Nessie, où votre compte apparaît.",
+        "Pour ajouter une autorisation plus tard, ouvrez le compte et sélectionnez <strong>Autoriser</strong> à côté. Pour en arrêter une sans déconnecter le compte, sélectionnez <strong>Bloquer</strong>."
+      ],
+      "goodToKnow": "Les agents agissent en votre nom et ne voient que ce que votre compte Google peut ouvrir. Avant qu’un agent crée un document Google, y ajoute du texte ou modifie une feuille Google, Nessie vous montre le texte exact ou chaque cellule et attend votre accord. Les agents ne modifient, ne déplacent, ne partagent et ne suppriment aucun fichier dans Drive. Si un agent a besoin d’une autorisation que vous n’avez pas accordée, il place un bouton vers vos paramètres Google dans votre conversation avec votre Assistant personnel. Une autorisation marquée <strong>Pas encore disponible</strong> n’est pas encore activée sur votre installation Nessie ; la personne qui la gère peut l’activer."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Consultez les rapports GA4 et gérez les propriétés, les flux de données, les événements clés et les définitions personnalisées.",
+      "where": "Ouvrez <strong>Apps</strong>, repérez l’étagère <strong>Vérifiée par Nessie</strong>, puis sélectionnez <strong>Google Analytics</strong>. Consultez les détails, choisissez qui peut utiliser la connexion, puis confirmez <strong>Connecter Google Analytics</strong>.",
+      "before": "Connectez-vous avec un compte Google autorisé à lire les propriétés GA4 dont vous avez besoin. Si la connexion n’est pas disponible, demandez à votre administrateur Nessie de configurer le connecteur Google Analytics.",
+      "steps": [
+        "Connectez-vous à Google et vérifiez les autorisations. Reconnectez un compte en lecture seule pour autoriser les modifications.",
+        "Une fois la connexion vérifiée par Nessie, elle est prête pour le public choisi."
+      ],
+      "goodToKnow": "Dans <strong>Comptes</strong>, vous pouvez actualiser l’accès ou la déconnecter. Une connexion personnelle est accessible aux agents de vos exécutions, sauf si l’accès leur est refusé. Pour une connexion de projet ou de canal, accordez l’accès à chaque agent dans <strong>Agents autorisés</strong>. Une connexion de projet ou de canal ne partage pas votre compte Google connecté ; chaque personne dont les exécutions l’utilisent doit connecter son propre compte Google."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Connectez une clé API Brave Search pour qu’un agent puisse chercher sur le web, dans l’actualité et dans les images. La connexion lit uniquement des résultats de recherche.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Brave Search. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Créez une clé API dans le tableau de bord Brave Search API. Chaque recherche, y compris la vérification de la connexion, est décomptée de votre forfait Brave.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Pour une connexion de projet ou de canal, choisissez <strong>Clé partagée</strong> afin que les agents autorisés puissent l’utiliser. Une <strong>Clé personnelle</strong> ne fonctionne que dans les exécutions faites en votre nom. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Brave Search. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Saisissez la clé uniquement dans le formulaire masqué, jamais dans une conversation. Les agents avec qui vous parlez peuvent utiliser une connexion personnelle dans vos conversations, sauf si l’accès leur est refusé. Une connexion de projet ou de canal n’est utilisable que par les agents qui y travaillent, après autorisation dans <strong>Agents autorisés</strong>. Dans <strong>Comptes</strong>, vous pouvez reconnecter, actualiser ou déconnecter le compte."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Connectez un bot Discord pour qu’un agent puisse lister les serveurs et les canaux que le bot voit, lire les messages récents et publier des messages en tant que bot.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Discord. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans le Discord Developer Portal, créez une application avec un bot et copiez le jeton du bot. Invitez le bot sur votre serveur avec l’autorisation de voir les canaux, de lire l’historique des messages et d’envoyer des messages. Pour lire le texte des messages, activez le Message Content intent du bot.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Pour une connexion de projet ou de canal, choisissez <strong>Clé partagée</strong> afin que les agents autorisés puissent l’utiliser. Une <strong>Clé personnelle</strong> ne fonctionne que dans les exécutions faites en votre nom. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Discord. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Avant de publier un message, l’agent vous le demande dans la conversation, et le message n’est publié qu’après votre approbation. Cela s’applique quels que soient les réglages d’approbation de l’agent. Saisissez la clé uniquement dans le formulaire masqué, jamais dans une conversation. Les agents avec qui vous parlez peuvent utiliser une connexion personnelle dans vos conversations, sauf si l’accès leur est refusé. Une connexion de projet ou de canal n’est utilisable que par les agents qui y travaillent, après autorisation dans <strong>Agents autorisés</strong>. Dans <strong>Comptes</strong>, vous pouvez reconnecter, actualiser ou déconnecter le compte."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Connectez un compte Freshdesk pour qu’un agent puisse lire les tickets, leurs conversations et les contacts, répondre aux clients et ajouter des notes privées.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Freshdesk. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Préparez votre sous-domaine Freshdesk : la première partie de votre adresse, par exemple yourcompany dans yourcompany.freshdesk.com. Copiez votre clé API depuis les paramètres de votre profil Freshdesk. L’agent travaille avec les autorisations de l’utilisateur Freshdesk dont vous utilisez la clé.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Saisissez votre <strong>Sous-domaine Freshdesk</strong>. Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Freshdesk. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant de répondre à un client ou d’ajouter une note, et rien n’est envoyé tant que vous n’avez pas approuvé. Une clé Freshdesk est personnelle : sur une connexion de projet ou de canal, chaque personne ajoute la sienne. Saisissez la clé uniquement dans le formulaire masqué, jamais dans une conversation."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Connectez un compte Zendesk pour qu’un agent puisse lire et rechercher les tickets, leurs commentaires et les utilisateurs, et ajouter à un ticket une réponse publique ou une note interne.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Zendesk. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Préparez votre sous-domaine Zendesk : la première partie de votre adresse, par exemple yourcompany dans yourcompany.zendesk.com. Zendesk vous connecte avec OAuth. Si Nessie demande votre propre client OAuth, un administrateur Zendesk le crée dans Admin Center, sous Apps and integrations → APIs → OAuth clients, avec l’adresse de redirection affichée par Nessie.",
+      "steps": [
+        "Saisissez votre <strong>Sous-domaine Zendesk</strong> et choisissez <strong>Connecter Zendesk</strong>.",
+        "Connectez-vous à Zendesk dans la fenêtre qui s’ouvre et autorisez l’accès. Quand Zendesk vous renvoie, la connexion est prête.",
+        "Si Nessie a besoin de votre propre client OAuth, connectez-vous plutôt depuis une conversation : quand un agent propose Zendesk, choisissez <strong>Connecter Zendesk</strong>, saisissez le sous-domaine, choisissez <strong>Continuer vers la connexion à Zendesk</strong>, puis saisissez l’identifiant et le secret de votre client."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’ajouter un commentaire, et rien n’est envoyé tant que vous n’avez pas approuvé. L’agent travaille avec les autorisations de l’utilisateur Zendesk connecté. Dans <strong>Comptes</strong>, vous pouvez reconnecter ou déconnecter le compte."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Connectez un bot Telegram pour qu’un agent puisse lire les messages que les gens envoient au bot, consulter une discussion et envoyer des messages en tant que bot.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Telegram. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans Telegram, ouvrez @BotFather, créez un bot avec /newbot et copiez le jeton fourni. Ajoutez le bot aux groupes ou canaux où il doit travailler. Nessie lit les mises à jour en attente du bot : le bot ne doit donc pas avoir de webhook.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Telegram. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’envoyer un message, et rien n’est envoyé tant que vous n’avez pas approuvé. Telegram conserve les mises à jour d’un bot pendant 24 heures, et les lire ne les marque pas comme traitées. Un jeton de bot est personnel : sur une connexion de projet ou de canal, chaque personne ajoute le sien. Saisissez le jeton uniquement dans le formulaire masqué, jamais dans une conversation."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Connectez WordPress.com pour qu’un agent puisse lire les articles et les pages de vos sites, rédiger de nouveaux brouillons et publier un brouillon.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez WordPress.com. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Connectez-vous avec le compte WordPress.com qui gère le site. Les sites reliés à WordPress.com par Jetpack fonctionnent aussi ; un site auto-hébergé sans Jetpack, non.",
+      "steps": [
+        "Choisissez <strong>Connecter WordPress.com</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "Un agent peut enregistrer un brouillon sans demander, car personne ne le voit avant sa publication. Avant de publier, il vous demande dans la conversation, et rien n’est publié tant que vous n’avez pas approuvé."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Connectez une boutique WooCommerce pour qu’un agent puisse lire les commandes, leurs notes, les produits et les clients, et ajouter une note à une commande.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez WooCommerce. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans WordPress, ouvrez votre profil utilisateur et créez un mot de passe d’application. Préparez le domaine de votre boutique, par exemple shop.example.com, et votre nom d’utilisateur WordPress. L’agent travaille avec les droits de cet utilisateur.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Saisissez <strong>Domaine de la boutique</strong> et <strong>Nom d’utilisateur WooCommerce</strong>. Collez le mot de passe d’application dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à WooCommerce. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’ajouter une note, et rien n’est ajouté tant que vous n’avez pas approuvé. WooCommerce envoie au client, par e-mail, une note qui lui est destinée. Le mot de passe est personnel : sur une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "shopifyAdmin": "Dans Apps, ouvrez Shopify Admin et connectez-le pour vous. Dans le Shopify Dev Dashboard, publiez l’application de votre organisation avec les autorisations nécessaires et installez-la sur votre boutique. Saisissez dans Nessie le sous-domaine de la boutique, l’identifiant client et le secret client. Demandez à votre agent de vérifier ses accès ou de consulter les données. Approuvez chaque modification dans la conversation.",
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Connectez une boutique Shopify pour qu’un agent puisse lire les commandes, les produits et les clients, et remplacer la note d’une commande.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Shopify. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Préparez le sous-domaine de votre boutique : la partie avant .myshopify.com. Tant que Nessie n’a pas sa propre app Shopify, le propriétaire de la boutique crée une app dans le Shopify Dev Dashboard avec l’adresse de redirection affichée par Nessie, puis saisit son ID client et son secret quand un agent propose Shopify dans une conversation.",
+      "steps": [
+        "Saisissez votre <strong>Sous-domaine Shopify</strong> et choisissez <strong>Connecter Shopify</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant de modifier la note d’une commande, et rien ne change tant que vous n’avez pas approuvé. La nouvelle note remplace l’ancienne."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Connectez Square pour qu’un agent puisse lire vos points de vente, paiements, commandes, clients et factures, créer une commande et préparer un brouillon de facture pour celle-ci.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Square. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans la Square Developer Console, ouvrez votre application, choisissez Production et copiez son jeton d’accès. Le jeton donne accès à tout votre compte Square.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Square. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant de créer une commande. Il peut préparer un brouillon de facture sans demander, car Square n’envoie rien au client tant que vous n’avez pas publié la facture dans Square. Le jeton est personnel : sur une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Connectez QuickBooks Online pour qu’un agent puisse rechercher des clients, des factures, des factures fournisseurs et d’autres enregistrements, produire le compte de résultat, le bilan et le tableau des flux de trésorerie, et créer une facture.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez QuickBooks Online. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Préparez votre ID d’entreprise QuickBooks ; QuickBooks l’affiche dans les paramètres du compte de votre entreprise. Tant que Nessie n’a pas sa propre app Intuit, utilisez une app du portail Intuit Developer avec l’adresse de redirection affichée par Nessie.",
+      "steps": [
+        "Saisissez votre <strong>ID d’entreprise QuickBooks Online</strong> et choisissez <strong>Connecter QuickBooks Online</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "QuickBooks n’a pas de brouillons de facture : une facture approuvée entre directement dans votre comptabilité. Un agent vous demande dans la conversation avant d’en créer une, et Nessie ne l’envoie jamais par e-mail."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Connectez Mailchimp pour qu’un agent puisse lire vos audiences, vos contacts et les résultats de vos campagnes, et ajouter un contact à une audience.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Mailchimp. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Créez une clé d’API dans la section API Keys de votre compte Mailchimp. La clé donne accès à tout votre compte Mailchimp.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Mailchimp. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’ajouter un contact, et rien n’est ajouté tant que vous n’avez pas approuvé. Un contact ajouté comme pending reçoit un e-mail de Mailchimp pour confirmer. La clé est personnelle : sur une connexion de projet ou de canal, chaque personne ajoute la sienne."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Connectez Vercel pour qu’un agent puisse lire vos équipes, projets, déploiements et journaux de build, et redéployer un déploiement existant.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Vercel. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Créez un jeton d’accès dans les paramètres de votre compte Vercel, avec accès aux équipes que l’agent doit voir.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Vercel. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant de redéployer, et rien n’est construit tant que vous n’avez pas approuvé. Un redéploiement en production change ce que voient vos visiteurs. Le jeton est personnel : sur une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Connectez BambooHR pour qu’un agent puisse lire l’annuaire de votre entreprise, les informations d’un employé, les demandes d’absence et les personnes absentes.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez BambooHR. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Préparez le domaine de votre entreprise : la partie avant .bamboohr.com dans votre adresse BambooHR. Pour créer une clé d’API, sélectionnez votre nom dans BambooHR et choisissez API Keys. L’agent ne voit que ce que cet utilisateur peut voir.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Saisissez votre <strong>Sous-domaine BambooHR</strong>. Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à BambooHR. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "La connexion ne fait que lire : les agents ne peuvent rien modifier dans BambooHR. La clé est personnelle : sur une connexion de projet ou de canal, chaque personne ajoute la sienne."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Connectez LinkedIn pour qu’un agent puisse lire les pages d’entreprise que vous gérez et leurs publications, et publier un post.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez LinkedIn. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Connectez-vous avec le compte LinkedIn qui gère les pages. LinkedIn doit approuver l’app avec laquelle Nessie se connecte avant d’autoriser l’accès aux pages ; d’ici là, LinkedIn refuse la connexion.",
+      "steps": [
+        "Choisissez <strong>Connecter LinkedIn</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant de publier un post, et rien n’est publié tant que vous n’avez pas approuvé. LinkedIn n’a pas de brouillons : un post approuvé est public immédiatement."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Connectez votre propre compte Slack pour que les agents avec qui vous parlez puissent rechercher les messages Slack que Nessie importe pour vous, lire des fils entiers et publier en votre nom une fois que vous approuvez.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Slack. Son bouton Connecter ouvre la page Slack, où vous vous connectez.",
+      "before": "Chaque personne connecte son propre compte Slack. Un administrateur de l’espace de travail Slack devra peut-être d’abord autoriser l’app Slack de Nessie.",
+      "steps": [
+        "Choisissez <strong>Connecter Slack</strong>, connectez-vous à Slack dans la fenêtre qui s’ouvre et autorisez l’accès.",
+        "Dans <strong>Comptes</strong>, ouvrez le compte Slack et activez chaque canal ou message direct que Nessie doit importer. Les canaux sont activés au départ, les messages directs désactivés."
+      ],
+      "goodToKnow": "Les agents ne lisent que ce que Nessie a importé, et seulement quand vous le demandez ou selon une planification que vous avez créée. Votre assistant personnel peut s’en servir tout de suite ; un autre agent doit avoir ses outils Slack activés. Avant de publier en votre nom, un agent vous montre le texte exact, et rien n’est publié tant que vous n’avez pas approuvé. Un compte connecté avant l’arrivée de la publication doit d’abord être reconnecté. Les agents ne peuvent ni réagir, ni modifier, ni supprimer quoi que ce soit dans Slack. La publication doit d’abord être activée par l’opérateur de Nessie ; d’ici là, la page Slack indique qu’elle n’est pas encore disponible."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Connectez votre propre compte Twilio pour qu’un agent puisse lire ses messages, appels et numéros de téléphone, envoyer un SMS et passer un appel.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Twilio. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans la Twilio Console, copiez l’Account SID et l’Auth Token depuis le tableau de bord de votre compte. Le jeton donne accès à tout votre compte Twilio.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Saisissez l’Account SID, qui commence par AC, dans <strong>ID de compte Twilio</strong>. Collez l’Auth Token dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Twilio. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’envoyer un SMS ou de passer un appel, et rien ne part tant que vous n’avez pas approuvé. Twilio facture chacun à votre compte. Un appel suit les instructions TwiML à l’adresse que l’agent indique. Les numéros de téléphone des agents de Nessie n’utilisent pas ce compte. Le jeton est personnel : pour une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Connectez un numéro WhatsApp Business via la Cloud API de Meta pour qu’un agent puisse lire les informations du numéro et vos modèles de messages, et envoyer des messages WhatsApp.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez WhatsApp Business. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans Meta Business Settings, créez un utilisateur système pour votre compte WhatsApp Business et générez son jeton avec les autorisations whatsapp_business_messaging et whatsapp_business_management. Copiez l’ID du numéro de téléphone et l’ID du compte WhatsApp Business depuis la page WhatsApp API Setup de votre app.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Saisissez les deux ID dans <strong>ID du numéro de téléphone WhatsApp Business</strong> et <strong>ID de compte WhatsApp Business</strong>. Collez le jeton dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Meta. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’envoyer un message, et rien ne part tant que vous n’avez pas approuvé. Un modèle approuvé peut être envoyé à tout moment ; un texte libre n’arrive à quelqu’un que dans les 24 heures qui suivent son dernier message. Meta facture les messages à votre compte. Cela n’ajoute pas WhatsApp à <strong>Clients</strong>, où il n’est pas encore disponible. Le jeton est personnel : pour une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Connectez Google Ads pour qu’un agent puisse lister les comptes publicitaires auxquels vous avez accès et rendre compte des campagnes, mots clés, budgets et de leurs résultats. La connexion ne fait que lire.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Google Ads. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Connectez-vous avec le compte Google qui gère vos annonces. Si vous accédez au compte via un compte administrateur, saisissez d’abord son ID à 10 chiffres dans <strong>ID du compte administrateur Google Ads</strong>. Google ne répond pour de vrais comptes publicitaires que si le projet Google derrière la connexion de Nessie a un accès Explorer ou supérieur à la Google Ads API.",
+      "steps": [
+        "Choisissez <strong>Connecter Google Ads</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "Les agents ne peuvent modifier ni une campagne, ni une enchère, ni un budget, et Google applique les autorisations du compte connecté. Précisez les dates et les campagnes voulues, par exemple les clics et le coût par campagne sur les 30 derniers jours."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Dans Applications, ouvrez Stripe et ajoutez une clé restreinte. Pour en créer une dans Stripe, ouvrez <strong>Developers → API keys → Create secret key</strong>, choisissez <strong>Sharing with a third-party service</strong> et définissez ses droits. Nessie demande votre accord pour chaque modification, y compris les remboursements. Avec une clé de production, Nessie ne fait que lire ; utilisez donc une clé de test pour les modifications."
+    }
+  },
+  "inbound": {
+    "teamAvatar": {
+      "heading": "Remplacer l’avatar de l’équipe",
+      "consent": "Ouvrez l’équipe et connectez ou reconnectez votre programme. Sur l’écran d’approbation de Nessie, choisissez l’équipe actuelle et cochez Remplacer l’avatar de l’équipe. Pour retirer l’autorisation, révoquez la connexion du programme dans les paramètres de sécurité.",
+      "upload": "Demandez au programme de remplacer l’avatar. L’outil <code>nessie_team_avatar_upload</code> accepte une image PNG, JPEG ou WebP de 1 MiB maximum, encodée en Base64 dans <code>contentBase64</code>."
+    },
+    "heading": "Connecter un agent extérieur à Nessie",
+    "intro": "Dans l’autre sens. Nessie exécute son propre serveur MCP à <code>POST /mcp</code>, en HTTP en flux continu, et il est sans état : chaque appel porte son propre identifiant et résout son propre acteur, de sorte qu’aucune session ne lie un client à une réplique. ChatGPT, Claude, Claude Code, Codex ou un agent sur l’ordinateur portable de quelqu’un peuvent travailler sur vos tableaux, vos documents et vos clients depuis l’outil que cette personne utilise déjà. La marche à suivre pour chaque application se trouve sous <connect>Connecter ChatGPT, Claude et les autres applications d’IA</connect>.",
+    "credential": {
+      "heading": "Ce qu’est réellement un identifiant appairé",
+      "intro": "C’est la partie à bien comprendre, car le modèle mental évident — une clé d’API à laquelle on attache des autorisations — est le mauvais.",
+      "notIdentity": "Un identifiant appairé identifie la personne qui l’a autorisé. Chaque appel vérifie les portées accordées et les accès actuels de la personne. Certaines actions requièrent également l’approbation d’une personne.",
+      "liveness": "La validité est relue à chaque appel, jamais reprise du jeton : révocation, expiration, version de jeton de l’utilisateur, son appartenance à l’organisation et son rôle actuel. Une rétrogradation, une désactivation ou une demande de « déconnecte-moi partout » prend effet au prochain appel de l’agent, et non à l’expiration de l’identifiant.",
+      "token": "Le jeton est opaque, préfixé <code>nag1_</code>, et stocké uniquement sous forme d’empreinte SHA-256. Une connexion qui se renouvelle reste valable jusqu’à sa révocation ou jusqu’à 90 jours sans utilisation ; une connexion qui ne se renouvelle pas reste valable jusqu’à la fin de la session de connexion de l’approbateur. Il est refusé par un <code>403</code> spécifique sur toute route autre que le point d’entrée MCP — le présenter ailleurs n’est pas un succès partiel à réessayer, et c’est ce qui empêche que « j’ai prêté mes tableaux à un agent » signifie « je lui ai prêté mon compte »."
+    },
+    "connect": {
+      "heading": "Deux façons de se connecter",
+      "browser": "Une application capable d’ouvrir un navigateur — ChatGPT, Claude, Claude Code, Codex — utilise le profil d’autorisation MCP : OAuth 2.1 avec PKCE (S256), enregistrement dynamique du client à <code>POST /mcp/oauth/register</code>, jetons de renouvellement et indicateurs de ressource. L’application envoie la personne vers <code>/settings/security</code>, elle choisit ce que l’application peut faire et lesquelles de ses équipes elle atteint, et le navigateur revient vers l’application avec un code. Son jeton d’accès dure une heure, et chaque jeton de renouvellement n’est utilisable qu’une fois ; la connexion reste valable jusqu’à sa révocation ou jusqu’à 90 jours sans utilisation.",
+      "device": "Un agent en ligne de commande ne contrôle aucun navigateur et ne peut héberger aucune URL de rappel ; il s’appaire donc avec le flux d’autorisation par appareil (RFC 8628).",
+      "steps": [
+        "L’agent appelle <code>POST /mcp/auth/device</code> avec un <code>clientName</code> et les <code>scopes</code> souhaités. Il reçoit un <code>device_code</code>, un <code>user_code</code> court, un <code>verification_uri</code> et un <code>verification_uri_complete</code> avec le code déjà dans la requête, ainsi que l’<code>interval</code> d’interrogation et un <code>expires_in</code>. Il affiche l’URI.",
+        "Une personne ouvre cette URI en étant connectée, à <code>/settings/security</code>. Elle voit quel agent demande l’accès, au nom de quel compte il agirait, jusqu’à quand, et exactement ce qu’il pourrait faire — et elle choisit <strong>Autoriser</strong> ou <strong>Ne pas autoriser</strong>.",
+        "L’agent interroge <code>POST /mcp/auth/token</code> avec le <code>deviceCode</code>, en tenant compte de <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> et <code>access_denied</code>. En cas de succès, il reçoit <code>{ access_token, token_type, scope, expires_at }</code>. Un agent démarré avec <code>\"refresh\": true</code> reçoit aussi <code>refresh_token</code> et <code>expires_in</code>, se renouvelle sur la même route et conserve sa connexion tant qu’elle est utilisée."
+      ],
+      "humanStep": "Toutes les autorisations demandées sont sélectionnées. Décochez cette option pour les choisir une par une, ou cochez tout puis retirez celles que vous ne souhaitez pas accorder. En mode de sélection individuelle, aucune autorisation n’est cochée au départ. Dans tous les cas, une étape humaine intervient, car l’identifiant hérite des droits d’une personne, et une personne doit donc choisir de les prêter. Rien ici ne crée un accès à partir de rien. La connexion peut aussi être désactivée pour toute une organisation à <code>/admin/security?tab=programs</code>, et cette réponse est vérifiée lorsque quelqu’un autorise une connexion, et non lorsqu’un agent en démarre une."
+    },
+    "discovery": {
+      "heading": "Découverte",
+      "chain": "Un <code>POST /mcp</code> non authentifié répond <code>401</code> avec un en-tête <code>WWW-Authenticate</code> qui pointe vers <code>/.well-known/oauth-protected-resource</code> (RFC 9728), lequel désigne cette origine comme serveur d’autorisation ; ses métadonnées à <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nomment les points de terminaison d’enregistrement, d’autorisation, de jeton et de révocation. Cette chaîne est tout ce dont un client a besoin une fois qu’il connaît l’adresse. Pour trouver l’adresse à partir d’un domaine, un agent lit <code>/.well-known/ai-catalog.json</code>, qui désigne la carte du serveur à <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Les points de terminaison du flux par appareil figurent dans le document de ressource protégée, sous <code>x-nessie-device-authorization</code>.",
+      "alias": "Un déploiement peut aussi répondre à une seconde adresse, plus courte : <code>https://nessie.works/mcp</code> de Nessie Cloud est relayée vers l’API, et un client arrivé par cette voie reçoit cette adresse en retour comme ressource, tandis que la connexion reste sur l’API. Une redirection ne suffirait pas, car un client refuse des métadonnées qui nomment une autre adresse que celle qui lui a été donnée. L’exploitant liste ces origines dans <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "outboxSender": "Dans Clients › Boîte d’envoi › À vérifier, une application associée disposant d’un accès en écriture à Clients peut choisir votre adresse e-mail privée connectée dans le champ De. Envoyez vous-même le brouillon depuis la boîte d’envoi.",
+      "heading": "Périmètres et outils",
+      "intro": "Utilisez <strong>Vos réglages › Sécurité › Nessie MCP</strong> pour examiner l'accès d'un programme et ajouter votre équipe actuelle. <strong>Toutes mes équipes</strong> inclut les équipes auxquelles vous rejoignez plus tard. Utilisez <code>nessie_team_list</code> pour voir les équipes connectées et <code>nessie_team_target</code> pour rechercher une équipe.",
+      "scopeHeader": "Périmètre",
+      "reachesHeader": "Atteint",
+      "htmlEdit": "Pour modifier un fichier HTML dans Documents, indiquez à votre assistant un passage qui apparaît une seule fois dans le fichier et le texte qui doit le remplacer.",
+      "archiveUpload": "Demandez à votre assistant connecté de téléverser un ZIP dans Documents. Il peut conserver l’archive, la décompresser dans un dossier ou importer un <code>.wf.zip</code> comme maquette modifiable.",
+      "rows": {
+        "boardsRead": "Projets, tableaux et tickets, avec leurs commentaires, fichiers, libellés, types et listes de contrôle",
+        "boardsWrite": "Créer, modifier et déplacer des tickets. Supprimer définitivement des tickets Nessie et retirer des éléments de checklist ou des checklists entières.",
+        "documentsRead": "Lire les espaces de connaissances, documents, tableurs et tableaux accessibles.",
+        "documentsWrite": "Créer des espaces de documents d’équipe et modifier des documents et des tableurs. Modifier des tableaux et supprimer des lignes, des colonnes ou des tableaux. Gérer la politique de partage et révoquer les liens publics lorsque cela est autorisé.",
+        "clientsRead": "Lire les conversations, les contacts, les newsletters, les rapports de livraison et les paramètres de canal auxquels vous avez accès.",
+        "clientsWrite": "Gérer les conversations, les contacts, les réponses enregistrées, les canaux, leurs agents et les signatures d’e-mail. Importer des contacts, préparer des newsletters, supprimer les brouillons et annuler les envois programmés. Préparer des brouillons de réenvoi de newsletters.",
+        "clientsSend": "Envoyer des messages et lancer des campagnes de prospection vérifiées. Envoyer, programmer, tester ou reprendre des newsletters. Déterminer les destinataires avant l’envoi ou la programmation.",
+        "websiteTools": "Les outils de page du site web enregistré de votre équipe, utilisés dans un navigateur hébergé que vous pouvez contrôler.",
+        "agentsRead": "Les agents que vous voyez, leur configuration et les sous-agents auxquels chacun confie du travail",
+        "agentsWrite": "Créer et gérer des agents, leurs compétences, sous-agents, canaux, déclencheurs et outils. Modifier <code>AGENTS.md</code> et <code>personality.md</code> des agents que vous avez actuellement le droit de modifier. Une personne approuve la publication.",
+        "calendarRead": "Le calendrier de votre équipe, dans la mesure où chacun le montre, les moments où les personnes sont libres ensemble, ainsi que vos propres horaires de travail et absences",
+        "calendarWrite": "Modifier la disponibilité et la visibilité, programmer des réunions qui invitent des invités, et créer, modifier ou supprimer des calendriers et des événements conservés dans Nessie.",
+        "codingSessionsRead": "Lire les conversations de codage et les fichiers autorisés sur les ordinateurs connectés, sous réserve de l'accès à chaque conversation.",
+        "codingSessionsExecute": "Lancer et contrôler le travail de codage, demander des imports conservés et révoquer les autorisations d'import lorsque cela est autorisé. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l'historique requiert sa propre autorisation.",
+        "financeRead": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l’équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées clients requièrent également la portée Lire les clients. Prévisualiser les CSV bancaires, rechercher les justificatifs correspondants et télécharger les rapports enregistrés.",
+        "financeWrite": "Préparer des enregistrements financiers et enregistrer les paramètres de reporting, les exports et les brouillons de factures. Une personne continue d’importer les relevés et d’approuver les actions financières.",
+        "mailRead": "Recherchez et lisez des e-mails en direct dans les boîtes aux lettres que vous approuvez ou que le paramètre d'accès au compte rend disponibles.",
+        "mailWrite": "Organiser le courrier de ces boîtes, préparer des brouillons et agir sur un e-mail",
+        "mailSend": "Envoyer depuis ces boîtes sans demander à chaque fois. Chaque e-mail peut être annulé pendant 15 secondes",
+        "channelsRead": "Votre résumé des non-lus, les fils, canaux et messages directs",
+        "channelsWrite": "Marquer des conversations comme lues et publier des messages en votre nom"
+      },
+      "missingScope": "Un appel sans le périmètre dont il a besoin revient sous forme de résultat d’outil nommant le périmètre à demander, et non sous forme d’erreur de transport, afin que le modèle puisse signaler quelque chose d’utile au lieu de réessayer contre un mur.",
+      "trackers": "Il n’existe pas de famille d’outils distincte pour les outils de suivi externes. Un tableau est un tableau, que ses tâches proviennent de Nessie ou soient reflétées depuis Linear, Jira, GitHub ou Trello ; un seul ensemble d’outils couvre donc les deux, et chaque tâche indique son origine. La différence porte sur l’écriture : un tableau reflété depuis une source en lecture seule refuse une écriture en toutes lettres, en indiquant à l’agent que l’autre système possède le ticket et qu’une nouvelle tentative ne servira à rien."
+    },
+    "inheritance": {
+      "heading": "Autoriser les applications associées à utiliser mes accès",
+      "body": "Activez cette option dans Vos réglages › Sécurité › Nessie MCP. Les applications associées par code d’appareil, aujourd’hui ou à l’avenir, peuvent utiliser vos autorisations en vigueur dans les équipes autorisées si les limites du jeton et de la ressource le permettent. Les applications OAuth restent soumises aux portées du jeton en cours et au point d’accès pour lequel il a été émis. Les applications associées à un point d’accès d’équipe précis conservent leurs autorisations initiales.",
+      "limits": "L'appartenance à l'équipe et l'accès à chaque ressource continuent de s'appliquer. Avec <code>mail_read</code>, les applications admissibles peuvent lire votre propre boîte aux lettres connectée ainsi que toute boîte aux lettres partagée que vous pouvez lire dans l'équipe autorisée. Désactivez le réglage ici pour rétablir les scopes et les sélections de boîtes aux lettres d'origine de chaque application, ou révoquez une application en particulier."
+    },
+    "publishing": {
+      "heading": "Publier un document est une approbation, jamais un périmètre",
+      "rule": "Une personne approuve le document et la version avant qu’ils ne soient publiés.",
+      "approval": "<code>nessie_doc_publish</code> ouvre une approbation et renvoie <code>{ status: \"awaiting_approval\", approvalId }</code>. Une demande répétée pour le même brouillon renvoie l’approbation existante.",
+      "noScope": "<code>nessie_doc_publish</code> requiert <code>documents_write</code> pour demander une approbation.",
+      "identities": "Deux identités sont enregistrées avec la demande, et la distinction est déterminante. Le <strong>demandeur est l’identifiant</strong>, jamais la personne au nom de laquelle il agit. Le <strong>valideur requis est cette personne</strong>, et seule elle peut répondre. Si la demande désignait la personne comme demandeur, la règle qui empêche quiconque d’approuver sa propre demande disqualifierait l’unique personne habilitée à décider."
+    },
+    "revoking": {
+      "heading": "Voir et révoquer ce qui est appairé",
+      "list": "Ouvrez <strong>Vos réglages › Sécurité › Nessie MCP</strong> pour afficher et révoquer vos propres connexions. Les propriétaires et administrateurs d'organisation peuvent afficher et révoquer les connexions d'organisation dans <strong>Admin › Sécurité › Nessie MCP</strong>.",
+      "audit": "Les écritures effectuées via un identifiant sont attribuées à la personne qui le prête et portent l’identifiant de l’identifiant dans les métadonnées d’audit, de sorte que le journal puisse distinguer la modification propre d’une personne de celle que son agent a faite pour elle."
+    },
+    "gaps": {
+      "heading": "Autorisations et approbations",
+      "intro": "Certaines actions ont des exigences distinctes.",
+      "items": [
+        "Les déclencheurs privés ne sont visibles que par leur propriétaire et s’exécutent habituellement en son nom. Les déclencheurs d’équipe s’exécutent habituellement au nom de l’agent. Les webhooks Sentry et les déclencheurs de workflow ont leur propre autorité. Les modifications de déclencheurs MCP requièrent également un accès de propriétaire ou d’administrateur à l’organisation.",
+        "Les rapports de newsletter sont en lecture seule. Déterminer les nouveaux destinataires avant l’envoi.",
+        "Approuver la publication de documents dans Nessie. Les actions financières telles que l'enregistrement des montants, la validation des relevés et l'émission ou l'envoi de factures requièrent toujours une personne."
+      ]
+    }
+  }
+}

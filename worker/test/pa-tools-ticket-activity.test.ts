@@ -129,16 +129,19 @@ test('a ticket.work run is lent only its agent-capable ticket tools, and only th
   assert.deepEqual([...lent].sort(), [...TICKET_WORK_PROJECT_TOOL_IDS].sort())
   for (const id of [
     'ticket_create', 'ticket_assign', 'ticket_board_create', 'ticket_label_create',
-    'ticket_checklist_apply', 'ticket_checklist_step_update', 'ticket_attachment_add',
+    'ticket_attachment_add',
   ]) {
     assert.equal(lent.has(id), false, `${id} needs a person`)
   }
   // The agent's policy still decides each one.
-  assert.deepEqual([...resolveProjectDelegatedToolIds(true, { ticket_read: true }, true)], ['ticket_read'])
+  assert.deepEqual([...resolveProjectDelegatedToolIds(true, { ticket_read: true }, true)].sort(),
+    ['ticket_checklist_read', 'ticket_evals_read', 'ticket_read'])
 })
 
 test('a ticket.work run withholds and refuses the tools that act for a person', () => {
-  const withheld = resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true, ticketWork: true })
+  const withheld = resolveWithheldRunToolIds({
+    clientsChannels: true, isHandoffTurn: false, todosEnabled: true, ticketWork: true,
+  })
   for (const id of [
     'schedule_task', 'mailbox_search', 'mailbox_send', 'gmail_search', 'calendar_event_create', 'email_send', 'card_post',
   ]) {
@@ -197,7 +200,7 @@ dbTest('a shared agent comments as itself for the person who asked, and reading 
     await prisma.team.create({ data: { id: teamId, name: 'Ticket activity team', projectId } })
     await prisma.agent.create({
       // Lent ticket_label_create, as the gate requires (else it is the operator arm's).
-      data: { id: agentId, name: 'Builder', organizationId, toolPolicy: { ticket_label_create: true } },
+      data: { id: agentId, name: 'Builder', organizationId, teamId, toolPolicy: { ticket_label_create: true } },
     })
     await prisma.channel.create({
       data: {
@@ -219,7 +222,7 @@ dbTest('a shared agent comments as itself for the person who asked, and reading 
       actorContext: {
         actionContext: { requestId: randomUUID() },
         actor: { actorId: requesterId, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId },
+        tenant: { organizationId, teamId },
       },
       agentId,
       agentKind: 'shared',
@@ -248,7 +251,8 @@ dbTest('a shared agent comments as itself for the person who asked, and reading 
     assert.equal(payload.agentId, agentId)
     assert.equal(payload.commentId, comment.id)
     assert.ok(
-      published.some((entry) => entry.event === 'task.activity' && entry.data.taskId === ticket.id),
+      published.some((entry) => entry.event === 'task.activity' && entry.data.taskId === ticket.id
+        && (entry.data.changes as string[] | undefined)?.join() === 'comments'),
       'an open ticket dialog must hear about the agent\'s comment',
     )
 
@@ -283,7 +287,7 @@ dbTest('board labels and file removal through the ticket tools', async () => {
     await prisma.team.create({ data: { id: teamId, name: 'Ticket labels team', projectId } })
     await prisma.agent.create({
       // Lent ticket_label_create, as the gate requires (else it is the operator arm's).
-      data: { id: agentId, name: 'Builder', organizationId, toolPolicy: { ticket_label_create: true } },
+      data: { id: agentId, name: 'Builder', organizationId, teamId, toolPolicy: { ticket_label_create: true } },
     })
     await prisma.channel.create({
       data: {
@@ -308,7 +312,7 @@ dbTest('board labels and file removal through the ticket tools', async () => {
       actorContext: {
         actionContext: { requestId: randomUUID() },
         actor: { actorId: requesterId, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId },
+        tenant: { organizationId, teamId },
       },
       agentId,
       agentKind: 'shared',

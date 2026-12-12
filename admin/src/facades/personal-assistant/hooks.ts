@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type {
   ChannelRecord,
   PersonalAssistantBootstrapResponse,
@@ -22,7 +23,7 @@ export const usePersonalAssistant = (enabled = true) => {
   return useQuery<PersonalAssistantStateResponse | null>({
     enabled,
     queryKey: personalAssistantKeys.all,
-    queryFn: () => apiClient.get('/api/v1/agents/personal-assistant'),
+    queryFn: () => apiClient.get('/api/v1/messaging/personal-assistant'),
     retry: false,
     staleTime: 30_000,
   })
@@ -34,7 +35,7 @@ export const usePersonalAssistantBootstrap = () => {
 
   return useMutation({
     mutationFn: () =>
-      apiClient.post<PersonalAssistantBootstrapResponse>('/api/v1/agents/personal-assistant/bootstrap'),
+      apiClient.post<PersonalAssistantBootstrapResponse>('/api/v1/messaging/personal-assistant/bootstrap'),
     onSuccess: (response) => {
       queryClient.setQueryData<ChannelRecord[] | undefined>(
         channelKeys.all,
@@ -62,7 +63,7 @@ export const useAddPersonalAssistantPresence = () => {
 
   return useMutation({
     mutationFn: (channelId: string) =>
-      apiClient.post(`/api/v1/agents/personal-assistant/channels/${channelId}`),
+      apiClient.post(`/api/v1/messaging/channels/${channelId}/personal-assistant`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
     },
@@ -75,7 +76,7 @@ export const useRemovePersonalAssistantPresence = () => {
 
   return useMutation({
     mutationFn: (channelId: string) =>
-      apiClient.delete(`/api/v1/agents/personal-assistant/channels/${channelId}`),
+      apiClient.delete(`/api/v1/messaging/channels/${channelId}/personal-assistant`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
     },

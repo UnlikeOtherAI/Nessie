@@ -3,7 +3,7 @@ import { register } from 'node:module'
 import test from 'node:test'
 
 /**
- * Origin posture for `POST /api/v1/identity/auth/session` — the same rule the refresh
+ * Origin posture for `POST /api/auth/session` — the same rule the refresh
  * route already enforces. The route SETS the SameSite=None refresh cookie
  * (admin and API are sibling subdomains — deliberate), so a cross-site
  * browser request reaches it with cookies attached: a present Origin must
@@ -17,41 +17,24 @@ import test from 'node:test'
  * Origin guard" means for a non-browser client.
  */
 
-// --- @nessie/db stub: the route module graph imports it transitively --------
-// Same passthrough-by-file-URL pattern as auth-rate-limit-routes.test.ts —
-// a data: URL module cannot resolve a bare specifier, and resolving
-// '@nessie/db' from inside the stub would re-enter this loader.
-const dbRateLimitUrl = new URL(
-  '../../packages/db/src/rate-limit-window.ts',
-  import.meta.url,
-).href
-// Standing machine access digests its terms with the audit chain's canonical
-// JSON, reached through @nessie/executor-manage and @nessie/team-admin, so the
-// stub carries that one real export too.
-const dbAuditChainUrl = new URL('../../packages/db/src/audit-chain.ts', import.meta.url).href
+// Use the real package export surface by file URL so transitive consumers do
+// not require another hand-maintained list of named exports. Prisma connects
+// lazily; the explicit overrides below isolate database and queue effects.
+// Rate-limit SQL and scope predicates remain the canonical implementations.
 const dbStub = [
-  `export { lockThreadRunSlot } from ${JSON.stringify(
-    new URL('../../packages/db/src/thread-serialization.ts', import.meta.url).href,
-  )}`,
-  `export { stableStringify } from ${JSON.stringify(dbAuditChainUrl)}`,
-  'export {',
-  '  clearRateLimitWindows,',
-  '  countRateLimitHit,',
-  '  pruneRateLimitWindows,',
-  '  rateLimitKeyHash,',
-  '  rateLimitWindowStart,',
-  '  summarizeRateLimitWindows,',
-  '  takeRateLimitSlot,',
-  `} from ${JSON.stringify(dbRateLimitUrl)}`,
+  `export * from ${JSON.stringify(new URL('../../packages/db/src/index.ts', import.meta.url).href)}`,
   'export const disconnectPrismaClient = async () => {}',
   'export const getPrismaClient = () => {',
   '  throw new Error("@nessie/db is stubbed in auth-login-origin.test.ts")',
   '}',
   'export const writeAuditEntry = async () => {}',
   'export const enqueueQueueJob = async () => {}',
+  'export const enqueueRunExecution = async () => { throw new Error("Unexpected run dispatch in route gate test") }',
   'export const buildVisibleAgentWhere = () => {',
   '  throw new Error("agent visibility is not used by auth-login-origin.test.ts")',
   '}',
+  'export const agentInSelectedTeamWhere = () => ({})',
+  'export const agentWorkingInTeamWhere = () => ({})',
   'export const buildAgentVisibilityWhere = () => {',
   '  throw new Error("agent visibility is not used by auth-login-origin.test.ts")',
   '}',
@@ -77,16 +60,15 @@ export async function resolve(specifier, context, nextResolve) {
 register(`data:text/javascript,${encodeURIComponent(dbLoader)}`, import.meta.url)
 
 const { default: Fastify } = await import('fastify')
-const { registerAuthLoginRoute } = await import('../src/sections/identity/routes/auth-login.js')
+const { registerAuthLoginRoute } = await import('../src/routes/auth-login.js')
 
 const ALLOWED_ORIGIN = 'https://app.nessie.works'
 
 /** Records whether the handler reached the credential lookup at all. */
 const buildApp = async (prismaSpy: { userFindUniqueCalls: number }) => {
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerAuthLoginRoute(
-    scoped,
+  registerAuthLoginRoute(
+    app,
     {
       allowedCorsOrigins: new Set([ALLOWED_ORIGIN]),
       authSecret: 'origin-test-secret',
@@ -121,7 +103,6 @@ const buildApp = async (prismaSpy: { userFindUniqueCalls: number }) => {
     } as never,
     (async () => {}) as never,
   )
-  }, { prefix: '/api/v1/identity' })
   await app.ready()
   return app
 }
@@ -132,7 +113,7 @@ const login = (
 ) =>
   app.inject({
     method: 'POST',
-    url: '/api/v1/identity/auth/session',
+    url: '/api/auth/session',
     headers: {
       'content-type': 'application/json',
       ...(origin ? { origin } : {}),

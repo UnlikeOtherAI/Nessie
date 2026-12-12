@@ -25,7 +25,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const migrationSql = readFileSync(resolve(
   dirname(fileURLToPath(import.meta.url)),
-  '../prisma/migrations/20260924120100_project_operator_workflow_grants/migration.sql',
+  '../prisma/historical-test-fixtures/20260924120100_project_operator_workflow_grants/migration.sql',
 ), 'utf8')
 
 const WORKFLOW_WRITES = ['workflow_create', 'workflow_update', 'workflow_install', 'workflow_trigger_create', 'workflow_run']

@@ -7,11 +7,14 @@ import type { AgentAvatarBackgroundColor } from '@nessie/schemas'
  * upgrades it through the agent identity directory.
  */
 export type AgentIdentity = {
+  retired?: boolean
   avatarAttachmentId?: string | null
   avatarBackgroundColor?: AgentAvatarBackgroundColor
   id: string
   name: string
-  role: string
+  role?: string
+  /** A shared-room presence belongs to this person, even when it uses the same agent id. */
+  personalAssistantPrincipalId?: string
 }
 
 /**

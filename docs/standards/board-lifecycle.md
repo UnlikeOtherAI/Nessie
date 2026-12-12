@@ -1,11 +1,53 @@
-# Board removal and archives
+# Boards
+
+A board has a name, icon, columns and tickets. New board and General settings
+offer no style selector or style description. All boards show their owned
+tickets without requiring an active iteration. The board directory and project
+navigation do not expose iteration planning. Existing iteration records remain
+available to their separate APIs; board creation and update reject `style`.
+The agent's board reader names boards, columns and ticket types without a style;
+its board creation tool has no style input.
+The `20261106160000_remove_board_style` migration drops `boards.style` and
+`BoardStyle` while preserving boards, tickets, columns and placements.
+It is registered as deploy-incompatible so deployment drains the previous API
+and worker replicas before dropping the column; see [redeploying](../deployment/redeploying.md).
+
+Every member of the selected team can open a public project's boards and tickets.
+Ticket lists and details still apply run-disclosure checks. Board changes
+require project modification authority. The active and archived lists return
+an empty array when there are no matching boards; reading creates no boards.
+
+## Column editing and ordering
+
+Board settings → Columns owns column names, optional emoji and order. The
+board's Configure → Board settings doorway opens the same settings page.
+Three-bar handles reorder with pointer, touch or keyboard (Space to pick up,
+arrow keys to move, Space to drop, Escape to cancel). A failed save restores
+the confirmed order and shows an error; the same handle can retry.
+
+Custom boards hide category selectors and external-state bindings. A new custom
+column uses the existing `todo` category; renaming or reordering never changes
+categories, ticket status or placement. Category and binding controls appear
+only when a source belongs to this board, including sources without mapped
+states. A sibling board's sources do not expose controls or binding choices.
+Provider-managed boards retain their existing provider-owned columns.
+
+`PATCH .../boards/:boardId/columns/:columnId` with `position` moves a column to
+that zero-based index, clamped to the last index. The existing editable-board
+transaction locks the project and rechecks managed/archive ownership. The move
+shifts intervening columns and normalises positions together, including old
+duplicate or sparse positions. One failed transaction changes none of them.
+The client sends one mutation per drop and holds its proposed order until the
+confirmed board read returns; it never swaps two independent requests.
+
+## Removal and archives
 
 Boards own their tickets. Removing a board never implicitly moves work to the
 default board. The home for removal is the board's General settings, reached
 from its Configure menu or Project Settings → Boards.
 
 The removal dialog asks what happens to the entire owned ticket pool, including
-tickets hidden by a filter, iteration, render limit, or ticket archive:
+tickets hidden by a filter, render limit, or ticket archive:
 
 - **Delete all tickets:** a second confirmation names the permanent deletion.
   Delete the board, its local tickets and their dependent records, its labels
@@ -56,7 +98,16 @@ filtering. GET /api/v1/tasks/projects/:projectId/boards?archived=true is the arc
 directory. Removal records the disposition and ticket count in the audit
 transaction.
 
+GitHub repository connections initialize Open, In Progress and Closed on a
+dedicated source board. Existing column identities are reused; mixed boards
+keep their established layout. The label/state contract and focused checks are
+in [GitHub board sources](../testing/github-board-sources.md#repository-issue-workflow).
+
 ## Verification
+
+The `test:checklists` Turbo gate on `@nessie/team-admin` also covers board
+placement. Its concurrent default-switch case observes the PostgreSQL lock
+queue before starting each writer, with no fixed-delay ordering assumption.
 
 The board-lifecycle database suite covers destructive confirmation,
 complete-pool deletion, stale imports, archive immutability, explicit
@@ -68,3 +119,22 @@ suite covers the move keeping every tree and clearing a stale link, and a
 default-board change keeping a tree on one board. The headless admin test:e2e:board-removal suite covers desktop
 and phone selection, cancelling the second confirmation, all three payloads,
 the archived-board doorway and readable ticket snapshot, and explicit source destinations.
+
+## Board sharing
+
+A person in the original team can explicitly share one board with another UOA
+team they belong to, including one in another organisation. The receiving
+team opens it from the project directory. Its selected team, current membership
+and live board grant qualify each read and ticket edit. The grant gives no
+access to the project or its other boards. Sharing preferences belong to the
+original team. A person with view-only source access can grant view access.
+
+Board editors can also grant **Can view and comment**, **Can create and edit own tickets**, or
+**Can edit**. All four levels can read the board and ticket discussions. Commenting adds a
+text comment to the Nessie ticket. With own-ticket access, creation assigns the ticket to
+the caller. Only its current human assignee can edit via that grant. Reassignment or
+unassignment leaves viewing and commenting available. The edit checks the assignee in the
+database update alongside the ticket version. Existing managed, archived and workflow
+ticket editing restrictions still apply. Archived tickets have read-only discussions.
+Run `pnpm exec turbo run test:shared-boards --filter=@nessie/api` with an isolated
+`DATABASE_URL` to exercise grants, handoff, commenting and revocation.

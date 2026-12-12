@@ -1,13 +1,27 @@
 import { Prisma } from '@prisma/client'
-import { AgentCardMessageMetadataSchema, type AgentCardSpec, type PreparedCardActions } from '@nessie/schemas'
+import {
+  AgentCardMessageMetadataSchema,
+  MailComposeCardRecordSchema,
+  type AgentCardSpec,
+  type AgentModelReplacement,
+  type AgentPortraitCardRequest,
+  type BrowserSignInCardRecord,
+  type MailComposeCardRecord,
+  type PreparedCardActions,
+} from '@nessie/schemas'
 import { renderAgentCardPlainText } from '@nessie/team-admin'
 
-import { createAgentMessage } from '../execute/agent-message.js'
+import { createAgentMessage, runReplyBasis } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
 import type { RunContext } from '../execute/types.js'
 import { alertCardRespondents } from '../mention-alerts.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+
+type CardPostContext = Pick<BuiltinToolRuntimeContext, 'prisma' | 'realtimeTransport' | 'agentId'> & {
+  channel: Pick<BuiltinToolRuntimeContext['channel'], 'id' | 'organizationId' | 'systemChannelType'>
+  run: Pick<BuiltinToolRuntimeContext['run'], 'id' | 'threadId'>
+}
 import { buildRealtimeScopesForChannel } from './message-destination.js'
 
 /**
@@ -44,51 +58,80 @@ const afterCommit = async <T>(
 }
 
 export const postAgentCard = async (
-  context: BuiltinToolRuntimeContext,
+  context: CardPostContext,
   runContext: RunContext,
   input: {
+    /** Reserved by the run's preview for this authorized card_post call. */
+    previewCardId?: string
     card: AgentCardSpec
+    /** Reserve this run before the card can be answered. */
+    wait?: boolean
     expiresAt: Date | null
     /** A prepared executor access change the card opens a review of. */
     executorAccessChangeId?: string
     /** A prepared workspace promotion the card opens a review of. */
     executorWorkspacePromotionId?: string
     /**
-     * The personal browser sign-in the card hands over (`browser_login_request`;
-     * `card_post` never passes it, so no model-written card can grant browser
-     * access). The grant is written inside the card's own transaction, so
-     * neither exists without the other, and its deadline — which the
-     * deployment's browser TTL may shorten — replaces `expiresAt`.
+     * The browser session a sign-in card names (`browser_login_request`;
+     * `card_post` never passes it, so no model-written card becomes one).
      */
-    browserLogin?: (tx: Prisma.TransactionClient) => Promise<{
-      expiresAt: Date
-      record: { grantId: string; mode: 'temporary'; origins: string[]; service: string }
-    }>
+    browserLogin?: BrowserSignInCardRecord
     respondentUserIds: string[]
     /**
      * The tool call each prepared button stands for (`card_post` `prepared`),
      * stored beside the spec and never in it: the spec is what viewers see.
      */
     preparedActions?: PreparedCardActions
+    /** Only the admission gate may supply this recovery binding. */
+    modelReplacement?: AgentModelReplacement
+    /** Canonical mail compose authority; generic card_post never supplies it. */
+    mailCompose?: MailComposeCardRecord
+    /** The verified profile target. Model-authored cards never supply it. */
+    portraitRequest?: AgentPortraitCardRequest
+    authorizePost?: (tx: Prisma.TransactionClient) => Promise<void>
     /** Bind a domain record to the card in the same transaction as its message. */
     afterCardCreated?: (tx: Prisma.TransactionClient, cardId: string) => Promise<void>
+    /** Domain-authorized cross-room card; never exposed to generic card_post. */
+    destination?: { channel: RunContext['channel']; threadId: string }
   },
-): Promise<{ cardId: string; messageId: string }> => {
+): Promise<{ cardId: string; messageId: string; restricted: boolean }> => {
+  if (runContext.mailAutomation) runContext.mailAutomationNeedsAttention = true
+  // A durable worker asks in the conversation that owns its assignment. The
+  // waitRunId/resume state still names this isolated worker run, never its parent.
+  if (runContext.run.delegationInvocationId) {
+    const assignment = await context.prisma.agentDelegation.findFirst({ where: {
+      id: runContext.run.delegationInvocationId, targetRunId: context.run.id,
+      organizationId: context.channel.organizationId, targetAgentId: context.agentId,
+    }, select: { workerAssignment: true, returnThreadId: true } })
+    if (assignment?.workerAssignment) {
+      const destination = await context.prisma.thread.findUniqueOrThrow({
+        where: { id: assignment.returnThreadId }, select: { channelId: true },
+      })
+      if (destination.channelId !== context.channel.id) throw new Error('Worker question audience changed.')
+      context = { ...context, run: { ...context.run, threadId: assignment.returnThreadId } }
+      runContext = { ...runContext, run: { ...runContext.run, threadId: assignment.returnThreadId },
+        replyRootMessageId: undefined }
+    }
+  }
+  const presentationContext = input.destination ? { ...runContext, channel: input.destination.channel,
+    run: { ...runContext.run, threadId: input.destination.threadId }, replyRootMessageId: undefined,
+    soleReaderUserId: undefined, soleReaderScopes: undefined } : runContext
   const created = await context.prisma.$transaction(async (tx) => {
+    await input.authorizePost?.(tx)
     const message = await createAgentMessage(tx, runContext, {
       agentId: context.agentId,
       content: renderAgentCardPlainText(input.card),
       role: 'assistant',
       threadId: context.run.threadId,
-      ...(runContext.replyRootMessageId
-        ? { rootMessageId: runContext.replyRootMessageId }
+      ...(input.destination ? { basis: runReplyBasis(presentationContext) } : {}),
+      ...(presentationContext.replyRootMessageId
+        ? { rootMessageId: presentationContext.replyRootMessageId }
         : {}),
     })
-    const browserLogin = input.browserLogin ? await input.browserLogin(tx) : null
     const card = await tx.agentCard.create({
       data: {
         agentId: context.agentId,
-        ...(browserLogin ? { browserLogin: browserLogin.record } : {}),
+        ...(input.browserLogin ? { browserLogin: input.browserLogin } : {}),
         channelId: context.channel.id,
         ...(input.executorAccessChangeId
           ? { executorAccessChangeId: input.executorAccessChangeId }
@@ -96,14 +139,20 @@ export const postAgentCard = async (
         ...(input.executorWorkspacePromotionId
           ? { executorWorkspacePromotionId: input.executorWorkspacePromotionId }
           : {}),
-        expiresAt: browserLogin?.expiresAt ?? input.expiresAt,
+        expiresAt: input.expiresAt,
         messageId: message.id,
         organizationId: context.channel.organizationId,
         ...(input.preparedActions
           ? { preparedActions: input.preparedActions as unknown as Prisma.InputJsonValue }
           : {}),
         respondentUserIds: input.respondentUserIds,
+        ...(input.modelReplacement
+          ? { modelReplacement: input.modelReplacement } : {}),
+        ...(input.mailCompose ? { mailCompose: MailComposeCardRecordSchema.parse(input.mailCompose) } : {}),
+        ...(input.portraitRequest ? { portraitRequest: input.portraitRequest } : {}),
+        ...(input.wait ? { waitRunId: context.run.id } : {}),
         runId: context.run.id,
+        ...(input.previewCardId ? { id: input.previewCardId } : {}),
         spec: input.card as unknown as Prisma.InputJsonValue,
         threadId: context.run.threadId,
       },
@@ -123,23 +172,24 @@ export const postAgentCard = async (
 
   // Bookkeeping that fails still announces the card, without its place in the
   // reply thread.
-  const reply = runContext.replyRootMessageId
+  const reply = presentationContext.replyRootMessageId
     ? await afterCommit('reply bookkeeping', created.cardId, () =>
       applyRunReplyBookkeeping(context.prisma, runContext, created.message.createdAt))
     : undefined
   await afterCommit('message publish', created.cardId, () =>
-    publishMessageCreated(context.realtimeTransport, runContext, {
+    publishMessageCreated(context.realtimeTransport, presentationContext, {
       content: created.message.content,
       messageId: created.message.id,
       role: 'assistant',
       ...(created.message.basis.length > 0 ? { restricted: true } : {}),
       ...(reply ? { reply } : {}),
-    }))
+    }, input.destination ? { channelOnly: true } : {}))
 
   // Named respondents are being asked for something, so they get the ordinary
   // mention bell and push. A thread-wide card alerts nobody: it is read like
   // any other channel message. Best-effort on its own (`mention-alerts.ts`).
   await alertCardRespondents(context, {
+    actorAgentId: context.agentId,
     channelId: context.channel.id,
     messageCreatedAt: created.message.createdAt,
     messageId: created.message.id,
@@ -153,5 +203,5 @@ export const postAgentCard = async (
     threadId: context.run.threadId,
   })
 
-  return { cardId: created.cardId, messageId: created.message.id }
+  return { cardId: created.cardId, messageId: created.message.id, restricted: created.message.basis.length > 0 }
 }

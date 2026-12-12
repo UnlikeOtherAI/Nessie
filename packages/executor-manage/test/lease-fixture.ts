@@ -135,7 +135,7 @@ export const seedLeaseWorld = async (
   }
   await prisma.executor.create({
     data: {
-      id: executorId, organizationId, pairingOwnerUserId, label: 'Minis', scopeKind: scope,
+      id: executorId, organizationId, pairingOwnerUserId, pairingTeamId: team.id, label: 'Minis', scopeKind: scope,
       status: 'online', lastSeenAt: new Date(), profiles: ['workspace_sandbox'],
       ...(scope === 'project' ? { projectId: project.id } : {}),
       ...(scope === 'private'
@@ -165,7 +165,7 @@ export const seedLeaseWorld = async (
     userId: string,
     extra: Partial<AuthorizedActionContext['actionContext']> = {},
   ): AuthorizedActionContext => AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId: team.id },
     actionContext: { requestId: randomUUID(), ...extra },
   })
   const cleanup = async () => {
@@ -213,6 +213,7 @@ export const launchLocalApps = async (world: LeaseWorld) => {
   if (!candidate) throw new Error(`No local-apps candidate: ${JSON.stringify(availability.explanations)}`)
   return prisma.$transaction(async (tx) => {
     const bindings = await bindExecutorCandidateBundleInTransaction(tx, {
+      actorContext: world.holderContext,
       actorUserId: world.holderId, candidateHandle: candidate.handle,
       operationKeys: LOCAL_APPS as never, runId: run.id,
     })

@@ -6,8 +6,8 @@ import { PrismaClient } from '@prisma/client'
 import { taskHierarchyRefusalSentence } from '@nessie/schemas'
 import { listBoardTaskTypes, seedBoardTaskTypes } from '@nessie/team-admin'
 
-import { registerBoardRoutes } from '../src/sections/tasks/routes/boards.js'
-import { registerTaskRoutes } from '../src/sections/tasks/routes/tasks.js'
+import { registerBoardRoutes } from '../src/routes/boards.js'
+import { registerTaskRoutes } from '../src/routes/tasks.js'
 import { createRouteHarness, type RouteHarness } from './task-activity-route-harness.js'
 
 /**
@@ -198,9 +198,9 @@ runDatabaseTest('a link is shown only to a reader who may read its epic: the boa
   const untyped = (await search('typeId=none')).map((task) => task.id)
   assert.deepEqual(untyped, [h.ids.taskId])
 
-  // The global search box's own request is unchanged; filters are full-text only; a search names something.
+  // The global search box's own request is unchanged; text and filters always combine (the old semantic
+  // mode is gone, and a stale `mode` is ignored rather than answered unfiltered); a search names something.
   assert.deepEqual((await search('query=Open%20epic&limit=5')).map((task) => task.id), [openEpic])
-  const semantic = await h.app.inject({ method: 'GET', url: '/api/v1/tasks/search?query=epic&mode=semantic&isEpic=true' })
-  assert.deepEqual([semantic.statusCode, body(semantic).error!.code], [400, 'SEARCH_FILTERS_FULLTEXT_ONLY'])
+  assert.deepEqual((await search('query=epic&mode=semantic&isEpic=true')).map((task) => task.id), [openEpic])
   assert.equal((await h.app.inject({ method: 'GET', url: '/api/v1/tasks/search' })).statusCode, 400)
 })

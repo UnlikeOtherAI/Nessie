@@ -4,7 +4,7 @@ import type { AgentRecord } from '../../../lib/api-client'
 /**
  * The people-and-their-agents tree, computed at read time from two reads that
  * are each already scoped to what the viewer may see: UOA's live roster, and
- * `GET /api/agents`, whose entitlement rules this inherits rather than restates.
+ * `GET /api/v1/agents`, whose entitlement rules this inherits rather than restates.
  *
  * There is no stored hierarchy anywhere. People, names, roles and lifecycle come
  * from UOA on every read; the only stored fact is which person stewards which

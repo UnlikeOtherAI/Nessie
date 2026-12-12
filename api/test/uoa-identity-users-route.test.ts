@@ -4,12 +4,12 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import type { AuthorizedActionContext, TeamMemberRecord } from '@nessie/schemas'
 
-import { registerUserRoutes } from '../src/sections/identity/routes/users.js'
-import type { UoaIdentityDirectory } from '../src/sections/identity/services/uoa-identity-directory.js'
+import { registerUserRoutes } from '../src/routes/users.js'
+import type { UoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
 import {
   UoaRosterRejectedError,
   UoaRosterUnavailableError,
-} from '../src/sections/identity/services/uoa-org-roster.js'
+} from '../src/services/uoa-org-roster.js'
 
 const organizationId = '11111111-1111-4111-8111-111111111111'
 const projectId = '22222222-2222-4222-8222-222222222222'
@@ -78,18 +78,21 @@ const makeApp = async (options: AppOptions = {}) => {
   }
   const directory: UoaIdentityDirectory = {
     invalidateOrganization: () => undefined,
-    list: async () => {
+    list: async () => { throw new Error("Current directory reads must not use a display cache") },
+    listCurrent: async () => {
       directoryCalls += 1
       return (options.directoryList ?? (async () => [member]))()
     },
   }
   const prisma = {
+    team: {findFirst:async () => ({externalTeamId:identity.teamId})},
     organization: {
       findUnique: async () => ({ externalOrgId: options.externalId === undefined
         ? externalOrgId
         : options.externalId }),
     },
     user: {
+      upsert: async () => ({id:userId,uoaSub:member.uoaSub}),
       findMany: async () => {
         userReads += 1
         return options.users ?? [boundUser()]
@@ -97,19 +100,17 @@ const makeApp = async (options: AppOptions = {}) => {
     },
   }
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerUserRoutes(scoped, {
+  registerUserRoutes(app, {
     MEMBERSHIP_ROLES: ['owner', 'admin', 'member', 'viewer'],
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: (_context, reply) => {
+    requireOrgAdmin: (_context, reply) => {
       if (options.owner !== false) return true
       reply.code(403).send({ error: { code: 'OWNER_REQUIRED', message: 'Owner access required' } })
       return false
     },
     resolveMembershipRole: (role: string) => role,
   } as never, directory)
-  }, { prefix: '/api/v1/identity' })
   await app.ready()
   return {
     app,
@@ -132,6 +133,7 @@ test('bound owner receives only UOA-authorized identities with product extension
     email: member.email,
     id: userId,
     role: member.orgRole,
+    uoaSub: member.uoaSub,
     updatedAt: timestamp.toISOString(),
   }])
   await fixture.app.close()
@@ -186,6 +188,7 @@ test('bound member receives the directory view of every colleague', async () => 
     email: ownerMember.email,
     id: otherUserId,
     role: ownerMember.orgRole,
+    uoaSub: ownerMember.uoaSub,
     updatedAt: timestamp.toISOString(),
   })
   await fixture.app.close()

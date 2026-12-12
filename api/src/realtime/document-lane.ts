@@ -1,6 +1,7 @@
 import type { RealtimeNotificationPayload } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
-import { createEntitlementGate } from './delivery-entitlements.js'
+import { createEntitlementGate, type RealtimeDeliveryEntitlements } from './delivery-entitlements.js'
 
 /**
  * The per-document live lane: connection bookkeeping and the fan-out branch,
@@ -25,10 +26,13 @@ type DocumentResponseSink = {
 
 export type DocumentSseConnection = {
   kind: 'document'
+  sessionId?: string
   pageId: string
   spaceId: string
   organizationId: string
   userId: string
+  teamId?: string
+  uoaIdentity?: UoaSessionIdentity
   /** One per open pane, so a `leave` can name exactly the pane that closed. */
   clientId: string
   response: DocumentResponseSink
@@ -85,15 +89,14 @@ export const createDocumentLane = (input: {
    * a document out: unlike the ws lanes there is no declared-scope match to
    * fall back on, and `pageId` alone is an opaque id, never a grant.
    */
-  canAccessKnowledgePage?: (input: {
-    pageId: string
-    organizationId: string
-    userId: string
-  }) => Promise<boolean>
+  canAccessKnowledgePage?: RealtimeDeliveryEntitlements['canAccessKnowledgePage']
+  canAccessOrganizationEvent?: RealtimeDeliveryEntitlements['canAccessDocumentOrganization']
+  admitsSession?: (connection: DocumentSseConnection) => Promise<boolean>
+  connections?: Set<DocumentSseConnection>
   /** Clock behind the per-connection entitlement cache's TTL. */
   now?: () => number
 }) => {
-  const documentConnections = new Set<DocumentSseConnection>()
+  const documentConnections = input.connections ?? new Set<DocumentSseConnection>()
   // Keyed by the connection object in a WeakMap so the memo dies with the
   // socket and can never outlive the entitlement it caches.
   const gates = new WeakMap<DocumentSseConnection, (pageId: string) => Promise<boolean>>()
@@ -102,14 +105,15 @@ export const createDocumentLane = (input: {
     let gate = gates.get(connection)
     if (!gate) {
       gate = createEntitlementGate(
-        async (pageId: string) =>
-          input.canAccessKnowledgePage
-            ? input.canAccessKnowledgePage({
-                pageId,
-                organizationId: connection.organizationId,
-                userId: connection.userId,
-              })
-            : false,
+        async (pageId: string) => {
+          if (!connection.teamId || !input.canAccessOrganizationEvent || !input.canAccessKnowledgePage) return false
+          const actor = { organizationId: connection.organizationId, userId: connection.userId,
+            teamId: connection.teamId, uoaIdentity: connection.uoaIdentity }
+          try {
+            if (!(await input.canAccessOrganizationEvent(actor))) return false
+            return await input.canAccessKnowledgePage({ ...actor, pageId })
+          } catch { return false }
+        },
         input.now ? { now: input.now } : {},
       )
       gates.set(connection, gate)
@@ -117,22 +121,53 @@ export const createDocumentLane = (input: {
     return gate(connection.pageId)
   }
 
+  /**
+   * Server-side listeners on the lane — the presence snapshot route's bounded
+   * listen. Closure state of this lane, never module scope. A collector is
+   * not a socket: it sits behind a route that already authorized its caller
+   * for the page, so it is called before (and regardless of) the per-socket
+   * entitlement loop, and one that throws never stops delivery.
+   */
+  const collectors = new Set<(document: DocumentNotification['document']) => void>()
+
   const deliverDocumentNotification = async (
     notification: DocumentNotification,
   ): Promise<void> => {
     const document = documentOf(notification)
     if (!document) return
+    for (const collector of collectors) {
+      try { collector(document) } catch { /* A collector's own failure is its route's to report. */ }
+    }
     for (const connection of documentConnections) {
       if (connection.pageId !== document.pageId) continue
       // Dropped before the entitlement query, not after: a saturated socket
       // cannot be written to either way, and the query is the expensive half.
       if (connection.saturated) continue
-      if (!(await canAccessPage(connection))) continue
-      writeDocumentSseEvent(connection, document)
+      if (!(await canAccessPage(connection))) {
+        // An EOF triggers the existing reconnect/onOpen REST catch-up. Keeping
+        // this socket alive would silently lose a final event during an outage.
+        documentConnections.delete(connection)
+        try { connection.response.end?.() } catch { /* A closed transport carries no event. */ }
+        continue
+      }
+      if (input.admitsSession && !await input.admitsSession(connection)) continue
+      if (documentConnections.has(connection)) writeDocumentSseEvent(connection, document)
     }
   }
 
-  return { deliverDocumentNotification, documentConnections }
+  /** Listen to one page's lane events until the returned function is called. */
+  const subscribeDocumentEvents = (
+    pageId: string,
+    handler: (document: DocumentNotification['document']) => void,
+  ): (() => void) => {
+    const collector = (document: DocumentNotification['document']): void => {
+      if (document.pageId === pageId) handler(document)
+    }
+    collectors.add(collector)
+    return () => { collectors.delete(collector) }
+  }
+
+  return { deliverDocumentNotification, documentConnections, subscribeDocumentEvents }
 }
 
 export type DocumentLane = ReturnType<typeof createDocumentLane>

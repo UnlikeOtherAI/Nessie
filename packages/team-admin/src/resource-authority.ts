@@ -1,8 +1,17 @@
+import { consumeActorHumanAuthority, type LiveEntitlements } from '@nessie/runtime'
+import type { Prisma } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { Channel, PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { isAdminRole } from '@nessie/schemas'
 
 import { isGroupDm } from './channel-records.js'
-import { isProjectAccessibleToUser, type ProjectAccessReader, type ProjectViewer } from './project-structure.js'
+import {
+  isProjectAccessibleToUser,
+  projectOwningTeamId,
+  type ProjectAccessReader,
+  type ProjectViewer,
+} from './project-structure.js'
 
 /**
  * Who may change a project or a channel: the one authorization decision every
@@ -19,8 +28,10 @@ import { isProjectAccessibleToUser, type ProjectAccessReader, type ProjectViewer
  *    `ChannelMember.role` grant nothing extra.
  * 3. **Management is not participation.** An organisation owner or admin
  *    changes any project, and any standard, non-system, non-group-DM channel,
- *    whether or not they are a member of it — protected rooms included — and
- *    may add themselves to one.
+ *    of the selected team, whether or not they are a member of it — protected
+ *    rooms included — and may add themselves to one. Another team's project or
+ *    channel is not theirs to reach from here (team-model.md → "The team is
+ *    the data boundary").
  *
  *    This reverses the Slack/Teams rule this file carried until 2026-09-16,
  *    under which an administrator outside a closed channel could neither read
@@ -55,38 +66,75 @@ export const canModifyProject = async (
   prisma: ProjectAccessReader,
   viewer: ProjectViewer,
   projectId: string,
-): Promise<boolean> => isProjectAccessibleToUser(prisma, viewer, projectId)
+  options: { includeArchived?: boolean } = {},
+): Promise<boolean> => isProjectAccessibleToUser(prisma, viewer, projectId, { activeOnly: !options.includeArchived })
 
 /**
  * Whether a person can edit a project's boards right now — the question a
  * ticket trigger asks of whoever moved, created or commented on a ticket
  * before it lets that start or steer an agent's work
  * (docs/standards/ticket-work.md). `canModifyProject` over the live
- * membership row: a deactivated member, or someone no longer in the
- * organisation, edits nothing. The worker asks it after the request has gone,
- * so it reads the row; a REST caller also passes the request's own verified
- * role (`isOrganizationAdmin`, see `ChannelModifier`), so a UOA demotion that
- * has not reached the local row yet is not board-editor standing.
+ * authority: bound organizations require exact live selected-team entitlement
+ * facts from the original admitted grant. Local mode reads active unbound
+ * membership. A role boolean alone never proves UOA membership.
+ *
+ * A REST caller also passes its selected `teamId`, so a project of another team
+ * is no board of theirs. The worker's ticket-work machinery decides after the
+ * request has gone and omits it: its question is about the ticket's own
+ * project, so the boundary there is that project's own team.
  */
 export const canMemberEditProjectBoards = async (
-  prisma: ProjectAccessReader,
-  input: { organizationId: string; userId: string; projectId: string; isOrganizationAdmin?: boolean },
+  prisma: ProjectAccessReader & Pick<PrismaClient, 'organization'>,
+  input: { organizationId: string; userId: string; projectId: string; isOrganizationAdmin?: boolean; teamId?: string;
+    liveEntitlements?: LiveEntitlements },
 ): Promise<boolean> => {
-  const member = await prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
+  const [organization, teamId] = await Promise.all([
+    prisma.organization.findUnique({ where: { id: input.organizationId }, select: { externalOrgId: true } }),
+    input.teamId ?? projectOwningTeamId(prisma, input.projectId),
+  ])
+  if (!organization || !teamId) return false
+  if (organization.externalOrgId) {
+    const live = input.liveEntitlements
+    if (live?.kind !== 'uoa' || live.organizationId !== input.organizationId || live.userId !== input.userId
+      || !live.teamIds.includes(teamId)) return false
+    return canModifyProject(prisma, { organizationId: input.organizationId, userId: input.userId, teamId,
+      isOrganizationAdmin: isAdminRole(live.organizationRole) }, input.projectId)
+  }
+  if (input.liveEntitlements?.kind === 'uoa' || input.liveEntitlements?.kind === 'denied') return false
+  const member = await prisma.organizationMember.findFirst({
+    where: { organizationId: input.organizationId, userId: input.userId, user: { uoaSub: null } },
     select: { role: true, deactivatedAt: true },
   })
   if (!member || member.deactivatedAt) return false
-  return canModifyProject(prisma, {
-    organizationId: input.organizationId,
-    userId: input.userId,
-    isOrganizationAdmin: input.isOrganizationAdmin ?? isAdminRole(member.role),
-  }, input.projectId)
+  return canModifyProject(prisma, { organizationId: input.organizationId, userId: input.userId, teamId,
+    isOrganizationAdmin: input.isOrganizationAdmin ?? isAdminRole(member.role) }, input.projectId)
+}
+
+/** Current actual actor, consumed locally through its app-owned receipt before product board checks. */
+export const canActorEditProjectBoards = async (
+  prisma: PrismaClient | Prisma.TransactionClient, actor: AuthorizedActionContext, projectId: string,
+): Promise<boolean> => {
+  const userId = actor.actionContext.effectiveUserId
+    ?? (actor.actor.actorType === 'user' ? actor.actor.actorId : null)
+  const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
+  if (!userId || !teamId) return false
+  const organization = await prisma.organization.findUnique({ where: { id: actor.tenant.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return false
+  const decision = organization.externalOrgId ? await consumeActorHumanAuthority(prisma, actor) : null
+  if (organization.externalOrgId && decision?.status !== 'allowed') return false
+  return canMemberEditProjectBoards(prisma, { organizationId: actor.tenant.organizationId, userId, projectId, teamId,
+    ...(decision?.status === 'allowed' ? { liveEntitlements: decision.entitlements } : {}) })
 }
 
 export type ChannelModifier = {
   userId: string
   organizationId: string
+  /**
+   * The selected team. A channel of another team is refused exactly as a
+   * missing one, before membership or the admin arm is asked.
+   */
+  teamId: string
   channelId: string
   /**
    * Organisation owner or admin, as the caller already verified it. A REST
@@ -125,10 +173,13 @@ export const canModifyChannel = async (
   input: ChannelModifier,
 ): Promise<{ channel: Channel } | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: input.channelId },
+    where: { id: input.channelId, AND: [channelInTeamWhere(input.teamId), {
+      OR: [{ projectId: null }, { project: { archivedAt: null } }],
+    }] },
   })
   // A soft-deleted channel is gone for every caller: nothing renames,
-  // unarchives or re-members it until a restore exists.
+  // unarchives or re-members it until a restore exists. Another team's is
+  // gone the same way, for an organisation admin too.
   if (!channel || channel.organizationId !== input.organizationId || channel.deletedAt) {
     return null
   }
@@ -137,7 +188,7 @@ export const canModifyChannel = async (
   // membership are bootstrap-owned facts other rules depend on (a global
   // agent's home DM must stay reachable and single-member). Nobody changes one
   // by clicking or by asking; the ensure functions repair them instead.
-  if (channel.systemChannelType) {
+  if (channel.systemChannelType || channel.dashboardId) {
     return null
   }
 

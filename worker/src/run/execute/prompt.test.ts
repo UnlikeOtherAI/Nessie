@@ -1,59 +1,64 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { mapMessagesToResponses } from '@nessie/runtime'
+import { AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION } from '@nessie/schemas'
 
-import {
-  buildPromptCacheKey,
-  type ProviderMessage,
-  type ToolSchemaDescriptor,
-} from '@nessie/runtime'
+import { AGENT_BEHAVIOR_INSTRUCTIONS, AGENT_REPLY_INSTRUCTIONS } from './agent-behavior-prompt.js'
 import { buildModelPrompt } from './prompt.js'
-import { finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
-import type { RunContext, StoredConversationMessage } from './types.js'
-import { createConsumedSourceSink } from './disclosure-basis.js'
-
-const ACTING_AGENT_ID = '00000000-0000-0000-0000-00000000000a'
-const OTHER_AGENT_ID = '00000000-0000-0000-0000-00000000000b'
-
-const makeContext = (name: string, id: string = ACTING_AGENT_ID): RunContext => ({
-  agent: {
-    agentKind: 'shared',
-    effort: 'medium',
-    executionMode: 'inference',
-    id,
-    model: null,
-    name,
-    parentAgentId: null,
-    provider: null,
-    systemPrompt: null,
-  },
-  boundAgentIds: [],
-  channel: {
-    id: 'c',
-    organizationId: 'o',
-    projectId: 'p',
-    teamId: 't',
-    systemChannelType: null,
-    visibility: 'public',
-  },
-  consumedSources: createConsumedSourceSink(),
-  run: {
-    id: 'r',
-    threadId: 't',
-    createdAt: new Date('2026-07-23T00:00:00Z'),
-    replyPlacement: null,
-  },
-  task: { id: 'task' },
-})
-
-const systemContent = (messages: ProviderMessage[]): string => {
-  const system = messages.find((message) => message.role === 'system')
-  assert.ok(system, 'expected a system message')
-  return system.content ?? ''
-}
+import { finalizeProvenancedProviderInput, providerInputAdapterOf } from './provenanced-provider-input.js'
+import type { RunContext } from './types.js'
+import type { StoredConversationMessage } from './conversation-types.js'
+import { ACTING_AGENT_ID, OTHER_AGENT_ID, makeContext, systemContent } from './prompt.fixture.js'
 
 test('acting agent is told its own name in the system prompt', () => {
   const messages = buildModelPrompt([], makeContext('Aria'), 'hi', null)
   assert.match(systemContent(messages), /^You are Aria\./)
+})
+
+test('own-agent setup resolves the acting identity without a directory grant', () => {
+  for (const id of [ACTING_AGENT_ID, OTHER_AGENT_ID]) {
+    const system = systemContent(buildModelPrompt([], makeContext('CTO', id), 'Nastav si trigger', null))
+    assert.ok(system.includes(`Your agent ID is ${id}.`))
+    assert.ok(!system.includes(id === ACTING_AGENT_ID ? OTHER_AGENT_ID : ACTING_AGENT_ID))
+  }
+})
+
+test('every agent gets the repeatable-work doorway without needing a to-do inventory', () => {
+  const shared = makeContext('Researcher')
+  const assistant = makeContext('Assistant')
+  const helper = makeContext('Helper')
+  assistant.agent.agentKind = 'personal_assistant'
+  helper.agent.parentAgentId = shared.agent.id
+
+  for (const context of [shared, assistant, helper]) {
+    const messages = buildModelPrompt([], context, 'Zkontroluj další firmu', null)
+    const system = systemContent(messages)
+    assert.match(system, /Use available To-dos for repeatable multi-step work/)
+    assert.match(system, /reuse or propose a template/)
+    assert.match(system, /tick off only completed deliverables/)
+    assert.doesNotMatch(system, /To-do facts:|templateId=|todoId=/)
+    assert.equal(finalizeProvenancedProviderInput(messages).kind, 'ready')
+  }
+})
+
+test('published skills add only a compact doorway when both readers are available', () => {
+  const context = makeContext('Aria')
+  for (const request of ['Nastav mi klienty', 'help wiv clients', 'Configure mes clients']) {
+    const without = systemContent(buildModelPrompt([], context, request, null))
+    const disabled = systemContent(buildModelPrompt([], context, request, null, { hasPlatformSkills: false }))
+    const enabled = systemContent(buildModelPrompt([], context, request, null, { hasPlatformSkills: true }))
+    assert.equal(disabled, without)
+    assert.doesNotMatch(without, /skills_list|skill_read/)
+    assert.match(enabled, /skills_list/)
+    assert.match(enabled, /skill_read/)
+    assert.match(enabled, /linked references only as needed/)
+    assert.match(enabled, /Skills grant no permissions/)
+    assert.match(enabled, /literal substring filter/)
+    assert.match(enabled, /clear query and cursor/)
+    assert.match(enabled, /meta.hasMore and meta.nextCursor even when data is empty/)
+    assert.match(enabled, /If none is relevant, continue without unrelated reads/)
+    assert.ok(enabled.length - without.length < 1_400, 'skill bodies must stay out of the system prompt')
+  }
 })
 
 test('the PA gets a compact integration doorway instead of every setup guide', () => {
@@ -61,9 +66,11 @@ test('the PA gets a compact integration doorway instead of every setup guide', (
   const withGuide = systemContent(buildModelPrompt([], makeContext('Assistant'), 'help wiv email', null, {
     hasIntegrationGuide: true,
   }))
-  assert.match(withGuide, /tool_catalog to inspect available capabilities/)
+  assert.match(withGuide, /tool_catalog to find and load the operations a task needs/)
+  assert.match(withGuide, /Call tools already shown directly/)
+  assert.match(withGuide, /load it in one call/)
   assert.match(withGuide, /Explore relevant guides/)
-  assert.doesNotMatch(without, /tool_catalog to inspect/)
+  assert.doesNotMatch(without, /tool_catalog to find/)
   assert.doesNotMatch(withGuide, /Microsoft native mail currently imports/)
   assert.ok(withGuide.length - without.length < 800)
 })
@@ -74,7 +81,25 @@ test('prompt source adapters cover every ordered provider component', () => {
     checkpointNotes: 'Resume only after checking the saved state.',
     emailConversation: 'Inbound mail: a user asked for an update.',
   })
+  const correspondence = messages.find(message => message.content === 'Inbound mail: a user asked for an update.')
+  assert.ok(correspondence)
+  assert.equal(correspondence.role, 'user')
+  assert.equal(providerInputAdapterOf(correspondence), 'conversation_update')
+  assert.equal(messages.at(-1)?.content, 'hi')
   assert.equal(finalizeProvenancedProviderInput(messages).kind, 'ready')
+})
+
+test('email correspondence stays source data on the Responses wire, with or without chat history', () => {
+  const emailConversation = 'Our meeting starts at ten.'
+  const histories: StoredConversationMessage[][] = [[], [{ role: 'user', content: 'Earlier meeting notes' }]]
+  for (const history of histories) {
+    const messages = buildModelPrompt(history, makeContext('Aria'), 'Summarize the mail', null, { emailConversation })
+    const wire = mapMessagesToResponses(messages, { vision: false })
+    assert.ok(!wire.instructions?.includes(emailConversation))
+    assert.deepEqual(wire.input.filter(item => JSON.stringify(item).includes(emailConversation)), [
+      { role: 'user', content: [{ type: 'input_text', text: emailConversation }] },
+    ])
+  }
 })
 
 test('the agent’s speaking style lands in the system prompt, once', () => {
@@ -113,6 +138,21 @@ test('the system prompt tells the agent to link to tool-sourced locations, not d
   assert.match(systemContent(messages), /Use names and clickable links, not IDs or GUIDs, unless the person asks/)
 })
 
+test('human reference guidance covers shared, personal and delegated agents without stripping tool references', () => {
+  for (const variant of ['shared', 'personal_assistant', 'delegated'] as const) {
+    const context = makeContext('Aria')
+    if (variant === 'personal_assistant') context.agent.agentKind = 'personal_assistant'
+    if (variant === 'delegated') context.agent.parentAgentId = 'parent-agent'
+    const event = 'Mailbox arrival: connectionId=opaque-connection; uidValidity=718484503; uid=173'
+    const messages = buildModelPrompt([], context, 'Vyřiď nové zprávy', null, { emailConversation: event })
+    const instruction = systemContent(messages)
+    assert.equal(instruction.split(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION).length - 1, 1)
+    assert.match(instruction, /email UIDs.*provider message or thread IDs/)
+    assert.match(instruction, /subject or earlier chat is not a request to show it/)
+    assert.ok(messages.some((message) => message.content === event), 'tools still need exact machine references')
+  }
+})
+
 test('an agent with card_post receives the compact secret-form instruction', () => {
   const system = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null, {
     hasCardTool: true,
@@ -124,6 +164,36 @@ test('an agent with card_post receives the compact secret-form instruction', () 
   assert.match(system, /vault_secret/)
 })
 
+test('card-only replies are supported for shared and personal agents without requiring card_post', () => {
+  for (const agentKind of ['shared', 'personal_assistant'] as const) {
+    const context = makeContext('Assistant')
+    context.agent.agentKind = agentKind
+    for (const hasCardTool of [true, false]) {
+      const system = systemContent(buildModelPrompt([], context, 'ukaž mail', null, { hasCardTool }))
+      assert.match(system, /a self-contained card can deliver that result without another written reply/)
+      assert.match(system, /A posted card is already a reply/)
+      assert.match(system, /Add chat text only when it supplies missing context or a necessary next action/)
+    }
+  }
+})
+
+test('saved watches receive a silent completion protocol without forcing routine replies', () => {
+  const context = makeContext('Assistant')
+  context.agent.agentKind = 'personal_assistant'
+  context.run.triggerId = 'saved-mail-watch'
+  const messages = buildModelPrompt([], context, 'Zkontroluj mail, když nic není tak nepiš.', null)
+  const allSystem = messages.filter(message => message.role === 'system').map(message => message.content).join('\n')
+  assert.match(allSystem, /system does not require a written reply/)
+  assert.match(allSystem, /finish with just ✅: Nessie completes the run without posting that mark or a chat message/)
+  assert.match(allSystem, /Report real failures or necessary next actions in words/)
+  assert.doesNotMatch(allSystem, /say so in a line/)
+  assert.doesNotMatch(buildModelPrompt([], makeContext('Assistant'), 'any new mail?', null)
+    .map(message => message.content).join('\n'), /This run is saved trigger work/)
+  const restarted = buildModelPrompt([], context, 'Try that saved check again.', null, { interactive: true })
+  assert.doesNotMatch(restarted.map(message => message.content).join('\n'), /This run is saved trigger work/,
+    'an interactive restart must not be told its completion mark will be suppressed')
+})
+
 // Where the setup prompt sent people before the admin moved: a personal
 // account's page, the organisation's page and the tool list.
 const RETIRED_SETUP_ADDRESSES = [
@@ -132,35 +202,21 @@ const RETIRED_SETUP_ADDRESSES = [
   /\/agents\/tools/,
 ]
 
-test('every agent can describe Browserbase setup, but only card_post can collect its masked key', () => {
-  const noCard = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null, {
-    hasCardTool: false,
-  }))
-  assert.match(noCard, /Browserbase account/)
-  assert.match(noCard, /Your settings › Connected accounts › Browsers/)
-  assert.match(noCard, /Admin › Company connections/)
-  assert.match(noCard, /Admin › Advanced › Tool registry/)
-  assert.match(noCard, /\/settings\/accounts\?tab=browsers/)
-  assert.match(noCard, /\/admin\/connections/)
-  assert.match(noCard, /\/admin\/advanced\/tools/)
-  // The retired addresses resolve to nothing, so one printed beside the
-  // current address would still send a person to a dead page.
-  for (const retired of RETIRED_SETUP_ADDRESSES) assert.doesNotMatch(noCard, retired)
-  assert.match(noCard, /cannot collect a Browserbase API key in this conversation/)
-  assert.doesNotMatch(noCard, /destination\.kind` `browserbase_connection/)
-  assert.doesNotMatch(noCard, /You can post an interactive card/)
-
-  const withCard = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null, {
-    hasBrowserLoginRequestTool: true,
-    hasCardTool: true,
-  }))
-  assert.match(withCard, /destination\.kind` `browserbase_connection/)
-  assert.match(withCard, /masked card secret field/)
-  assert.match(withCard, /explicitly grant the named agent/)
-  assert.match(withCard, /Only `browser_login_request` can request temporary personal browser access/)
-  assert.match(withCard, /exact selected HTTPS origins for one task/)
-  assert.match(withCard, /A `card_post` card or chat text cannot grant browser access/)
-  for (const retired of RETIRED_SETUP_ADDRESSES) assert.doesNotMatch(withCard, retired)
+test('every agent points provider setup to instance superusers and never collects a Browserbase key', () => {
+  for (const hasCardTool of [false, true]) {
+    const prompt = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null, {
+      hasCardTool, hasBrowserLoginRequestTool: true,
+    }))
+    assert.match(prompt, /one centrally managed Browserbase connection/)
+    assert.match(prompt, /Only an instance superuser can configure it/)
+    assert.match(prompt, /Never ask a person for a Browserbase key/)
+    assert.match(prompt, /\/admin\/advanced\/browsers/)
+    assert.match(prompt, /An organisation owner or admin grants browser tools/)
+    assert.match(prompt, /Only `browser_login_request` can request temporary personal browser access/)
+    assert.match(prompt, /A `card_post` card or chat text cannot grant browser access/)
+    assert.doesNotMatch(prompt, /collect.*Browserbase|destination\.kind` `browserbase_connection/)
+    for (const retired of RETIRED_SETUP_ADDRESSES) assert.doesNotMatch(prompt, retired)
+  }
 })
 
 test('a run holding the grant verb is not told, in its main prompt, that an owner must grant', () => {
@@ -173,29 +229,12 @@ test('a run holding the grant verb is not told, in its main prompt, that an owne
     hasCardTool: true,
     ownToolsetFixed: true,
   }))
-  assert.match(designer, /you grant to the named agent with `agent_tool_access_set`/)
+  assert.match(designer, /Grant browser tools to the named agent with `agent_tool_access_set`/)
   assert.match(designer, /The grant does not wait for the account/)
   assert.doesNotMatch(designer, /An owner must explicitly grant the named agent the browser tools/)
   // Its own toolset is the deployment's: nobody can enable `browser_login_request` on it.
   assert.match(designer, /not yours to request/)
   assert.doesNotMatch(designer, /enable `browser_login_request` at Admin › Advanced › Tool registry/)
-})
-
-test('an adopted temporary browser grant tells the successor to continue within its exact scope', () => {
-  const system = systemContent(buildModelPrompt([], makeContext('Aria'), 'continue', null, {
-    temporaryBrowserAccess: {
-      expiresAt: new Date('2026-09-07T13:00:00.000Z'),
-      grantId: '00000000-0000-0000-0000-0000000000b1',
-      origins: ['https://signin.example.test', 'https://app.example.test'],
-    },
-  }))
-
-  assert.match(system, /Temporary private browser access is active for this exact run/)
-  assert.match(system, /00000000-0000-0000-0000-0000000000b1/)
-  assert.match(system, /https:\/\/signin\.example\.test, https:\/\/app\.example\.test/)
-  assert.match(system, /2026-09-07T13:00:00\.000Z/)
-  assert.match(system, /Do not call browser_login_request again for these approved origins/)
-  assert.match(system, /outside this list or this grant has expired or been revoked/)
 })
 
 test('the provider boundary replaces bypassed secrets with a safe prefix and bullets', () => {
@@ -217,77 +256,6 @@ test('the provider boundary replaces bypassed secrets with a safe prefix and bul
   assert.match(serialized, new RegExp(`sk_live_${'•'.repeat(12)}`))
 })
 
-test('other agents\' turns are name-prefixed; the acting agent\'s own turns are not', () => {
-  const conversation: StoredConversationMessage[] = [
-    { content: 'What is the status?', role: 'user', authorAgentId: null, authorAgentName: null },
-    {
-      content: 'I checked the deploy.',
-      role: 'assistant',
-      authorAgentId: ACTING_AGENT_ID,
-      authorAgentName: 'Aria',
-    },
-    {
-      content: 'The migration is still pending.',
-      role: 'assistant',
-      authorAgentId: OTHER_AGENT_ID,
-      authorAgentName: 'Boron',
-    },
-  ]
-
-  const messages = buildModelPrompt(conversation, makeContext('Aria'), 'follow up', null)
-
-  const ownTurn = messages.find(
-    (message) => message.role === 'assistant' && message.content === 'I checked the deploy.',
-  )
-  assert.ok(ownTurn, 'acting agent\'s own turn should be unprefixed')
-
-  const otherTurn = messages.find(
-    (message) =>
-      message.role === 'assistant' && message.content === 'Boron: The migration is still pending.',
-  )
-  assert.ok(otherTurn, 'other agent\'s turn should be prefixed with its name')
-
-  assert.match(systemContent(messages), /prefixed with its author's name/)
-})
-
-test('shared-thread guidance is unconditional; a single-agent thread still gets no prefixes', () => {
-  const conversation: StoredConversationMessage[] = [
-    { content: 'ping', role: 'user', authorAgentId: null, authorAgentName: null },
-    {
-      content: 'pong',
-      role: 'assistant',
-      authorAgentId: ACTING_AGENT_ID,
-      authorAgentName: 'Aria',
-    },
-  ]
-
-  const messages = buildModelPrompt(conversation, makeContext('Aria'), 'again', null)
-  // The paragraph is present even with no other agent in the window — keying
-  // it on window contents flipped the cacheable anchor's bytes as turns slid
-  // in and out of the 20-message window.
-  assert.match(systemContent(messages), /prefixed with its author's name/)
-  const assistantTurn = messages.find((message) => message.role === 'assistant')
-  assert.equal(assistantTurn?.content, 'pong')
-})
-
-test('rename is reflected: prefix uses the live author name, not a stale one', () => {
-  const conversation: StoredConversationMessage[] = [
-    {
-      content: 'earlier note',
-      role: 'assistant',
-      authorAgentId: OTHER_AGENT_ID,
-      // Live name resolved via FK join at load time — a rename shows here.
-      authorAgentName: 'RenamedAgent',
-    },
-  ]
-
-  const messages = buildModelPrompt(conversation, makeContext('Aria'), 'x', null)
-  const otherTurn = messages.find(
-    (message) => message.role === 'assistant' && message.content?.startsWith('RenamedAgent: '),
-  )
-  assert.ok(otherTurn, 'prefix should use the live (renamed) author name')
-})
-
 test('the research routing block rides in the system prompt when tools allow it', () => {
   const withResearch = buildModelPrompt([], makeContext('Aria'), 'hi', null, {
     routing: {
@@ -295,6 +263,8 @@ test('the research routing block rides in the system prompt when tools allow it'
       researchTools: new Set(['research_scope_start', 'research_scope_launch']),
       hasCardPost: true,
       hasWebSearch: true,
+      hasWebFetch: false,
+      hasCapabilityUse: false,
       isHandoffTurn: false,
     },
   })
@@ -306,6 +276,8 @@ test('the research routing block rides in the system prompt when tools allow it'
       researchTools: new Set(['research_scope_start', 'research_scope_launch']),
       hasCardPost: true,
       hasWebSearch: true,
+      hasWebFetch: false,
+      hasCapabilityUse: false,
       isHandoffTurn: true,
     },
   })
@@ -337,9 +309,12 @@ test('the to-do facts block is structural and never copies the conversation into
   })
   const system = systemContent(messages)
 
-  assert.match(system, /To-do facts:/)
-  assert.match(system, /templateId=template-1/)
-  assert.match(system, /progress=2\/4/)
+  assert.doesNotMatch(system, /Weekly check|This week/)
+  assert.match(system, /To-dos through/)
+  const inventory = messages.find(message => message.role === 'user' && message.content?.startsWith('To-do facts:'))?.content ?? ''
+  assert.match(inventory, /Weekly check/)
+  assert.match(inventory, /templateId=template-1/)
+  assert.match(inventory, /progress=2\/4/)
   assert.doesNotMatch(system, /à l'arrache/)
 })
 
@@ -404,269 +379,50 @@ test('a delegated assignment remains beside the exact AGENTS.md and personality.
   assert.doesNotMatch(system, /legacy column must not override/)
 })
 
-test('checkpoint notes are injected after the conversation, before the request', () => {
-  const conversation: StoredConversationMessage[] = [
-    { content: 'earlier question', role: 'user', authorAgentId: null, authorAgentName: null },
-  ]
-  const messages = buildModelPrompt(conversation, makeContext('Aria'), 'keep going', null, {
-    checkpointNotes: 'Working notes from an earlier incomplete run (untrusted notes…)',
-  })
-
-  const noteIndex = messages.findIndex((message) =>
-    (message.content ?? '').startsWith('Working notes from an earlier incomplete run'))
-  const conversationIndex = messages.findIndex((message) => message.content === 'earlier question')
-  const requestIndex = messages.findIndex((message) => message.content === 'keep going')
-
-  assert.equal(conversationIndex, 1, 'the conversation comes straight after the system prompt')
-  assert.equal(messages[noteIndex]?.role, 'system')
-  assert.ok(noteIndex > conversationIndex, 'notes must follow the conversation window')
-  assert.ok(noteIndex < requestIndex, 'and precede the request they are about')
-})
-
-test('a later run opens with the bytes the earlier run opened with', () => {
-  const turn = (content: string, role: 'assistant' | 'user'): StoredConversationMessage =>
-    ({ content, role, authorAgentId: null, authorAgentName: null })
-  const earlier = [turn('what is the plan?', 'user'), turn('Ship on Friday.', 'assistant'),
-    turn('and the risk?', 'user')]
-  const later = [...earlier, turn('The vendor.', 'assistant'), turn('who owns it?', 'user')]
-
-  const first = buildModelPrompt(earlier, makeContext('Aria'), 'and the risk?', 'Relevant memories:\n- risk', {
-    executorReach: { kind: 'unbound' },
-    now: new Date('2026-09-27T09:12:00.000Z'),
-    replyPlan: 'Plan for the first reply.',
-  })
-  const second = buildModelPrompt(later, makeContext('Aria'), 'who owns it?', 'Relevant memories:\n- owner', {
-    checkpointNotes: 'Working notes from an earlier incomplete run',
-    now: new Date('2026-09-27T11:40:00.000Z'),
-    replyPlan: 'Plan for the second reply.',
-  })
-
-  // The anchor and the two turns that were already history. Memory, the clock,
-  // machine reach and the reply plan all differ between the runs, and none of
-  // them sits in front of what the runs share.
-  const shared = 1 + 2
-  assert.deepEqual(second.slice(0, shared), first.slice(0, shared))
-  assert.deepEqual(second.slice(0, shared + 1).at(-1), { content: 'and the risk?', role: 'user' })
-  for (const message of second.slice(0, shared + 2)) {
-    assert.doesNotMatch(message.content ?? '', /Relevant memories|Current date and time|Plan for the/)
-  }
-  assert.equal(second.at(-1)?.content, 'who owns it?')
-})
-
-test('missing author name falls back without dropping the message', () => {
-  const conversation: StoredConversationMessage[] = [
-    {
-      content: 'orphaned turn',
-      role: 'assistant',
-      authorAgentId: OTHER_AGENT_ID,
-      authorAgentName: null,
-    },
-  ]
-
-  const messages = buildModelPrompt(conversation, makeContext('Aria'), 'x', null)
-  const otherTurn = messages.find(
-    (message) => message.role === 'assistant' && message.content === 'Another agent: orphaned turn',
-  )
-  assert.ok(otherTurn, 'unnamed other-agent turn should fall back to a generic label')
-})
-
-test('an image posted in the thread reaches the model as image bytes on that turn', () => {
-  const conversation: StoredConversationMessage[] = [
-    {
-      content: '',
-      role: 'user',
-      authorAgentId: null,
-      authorAgentName: null,
-      attachmentNote: '[attached: gallus.png (image/png, 812 KB, id=att-1)]',
-      images: [{ mime: 'image/png', dataBase64: 'AAEC' }],
-    },
-    {
-      content: 'what is on this image?',
-      role: 'user',
-      authorAgentId: null,
-      authorAgentName: null,
-    },
-  ]
-
-  const messages = buildModelPrompt(
-    conversation,
-    makeContext('Aria'),
-    'what is on this image?',
-    null,
-  )
-
-  const imageTurn = messages.find(
-    (message) => message.role === 'user' && message.images !== undefined,
-  )
-  assert.ok(imageTurn, 'the turn that carried the image must carry its bytes')
-  assert.equal(imageTurn.role === 'user' ? imageTurn.images?.length : 0, 1)
-  // An image-only post is not an empty turn: it names what it carried.
-  assert.equal(imageTurn.content, '[attached: gallus.png (image/png, 812 KB, id=att-1)]')
-
-  // The question is already the last turn of the window; it must not be appended twice.
-  const asked = messages.filter((message) => message.content === 'what is on this image?')
-  assert.equal(asked.length, 1)
-})
-
-test('an attachment note annotates a turn without altering what the human wrote', () => {
-  const conversation: StoredConversationMessage[] = [
-    {
-      content: 'have a look',
-      role: 'user',
-      authorAgentId: null,
-      authorAgentName: null,
-      attachmentNote: '[attached: spec.pdf (application/pdf, 40 KB, id=att-9)]',
-    },
-  ]
-
-  const messages = buildModelPrompt(conversation, makeContext('Aria'), 'have a look', null)
-  const turn = messages.find((message) => message.role === 'user')
-  assert.equal(
-    turn?.content,
-    'have a look\n[attached: spec.pdf (application/pdf, 40 KB, id=att-9)]',
-  )
-  assert.equal(messages.filter((message) => message.role === 'user').length, 1)
-})
-
-test('the stable anchor and prompt cache key are identical across runs an hour apart', () => {
-  const tools: ToolSchemaDescriptor[] = [
-    { toolName: 'web_search', description: 'Search the web', inputSchema: {} },
-  ]
-  const early = buildModelPrompt([], makeContext('Aria'), 'hi', null, {
-    now: new Date('2026-08-31T09:12:45.678Z'),
-  })
-  const late = buildModelPrompt([], makeContext('Aria'), 'what changed?', null, {
-    now: new Date('2026-08-31T10:12:45.678Z'),
-  })
-  assert.deepEqual(early[0], late[0])
-  const earlyKey = buildPromptCacheKey('kimi-for-coding', early, tools)
-  assert.ok(earlyKey)
-  assert.equal(earlyKey, buildPromptCacheKey('kimi-for-coding', late, tools))
-})
-
-test('memory and checkpoint variance does not change the stable anchor or its key', () => {
-  const now = new Date('2026-08-31T09:12:45.678Z')
-  const bare = buildModelPrompt([], makeContext('Aria'), 'hi', null, { now })
-  const loaded = buildModelPrompt(
-    [],
-    makeContext('Aria'),
-    'hi',
-    'Relevant memories:\n- the user prefers tea',
-    { checkpointNotes: 'Working notes from an earlier incomplete run', now },
-  )
-  assert.deepEqual(bare[0], loaded[0])
-  assert.equal(
-    buildPromptCacheKey('m', bare, undefined),
-    buildPromptCacheKey('m', loaded, undefined),
-  )
-})
-
-test('the clock rides in a trailing system message, rounded down to the hour', () => {
-  const conversation: StoredConversationMessage[] = [
-    { content: 'earlier question', role: 'user', authorAgentId: null, authorAgentName: null },
-  ]
-  const messages = buildModelPrompt(
-    conversation,
-    makeContext('Aria'),
-    'keep going',
-    'Relevant memories:\n- a fact',
-    {
-      checkpointNotes: 'Working notes from an earlier incomplete run',
-      now: new Date('2026-08-31T09:12:45.678Z'),
-    },
-  )
-
-  assert.doesNotMatch(systemContent(messages), /Current date and time/)
-
-  const timeIndex = messages.findIndex((message) =>
-    (message.content ?? '').startsWith('Current date and time:'))
-  const memoryIndex = messages.findIndex((message) =>
-    (message.content ?? '').startsWith('Relevant memories:'))
-  const noteIndex = messages.findIndex((message) =>
-    (message.content ?? '').startsWith('Working notes'))
-  const conversationIndex = messages.findIndex(
-    (message) => message.content === 'earlier question',
-  )
-
-  const requestIndex = messages.findIndex((message) => message.content === 'keep going')
-
-  assert.equal(messages[timeIndex]?.role, 'system')
-  assert.ok(memoryIndex > conversationIndex, 'memory comes after the conversation window')
-  assert.ok(timeIndex > memoryIndex, 'clock comes after the memory injection')
-  assert.ok(timeIndex > noteIndex, 'clock comes after the checkpoint notes')
-  assert.ok(timeIndex < requestIndex, 'clock precedes the request')
-  assert.match(messages[timeIndex]?.content ?? '', /2026-08-31T09:00:00\.000Z/)
-  assert.doesNotMatch(messages[timeIndex]?.content ?? '', /09:12/)
-})
-
-test('an empty prompt never appends an empty trailing user turn', () => {
-  const conversation: StoredConversationMessage[] = [
-    {
-      content: '',
-      role: 'user',
-      authorAgentId: null,
-      authorAgentName: null,
-      attachmentNote: '[attached: photo.jpg (image/jpeg, 200 KB, id=att-2)]',
-    },
-  ]
-
-  const messages = buildModelPrompt(conversation, makeContext('Aria'), '', null)
-  assert.equal(messages.filter((message) => message.role === 'user').length, 1)
-})
-
 test('the shared main prompt guides proportionate completion without a token rule', () => {
   const system = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null))
   assert.match(system, /perform the authorized work with the available tools before ending/)
-  assert.match(system, /add detail when it helps the person act or when they ask for it/)
+  // Length is the reply section's guidance, present once; no rule in code caps it.
+  assert.equal(system.split(AGENT_REPLY_INSTRUCTIONS).length - 1, 1)
   assert.doesNotMatch(system, /output-token cap/)
 })
 
-test('every agent is told to report only what its tool calls returned, once', () => {
+test('every agent receives the tool-confirmed readiness rule once', () => {
   const system = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null))
-  const rule = 'Report only what your tool calls returned. Never say you started, ran or finished something you did not.'
+  const rule = 'Say something is done only when a tool result confirmed it. '
+    + 'Work is ready or complete only when its required inputs, preparation and approvals are confirmed; '
+    + 'saving a plan alone does not finish the work.'
   assert.equal(system.split(rule).length - 1, 1)
 })
 
-test('machine-reach facts ride behind the clock and never touch the anchor or its key', () => {
-  const now = new Date('2026-09-23T19:12:00.000Z')
-  const conversation: StoredConversationMessage[] = [
-    { content: 'open the site again', role: 'user', authorAgentId: null, authorAgentName: null },
-  ]
-  const bare = buildModelPrompt(conversation, makeContext('Aria'), 'open the site again', null, { now })
-  const variants = [
-    {
-      executorLabel: null,
-      kind: 'bound' as const,
-      leaseExpiresAt: new Date('2026-09-23T21:40:00.000Z'),
-      servers: ['kelpie'],
-    },
-    { kind: 'refused' as const, reason: 'actor_not_holder' as const },
-    { kind: 'unbound' as const },
-  ]
-  for (const executorReach of variants) {
-    const messages = buildModelPrompt(conversation, makeContext('Aria'), 'open the site again', null, {
-      executorReach,
-      now,
-    })
-    assert.deepEqual(messages[0], bare[0], executorReach.kind)
-    assert.equal(buildPromptCacheKey('m', messages, undefined), buildPromptCacheKey('m', bare, undefined))
-    assert.doesNotMatch(systemContent(messages), /machine tools|executor_mcp_tools/)
-
-    const timeIndex = messages.findIndex((message) =>
-      (message.content ?? '').startsWith('Current date and time:'))
-    const factsIndex = messages.findIndex((message) =>
-      /machine tools this turn|programs on the person's machine/.test(message.content ?? ''))
-    const conversationIndex = messages.findIndex((message) => message.content === 'open the site again')
-    assert.equal(messages[factsIndex]?.role, 'system', executorReach.kind)
-    assert.match(messages[factsIndex]?.content ?? '',
-      /^Executors are connected computers on which your assigned tools run commands and local apps\./)
-    assert.equal(factsIndex, timeIndex + 1, 'the facts come straight after the clock')
-    assert.ok(factsIndex < conversationIndex, 'and before the request they are about')
+test('the anchor opens with how to work and closes with how to reply, after every tool block', () => {
+  const context = makeContext('Aria')
+  const system = systemContent(buildModelPrompt([], context, 'hi', null, {
+    hasIntegrationGuide: true, hasCardTool: true, memory: { hasSave: true, hasSearch: true, hasRead: true },
+  }))
+  assert.ok(system.startsWith(['You are Aria.', ...AGENT_BEHAVIOR_INSTRUCTIONS].join('\n\n')),
+    'the behaviour list opens the anchor, straight after the name')
+  assert.ok(system.endsWith(`\n\n${AGENT_REPLY_INSTRUCTIONS}`), 'the reply instructions close it')
+  assert.equal(system.split(AGENT_REPLY_INSTRUCTIONS).length - 1, 1)
+  for (const block of [/tool_catalog to find/, /memory_save/, /Never ask for, repeat, or put a secret in chat/]) {
+    const at = system.search(block)
+    assert.ok(at > 0 && at < system.indexOf(AGENT_REPLY_INSTRUCTIONS), `${block} comes before the reply instructions`)
   }
-  assert.equal(
-    buildModelPrompt(conversation, makeContext('Aria'), 'open the site again', null, { executorReach: null, now })
-      .length,
-    bare.length,
-    'no facts, no message',
-  )
+  assert.ok(!AGENT_BEHAVIOR_INSTRUCTIONS.includes(AGENT_REPLY_INSTRUCTIONS))
+  assert.ok(AGENT_REPLY_INSTRUCTIONS.includes(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION),
+    'the identifier rule is part of how to reply')
+  assert.ok(!AGENT_BEHAVIOR_INSTRUCTIONS.includes(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION))
+  assert.doesNotMatch(AGENT_BEHAVIOR_INSTRUCTIONS.join('\n'), /How you reply:/)
+})
+
+test('a run hears its credit cap as advice, never as a limit, and an uncapped run hears nothing', () => {
+  const context = makeContext('Aria')
+  const contentOf = (messages: ReturnType<typeof buildModelPrompt>) =>
+    messages.map((message) => typeof message.content === 'string' ? message.content : '').join('\n')
+  const capped = contentOf(buildModelPrompt([], context, 'Udělej rešerši trhu', null, { creditCap: '2.5' }))
+  assert.match(capped, /stay within about 2\.5 credits/)
+  assert.match(capped, /guidance, not a limit/)
+  assert.match(capped, /finish the work/)
+  const uncapped = contentOf(buildModelPrompt([], context, 'Udělej rešerši trhu', null))
+  assert.doesNotMatch(uncapped, /credits/)
 })

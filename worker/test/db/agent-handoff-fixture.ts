@@ -1,7 +1,9 @@
+import { assertRunAdmission } from '@nessie/db'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import { AGENT_DESIGNER_SLUG, globalAgentHomeDmKey } from '@nessie/team-admin'
+import { globalAgentHomeKey } from '@nessie/schemas'
+import { AGENT_DESIGNER_SLUG } from '@nessie/team-admin'
 
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { RunContext } from '../../src/run/execute/types.js'
@@ -69,11 +71,21 @@ export const seed = async (prisma: PrismaClient): Promise<Seed> => {
       name: `Ops agent ${suffix}`,
       organizationId: organization.id,
       role: 'ops',
+      teamId: team.id,
+
     },
   })
-  const run = await prisma.run.create({
-    data: { agentId: agent.id, status: 'running', threadId: thread.id },
+  const trigger = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'event' } })
+  const delivery = await prisma.agentTriggerDelivery.create({
+    data: { triggerId: trigger.id, source: 'event', status: 'delivered' },
   })
+  const run = await prisma.run.create({
+    data: { agentId: agent.id, status: 'running', threadId: thread.id,
+      triggerId: trigger.id, triggerDeliveryId: delivery.id, authorityCapturePending: false,
+      authorizationOrigin: { actor: { actorType: 'user', actorId: owner.id },
+        tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: 'handoff' } } },
+  })
+  await assertRunAdmission(prisma, { agentId: agent.id, threadId: thread.id, runId: run.id })
 
   return {
     agentId: agent.id,
@@ -199,9 +211,11 @@ export const designerHome = async (
 ) =>
   prisma.channel.findUniqueOrThrow({
     where: {
-      dmKey: globalAgentHomeDmKey({
+      // The home in the team the run works in.
+      dmKey: globalAgentHomeKey({
         organizationId: team.organizationId,
         slug: AGENT_DESIGNER_SLUG,
+        teamId: team.teamId,
         userId,
       }),
     },

@@ -20,6 +20,7 @@ final class VoiceCallSession: AgentCallSession {
     private(set) var startedAt: Date?
     private(set) var liveAssistantText = ""
     private(set) var assistantSpeaking = false
+    private(set) var usagePersistenceError: String?
 
     /// Reachable from the tools extension, which lives in its own file.
     let api: NessieVoiceApi
@@ -30,7 +31,6 @@ final class VoiceCallSession: AgentCallSession {
     var catalogSequence = 0
     private let collector = VoiceTranscriptCollector()
     private var usage: VoiceUsageRelay?
-    private var durationCapTask: Task<Void, Never>?
     private var toolCallCount = 0
     var isTearingDown = false
     /// The platform activated audio before there was anything to activate.
@@ -64,8 +64,15 @@ final class VoiceCallSession: AgentCallSession {
         agentName = session.agentName
         onChange?()
 
-        let relay = VoiceUsageRelay(api: api, voiceSessionId: session.voiceSessionId, model: session.model)
+        let relay = VoiceUsageRelay(api: api, installationId: await api.installationId,
+                                    voiceSessionId: session.voiceSessionId,
+                                    ledgerSessionId: session.ledgerSessionId, model: session.model)
         usage = relay
+        await relay.retryPending()
+        if await relay.hasPersistenceFailure() {
+            usagePersistenceError = VoiceCallError.usageOutboxUnreadable.localizedDescription
+            throw VoiceCallError.usageOutboxUnreadable
+        }
         handoff = VoiceAssistantHandoff(api: api, voiceSessionId: session.voiceSessionId)
 
         let live = GeminiLiveClient(
@@ -99,7 +106,6 @@ final class VoiceCallSession: AgentCallSession {
             missedAudioActivation = false
             try live.activateAudio()
         }
-        scheduleDurationCap(session.limits.maxDurationMs)
         onChange?()
     }
 
@@ -143,8 +149,6 @@ final class VoiceCallSession: AgentCallSession {
         // already reported, and a `clearCallState(error: nil)` that wipes the
         // real failure reason before it reaches anyone.
         onSessionEnded = nil
-        durationCapTask?.cancel()
-        durationCapTask = nil
         await handoff?.stop()
         handoff = nil
 
@@ -158,8 +162,16 @@ final class VoiceCallSession: AgentCallSession {
             // completion marker races the last turn's spend.
             await usageChain?.value
             usageChain = nil
-            await usage?.finish()
-            await submitRecord(session: session, durationMs: elapsed)
+            await usage?.finish(lines: collector.lines, durationMs: elapsed)
+            if await usage?.hasPersistenceFailure() == true {
+                usagePersistenceError = VoiceCallError.usageOutboxWriteFailed.localizedDescription
+                onChange?()
+            }
+            if collector.lines.isEmpty {
+                do {
+                    try await api.endSession(session.voiceSessionId)
+                } catch { VoiceLog.failure("call end could not be delivered") }
+            }
         }
         usage = nil
         credential = nil
@@ -190,6 +202,7 @@ final class VoiceCallSession: AgentCallSession {
         // rotation keeps the usage stream and the single transcript slot
         // attached to this call rather than starting a second one.
         let rotated = try await api.rotateSession(session.voiceSessionId)
+        await usage?.rotate(ledgerSessionId: rotated.ledgerSessionId, model: rotated.model)
         if rotated.catalogSequence >= catalogSequence {
             catalogSequence = rotated.catalogSequence
             if rotated.catalogRevision != catalogRevision {
@@ -228,6 +241,9 @@ final class VoiceCallSession: AgentCallSession {
             usageChain = Task {
                 await previous?.value
                 await relay?.record(metadata)
+                if await relay?.hasPersistenceFailure() == true {
+                    self.onSessionEnded?(.failed(VoiceCallError.usageOutboxWriteFailed.localizedDescription))
+                }
             }
         case .failed(let message):
             onSessionEnded?(.failed(message))
@@ -238,54 +254,9 @@ final class VoiceCallSession: AgentCallSession {
         }
     }
 
-    /// Ends the call at the server's own ceiling rather than letting the next
-    /// request fail with it.
-    ///
-    /// On a default deployment this is 30 minutes — the same lifetime as
-    /// Google's credential, so a default-configured locked-phone call reaches
-    /// its cap before it would ever need to rotate.
-    private func scheduleDurationCap(_ maxDurationMs: Int) {
-        durationCapTask?.cancel()
-        let seconds = Double(maxDurationMs) / 1_000
-        durationCapTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-            guard !Task.isCancelled else { return }
-            await MainActor.run {
-                self?.onSessionEnded?(
-                    .limitReached("The call reached this team's length limit.")
-                )
-            }
-        }
-    }
-
-    private func submitRecord(session: VoiceSessionCredential, durationMs: Int) async {
-        let lines = collector.lines
-        do {
-            if lines.isEmpty {
-                try await api.endSession(session.voiceSessionId)
-            } else {
-                try await api.submitTranscript(
-                    voiceSessionId: session.voiceSessionId,
-                    lines: lines,
-                    durationMs: durationMs
-                )
-            }
-        } catch {
-            // The call is over either way. A record that could not be written
-            // is worth a diagnostic, never holding the hang-up.
-            VoiceLog.failure("call record not written: \(error.localizedDescription)")
-        }
-    }
-
-    /// Claims one of the call's tool-call budget, or refuses.
-    ///
-    /// The relay enforces the same ceiling; refusing here means the model hears
-    /// a sentence it can say aloud rather than an opaque failure on every turn
-    /// after the budget is gone.
-    func claimToolCall(limit: Int) -> Bool {
-        guard toolCallCount < limit else { return false }
+    /// Records tool activity without enforcing the session's advisory target.
+    func claimToolCall() {
         toolCallCount += 1
-        return true
     }
 
     /// Reads out a line the app produced rather than the person — an assistant
@@ -315,10 +286,16 @@ final class VoiceCallSession: AgentCallSession {
 }
 
 enum VoiceCallError: LocalizedError {
+    case usageOutboxUnreadable
+    case usageOutboxWriteFailed
     case microphoneDenied
 
     var errorDescription: String? {
         switch self {
+        case .usageOutboxUnreadable:
+            return "Saved call usage could not be read on this device. Restore storage before another call."
+        case .usageOutboxWriteFailed:
+            return "Call usage could not be saved on this device. Free storage before another call."
         case .microphoneDenied:
             return "Nessie needs the microphone to call your assistant. "
                 + "Turn it on in Settings › Nessie."

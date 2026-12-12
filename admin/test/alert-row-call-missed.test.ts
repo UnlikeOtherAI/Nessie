@@ -58,8 +58,11 @@ test('an announcement alert opens its exact post even without a root reference',
   }
   const html = renderToStaticMarkup(createElement(AlertRow, { alert: announcement }))
   assert.match(html, /Alice posted an announcement in design/)
+  // Its own message is the reply root, and `?messageId=` is what the feed
+  // jumps to and highlights on arrival (mention-alert-link.test.ts).
   assert.deepEqual(getAlertLink(announcement), {
-    to: `/channels/${announcement.channelId}/threads/${announcement.threadId}/replies/${announcement.messageId}`,
+    to: `/channels/${announcement.channelId}/threads/${announcement.threadId}/replies/${announcement.messageId}`
+      + `?messageId=${announcement.messageId}`,
   })
   assert.deepEqual(getAlertLink({ ...announcement, rootMessageId: announcement.messageId }),
     getAlertLink(announcement))
@@ -112,7 +115,7 @@ test('automatic-membership health alerts name the remedy and exact rule setting'
 
   assert.match(html, /Automatic access to Research needs reauthorization/)
   assert.deepEqual(getAlertLink(alert), {
-    to: '/admin/people?scope=organisation&tab=automatic&automaticMembershipRule=55555555-5555-4555-8555-555555555555',
+    to: '/admin/people?tab=automatic&automaticMembershipRule=55555555-5555-4555-8555-555555555555',
   })
 })
 

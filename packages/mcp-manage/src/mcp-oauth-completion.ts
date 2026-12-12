@@ -1,4 +1,9 @@
-import { isAdminRole } from '@nessie/schemas'
+import { createOAuthCallbackWriter } from './mcp-oauth-callback-write.js'
+import { prepareOAuthAuthority } from './mcp-oauth-authority.js'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { listXeroConnections, type XeroHttpOptions } from '@nessie/xero-connect'
+import { firstPartyProviderOf } from './first-party-providers.js'
+import { writeFirstPartyTenant } from './first-party-tenant.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { McpOAuth2AuthConfig } from '@nessie/schemas'
 
@@ -6,7 +11,7 @@ import {
   ensureAuthConfigMatchesMethod,
   getCatalogEntry,
 } from './mcp-catalog.js'
-import { getInstance, resolveMcpUserAccess } from './mcp-instances.js'
+import { getInstance } from './mcp-instances.js'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
 import { resolveInstanceTransport, type ManagerFactory } from './mcp-instance-probe.js'
 import { testInstance } from './mcp-instance-testing.js'
@@ -26,6 +31,7 @@ import {
   type OAuthStateStore,
   type SecretStore,
 } from './mcp-oauth.js'
+import { connectingOAuthRequestWhere } from './mcp-oauth-request-binding.js'
 
 /**
  * Adapter for the token exchange HTTP call. Lets tests inject a fake instead
@@ -46,6 +52,7 @@ export type TokenExchangeFn = (input: {
   refreshToken?: string
   expiresIn?: number
   tokenType?: string
+  scope?: string
 }>
 
 /**
@@ -100,6 +107,8 @@ export const defaultTokenExchange: TokenExchangeFn = async ({
     )
   }
   if (!response.ok) {
+    const failure = await response.json().catch(() => null) as { error?: string } | null
+    if (failure?.error === 'invalid_client') throw new McpOAuthError('oauth_invalid_client', 'The provider rejected the OAuth client.')
     throw new McpOAuthError(
       MCP_OAUTH_ERROR_CODES.TOKEN_EXCHANGE_FAILED,
       `Token endpoint returned ${response.status}`,
@@ -120,6 +129,7 @@ export const defaultTokenExchange: TokenExchangeFn = async ({
     accessToken,
     refreshToken: typeof refresh === 'string' ? refresh : undefined,
     expiresIn: typeof expires === 'number' ? expires : undefined,
+    ...(typeof payload['scope'] === 'string' ? { scope: payload['scope'] } : {}),
     tokenType: typeof tokenType === 'string' ? tokenType : undefined,
   }
 }
@@ -127,6 +137,7 @@ export const defaultTokenExchange: TokenExchangeFn = async ({
 export type CompleteOAuthInput = {
   prisma: PrismaClient
   store?: OAuthStateStore
+  humanAuthority?: HumanAuthorityAdmission
   secretStore: SecretStore
   /**
    * Resolves a dynamic client's secret ref during the exchange, and the token
@@ -139,6 +150,7 @@ export type CompleteOAuthInput = {
    * handshake is exercisable offline instead of only in production.
    */
   managerFactory?: ManagerFactory
+  xeroHttp?: XeroHttpOptions
   state: string
   code: string
   callbackUrl: string
@@ -174,25 +186,32 @@ export type CompleteOAuthResult = {
  * would fork that one writer.
  */
 const probeStoredCredential = async (
-  input: Pick<CompleteOAuthInput, 'prisma' | 'secretResolver' | 'managerFactory'>,
-  target: { organizationId: string; instanceId: string; probeUserId: string;
+  input: Pick<CompleteOAuthInput, 'prisma' | 'secretResolver' | 'managerFactory' | 'xeroHttp'>,
+  target: { organizationId: string; instanceId: string; probeUserId: string; probeTeamId?: string;
+    authorizeWrite?: (tx: Prisma.TransactionClient) => Promise<void>;
     credentialRef: string; transportUrl?: string },
-): Promise<void> => {
+): Promise<boolean> => {
   try {
-    await testInstance(input.prisma, target.organizationId, target.instanceId, {
+    const tested = await testInstance(input.prisma, target.organizationId, target.instanceId, {
       probeUserId: target.probeUserId,
+      probeTeamId: target.probeTeamId,
+      authorizeWrite: target.authorizeWrite,
       secretResolver: input.secretResolver,
       managerFactory: input.managerFactory,
+      firstPartyHttp: input.xeroHttp,
       expectedCredentialRef: target.credentialRef,
       expectedTransportUrl: target.transportUrl,
     })
+    return tested.lifecycleState === 'active'
   } catch (error) {
+    if (error && typeof error === 'object' && 'authorityStatus' in error) throw error
     if (error instanceof McpInstanceError
       && error.code === MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID) {
       throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.STATE_INVALID,
         'The connector endpoint changed during sign-in. Start a new authorization.')
     }
     // Network/protocol probe failures are terminal — see the doc comment above.
+    return false
   }
 }
 
@@ -214,7 +233,19 @@ export const completeOAuth = async (
       'state parameter is required',
     )
   }
+  const pending = await store.peek(input.state)
+  if (!pending) throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.STATE_INVALID, 'state token is invalid or expired')
+  // An authority outage leaves the provider code/state available for a retry.
+  const authority = await prepareOAuthAuthority(input.prisma, pending, input.humanAuthority)
+  if (authority.decision.status === 'allowed' && authority.decision.entitlements.kind === 'uoa'
+    && !input.secretStore.putInTransaction) {
+    throw Object.assign(new Error('Transactional credential storage is unavailable.'),
+      { statusCode: 503, authorityStatus: 'unavailable' })
+  }
   const record = await store.take(input.state)
+  if (record && JSON.stringify(record) !== JSON.stringify(pending)) {
+    throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.STATE_INVALID, 'state token changed during authorization')
+  }
   if (!record) {
     throw new McpOAuthError(
       MCP_OAUTH_ERROR_CODES.STATE_INVALID,
@@ -250,12 +281,12 @@ export const completeOAuth = async (
       'This first-party connector no longer accepts per-user OAuth credentials.',
     )
   }
-
+  const currentCatalog = await getCatalogEntry(input.prisma, record.organizationId, instance.catalogEntryId)
+  if (currentCatalog?.authMethod !== 'oauth2') {
+    throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.NOT_OAUTH2, 'This app no longer accepts OAuth sign-in.')
+  }
   if (record.transportUrl) {
-    const currentCatalog = await getCatalogEntry(
-      input.prisma, record.organizationId, instance.catalogEntryId,
-    )
-    const transport = currentCatalog ? resolveInstanceTransport(instance, currentCatalog) : null
+    const transport = resolveInstanceTransport(instance, currentCatalog)
     if (!transport || (transport.transport !== 'http' && transport.transport !== 'sse')
       || transport.url !== record.transportUrl) {
       throw new McpOAuthError(
@@ -266,7 +297,7 @@ export const completeOAuth = async (
   }
 
   let exchangeParams: Parameters<TokenExchangeFn>[0]
-  if (record.mode === 'dynamic') {
+  if (record.tokenEndpoint && record.clientId) {
     if (!record.tokenEndpoint || !record.clientId) {
       throw new McpOAuthError(
         MCP_OAUTH_ERROR_CODES.STATE_INVALID,
@@ -334,106 +365,100 @@ export const completeOAuth = async (
     }
   }
 
-  const tokens = await tokenExchange(exchangeParams)
-  const credentialRef = await input.secretStore.put({
+  const writer = createOAuthCallbackWriter(input.prisma, input.secretStore, record, authority, instance)
+  let tokens: Awaited<ReturnType<TokenExchangeFn>>
+  try {
+    tokens = await tokenExchange(exchangeParams)
+  } catch (error) {
+    if (record.requestBinding) await writer.write(tx => tx.agentAppConnectionRequest.updateMany({
+      where: connectingOAuthRequestWhere(record),
+      data: { status: 'failed', failureCode: error instanceof McpOAuthError && error.code === 'oauth_invalid_client'
+        ? 'oauth_invalid_client' : 'CONNECTION_FAILED' },
+    }))
+    throw error
+  }
+  const credentialRef = await writer.persist({
     accessToken: tokens.accessToken,
     refreshToken: tokens.refreshToken,
     expiresIn: tokens.expiresIn,
     tokenType: tokens.tokenType,
+    ...(record.requestedAnalyticsScopes ? { analyticsScopes: typeof tokens.scope === 'string'
+      ? tokens.scope.split(/\s+/).filter(Boolean) : record.requestedAnalyticsScopes } : {}),
     tokenEndpoint: exchangeParams.tokenUrl,
     clientId: exchangeParams.clientId,
     clientSecret: exchangeParams.clientSecret,
     resource: record.resource,
+    ...(record.connectionFields ? { connectionFields: record.connectionFields } : {}),
   })
 
-  const persistCredential = async (
-    db: Prisma.TransactionClient, targetInstance: typeof instance,
-  ): Promise<void> => {
-    if (targetInstance.scopeType === 'user' && targetInstance.scopeId === record.actorId) {
-      await db.mcpServerInstance.update({
-        where: { id: targetInstance.id }, data: { credentialRef },
-      })
-      return
+  const catalog = await getCatalogEntry(input.prisma, record.organizationId, instance.catalogEntryId)
+  if (firstPartyProviderOf(catalog?.defaultTransportConfig) === 'xero') {
+    const listed = await listXeroConnections({ accessToken: tokens.accessToken, http: input.xeroHttp })
+    if (listed.kind !== 'listed') {
+      if (record.requestBinding) await writer.write(tx => tx.agentAppConnectionRequest.updateMany({
+        where: connectingOAuthRequestWhere(record), data: { status: 'failed', failureCode: 'CONNECTION_FAILED' },
+      }))
+      throw new McpOAuthError('CONNECTION_FAILED', 'Xero organisations could not be read.')
     }
-    await db.mcpServerCredentialOverride.upsert({
-      where: {
-        instanceId_principalType_principalId: {
-          instanceId: record.instanceId,
-          principalType: 'user',
-          principalId: record.actorId,
-        },
-      },
-      create: {
-        instanceId: record.instanceId,
-        principalType: 'user',
-        principalId: record.actorId,
-        credentialRef,
-      },
-      update: { credentialRef },
-    })
-  }
-  if (record.transportUrl) {
-    await input.prisma.$transaction(async (tx) => {
-      // Lock without changing lifecycle: a shared connection can remain
-      // active while one member reconnects. Reseed updates this same row.
-      await tx.$queryRaw`SELECT id FROM mcp_server_instances
-        WHERE id = ${instance.id}::uuid FOR UPDATE`
-      const liveInstance = await tx.mcpServerInstance.findUniqueOrThrow({
-        where: { id: instance.id },
+    const resources = listed.connections.map((connection) => ({ id: connection.tenantId, name: connection.tenantName }))
+    if (!resources.length) {
+      if (record.requestBinding) await writer.write(tx => tx.agentAppConnectionRequest.updateMany({
+        where: connectingOAuthRequestWhere(record),
+        data: { status: 'failed', failureCode: 'oauth_no_organisation' },
+      }))
+      throw new McpOAuthError('oauth_no_organisation', 'No Xero organisation was authorised.')
+    }
+    if (resources.length > 1) {
+      await writer.write(async tx => {
+        const current = await tx.mcpServerInstance.findUniqueOrThrow({ where: { id: instance.id } })
+        await tx.mcpServerInstance.update({ where: { id: instance.id }, data: {
+          transportConfig: { ...(current.transportConfig as Record<string, Prisma.InputJsonValue>), resources },
+        } })
+        if (record.requestBinding) await tx.agentAppConnectionRequest.updateMany({
+          where: connectingOAuthRequestWhere(record), data: { status: 'selecting_resources' } })
       })
-      const catalog = await tx.mcpCatalogEntry.findFirst({
-        where: { id: liveInstance.catalogEntryId,
-          OR: [{ organizationId: null }, { organizationId: record.organizationId }] },
-      })
-      const transport = catalog ? resolveInstanceTransport(liveInstance, catalog) : null
-      if (liveInstance.catalogEntryId !== instance.catalogEntryId
-        || liveInstance.scopeType !== instance.scopeType
-        || liveInstance.scopeId !== instance.scopeId
-        || !transport || (transport.transport !== 'http' && transport.transport !== 'sse')
-        || transport.url !== record.transportUrl) {
-        throw new McpOAuthError(
-          MCP_OAUTH_ERROR_CODES.STATE_INVALID,
-          'The connector endpoint changed during sign-in. Start a new authorization.',
-        )
-      }
-      await persistCredential(tx, liveInstance)
-    })
-  } else {
-    await persistCredential(input.prisma, instance)
+      return { instanceId: instance.id }
+    }
+    await writer.write(tx => writeFirstPartyTenant(tx, { organizationId: record.organizationId,
+      instanceId: instance.id, tenant: resources[0]! }))
   }
-
-  await probeStoredCredential(input, {
+  const verified = await probeStoredCredential(input, {
     organizationId: record.organizationId,
     instanceId: record.instanceId,
     probeUserId: record.actorId,
+    probeTeamId: record.teamId,
+    authorizeWrite: writer.authorize,
     credentialRef,
     transportUrl: record.transportUrl,
   })
+  if (record.requestBinding) await writer.write(tx => tx.agentAppConnectionRequest.updateMany({
+    where: connectingOAuthRequestWhere(record),
+    data: verified ? { status: 'awaiting_grant' } : { status: 'failed', failureCode: 'oauth_probe_failed' },
+  }))
   return { instanceId: record.instanceId }
 }
 
-/**
- * A reachable OAuth instance can mint a credential only for the caller's own
- * identity. Credential management remains separately scope-gated.
- */
-export const canStartOAuthForInstance = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  userId: string,
-  instance: { scopeType: string; scopeId: string },
-): Promise<boolean> => {
-  if (instance.scopeType === 'user') return instance.scopeId === userId
-  if (instance.scopeType === 'organization' || instance.scopeType === 'system') return true
-  const access = await resolveMcpUserAccess(prisma, organizationId, userId)
-  if (isAdminRole(access.role)) return true
-  switch (instance.scopeType) {
-    case 'team':
-      return access.teamIds.includes(instance.scopeId)
-    case 'channel':
-      return access.channelIds.includes(instance.scopeId)
-    case 'project':
-      return access.projectIds.includes(instance.scopeId)
-    default:
-      return false
+export { canStartOAuthForInstance } from './mcp-user-access.js'
+
+
+/** A provider refusal narrows only its exact card attempt, with the same original admission as success. */
+export const recordOAuthProviderFailure = async (input: {
+  prisma: PrismaClient; store: OAuthStateStore; state: string; failureCode: string
+  humanAuthority?: HumanAuthorityAdmission
+}): Promise<import('./mcp-oauth-state.js').OAuthStateRecord | null> => {
+  const pending = await input.store.peek(input.state)
+  if (!pending) return null
+  const source = await prepareOAuthAuthority(input.prisma, pending, input.humanAuthority)
+  const record = await input.store.take(input.state)
+  if (!record || JSON.stringify(record) !== JSON.stringify(pending)) {
+    throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.STATE_INVALID, 'state token changed during authorization')
   }
+  if (!record.requestBinding) return record
+  const instance = await getInstance(input.prisma, record.organizationId, record.instanceId)
+  if (!instance) throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.INSTANCE_NOT_FOUND, 'The connection is unavailable.')
+  const writer = createOAuthCallbackWriter(input.prisma, undefined, record, source, instance)
+  await writer.write(tx => tx.agentAppConnectionRequest.updateMany({
+    where: connectingOAuthRequestWhere(record), data: { status: 'failed', failureCode: input.failureCode },
+  }))
+  return record
 }

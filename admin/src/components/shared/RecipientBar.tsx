@@ -1,3 +1,4 @@
+import { ChannelPanelHost } from '../primitives/ChannelPanelHost'
 import {
   useCallback,
   useMemo,
@@ -8,12 +9,13 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '../../i18n/i18n'
-import type { AgentRecord, UserRecord } from '../../lib/api-client'
+import type { AgentRecord } from '../../lib/api-client'
 import {
   buildRecipientOptions,
   recipientKey,
   type Recipient,
   type RecipientOption,
+  type RecipientUser,
 } from '../../lib/channel-compose-recipients'
 import { AgentVisibilityPill } from './AgentVisibilityPill'
 import { UserAvatar } from './UserAvatar'
@@ -22,7 +24,7 @@ import { AgentAvatar } from './AgentAvatar'
 type RecipientBarProps = {
   /** Agents offered by the autocomplete. Already filtered to what may be addressed. */
   agents: AgentRecord[]
-  users: UserRecord[]
+  users: RecipientUser[]
   recipients: Recipient[]
   onChange: (recipients: Recipient[]) => void
   token: string | null
@@ -33,9 +35,16 @@ type RecipientBarProps = {
   autoFocus?: boolean
   /** A settings form needs its Save action reachable after choosing a recipient. */
   closeAfterSelection?: boolean
+  /** A settings field with one recipient, its label above and no empty input after selection. */
+  single?: boolean
   disabled?: boolean
   /** How many options the list offers at once. People are listed before agents. */
   limit?: number
+  /**
+   * The reader, when `users` offers them too: their option is shown under this
+   * label (their name, marked as themselves), and their avatar keeps the name.
+   */
+  self?: { label: string; userId: string } | null
   /**
    * The caller's handle on the text field. Passed rather than owned because the
    * compose screen focuses it on events this component knows nothing about —
@@ -46,7 +55,7 @@ type RecipientBarProps = {
 
 const nameOf = (
   recipient: Recipient,
-  usersById: Map<string, UserRecord>,
+  usersById: Map<string, RecipientUser>,
   agentsById: Map<string, AgentRecord>,
 ): string =>
   recipient.kind === 'user'
@@ -73,9 +82,11 @@ export const RecipientBar = ({
   placeholder,
   autoFocus = false,
   closeAfterSelection = false,
+  single = false,
   disabled = false,
   limit = 8,
   inputRef: callerRef,
+  self = null,
 }: RecipientBarProps) => {
   const { t } = useTranslation('common')
   const categoryLabels: Record<RecipientOption['category'], string> = {
@@ -102,13 +113,13 @@ export const RecipientBar = ({
     [recipients],
   )
   const options = useMemo<RecipientOption[]>(
-    () => buildRecipientOptions({ agents, limit, query, selectedKeys, users }),
-    [agents, limit, query, selectedKeys, users],
+    () => buildRecipientOptions({ agents, limit, query, selectedKeys, self, users }),
+    [agents, limit, query, selectedKeys, self, users],
   )
 
   const add = useCallback(
     (option: RecipientOption) => {
-      onChange([...recipients, { id: option.id, kind: option.kind }])
+      onChange([...(single ? [] : recipients), { id: option.id, kind: option.kind }])
       setQuery('')
       setHighlightedIndex(0)
       if (closeAfterSelection) {
@@ -117,7 +128,7 @@ export const RecipientBar = ({
         window.setTimeout(() => inputRef.current?.focus(), 0)
       }
     },
-    [closeAfterSelection, inputRef, onChange, recipients],
+    [closeAfterSelection, inputRef, onChange, recipients, single],
   )
 
   const remove = useCallback(
@@ -127,7 +138,7 @@ export const RecipientBar = ({
     [onChange, recipients],
   )
 
-  const showOptions = focused && options.length > 0 && !disabled
+  const showOptions = focused && options.length > 0 && !disabled && !(single && recipients.length > 0)
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (!showOptions) return
@@ -157,11 +168,14 @@ export const RecipientBar = ({
   }
 
   return (
-    <div className="relative rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
-      <div className="flex min-h-[38px] items-center gap-2">
-        <span className="flex-shrink-0 text-sm font-semibold text-[color:var(--tx2)]">
+    <div className={single ? 'relative' : 'relative rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3'}>
+      {single ? <div className="mb-2 text-sm font-semibold text-[color:var(--tx2)]">{label}</div> : null}
+      <div className={single
+        ? 'flex min-h-11 items-center gap-2 rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] px-3'
+        : 'flex min-h-[38px] items-center gap-2'}>
+        {!single ? <span className="flex-shrink-0 text-sm font-semibold text-[color:var(--tx2)]">
           {label}
-        </span>
+        </span> : null}
         <div
           className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5"
           onClick={() => {
@@ -181,12 +195,13 @@ export const RecipientBar = ({
                 key={recipientKey(recipient)}
                 className={[
                   'flex max-w-full items-center gap-1 rounded-md',
-                  'bg-[color:var(--overlay)] px-2 py-1 text-sm text-[color:var(--tx)]',
+                  'bg-[color:var(--overlay)] px-2 py-1 text-sm',
+                  single && disabled ? 'text-[color:var(--tx3)]' : 'text-[color:var(--tx)]',
                 ].join(' ')}
               >
                 <span className="truncate">{name}</span>
                 {agent ? <AgentVisibilityPill visibility={agent.visibility} /> : null}
-                <button
+                {!(single && disabled) ? <button
                   aria-label={t('removeNamed', { name })}
                   className="flex h-4 w-4 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--overlay-strong)] hover:text-[color:var(--tx)]"
                   disabled={disabled}
@@ -194,11 +209,12 @@ export const RecipientBar = ({
                   type="button"
                 >
                   ×
-                </button>
+                </button> : null}
               </span>
             )
           })}
           <input
+            hidden={single && recipients.length > 0}
             aria-label={label}
             ref={inputRef}
             autoFocus={autoFocus}
@@ -226,6 +242,11 @@ export const RecipientBar = ({
           className="absolute left-0 right-0 top-[calc(100%+6px)] max-h-72 overflow-y-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] py-1 shadow-xl"
           style={{ zIndex: 'var(--layer-popover)' }}
         >
+          <ChannelPanelHost id="recipients" label={label} actions={options.map(option => ({
+            id: recipientKey(option), role: 'link', label: option.label,
+            detail: [option.detail, categoryLabels[option.category]].filter(Boolean).join(' · '),
+            activate: () => add(option),
+          }))}>
           {options.map((option, index) => (
             <button
               key={recipientKey(option)}
@@ -235,10 +256,8 @@ export const RecipientBar = ({
                   ? 'bg-[color:var(--accent)] text-[color:var(--on-accent)]'
                   : 'text-[color:var(--tx)] hover:bg-[color:var(--overlay-weak)]',
               ].join(' ')}
-              onMouseDown={(event) => {
-                event.preventDefault()
-                add(option)
-              }}
+              onClick={() => add(option)}
+              onMouseDown={(event) => event.preventDefault()}
               onMouseEnter={() => setHighlightedIndex(index)}
               type="button"
             >
@@ -249,7 +268,8 @@ export const RecipientBar = ({
                   displayName={option.user.displayName}
                   size={24}
                   token={token}
-                  userId={option.user.id}
+                  userId={option.user.uoaSub ? undefined : option.user.id}
+                  uoaSub={option.user.uoaSub}
                 />
               ) : (
                 <AgentAvatar agentId={option.id} size={24} token={token} />
@@ -267,6 +287,7 @@ export const RecipientBar = ({
               </span>
             </button>
           ))}
+          </ChannelPanelHost>
         </div>
       ) : null}
     </div>

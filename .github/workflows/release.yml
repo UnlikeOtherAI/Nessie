@@ -14,6 +14,10 @@ permissions:
   contents: read
   id-token: write
 
+env:
+  NESSIE_COMPUTER_SENTRY_DSN: ${{ secrets.NESSIE_COMPUTER_SENTRY_DSN }}
+  NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN }}
+
 jobs:
   preflight:
     name: Release preflight
@@ -24,6 +28,7 @@ jobs:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
       - name: Require the current main commit
@@ -38,13 +43,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Validate the tag and record shipped app versions
         id: release
@@ -131,6 +137,8 @@ jobs:
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -138,26 +146,50 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Build executor inputs
+        # The profile must authorize the desktop's shared iCloud history container.
+        # Keep the existing publisher and fail before compilation if it is unavailable.
+        env:
+          MACOS_DESKTOP_ICLOUD_PROFILE_BASE64: ${{ secrets.MACOS_DESKTOP_ICLOUD_PROFILE_BASE64 }}
         run: |
           set -euo pipefail
+          test -n "$MACOS_DESKTOP_ICLOUD_PROFILE_BASE64" || { echo 'Missing MACOS_DESKTOP_ICLOUD_PROFILE_BASE64'; exit 1; }
+          PROFILE_PATH="$RUNNER_TEMP/nessie-desktop-icloud.provisionprofile"
+          printf %s "$MACOS_DESKTOP_ICLOUD_PROFILE_BASE64" | base64 --decode > "$PROFILE_PATH"
+          chmod 600 "$PROFILE_PATH"
+          echo "NESSIE_DESKTOP_ICLOUD_PROFILE=$PROFILE_PATH" >> "$GITHUB_ENV"
           pnpm prisma:generate
           rustup target add "${{ matrix.target }}"
           pnpm exec turbo run build --filter=@nessie/executor...
           pnpm --dir desktop run prepare:executor-runtime
 
+      - uses: ./.github/actions/setup-kelpie-apple
+
       - uses: ./.github/actions/setup-apple-signing
 
       - name: Build the Developer ID signed and notarized desktop
         run: node desktop/scripts/build-signed-macos.mjs "${{ matrix.target }}"
+
+      - name: Upload desktop Apple symbols
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "Native symbol upload is not configured."
+            exit 0
+          fi
+          xcrun dsymutil desktop/src-tauri/target/${{ matrix.target }}/release/nessie-desktop \
+            -o desktop/src-tauri/target/${{ matrix.target }}/release/nessie-desktop.dSYM
+          pnpm exec sentry-cli debug-files upload --org unlikeotherai --project nessie-desktop desktop/src-tauri/target
 
       - name: Stage verified desktop and Homebrew cask
         run: |
@@ -172,6 +204,7 @@ jobs:
       - name: Upload the macOS download
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: ${{ matrix.artifact }}
           path: release/
           if-no-files-found: error
@@ -204,6 +237,8 @@ jobs:
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       # Before anything is built, and naming every variable that is absent. A
       # release that cannot be notarized is a failed release, never a quietly
@@ -214,13 +249,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - uses: ./.github/actions/setup-apple-signing
 
@@ -238,10 +274,20 @@ jobs:
       - name: Build the signed, notarized, stapled DMG
         run: node executor/packaging/macos/build-dmg.mjs --require-signed
 
+      - name: Upload Computer Apple symbols
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "Native symbol upload is not configured."
+            exit 0
+          fi
+          pnpm exec sentry-cli debug-files upload --org unlikeotherai --project nessie-computer executor/dist/nessie-executor-macos-app/DerivedData/Build/Products/Release
+
       - name: Verify the published image independently of its build
         run: |
           set -euo pipefail
-          dmg="$(find dist -maxdepth 1 -type f -name 'NessieExecutor_*.dmg' -print -quit)"
+          dmg="$(find executor/dist -maxdepth 1 -type f -name 'NessieExecutor_*.dmg' -print -quit)"
           test -n "$dmg"
           case "$(basename "$dmg")" in
             *UNSIGNED*|*DEVELOPMENT*)
@@ -277,11 +323,14 @@ jobs:
           cp "$dmg" "release/${{ matrix.asset }}"
 
       - name: Prepare the Homebrew executor cask
+        env:
+          NESSIE_EXECUTOR_RELEASE_REPOSITORY: UnlikeOtherAI/Nessie
         run: node executor/packaging/cli/generate-app-manifests.mjs executor "$GITHUB_REF_NAME" release/Nessie-Executor-macOS-Apple-Silicon.dmg release
 
       - name: Upload the executor menu bar download
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: ${{ matrix.artifact }}
           path: release/
           if-no-files-found: error
@@ -307,6 +356,8 @@ jobs:
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -314,13 +365,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Install Linux desktop dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev \
+          sudo apt-get install -y libasound2-dev libwebkit2gtk-4.1-dev libgtk-3-dev \
             libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils \
             desktop-file-utils
 
@@ -328,6 +379,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Build the Linux packages
         run: |
@@ -337,6 +389,16 @@ jobs:
           pnpm --dir desktop run prepare:executor-runtime
           pnpm --dir desktop exec tauri build --features direct-updater --bundles deb,appimage \
             --config src-tauri/tauri.direct-updater.conf.json
+
+      - name: Upload desktop Linux symbols
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "Native symbol upload is not configured."
+            exit 0
+          fi
+          pnpm exec sentry-cli debug-files upload --org unlikeotherai --project nessie-desktop desktop/src-tauri/target/release
 
       - name: Verify and stage Linux downloads
         run: |
@@ -357,6 +419,7 @@ jobs:
       - name: Upload Linux downloads
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: release-linux
           path: release/
           if-no-files-found: error
@@ -372,11 +435,18 @@ jobs:
       NESSIE_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.NESSIE_ANDROID_KEYSTORE_PASSWORD }}
       NESSIE_ANDROID_KEY_ALIAS: ${{ secrets.NESSIE_ANDROID_KEY_ALIAS }}
       NESSIE_ANDROID_KEY_PASSWORD: ${{ secrets.NESSIE_ANDROID_KEY_PASSWORD }}
+      EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.NESSIE_MOBILE_SENTRY_DSN }}
+      EXPO_PUBLIC_SENTRY_ENVIRONMENT: production
+      SENTRY_AUTH_TOKEN: ${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}
+      SENTRY_ORG: ${{ secrets.NESSIE_SENTRY_ORG }}
+      SENTRY_PROJECT: ${{ secrets.NESSIE_MOBILE_SENTRY_PROJECT }}
       EXPO_PUBLIC_ADMIN_URL: https://app.nessie.works
       EXPO_PUBLIC_RELEASE_CHANNEL: direct
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -397,6 +467,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Build the signed Android APK locally
         run: |
@@ -432,6 +503,7 @@ jobs:
       - name: Upload the Android download
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: release-android
           path: Nessie-Android.apk
           if-no-files-found: error
@@ -445,6 +517,8 @@ jobs:
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Download release candidates
         uses: actions/download-artifact@v4
@@ -617,3 +691,13 @@ jobs:
               --title "Nessie $GITHUB_REF_NAME" \
               --notes-file release-notes.md
           fi
+
+  # This repository is private, so the release above is reachable only by
+  # people signed in to it. The download page offers the copy this makes.
+  downloads:
+    name: Publish to downloads.nessie.works
+    needs: [preflight, publish]
+    uses: ./.github/workflows/publish-downloads.yml
+    with:
+      release_tag: ${{ needs.preflight.outputs.tag }}
+    secrets: inherit

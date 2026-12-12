@@ -1,9 +1,12 @@
+import { readWorkerMentionPeople } from './mention-people.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
+import type { UoaAssuranceResolver } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
+import { enqueueQueueJob } from '@nessie/db'
 import {
   createMentionUserAlerts,
   followReplyThread,
-  listOpenChannelMentionCandidates,
-  mergeMentionCandidates,
   resolveMessageMentions,
   type PgRealtimeTransport,
 } from '@nessie/runtime'
@@ -12,6 +15,7 @@ import {
   parseChannelId,
   parseThreadId,
   parseUserId,
+  PushDispatchJobPayloadSchema,
   type WsScope,
 } from '@nessie/schemas'
 
@@ -19,18 +23,21 @@ import {
  * Agent-authored mention alerts (#246): an agent (or a personal assistant
  * posting as its owner) who @mentions a user creates the exact same durable
  * `mention` UserAlert rows a human author would, plus the per-recipient
- * `alert.created` realtime fan-out.
+ * `alert.created` realtime fan-out and the mention-framed push.
  *
  * Fully best-effort: the message is already created when this runs, so a
  * failure here is logged and swallowed — alerts must never break delivery.
  */
 type AlertDeps = {
   prisma: PrismaClient
+  personDisplays?: LivePersonDisplayResolver
+  uoaAssuranceResolver?: UoaAssuranceResolver
   realtimeTransport: Pick<PgRealtimeTransport, 'publishWs'>
 }
 
 type AlertTarget = {
   organizationId: string
+  actorContext?: AuthorizedActionContext
   channelId: string
   threadId: string
   messageId: string
@@ -61,6 +68,7 @@ const alertRecipients = async (
   recipientUserIds: string[],
 ): Promise<void> => {
   let alertedUserIds: string[]
+  let rootMessageId: string | null = null
   try {
     alertedUserIds = await createMentionUserAlerts(deps.prisma, {
       organizationId: target.organizationId,
@@ -79,6 +87,7 @@ const alertRecipients = async (
       where: { id: target.messageId },
       select: { rootMessageId: true },
     })
+    rootMessageId = message?.rootMessageId ?? null
     if (message) {
       await followReplyThread(deps.prisma, {
         rootMessageId: message.rootMessageId ?? target.messageId,
@@ -93,6 +102,38 @@ const alertRecipients = async (
       error,
     )
     return
+  }
+
+  // The push a person's own @mention gets (`<author> mentioned you in
+  // <channel>`). An agent's message had the bell row and nothing else: a live
+  // turn rings only whoever asked, so the person an agent named — or a card
+  // asked — heard nothing on their phone. Addressed to exactly the people just
+  // alerted; the dispatch still applies mute, preferences, the surface they
+  // are looking at and each recipient's own reading of the message's sources,
+  // and claims `push:message:<id>` per device, so a requester who is also
+  // named is rung once.
+  if (alertedUserIds.length > 0) {
+    try {
+      await enqueueQueueJob(deps.prisma, {
+        idempotencyKey: `push:mention:${target.messageId}`,
+        payload: PushDispatchJobPayloadSchema.parse({
+          ...(target.actorUserId ? { authorUserId: target.actorUserId } : {}),
+          channelId: target.channelId,
+          contentSnippet: '',
+          contentVisibility: 'generic',
+          mentionUserIds: alertedUserIds,
+          messageId: target.messageId,
+          organizationId: target.organizationId,
+          recipientUserIds: alertedUserIds,
+          ...(rootMessageId ? { rootMessageId } : {}),
+          threadId: target.threadId,
+        }),
+        topic: 'push.dispatch',
+      })
+    } catch (error) {
+      if (target.durableEventKey) throw error
+      console.error('[mention-alerts] failed to queue the mention push for message', target.messageId, error)
+    }
   }
 
   for (const userId of alertedUserIds) {
@@ -140,30 +181,8 @@ export const createMessageMentionAlerts = async (
     // The same audience a person's send resolves against: members, plus every
     // active organisation member in an open channel. A non-member of a private
     // channel is never addressed, so they get no alert and no follow.
-    const [members, channel] = await Promise.all([
-      deps.prisma.channelMember.findMany({
-        where: { channelId: input.channelId },
-        select: { user: { select: { id: true, displayName: true } } },
-      }),
-      deps.prisma.channel.findUnique({
-        where: { id: input.channelId },
-        select: { systemChannelType: true, type: true, visibility: true },
-      }),
-    ])
-    const openCandidates = channel
-      ? await listOpenChannelMentionCandidates(deps.prisma, {
-        ...channel,
-        organizationId: input.organizationId,
-      })
-      : []
     mentionedUserIds = resolveMessageMentions(input.content, {
-      members: mergeMentionCandidates(
-        members.map((member) => ({
-          userId: member.user.id,
-          displayName: member.user.displayName,
-        })),
-        openCandidates,
-      ),
+      members: await readWorkerMentionPeople(deps, input),
     }).userIds
   } catch (error) {
     if (input.durableEventKey) throw error

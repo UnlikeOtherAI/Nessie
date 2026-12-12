@@ -60,7 +60,8 @@ const contact = (
   lastSeenAt: '2026-09-28T09:00:00.000Z', revision, canAct: true, suggestions: [], merges: [],
   identities: [{
     id: `${id.slice(0, -2)}c${id.slice(-1)}`, provider: 'email', providerScope: '', senderKey: `${id.slice(-1)}@example.test`,
-    senderLabel: label, handle: null, endpoints: [], firstSeenAt: since, lastSeenAt: '2026-09-28T09:00:00.000Z',
+    senderLabel: label, handle: null, assignment: null, endpoints: [], firstSeenAt: since,
+    lastSeenAt: '2026-09-28T09:00:00.000Z',
   }],
 })
 

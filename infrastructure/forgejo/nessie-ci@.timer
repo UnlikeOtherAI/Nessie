@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for Nessie CI work for slot %i
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=5s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

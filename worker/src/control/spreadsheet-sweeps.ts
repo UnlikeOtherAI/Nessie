@@ -23,7 +23,8 @@ import type { SpreadsheetCompactDeps } from './spreadsheet-compact.js'
  *    alone never reaches that count, so its last edits would live only in the
  *    journal: no durable version to restore, and a search index that still
  *    describes the workbook as it was. This sweep closes that window at
- *    `compactAfterIdleMs`.
+ *    `compactAfterIdleMs`. It also gives a page created and never edited its
+ *    first version at once, since nothing else ever would.
  * 2. **Journal pruning.** Batches whose state is already folded into both the
  *    hot snapshot and a durable version are replay ballast. Past
  *    `opsRetentionDays` they go.
@@ -71,12 +72,12 @@ export type SpreadsheetEngineMigrateJobPayload = z.infer<
  * 0.8.3 and later to 0.9.0 is two different jobs, and two replicas noticing
  * the same bump are one.
  */
-export const spreadsheetEngineMigrateJobKey = (pageId: string, toEngineVersion: string): string =>
-  `sheet-engine-migrate:${pageId}:${toEngineVersion}`
+export const spreadsheetEngineMigrateJobKey = (pageId: string, toEngineVersion: string, snapshotId: string): string =>
+  `sheet-engine-migrate:${pageId}:${toEngineVersion}:${snapshotId}`
 
 /** The idle sweep keys on the head it saw, never on the compaction cadence. */
 export const spreadsheetIdleCompactJobKey = (pageId: string, headSeq: bigint | number): string =>
-  `sheet-compact-idle:${pageId}:${headSeq.toString()}`
+  `sheet-compact-idle-v2:${pageId}:${headSeq.toString()}`
 
 type SweepPrisma = Pick<PrismaClient, '$executeRaw' | '$queryRaw'>
 
@@ -112,15 +113,19 @@ export const sweepIdleSpreadsheets = async (
     (options.now?.getTime() ?? Date.now()) - SPREADSHEET_LIMITS.compactAfterIdleMs,
   )
 
+  // A page created and never edited has no durable version at all — no xlsx
+  // of record, nothing folder sync can put on disk — and no batch would ever
+  // give it one. It needs no quiet window: there is nothing in flight.
   const rows = await prisma.$queryRaw<IdleHeadRow[]>(Prisma.sql`
     SELECT h.page_id, h.organization_id, h.head_seq
     FROM spreadsheet_heads h
     JOIN knowledge_pages p ON p.id = h.page_id
-    WHERE h.batches_since_snapshot > 0
-      AND h.last_op_at IS NOT NULL
-      AND h.last_op_at < ${idleBefore}
+    WHERE (
+        (h.head_seq > h.snapshot_seq AND h.last_op_at IS NOT NULL AND h.last_op_at < ${idleBefore})
+        OR (h.snapshot_version_id IS NULL AND h.head_seq = 0)
+      )
       AND h.engine_version = ${engineVersion()}
-      AND p.deleted_at IS NULL
+      AND p.deleted_at IS NULL AND p.status <> 'archived'
     ORDER BY h.last_op_at ASC
     LIMIT ${limit}
   `)
@@ -216,7 +221,7 @@ export const pruneSpreadsheetOpBatches = async (
 
 // ───────────────────────────────────────────────────────── engine migration
 
-type StaleEngineRow = { page_id: string; organization_id: string }
+type StaleEngineRow = { page_id: string; organization_id: string; snapshot_version_id: string }
 
 /**
  * Enqueues a rebuild for every page still encoded by a previous engine pin.
@@ -238,12 +243,13 @@ export const sweepStaleSpreadsheetEngines = async (
   const target = engineVersion()
 
   const rows = await prisma.$queryRaw<StaleEngineRow[]>(Prisma.sql`
-    SELECT h.page_id, h.organization_id
+    SELECT h.page_id, h.organization_id, h.snapshot_version_id
     FROM spreadsheet_heads h
     JOIN knowledge_pages p ON p.id = h.page_id
     WHERE h.engine_version <> ${target}
       AND h.snapshot_version_id IS NOT NULL
-      AND p.deleted_at IS NULL
+      AND h.snapshot_seq = h.head_seq
+      AND p.deleted_at IS NULL AND p.status <> 'archived'
     ORDER BY h.updated_at ASC
     LIMIT ${limit}
   `)
@@ -253,7 +259,7 @@ export const sweepStaleSpreadsheetEngines = async (
   for (const row of rows) {
     try {
       const enqueued = await enqueueQueueJob(prisma as never, {
-        idempotencyKey: spreadsheetEngineMigrateJobKey(row.page_id, target),
+        idempotencyKey: spreadsheetEngineMigrateJobKey(row.page_id, target, row.snapshot_version_id),
         payload: {
           organizationId: row.organization_id,
           pageId: row.page_id,

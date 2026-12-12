@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { platformConnectionFixture } from '../../packages/browser-cloud/test/platform-connection-fixture.js'
 import { PrismaClient } from '@prisma/client'
 import { listCloudBrowserConnections } from '@nessie/browser-cloud'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
@@ -10,6 +11,7 @@ import { createConsumedSourceSink } from '../src/run/execute/disclosure-basis.js
 import { runAccountConnectionsListTool } from '../src/run/pa-tools/account-connections.js'
 import { authorizeToolCall } from '../src/run/tool-policy.js'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
+import { prepareLocalFixtureActor } from '../src/run/local-human-authority.fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -28,17 +30,19 @@ test('account discovery belongs to the PA and interactive Designer, never ordina
   assert.equal(gate('shared', false, true).allowed, false)
 })
 
-dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, privacy and health boundaries', async () => {
-  const prisma = new PrismaClient()
+dbTest('platform browser availability and personal Kimi plans respect membership and credential privacy', async () => {
+  const database = new PrismaClient()
   const organizations = [randomUUID(), randomUUID()]
   const users = [randomUUID(), randomUUID()]
   const teams = [randomUUID(), randomUUID(), randomUUID()]
+  const prisma = platformConnectionFixture(database, { organizationId: organizations[0]!, teamId: teams[0]! })
   const secretRefs: string[] = []
   const context = {
     actorContext: {
       actionContext: { requestId: randomUUID() },
       actor: { actorId: users[0]!, actorType: 'user', roles: ['owner'] },
-      tenant: { organizationId: organizations[0]! },
+      // The person stands in the first team: only its team account is listed.
+      tenant: { organizationId: organizations[0]!, teamId: teams[0]! },
     },
     channel: { id: randomUUID(), organizationId: organizations[0]!, teamId: randomUUID() },
     consumedSources: createConsumedSourceSink(),
@@ -58,6 +62,7 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
       await prisma.team.create({ data: { id, name: `Browser team ${index}`, projectId: project.id } })
     }
     await prisma.teamMember.create({ data: { teamId: teams[0]!, userId: users[0]! } })
+    context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
     const addConnection = async (scope: 'team' | 'user' | 'organization', index: number, otherUser = false) => {
       const ref = `secret_browserbase_${randomUUID()}`
       secretRefs.push(ref)
@@ -82,15 +87,19 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
     await prisma.modelSubscription.create({ data: {
       organizationId: organizations[0]!, userId: users[1]!, provider: 'glm', providerAccountId: randomUUID(),
     } })
-    const list = () => listCloudBrowserConnections(prisma, { organizationId: organizations[0]!, userId: users[0]! })
+    const list = () => listCloudBrowserConnections(prisma, { organizationId: organizations[0]!, teamId: teams[0]!, userId: users[0]! })
     const rows = await list()
-    assert.deepEqual(new Set(rows.map((row) => row.id)), new Set([ownTeam.id, org.id, own.id]))
-    assert.equal(rows.find((row) => row.id === ownTeam.id)?.teamId, teams[0])
+    assert.deepEqual(new Set(rows.map((row) => row.id)), new Set([ownTeam.id]))
+    assert.equal(rows[0]?.scope, 'platform')
+    assert.ok(!rows.some(row => [org.id, own.id, otherTeam.id, foreign.id, other.id].includes(row.id)))
     assert.doesNotMatch(JSON.stringify(rows), /apiKeyRef|SECRET-CANARY/)
     const output = (await runAccountConnectionsListTool(context)).outputPreview
-    assert.match(output, /Browserbase: scope=team; status=active/)
+    assert.match(output, /centrally managed cloud browser service is connected/)
     assert.match(output, /Kimi for Coding: status=active/)
-    assert.match(output, /provider=subscription\/kimi; models=kimi-for-coding/)
+    assert.match(output, /provider=subscription\/kimi; models=/)
+    assert.match(output, /discovery=Models could not be checked/)
+    assert.doesNotMatch(output, /k3 \(unverified\)/)
+    assert.doesNotMatch(output, /context=1048576/)
     assert.doesNotMatch(output, /health=unknown|Browserbase setup or repair|Model plan setup or repair/)
     assert.doesNotMatch(output, /\/settings\/account\?|\/settings\/organization|\/settings\/connections/)
     assert.doesNotMatch(output, /PRIVATE-LABEL-CANARY|SECRET-CANARY|GLM/)
@@ -101,7 +110,7 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
       data: { role: 'owner' },
     })
     const ownerRows = await list()
-    assert.ok(ownerRows.some((row) => row.id === otherTeam.id))
+    assert.deepEqual(ownerRows.map(row => row.id), [ownTeam.id])
     assert.ok(!ownerRows.some((row) => row.id === other.id || row.id === foreign.id))
     await prisma.modelSubscription.update({ where: { id: plan.id }, data: { status: 'needs_reauthorization' } })
     const unhealthy = (await runAccountConnectionsListTool(context)).outputPreview
@@ -112,9 +121,9 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
       data: { status: 'needs_attention', healthReason: 'auth_failed' },
     })
     const repair = (await runAccountConnectionsListTool(context)).outputPreview
-    assert.match(repair, /status=needs_attention; problem=auth_failed/)
-    assert.match(repair, /\/settings\/accounts\?tab=browsers/)
-    assert.match(repair, /\/admin\/connections/)
+    assert.match(repair, /needs an instance superuser to repair it/)
+    assert.match(repair, /\/admin\/advanced\/browsers/)
+    assert.doesNotMatch(repair, /auth_failed|apiKeyRef|SECRET-CANARY/)
     assert.match(repair, /\/settings\/accounts\?tab=ai/)
 
     let unrelatedReads = 0
@@ -124,7 +133,7 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
         findMany: async () => { unrelatedReads += 1; throw new Error('unrequested family was read') },
       } } }) as unknown as PrismaClient,
     }, { area: 'browser' })
-    assert.match(browserOnly.outputPreview, /Browserbase/)
+    assert.match(browserOnly.outputPreview, /cloud browser service/)
     assert.doesNotMatch(browserOnly.outputPreview, /model subscription|model plan|Kimi|unrequested family/)
     const plansOnly = await runAccountConnectionsListTool({
       ...context,
@@ -137,12 +146,10 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
     assert.equal(unrelatedReads, 0, 'unrequested account families are never queried')
     await assert.rejects(runAccountConnectionsListTool(context, { area: 'invented' }))
 
-    // A UOA-bound organisation without a live assertion cannot become a false empty directory.
+    // A UOA-bound organisation cannot reuse a local admission receipt.
     await prisma.organization.update({ where: { id: organizations[0]! }, data: { externalOrgId: randomUUID() } })
-    const unreadable = (await runAccountConnectionsListTool(context)).outputPreview
-    assert.match(unreadable, /Browserbase connections could not be read/)
-    assert.doesNotMatch(unreadable, /No Browserbase connection/)
-    assert.match(unreadable, /Kimi for Coding/)
+    await assert.rejects(runAccountConnectionsListTool(context), /original author to sign in/)
+    await prisma.organization.update({ where: { id: organizations[0]! }, data: { externalOrgId: null } })
 
     const brokenPlans = prisma.$extends({ query: { modelSubscription: {
       findMany: async () => { throw new Error('provider read canary') },

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { resolveIdentityDisplayName } from '../src/sections/identity/services/identity-display.js'
+import { resolveIdentityDisplayName } from '../src/services/identity-display.js'
 
 test('resolveIdentityDisplayName prefers a provider name', () => {
   assert.equal(

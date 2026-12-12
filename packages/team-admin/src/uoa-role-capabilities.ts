@@ -20,6 +20,13 @@ export type UoaOrganizationRoleContext = {
   organizationId: string
   role: string
   teamRoles: Record<string, string>
+  teamIds?: string[]
+  /**
+   * Display names of this organisation's teams, by UOA team id, from the same
+   * answer's `team_directory`. Labels only: which teams the caller holds is
+   * `teamIds`, never this map, and a team missing here is read on its own.
+   */
+  teamNames: Record<string, string>
 }
 
 const asRecord = (value: unknown): Record<string, unknown> | null =>
@@ -43,6 +50,26 @@ export const uoaRoleHoldsCapability = (
 ): boolean =>
   role === UOA_OWNER_ROLE || grants[scope]?.[role ?? '']?.includes(capability) === true
 
+/** Platform authority comes only from UOA's live ADMIN-domain role check. */
+export const readUoaSystemAdminCapability = async (
+  organizationId: string,
+  identity: UoaSessionIdentity | undefined,
+  deps: Omit<UoaRosterDeps, 'subjectAssertion'> = {},
+): Promise<boolean> => {
+  const assertionIdentity = requireOrgSessionIdentity(organizationId, identity)
+  try {
+    const payload = await readUoaOrgMe(delegatedSettings(deps.assuranceResolver), assertionIdentity, {
+      fetchImpl: deps.fetchImpl,
+      resolveHost: deps.resolveHost,
+    })
+    // Missing, malformed and historical payloads never become authority.
+    const body = asRecord(payload)
+    return asRecord(body?.org)?.org_id === organizationId && body?.system_admin === true
+  } catch (error) {
+    throw toRosterError(error)
+  }
+}
+
 /**
  * Read the caller's current ORGANISATION role from UOA through the subject
  * assertion path. The response must name precisely the organisation the
@@ -58,10 +85,10 @@ export const readUoaOrganizationRoleContext = async (
   const assertionIdentity = requireOrgSessionIdentity(organizationId, identity)
   let payload: unknown
   try {
-    payload = await readUoaOrgMe(delegatedSettings(), assertionIdentity, {
+    payload = await readUoaOrgMe(delegatedSettings(deps.assuranceResolver), assertionIdentity, {
       fetchImpl: deps.fetchImpl,
       resolveHost: deps.resolveHost,
-    })
+    }, deps.uoaReadScope)
   } catch (error) {
     throw toRosterError(error)
   }
@@ -82,5 +109,18 @@ export const readUoaOrganizationRoleContext = async (
       return role ? [[teamId, role]] : []
     }),
   )
-  return { organizationId: resolvedOrganizationId, role, teamRoles }
+  // `team_directory` spans every organisation the person is in; only this
+  // organisation's rows name its teams.
+  const directory = org?.team_directory
+  const teamNames = Object.fromEntries((Array.isArray(directory) ? directory : []).flatMap((value) => {
+    const entry = asRecord(value)
+    const teamId = text(entry?.teamId)
+    const name = text(entry?.name)
+    return teamId && name && text(entry?.orgId) === resolvedOrganizationId ? [[teamId, name]] : []
+  }))
+  const teams = org?.teams
+  return { organizationId: resolvedOrganizationId, role, teamRoles, teamNames,
+    ...(Array.isArray(teams) && teams.every((team) => typeof team === 'string')
+      ? { teamIds: teams as string[] } : {}),
+  }
 }

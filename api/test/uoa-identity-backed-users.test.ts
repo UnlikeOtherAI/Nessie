@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { channelInTeamWhere } from '@nessie/db'
 
 import {
-  listUoaUsersForOrganization,
+  listUoaUsersForTeam,
   UoaIdentityMappingError,
-} from '../src/sections/identity/services/users.js'
+} from '../src/services/users.js'
 
 const now = new Date('2026-09-10T12:00:00.000Z')
 
@@ -22,6 +23,11 @@ test('UOA-backed user selectors read profile and role only from the live directo
   let query: Record<string, unknown> | undefined
   const prisma = {
     user: {
+      upsert: async (input: {create: Record<string,unknown>;update: unknown}) => {
+        assert.deepEqual(input.update,{uoaSub:'uoa-subject-1'})
+        assert.deepEqual(input.create,{uoaSub:'uoa-subject-1',email:null,displayName:null})
+        return {id:localUser().id,uoaSub:'uoa-subject-1'}
+      },
       findMany: async (input: Record<string, unknown>) => {
         query = input
         return [localUser({
@@ -34,7 +40,7 @@ test('UOA-backed user selectors read profile and role only from the live directo
     },
   }
 
-  const result = await listUoaUsersForOrganization(prisma as never, 'org-1', [{
+  const result = await listUoaUsersForTeam(prisma as never, 'org-1', 'team-1', [{
     avatarImageUrl: 'https://uoa.example/avatar.png',
     displayName: 'Live UOA name',
     email: 'live@example.test',
@@ -53,9 +59,14 @@ test('UOA-backed user selectors read profile and role only from the live directo
     email: 'live@example.test',
     id: '22222222-2222-4222-8222-222222222222',
     role: 'member',
+    uoaSub: 'uoa-subject-1',
     updatedAt: now.toISOString(),
   })
   const select = query?.select as Record<string, unknown>
+  assert.deepEqual(select.channelMembers, {
+    where: { channel: { organizationId: 'org-1', ...channelInTeamWhere('team-1') } },
+    select: { channelId: true },
+  })
   assert.equal(select.email, undefined)
   assert.equal(select.displayName, undefined)
   assert.equal(select.avatarUrl, undefined)
@@ -63,8 +74,9 @@ test('UOA-backed user selectors read profile and role only from the live directo
 })
 
 test('a local principal revoked upstream is absent from UOA-backed selectors', async () => {
-  const prisma = { user: { findMany: async () => [localUser()] } }
-  const result = await listUoaUsersForOrganization(prisma as never, 'org-1', [])
+  const prisma = { user: {upsert: async () => ({id:localUser().id,uoaSub:'uoa-subject-1'}),
+    findMany: async () => [localUser()] } }
+  const result = await listUoaUsersForTeam(prisma as never, 'org-1', 'team-1', [])
   assert.deepEqual(result, [])
 })
 
@@ -74,16 +86,17 @@ test('a bound organization with a subjectless legacy principal fails explicitly'
   }
 
   await assert.rejects(
-    listUoaUsersForOrganization(prisma as never, 'org-1', []),
+    listUoaUsersForTeam(prisma as never, 'org-1', 'team-1', []),
     UoaIdentityMappingError,
   )
 })
 
 test('an incomplete upstream identity never falls back to copied local profile fields', async () => {
-  const prisma = { user: { findMany: async () => [localUser()] } }
+  const prisma = { user: {upsert: async () => ({id:localUser().id,uoaSub:'uoa-subject-1'}),
+    findMany: async () => [localUser()] } }
 
   await assert.rejects(
-    listUoaUsersForOrganization(prisma as never, 'org-1', [{
+    listUoaUsersForTeam(prisma as never, 'org-1', 'team-1', [{
       displayName: 'No email or role',
       uoaSub: 'uoa-subject-1',
     }]),

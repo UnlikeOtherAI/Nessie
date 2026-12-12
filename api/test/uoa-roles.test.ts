@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { ExternalAuthTeam } from '../src/sections/identity/services/identity-display.js'
+import type { ExternalAuthTeam } from '../src/services/identity-display.js'
 import {
   mapUoaMemberRole,
   NO_UOA_ROLE_CLAIMS,
-  projectUoaRoles,
+  requireUoaRoleClaims,
   resolveUoaRoleClaims,
   UoaUnrecognizedRoleError,
-} from '../src/sections/identity/services/uoa-roles.js'
+} from '../src/services/uoa-roles.js'
 import {
   materializeTeamTargetInTransaction,
-} from '../src/sections/identity/services/team-target.js'
+} from '../src/services/team-target.js'
 
 const TEAM_ID = 'uoa-ws-1'
 
@@ -140,28 +140,11 @@ test('team materialization refuses before it reads or writes anything', async ()
   )
 })
 
-test('an absent claim still projects nothing, exactly as before', async () => {
-  // The refusal above happens in `resolveUoaRoleClaims`, which the team
-  // materialization calls before any write in its transaction — so an
-  // unresolvable claim never reaches `projectUoaRoles` at all. What still has
-  // to hold is the generic-OIDC / local-mode path: absent claims write nothing.
-  const forbidden = (): never => {
-    throw new Error('projectUoaRoles must not write for an absent claim')
+test('missing UOA evidence never infers an owner or member standing', () => {
+  for (const claims of [NO_UOA_ROLE_CLAIMS, { orgRole: 'owner' as const, teamRole: null },
+    { orgRole: null, teamRole: 'owner' as const }]) {
+    assert.throws(() => requireUoaRoleClaims(claims), UoaUnrecognizedRoleError)
   }
-  const client = {
-    organizationMember: { findUnique: forbidden, updateMany: forbidden },
-    projectMember: { updateMany: forbidden },
-    teamMember: { updateMany: forbidden },
-  }
-  const result = await projectUoaRoles(
-    client as unknown as Parameters<typeof projectUoaRoles>[0],
-    {
-      claims: NO_UOA_ROLE_CLAIMS,
-      organizationId: 'org-1',
-      projectId: 'project-1',
-      teamId: 'team-1',
-      userId: 'user-1',
-    },
-  )
-  assert.deepEqual(result, { orgRole: null })
+  assert.deepEqual(requireUoaRoleClaims({ orgRole: 'member', teamRole: 'admin' }),
+    { orgRole: 'member', teamRole: 'admin' })
 })

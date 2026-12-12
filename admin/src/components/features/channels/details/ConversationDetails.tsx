@@ -1,4 +1,5 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type {
   AgentRecord,
@@ -20,7 +21,8 @@ import { DetailsGeneral } from './DetailsGeneral'
 import { DetailsNotifications } from './DetailsNotifications'
 import { DetailsAddPeople, DetailsPeople, canAddPeople } from './DetailsPeople'
 import { DetailsResponses } from './DetailsResponses'
-import { detailsSections, isRoom } from './details-sections'
+import { DetailsWebhooks } from './DetailsWebhooks'
+import { detailsPath, detailsSections, isRoom } from './details-sections'
 import { useDetailsSection } from './useDetailsSection'
 
 type ConversationDetailsProps = {
@@ -73,7 +75,7 @@ export const ConversationDetails = ({
   threadId,
 }: ConversationDetailsProps) => {
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { t } = useTranslation('channels')
   const layout = useNavigationLayout()
   const route = getConversationRoute(location.pathname)
@@ -87,7 +89,7 @@ export const ConversationDetails = ({
       ? [{
           id: 'add-people',
           label: t('overhaul.addPeople'),
-          onSelect: () => void navigate(`/channels/${channel.id}/info/members/add${location.search}`),
+          onSelect: () => void navigate(`${detailsPath(channel.id, 'people', '', route?.threadId)}/add${location.search}`),
           primary: true,
           priority: 100,
         }]
@@ -96,7 +98,12 @@ export const ConversationDetails = ({
   const body = adding ? (
     <DetailsAddPeople allUsers={allUsers} channel={channel} channelUsers={channelUsers} currentUserId={currentUserId} />
   ) : section === 'people' ? (
-    <DetailsPeople channel={channel} channelUsers={channelUsers} currentUserId={currentUserId} />
+    <DetailsPeople
+      assistantPresences={!isRoom(channel) && boundAgents.length === 1 ? personalAssistantPresences : undefined}
+      channel={channel}
+      channelUsers={channelUsers}
+      currentUserId={currentUserId}
+    />
   ) : section === 'agents' ? (
     <DetailsAgents
       agents={agents}
@@ -112,6 +119,8 @@ export const ConversationDetails = ({
     <DetailsResponses boundAgents={boundAgents} channel={channel} key={channel.id} />
   ) : section === 'automations' ? (
     <ChannelAutomationsPanel channelId={channel.id} />
+  ) : section === 'webhooks' ? (
+    <DetailsWebhooks channel={channel} />
   ) : (
     <DetailsGeneral
       agentCount={boundAgents.length}

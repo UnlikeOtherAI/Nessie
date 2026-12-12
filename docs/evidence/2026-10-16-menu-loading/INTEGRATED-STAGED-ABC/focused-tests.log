@@ -1,0 +1,492 @@
+pnpm.cmd : ÔÇó turbo 2.9.5
+At line:9 char:1
++ pnpm.cmd exec turbo run test:menu-loading test:document-links test:cl ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ÔÇó turbo 2.9.5:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+   ÔÇó Packages in scope: @nessie/api, @nessie/knowledge, @nessie/runtime, @nessie/schemas, @nessie/team-admin
+   ÔÇó Running test:menu-loading, test:document-links, test:clients-lifecycle in 5 packages
+   ÔÇó Remote caching disabled, using shared worktree cache
+
+@unlikeotherai/billing-statement-protocol:build: cache hit, replaying logs a5dbac39afa66378
+@unlikeotherai/billing-statement-protocol:build: 
+@unlikeotherai/billing-statement-protocol:build: > @unlikeotherai/billing-statement-protocol@5.8.0 build C:\Users\ondre\Projects\Nessie\.worktrees\perf-20261016-05-directory-boards\packages\billing-statement-protocol
+@unlikeotherai/billing-statement-protocol:build: > tsc -p tsconfig.build.json && node scripts/generate-artifacts.mjs --check
+@unlikeotherai/billing-statement-protocol:build: 
+@nessie/push:build: cache hit, replaying logs 38a39a09b2fd3fa0
+@nessie/push:build: 
+@nessie/push:build: > @nessie/push@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\perf-20261016-05-directory-boards\packages\push
+@nessie/push:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/push:build: 
+@nessie/config:build: cache hit, replaying logs 46b53bab8990e93e
+@nessie/config:build: 
+@nessie/config:build: > @nessie/config@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\perf-20261016-05-directory-boards\packages\config
+@nessie/config:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/config:build: 
+@nessie/connectors:build: cache hit, replaying logs 3a519b996b45eec3
+@nessie/connectors:build: 
+@nessie/connectors:build: > @nessie/connectors@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\perf-20261016-05-directory-boards\packages\connectors
+@nessie/connectors:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/connectors:build: 
+@nessie/schemas:build: cache hit, replaying logs cdd1fac34822c3af
+@nessie/schemas:build: 
+@nessie/schemas:build: > @nessie/schemas@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\schemas
+@nessie/schemas:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/schemas:build: 
+@nessie/schemas:test:clients-lifecycle: cache bypass, force executing 660e50cfa6f19b3e
+@nessie/schemas:test:clients-lifecycle: 
+@nessie/schemas:test:clients-lifecycle: > @nessie/schemas@0.0.0 test:clients-lifecycle C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\schemas
+@nessie/schemas:test:clients-lifecycle: > node --import tsx --test src/__tests__/crm-option-style.test.ts
+@nessie/schemas:test:clients-lifecycle: 
+@nessie/schemas:test:clients-lifecycle: Ô£ö lifecycle presentation admits only supported icons and hex colours (1.7514ms)
+@nessie/schemas:test:clients-lifecycle: Ô£ö stage metadata has an explicit count-free contract and unavailable state (0.7141ms)
+@nessie/schemas:test:clients-lifecycle: Ôä╣ tests 2
+@nessie/schemas:test:clients-lifecycle: Ôä╣ suites 0
+@nessie/schemas:test:clients-lifecycle: Ôä╣ pass 2
+@nessie/schemas:test:clients-lifecycle: Ôä╣ fail 0
+@nessie/schemas:test:clients-lifecycle: Ôä╣ cancelled 0
+@nessie/schemas:test:clients-lifecycle: Ôä╣ skipped 0
+@nessie/schemas:test:clients-lifecycle: Ôä╣ todo 0
+@nessie/schemas:test:clients-lifecycle: Ôä╣ duration_ms 728.5786
+@nessie/retrieval:build: cache hit, replaying logs f519d2b463e04c0c
+@nessie/retrieval:build: 
+@nessie/retrieval:build: > @nessie/retrieval@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\retrieval
+@nessie/retrieval:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/retrieval:build: 
+@nessie/db:build: cache hit, replaying logs 844484c21c754b37
+@nessie/db:build: 
+@nessie/db:build: > @nessie/db@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\db
+@nessie/db:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/db:build: 
+@nessie/spreadsheet:build: cache hit, replaying logs 8bcfb0f953792104
+@nessie/spreadsheet:build: 
+@nessie/spreadsheet:build: > @nessie/spreadsheet@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\spreadsheet
+@nessie/spreadsheet:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/spreadsheet:build: 
+@nessie/local-inference-host:build: cache hit, replaying logs 0ce25a7004bd2894
+@nessie/local-inference-host:build: 
+@nessie/local-inference-host:build: > @nessie/local-inference-host@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\local-inference-host
+@nessie/local-inference-host:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/local-inference-host:build: 
+@nessie/runtime:build: cache hit, replaying logs eebc9afaab7809f1
+@nessie/runtime:build: 
+@nessie/runtime:build: > @nessie/runtime@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\runtime
+@nessie/runtime:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/runtime:build: 
+@nessie/runtime:test:menu-loading: cache bypass, force executing 31c5a54cc10e518d
+@nessie/runtime:test:menu-loading: 
+@nessie/runtime:test:menu-loading: > @nessie/runtime@0.0.0 test:menu-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\runtime
+@nessie/runtime:test:menu-loading: > node --test --test-concurrency=1 --import tsx test/uoa-org-me.test.ts test/uoa-live-entitlements.test.ts
+@nessie/runtime:test:menu-loading: 
+@nessie/runtime:test:menu-loading: Ô£ö maps only active /org/me teams to existing local references without writes (13.5442ms)
+@nessie/runtime:test:menu-loading: Ô£ö wrong UOA organization and absent local binding fail closed (1.1833ms)
+@nessie/runtime:test:menu-loading: Ô£ö a supplied mismatched session cannot fall back to a stored background identity (0.2075ms)
+@nessie/runtime:test:menu-loading: Ô£ö an intentional background recheck uses its exact stable link and fresh response (1.1264ms)
+@nessie/runtime:test:menu-loading: Ô£ö an unbound organization is local only when the deployment has no UOA mode (0.1918ms)
+@nessie/runtime:test:menu-loading: Ô£ö device disclosure keeps UOA unavailability distinct from an authoritative denial (1.9388ms)
+@nessie/runtime:test:menu-loading: Ô£ö prepared canonical reads bind subject, org, team and epoch and remap local references without HTTP (1.4923ms)
+@nessie/runtime:test:menu-loading: Ô£ö a delayed lock consumes no expired prepared allow and never falls back to network (1.1201ms)
+@nessie/runtime:test:menu-loading: Ô£ö concurrent reads for one session share the single read in flight (12.1448ms)
+@nessie/runtime:test:menu-loading: Ô£ö nothing outlives the read: one that starts after it settles asks UOA again (1.5731ms)
+@nessie/runtime:test:menu-loading: Ô£ö a different subject, team or credential epoch never shares a read (2.5403ms)
+@nessie/runtime:test:menu-loading: Ô£ö a refusal reaches every read that joined it and is not remembered (1.764ms)
+@nessie/runtime:test:menu-loading: Ô£ö one request scope reuses settled authority and the next request observes revocation (1.5595ms)
+@nessie/runtime:test:menu-loading: Ô£ö a request proof refuses changed subject, organisation, team, epoch and transport (0.7492ms)
+@nessie/runtime:test:menu-loading: Ô£ö a refused scoped read never becomes allowed and is not carried into a new scope (1.2413ms)
+@nessie/runtime:test:menu-loading: Ôä╣ tests 15
+@nessie/runtime:test:menu-loading: Ôä╣ suites 0
+@nessie/runtime:test:menu-loading: Ôä╣ pass 15
+@nessie/runtime:test:menu-loading: Ôä╣ fail 0
+@nessie/runtime:test:menu-loading: Ôä╣ cancelled 0
+@nessie/runtime:test:menu-loading: Ôä╣ skipped 0
+@nessie/runtime:test:menu-loading: Ôä╣ todo 0
+@nessie/runtime:test:menu-loading: Ôä╣ duration_ms 1779.2969
+@nessie/executor-manage:build: cache hit, replaying logs 5951ad558a21ae72
+@nessie/executor-manage:build: 
+@nessie/executor-manage:build: > @nessie/executor-manage@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\executor-manage
+@nessie/executor-manage:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/executor-manage:build: 
+@nessie/comms-connect:build: cache hit, replaying logs bbe4b67003bb54a7
+@nessie/comms-connect:build: 
+@nessie/comms-connect:build: > @nessie/comms-connect@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-connect
+@nessie/comms-connect:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-connect:build: 
+@nessie/xero-connect:build: cache hit, replaying logs 30e02e3d21c4b8fc
+@nessie/xero-connect:build: 
+@nessie/xero-connect:build: > @nessie/xero-connect@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\xero-connect
+@nessie/xero-connect:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/xero-connect:build: 
+@nessie/mock-llm:build: cache hit, replaying logs a09a4a26dac472cd
+@nessie/mock-llm:build: 
+@nessie/mock-llm:build: > @nessie/mock-llm@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mock-llm
+@nessie/mock-llm:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mock-llm:build: 
+@nessie/browser-cloud:build: cache hit, replaying logs e76c32beec9579e7
+@nessie/browser-cloud:build: 
+@nessie/browser-cloud:build: > @nessie/browser-cloud@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\browser-cloud
+@nessie/browser-cloud:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/browser-cloud:build: 
+@nessie/board-sources:build: cache hit, replaying logs 14879dbe615ed71b
+@nessie/board-sources:build: 
+@nessie/board-sources:build: > @nessie/board-sources@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-sources
+@nessie/board-sources:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-sources:build: 
+@nessie/mcp-client:build: cache hit, replaying logs f506bde6c425e038
+@nessie/mcp-client:build: 
+@nessie/mcp-client:build: > @nessie/mcp-client@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mcp-client
+@nessie/mcp-client:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mcp-client:build: 
+@nessie/agent-mail:build: cache hit, replaying logs ee02f0cd6da02f12
+@nessie/agent-mail:build: 
+@nessie/agent-mail:build: > @nessie/agent-mail@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\agent-mail
+@nessie/agent-mail:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/agent-mail:build: 
+@nessie/comms-meta:build: cache hit, replaying logs 4772771520518264
+@nessie/comms-meta:build: 
+@nessie/comms-meta:build: > @nessie/comms-meta@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-meta
+@nessie/comms-meta:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-meta:build: 
+@nessie/memory:build: cache hit, replaying logs 315b47c7d0e8f771
+@nessie/memory:build: 
+@nessie/memory:build: > @nessie/memory@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\memory
+@nessie/memory:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/memory:build: 
+@nessie/model-subscriptions:build: cache hit, replaying logs 452d06c07ba7ac93
+@nessie/model-subscriptions:build: 
+@nessie/model-subscriptions:build: > @nessie/model-subscriptions@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\model-subscriptions
+@nessie/model-subscriptions:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/model-subscriptions:build: 
+@nessie/comms-microsoft:build: cache hit, replaying logs 87acc586593be011
+@nessie/comms-microsoft:build: 
+@nessie/comms-microsoft:build: > @nessie/comms-microsoft@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-microsoft
+@nessie/comms-microsoft:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-microsoft:build: 
+@nessie/comms-slack:build: cache hit, replaying logs 512687a5556dd4d6
+@nessie/comms-slack:build: 
+@nessie/comms-slack:build: > @nessie/comms-slack@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-slack
+@nessie/comms-slack:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-slack:build: 
+@nessie/board-source-trello:build: cache hit, replaying logs 23a6ee090f0def2a
+@nessie/board-source-trello:build: 
+@nessie/board-source-trello:build: > @nessie/board-source-trello@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-trello
+@nessie/board-source-trello:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-trello:build: 
+@nessie/board-source-linear:build: cache hit, replaying logs 08f1162d4017b8bb
+@nessie/board-source-linear:build: 
+@nessie/board-source-linear:build: > @nessie/board-source-linear@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-linear
+@nessie/board-source-linear:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-linear:build: 
+@nessie/board-source-github:build: cache hit, replaying logs 1f277532f4348e80
+@nessie/board-source-github:build: 
+@nessie/board-source-github:build: > @nessie/board-source-github@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-github
+@nessie/board-source-github:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-github:build: 
+@nessie/board-source-jira:build: cache hit, replaying logs 18fbf1df71dca3b8
+@nessie/board-source-jira:build: 
+@nessie/board-source-jira:build: > @nessie/board-source-jira@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-jira
+@nessie/board-source-jira:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-jira:build: 
+@nessie/comms-google:build: cache hit, replaying logs 79c9ea6183c8d83a
+@nessie/comms-google:build: 
+@nessie/comms-google:build: > @nessie/comms-google@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-google
+@nessie/comms-google:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-google:build: 
+@nessie/knowledge:test:document-links: cache bypass, force executing 652f34d64d34db85
+@nessie/knowledge:test:document-links: 
+@nessie/knowledge:test:document-links: > @nessie/knowledge@0.0.0 test:document-links C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\knowledge
+@nessie/knowledge:test:document-links: > node --test --test-concurrency=1 --import tsx test/version-disclosure.test.ts test/version-disclosure-where.test.ts test/native-search.test.ts test/native-search-hybrid.test.ts
+@nessie/knowledge:test:document-links: 
+@nessie/knowledge:test:document-links: Ô£ö groupFusedChunksByPage keeps at most 3 passages per page, best-scoring first (1.3857ms)
+@nessie/knowledge:test:document-links: Ô£ö groupFusedChunksByPage orders pages by first (best) appearance and respects the limit (0.1218ms)
+@nessie/knowledge:test:document-links: Ô£ö truncateSnippet leaves short content untouched (0.0825ms)
+@nessie/knowledge:test:document-links: Ô£ö truncateSnippet truncates on a word boundary and appends an ellipsis (0.0912ms)
+@nessie/knowledge:test:document-links: Ô£ö snippetAroundMatch windows the snippet around a late match (0.197ms)
+@nessie/knowledge:test:document-links: Ô£ö snippetAroundMatch falls back to head truncation without a literal match (0.0715ms)
+@nessie/knowledge:test:document-links: Ô£ö snippetAroundMatch keeps early matches on the head-truncation path (0.0819ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid issues only the lexical query when queryEmbedding is null (0.5707ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid issues both channels when the query has embedding model identity (0.2102ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid keeps only lexical retrieval when a vector has no model identity (0.1525ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid filters chunks to a ticket when taskId is supplied (0.1381ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid omits the taskId filter when not supplied (0.1009ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid excludes restricted/other-agent-private chunks for an agent viewer (0.1655ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid excludes agent-private chunks entirely for a user viewer (0.1235ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid adds no chunk-privacy predicate for a bypass viewer (0.0941ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid short-circuits on blank query without hitting the database (0.0974ms)
+@nessie/knowledge:test:document-links: Ô£ö hybrid passages from different immutable versions of one page never form one hit (0.1377ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePages adds the space read pre-filter when a non-bypass viewer is supplied (0.8828ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePages skips the space pre-filter for a bypass viewer (0.2393ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePages skips the space pre-filter when no viewer is supplied (0.113ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePages filters to a ticket when taskId is supplied (0.0944ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePages omits the taskId filter when not supplied (0.1178ms)
+@nessie/knowledge:test:document-links: Ô£ö query-time version gate withholds any page carrying an unreadable historical version (0.8646ms)
+@nessie/knowledge:test:document-links: Ô£ö an autonomous reader receives only versions with no retained basis or private sources (0.0959ms)
+@nessie/knowledge:test:document-links: Ô£ö a denied viewer receives an impossible page predicate, including unrestricted versions (0.0663ms)
+@nessie/knowledge:test:document-links: Ô£ö version reader requires every retained basis and current source room, regardless of original author (0.5692ms)
+@nessie/knowledge:test:document-links: Ô£ö mergeVersionDisclosure keeps inherited lineage and deduplicates the unknown-author marker (0.4894ms)
+@nessie/knowledge:test:document-links: Ô£ö restore retains both the current private boundary and the restored version boundary (0.111ms)
+@nessie/knowledge:test:document-links: Ô£ö persistVersionDisclosure rejects malformed private lineage before writing either table (0.4978ms)
+@nessie/knowledge:test:document-links: Ô£ö persistVersionDisclosure validates same-tenant channel and original author before idempotent writes (0.2415ms)
+@nessie/knowledge:test:document-links: Ôä╣ tests 30
+@nessie/knowledge:test:document-links: Ôä╣ suites 0
+@nessie/knowledge:test:document-links: Ôä╣ pass 30
+@nessie/knowledge:test:document-links: Ôä╣ fail 0
+@nessie/knowledge:test:document-links: Ôä╣ cancelled 0
+@nessie/knowledge:test:document-links: Ôä╣ skipped 0
+@nessie/knowledge:test:document-links: Ôä╣ todo 0
+@nessie/knowledge:test:document-links: Ôä╣ duration_ms 8866.1864
+@nessie/knowledge:test:menu-loading: cache bypass, force executing 0ca337c06b44b731
+@nessie/knowledge:test:menu-loading: 
+@nessie/knowledge:test:menu-loading: > @nessie/knowledge@0.0.0 test:menu-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\knowledge
+@nessie/knowledge:test:menu-loading: > node --test --test-concurrency=1 --import tsx test/native-root-db.test.ts test/page-summaries-db.test.ts
+@nessie/knowledge:test:menu-loading: 
+@nessie/knowledge:test:menu-loading: Ô£ö the root provisions every accessible projectÔÇÖs folder, once, and mirrors the project filters (374.5509ms)
+@nessie/knowledge:test:menu-loading: Ô£ö Finder summaries batch every historical source proof, preserve safe captions, and omit bodies (2667.4491ms)
+@nessie/knowledge:test:menu-loading: Ôä╣ {"pages":28,"revisions":197,"before":{"ms":300.7982999999995,"queries":123,"bytes":36065},"after":{"ms":66.13240000000042,"queries":16,"bytes":32907},"captionBodyRows":1,"captionBodyBytes":56}
+@nessie/knowledge:test:menu-loading: Ôä╣ {"largeSpacePages":284,"before":{"ms":369.53709999999955,"queries":1147},"after":{"ms":75.32989999999972,"queries":16},"captionBodyRows":0}
+@nessie/knowledge:test:menu-loading: Ôä╣ tests 2
+@nessie/knowledge:test:menu-loading: Ôä╣ suites 0
+@nessie/knowledge:test:menu-loading: Ôä╣ pass 2
+@nessie/knowledge:test:menu-loading: Ôä╣ fail 0
+@nessie/knowledge:test:menu-loading: Ôä╣ cancelled 0
+@nessie/knowledge:test:menu-loading: Ôä╣ skipped 0
+@nessie/knowledge:test:menu-loading: Ôä╣ todo 0
+@nessie/knowledge:test:menu-loading: Ôä╣ duration_ms 8085.0947
+@nessie/knowledge:build: cache hit, replaying logs 43377e96d1393d53
+@nessie/knowledge:build: 
+@nessie/knowledge:build: > @nessie/knowledge@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\knowledge
+@nessie/knowledge:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/knowledge:build: 
+@nessie/board-source-providers:build: cache hit, replaying logs b8b5fa1cdddeb862
+@nessie/board-source-providers:build: 
+@nessie/board-source-providers:build: > @nessie/board-source-providers@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-providers
+@nessie/board-source-providers:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-providers:build: 
+@nessie/comms-providers:build: cache hit, replaying logs c17d6e98a1466b83
+@nessie/comms-providers:build: 
+@nessie/comms-providers:build: > @nessie/comms-providers@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-providers
+@nessie/comms-providers:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-providers:build: 
+@nessie/team-admin:build: cache hit, replaying logs 017ca28c55e3ef1b
+@nessie/team-admin:build: 
+@nessie/team-admin:build: > @nessie/team-admin@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\team-admin
+@nessie/team-admin:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/team-admin:build: 
+@nessie/team-admin:test:menu-loading: cache bypass, force executing 98dd294495da8add
+@nessie/team-admin:test:menu-loading: 
+@nessie/team-admin:test:menu-loading: > @nessie/team-admin@0.0.0 test:menu-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\team-admin
+@nessie/team-admin:test:menu-loading: > node --test --test-concurrency=1 --import tsx test/agent-conversations.test.ts test/agent-conversation-summary.test.ts
+@nessie/team-admin:test:menu-loading: 
+@nessie/team-admin:test:menu-loading: Ô£ö summary shares full reader ordering, cursor, unread and grouping without reading message/run content (9.6851ms)
+@nessie/team-admin:test:menu-loading: Ô£ö summary refuses an invisible ordinary agent before reading thread metadata or activity (0.2219ms)
+@nessie/team-admin:test:menu-loading: Ô£ö buildViewerThreadWhere inherits the room audience and excludes integrated conversations (1.3377ms)
+@nessie/team-admin:test:menu-loading: Ô£ö the agent list requires viewer access for owned, bound and updated conversations (0.3385ms)
+@nessie/team-admin:test:menu-loading: Ô£ö another person cannot be substituted into the presence clause (0.169ms)
+@nessie/team-admin:test:menu-loading: Ô£ö a caller-supplied title wins, trimmed (0.094ms)
+@nessie/team-admin:test:menu-loading: Ô£ö a title falls back to the first non-empty line of the opening message (0.137ms)
+@nessie/team-admin:test:menu-loading: Ô£ö a derived title is bounded, with the elision visible (0.0653ms)
+@nessie/team-admin:test:menu-loading: Ô£ö a derived title keeps at most eight words, with the cut shown (0.0675ms)
+@nessie/team-admin:test:menu-loading: Ô£ö a typed title keeps every word the person chose (0.0486ms)
+@nessie/team-admin:test:menu-loading: Ô£ö the clip bounds a model title the same way, whitespace collapsed (0.1125ms)
+@nessie/team-admin:test:menu-loading: Ô£ö nothing to derive is null, and never the words a person may type (0.0953ms)
+@nessie/team-admin:test:menu-loading: Ôä╣ tests 12
+@nessie/team-admin:test:menu-loading: Ôä╣ suites 0
+@nessie/team-admin:test:menu-loading: Ôä╣ pass 12
+@nessie/team-admin:test:menu-loading: Ôä╣ fail 0
+@nessie/team-admin:test:menu-loading: Ôä╣ cancelled 0
+@nessie/team-admin:test:menu-loading: Ôä╣ skipped 0
+@nessie/team-admin:test:menu-loading: Ôä╣ todo 0
+@nessie/team-admin:test:menu-loading: Ôä╣ duration_ms 3525.8329
+@nessie/dashboard:build: cache hit, replaying logs 55b1d6a8f3f90577
+@nessie/dashboard:build: 
+@nessie/dashboard:build: > @nessie/dashboard@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\dashboard
+@nessie/dashboard:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/dashboard:build: 
+@nessie/mcp-manage:build: cache hit, replaying logs 6a63aaf1bc568c85
+@nessie/mcp-manage:build: 
+@nessie/mcp-manage:build: > @nessie/mcp-manage@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mcp-manage
+@nessie/mcp-manage:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mcp-manage:build: 
+@nessie/worker:build: cache miss, executing cdf584b2a70a0fba
+@nessie/worker:build: 
+@nessie/worker:build: > @nessie/worker@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\worker
+@nessie/worker:build: > node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/worker:build: 
+@nessie/api:test:clients-lifecycle: cache bypass, force executing 037707e967036bd8
+@nessie/api:test:clients-lifecycle: 
+@nessie/api:test:clients-lifecycle: > @nessie/api@0.0.0 test:clients-lifecycle C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\api
+@nessie/api:test:clients-lifecycle: > node --import tsx --test --test-concurrency=2 test/comms-crm-records-providers.test.ts test/comms-crm-records-db.test.ts test/comms-crm-message-suggestions-db.test.ts test/comms-lifecycle.test.ts test/comms-inbox-rows-postgres.test.ts test/comms-overview-postgres.test.ts
+@nessie/api:test:clients-lifecycle: 
+@nessie/api:test:clients-lifecycle: Ô£ö CRM suggestions create a first-name person with affiliation, a composite address, and update a phone (1468.665ms)
+@nessie/api:test:clients-lifecycle: Ô£ö CRM record routes enforce live team/kind/provider scope, schema administration, revision and human confirmation (501.5187ms)
+@nessie/api:test:clients-lifecycle: Ô£ö DeepCRM email absence needs a native unique field across hidden record ACLs (2.2431ms)
+@nessie/api:test:clients-lifecycle: Ô£ö DeepCRM business schema follows the live primary attribute, protects names and preserves read-only values (1.0117ms)
+@nessie/api:test:clients-lifecycle: Ô£ö DeepCRM refuses a foreign object with the same id and missing business schemas (0.2043ms)
+@nessie/api:test:clients-lifecycle: Ô£ö DeepCRM preserves structured names by the live field type and preserves other structured values (0.6931ms)
+@nessie/api:test:clients-lifecycle: Ô£ö DeepCRM patches changed keys only, carries expected_version and never writes a read version implicitly (0.3448ms)
+@nessie/api:test:clients-lifecycle: Ô£ö DeepCRM directory search uses the cursor query contract at the full page limit (0.3404ms)
+@nessie/api:test:clients-lifecycle: Ô£ö DeepCRM custom choice edits preserve provider config, option ids and archived choices (0.5078ms)
+@nessie/api:test:clients-lifecycle: Ô£ö DeepCRM schema archive returns its real confirmation and relays frozen arguments (0.3976ms)
+@nessie/api:test:clients-lifecycle: Ô£ö DeepCRM policy approvals remain unexecuted, including unexpected elicitation schemas (0.3824ms)
+@nessie/api:test:clients-lifecycle: Ô£ö HubSpot company and contact ids stay in separate object APIs and discover custom/read-only properties (11.2639ms)
+@nessie/api:test:clients-lifecycle: Ô£ö HubSpot field creation uses an existing group and choice updates retain hidden option metadata (1.2772ms)
+@nessie/api:test:clients-lifecycle: Ô£ö HubSpot null clears just the changed property; multi-value presentations use a native string property (0.5411ms)
+@nessie/api:test:clients-lifecycle: Ô£ö HubSpot lifecycle choices use option permission and never rewrite the protected definition (0.6001ms)
+@nessie/api:test:clients-lifecycle: Ô£ö DeepCRM stage removal archives only omitted options and keeps category, positions and historical choices (0.3318ms)
+@nessie/api:test:clients-lifecycle: Ô£ö stage metadata starts while independent assignee enrichment is held (348.4406ms)
+@nessie/api:test:clients-lifecycle: Ô£ö a row counts the customer messages this person has not read, and opening it reads them (581.2939ms)
+@nessie/api:test:clients-lifecycle: Ô£ö a row carries its contactÔÇÖs stage as the teamÔÇÖs CRM names it, and nothing without one (329.7412ms)
+@nessie/api:test:clients-lifecycle: Ô£ö a stage narrows the Inbox inside the team, and its menu count is the rows it opens (632.6341ms)
+@nessie/api:test:clients-lifecycle: Ô£ö HubSpot counts every visible lifecycle stage in display order (9.1414ms)
+@nessie/api:test:clients-lifecycle: Ô£ö DeepCRM counts by its lifecycle select, or says it cannot (0.7322ms)
+@nessie/api:test:clients-lifecycle: Ô£ö stage metadata coalesces per viewer, keeps styles and never waits for counts (463.7542ms)
+@nessie/api:test:clients-lifecycle: Ô£ö the lifecycle row follows the visible CRM authorities and caches per caller (439.1638ms)
+@nessie/api:test:clients-lifecycle: Ô£ö every count equals the Inbox list it opens, and hidden conversations are in neither (1017.2433ms)
+@nessie/api:test:clients-lifecycle: Ô£ö the assignee criterion narrows the list and the counts agree (511.1639ms)
+@nessie/api:test:clients-lifecycle: Ô£ö a team outside the caller's entitlement answers 404 on every read (467.6138ms)
+@nessie/api:test:clients-lifecycle: Ô£ö the Dashboard queue pages the Inbox order and previews only customer or staff text (425.4373ms)
+@nessie/api:test:clients-lifecycle: Ô£ö the team card lists the caller's Clients teams with open work per person (287.514ms)
+@nessie/api:test:clients-lifecycle: Ô£ö trend buckets days in the caller's zone and excludes no-action closures (354.5407ms)
+@nessie/api:test:clients-lifecycle: Ôä╣ tests 30
+@nessie/api:test:clients-lifecycle: Ôä╣ suites 0
+@nessie/api:test:clients-lifecycle: Ôä╣ pass 30
+@nessie/api:test:clients-lifecycle: Ôä╣ fail 0
+@nessie/api:test:clients-lifecycle: Ôä╣ cancelled 0
+@nessie/api:test:clients-lifecycle: Ôä╣ skipped 0
+@nessie/api:test:clients-lifecycle: Ôä╣ todo 0
+@nessie/api:test:clients-lifecycle: Ôä╣ duration_ms 18836.2716
+@nessie/api:test:menu-loading: cache bypass, force executing 79f9996cb51db70f
+@nessie/api:test:menu-loading: 
+@nessie/api:test:menu-loading: > @nessie/api@0.0.0 test:menu-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\api
+@nessie/api:test:menu-loading: > node --test --test-concurrency=1 --import tsx test/uoa-request-read.test.ts test/uoa-request-authorization.test.ts test/uoa-directory-refresh.test.ts test/agent-conversations-postgres.test.ts
+@nessie/api:test:menu-loading: 
+@nessie/api:test:menu-loading: Ô£ö three conversations are three threads, and General is untouched (598.2009ms)
+@nessie/api:test:menu-loading: Ô£ö the list is scoped to the room, and ordered by activity (1220.2088ms)
+@nessie/api:test:menu-loading: Ô£ö large history summary keeps cursor continuity and measures the existing broad selection (3705.988ms)
+@nessie/api:test:menu-loading: Ôä╣ {"fixture":"990 active threads, one message each, local no-IdP","host":"win32","samples":{"full":[184.39469999999983,112.98000000000047,112.85609999999997,120.59230000000025,353.72690000000057],"summary":[187.57769999999982,191.7492999999995,202.36049999999977,179.8667000000005,380.52359999999953]},"limits":"Current rich reader versus summary on one host; no claim about production UOA latency."}
+@nessie/api:test:menu-loading: Ô£ö one room's list holds its own conversations, and General once it says something (947.1071ms)
+@nessie/api:test:menu-loading: Ô£ö a conversation nothing has been said in is in no list until something is (1295.4637ms)
+@nessie/api:test:menu-loading: Ô£ö a bare start hands back the empty conversation you already have (531.6642ms)
+@nessie/api:test:menu-loading: Ô£ö reuse is the bare press only, and only your own empty one (480.6687ms)
+@nessie/api:test:menu-loading: Ô£ö an agent the viewer cannot see at all is not found (713.2111ms)
+@nessie/api:test:menu-loading: Ô£ö each person sees their own assistant conversations, never anotherÔÇÖs (929.1362ms)
+@nessie/api:test:menu-loading: Ô£ö a room the agent is not in refuses, and no room at all says so (558.7383ms)
+@nessie/api:test:menu-loading: Ô£ö a refusal never confirms an agent the caller cannot see (624.9255ms)
+@nessie/api:test:menu-loading: Ô£ö a General row names the agent whose list it is, with that agentÔÇÖs run (1502.5278ms)
+@nessie/api:test:menu-loading: Ô£ö with no room named, the most recently active bound room wins (555.0092ms)
+@nessie/api:test:menu-loading: Ô£ö a home DM is enough to see an agent the entitlement excludes (406.045ms)
+@nessie/api:test:menu-loading: Ô£ö an assistant DM nobody has talked in lists nothing, and still finds the assistant (537.6925ms)
+@nessie/api:test:menu-loading: Ô£ö renaming: the starter and any room member may, General cannot (718.4335ms)
+@nessie/api:test:menu-loading: Ô£ö a preview is null when the viewer does not satisfy the newest basis (603.5928ms)
+@nessie/api:test:menu-loading: Ô£ö a preview is present when the viewer satisfies the newest basis (884.9394ms)
+@nessie/api:test:menu-loading: Ô£ö an active run reports what it is doing, and withholds it when it must (645.4156ms)
+@nessie/api:test:menu-loading: Ô£ö a roomÔÇÖs unread badge counts its conversations too (413.2293ms)
+@nessie/api:test:menu-loading: Ô£ö a ticket's work thread names its ticket; every other conversation names none (670.6658ms)
+@nessie/api:test:menu-loading: Ô£ö a conversation thread is reachable by the same predicate as any other (816.7289ms)
+@nessie/api:test:menu-loading: Ô£ö the list pages by activity without repeating a row (941.4845ms)
+@nessie/api:test:menu-loading: Ô£ö the first message in an empty conversation becomes its title (754.3547ms)
+@nessie/api:test:menu-loading: Ô£ö a conversation somebody named "New conversation" keeps that name (875.1289ms)
+@nessie/api:test:menu-loading: Ô£ö a reply never names the conversation it is written in (513.2827ms)
+@nessie/api:test:menu-loading: Ô£ö a roomÔÇÖs General thread and a renamed conversation keep their names (505.6659ms)
+@nessie/api:test:menu-loading: Ô£ö the message that names a conversation owes it a short title, once (528.6564ms)
+@nessie/api:test:menu-loading: Ô£ö a conversation started with its first message owes it a short title too (570.0005ms)
+@nessie/api:test:menu-loading: Ô£ö the short title replaces the interim one only while it still stands (584.683ms)
+@nessie/api:test:menu-loading: Ô£ö starting with the latest conversation is the readerÔÇÖs own choice, per agent DM (457.7489ms)
+@nessie/api:test:menu-loading: Ô£ö a search narrows the list by name, room and readable words, and never widens it (1612.5584ms)
+@nessie/api:test:menu-loading: [uoa] directory freshness read failed: [uoa] the org API returned 503
+@nessie/api:test:menu-loading: [uoa] directory freshness read returned no organisation context
+@nessie/api:test:menu-loading: [uoa] directory freshness read failed: [uoa] the org API returned 503
+@nessie/api:test:menu-loading: [uoa] directory freshness read failed: [uoa] the org API returned 503
+@nessie/api:test:menu-loading: [uoa] directory freshness read refused: [uoa] the org API refused the request (401)
+@nessie/api:test:menu-loading: [uoa] directory freshness read refused: [uoa] the org API refused the request (401)
+@nessie/api:test:menu-loading: [uoa] directory freshness read refused: [uoa] the org API refused the request (403)
+@nessie/api:test:menu-loading: [uoa] directory freshness read refused: [uoa] the org API refused the request (403)
+@nessie/api:test:menu-loading: Ô£ö a directory older than the freshness bound is re-read exactly once and rewritten (13.3805ms)
+@nessie/api:test:menu-loading: Ô£ö a cross-organisation invitation is filed in the bell the recipient is looking at (1.1821ms)
+@nessie/api:test:menu-loading: Ô£ö an invitation without an organisation name is still parsed and filed (0.974ms)
+@nessie/api:test:menu-loading: Ô£ö a failed UOA read keeps the cached directory and reconciles no alerts (1.1447ms)
+@nessie/api:test:menu-loading: Ô£ö a body with no organisation block is a failed read, not an empty directory (0.8984ms)
+@nessie/api:test:menu-loading: Ô£ö a burst of concurrent refreshes makes exactly one UOA request (0.9498ms)
+@nessie/api:test:menu-loading: Ô£ö a failing UOA read is attempted once per cooldown, not once per call (1.3989ms)
+@nessie/api:test:menu-loading: Ô£ö a refused subject assertion stops attempts until a verified read (3.0198ms)
+@nessie/api:test:menu-loading: Ô£ö an unstated invitation list reconciles nothing; an empty one reconciles (2.6008ms)
+@nessie/api:test:menu-loading: Ô£ö one malformed invitation among valid ones still reconciles the valid ones (0.8047ms)
+@nessie/api:test:menu-loading: Ô£ö a session with no UOA epoch never opens a request (0.1141ms)
+@nessie/api:test:menu-loading: Ô£ö org demotion uses a new signed UOA read on the very next request (15.2445ms)
+@nessie/api:test:menu-loading: Ô£ö a burst of concurrent requests from one session costs UOA one read (1.8824ms)
+@nessie/api:test:menu-loading: Ô£ö membership removal and deactivation reject a formerly authorized bearer (2.5049ms)
+@nessie/api:test:menu-loading: Ô£ö known authentication refusals remain forbidden at HTTP 400 (2.1478ms)
+@nessie/api:test:menu-loading: Ô£ö outages fail closed and a recovery is checked afresh (1.4849ms)
+@nessie/api:test:menu-loading: Ô£ö config fetch failures and rate limits do not become membership revocations (5.1272ms)
+@nessie/api:test:menu-loading: Ô£ö HTTP admission denies integration failures with 503 while preserving authentication refusals (56.8646ms)
+@nessie/api:test:menu-loading: Ô£ö missing identity and cross-organisation credentials never reach UOA (0.1563ms)
+@nessie/api:test:menu-loading: Ô£ö unknown roles and wrong organisation responses never recover local owner powers (1.4037ms)
+@nessie/api:test:menu-loading: Ô£ö HTTP GET admission and canonical entitlement read share one UOA call, then retirement and revocation apply (78.2815ms)
+@nessie/api:test:menu-loading: Ô£ö selected-team admission requires an admitted exact binding, not local roles (0.2655ms)
+@nessie/api:test:menu-loading: Ô£ö request proof binds the original actor, organisation, selected team and identity (0.4872ms)
+@nessie/api:test:menu-loading: Ôä╣ tests 55
+@nessie/api:test:menu-loading: Ôä╣ suites 0
+@nessie/api:test:menu-loading: Ôä╣ pass 55
+@nessie/api:test:menu-loading: Ôä╣ fail 0
+@nessie/api:test:menu-loading: Ôä╣ cancelled 0
+@nessie/api:test:menu-loading: Ôä╣ skipped 0
+@nessie/api:test:menu-loading: Ôä╣ todo 0
+@nessie/api:test:menu-loading: Ôä╣ duration_ms 41268.858
+@nessie/api:test:document-links: cache bypass, force executing f50773f7b4c6d2c6
+@nessie/api:test:document-links: 
+@nessie/api:test:document-links: > @nessie/api@0.0.0 test:document-links C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\api
+@nessie/api:test:document-links: > node --test --test-concurrency=1 --import tsx test/knowledge-base-access.test.ts test/knowledge-base-routes.test.ts test/knowledge-shares.test.ts test/spreadsheet-sharing.test.ts test/knowledge-body-disclosure.test.ts test/knowledge-root-agent-repair.test.ts
+@nessie/api:test:document-links: 
+@nessie/api:test:document-links: Ô£ö a demoted local owner cannot manage a space from a stale session role (0.4716ms)
+@nessie/api:test:document-links: Ô£ö the creator remains able to manage their own space after a role change (0.0851ms)
+@nessie/api:test:document-links: Ô£ö the API knowledge adapter carries finite admission scope and reuses live proof for its version viewer (3.2843ms)
+@nessie/api:test:document-links: Ô£ö only finite Documents root and summary routes opt into admission proof reuse (44.9408ms)
+@nessie/api:test:document-links: Ô£ö knowledge routes deny before provider mutation when policy denies (19.468ms)
+@nessie/api:test:document-links: Ô£ö knowledge page creation emits audit and provenance envelope (5.4583ms)
+@nessie/api:test:document-links: Ô£ö a direct page read does not bypass a retained private historical version (3.3267ms)
+@nessie/api:test:document-links: Ô£ö knowledge routes derive page authorType from actor context, not request body (7.8499ms)
+@nessie/api:test:document-links: Ô£ö knowledge page creation rejects a project other than its destination space project (2.8812ms)
+@nessie/api:test:document-links: Ô£ö knowledge page move forwards If-Match as its expected revision (3.1488ms)
+@nessie/api:test:document-links: Ô£ö knowledge page listing verifies the space before listing pages (2.4534ms)
+@nessie/api:test:document-links: Ô£ö Finder summary route uses its typed provider read after the space gate, without full history reads (2.4232ms)
+@nessie/api:test:document-links: Ô£ö Finder invalid internal output is 500 while malformed input remains 400 (3.6761ms)
+@nessie/api:test:document-links: Ô£ö Finder summaries refuse a missing space before querying any page metadata (1.9688ms)
+@nessie/api:test:document-links: Ô£ö knowledge publish maps archived page conflicts to a clean 409 (2.0924ms)
+@nessie/api:test:document-links: Ô£ö human publication requires the displayed version and passes that exact version to the writer (2.0868ms)
+@nessie/api:test:document-links: Ô£ö knowledge publish rejects an agent actor before touching policy or the provider (1.56ms)
+@nessie/api:test:document-links: Ô£ö knowledge search falls back to keyword mode when there is no query text (1.974ms)
+@nessie/api:test:document-links: Ô£ö knowledge search uses hybrid mode by default when a query is present (1.9022ms)
+@nessie/api:test:document-links: Ô£ö knowledge search honors an explicit keyword mode even with a query present (1.8481ms)
+@nessie/api:test:document-links: Ô£ö an autosaving editor states its intent, records changes only, and reloads on a stale revision (3.9497ms)
+@nessie/api:test:document-links: Ô£ö knowledge mutations map Prisma unique conflicts without leaking constraint text (2.077ms)
+@nessie/api:test:document-links: Ô£ö a plain writer cannot widen a shared space, raise its sensitivity, or edit membership (2.0083ms)
+@nessie/api:test:document-links: Ô£ö agents cannot initiate knowledge space access changes (0.0997ms)
+@nessie/api:test:document-links: Ô£ö a plain writer may still edit non-administrative space details (1.8013ms)
+@nessie/api:test:document-links: Ô£ö an entitled administrator can reverse writeRestricted on an agent home they can read (2.152ms)
+@nessie/api:test:document-links: Ô£ö knowledge space listing is organization-wide unless a project is requested (2.2659ms)
+@nessie/api:test:document-links: Ô£ö knowledge space listing forwards pagination direction and explicit personal-space access (2.0162ms)
+@nessie/api:test:document-links: Ô£ö knowledge search is organization-wide unless a project is requested (1.8413ms)
+@nessie/api:test:document-links: Ô£ö document release HTTP pins an already published body and refuses agent approval or stale review (983.9923ms)
+@nessie/api:test:document-links: Ô£ö root repair has one cheap complete-marker read and retries only entitled incomplete agents (670.1818ms)
+@nessie/api:test:document-links: Ôä╣ {"completeAgents":24,"before":{"ms":59.74720000000025,"queries":6},"after":{"ms":10.10209999999961,"queries":1}}
+@nessie/api:test:document-links: Ô£ö a page share reaches one subtree, for one person, and never becomes a space grant (2101.0144ms)
+@nessie/api:test:document-links: Ô£ö the share routes refuse what is not a personal document, not a member, or already gone (1328.3795ms)
+@nessie/api:test:document-links: Ô£ö a view share reads everything and writes nothing (1209.2863ms)
+@nessie/api:test:document-links: Ô£ö an edit share writes, and still may not publish, move or delete (1402.3967ms)
+@nessie/api:test:document-links: Ô£ö revoking a share closes the page again (828.0816ms)
+@nessie/api:test:document-links: Ô£ö a shared folder carries the spreadsheets inside it (680.4042ms)
+@nessie/api:test:document-links: Ô£ö the live lane delivers to a share, and stops within the window when it is revoked (498.1782ms)
+@nessie/api:test:document-links: Ôä╣ tests 38
+@nessie/api:test:document-links: Ôä╣ suites 0
+@nessie/api:test:document-links: Ôä╣ pass 38
+@nessie/api:test:document-links: Ôä╣ fail 0
+@nessie/api:test:document-links: Ôä╣ cancelled 0
+@nessie/api:test:document-links: Ôä╣ skipped 0
+@nessie/api:test:document-links: Ôä╣ todo 0
+@nessie/api:test:document-links: Ôä╣ duration_ms 33404.7515
+
+ Tasks:    43 successful, 43 total
+Cached:    34 cached, 43 total
+  Time:    2m14.876s 
+

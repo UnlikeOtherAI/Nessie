@@ -1,10 +1,11 @@
 import { useCallback } from 'react'
 import type { Dispatch } from 'react'
-import type { NavigateFunction } from 'react-router-dom'
+import type { NavigateOptions, To } from 'react-router-dom'
 import type { KnowledgeRootSpace } from '@nessie/schemas'
 import type { KnowledgeSelectedRoot, KnowledgeVirtualKind } from '../useKnowledgeNavigation'
 import type { FinderRootRow } from './FinderRootColumn'
 import type { FinderSelectionEvent } from './finder-selection'
+import { TABLES_PATH } from '../../tables/paths'
 
 type FinderRootKnowledge = {
   activeProductView?: string
@@ -34,7 +35,7 @@ const withFinderQuery = (path: string, search: string): string => {
 export const useFinderRootNavigation = (input: {
   dispatch: Dispatch<FinderSelectionEvent>
   knowledge: FinderRootKnowledge
-  navigate: NavigateFunction
+  navigate: (to: To, options?: NavigateOptions) => void | Promise<void>
   orgScope: boolean
   search: string
 }) => {
@@ -66,13 +67,13 @@ export const useFinderRootNavigation = (input: {
       case 'shared-with-me':
         knowledge.selectVirtual('shared-with-me')
         return void navigate(withFinderQuery('/knowledge-base/shared-with-me', search))
+      // Tables is a page of its own beside the Finder, not a column in it.
+      case 'tables':
+        return void navigate(TABLES_PATH)
       case 'space':
         knowledge.selectSpace(row.space.spaceId)
         dispatch({ columnKey: `space:${row.space.spaceId}`, type: 'enterColumn' })
-        return void navigate(withFinderQuery(
-          `/knowledge-base/spaces/${encodeURIComponent(row.space.spaceId)}`,
-          search,
-        ))
+        return
       case 'product-view':
         knowledge.selectProductView(row.view)
         return void navigate(withFinderQuery(

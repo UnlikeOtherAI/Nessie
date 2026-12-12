@@ -12,8 +12,8 @@ import {
   MAX_SUMMARY_CHUNKS,
   synthesizeSummary,
   validateModelOutput,
-} from '../src/sections/knowledge/services/knowledge-summary.js'
-import { registerKnowledgeSummaryRoutes } from '../src/sections/knowledge/routes/knowledge-summary.js'
+} from '../src/services/knowledge-summary.js'
+import { registerKnowledgeSummaryRoutes } from '../src/routes/knowledge-summary.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -200,6 +200,7 @@ const makeProvider = (overrides: Partial<KnowledgeProvider> = {}): KnowledgeProv
     getPage: async () => null,
     getSpace: async () => null,
     listPages: async () => [],
+    listPageSummaries: async () => [],
     listRecentPages: async () => [],
     listSpaces: async () => ({ data: [], meta: { cursor: null, hasMore: false } }),
     listVersions: async () => [],
@@ -218,6 +219,8 @@ const makeApp = (
   sharedModelClient: ModelClient | null = fakeModelClient(async () => ({ answer: 'unused', citations: [] })),
 ) => {
   const prisma = {
+    user: { findUnique: async ({ where }: { where: { id: string } }) =>
+      where.id === userId ? { id: userId, uoaSub: null } : null },
     $queryRaw: async () => [policyRow('allow')],
     auditLog: { create: async () => {} },
     projectMember: { findMany: async () => [{ projectId }] },
@@ -232,14 +235,12 @@ const makeApp = (
     knowledgeSpaceMember: { findMany: async () => [] },
   } as unknown as PrismaClient
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerKnowledgeSummaryRoutes(scoped, {
-      prisma,
-      knowledgeProvider: makeProvider(providerOverrides),
-      requireActorContext: () => actorContext,
-      sharedModelClient,
-    } as unknown as Parameters<typeof registerKnowledgeSummaryRoutes>[1])
-  }, { prefix: '/api/v1/knowledge' })
+  registerKnowledgeSummaryRoutes(app, {
+    prisma,
+    knowledgeProvider: makeProvider(providerOverrides),
+    requireActorContext: () => actorContext,
+    sharedModelClient,
+  } as unknown as Parameters<typeof registerKnowledgeSummaryRoutes>[1])
   return { app }
 }
 

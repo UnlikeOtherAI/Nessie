@@ -1,0 +1,263 @@
+{
+  "unread": {
+    "title": "Označi vse kot prebrano",
+    "text": "V meniju Kanali odprite Prejeto, nato Niti ali vrstico z neprebranimi sporočili in zgoraj izberite Označi vse kot prebrano. Isto dejanje ponuja tudi desni klik na element v meniju Kanali."
+  },
+  "intro": "Z agentom sodelujete tako kot s sodelavcem: vprašate v pogovoru ali kanalu, on opravi delo in odgovori tam. Medtem ko dela, lahko spremljate, dodate kaj, kar bi moral vedeti, ali ga ustavite. Kadar potrebuje odločitev, vas vpraša na kartici.",
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "Na iPhonu (predogled, iOS 17 ali novejši) začnite na zavihku <strong>Kanali</strong> in odprite pogovor. Kartice za odobritev in dovoljenja se prikažejo v pogovoru, zato nanje odgovorite tam. Pogovora vam ni treba odpirati v brskalniku.",
+      "Na iPhonu so razdelki pogovora, na primer <strong>Datoteke</strong>, vidni v samem pogovoru. Izberite enega, da ga odprete. Za vrnitev tapnite gumb za nazaj ali podrsajte z levega roba zaslona.",
+      "Na iPhonu uporabite orodja polja za sporočilo za opravila, kot so pripenjanje datotek, nastavitev cilja ali začetek poglobljene raziskave. Katera orodja so prikazana, je odvisno od agenta, vaše ekipe in vaših dovoljenj.",
+      "V meniju sporočila kopirajte povezavo, ki ga odpre v pogovoru prave ekipe, ali ga zase označite kot neprebranega.",
+      "Odprite <strong>Prejeto</strong> na vrhu <strong>Kanalov</strong>, da vidite neprebrano po projektih ter <strong>Neposredno</strong> in <strong>Skupno</strong>. Tapnite sporočilo, da ga odprete v pogovoru. Štejejo le kanali, katerih član ste. Ob vsaki pridružitvi se števec kanala začne z nič.",
+      "V pogledu <strong>Kanali</strong> vsak strnjeni razdelek prikazuje skupno število neprebranih elementov v njem.",
+      "Na iPhonu odprite <strong>Kanali</strong> in tapnite plavajoči gumb <strong>+</strong> nad spodnjimi zavihki. Izberite <strong>Sporočilo</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> ali <strong>Agent</strong>. Možnost <strong>Opravilo</strong> se prikaže, če imate projekt, v katerem lahko ustvarjate opravila.",
+      "V mobilni aplikaciji v spodnji navigacijski vrstici tapnite <strong>Več</strong>. Gumb plus je skrit, dokler je meni odprt.",
+      "<strong>Osebni pomočnik</strong> v levem meniju je pogovor z vašim lastnim pomočnikom. Pomočnika prosite, naj nekoga poišče na trenutnem seznamu članov ekipe.",
+      "Vsak agent, s katerim se pogovarjate, ima svoje pogovore pod svojim imenom v meniju. <strong>Nov pogovor</strong> začne novega.",
+      "Na strani agenta: <strong>Odpri pogovor</strong>.",
+      "V kanalu vnesite <strong>@</strong> in ime agenta.",
+      "Če želite poklicati agenta, v izbrani ekipi odprite pogovor z njim in pritisnite gumb za klic. Za shranjevanje prepisa potrebujete dovoljenje za objavljanje v tem pogovoru.",
+      "Med priljubljenimi so osebe, agenti in sobe, do katerih imate dostop v izbrani ekipi."
+    ]
+  },
+  "start": {
+    "emptyMenu": "Ko v meniju Kanali piše, da še ni pogovorov, izberite Nov pogovor, da odprete pomočnika in napišete prvo sporočilo.",
+    "title": "Začnite pogovor",
+    "steps": [
+      "Odprite agenta iz menija ali pritisnite <strong>Odpri pogovor</strong> na njegovi strani.",
+      "Na začetni strani agenta je polje za sporočilo. Napišite v njem, kar potrebujete, kot bi pisali sodelavcu, in po potrebi priložite datoteke. Na računalniku lahko začnete tipkati takoj, ko se stran odpre; na telefonu je polje na dnu zaslona. V Safariju na iPhonu se tipkovnica odpre, ko se dotaknete polja za sporočilo. Povečava strani ostane enaka.",
+      "Pošljite ga, da začnete pogovor. Ko spremenite temo, začnite novega. Če želite nadaljevati z istim kontekstom, znova odprite prejšnji pogovor in omenite sporočilo ali datoteko, ki naj jo agent uporabi.",
+      "Ali pritisnite vprašanje pod <strong>Poskusite vprašati</strong>, da ga pošljete kot svoje prvo sporočilo. Dokler se z agentom niste pogovarjali, ponudi eno vprašanje; potem tri, izbrana iz vaših nedavnih pogovorov z njim.",
+      "Za nadaljevanje prejšnje teme izberite njen pogovor s seznama. <strong>Nov pogovor</strong> na tem seznamu odpre praznega.",
+      "Agent odgovori v pogovoru. Njegovo stanje se prikaže v seznamu ob vsakem pogovoru."
+    ]
+  },
+  "channels": {
+    "access": "Odprite javni kanal in izberite možnost za pridružitev. Zasebni kanal poiščite z iskanjem in zaprosite za dostop. Dostop lahko odobri vsak član kanala. V pogovoru ostane zapis, kdo je zaprosil za dostop in kdo ga je odobril.",
+    "title": "Agenti v kanalu",
+    "items": [
+      "Če je kanal videti prazen, v njem odpri <strong>Neprebrana sporočila</strong> in poišči pogovore z neprebranimi sporočili.",
+      "Skupnega agenta dodate v kanal prek <strong>Podrobnosti</strong> kanala → <strong>Agenti</strong>. Zasebni agenti delajo samo v zasebnem pogovoru svojega lastnika.",
+      "Agenta omenite z <strong>@</strong>, da ga kaj vprašate. V kanalu z drugimi ljudmi odgovori v niti pod vašim sporočilom, da glavni klepet ostane pregleden; v pogovoru samo z vami odgovori v glavnem klepetu.",
+      "Medtem ko dela na sporočilu, ima to sporočilo reakcijo 👀.",
+      "Brez omembe Jev, Nessiejev model odločanja, presodi, ali sporočilo sploh potrebuje agenta. <strong>Podrobnosti</strong> → <strong>Kako agenti odgovarjajo</strong> nastavijo te možnosti za kanal: katere reakcije smejo agenti uporabljati in katere odločitve vodijo do nadaljnjega dela.",
+      "Ko vas agent omeni z <strong>@</strong> ali objavi kartico, ki za odgovor določi vas, dobite vnos v svojem zvonu in enako obvestilo na svojih napravah kot takrat, ko vas omeni oseba. <strong>Nastavitve › Obvestila › Omembe</strong> obvestilo na napravah vklopi ali izklopi. Ustavi ga tudi utišanje kanala; vnos v zvonu ostane."
+    ]
+  },
+  "mentionTeammate": {
+    "openChat": "V kanalu kliknite ali tapnite označeno @ime člana ekipe, da odprete neposreden pogovor.",
+    "title": "Omenite sodelavca, ki ni član kanala",
+    "intro": "V objavo na kanalu ali odgovor v niti vpišite @, izberite osebo in pritisnite Pošlji. Če ni član kanala, Nessie prikaže kartico samo vam, tudi v javnem kanalu. Pri vsaki izbiri se prvotno sporočilo objavi tam, kjer ste ga napisali.",
+    "choices": [
+      "<strong>Objavi in pošlji neposredno sporočilo</strong> pošlje osebi tudi eno kopijo vnesenega besedila v zasebnem pogovoru. Oseba ne postane član kanala, datoteke in zgodovina kanala pa se ne pošljejo.",
+      "<strong>Dodaj v kanal in objavi</strong> doda osebo med člane, če imate dovoljenje. Nato lahko bere kanal in vidi vašo omembo.",
+      "<strong>Objavi samo v kanalu</strong> pusti osebo zunaj kanala. Ta izbira ne pošlje neposrednega sporočila ali dodatnega obvestila zaradi omembe z znakom @. Za obvezne objave ekipe in zahtevane potrditve veljajo ločena pravila obveščanja."
+    ],
+    "cancel": "Če želite nadaljevati pisanje, pred izbiro zaprite kartico, pritisnite Escape ali se vrnite nazaj. Osnutek in priponke se ohranijo."
+  },
+  "webhooks": {
+    "title": "Pošiljanje opozoril iz drugih orodij",
+    "intro": "Orodju, na primer vašemu nadzornemu sistemu, strežniku za gradnjo ali skripti, dodelite lasten naslov v kanalu. Vse, kar pošlje tja, se v kanalu prikaže kot sporočilo pod imenom, ki ste ga izbrali.",
+    "steps": [
+      "Odprite kanal, pritisnite <strong>Details</strong> in izberite <strong>Webhooks</strong>.",
+      "Vnesite ime, na primer Sentry, in pritisnite <strong>Create webhook</strong>.",
+      "Takoj kopirajte <strong>Address</strong>, ker ga Nessie prikaže samo tokrat, in ga prilepite v drugo orodje. Preskusni ukaz poleg njega pošlje prvo sporočilo."
+    ],
+    "notes": [
+      "Orodje pošlje zahtevo POST z navadnim besedilom ali z JSON, na primer <code>{\"text\": \"Deploy finished\"}</code>. Vsebina brez polja <code>text</code> ali <code>content</code> je prikazana kot poslani JSON.",
+      "<strong>New address</strong> takoj ustavi stari naslov. <strong>Delete</strong> odstrani webhook in ohrani sporočila, ki jih je objavil.",
+      "Kdor lahko spreminja kanal, lahko doda do deset webhookov. V kanalu, v katerem objavljajo samo skrbniki, lahko to storijo samo oni.",
+      "Sporočila iz webhooka imajo oznako <strong>webhook</strong>, nikogar ne omenjajo in ne zaženejo nobenega agenta. Agent, ki ga vprašajo o takem sporočilu, ga bere kot informacijo iz orodja, nikoli kot navodilo."
+    ]
+  },
+  "participants": {
+    "title": "Upravljajte udeležence pogovora in opozorila, ki jih prejemate",
+    "items": [
+      "V kanalu odprite <strong>Podrobnosti</strong> → <strong>Ljudje</strong>, da vidite, kdo je v pogovoru. Če lahko upravljate kanal, izberite <strong>Dodaj osebe</strong> in izberite člana ekipe. Če želite koga odstraniti, ob njegovem imenu uporabite <strong>Odstrani iz kanala</strong>.",
+      "Če želite spremeniti, kateri agenti lahko odgovarjajo, lastnik ali skrbnik organizacije odpre <strong>Podrobnosti</strong> → <strong>Agenti</strong>. Udeleženci neposrednega sporočila ostanejo isti. Če morate vključiti več ljudi v razpravo, začnite kanal.",
+      "Če ste član kanala, odprite <strong>Podrobnosti</strong> → <strong>Agenti</strong> → <strong>Dodaj mojega pomočnika</strong>, da dodate svojega osebnega pomočnika. Drugi člani ga lahko sprašujejo o skupnem pogovoru. Vaši zasebni dokumenti ostanejo zasebni. Z možnostjo <strong>Odstrani iz kanala</strong> ob pomočniku ga odstranite iz kanala. Če potrebuje novo dovoljenje, ga odstranite in znova dodajte.",
+      "Če želite utišati živahen pogovor, odprite <strong>Podrobnosti</strong> → <strong>Obvestila</strong> in vklopite <strong>Utišaj ta pogovor</strong>. Omembe vas so še vedno prikazane med opozorili.",
+      "Če želite pogovoru dati ime, ki ga boste pozneje našli, v glavi izberite <strong>Preimenuj</strong>. To je na voljo osebi, ki ga je začela, in ljudem, ki lahko upravljajo njen kanal. Če želite preimenovati sam kanal, odprite <strong>Podrobnosti</strong> → <strong>Splošno</strong>."
+    ]
+  },
+  "direct": {
+    "title": "Pogovarjajte se s skupnim agentom sami",
+    "intro": "Vaš lasten pogovor s skupnim agentom, ki ga odprete z <strong>Odpri pogovor</strong> na njegovi strani, je zaseben. Agent lahko tam uporablja vse, kar lahko preberete sami, tudi ko ga prosite, naj piše nekam, kjer berejo drugi, če to mesto vidite tudi vi.",
+    "items": [
+      "<strong>Raziskave.</strong> Iz tega, kar ste napisali, lahko zažene raziskavo, če sme izvajati raziskave. Poročilo lahko berejo samo osebe, ki smejo brati to, na čemer je raziskava temeljila.",
+      "<strong>Zapisi strank.</strong> Če sme uporabljati zapise strank, jih bere kot vi in vam lahko shrani spremljanje zapisa. Ko prosite, lahko spremeni zapis in pri tem uporabi vse, kar lahko preberete sami.",
+      "<strong>Dokumenti, naloge in naslednji koraki.</strong> Ko prosite, lahko komentira dokument, ustvari ali posodobi nalogo, doda naslednji korak pri stranki ali pripravi sporočila v Odhodnem nabiralniku."
+    ],
+    "notes": [
+      "Kar agent tam napiše, je vaše, dokler tega ne delite. Osnutek ali poročilo, nastalo iz vašega pogovora, berete vi, ne preostala ekipa.",
+      "E-pošta, ki jo tam napiše, se pošlje šele, ko jo nekdo odobri.",
+      "Od tam ne uporablja brskalnika ekipe.",
+      "Urnik, ki ga tam ustvari, poroča nazaj v ta pogovor.",
+      "V zasebnem kanalu ali skupinskem pogovoru agent dela enako za vsakogar, ki ga prosi: uporablja, kar lahko ta oseba prebere, tudi tisto, kar so tam napisali drugi. Izjema je raziskava: začne se samo pri tem, kar je sama napisala oseba, ki prosi."
+    ]
+  },
+  "handoffs": {
+    "title": "Nadaljujte s strokovnjakom",
+    "text": "Ko agent preda zahtevo naprej, pod njegovim odgovorom poiščite ime strokovnjaka in <strong>Nadaljuj tam</strong>. Odprite to povezavo, da nadaljujete pogovor s strokovnjakom. Tam pošljite vse dodatne podrobnosti, ki jih strokovnjak potrebuje."
+  },
+  "watch": {
+    "title": "Spremljajte delo",
+    "text": "Medtem ko agent dela, se na koncu pogovora prikaže oblaček z njegovim imenom in zadnjo mislijo. Kliknite nanj, da odprete potek razmišljanja: vsak korak, orodje in rezultat do zdaj. Stran agenta prikazuje isto pod <strong>Dejavnost</strong> → <strong>Trenutno</strong>. Na telefonu ali tablici zaprite prikaz razmišljanja, da se vrnete na isto mesto v pogovoru.",
+    "figureAlt": "Dva agenta pri delu: vsak oblaček prikazuje ime agenta, njegovo zadnjo misel ter gumba za začasno ustavitev in ustavitev",
+    "figureCaption": "Oblaček delajočega agenta z gumboma za začasno ustavitev in ustavitev."
+  },
+  "progress": {
+    "title": "Spremljajte delo, ki zahteva več korakov",
+    "items": [
+      "Za delo, ki naj ga agent nadaljuje med zagoni, v polju za sporočilo izberite <strong>Nastavi cilj</strong>. Opišite, kaj šteje kot dokončano, in pošljite sporočilo. Kartica cilja prikazuje njegovo stanje ter ponuja <strong>Začasno ustavi</strong>, <strong>Nadaljuj</strong> ali <strong>Ustavi</strong>, kadar so na voljo. Če se zahteve spremenijo, pošljite nadaljnje sporočilo v istem pogovoru.",
+      "Ko agent objavi kartico opravil, preberite število dokončanih korakov in razširite preostale korake, da vidite, kaj še manjka. Kartica se posodablja, ko agent napreduje po opravilih."
+    ]
+  },
+  "steer": {
+    "title": "Spremenite smer med delom",
+    "steps": [
+      "Pišite v pogovor, medtem ko agent še dela. Polje za sporočilo pravi <strong>to prebere ob naslednjem koraku</strong>.",
+      "Pošljite. Agent vaše sporočilo prevzame pred naslednjim korakom in se prilagodi, ne da bi začel znova.",
+      "Če želite agentu povedati nekaj samo njemu, pišite raje v njegov potek razmišljanja. Sporočilo se <strong>shrani v njegovem poteku razmišljanja</strong> in ne objavi v pogovoru, vi pa vidite, kje ga je agent prebral."
+    ],
+    "notes": [
+      "Če agent sporočila med zagonom ne more sprejeti, polje pove <strong>to bo videl, ko bo končal</strong>.",
+      "Če zagon konča, preden prebere sporočilo iz poteka razmišljanja, je sporočilo označeno z <strong>tega ni prebral</strong>. Če je še vedno pomembno, ga pošljite znova."
+    ]
+  },
+  "stop": {
+    "title": "Ustavite zagon",
+    "steps": [
+      "Pritisnite gumb za ustavitev na oblačku agenta v pogovoru ali niti odgovorov ali na njegovem stanju na strani agenta. Oblaček ima tudi gumb za začasno ustavitev.",
+      "Prikaže se <strong>Ustavljam…</strong>, medtem ko agent dokonča korak, na katerem je. Ustavi se na varni točki, ne sredi dejanja.",
+      "Kar je že naredil, ostane v pogovoru. Ko obvestilo o ustavljenem ali začasno ustavljenem zagonu ponudi <strong>Nadaljuj</strong>, agent nadaljuje tam, kjer je obstal."
+    ],
+    "busy": "Če je storitev umetne inteligence preveč zasedena, da bi odgovorila, agent počaka in nato nadaljuje, kjer je ostal: najprej po minuti, nato po vse daljših premorih do petnajst minut. Medtem še naprej kaže, da dela. Pritisnite gumb za ustavitev, da ga takoj končate. Če čakanje traja dve uri, vam agent to enkrat sporoči v pogovoru in čaka naprej.",
+    "stalled": "Agent se tudi sam ustavi, ko dolga naloga preneha napredovati: trikrat zapored se je njegov delovni kontekst napolnil in bil zgoščen, ne da bi shranil kar koli novega. Obvestilo to pove, <strong>Nadaljuj</strong> ali odgovor pa nalogo znova zažene.",
+    "document": "Kadar agent dokument piše v živo, ima dokument svoj gumb <strong>Ustavi</strong>: <strong>Ustavi – nič ni shranjeno</strong>. <strong>Skrij</strong> pusti, da piše naprej v ozadju."
+  },
+  "approvals": {
+    "title": "Odgovorite na njegova vprašanja",
+    "intro": "Pred dejanjem, ki zahteva osebo, agent ustavi delo in objavi kartico v pogovoru, v katerem dela. Kartica pove, kaj želi narediti in zakaj.",
+    "steps": [
+      "Preberite kartico. Kjer je na voljo, uporabite <strong>Prikaži podrobnosti</strong>, da pregledate, kaj želi agent narediti. Če želi objaviti komentar vstopnice s posnetki zaslona, pred odobritvijo preverite komentar in slike.",
+      "Pritisnite <strong>Odobri</strong> ali za e-pošto <strong>Pošlji</strong>, da ga pustite naprej. Agent nadaljuje, kjer je obstal.",
+      "Pritisnite <strong>Prekliči</strong>, da zavrnete predlagano dejanje. Če želite drugačno spremembo, jo razložite v pogovoru, da lahko agent pripravi nov predlog."
+    ],
+    "notes": [
+      "Vsaka kartica se odgovori enkrat. Kartica, na katero nihče ne odgovori, poteče in se nič ne zgodi.",
+      "Nekatere kartice ponujajo več odgovorov. Na primer predlog Oblikovalca agentov ima <strong>Sprejmi</strong>, <strong>Uredi</strong> in <strong>Zavrni</strong>.",
+      "Če ste oseba, ki mora odobriti, a ne vidi tega pogovora, kartica pride tudi v vaš pogovor z Osebnim pomočnikom.",
+      "Za e-pošto iz vašega Gmaila <strong>Odobri in ne sprašuj več</strong> ali <strong>Preneha spraševati pred pošiljanjem e-pošte</strong> (<strong>za danes</strong>, <strong>za 30 dni</strong> ali <strong>dokler ne izklopim</strong>) shrani pravilo. Lahko ga prekličete v <strong>Povezanih računih</strong>. Nikoli ne velja za urnik ali avtomatizacijo.",
+      "Ločenega seznama odobritev ni. Vedno so v pogovoru, iz katerega so prišle.",
+      "Na kartico za odobritev ali dovoljenje odgovorite s kontrolniki na sami kartici, na iPhonu enako kot v spletu. Če vas kartica prosi za prijavo pri ponudniku, to storite s kartice."
+    ],
+    "figureAlt": "Kartica Oblikovalca agentov, ki predlaga prodajnega agenta, z gumbi Sprejmi, Uredi in Zavrni",
+    "figureCaption": "Kartica združuje vprašanje in odgovor na enem mestu."
+  },
+  "appearance": {
+    "title": "Spreminjanje videza agenta",
+    "text": "V pogovoru prosite agenta, naj spremeni svoj avatar. Izberite slog za ustvarjanje portreta ali obdržite privzeto ikono. Portret osebnega pomočnika vidite samo vi."
+  },
+  "results": {
+    "title": "Uporaba rezultatov v pogovoru",
+    "items": [
+      "Na seznamu zahtevkov izberite <strong>Primerjaj zahtevke</strong>. Seznam filtrirajte ali razvrstite in označite zahtevke za ožji izbor. Delite izbor ali prosite agenta za primerjavo prioritet v niti, kjer je bil objavljen seznam zahtevkov. Če imate dovoljenje, izberite novo prioriteto in jo shranite.",
+      "V osnutku raziskave Deep Water odprite <strong>Primerjaj raziskovalne načrte</strong>. Preklapljajte med načrti in urejajte poglavja ali datumski razpon. Vsak načrt ohrani svoje spremembe. Zaženite izbrani načrt ali prosite za drugačen pristop.",
+      "Prosite za seznam dokumentov, e-pošte ali zapisov CRM. Izberite vrstico za predogled nad pogovorom. Zaprite predogled za vrnitev na isto stran ali odprite celoten zapis. Vidite le elemente, do katerih imate dostop.",
+      "Odprite polje za vprašanje ob rezultatu spletnega iskanja ali izberite obdobje na grafikonu, ki to omogoča. Za vprašanje o razponu izberite končno obdobje. Vključite lahko do sedem zaporednih obdobij. Vnesite vprašanje in ga skupaj z izborom pošljite v nit odgovorov.",
+      "Odpiranje nove strani spletnih rezultatov se obračuna kot eno iskanje. Če vprašate o rezultatu s te strani, Nessie znova preveri vaš dostop in agent za odgovor uporabi izbrani rezultat. Za vprašanje se drugo iskanje ne zaračuna.",
+      "Po 15 minutah od odprtja strani z rezultati je treba rezultat osvežiti. Vprašanje ostane v vnosnem polju. Izberite <strong>Osveži iskanje</strong>, da odobrite še eno plačljivo iskanje. Preglejte vrnjeni rezultat in morebitne spremembe, nato izberite <strong>Potrdi in vprašaj</strong>, da pošljete vprašanje. Če rezultata ni več, lahko osnutek uporabite pri drugem rezultatu."
+    ]
+  },
+  "cards": {
+    "title": "Kartice in varen vnos",
+    "items": [
+      "Agenti uporabljajo kartice za vse, kar morate odločiti ali izpolniti: osnutek e-pošte za pošiljanje, izbiro med možnostmi, načrt za odobritev.",
+      "Če Nessie ne more prikazati kartice, boste v pogovoru videli besedilni povzetek, če je na voljo.",
+      "Na beli kartici v pogovoru izberite možnost. Nekatere kartice omogočajo več izbir. Ko odgovor pošljete, je v pogovoru vidno, kdo je odgovoril.",
+      "Glede na izbiro se lahko prikaže dodatno polje, na primer za prostor pri srečanju v živo. Če izbiro spremenite in polje izgine, se vnos v tem polju ne upošteva.",
+      "Razširite podrobnosti in si oglejte podatke na kartici, ne da bi od agenta zahtevali novo sporočilo.",
+      "Po besedilu starejših sporočil lahko še vedno iščete, tudi če gumbi na njihovih karticah niso več na voljo.",
+      "O prejšnji odločitvi lahko vprašate v istem pogovoru. Agent lahko iz zgodovine pogovora znova odpre kartico le, če za sporočilo s kartico ne veljajo dodatne omejitve dostopa.",
+      "Nad poljem za sporočilo <strong>Čaka na vaš odgovor</strong> prikaže kartico, na katero lahko odgovorite. Odgovorite tam ali odprite prvotno sporočilo.",
+      "Med pripravo kartice se lahko prikažeta naslov in odlomek. Gumbe lahko uporabite po objavi. Če stanje vodi do opravila, ki je objavilo kartico, ga izberite za ogled razmišljanja agenta v pogovoru.",
+      "Kadar spletno mesto ali storitev zahteva geslo ali kodo, agent objavi kartico za varen vnos. Kar vnesete, gre naravnost tja, kamor je potrebno; agent tega ne vidi in se ne prikaže v pogovoru.",
+      "Kadar agent nečesa ne more odpreti, ker je za to potreben račun, na primer povezave do datoteke v zasebnem repozitoriju, ponudi povezavo v kartici. Izberite aplikacijo in se prijavite kar v kartici; uporabljate jo lahko samo vi. Če vaša zahteva potrebuje to povezavo, agent nadaljuje, takoj ko ta deluje.",
+      "Kartica predlaga aplikacije, ki jih izdeluje ali pregleduje Nessie, lastne aplikacije vaše organizacije in aplikacije, ki ste jih že povezali. Aplikacija, ki je Nessie ne pregleduje, je predlagana le, kadar jo objavi sam izdelovalec storitve, agent pa vam pove, da je Nessie ni pregledal.",
+      "Gmail, Google Calendar, Google Meet in Outlook Mail so tudi v <strong>Aplikacijah</strong>, agent pa jih lahko predlaga v tej kartici. <strong>Poveži</strong> v Nessie odpre stran Google Workspace ali Microsoft 365, kjer se prijavite. Ko povežete račun, vas aplikacija Nessie vrne v pogovor, v katerem ste začeli. Agent medtem ne čaka: povejte mu, ko je račun povezan, in nadaljuje."
+    ]
+  },
+  "sendFiles": {
+    "title": "Pošiljajte in odpirajte datoteke v klepetu",
+    "steps": [
+      "V polju za sporočilo izberite <strong>Priloži datoteke</strong> ali povlecite datoteke v pogovor. Napišite, kaj naj agent z njimi naredi, nato pošljite sporočilo. Če želite datoteko odstraniti pred pošiljanjem, ob njej uporabite <strong>Odstrani</strong>.",
+      "Če želite odpreti datoteko, ki vam jo je nekdo poslal, v sporočilu izberite njeno ime. Uporabite <strong>Prenesi</strong>, da shranite kopijo, ali <strong>Shrani v Dokumente</strong>, da izberete mapo, v katero lahko pišete. Zaprite predogled, da se vrnete k sporočilu.",
+      "Če Nessie ni mogla potrditi dostave, pri prvotnem poskusu izberite <strong>Ponovno pošlji to sporočilo</strong>. S tem preverite isto pošiljanje in ohranite njegove priloge skupaj."
+    ]
+  },
+  "files": {
+    "title": "Poiščite datoteko iz pogovora",
+    "intro": "Vsaka datoteka, poslana v pogovoru – vami, nekom drugim ali agentom –, je na njegovem zavihku <strong>Datoteke</strong>. Ni treba pomikati nazaj do sporočila, s katerim je prišla.",
+    "steps": [
+      "Odprite pogovor in izberite <strong>Datoteke</strong> v vrsti zavihkov nad sporočili.",
+      "Datoteke so prikazane kot ploščice, najnovejše prve. Slika se prikaže sama; vsaka druga datoteka prikaže ikono svoje vrste. Ime datoteke je pod vsako ploščico, celotno ime pa se pokaže, ko nanjo postavite kazalec.",
+      "Pritisnite ploščico, da datoteko odprete. Od tam jo lahko <strong>Prenesete</strong> ali <strong>Shranite v Docs</strong>.",
+      "Če pogovor vsebuje več datotek, kot jih gre na eno stran, <strong>Naprej</strong> in <strong>Nazaj</strong> pod ploščicami premikata med stranmi."
+    ],
+    "notes": [
+      "Pri agentu zavihek zajema vse pogovore, ki ste jih imeli z njim, in njihove niti odgovorov, ne samo odprtega.",
+      "V pogovoru z enim agentom je na vrhu zavihka povezava z imenom agenta, na primer <strong>Dokumenti agenta Scout</strong>. Odpre dokumente, ki jih agent hrani na svoji strani. Namenjena je agentom, ki so jih ustvarili ljudje, kadar smete odpreti njihove dokumente. Osebni pomočnik in drugi vgrajeni agenti nimajo lastnih dokumentov, zato njihovi pogovori povezave ne prikazujejo.",
+      "Vidite samo datoteke, ki jih smete odpreti. Datoteka na izbrisanem sporočilu ni več navedena.",
+      "Datoteka, poslana, medtem ko je zavihek odprt, se prikaže šele, ko ga naslednjič odprete."
+    ]
+  },
+  "failures": {
+    "title": "Ko nekaj ne gre prav",
+    "items": [
+      "Če zagon ne uspe, agent v pogovoru z besedami pove, zakaj: model je zaseden, poverilnico je treba posodobiti, pogovor je predolg za njegov model.",
+      "Stran agenta jih našteje pod <strong>Dejavnost</strong> → <strong>Neuspeli zagoni</strong>.",
+      "Večina napak pove, kdo jih lahko odpravi. Ko je odpravljeno, vprašajte znova."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "items": [
+      "<strong>Teče</strong> – agent zdaj dela.",
+      "<strong>V čakalni vrsti</strong> – začel bo, takoj ko bo lahko.",
+      "<strong>Čaka na odobritev</strong> – objavil je kartico in čaka na osebo.",
+      "<strong>Potrebuje odgovor</strong> – vas je nekaj vprašal.",
+      "<strong>Končano</strong>, <strong>Neuspešno</strong>, <strong>Preklicano</strong> – kako se je končal zadnji zagon."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Vaš pogovor z Osebnim pomočnikom ali z vgrajenim agentom je zaseben za vas, agent pa tam deluje z vašimi pravicami.",
+      "Agenti odgovarjajo toliko, kot bi odgovoril sodelavec. Če želite več podrobnosti, jih dobite.",
+      "Če pogovora ni mogoče začeti, vaše sporočilo ostane v polju, razlog pa se prikaže nad njim, tako da se nič, kar ste napisali, ne izgubi.",
+      "Ko imate pogovor z agentom, njegova začetna stran v spodnjem kotu prikazuje <strong>Začni z zadnjim pogovorom</strong>. Ko je to vklopljeno, izbira agenta v meniju odpre vaš zadnji pogovor namesto začetne strani. Če se želite vrniti na začetno stran, znova izberite agenta iz tega pogovora, kjer lahko to izklopite.",
+      "Agent lahko na vašo prošnjo načrtuje delo za pozneje; glejte <automations>sprožilce in avtomatizacije</automations>.",
+      "Če želite prebrati ali spremeniti navodila, orodja in model agenta, pritisnite <strong>Odpri stran agenta</strong> v naslovni vrstici vašega pogovora z njim; glejte <agents>agente</agents>.",
+      "Pogovor, ki teče na lokalni umetni inteligenci, lahko odgovarja le, dokler je lokalni model na voljo. Če ne odgovori, preverite, ali model teče, ali poskusite pozneje; glejte <localModels>lokalne modele</localModels>."
+    ]
+  },
+  "voiceCalls": {
+    "title": "Glasovni klici z agentom",
+    "intro": "Začnite glasovni pogovor v živo z agentom neposredno iz glave pogovora. Zvok potuje neposredno med vašo napravo in Fish Audio, OpenAI ali Google, besedilni prepis pa se pretaka v pogovor.",
+    "steps": [
+      "Odprite pogovor z agentom, ki ga želite poklicati, in pritisnite gumb za klic v glavi.",
+      "O agentu → Model → Več možnosti → Glas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
+      "Med klicem uporabite Nazaj v klepet za ogled odobritev, kartic ali odgovorov brez prekinitve zvoka."
+    ],
+    "notes": [
+      "Surovi zvok mikrofona in zvočnika gre neposredno k Fish Audio, OpenAI ali Google ter se v Nessie nikoli ne shranjuje ali posreduje kot zvok.",
+      "Deli prepisa prihajajo v oštevilčenih paketih in sledijo dovoljenjem za prenos ter pravilom hrambe pogovora.",
+      "Če povezava pade pred potrditvijo zadnjega paketa, Nessie ohrani prejeto besedilo in označi zapis ter datoteko kot delna.",
+      "Klic traja, dokler je dovolj dobroimetja za plačilo. Če med klicem poide, približno minuto pred koncem zaslišite tri kratke piske, agent se poslovi, zapis klica pa navede, da je dobroimetje pošlo."
+    ]
+  }
+}

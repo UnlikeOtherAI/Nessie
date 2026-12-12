@@ -162,7 +162,7 @@ databaseTest('live intake resumes more than 25 arrivals without claiming partial
         id: `message-${input.threadId}`, messageId: `${input.threadId}@example.test`,
         threadId: input.threadId, from: 'customer@example.test',
         to: ['help@example.test'], cc: [], subject: 'Support',
-        receivedAt: new Date().toISOString(), body: 'Please help',
+        receivedAt: new Date().toISOString(), arrivedAt: new Date().toISOString(), body: 'Please help',
         bodyFormat: 'text' as const, blockedRemoteContent: false,
         attachments: [], inReplyTo: null,
       }],

@@ -1,4 +1,6 @@
-import { ChannelDecisionPolicySchema, ChannelIdSchema, type ChannelRecord } from '@nessie/schemas'
+import {
+  ChannelDecisionPolicySchema, ChannelIdSchema, isProjectOwnedChannelRecord, type ChannelRecord,
+} from '@nessie/schemas'
 import {
   ChannelDecisionPolicyError,
   ChannelSlugConflictError,
@@ -13,8 +15,10 @@ import {
   toChannelSlug,
 } from '../channel-slugs.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { channelOwningProject, channelReferenceProjectSelect } from '../channel-reference.js'
 import {
   buildVisibleChannelWhere,
+  resolveRunTeamId,
   requireActingUserId,
   resolveActingMember,
 } from './access.js'
@@ -24,11 +28,17 @@ import { clampLimit, formatChannelRef, formatSection, truncate } from './tool-ou
 
 // The shared writes answer with the flat channel record; the assistant's
 // formatters read the nested channel/team shape.
-const toChannelRef = (channel: ChannelRecord) => ({
-  label: channel.label,
-  slug: channel.slug,
-  team: { name: channel.teamName, project: { name: channel.projectName } },
-})
+const toChannelRef = (channel: ChannelRecord) => {
+  if (!isProjectOwnedChannelRecord(channel)) {
+    throw new Error('Channel not found or insufficient permissions to manage it.')
+  }
+  return {
+    label: channel.label,
+    slug: channel.slug,
+    project: { id: channel.projectId, name: channel.projectName, channelRoot: channel.scope === 'standalone' },
+    team: { name: channel.teamName },
+  }
+}
 
 export const runChannelListTool = async (
   context: BuiltinToolRuntimeContext,
@@ -40,7 +50,7 @@ export const runChannelListTool = async (
 
   const channels = await context.prisma.channel.findMany({
     where: {
-      ...buildVisibleChannelWhere(organizationId, userId),
+      ...buildVisibleChannelWhere(organizationId, userId, resolveRunTeamId(context)),
       ...(input.channelId ? { id: ChannelIdSchema.parse(input.channelId) } : {}),
       ...(input.includeArchived ? {} : { archivedAt: null }),
     },
@@ -55,12 +65,8 @@ export const runChannelListTool = async (
       archivedAt: true,
       decisionPolicy: true,
       agentBindings: { select: { agentId: true, principalUserId: true } },
-      team: {
-        select: {
-          name: true,
-          project: { select: { name: true } },
-        },
-      },
+      ...channelReferenceProjectSelect,
+      team: { select: { name: true } },
     },
     take,
   })
@@ -74,6 +80,8 @@ export const runChannelListTool = async (
 
   const lines = channels.map((channel, index) =>
     `${index + 1}. ${formatChannelRef(channel)} | channelId=${channel.id} | visibility=${channel.visibility}`
+    + ` | projectId=${channelOwningProject(channel)?.id ?? 'none'}`
+    + ` | scope=${channel.project?.channelRoot ? 'standalone' : channel.project ? 'project' : 'none'}`
     + ` | slug=${getScopedChannelSlug(channel)}`
     + ` | archived=${channel.archivedAt ? 'yes' : 'no'}`
     + (channel.topic ? ` | topic="${channel.topic}"` : ''),
@@ -110,7 +118,7 @@ export const runChannelFindTool = async (
     // named private channels the person had never joined. Both must hold.
     where: {
       AND: [
-        buildVisibleChannelWhere(organizationId, userId),
+        buildVisibleChannelWhere(organizationId, userId, resolveRunTeamId(context)),
         { archivedAt: null },
         {
           OR: [
@@ -127,18 +135,14 @@ export const runChannelFindTool = async (
       slug: true,
       type: true,
       visibility: true,
-      team: {
-        select: {
-          name: true,
-          project: { select: { name: true } },
-        },
-      },
+      ...channelReferenceProjectSelect,
+      team: { select: { name: true } },
     },
     take,
   })).filter(
     (channel) =>
       !scopedTarget
-      || toChannelSlug(channel.team?.project.name ?? '') === scopedTarget.projectSlug,
+      || toChannelSlug(channelOwningProject(channel)?.name ?? '') === scopedTarget.projectSlug,
   )
 
   // Same obligation as `channel_list`: a match found through the person's own
@@ -151,7 +155,8 @@ export const runChannelFindTool = async (
 
   const lines = channels.map(
     (channel) =>
-      `${formatChannelRef(channel)} | channelId=${channel.id} | slug=${getScopedChannelSlug(channel)} | visibility=${channel.visibility}`,
+      `${formatChannelRef(channel)} | channelId=${channel.id} | slug=${getScopedChannelSlug(channel)}`
+      + ` | projectId=${channelOwningProject(channel)?.id ?? 'none'} | visibility=${channel.visibility}`,
   )
 
   return {
@@ -203,6 +208,7 @@ export const runChannelUpdateTool = async (
       actorContext: member.actorContext,
       channelId: input.channelId,
       organizationId,
+      teamId: member.teamId,
       userId,
       isOrganizationAdmin: member.isOrganizationAdmin,
       ...(input.label !== undefined ? { label: input.label } : {}),
@@ -265,6 +271,7 @@ export const runChannelArchiveTool = async (
       archived,
       channelId: input.channelId,
       organizationId,
+      teamId: resolveRunTeamId(context),
       userId,
     })
   } catch (error) {
@@ -303,12 +310,8 @@ export const runChannelJoinTool = async (
       label: true,
       visibility: true,
       archivedAt: true,
-      team: {
-        select: {
-          name: true,
-          project: { select: { name: true } },
-        },
-      },
+      ...channelReferenceProjectSelect,
+      team: { select: { name: true } },
     },
   })
   if (!channel || channel.organizationId !== organizationId) {

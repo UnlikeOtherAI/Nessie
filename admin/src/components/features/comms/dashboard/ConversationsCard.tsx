@@ -6,7 +6,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 
 import { HoverHint } from '../../../primitives/HoverHint'
 import { QueryState } from '../../../shared/QueryState'
-import { WidgetTooltip } from '../../dashboards/WidgetCharts'
+import { WidgetTooltip } from '../../dashboards/widget-chart-chrome'
 import { DashboardCard } from './DashboardCard'
 import { DASHBOARD_RANGES, formatDelta, formatTrendDay, trendDelta } from './dashboard-format'
 

@@ -26,7 +26,7 @@ source text with `readFileSync` and asserts on regexes.
 - Evidence:
   - `packages/client-core/src/api-client.ts:134` — `return (await response.json()) as ApiResponse<TData>`
   - `packages/client-core/src/api-client.ts:66` — `const payload = JSON.parse(text) as ApiError`
-  - `packages/schemas/src/api.ts:19` — `ApiErrorSchema` exists and is imported by nobody on the client
+  - `executor/packages/protocol/src/api.ts:19` — `ApiErrorSchema` exists and is imported by nobody on the client
   - `docs/architecture.md` → "Validate external input at every boundary" and "Parse at
     process boundaries and derive client-facing types from the authoritative schema"
   - Counter-example that proves the pattern is available:
@@ -87,7 +87,7 @@ source text with `readFileSync` and asserts on regexes.
     schemas."
   - Not every hand-written type is a duplicate — `ThreadMessageRecord` (`api-types.ts:327`),
     `MessageSearchResult` (`:362`) and `ThreadRecord` (`:374`) have **no** counterpart in
-    `packages/schemas/src/messaging.ts` (which only carries `MessageRoleSchema` and
+    `executor/packages/protocol/src/messaging.ts` (which only carries `MessageRoleSchema` and
     `AgentMentionSchema`). Those are a *missing authority*, a different fix from F2's.
 - Why it matters: the branded-id erasure means `ProjectId` and `ChannelId` are
   interchangeable everywhere in admin code, which is the exact class of bug branding exists
@@ -98,7 +98,7 @@ source text with `readFileSync` and asserts on regexes.
   the file already does this for `UnreadDirectMessage*` at `api-types.ts:12-16`, so the
   pattern is in place. Fix the fallout (branded ids, `metadata`) in the same change: either
   add `metadata` to `ChannelRecordSchema` with a real shape, or drop the client reads.
-  For `ThreadMessageRecord` et al., add the schemas to `packages/schemas/src/messaging.ts`
+  For `ThreadMessageRecord` et al., add the schemas to `executor/packages/protocol/src/messaging.ts`
   and re-export from there.
 - Fix size: **L** (public contract of `@nessie/client-core`; the branded-id conversion will
   ripple through facades)

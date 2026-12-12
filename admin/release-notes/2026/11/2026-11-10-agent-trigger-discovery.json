@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Resolve project and agent identity during trigger setup",
+  "changes": [
+    "Agents use the current UnlikeOtherAI session when discovering projects and teams, avoiding a misleading sign-in refusal during conversational setup.",
+    "Agents can identify themselves when configuring their own triggers without needing permission to list other agents.",
+    "Issue-arrival triggers retain their saved team authorization through wake-up and ticket operations."
+  ]
+}

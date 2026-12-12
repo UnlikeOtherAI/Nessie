@@ -1,6 +1,8 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback } from 'react'
+import { useDesignerChatDraft } from './useDesignerChatDraft'
 import i18n from '../../../../i18n/i18n'
-import { useNavigate } from 'react-router-dom'
+
 import { useContinueDesignInChat } from '../../../../facades/designer/agent-designer-identity'
 import { useDesignerChat } from '../../../../facades/designer/hooks'
 import type { DesignerPageContext } from '../../../../facades/designer/types'
@@ -8,16 +10,18 @@ import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { useDesignerAssistantPanel } from '../designer/DesignerAssistantPanelContext'
 import { revealDesignerToolCall } from '../designer/reveal-control'
-import { ASSISTANT_TOOL_TABS, isAssistantToolToggle, type AgentPageTab } from './agent-page-tabs'
+import { ASSISTANT_TOOL_TABS, isAssistantToolToggle, type AgentPageView } from './agent-page-tabs'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
 type AgentDesignAssistantInput = {
   /** The agent being edited; absent while creating one. */
   agentId?: string
   form: AgentConfigForm
+  /** Told the name of each tool call as it completes, whoever then applies it. */
+  onToolCallSeen?: (name: string) => void
   pageContext: DesignerPageContext
-  /** Shows the tab that holds a control before the assistant changes it. */
-  showTab?: (tab: AgentPageTab) => void
+  /** Shows the tab, or the surface under Advanced, that holds a control before the assistant changes it. */
+  showTab?: (view: AgentPageView) => void
 }
 
 // Two frames: the first lets React commit the tab the page just selected, the
@@ -32,18 +36,19 @@ const afterTabRenders = (reveal: () => void): void => {
  *
  * Everything it changes goes through a control a person could use, and the
  * page shows that control first — the tab that holds it, then the control
- * itself. An existing agent's tools are the Access tab's own form with its own
- * Save, so a toggle is handed to that tab (waiting for it to mount if the page
+ * itself. An existing agent's tools are Access's own form with its own
+ * Save, so a toggle is handed to that surface (waiting for it to mount if the page
  * is still switching) and never written into this form, whose save leaves tools
  * alone.
  */
 export const useAgentDesignAssistant = ({
   agentId,
   form,
+  onToolCallSeen,
   pageContext,
   showTab,
 }: AgentDesignAssistantInput) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const panel = useDesignerAssistantPanel()
 
   const onToolCallStart = useCallback((name: string) => {
@@ -54,11 +59,14 @@ export const useAgentDesignAssistant = ({
   }, [showTab])
 
   const onToolCall = useCallback((name: string, args: Record<string, unknown>) => {
+    onToolCallSeen?.(name)
     if (agentId && panel && isAssistantToolToggle(name)) return panel.dispatchToolCall(name, args)
     return false
-  }, [agentId, panel])
+  }, [agentId, onToolCallSeen, panel])
 
-  const chat = useDesignerChat(form.state, form.actions, form.choosableModels, {
+  const draft = useDesignerChatDraft(agentId ?? 'new')
+  const chat = useDesignerChat(form.state, form.assistantActions, form.choosableModels, {
+    draft,
     onToolCall,
     onToolCallStart,
     pageContext,
@@ -92,8 +100,17 @@ export const useAgentDesignAssistant = ({
     )
   }, [agentId, chat.messages, continueInChat, form.state, navigate, pushToast])
 
+  const { stop } = chat
+  const { clear: clearChatDraft } = draft
+  /** Ends the page's conversation and forgets it, stored copy included. */
+  const clearConversation = useCallback(() => {
+    stop()
+    clearChatDraft()
+  }, [clearChatDraft, stop])
+
   return {
     chat,
+    clearConversation,
     continuingInChat: continueInChat.isPending,
     onContinueInChat: handleContinueInChat,
   }

@@ -63,7 +63,7 @@ test('a snapshot keeps every real page in order, with a picture each', async () 
       { targetId: 't3', url: 'https://b.example/y', title: 'B' },
     ],
   })
-  const tabs = await snapshotBrowserTabs(client)
+  const tabs = await snapshotBrowserTabs(client, await client.targets())
   assert.deepEqual(
     tabs.map((tab) => [tab.position, tab.url, tab.title, tab.screenshotMime]),
     [[0, 'https://a.example/x', 'A', 'image/jpeg'], [1, 'https://b.example/y', 'B', 'image/jpeg']],
@@ -86,7 +86,7 @@ test('a page whose picture fails keeps its address', async () => {
     ],
     failScreenshotFor: 't1',
   })
-  const tabs = await snapshotBrowserTabs(client)
+  const tabs = await snapshotBrowserTabs(client, await client.targets())
   assert.equal(tabs.length, 2)
   assert.equal(tabs[0]?.screenshot, null)
   assert.equal(tabs[0]?.url, 'https://a.example')
@@ -99,7 +99,7 @@ test('an oversized picture is retried at lower quality, then dropped', async () 
     // Too big at 55, fine at 30.
     screenshotBytes: (_target, quality) => (quality > 40 ? SCREENSHOT_MAX_BYTES + 1 : 500),
   })
-  const [tab] = await snapshotBrowserTabs(client)
+  const [tab] = await snapshotBrowserTabs(client, await client.targets())
   assert.equal(tab?.screenshot?.byteLength, 500)
   const qualities = calls
     .filter((call) => call.method === 'Page.captureScreenshot')
@@ -110,7 +110,7 @@ test('an oversized picture is retried at lower quality, then dropped', async () 
     pages: [{ targetId: 't1', url: 'https://a.example', title: 'A' }],
     screenshotBytes: () => SCREENSHOT_MAX_BYTES + 1,
   })
-  const [big] = await snapshotBrowserTabs(stubborn.client)
+  const [big] = await snapshotBrowserTabs(stubborn.client, await stubborn.client.targets())
   assert.equal(big?.screenshot, null)
   assert.equal(big?.url, 'https://a.example')
 })
@@ -122,7 +122,7 @@ test('the tab limit holds', async () => {
     title: `Site ${index}`,
   }))
   const { client } = fakeCdp({ pages })
-  const tabs = await snapshotBrowserTabs(client, { withScreenshots: false })
+  const tabs = await snapshotBrowserTabs(client, await client.targets(), { withScreenshots: false })
   assert.equal(tabs.length, AGENT_BROWSER_TAB_LIMIT)
   assert.ok(tabs.every((tab) => tab.screenshot === null))
 })

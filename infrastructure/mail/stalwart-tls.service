@@ -1,0 +1,12 @@
+[Unit]
+Description=Verify and repair Stalwart public mail TLS
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/stalwart-mail/reconcile-mail-tls.py
+TimeoutStartSec=240
+UMask=0077
+PrivateTmp=true

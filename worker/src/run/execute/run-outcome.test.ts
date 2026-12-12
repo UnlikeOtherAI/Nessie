@@ -17,7 +17,7 @@ const IDS = {
   thread: '00000000-0000-4000-8000-000000000006',
 }
 
-test('an unrecovered empty provider response terminalizes the run as failed', async () => {
+test('an unrecovered empty mail automation response terminalizes visibly as failed', async () => {
   const statuses: string[] = []
   const messages: string[] = []
   const transaction = {
@@ -57,6 +57,7 @@ test('an unrecovered empty provider response terminalizes the run as failed', as
     realtimeTransport: { publishSse: async () => undefined, publishWs: async () => undefined },
   } as unknown as ExecutionDependencies
   const context = {
+    mailAutomation: true,
     agent: { agentKind: 'shared', effort: 'medium', executionMode: 'inference', id: IDS.agent, model: null, name: 'Planner', parentAgentId: null, provider: null, systemPrompt: null },
     boundAgentIds: [],
     channel: { id: IDS.channel, organizationId: IDS.organization, projectId: IDS.project, systemChannelType: null, teamId: IDS.team, visibility: 'public' },

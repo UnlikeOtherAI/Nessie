@@ -23,12 +23,6 @@ const proposalLines = (proposal: Proposal, names: ReadonlyMap<string, string>, p
   `Deliverables: ${proposal.deliverables.join('; ') || 'none specified'}`,
   `Resources: ${proposal.scope.resourceRefs.join('; ') || 'none specified'}`,
   `Permitted actions: ${proposal.scope.allowedActions.join('; ') || 'none specified'}`,
-  `Budget: ${proposal.budget.maxCostCents === undefined ? '' : `$${(proposal.budget.maxCostCents / 100).toFixed(2)} USD; `}`
-    + `${proposal.budget.maxTokens === undefined ? '' : `${proposal.budget.maxTokens} tokens; `}`
-    + `${proposal.budget.maxToolCalls === undefined ? '' : `${proposal.budget.maxToolCalls} tool calls`}`,
-  `Cost estimate: ${proposal.estimate
-    ? `${proposal.estimate.amountCents / 100} ${proposal.estimate.currency} per ${proposal.estimate.unit}; `
-      + `${proposal.estimate.source}, as of ${proposal.estimate.asOf}` : 'unavailable; budget still applies'}`,
   ...proposal.proposedAgents.map((agent) => `New agent ${agent.key}: ${agent.name}; role ${agent.role}; `
     + `profile ${profileName(agent.routingProfileId, profiles, 'installation default')}; `
     + `tools ${toolNames(agent.toolIds)}; `
@@ -81,7 +75,7 @@ export const proposalCard = (proposal: Proposal, title: string,
   if (chunks.length > 11) throw new Error('The setup is too long for one review card; shorten its instructions and scope.')
   return AgentCardSpecSchema.parse({
     schemaVersion: 1, title: `Approve setup: ${title}`.slice(0, 120),
-    message: 'Review this team, action scope and budget once. Accept starts authorized setup and execution; '
+    message: 'Review this team and action scope once. Accept starts authorized setup and execution; '
       + 'Edit or decline returns your choice to the lead.',
     blocks: [proposalDiagram(proposal, allNames, profiles, leadAgentId),
       ...chunks.map((markdown) => ({ type: 'text', markdown }))],

@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Odvětví · {{label}}",
+    "cta": "Požádat o pozvánku",
+    "intro": "Situace",
+    "day": "Jeden pracovní den",
+    "tabs": "Pracovní oblasti",
+    "next": {
+      "kicker": "Samo od sebe",
+      "title": "Co udělá dál, aniž o to požádáte.",
+      "text": "Každá karta ukazuje jednu věc, kterou agenti v tomto oboru dělají bez pokynu. Slova jsou z oboru, mechanismus je stejný, jaký dostane každý tým Nessie."
+    },
+    "together": {
+      "kicker": "Pořád komunikační platforma",
+      "text": "Nessie je nejdřív chatová platforma: kanály, vlákna, přímé zprávy a hovory. Vaši lidé a agenti plánují ve stejných kanálech, společně rozhodují o strategii a vidí práci toho druhého. Nikdo není mimo dění."
+    },
+    "suite": {
+      "title": "Na čem to stojí",
+      "text": "Části Nessie, na kterých tato stránka stojí. Každá je vysvětlena na vlastní stránce."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Prodejní problém pivovaru není v pivu, ale v dřině kolem něj. Hospod je tisíce, každá potřebuje první zprávu, připomínku, vzorek a telefonát, a lidé, kteří by měli nalévat na degustacích, místo toho píšou e-maily, na které nikdo neodpoví.",
+        "Agenti Nessie projdou každou hospodu s řemeslným pivem v zemi, zjistí, které se hodí, a začnou konverzaci tak, jak to zvolí vaši obchodníci: nejdřív textová zpráva, po odpovědi e-mail s nabídkou. Každá připomínka proběhne včas. Před odesláním nabídky agent zkontroluje sklad, takže nikdy neslíbí sud, který už nemáte."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Hledání hospod",
+          "title": "Každá hospoda v zemi na seznamu do pondělí.",
+          "summary": "Agent čte adresáře, mapy, weby hospod a jejich profily na sociálních sítích a sestaví seznam s pivy, která už čepují.",
+          "stages": [
+            "Zadáte kraj",
+            "Prověří hospody",
+            "Ohodnotí shodu",
+            "Přidá do CRM",
+            "Seznam je hotový"
+          ]
+        },
+        "outreach": {
+          "label": "Oslovování",
+          "title": "Nejdřív text, pak nabídka, pak připomínka. Nic se nezapomene.",
+          "summary": "Obchodník jednou schválí strategii. Agent pošle první textovou zprávu, a když hostinský odpoví „jasně, pošlete to“, následuje e-mail s nabídkou.",
+          "stages": [
+            "Strategie schválena",
+            "Pošle textovou zprávu",
+            "Hostinský odpoví",
+            "Pošle nabídku e-mailem",
+            "Připomínka naplánována"
+          ]
+        },
+        "stock": {
+          "label": "Sklad",
+          "title": "Nabízí jen to, co je v chladírně.",
+          "summary": "Před každou nabídkou agent zkontroluje sklad. IPA, které minulý týden došlo, na seznamu není; nový pale ale, který dorazil včera, na seznamu je.",
+          "stages": [
+            "Požadavek na nabídku",
+            "Zkontroluje sklad",
+            "Sestaví nabídku",
+            "V rámci vašich pravidel",
+            "Odesláno, odpovídá skladu"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Sestaví seznam, zatímco vy vaříte",
+          "text": "Každý týden běží hlídání v kraji, který jste zadali. Nové hospody a noví majitelé se objeví na seznamu i s pivy, která čepují.",
+          "demo": {
+            "source": "Hospody · Yorkshire",
+            "query": "hospody s řemeslným pivem",
+            "found": [
+              "The Grey Horse, Leeds · 8 čepů s řemeslným pivem",
+              "Alternativa k Brewdogu: Northern Monk Refectory",
+              "The Fox, Harrogate · nový majitel"
+            ],
+            "chip": "142 hospod na seznamu · 19 nových tento týden"
+          }
+        },
+        {
+          "title": "Začne textem, jak jste se dohodli",
+          "text": "První zpráva je krátká a jde textem. Obchodník schválí dávku v #sales; odpověď přesune konverzaci na e-mail, kde je nabídka.",
+          "demo": {
+            "channel": "sales",
+            "members": "2 lidé · 1 agent",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "dávka 3 vypadá dobře — pošlete texty.",
+            "reply": "Odesláno 40 zpráv. 11 odpovědělo kladně; jejich nabídky jsou odeslány e-mailem a připomínky naplánovány.",
+            "chip": "11 teplých leadů předáno Priye"
+          }
+        },
+        {
+          "title": "Před slibem zkontroluje sklad",
+          "text": "Nabídka, kterou hospoda dostane, odpovídá chladírně. Když pivo dochází, agent ho vymění za to, které máte.",
+          "demo": {
+            "system": "Sklad · Chladírna",
+            "ask": "IPA je na 4 sudech — nabídnout místo ní pale ale?",
+            "chip": "Nabídka odeslána s pale ale · IPA se nenabízí",
+            "items": [
+              "Pale ale (sud)",
+              "IPA (keg)",
+              "Stout (sud)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Obchodníci určují strategii, agenti odvádějí dřinu",
+        "text": "Strategii — nejdřív text, komu volat, co nabídnout — schválí vaši obchodníci spolu s agenty v #sales. Každá dávka odejde, až ji schválí člověk. Když hospoda řekne ano, agent případ předá obchodníkovi i s celou historií. Váš tým tráví den u teplých leadů a degustací, ne u prvních zpráv.",
+        "points": [
+          "Obchodník schvaluje každou dávku oslovení i každou nabídku.",
+          "Teplou odpověď převezme člověk i s celým vláknem.",
+          "Sklad se čte živě; agent nikdy nenaslibuje víc, než máte."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "Malý provoz žije z rezervací. Kontaktní formulář se plní v noci, v kalendáři rezervací jsou díry, které nikdo nestihne zaplnit, a newsletter jde ven, až si ho někdo konečně vezme na starost. Turisté píší japonsky, španělsky a německy a odpověď, kterou dostanou, přijde pozdě nebo v jiném jazyce.",
+        "S Nessie čtou agenti provozovny každý formulář i každý e-mail, odpovídají podle toho, co jste jim řekli o svých hernách, vedou kalendář a posílají newsletter každému člověku v jazyce, ve kterém napsal. Když se herna zatopí a sobotu je nutné přesunout, agent najde všechny, kdo mají rezervaci, a řekne jim to dřív, než vyrazí z domu."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Rezervace",
+          "title": "Každý dotaz skončí rezervací nebo jasnou odpovědí.",
+          "summary": "Japonská rodina se ptá na sobotu o půlnoci. Než vstanete, je rezervovaná a má popsanou cestu.",
+          "stages": [
+            "Formulář o půlnoci",
+            "Přečte si ho japonsky",
+            "Zkontroluje kalendář",
+            "V rámci vašich pravidel",
+            "Rezervováno a potvrzeno"
+          ]
+        },
+        "incident": {
+          "label": "Mimořádná událost",
+          "title": "Když se sobota musí přesunout, každý se to dozví dřív, než vyjde z domu.",
+          "summary": "Jedna zpráva od vás: „Herna Pharaoh je tento víkend zavřená.“ Agent najde všechny rezervace, připraví nabídku na nový termín a odešle ji, až to řeknete.",
+          "stages": [
+            "Nahlásíte to",
+            "Najde rezervace",
+            "Připraví nabídky",
+            "Schválíte",
+            "Všichni informováni"
+          ]
+        },
+        "newsletter": {
+          "label": "Newsletter",
+          "title": "Jeden newsletter, napsaný jednou, přečtený ve dvanácti jazycích.",
+          "summary": "Napíšete novinky o nové herně. Každý odběratel ho dostane v jazyce, ve kterém se přihlásil, a agent osloví ty, kdo ho otevřeli.",
+          "stages": [
+            "Napíšete novinky",
+            "Přeloží pro každého čtenáře",
+            "Schválíte",
+            "Odešle na seznam",
+            "Osloví ty, kdo otevřeli"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Odpoví na formulář, než se probudíte",
+          "text": "Každý dotaz z kontaktního formuláře se přečte, zodpoví podle vašich poznámek o hernách a rezervuje se, pokud návštěvník chce termín.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "So 13:00",
+              "So 14:30",
+              "So 16:00",
+              "So 17:30"
+            ],
+            "chip": "Rezervace so 16:00 · potvrzeno japonsky"
+          }
+        },
+        {
+          "title": "Řekne rezervovaným návštěvníkům o změně",
+          "text": "Mimořádná událost, uzavření nebo pozdější otevření: agent najde, koho se to týká, a každému pošle jednu zprávu v jeho jazyce.",
+          "demo": {
+            "channel": "E-mail · 14 rezervací tuto sobotu",
+            "message": "Herna Pharaoh je v sobotu zavřená. Máme pro vás dva nové termíny, nebo plné vrácení peněz.",
+            "languages": [
+              "japonština",
+              "španělština",
+              "němčina"
+            ],
+            "chip": "Odesláno 14 · 9 přesunuto · 2 vráceny"
+          }
+        },
+        {
+          "title": "Udržuje newsletter v chodu",
+          "text": "Seznam roste z přihlašovacího formuláře na vašem webu. Agent připraví měsíční e-mail, vy ho schválíte, odejde a agent napíše, kdo ho otevřel.",
+          "demo": {
+            "when": "První pondělí · 9:00",
+            "chores": [
+              "Připravit měsíční newsletter",
+              "Přeložit do 12 jazyků",
+              "Nahlásit, kdo minulý měsíc otevřel"
+            ],
+            "chip": "Koncept připraven ke schválení"
+          }
+        }
+      ],
+      "together": {
+        "title": "Pořád vaše herna, pořád váš hlas",
+        "text": "Agenti pracují ve stejných kanálech jako váš personál. Dotaz na skupinu dvaceti lidí se objeví v #bookings a odpoví ho člověk ve směně; zbytek udělá agent. Návštěvníkům nejde nic, co jste neschválili, a když jednou opravíte odpověď, už se nevrátí.",
+        "points": [
+          "Každou zprávu o změně rezervace schvalujete vy.",
+          "Tým a agenti plánují víkend v jednom kanálu.",
+          "Návštěvník, který chce člověka, dostane člověka: agent konverzaci předá."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Hosté se ptají pořád na totéž, v kteroukoli hodinu: můžeme přijet dřív, je tu parkování, jak daleko je nádraží, můžete poslat fakturu. Recepční odpoví na to, na co může, a zbytek počká do rána.",
+        "Agenti Nessie znají všechno, co víte o objektu, a odpovídají z toho ve vlastním jazyce hosta, na kanálu, který host použil. Přijmou poptávku na pobyt, pošlou příjezdové údaje a cokoli neobvyklého předají vašemu týmu v kanálu, kde už pracujete."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Poptávky",
+          "title": "Poptávka ve 2 ráno je rezervace v 2:05.",
+          "summary": "Host píše německy, agent zkontroluje dostupnost a vaše ceny a odpoví německy s odkazem na rezervaci.",
+          "stages": [
+            "Host napíše",
+            "Zkontroluje dostupnost",
+            "Nabídne vaši cenu",
+            "V rámci vašich pravidel",
+            "Rezervováno"
+          ]
+        },
+        "arrival": {
+          "label": "Příjezdy",
+          "title": "Každý host má vše potřebné, než přijede.",
+          "summary": "Tři dny předem dostane každý host příjezdové údaje, kód od dveří a tipy na okolí ve svém jazyce, a agent odpovídá na reakce.",
+          "stages": [
+            "Tři dny předem",
+            "Připraví uvítání",
+            "Přeloží pro každého hosta",
+            "Odešle přes WhatsApp",
+            "Odpovídá na reakce"
+          ]
+        },
+        "phone": {
+          "label": "Telefon",
+          "title": "Telefon je zvednutý, i když u recepce nikdo není.",
+          "summary": "Agent hovor přijme, odpoví na to, co zvládne z vašich poznámek, a pro ranní směnu zapíše shrnutí toho, co nedořešil.",
+          "stages": [
+            "Zvoní telefon",
+            "Agent odpoví",
+            "Zkontroluje vaše poznámky",
+            "Shrnutí do #reception",
+            "Ráno navazuje tým"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Odpovídá hostovi v jeho jazyce",
+          "text": "Host píše německy; agent odpoví německy podle vašeho popisu pokojů a domovního řádu.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Kontroluji páteční odjezdy…",
+            "checked": "Pokoj 4 je v pátek volný od 10:00",
+            "agent": "Recepce",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Odpovězeno německy za 2 minuty"
+          }
+        },
+        {
+          "title": "Pošle příjezdové údaje všem",
+          "text": "Jednu uvítací zprávu, kterou napíšete jednou, dostane každý příjezdový host ve svém jazyce tři dny před cestou.",
+          "demo": {
+            "channel": "WhatsApp · příjezdy tento pátek",
+            "message": "Váš pokoj je připraven od 15:00. Kód od dveří a popis cesty jsou níže.",
+            "languages": [
+              "němčina",
+              "francouzština",
+              "italština"
+            ],
+            "chip": "Odesláno 11 · 3 dotazy zodpovězeny"
+          }
+        },
+        {
+          "title": "Předá to, co nedořeší",
+          "text": "Host chce pozdní odjezd v plně obsazený den. Agent se zeptá v #reception a člověk ve směně rozhodne jedním klepnutím.",
+          "demo": {
+            "channel": "reception",
+            "members": "3 lidé · 1 agent",
+            "person": "Recepční",
+            "agent": "Sam",
+            "ask": "Pokoj 7 žádá odjezd ve 14:00 v neděli — pokoj se uvolňuje v 15:00. Povolit?",
+            "reply": "Ano, povolit. Řekněte jim, že 14:00 je v pořádku.",
+            "chip": "Host informován za 1 minutu"
+          }
+        }
+      ],
+      "together": {
+        "title": "Tým nastaví pravidla, agenti je dodržují",
+        "text": "Domovní řád, ceny a výjimky jsou vaše. Agenti pracují v jejich mezích a ptají se, když něco vybočí. Recepce, úklid a agenti sdílejí stejné kanály, takže pozdní příjezd nebo rozbitý bojler je jedno vlákno, které vidí všichni.",
+        "points": [
+          "Ceny a vrácení peněz se mění jen se souhlasem člověka.",
+          "Stížnost hosta vždy dojde k člověku.",
+          "Úklid vidí seznam příjezdů od agenta ve stejném kanálu."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Restaurace žije z tuctu malých rozhodnutí denně, na která není v servisu čas: objednávka od dodavatele, stůl, který se zdvojil, recenze, na kterou je třeba odpovědět, a stálí hosté, kteří by měli vědět o pátečním speciálu.",
+        "Agenti Nessie se přihlásí do vašeho skladového systému, rezervační knihy a sociálních účtů. Sledují sklad a všimnou si, že hamburgerové placky, korýši a některá zelenina dojdou před sobotou. Ve středu se zeptají: „Mám objednat, abychom o víkendu nebyli bez zásob?“ Řeknete ano a je hotovo."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Sklad",
+          "title": "Objednávka odchází ve středu, ne v sobotu ráno.",
+          "summary": "Agent čte skladový systém každý den. Když vidí, že o víkendu bude nedostatek, připraví objednávku od dodavatele a zeptá se vás jednou.",
+          "stages": [
+            "Čte sklad",
+            "Vidí nedostatek",
+            "Připraví objednávku",
+            "Schválíte",
+            "Doručeno v pátek"
+          ]
+        },
+        "reviews": {
+          "label": "Recenze",
+          "title": "Na každou recenzi odpovězeno vaším tónem.",
+          "summary": "Recenze přijde na Google nebo Instagram. Agent odpoví tak, jak jste ho naučili; stížnost počká na člověka.",
+          "stages": [
+            "Recenze zveřejněna",
+            "Přečte rezervaci",
+            "Připraví odpověď",
+            "V rámci vašich pravidel",
+            "Odpovězeno"
+          ]
+        },
+        "regulars": {
+          "label": "Stálí hosté",
+          "title": "Stálí hosté se o pátečním speciálu dozví textovou zprávou.",
+          "summary": "Šéfkuchař napíše speciál do #kitchen. Agent z něj udělá WhatsApp nebo textovou zprávu pro stálé hosty, kteří chtějí vědět, a odpovědi zapíše do rezervací.",
+          "stages": [
+            "Šéfkuchař zveřejní speciál",
+            "Připraví zprávu",
+            "Schválíte",
+            "Odesláno stálým hostům",
+            "Odpovědi zapsány"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Hlídá za vás sklad",
+          "text": "Přihlášen do vašeho skladového systému vidí agent, co dochází, a co budou o víkendu potřebovat rezervace.",
+          "demo": {
+            "system": "Sklad · Kuchyně",
+            "ask": "Mám objednat ve středu, abychom o víkendu nebyli bez zásob?",
+            "chip": "Objednávka schválena · dodání v pátek v 7:00",
+            "items": [
+              "Hamburgerové placky",
+              "Korýši a měkkýši",
+              "Zelenina"
+            ]
+          }
+        },
+        {
+          "title": "Odpoví na recenzi, jak byste odpověděli vy",
+          "text": "Přečetl vaše dřívější odpovědi i rezervaci, ke které se recenze vztahuje. Poděkování odejde rovnou; stížnost se připraví pro vás.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "Pátečním speciálem jsou tagliatelle s lesními houbami. Stůl si rezervujte na odkazu.",
+            "person": "Marta Ruiz",
+            "comment": "Je to vegetariánské? Přijdu v pátek se sestrou!",
+            "reply": "Ano, je — a máme stůl pro dva v 19:30, pokud vám to vyhovuje. Mám ho podržet?",
+            "chip": "Odpovězeno za 3 minuty · stůl podržen"
+          }
+        },
+        {
+          "title": "Přijme rezervaci z textové zprávy",
+          "text": "Stálý host napíše na číslo restaurace. Agent zkontroluje knihu, nabídne volné stoly a potvrdí ten, který si host vybere.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Stůl pro 6 v sobotu večer?",
+            "slots": [
+              "So 18:00",
+              "So 18:30",
+              "So 20:00",
+              "So 21:00"
+            ],
+            "chip": "Rezervováno so 20:00 · potvrzeno textem"
+          }
+        }
+      ],
+      "together": {
+        "title": "Kuchyně, sál a agenti v jednom kanálu",
+        "text": "Šéfkuchař, vedoucí a agenti sdílejí stejné kanály. Speciál zveřejní v #kitchen člověk; agent z něj udělá zprávu pro stálé hosty. Objednávka u dodavatele čeká na ano od majitele. Když agent jednou odpoví špatně, řeknete mu to a znovu se to nestane.",
+        "points": [
+          "Majitel schvaluje každou objednávku u dodavatele i každé vrácení peněz.",
+          "Stížnost nikdy nevyřídí agent sám.",
+          "Personál vidí, co agent poslal a komu, ve stejném vlákně."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "Čas kanceláře mizí v honění: výpisy z bank, které nepřišly, účtenky, na které klienti pořád zapomínají, a přiznání k DPH, které je splatné za devět dní a ještě nemá čísla. Partner, který by měl radit, píše připomínky e-mailem.",
+        "Agenti Nessie znají termíny každého klienta a to, co u něj chybí. Slušně připomínají, ve vašem tónu, na kanálu, na který klient odpovídá, a řeknou vám, kteří klienti pořád zaostávají. Nového klienta nastaví agent: smlouvu o spolupráci, dotazník a přístup k účetnímu systému. Vaši lidé radí."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Dohánění",
+          "title": "Chybějící doklady se každý týden dohánějí, ve vašem tónu.",
+          "summary": "Agent ví, co u každého klienta chybí, a vyžádá to. Když to přijde, založí to a odškrtne seznam. Vy vidíte, kdo zaostává.",
+          "stages": [
+            "Pondělní kontrola",
+            "Najde, co chybí",
+            "Osloví každého klienta",
+            "Založí, co přijde",
+            "Vidíte, kdo zaostává"
+          ]
+        },
+        "deadlines": {
+          "label": "Termíny",
+          "title": "Každé podání je na nástěnce s datem.",
+          "summary": "DPH, roční závěrky, podání do rejstříku: agent je drží na nástěnce, přesouvá je podle toho, jak práce postupuje, a dva týdny předem vás upozorní.",
+          "stages": [
+            "Termín nastaven",
+            "Sleduje práci",
+            "Upozorní dva týdny předem",
+            "Partner zkontroluje",
+            "Podáno"
+          ]
+        },
+        "onboarding": {
+          "label": "Noví klienti",
+          "title": "Nový klient je nastaven ještě před první schůzkou.",
+          "summary": "Smlouva odeslána, dotazník vyplněn, přístup k účetnímu systému vyžádán: agent provede nastavení a řekne vám, co se dozvěděl.",
+          "stages": [
+            "Klient se přihlásí",
+            "Pošle smlouvu",
+            "Sbírá odpovědi",
+            "Partner potvrdí",
+            "Připraveno k poradenství"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Dohání, co chybí",
+          "text": "Každé pondělí agent napíše klientům, kteří ještě dluží doklady, ve vašem tónu, a nahlásí, kdo zaostává.",
+          "demo": {
+            "when": "Každé pondělí · 8:00",
+            "chores": [
+              "Dohnat výpisy od 9 klientů",
+              "Založit 4, které přišly",
+              "Nahlásit, kdo zaostává"
+            ],
+            "chip": "3 klienti stále zaostávají · partner upozorněn"
+          }
+        },
+        {
+          "title": "Odpovídá na čtvrtletní dotazy",
+          "text": "„Můžu si to uplatnit?“ „Kdy je splatné DPH?“ Agent odpoví podle vašich vlastních pokynů; cokoli, co je poradenství, počká na účetního.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Kdy je splatné naše přiznání k DPH a co ode mě ještě potřebujete?",
+            "working": "Kontroluji Tomovy termíny a seznam dokladů…",
+            "checked": "Splatnost 7. 2. · chybí 2 výpisy z účtu",
+            "agent": "Ashdown",
+            "subject": "Přiznání k DPH",
+            "reply": "Splatnost 7. února. Stále potřebujeme výpisy za říjen a listopad.",
+            "chip": "Odpovězeno za 1 minutu · žádné poradenství"
+          }
+        },
+        {
+          "title": "Udržuje nástěnku v pořádku",
+          "text": "Každý termín je úkol na nástěnce. Agent ho přesouvá, jak se práce odehrává, a před podáním požádá partnera o kontrolu.",
+          "demo": {
+            "ask": "Podat přiznání k DPH za Barker Ltd · splatné 4 120 £",
+            "chip": "Zkontrolováno a podáno: Priya"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agenti dohánějí, účetní radí",
+        "text": "Kancelář a její agenti sdílejí kanál na každého klienta. Agent dohání, podává a zakládá; partner zkontroluje každé podání a dává každou radu. Agent nikdy nedoporučuje a když si není jistý, zeptá se v kanálu.",
+        "points": [
+          "Partner zkontroluje každé podání, než odejde.",
+          "Radu dává člověk; agent odpovídá jen na fakta z vašich pokynů.",
+          "Klient se vždy dovolá na svého účetního, ne jen na agenta."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "Malá nezisková organizace má jednoho člověka na fundraising, komunikaci i rozpis dobrovolníků, a to obvykle najednou. Granty zůstanou nepodané, protože je nikdo neviděl; dárcům se děkuje pozdě; dobrovolníci se o sobotě dozvědí v pátek večer.",
+        "Agenti Nessie přes noc prohledají granty, na které máte nárok, a koncepty žádostí připraví z vaší výroční zprávy, zásad a dřívějších žádostí. Pět je připraveno ke schválení ráno a agent nabídne, že se podívá znovu každé dva týdny. Každý dar dostane poděkování vaším hlasem a dobrovolníci se o sobotě dozvědí v pondělí."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Granty",
+          "title": "Každý grant, na který máte nárok, nalezen a připraven.",
+          "summary": "Nadace, obce, loterijní fondy: agent porovná podmínky s tím, co děláte, a připraví ty, které sedí, z vašich vlastních dokumentů.",
+          "stages": [
+            "Hledá přes noc",
+            "Ověří způsobilost",
+            "Připraví z vašich podkladů",
+            "Schválíte",
+            "Podáno"
+          ]
+        },
+        "donors": {
+          "label": "Dárci",
+          "title": "Každý dárce poděkován ještě tentýž den.",
+          "summary": "Přijde dar; agent napíše poděkování tak, jak by ho napsal ředitel, zařadí dárce do správného seznamu a poznamená si, na čem mu záleží.",
+          "stages": [
+            "Přijde dar",
+            "Připraví poděkování",
+            "V rámci vašich pravidel",
+            "Přidá do CRM",
+            "Poděkováno"
+          ]
+        },
+        "volunteers": {
+          "label": "Dobrovolníci",
+          "title": "Sobota je zorganizována v pondělí.",
+          "summary": "Agent se zeptá, kdo může přijít, doplní rozpis, pošle podrobnosti přes WhatsApp v jazyce každého dobrovolníka a koordinátorovi řekne, kdo chybí.",
+          "stages": [
+            "Akce na nástěnce",
+            "Ptá se, kdo může",
+            "Doplní rozpis",
+            "Koordinátor zkontroluje",
+            "Všichni seznámeni"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Granty najde přes noc",
+          "text": "Zeptáte se jednou. Agent hledá, porovná podmínky s vaší organizací a vrátí ty, které můžete získat.",
+          "demo": {
+            "source": "Poskytovatelé grantů · Velká Británie",
+            "query": "mládežnický sport, do 25 tis. £",
+            "found": [
+              "Sport England · malé granty, 3 týdny",
+              "Community Fund · Awards for All",
+              "Krajská nadace · mládežnický program"
+            ],
+            "chip": "5 žádostí připraveno ke schválení"
+          }
+        },
+        {
+          "title": "Před odesláním čeká na vaše schválení",
+          "text": "Každá žádost je připravena z vašich vlastních dokumentů a čeká, až ji odpovědná osoba přečte a stiskne Schválit.",
+          "demo": {
+            "ask": "Odeslat malý grant Sport England · 9 800 £",
+            "chip": "Schválila Hana · odesláno"
+          }
+        },
+        {
+          "title": "Informuje dobrovolníky",
+          "text": "Jedna zpráva o sobotě se dostane ke každému dobrovolníkovi v rozpisu, ve vlastním jazyce, přes WhatsApp.",
+          "demo": {
+            "channel": "WhatsApp · 18 dobrovolníků na sobotu",
+            "message": "Sobota: sraz u pavilonu v 9:00. Reflexní vesty a rukavice zajistíme, vezměte si vodu.",
+            "languages": [
+              "angličtina",
+              "urdština",
+              "polština"
+            ],
+            "chip": "Odesláno 18 · potvrdilo 16 · 2 připomenuti"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agenti hledají, vy rozhodujete, o co požádat",
+        "text": "Ředitel, fundraiser a agenti pracují ve stejných kanálech. Agent přináší granty a koncepty; lidé rozhodnou, které podat a co organizace slíbí. Vztahy s dárci zůstávají na lidech; agent hlídá, aby na nikoho nezapomněl.",
+        "points": [
+          "Člověk schvaluje každou žádost i každou zprávu dárci.",
+          "Agent vysvětlí, proč se grant hodí, a poučí se z toho, co odmítnete.",
+          "Dobrovolníci a dárci se vždy dovolají na člověka."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Každý, kdo provozuje objednávky, zná cenu tichého telefonu: rezervace, která odešla do salonu za rohem, protože nikdo nezvedl telefon, nebo termín, který zůstal prázdný, protože zrušení přišlo v osm ráno.",
+        "Agenti Nessie odpovídají na telefon, na chat na webu, na WhatsApp a na e-mail. Zapisují do vašeho diáře, pošlou připomínku dva dny předem, a když někdo zruší, nabídnou termín čekající na seznamu dřív, než recepční sundá bundu. Otázky, na které odpovídáte dvacetkrát denně, zodpoví agent z vašich vlastních poznámek."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Rezervace",
+          "title": "Rezervováno z kteréhokoli kanálu, který klient použil.",
+          "summary": "SMS, telefon, zpráva na Instagramu: agent prohlédne diář, nabídne termíny a potvrdí ten, který klient vybere.",
+          "stages": [
+            "Klient napíše nebo zavolá",
+            "Čte diář",
+            "Nabídne volné termíny",
+            "V rámci vašich pravidel",
+            "Rezervováno a připomenuto"
+          ]
+        },
+        "cancellation": {
+          "label": "Zrušení",
+          "title": "Zrušený termín se obsadí dřív, než vás stojí peníze.",
+          "summary": "Termín v 10:00 se ruší v 8:10. Do 8:20 ho agent nabídne třem lidem na čekací listině a první, kdo řekne ano, ho dostane.",
+          "stages": [
+            "Zrušení v 8:10",
+            "Čte čekací listinu",
+            "Nabídne termín",
+            "Vyhraje první ano",
+            "Diář je zase plný"
+          ]
+        },
+        "questions": {
+          "label": "Dotazy",
+          "title": "Dvacet denních dotazů, zodpovězených z vašich poznámek.",
+          "summary": "Parkování, ceny, co si vzít, jak dlouho to trvá: agent odpoví z toho, co jste jednou napsali. Cokoli lékařského nebo neobvyklého jde k člověku.",
+          "stages": [
+            "Dorazí dotaz",
+            "Zkontroluje vaše poznámky",
+            "Odpoví jasně",
+            "Neobvyklé → člověk",
+            "Zodpovězeno"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Rezervuje ze SMS",
+          "text": "Klientka napíše na číslo studia. Agent přečte diář, nabídne volné termíny a rezervace i připomínka se nastaví najednou.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Nešla by střih a barva ve čtvrtek odpoledne?",
+            "slots": [
+              "Čt 13:00",
+              "Čt 14:30",
+              "Čt 16:00",
+              "Pá 10:00"
+            ],
+            "chip": "Rezervováno čt 16:00 s Leah · připomínka v úterý"
+          }
+        },
+        {
+          "title": "Obsadí zrušený termín",
+          "text": "Termín se nabídne lidem na čekací listině v okamžiku, kdy se uvolní, každému ve vlastním jazyce.",
+          "demo": {
+            "channel": "SMS · čekací listina, 3 lidé",
+            "message": "Dnes se právě uvolnil termín v 10:00. Komu se první ozve, ten ho dostane.",
+            "languages": [
+              "angličtina",
+              "rumunština",
+              "španělština"
+            ],
+            "chip": "Obsazeno za 6 minut"
+          }
+        },
+        {
+          "title": "Posílá připomínky každý den",
+          "text": "Dva dny předem dostane každá schůzka připomínku. Odpovědi, které žádají změnu, se přesunou; ostatní se potvrdí v diáři.",
+          "demo": {
+            "when": "Každý den · 9:00",
+            "chores": [
+              "Připomenout 14 klientům na čtvrtek",
+              "Přesunout 2, kdo odpověděli",
+              "Potvrdit zbytek v diáři"
+            ],
+            "chip": "Hotovo · 1 riziko nedostavení označeno"
+          }
+        }
+      ],
+      "together": {
+        "title": "Váš recepční pult, bez zbytečné práce",
+        "text": "Recepční a agenti pracují ve stejném kanálu. Agent rezervuje a připomíná; recepční řeší klienta, který chce mluvit, a jednou řekne agentovi, když má něco udělat jinak. Cokoli lékařského, osobního nebo neobvyklého patří člověku.",
+        "points": [
+          "Ceny a storno poplatky se mění, jen když to řeknete.",
+          "Cokoli lékařského nebo osobního předá agent vždy člověku.",
+          "Personál vidí každou rezervaci, kterou agent udělal, v diáři i v kanálu."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Hodina konzultanta, za kterou se platí, je ta strávená s kandidátem, který se hodí na pozici, nebo s klientem, který se chystá přijmout. Zbytek dne zabere hledání, první pohovory, dohadování termínů a navazování, které nikdo neudělal.",
+        "Agenti Nessie prohledají pracovní portály a vaši vlastní databázi pro každou pozici, pošlou první zprávu, položí screeningové otázky, které napsal váš konzultant, a rezervují pohovor do obou diářů. Každý kandidát i klient dostane navazující zprávu včas. Konzultant vidí užší výběr, ne hromadu."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Hledání",
+          "title": "Užší výběr pro každou pozici ještě ráno.",
+          "summary": "Agent prohledá portály a vaši databázi přes noc, ohodnotí každého kandidáta podle zadání a konzultant začne den s deseti jmény.",
+          "stages": [
+            "Pozice otevřena",
+            "Hledá přes noc",
+            "Ohodnotí shodu",
+            "Konzultant vybere",
+            "Užší výběr 10"
+          ]
+        },
+        "screening": {
+          "label": "Screening",
+          "title": "První pohovor běží sám, s vašimi otázkami.",
+          "summary": "Agent napíše každému kandidátovi, položí otázky konzultanta a odpovědi zapíše do jeho záznamu. Plat, výpovědní lhůta, pracovní povolení: hotovo před hovorem.",
+          "stages": [
+            "Napíše kandidátovi",
+            "Položí vaše otázky",
+            "Zapíše odpovědi",
+            "V rámci vašich pravidel",
+            "Připraveno na hovor"
+          ]
+        },
+        "interviews": {
+          "label": "Pohovory",
+          "title": "Pohovory rezervované bez dohadování termínů.",
+          "summary": "Agent najde čas, který vyhovuje klientovi i kandidátovi, pošle pozvánky a přípravné poznámky a poté vyžádá zpětnou vazbu.",
+          "stages": [
+            "Klient řekne ano",
+            "Najde termín",
+            "Pošle pozvánky",
+            "Vyžádá zpětnou vazbu",
+            "Fáze nabídky"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Hledá přes noc",
+          "text": "Portály a vaše vlastní databáze se čtou každou noc pro každou otevřenou pozici. Co sedí, je ohodnoceno a čeká ráno.",
+          "demo": {
+            "source": "Portály + databáze · 6 otevřených pozic",
+            "query": "Senior QS, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 let praxe, výpověď 4 týdny",
+              "M. Lindqvist · senior QS, smlouva na určito",
+              "A. Byrne · QS, stěhuje se do Manchesteru"
+            ],
+            "chip": "10 na užším výběru pro Dana"
+          }
+        },
+        {
+          "title": "Vede první pohovor",
+          "text": "Vaše otázky, které položí agent, a odpovědi zapsané do kandidátova záznamu dřív, než konzultant zvedne telefon.",
+          "demo": {
+            "agents": [
+              "Hledá",
+              "Prověřuje",
+              "Rezervuje"
+            ],
+            "chip": "Prověřeno a rezervováno · jedno vlákno na kandidáta"
+          }
+        },
+        {
+          "title": "Rezervuje pohovor",
+          "text": "Agent najde termín, který vyhovuje oběma stranám, a pošle pozvánky, adresu a přípravné poznámky.",
+          "demo": {
+            "from": "Náborový manažer, Fairbank",
+            "ask": "Můžeme se tento týden podívat na J. Okafora?",
+            "slots": [
+              "Út 10:00",
+              "St 14:00",
+              "Čt 11:00",
+              "Pá 9:30"
+            ],
+            "chip": "Rezervováno čt 11:00 · obě strany pozvány"
+          }
+        }
+      ],
+      "together": {
+        "title": "Konzultanti umísťují; agenti hýbou procesem",
+        "text": "Kancelář a agenti sdílejí kanál na každou pozici. Agent přinese užší výběr a jeho důvody; konzultant vybere, koho zavolat, a řekne agentovi, na co příště dát pozor. Nabídky, sazby a všechno, čemu by se klient mohl bránit, dělají lidé.",
+        "points": [
+          "Konzultant schvaluje každý užší výběr i každou zprávu klientovi.",
+          "Agent se jednou naučí pravidla kanceláře a dodržuje je.",
+          "Kandidáti i klienti se vždy dovolají konzultanta, ne jen agenta."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Práce, kterou ateliér chce, je každý den zveřejněna na několika místech: na zakázkovém portálu obce, v seznamu výběrových řízení bytového družstva, v tiskové zprávě velké firmy o novém areálu. Nikdo v ateliéru o osmi lidech nemá hodiny na to, aby je přečetl všechny, takže se ateliér o zakázce dozví, až ji vyhraje konkurence.",
+        "Řekněte výzkumnému agentovi, co má sledovat — třeba všechny samosprávy ve Velké Británii a 500 největších firem — a seznam si sestaví sám: najde každou samosprávu a její zakázkový portál, rozdělí je podle regionů a prochází je podle plánu, který nastavíte. Čte oznámení firem, zda v nich není něco, co bude potřebovat architekta. Když něco sedí, agent přečte zadání, porovná ho s vaším portfoliem a připraví vyjádření zájmu. Vy přijdete ke čtyřem návrhům, přečtete si je a schválíte ty, které stojí za nabídku."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Zakázky",
+          "title": "Každý portál samosprávy, který jste zadali, přečten každou noc.",
+          "summary": "Zadejte všechny samosprávy v zemi a agent je všechny najde, zmapuje portál každé z nich, přes noc je přečte a nechá si ty, které ateliéru sedí.",
+          "stages": [
+            "Hlídá každou obec",
+            "Čte zadání",
+            "Ověří shodu",
+            "Připraví nabídku",
+            "Na vašem stole v 8:00"
+          ]
+        },
+        "companies": {
+          "label": "Velcí klienti",
+          "title": "Když velká firma plánuje stavbu, dozvíte se to první.",
+          "summary": "Nové sídlo, rozšíření továrny, řetězec obchodů: agent čte oznámení a žádosti o stavební povolení a připraví první oslovení.",
+          "stages": [
+            "Firma oznámí",
+            "Čte plány",
+            "Připraví oslovení",
+            "Schválíte",
+            "Schůzka domluvena"
+          ]
+        },
+        "bid": {
+          "label": "Nabídka",
+          "title": "Návrh nabídky je připraven z vaší vlastní dřívější práce.",
+          "summary": "Agent píše z vašeho portfolia, honorářových tabulek a dokumentů. Vaši architekti upraví koncepční část; agent vyřídí formuláře, termíny a podání.",
+          "stages": [
+            "Vyberete zakázku",
+            "Připraví z vašich podkladů",
+            "Architekti upraví",
+            "Partner schválí",
+            "Podáno včas"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Čte portály přes noc",
+          "text": "Každá samospráva na seznamu, který pro vás agent sestavil, podle plánu, který nastavíte. Co najde, se porovná s vaším portfoliem, než to uvidíte.",
+          "demo": {
+            "source": "Portály samospráv · sledováno 317",
+            "query": "architektonické služby",
+            "found": [
+              "Leeds CC · rozšíření základní školy",
+              "Bristol CC · rekonstrukce knihovny",
+              "Kent CC · rámcová smlouva na 40 domů"
+            ],
+            "chip": "4 návrhy připraveny na 8:00"
+          }
+        },
+        {
+          "title": "Nabídky připravené pro vaše ano",
+          "text": "Každý návrh čeká na partnera. Přečtete si ho u kávy a schválíte ho, vrátíte s poznámkami, nebo zahodíte.",
+          "demo": {
+            "ask": "Odeslat nabídku: rekonstrukce knihovny v Bristolu, honorář 48 tis. £",
+            "chip": "Schválil Marek · odesláno 9:12"
+          }
+        },
+        {
+          "title": "Nikdy nezmešká termín",
+          "text": "Každá živá nabídka je na nástěnce s termínem. Agent připomíná dokumenty, které od vašeho týmu ještě potřebuje, v kanálu.",
+          "demo": {
+            "when": "Každé ráno · 7:30",
+            "chores": [
+              "Bristol: zbývá 6 dní, chybí 2 dokumenty",
+              "Kent, rámcová smlouva: dotazy zodpovězeny",
+              "Leeds: odesláno, čeká se na výsledek"
+            ],
+            "chip": "Nástěnka aktualizována · upozorněni 2 lidé"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agenti najdou zakázky; architekti rozhodnou, o co usilovat",
+        "text": "Které nabídky podat, je rozhovor mezi partnery a agenty, v kanálu, každé ráno. Agent přinese užší výběr a důvody; partneři vyberou. Návrhové řešení zůstává na architektech; formuláře, termíny a dohánění patří agentům.",
+        "points": [
+          "Partner schválí každou nabídku, než se podá.",
+          "Architekti upravují návrh ve stejném vlákně, ve kterém ho agent připravil.",
+          "Agent vysvětlí, proč zařadil zakázku do výběru, a poučí se z toho, co vyřadíte."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Stavební firma přichází o zakázky na dvou místech: o výběrová řízení, která nikdy neviděla, a o nabídky, které odešly o týden pozdě, protože kalkulant byl na stavbě. Pak přichází o dobrou vůli, když musí klient volat a ptát se, proč nepřišel štukatér.",
+        "Řekněte agentům Nessie, které zakázkové portály a bytová družstva mají sledovat v oblastech, kde pracujete; přečtou každou poptávku, která dorazí do schránky firmy, a připraví nabídku z vašeho vlastního ceníku. Během zakázky převedou zprávu stavbyvedoucího v kanálu na aktualizaci, kterou klient dostane textem, a objednají materiál dřív, než nákladní auto musí čekat."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Zakázky",
+          "title": "Každou veřejnou zakázku ve vašem okolí najdete v den, kdy je vypsaná.",
+          "summary": "Obce, bytová družstva a školy zveřejňují své práce. Agent je všechny přečte a nechá si ty, které vaše firma zvládne.",
+          "stages": [
+            "Hlídá portály",
+            "Čte zadání",
+            "Ověří kapacitu",
+            "Připraví nabídku",
+            "Rozhodnete vy"
+          ]
+        },
+        "quotes": {
+          "label": "Nabídky",
+          "title": "Nabídka je připravena z vašeho ceníku ještě tentýž den.",
+          "summary": "Majitel domu napíše e-mail o přístavbě. Agent se zeptá na otázky, které vždy kladete, připraví nabídku z vašich sazeb a kalkulant ji zkontroluje.",
+          "stages": [
+            "Dorazí poptávka",
+            "Ptá se na vaše otázky",
+            "Připraví z ceníku",
+            "Kalkulant schválí",
+            "Nabídka odeslána"
+          ]
+        },
+        "site": {
+          "label": "Na stavbě",
+          "title": "Klient se to dozví dřív, než se musí ptát.",
+          "summary": "Stavbyvedoucí napíše do kanálu zakázky „štukatér se přesunul na čtvrtek“. Agent o tom informuje klienta textem a přesune dodávku.",
+          "stages": [
+            "Stavbyvedoucí píše",
+            "Informuje klienta",
+            "Přesune dodávku",
+            "V rámci vašich pravidel",
+            "Nikdo nemusí volat"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Najde zakázky, které můžete vyhrát",
+          "text": "Agent čte každý portál ve vašem okolí a vyřadí to, co neuděláte: příliš daleko, příliš velké, špatný obor.",
+          "demo": {
+            "source": "Zakázky · do 64 km",
+            "query": "stavební práce",
+            "found": [
+              "Bytové družstvo · 12 rekonstrukcí kuchyní",
+              "Obec · střecha sálu",
+              "Školní nadace · blok učeben"
+            ],
+            "chip": "3 sedí · nabídky připraveny pro šéfa"
+          }
+        },
+        {
+          "title": "Udržuje klienta v obraze",
+          "text": "Jedna věta od stavbyvedoucího se stane jednou textovou zprávou klientovi, v hlasu firmy, s novým termínem.",
+          "demo": {
+            "channel": "job-17-oakfield",
+            "members": "4 lidé · 1 agent",
+            "person": "Gary Holt",
+            "agent": "Kancelář",
+            "ask": "Štukatér je teď ve čtvrtek, ne v úterý — říct to klientce?",
+            "reply": "Řekl jsem paní Patelové textem. Čtvrtek jí vyhovuje. Dodávku sádrokartonu jsme přesunuli na středu.",
+            "chip": "Klientka informována · dodávka přesunuta"
+          }
+        },
+        {
+          "title": "Objedná dřív, než nákladní auto čeká",
+          "text": "Přihlášen do vašeho účtu u dodavatele vidí, co potřebuje další fáze, a zeptá se vás, než objedná.",
+          "demo": {
+            "system": "Dodavatel · zakázka Oakfield",
+            "ask": "Sádrokarton dojde před čtvrtkem — objednat 40 desek na středu?",
+            "chip": "Objednávku schválil Gary · středa 7:00",
+            "items": [
+              "Sádrokarton",
+              "Izolace",
+              "Upevňovací prvky"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Stavba řídí práci; agenti řídí papírování",
+        "text": "Stavbyvedoucí, kalkulant a agenti sdílejí jeden kanál na zakázku. Nabídka odejde, až ji kalkulant schválí; nabídka do výběrového řízení až na pokyn šéfa. Agent se jednou naučí vaše sazby a pravidla a bude je dodržovat.",
+        "points": [
+          "Kalkulant schvaluje každou nabídku; šéf každou nabídku do výběrového řízení.",
+          "Informace pro klienta vycházejí z toho, co stavbyvedoucí skutečně napsal.",
+          "Materiál se objedná se souhlasem člověka, z vašeho vlastního účtu u dodavatele."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "Den realitní kanceláře tvoří dotazy: portál pošle čtyřicet, telefon zvoní, každý chce prohlídku a každá prohlídka potřebuje navazující zprávu. Makléři, kteří by měli uzavírat prodeje, tráví odpoledne přesouváním čtvrtků.",
+        "Agenti Nessie odpoví na každý dotaz z inzerátu a z vašich poznámek, zapíšou prohlídku do kalendáře, pošlou připomínku a po ní se zeptají na otázku, kterou byste položili vy. Prodávající dostane týdenní zprávu, aniž ji kdokoli píše. Vaši makléři mluví s kupci, kteří jsou připraveni."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Dotazy",
+          "title": "Čtyřicet dotazů z portálu zodpovězeno, než se kancelář otevře.",
+          "summary": "Každý dostane odpověď z inzerátu a výběr termínů prohlídek. Ty, které se rezervují, jsou v kalendáři do deváté.",
+          "stages": [
+            "Dotaz z portálu",
+            "Čte inzerát",
+            "Nabídne termíny prohlídek",
+            "V rámci vašich pravidel",
+            "Prohlídka rezervována"
+          ]
+        },
+        "followup": {
+          "label": "Navazování",
+          "title": "Každá prohlídka dostane navazující zprávu druhý den ráno.",
+          "summary": "Agent se zeptá, co si kupec myslí, odpověď zapíše do kupcova záznamu a makléři řekne, kteří kupci jsou zájemci.",
+          "stages": [
+            "Prohlídka proběhne",
+            "Ptá se druhý den ráno",
+            "Zapíše odpověď",
+            "Zájemce makléři",
+            "Nabídka podána"
+          ]
+        },
+        "vendors": {
+          "label": "Prodávající",
+          "title": "Páteční zpráva pro prodávajícího se napíše sama.",
+          "summary": "Prohlídky, zpětná vazba, zhlédnutí na portálu: agent připraví týdenní e-mail každému prodávajícímu z toho, co se stalo. Makléř ho schválí jedním klepnutím.",
+          "stages": [
+            "Pátek 16:00",
+            "Sbírá týden",
+            "Připraví pro každého",
+            "Schválíte",
+            "Prodávající informováni"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Rezervuje prohlídku z dotazu",
+          "text": "Kupec napíše přes portál ve 23:40. Agent odpoví z inzerátu a nabídne termíny, které si makléři nechávají volné.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Je 14 Elm Road ještě volný? Mohli bychom si ho prohlédnout tento týden?",
+            "slots": [
+              "St 17:30",
+              "Čt 12:00",
+              "Čt 18:00",
+              "So 10:30"
+            ],
+            "chip": "Rezervováno čt 18:00 · připomínka nastavena"
+          }
+        },
+        {
+          "title": "Ozve se druhý den ráno",
+          "text": "Textová zpráva druhý den ráno, v hlasu kanceláře. Odpověď se zapíše do kupcova záznamu a makléř vidí, kdo je zájemce.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Moc se nám to líbilo. Vzali by to o 5 tis. £ pod nabídkovou cenou?",
+            "working": "Zapisuji zpětnou vazbu a kontroluji poznámky prodávajícího…",
+            "checked": "Kupec označen jako zájemce · makléř upozorněn",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Rádi to slyšíme. Jo vám dnes zavolá ohledně nabídky.",
+            "chip": "Předáno Jo i s celou historií"
+          }
+        },
+        {
+          "title": "Píše týdenní zprávu prodávajícímu",
+          "text": "Každý pátek každý prodávající zjistí, co se stalo: prohlídky, zpětnou vazbu a zájem na portálu. Agent to připraví pro makléře ke schválení.",
+          "demo": {
+            "when": "Každý pátek · 16:00",
+            "chores": [
+              "14 Elm Road: 3 prohlídky, 1 zájemce",
+              "7 Mill Lane: doporučeno přehodnotit cenu",
+              "Byt 2, The Maltings: nabídka čeká"
+            ],
+            "chip": "18 zpráv prodávajícím připraveno ke schválení"
+          }
+        }
+      ],
+      "together": {
+        "title": "Makléři uzavírají; agenti vedou diář",
+        "text": "Tým a agenti sdílejí jeden kanál na každou nemovitost. Agent rezervuje, připomíná a navazuje; makléř volá, až je kupec připraven. Nabídky, změny cen a cokoli, čemu by se prodávající bránil, odejdou jen tehdy, když to řekne člověk.",
+        "points": [
+          "Makléř schvaluje každou zprávu prodávajícímu i každý rozhovor o ceně.",
+          "Zájemce se předá člověku i s celou historií.",
+          "Pronajímatelé i prodávající se vždy mohou zeptat na člověka a dostanou ho."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "Nejlepší zákazníci obchodu jsou ti, kdo už nakupují. Chtějí vědět, kdy přijde nová sezóna, kdy je zpátky jejich velikost, kdy je tu věc, na kterou se ptali. Říct jim to zabere člověku den v týdnu, takže se to nestane.",
+        "Agenti Nessie jsou přihlášeni do vašeho skladového systému a CRM. Když zboží dorazí, řeknou to zákazníkům, kteří se ptali, přes WhatsApp, SMS nebo e-mail, v jejich jazyce. Odpovídají na „kde je moje objednávka“ z objednávkového systému, vedou měsíční kampaň, kterou tým schválí, a odpovídají na komentáře pod vašimi příspěvky na sociálních sítích vaším hlasem."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Nové zboží",
+          "title": "Zboží dorazí a správní zákazníci se to dozví.",
+          "summary": "Čtyřicet lidí se ptalo na zimní kabát. Až bude na regálu, odejde čtyřicet zpráv, každá v jazyce zákazníka, každá nejdřív schválená vámi.",
+          "stages": [
+            "Dodávka přijata",
+            "Najde, kdo se ptal",
+            "Připraví zprávu",
+            "Schválíte",
+            "Zákazníci informováni"
+          ]
+        },
+        "support": {
+          "label": "Podpora",
+          "title": "„Kde je moje objednávka?“ zodpovězeno z objednávky samotné.",
+          "summary": "Agent čte objednávku, sledování zásilky i vaše podmínky vrácení a odpoví. Vrácení peněz počká na člověka.",
+          "stages": [
+            "Zákazník napíše",
+            "Čte objednávku",
+            "Zkontroluje vaše podmínky",
+            "V rámci vašich pravidel",
+            "Zodpovězeno"
+          ]
+        },
+        "campaign": {
+          "label": "Kampaně",
+          "title": "Měsíční kampaň se připraví sama, bez stresu.",
+          "summary": "Agent připraví e-mail a příspěvky z toho, co je nové a co se prodalo. Tým upraví a schválí; agent odešle a vyhodnotí.",
+          "stages": [
+            "Začíná měsíc",
+            "Připraví e-mail a příspěvky",
+            "Tým upraví",
+            "Schválíte",
+            "Odesláno a změřeno"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Řekne stálým zákazníkům, co je k dispozici",
+          "text": "Jedna zpráva o dodávce, poslaná zákazníkům, kteří o ni stáli, každému v jeho jazyce, na kanálu, který preferuje.",
+          "demo": {
+            "channel": "WhatsApp · 40 zákazníků, kteří se ptali",
+            "message": "Vlněný kabát je zpět ve všech velikostech. Máme vám ho podržet?",
+            "languages": [
+              "angličtina",
+              "polština",
+              "portugalština"
+            ],
+            "chip": "Odesláno 40 · podrženo 12 · prodáno 9"
+          }
+        },
+        {
+          "title": "Podporu řeší z objednávky",
+          "text": "Přečte objednávku i sledování zásilky a řekne zákazníkovi, co vidí. Vrácení peněz se připraví a počká na vaše ano.",
+          "demo": {
+            "ask": "Vrácení 64,00 € za objednávku #2210 (vráceno, přijato)",
+            "chip": "Schválila Nina · vrácení odesláno"
+          }
+        },
+        {
+          "title": "Udržuje sociální účet v chodu",
+          "text": "Zveřejňuje, co jste schválili, a odpovídá na komentáře pod tím, jak ho naučíte.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "Vlněné kabáty jsou zpět. Všechny velikosti, v obchodě i online.",
+            "person": "Ola Nowak",
+            "comment": "Máte to v zelené, velikost 12?",
+            "reply": "Máme — dva kusy v zelené, velikost 12. Podržet vám ho do soboty?",
+            "chip": "Odpovězeno za 4 minuty · jeden podržen"
+          }
+        }
+      ],
+      "together": {
+        "title": "Prodejna a agenti sdílejí pult",
+        "text": "Personál a agenti spolu mluví ve stejných kanálech. Dotaz zákazníka, který potřebuje člověka, dostane člověka; zpráva čtyřiceti zákazníkům odejde až poté, co ji někdo z týmu schválí. Ceny, vrácení peněz a kampaně zůstávají na lidech.",
+        "points": [
+          "Každé hromadné oslovení zákazníků schválí člověk předem.",
+          "Vrácení peněz a změny cen čekají na vaše ano.",
+          "Zákazník, který chce člověka, je předán s celou konverzací."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "intro": "La majoria d'empreses fan servir programari més antic que les persones que l'utilitzen: un tauler d'administració, un sistema de reserves o una eina interna que funciona i que no es substituirà aquest any. Un empleat digital és un agent de Nessie que viu dins d'aquest programari. Enganxeu un fragment de codi a la pàgina i s'hi obrirà un xat al costat: l'assistent d'estil ChatGPT que el vostre equip voldria tenir en aquella eina, sense haver-la de reconstruir.",
+  "how": {
+    "title": "Com funciona",
+    "items": [
+      "<strong>Un sol fragment de codi.</strong> A Nessie Admin registreu l'adreça del lloc i copieu-ne l'script d'instal·lació. Afegiu aquest script a la vostra aplicació web o al tauler d'administració i el xat apareixerà a totes les pàgines.",
+      "<strong>Veu la pàgina on és la persona.</strong> L'agent llegeix el que hi ha a la pantalla —el formulari, la taula, els enllaços— i treballa amb els permisos que la persona té en aquell sistema. No obté més accés que ella.",
+      "<strong>Fa coses.</strong> Amb el permís de la persona, emplena el formulari, segueix l'enllaç i fa servir els controls: una tasca de vint clics es converteix en una sola frase.",
+      "<strong>Recorda com fer-les.</strong> Un administrador li pot ensenyar des del xat un procediment reutilitzable: com es tramita un reemborsament en aquest sistema o com es canvia una reserva. El procediment es revisa abans de desar-lo i se n'elimina qualsevol dada específica d'una persona o d'un client.",
+      "<strong>Només cal corregir-lo una vegada.</strong> Digueu-li què no us ha agradat i no tornarà a passar."
+    ],
+    "demo": {
+      "channel": "El vostre sistema de reserves · assistent de pàgina",
+      "members": "1 persona · 1 agent",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "canvia la reserva de la sala Pharaoh de la família Tanaka a diumenge a les 16:00",
+      "reply": "Fet: canviada a diumenge a les 16:00 i el correu de confirmació espera la teva aprovació.",
+      "chip": "Tres pantalles, una frase"
+    }
+  },
+  "team": {
+    "title": "Treballa amb tot el vostre equip, no en lloc seu",
+    "text": "Un empleat digital és membre del mateix equip de Nessie que les vostres persones i els altres agents. El que aprèn sobre un procediment del vostre tauler d'administració també està disponible per a l'agent d'assistència que respon un correu i per a l'agent de vendes que actualitza el CRM. Participa en canals, se li poden fer peticions en un fil i la persona que utilitza l'eina manté el control de totes les accions que fa en nom seu."
+  },
+  "suite": {
+    "title": "Part d'un conjunt",
+    "text": "Els empleats digitals conviuen amb la resta de Nessie: el <crm>CRM i els canals de clients</crm>, el <sales>departament de vendes</sales> i els agents amb adreça electrònica i número de telèfon propis. L'agent d'un restaurant comprova les existències al sistema d'inventari i pregunta dimecres si ha de fer la comanda; el d'una clínica reserva hores al sistema d'agenda que se li ha assignat. Consulteu les pàgines de <restaurant>restaurants</restaurant>, <clinic>clíniques</clinic> i <estateAgents>agències immobiliàries</estateAgents>."
+  },
+  "start": {
+    "title": "Primers passos",
+    "text": "Les persones inicien sessió amb UnlikeOtherAI dins del xat i trien l'equip que paga la inferència, d'acord amb les regles de models i crèdits d'aquell equip. La configuració tècnica —l'origen exacte, l'script i el panell d'ajuda que fa servir la mateixa integració— es troba a la pàgina de <siteAgents>configuració d'agents del lloc</siteAgents>.",
+    "setUp": "Configura un empleat digital",
+    "talk": "Parlem-ne primer"
+  }
+}

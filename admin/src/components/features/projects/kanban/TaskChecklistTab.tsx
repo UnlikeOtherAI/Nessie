@@ -1,278 +1,148 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Skeleton } from '../../../primitives/Skeleton'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
-import type { AgentTodoTemplateRecord } from '@nessie/schemas'
-import { MessageMarkdown } from '../../channels/MessageMarkdown'
-import { useAgents } from '../../../../facades/agents/queries'
-import { agentTodoKeys } from '../../../../facades/agent-todos/keys'
-import {
-  useApplyTaskChecklist,
-  useTaskChecklist,
-  useUpdateTaskChecklistStep,
-} from '../../../../facades/tasks/hooks'
-import { useApiClient } from '../../../../providers/ApiClientProvider'
+import type { EditTaskChecklistBody, TaskChecklistRecord } from '@nessie/schemas'
+import { useCreateTaskChecklist, useEditTaskChecklist, useTaskChecklist } from '../../../../facades/tasks/checklists'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { draftKey, useDraft } from '../../../../navigation/useDraft'
+import { useAutosave } from '../../../../hooks/useAutosave'
+import { draftKey, useDraft } from '../../../../hooks/useDraft'
 import { Notice } from '../../../primitives/Notice'
 import { EmptyState } from '../../../shared/EmptyState'
 import { FormField } from '../../../shared/FormField'
-import { Select, Textarea } from '../../../shared/FormControls'
+import { Input } from '../../../shared/FormControls'
+import { SaveStatus } from '../../../shared/SaveStatus'
+import { TaskChecklistStep, type ChecklistStepText } from './TaskChecklistStep'
 
-type TemplateChoice = {
-  agentId: string
-  agentName: string
-  template: AgentTodoTemplateRecord
+// Key the editor by task so pending saves/status never leak into the next dialog.
+export const TaskChecklistTab = ({ taskId, readOnly = false }: { taskId: string; readOnly?: boolean }) =>
+  <ChecklistEditor key={taskId} readOnly={readOnly} taskId={taskId} />
+
+/** One write to the checklist, named so a later write of the same thing replaces it in the queue. */
+type ChecklistWrite = () => Promise<unknown>
+
+/** The stored text a typed field stands for: `title`, or `step:<key>:<field>`. */
+const storedText = (checklist: TaskChecklistRecord | null | undefined, key: string): string | undefined => {
+  if (!checklist) return undefined
+  if (key === 'title') return checklist.title
+  const [, stepKey, field] = key.split(':') as [string, string, ChecklistStepText]
+  const step = checklist.steps.find((entry) => entry.key === stepKey)
+  return step ? step[field] ?? '' : undefined
 }
 
-export const TaskChecklistTab = ({ taskId, readOnly = false }: { taskId: string; readOnly?: boolean }) => {
+/**
+ * A ticket's checklist. Creating it, adding a step and removing the empty
+ * checklist are buttons, because each makes or ends something; everything
+ * else saves as it changes — a tick or a move when it is pressed, a title,
+ * a step's wording or its result when typing rests or the field is left — and
+ * the tab says how that went on one line.
+ */
+const ChecklistEditor = ({ taskId, readOnly }: { taskId: string; readOnly: boolean }) => {
   const { t } = useTranslation('projects')
-  const apiClient = useApiClient()
-  const { data: agents = [] } = useAgents()
   const checklist = useTaskChecklist(taskId)
-  const apply = useApplyTaskChecklist()
-  const updateStep = useUpdateTaskChecklistStep()
-  const [choice, setChoice] = useState('')
-  const resultsDraft = useDraft<Record<string, string>>(draftKey('task-checklist', taskId), {
-    initial: {},
-  })
-  const [applyError, setApplyError] = useState<string | null>(null)
-  const [pendingStepKeys, setPendingStepKeys] = useState<ReadonlySet<string>>(new Set())
-  const [saveStatus, setSaveStatus] = useState<Record<string, string>>({})
-  const [stepErrors, setStepErrors] = useState<Record<string, string>>({})
-  const activeTaskId = useRef(taskId)
-  const pendingStepKeysRef = useRef<ReadonlySet<string>>(new Set())
-  const resultsRef = useRef(resultsDraft.draft)
-  activeTaskId.current = taskId
-  resultsRef.current = resultsDraft.draft
+  const create = useCreateTaskChecklist()
+  const update = useEditTaskChecklist()
+  // Words for what does not exist yet: the checklist's first title and the next step.
+  const creation = useDraft<Record<string, string>>(draftKey('task-checklist', taskId), { initial: {} })
+  // What is being typed into what exists, until the stored text catches up with it.
+  const [typed, setTyped] = useState<Record<string, string>>({})
+  const [error, setError] = useState<string | null>(null)
+  const writes = useAutosave<Record<string, ChecklistWrite>>(async (patch) => {
+    for (const write of Object.values(patch)) await write()
+  }, (_patch, cause) => setError(formErrorMessage(cause, t('checklist.saveError'))))
+  const { flush, save, saveAfterRest } = writes
+  const data = checklist.data
 
-  // Step keys are version-local, so a result typed for one task must never
-  // appear after the dialog moves to a second task with the same template.
   useEffect(() => {
-    setChoice('')
-    setApplyError(null)
-    pendingStepKeysRef.current = new Set()
-    setPendingStepKeys(pendingStepKeysRef.current)
-    setSaveStatus({})
-    setStepErrors({})
-  }, [taskId])
+    setTyped((current) => {
+      const caughtUp = Object.keys(current).filter((key) => storedText(data, key) === current[key])
+      if (caughtUp.length === 0) return current
+      const next = { ...current }
+      for (const key of caughtUp) delete next[key]
+      return next
+    })
+  }, [data])
 
-  const templates = useQuery<TemplateChoice[]>({
-    enabled: !readOnly && agents.length > 0,
-    queryFn: async () => {
-      const choices = await Promise.all(
-        agents
-          .filter((agent) => agent.todosEnabled)
-          .map(async (agent) => {
-            const agentTemplates = await apiClient.get<AgentTodoTemplateRecord[]>(
-              `/api/v1/agents/${agent.id}/todo-templates`,
-            )
-            return agentTemplates
-              .filter((template) => template.status === 'active')
-              .map((template) => ({ agentId: agent.id, agentName: agent.name, template }))
-          }),
-      )
-      return choices.flat()
-    },
-    queryKey: agentTodoKeys.templateChoices(agents.map((agent) => agent.id)),
+  const edit = (change: EditTaskChecklistBody) => update.mutateAsync({ taskId, change })
+  const text = (key: string) => typed[key] ?? storedText(data, key) ?? ''
+  const type = (key: string, value: string, write: ChecklistWrite | null) => {
+    setTyped((current) => ({ ...current, [key]: value }))
+    // An emptied title is held: it is never sent, and the field says why. A
+    // no-op takes its place in the queue, so an earlier word is not sent either.
+    saveAfterRest({ [key]: write ?? (async () => undefined) })
+  }
+  const act = (key: string, write: ChecklistWrite) => {
+    setError(null)
+    save({ [key]: write })
+  }
+  const busy = create.isPending || writes.state === 'saving'
+  const creationTitle = creation.draft.title ?? ''
+  const newStep = creation.draft.newStep ?? ''
+  const setCreation = (key: 'newStep' | 'title', value: string) =>
+    creation.setDraft((draft) => ({ ...draft, [key]: value }))
+  const clearCreation = (key: 'newStep' | 'title', sent: string) => creation.setDraft((draft) => {
+    if (draft[key] !== sent) return draft
+    const next = { ...draft }; delete next[key]; return next
   })
-  const selected = useMemo(
-    () => templates.data?.find((item) => `${item.agentId}:${item.template.id}` === choice),
-    [choice, templates.data],
-  )
 
-  if (checklist.isLoading) {
-    return <p className="text-sm text-[color:var(--tx2)]">{t('checklist.loading')}</p>
-  }
-  if (checklist.isError) {
-    return <Notice tone="danger">{t('checklist.loadError')}</Notice>
-  }
-  if (!checklist.data && readOnly) return <EmptyState>{t('checklist.empty')}</EmptyState>
-  if (!checklist.data) {
-    return (
-      <section className="grid gap-4">
-        <EmptyState>{t('checklist.empty')}</EmptyState>
-        {templates.isError || applyError ? (
-          <Notice tone="danger">
-            {applyError ?? t('checklist.applyError')}
-          </Notice>
-        ) : null}
-        <FormField label={t('checklist.applyReusable')}>
-          <Select
-            aria-label={t('checklist.template')}
-            onChange={(event) => setChoice(event.target.value)}
-            value={choice}
-          >
-            <option value="">{t('checklist.chooseTemplate')}</option>
-            {templates.data?.map((item) => (
-              <option
-                key={`${item.agentId}:${item.template.id}`}
-                value={`${item.agentId}:${item.template.id}`}
-              >
-                {item.agentName} — {item.template.name}
-              </option>
-            ))}
-          </Select>
-        </FormField>
-        <div className="flex items-center justify-between gap-3">
-          <Link
-            className="text-sm underline"
-            to={selected ? `/admin/agents/${selected.agentId}?tab=activity` : '/admin/agents'}
-          >
-            {t('checklist.manageTemplates')}
-          </Link>
-          <button
-            className="admin-button admin-button-primary"
-            disabled={!selected || apply.isPending}
-            onClick={() => {
-              if (!selected) return
-              setApplyError(null)
-              void (async () => {
-                try {
-                  await apply.mutateAsync({
-                    agentId: selected.agentId,
-                    taskId,
-                    templateId: selected.template.id,
-                  })
-                } catch (cause) {
-                  if (activeTaskId.current === taskId) {
-                    setApplyError(formErrorMessage(cause, t('checklist.applyError')))
-                  }
-                }
-              })()
-            }}
-            type="button"
-          >
-            {t('checklist.apply')}
-          </button>
-        </div>
-      </section>
-    )
-  }
-
-  return (
-    <section className="grid gap-4" data-testid="task-checklist">
-      <h3 className="text-sm font-semibold text-[color:var(--tx)]">{checklist.data.title}</h3>
-      {checklist.data.steps.map((step) => {
-        const result = (readOnly ? step.result : resultsDraft.draft[step.key] ?? step.result) ?? ''
-        const pending = pendingStepKeys.has(step.key)
-        const save = (completed = Boolean(step.completedAt)) => {
-          if (readOnly || pendingStepKeysRef.current.has(step.key)) return
-
-          const savedResult = result
-          const nextPending = new Set(pendingStepKeysRef.current).add(step.key)
-          pendingStepKeysRef.current = nextPending
-          setPendingStepKeys(nextPending)
-          setStepErrors((current) => {
-            const next = { ...current }
-            delete next[step.key]
-            return next
-          })
-          setSaveStatus((current) => {
-            const next = { ...current }
-            delete next[step.key]
-            return next
-          })
-
-          void (async () => {
-            try {
-              await updateStep.mutateAsync({
-                completed,
-                result: savedResult || null,
-                stepKey: step.key,
-                taskId,
-              })
-              if (activeTaskId.current !== taskId) return
-
-              // A save only removes the exact value it sent. If the person
-              // kept typing while it was in flight, their newer draft remains.
-              if (resultsRef.current[step.key] === savedResult) {
-                resultsDraft.setDraft((current) => {
-                  const next = { ...current }
-                  delete next[step.key]
-                  resultsRef.current = next
-                  return next
-                })
-                setSaveStatus((current) => ({ ...current, [step.key]: t('checklist.saved') }))
-              } else {
-                setSaveStatus((current) => ({
-                  ...current,
-                  [step.key]: t('checklist.savedEarlier'),
-                }))
-              }
-            } catch (cause) {
-              if (activeTaskId.current === taskId) {
-                setStepErrors((current) => ({
-                  ...current,
-                  [step.key]: formErrorMessage(cause, t('checklist.saveError')),
-                }))
-              }
-            } finally {
-              if (activeTaskId.current !== taskId) return
-              const next = new Set(pendingStepKeysRef.current)
-              next.delete(step.key)
-              pendingStepKeysRef.current = next
-              setPendingStepKeys(next)
-            }
-          })()
-        }
-
-        return (
-          <div className="grid gap-2 border-b border-[color:var(--sep)] pb-4" key={step.id}>
-            <label className="flex gap-2 text-sm">
-              <input
-                aria-label={t('checklist.completeStep', { title: step.title })}
-                checked={Boolean(step.completedAt)}
-                className="mt-0.5 h-4 w-4 flex-none accent-[color:var(--accent)]"
-                disabled={readOnly || pending}
-                onChange={(event) => save(event.target.checked)}
-                type="checkbox"
-              />
-              <span>
-                <strong>{step.title}</strong>
-                <MessageMarkdown renderInlineText={(text) => text}>
-                  {step.instructions}
-                </MessageMarkdown>
-              </span>
-            </label>
-            <Textarea
-              aria-label={t('checklist.resultFor', { title: step.title })}
-              onChange={(event) => {
-                resultsDraft.setDraft((current) => {
-                  const next = { ...current, [step.key]: event.target.value }
-                  resultsRef.current = next
-                  return next
-                })
-                setSaveStatus((current) => {
-                  const next = { ...current }
-                  delete next[step.key]
-                  return next
-                })
-              }}
-              placeholder={t('checklist.resultPlaceholder')}
-              readOnly={readOnly}
-              rows={2}
-              value={result}
-            />
-            {!readOnly ? <div>
-              <button
-                className="admin-button"
-                disabled={readOnly || pending}
-                onClick={() => save()}
-                type="button"
-              >
-                {pending ? t('checklist.saving') : t('checklist.saveResult')}
-              </button>
-            </div> : null}
-            {saveStatus[step.key] ? (
-              <p className="text-sm text-[color:var(--tx2)]" role="status">
-                {saveStatus[step.key]}
-              </p>
-            ) : null}
-            {stepErrors[step.key] ? <Notice tone="danger">{stepErrors[step.key]}</Notice> : null}
-          </div>
-        )
-      })}
-    </section>
-  )
+  if (checklist.isLoading) return <Skeleton label={t('checklist.loading')} variant="list" />
+  if (checklist.isError) return <Notice tone="danger">{t('checklist.loadError')}</Notice>
+  if (!data && readOnly) return <EmptyState>{t('checklist.empty')}</EmptyState>
+  const title = data ? text('title') : creationTitle
+  return <section className="grid gap-4" data-testid="task-checklist">
+    {!data ? <EmptyState>{t('checklist.empty')}</EmptyState> : null}
+    {readOnly ? <h3 className="text-sm font-semibold text-[color:var(--tx)]">{data?.title}</h3>
+      : <FormField error={data && !title.trim() ? t('checklist.titleRequired') : undefined}
+        label={t('checklist.title')}>
+        <Input aria-label={t('checklist.title')} maxLength={500}
+          onBlur={data ? flush : undefined}
+          onChange={(event) => {
+            const value = event.target.value
+            if (!data) return setCreation('title', value)
+            type('title', value, value.trim() ? () => edit({ action: 'rename', title: value }) : null)
+          }}
+          onKeyDown={(event) => { if (event.key === 'Enter' && data) flush() }}
+          value={title} />
+      </FormField>}
+    {!readOnly && !data ? <div><button className="admin-button admin-button-primary"
+      disabled={busy || !title.trim()}
+      onClick={() => {
+        setError(null)
+        void create.mutateAsync({ taskId, title, steps: [] })
+          .then(() => clearCreation('title', title))
+          .catch((cause: unknown) => setError(formErrorMessage(cause, t('checklist.saveError'))))
+      }} type="button">{t('checklist.create')}</button></div> : null}
+    {data?.steps.map((step, index, steps) => <TaskChecklistStep
+      first={index === 0} key={step.id} last={index === steps.length - 1}
+      onCommit={flush}
+      onComplete={(completed) => act(`complete:${step.key}`,
+        () => edit({ action: 'update', completed, stepKey: step.key }))}
+      onMove={(direction) => {
+        const keys = steps.map((entry) => entry.key)
+        ;[keys[index], keys[index + direction]] = [keys[index + direction]!, keys[index]!]
+        act('order', () => edit({ action: 'reorder', stepKeys: keys }))
+      }}
+      onRemove={() => act(`remove:${step.key}`, () => edit({ action: 'remove', stepKey: step.key }))}
+      onType={(field, value) => type(`step:${step.key}:${field}`, value,
+        field === 'title' && !value.trim() ? null
+          : () => edit({ action: 'update', stepKey: step.key,
+            ...(field === 'title' ? { title: value } : field === 'instructions' ? { instructions: value }
+              : { result: value || null }) }))}
+      pending={busy} readOnly={readOnly} step={step}
+      text={(field) => text(`step:${step.key}:${field}`)} />)}
+    {data && !readOnly ? <div className="grid gap-2">
+      <FormField label={t('checklist.newStep')}><Input aria-label={t('checklist.newStep')} maxLength={500}
+        onChange={(event) => setCreation('newStep', event.target.value)} value={newStep} /></FormField>
+      <div className="flex flex-wrap gap-2">
+        <button className="admin-button" disabled={busy || !newStep.trim() || data.steps.length >= 200}
+          onClick={() => act('add', async () => {
+            await edit({ action: 'add', instructions: '', title: newStep })
+            clearCreation('newStep', newStep)
+          })} type="button">{t('checklist.addStep')}</button>
+        {data.steps.length === 0 ? <button className="admin-button" disabled={busy}
+          onClick={() => act('delete', () => edit({ action: 'delete' }))}
+          type="button">{t('checklist.removeChecklist')}</button> : null}
+      </div>
+    </div> : null}
+    {readOnly ? null : <SaveStatus error={error} onRetry={writes.retry} state={writes.state} />}
+  </section>
 }

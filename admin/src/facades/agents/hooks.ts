@@ -3,6 +3,7 @@ export { patchAgentStatusRecord } from './realtime-snapshot'
 export type { AgentConversationPage, AgentConversationPages } from './queries'
 export {
   useAgentActivity,
+  useAgentDetail,
   useAgentAvailability,
   useAgentChildren,
   useAgentConversations,
@@ -10,6 +11,7 @@ export {
   useAgentDocuments,
   useAgentModelOptions,
   useAgents,
+  useAgentList,
   useAgentStatus,
   useChannelPlaceableAgents,
   useLatestAgentConversation,

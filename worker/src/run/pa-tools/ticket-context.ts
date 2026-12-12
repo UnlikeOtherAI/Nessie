@@ -1,11 +1,22 @@
+import { readPublicationTeamAudience, publicationAudienceCanReadAgent, publicationTeamCanReadAgent,
+  type PublicationReader } from './publication-audience.js'
+import { privateTicketAuthorityFor } from './private-ticket-authority.js'
+import { isAdminRole } from '@nessie/schemas'
+
+import { Prisma } from '@prisma/client'
+import { channelInTeamSql } from '@nessie/db'
 import type { ProjectTaskRecord } from '@nessie/team-admin'
-import { getProjectTask, isAgentAccessibleToActor, isProjectAccessibleToUser } from '@nessie/team-admin'
+import { assertConsumedTicketPublication, assertTicketPublicationInvocationBasis,
+  getProjectTask, isProjectAccessibleToUser } from '@nessie/team-admin'
 import { canUserReadRunDerivedRecord, runCarriesDisclosureBasis } from '@nessie/runtime'
 import { z } from 'zod'
 
+import type { BasisScope } from '../execute/disclosure-basis.js'
+import { assertWriteReleasable } from '../execute/requester-authority.js'
 import { isTicketWorkRun, TICKET_WORK_HOST_OUTPUT_REFUSAL } from '../execute/ticket-work-setup.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import type { TicketMember } from './ticket-member.js'
+import { resolveRunTeamId } from './access.js'
 
 /**
  * What every ticket tool needs before and after it touches a ticket: the
@@ -46,6 +57,9 @@ export const ticketProjectIdFor = (
   projectId: string | undefined,
 ): string => {
   if (projectId) return projectId
+  if (isTicketWorkRun(context.actorContext) && context.actorContext.tenant.projectId) {
+    return context.actorContext.tenant.projectId
+  }
   if (context.agentKind === 'shared' && context.channel.projectId) return context.channel.projectId
   throw new Error(
     context.agentKind === 'shared'
@@ -59,6 +73,11 @@ export const projectFor = async (
   member: TicketMember,
   projectId: string,
 ): Promise<void> => {
+  const privateWork = await privateTicketAuthorityFor(context)
+  if (privateWork) {
+    if (privateWork.projectId !== projectId) throw new Error('This work is limited to its assigned ticket project.')
+    return
+  }
   if (context.agentKind === 'shared' && context.channel.projectId !== projectId) {
     throw new Error(
       'This agent may work only on the project that owns this channel. '
@@ -116,11 +135,43 @@ export const canTicketMemberReadRunDerived = async (
       userId: member.userId,
     })
 
+/**
+ * The SQL half of `canTicketMemberReadRunDerived` for the keyset query behind
+ * `ticketEpicLines`: a person reaches a run in a public room or one they belong
+ * to (including a private or system room), while a memberless ticket-work run
+ * reaches any basis-free run. Basis-bearing rows of a person's rooms still pass
+ * the canonical check in `canTicketMemberReadRunDerived` at materialisation.
+ */
+export const ticketRunAdmissionSql = (
+  member: TicketMember,
+): ((task: Prisma.Sql) => Prisma.Sql) => (task) => member.userId === null
+  ? Prisma.sql`EXISTS (
+      SELECT 1 FROM runs r WHERE r.id = ${task}.run_id
+        AND NOT EXISTS (SELECT 1 FROM run_basis_scopes rbs WHERE rbs.run_id = r.id)
+        AND (r.trigger_message_id IS NULL OR (
+          NOT EXISTS (SELECT 1 FROM message_basis_scopes mbs WHERE mbs.message_id = r.trigger_message_id)
+          AND NOT EXISTS (SELECT 1 FROM message_disclosure_sources mds WHERE mds.message_id = r.trigger_message_id)
+        )))`
+  : Prisma.sql`EXISTS (
+      SELECT 1 FROM runs r
+      JOIN threads th ON th.id = r.thread_id
+      JOIN channels ch ON ch.id = th.channel_id
+      WHERE r.id = ${task}.run_id
+        AND ch.organization_id = ${member.organizationId}::uuid
+        AND ch.deleted_at IS NULL
+        AND ${channelInTeamSql(Prisma.sql`ch`, member.teamId)}
+        AND (ch.visibility = 'public'
+          OR EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id = ch.id AND cm.user_id = ${member.userId}::uuid)
+          OR ch.system_channel_type = 'agent_email')
+    )`
+
 export const projectTicketFor = async (
   context: BuiltinToolRuntimeContext,
   member: TicketMember,
   ticketId: string,
 ): Promise<ProjectTaskRecord> => {
+  const privateWork = await privateTicketAuthorityFor(context)
+  if (privateWork && privateWork.taskId !== ticketId) throw new Error('This work is limited to its assigned ticket.')
   const ticket = await getProjectTask(context.prisma, ticketId, member.organizationId)
   if (!ticket?.projectId || !(await canTicketMemberReadRunDerived(context, member, ticket.runId ?? null))) {
     throw new Error('Ticket not found. Resolve it with ticket_list first.')
@@ -130,13 +181,13 @@ export const projectTicketFor = async (
 }
 
 export const recordProjectRead = (
-  context: BuiltinToolRuntimeContext,
+  context: Pick<BuiltinToolRuntimeContext, 'consumedSources'>,
   member: TicketMember,
   projectId: string,
 ): void => {
   // Owners reach every project by their organization role, so applying a
   // membership-only project basis would withhold this PA reply from its owner.
-  if (!member.isOwner) {
+  if (!member.isOrganizationAdmin) {
     context.consumedSources?.add({ scopeId: projectId, scopeType: 'project' })
   }
 }
@@ -148,18 +199,18 @@ export const recordProjectRead = (
  *
  * Only a host-output stamp is a candidate (`addHostOutputScope`): launching
  * local apps in a public project channel is consent to show the program's
- * output to that room, whose audience contains the board's. The same channel
- * scope from any other source — a recalled memory's channel audience, say —
- * stays refused, as it was before host output existed.
+ * output to that room, whose audience contains the board's. Every other
+ * channel scope is left to `resolveWriteRelease`, which takes an ordinary
+ * public room of the team as every member's to read.
  *
  * Structural, like the rest of the disclosure machinery: a public standard
  * channel is readable by every active organisation member
  * (`buildAccessibleChannelWhere`), and every project reader is one. A
  * protected channel is read by its members alone, a private one is a DM or a
  * system room, and a channel of another project says nothing about this one
- * — all stay refused. So does a channel that carries private-conversation
- * lineage: its authors decide its export, whatever the channel has become
- * since.
+ * — none is implied here. Nor is a channel that carries private-conversation
+ * lineage: releasing it needs the person asking, whatever the channel has
+ * become since.
  */
 const projectWideLaunchChannelIds = async (
   context: BuiltinToolRuntimeContext,
@@ -188,15 +239,30 @@ const projectWideLaunchChannelIds = async (
   return new Set(channels.map(({ id }) => id))
 }
 
+/** How a refused project write names what it writes and who reads it (`assertWriteReleasable`). */
+const PROJECT_WRITE = {
+  surface: 'what is written in this project',
+  outcome: 'nothing was written',
+  readers: 'Everyone who can open the project',
+  instead: 'A person who may read that source can add it to the project themselves.',
+}
+
 /**
- * A project write makes model-held material readable to every project reader.
- * Keep this at the shared ticket-write chokepoint so private sources cannot be
- * copied into a task, checklist, or board.
+ * A project write — a ticket, a comment, a checklist, a label, a board, a
+ * folder name — carries no disclosure basis of its own: everyone who can open
+ * the project reads it. This one chokepoint decides it for every such tool.
  *
- * One channel scope is implied: the channel local apps were launched in, as a
- * host-output stamp, when it is a public channel of this project. That is how
- * a local program's output reaches that project's board
- * (`executor-host-output.ts`).
+ * What the project's readers already read needs nobody: the team's own
+ * material and what every member of it may read (`resolveWriteRelease`), this
+ * project, an agent every reader of the project (and of the ticket) can see,
+ * and the channel local apps were launched in, as a host-output stamp, when it
+ * is a public channel of this project (`executor-host-output.ts`). Anything
+ * else, private conversation included, goes in only when the person whose own
+ * live turn this is can open the project and read all of it right now
+ * (requester authority, docs/standards/disclosure-boundaries/requester-authority.md);
+ * a run with nobody asking leaves it out. That holds for the Personal
+ * Assistant too: a board is not its owner's own conversation. Every release
+ * and refusal is audited.
  */
 export const assertProjectWriteDestination = async (
   context: BuiltinToolRuntimeContext,
@@ -221,45 +287,68 @@ export const assertProjectWriteDestination = async (
       throw new Error(TICKET_WORK_HOST_OUTPUT_REFUSAL)
     }
   }
-  const members = await context.prisma.projectMember.findMany({
-    where: { projectId: input.projectId },
-    select: { userId: true },
-  })
-  const projectMemberIds = new Set(members.map(({ userId }) => userId))
-  const taskUserIds = new Set(input.taskUserIds?.filter((id): id is string => id !== null) ?? [])
-  const organizationMembers = await context.prisma.organizationMember.findMany({
-    where: { deactivatedAt: null, organizationId: input.organizationId },
-    select: { role: true, userId: true },
-  })
-  const readers = organizationMembers.filter(({ role, userId }) => (
-    role === 'owner' || projectMemberIds.has(userId) || taskUserIds.has(userId)
-  ))
-  const audienceCanSeeAgent = async (agentId: string): Promise<boolean> => {
-    const visible = await Promise.all(readers.map(async ({ role, userId }) => (
-      isAgentAccessibleToActor(context.prisma, {
-        ...context.actorContext,
-        actor: { ...context.actorContext.actor, actorId: userId, roles: [role] },
-      }, agentId)
-    )))
-    return !visible.includes(false)
+  const receipt = context.ticketPublicationReceipt
+  if (receipt) {
+    const draft = await assertConsumedTicketPublication(context.prisma, receipt)
+    if (context.agentId !== draft.agentId || context.run.id !== receipt.runId
+      || input.destination?.kind !== 'ticket_comment' || input.destination.taskId !== draft.ticketId
+      || input.organizationId !== draft.organizationId || input.projectId !== draft.projectId || input.agentId) {
+      throw new Error('This approval is limited to its exact ticket comment.')
+    }
+    assertTicketPublicationInvocationBasis(draft,
+      [...(context.consumedSources?.list() ?? []), ...(context.consumedSources?.organizationWideReads() ?? [])],
+      context.consumedSources?.privateConversationSources() ?? [])
+    return
   }
-  const consumed = context.consumedSources?.list() ?? []
-  const launchChannels = await projectWideLaunchChannelIds(
-    context,
-    input,
-    context.consumedSources?.hostOutputScopes() ?? [],
-  )
-  for (const scope of consumed) {
-    const implied = (scope.scopeType === 'organization' && scope.scopeId === input.organizationId)
-      || (scope.scopeType === 'project' && scope.scopeId === input.projectId)
-      || (scope.scopeType === 'channel' && launchChannels.has(scope.scopeId))
+  const teamId = resolveRunTeamId(context)
+  if (!teamId) throw new Error('The publication team is unavailable.')
+  let readers: Promise<PublicationReader[]> | undefined
+  const audienceCanSeeAgent = async (agentId: string) => {
+    const scope = { organizationId: input.organizationId, teamId, agentId }
+    if (await publicationTeamCanReadAgent(context, scope)) return true
+    readers ??= (async () => {
+      const members = await context.prisma.projectMember.findMany({
+        where: { projectId: input.projectId }, select: { userId: true },
+      })
+      const projectMemberIds = new Set(members.map(({ userId }) => userId))
+      const taskUserIds = new Set(input.taskUserIds?.filter((id): id is string => id !== null) ?? [])
+      const teamMembers = await readPublicationTeamAudience(context, input.organizationId, teamId)
+      return teamMembers.filter(({ role, userId }) => (
+        isAdminRole(role) || projectMemberIds.has(userId) || taskUserIds.has(userId)
+      ))
+    })()
+    return publicationAudienceCanReadAgent(context, { ...scope, readers: await readers })
+  }
+  // Older fixtures carry no sink; every real run does, and absent reads as nothing consumed.
+  const sources = context.consumedSources
+  const launchChannels = await projectWideLaunchChannelIds(context, input, sources?.hostOutputScopes() ?? [])
+  const beyondProject: BasisScope[] = []
+  for (const scope of sources?.list() ?? []) {
+    const implied = (scope.scopeType === 'channel' && launchChannels.has(scope.scopeId))
       || (scope.scopeType === 'agent' && await audienceCanSeeAgent(scope.scopeId))
-    if (!implied) throw new Error('I cannot copy restricted research into this shared project.')
+    if (!implied) beyondProject.push(scope)
   }
+  await assertWriteReleasable({
+    prisma: context.prisma, actorContext: context.actorContext,
+    sources: { list: () => beyondProject, privateConversationSources: () => sources?.privateConversationSources() ?? [],
+      requester: () => sources?.requester() ?? null },
+    humanAuthorityAdmission: context.humanAuthorityAdmission, uoaAssuranceResolver: context.uoaAssuranceResolver,
+    destination: { organizationId: input.organizationId, teamId, projectId: input.projectId },
+    releasesPrivateConversations: true,
+    agentId: context.agentId, runId: context.run.id,
+    toolName: context.actorContext.actionContext.toolId ?? 'project_write',
+    ...PROJECT_WRITE,
+  })
   if (input.agentId && !(await audienceCanSeeAgent(input.agentId))) {
     throw new Error('This content is private to an agent some project collaborators cannot access.')
   }
 }
+
+/** Every person who gains independent read access from a ticket's assignment or ownership. */
+export const ticketAudienceUserIds = (ticket: {
+  assigneeUserId?: string | null
+  ownerUserId?: string | null
+}): (string | null)[] => [ticket.assigneeUserId ?? null, ticket.ownerUserId ?? null]
 
 /**
  * One ticket as every list an agent reads draws it. The type leads the title
@@ -269,7 +358,8 @@ export const assertProjectWriteDestination = async (
 export const ticketLine = (ticket: ProjectTaskRecord): string =>
   [
     `- ${ticket.type ? `[${ticket.type.name}] ` : ''}${ticket.title ?? 'Untitled'} | ticketId=${ticket.id}`,
-    `  status=${ticket.status} priority=${ticket.priority}`,
+    `  status=${ticket.status} priority=${ticket.priority}${ticket.evalProgress
+      ? ` evals=${ticket.evalProgress.checked}/${ticket.evalProgress.total}` : ''}`,
     `  assignee=${ticket.assigneeName ?? 'unassigned'} due=${ticket.dueDate ?? 'none'}`,
   ].join('\n')
 

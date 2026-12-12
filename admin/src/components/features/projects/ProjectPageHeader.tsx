@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 
 import { useCallback, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import type { ProjectRecord } from '../../../lib/api-client'
 import { projectSettingsPath } from '../../../navigation/project-sections'
 import { ScreenHeader } from '../../shared/ScreenHeader'
@@ -49,7 +50,7 @@ export const ProjectPageHeader = ({
   title,
 }: ProjectPageHeaderProps) => {
   const { t } = useTranslation('projects')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { pathname } = useLocation()
   const projectId = project?.id ?? null
   const openMembers = useCallback(() => {

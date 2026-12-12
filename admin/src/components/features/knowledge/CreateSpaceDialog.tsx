@@ -39,7 +39,9 @@ export const CreateSpaceDialog = ({
   title,
 }: CreateSpaceDialogProps) => {
   const { t } = useTranslation('knowledgeContent')
+  const { t: commonText } = useTranslation('common')
   const [name, setName] = useState('')
+  const [nameError, setNameError] = useState<string | undefined>()
   const [memberAgentIds, setMemberAgentIds] = useState<string[]>([])
   const [visibility, setVisibility] = useState<SpaceVisibility>('private')
   const [formError, setFormError] = useState<string | undefined>()
@@ -47,6 +49,7 @@ export const CreateSpaceDialog = ({
 
   const handleClose = () => {
     setName('')
+    setNameError(undefined)
     setMemberAgentIds([])
     setVisibility('private')
     setFormError(undefined)
@@ -56,6 +59,7 @@ export const CreateSpaceDialog = ({
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const trimmedName = name.trim()
+    setNameError(trimmedName ? undefined : commonText('required'))
     if (!trimmedName) return
     setFormError(undefined)
     try {
@@ -82,11 +86,11 @@ export const CreateSpaceDialog = ({
       open={open}
       title={title ?? t('createSpaceTitle')}
     >
-      <form className="grid gap-4" onSubmit={handleSubmit}>
-        <FormField label={t('name')} required>
+      <form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+        <FormField error={nameError} label={t('name')} required>
           <Input
             autoComplete="off"
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => { setName(event.target.value); setNameError(undefined) }}
             placeholder={t('spaceNamePlaceholder')}
             value={name}
             ref={initialFieldRef}
@@ -126,7 +130,7 @@ export const CreateSpaceDialog = ({
           </button>
           <button
             className="admin-button admin-button-primary"
-            disabled={!name.trim() || pending}
+            disabled={pending}
             type="submit"
           >
             {submitLabel ?? t('createSpace')}

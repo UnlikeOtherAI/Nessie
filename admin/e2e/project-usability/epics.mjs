@@ -146,7 +146,7 @@ const main = async () => {
     await create.waitFor({ state: 'hidden' })
     const epic = await waitForTask(token, project.id, board.id, epicTitle)
     assert.equal(epic.type?.role, 'epic')
-    await page.locator('[data-kanban-card]').filter({ hasText: epicTitle }).first().click()
+    await page.locator(`[data-kanban-epic="${epic.id}"] [data-kanban-group-open]`).first().click()
     const epicDialog = page.getByRole('dialog', { name: 'Task details' })
     const section = epicDialog.locator('[data-task-epic-children]')
     await section.getByText('No tickets in this epic yet.').waitFor()

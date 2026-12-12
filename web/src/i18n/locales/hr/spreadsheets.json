@@ -1,0 +1,97 @@
+{
+  "intro": "Spreadsheeti u Nessieju žive u Dokumentima, uz sve ostalo što vaš tim piše. Nekoliko ljudi i agenata može raditi u istom spreadsheetu istodobno, svaka promjena je uživo, a verzije se bilježe za vas pa pogreška nikad nije konačna.",
+  "sections": {
+    "find": {
+      "title": "Gdje ga pronaći",
+      "items": [
+        "Otvorite <strong>Dokumenti</strong> u lijevoj traci, idite u mapu i otvorite spreadsheet. Spreadsheeti imaju ikonu mreže.",
+        "U projektu otvorite <strong>Dokumenti</strong> u izborniku projekta.",
+        "Traka na dnu otvorenog spreadsheeta sadrži njezine radnje: sortiranje, filtriranje, traženje, <strong>Spremi verziju</strong>, <strong>Povijest</strong>, <strong>Izvoz</strong> i <strong>Cijeli zaslon</strong>."
+      ]
+    },
+    "create": {
+      "title": "Stvorite spreadsheet",
+      "steps": [
+        "Otvorite mapu u koju treba ići.",
+        "Pritisnite <strong>Novo</strong> → <strong>Spreadsheet</strong>.",
+        "Upišite <strong>Naslov</strong> i pritisnite <strong>Stvori</strong>. Otvara se prazna mreža."
+      ]
+    },
+    "import": {
+      "title": "Uvezite Excel ili CSV datoteku",
+      "steps": [
+        "Otvorite mapu i odaberite <strong>Novo</strong> → <strong>Učitaj…</strong>, ili povucite datoteku na mapu.",
+        "Odaberite datoteku .xlsx, .csv ili .tsv. Postaje spreadsheet koji ovdje možete uređivati.",
+        "Pročitajte napomenu kad se uvoz završi: <strong>Uvezeno bez gubitaka.</strong>, ili popis onoga što ova verzija ne može prenijeti."
+      ],
+      "after": [
+        "Stare datoteke .xls ne mogu se uvesti. Otvorite ih u Excelu, spremite kao .xlsx i učitajte tu verziju.",
+        "Da biste proračunsku tablicu koristili kao popis s tipiziranim stupcima, odaberite <strong>Izradi tablicu iz ovoga</strong>. <tables>Uvezite je u Tablice</tables> da biste radili s odvojenom kopijom posljednje spremljene verzije."
+      ]
+    },
+    "edit": {
+      "title": "Radite u mreži",
+      "items": [
+        "<strong>Formule i oblikovanje.</strong> Formule, formati brojeva, fontovi, boje, obrubi, zamrznuti reci i stupci te nekoliko listova u jednom spreadsheetu sve radi. <strong>Oblikovanje</strong> prikazuje ili skriva alatnu traku za oblikovanje.",
+        "<strong>Sortiraj.</strong> Odaberite raspon i pritisnite <strong>Sortiraj…</strong>. Sortirajte po jednom ili više stupaca i označite <strong>Podaci imaju redak zaglavlja</strong> da zaglavlja ostanu na vrhu.",
+        "<strong>Filtar.</strong> <strong>Filtar</strong> dodaje filtar svakom stupcu. Filtrirajte po vrijednostima koje označite ili po uvjetu poput <strong>Veće od</strong> ili <strong>Tekst sadrži</strong>. Traka iznad mreže navodi filtre koji se koriste; <strong>Obriši sve</strong> ih uklanja.",
+        "<strong>Pronađi i zamijeni.</strong> Pretražite ovaj list, sve listove ili raspon, uz mogućnosti podudaranja velikih i malih slova, cijelih ćelija, pretraživanja unutar formula ili korištenja regularnih izraza.",
+        "<strong>Cijeli zaslon.</strong> Ispunjava prozor mrežom."
+      ]
+    },
+    "together": {
+      "title": "Radite zajedno",
+      "text": [
+        "Svi koji imaju otvorenu proračunsku tablicu vide promjene drugih čim nastanu i na vrhu vide tko je u njoj. Ako se veza prekine, možete nastaviti tipkati. Nessie šalje promjene iz reda kada ponovno budete na mreži.",
+        "Ako netko premjesti ili izbriše retke dok izmjena čeka, Nessie je pokušava primijeniti na pravo mjesto. Ako javi da izmjena nije mogla biti ponovno primijenjena, provjerite zahvaćene retke prije ponovnog unosa."
+      ]
+    },
+    "versions": {
+      "title": "Verzije i povratak",
+      "text": [
+        "Spreadsheet nema nacrt ni objavljivanje: ono što upišete sprema se odmah. Verzije su vaša sigurnosna mreža."
+      ],
+      "items": [
+        "<strong>Spremi verziju</strong> sprema imenovanu verziju na koju se možete vratiti.",
+        "Nessie također sam bilježi verziju prije bilo čega razornog, primjerice brisanja redaka, nakon nekoliko mirnih minuta i svakih 200 izmjena. Traka navodi što se dogodilo i tko je to učinio, uz <strong>Vrati</strong> pokraj nje.",
+        "<strong>Povijest</strong> popisuje verzije. Bilo koju možete preuzeti kao .xlsx ili je vratiti; trenutačno stanje se prvo sprema kao verzija, pa vraćanje ništa ne gubi."
+      ]
+    },
+    "export": {
+      "title": "Preuzmite je",
+      "steps": [
+        "Pritisnite <strong>Izvoz</strong>.",
+        "Odaberite <strong>Excel radna knjiga (.xlsx) — svi listovi</strong> ili <strong>CSV (.csv) — jedan list, vrijednosti kako su prikazane</strong> i list.",
+        "Pritisnite <strong>Preuzmi</strong>."
+      ],
+      "after": [
+        "U radnoj knjizi programa Excel retci skriveni filtrom ostaju skriveni. Radna knjiga ne zadržava pravila filtra.",
+        "U instaliranoj telefonskoj aplikaciji slijedite <downloads>iste korake spremanja kao za preuzimanja drugih dokumenata</downloads>."
+      ]
+    },
+    "agents": {
+      "title": "Agenti u spreadsheetima",
+      "text": [
+        "Zamolite agenta u razgovoru da popuni, sredi ili provjeri spreadsheet. Radi u istom živom spreadsheetu koji imate otvoren, pa pratite kako se ćelije mijenjaju. Agentove izmjene se ne zadržavaju na odobrenje: upravo automatske verzije vam omogućuju da ih poništite, a traka vam kaže koji je agent što učinio."
+      ]
+    },
+    "good": {
+      "title": "Dobro je znati",
+      "items": [
+        "Spojene ćelije iz uvezene datoteke zadržavaju se u datoteci, ali se ne prikazuju kao spojene. Provjera podataka, komentari ćelija, grafikoni, slike i zaokretne tablice još nisu podržani.",
+        "Spreadsheet slijedi pristup mape u kojoj se nalazi, kao i svaki drugi dokument. Pogledajte <documents>Tko što može vidjeti</documents>.",
+        "Promjena spreadsheeta ne budi agenta koji prati mapu zbog promjena."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Spreadsheet s filtrom na stupcu Vlasnik, trakom automatske verzije, alatnom trakom za oblikovanje i trakom radnji.",
+      "caption": "Filtar u uporabi i traka za verziju koju je Nessie spremio prije nego je agent obrisao retke."
+    },
+    "phone": {
+      "alt": "Isti spreadsheet na telefonu.",
+      "caption": "Spreadsheeti rade i na telefonima."
+    }
+  }
+}

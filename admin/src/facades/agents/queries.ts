@@ -1,7 +1,10 @@
+import { z } from 'zod'
 import { useCallback, useMemo } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import { AgentAvailabilityProjectionSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
 import {
   infiniteQueryOptions,
+  queryOptions,
   keepPreviousData,
   useInfiniteQuery,
   useQuery,
@@ -22,8 +25,11 @@ import type {
   ToolCallEntry,
 } from '@nessie/schemas'
 import type { AgentRecord, ApiClient } from '../../lib/api-client'
+import { usePagedList } from '../pagination/usePagedList'
 import { agentKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { type TeamContentContext, runInAdmittedTeamContent } from '../../lib/team-content-context'
 
 export type AgentListScope = 'all' | 'visible'
 
@@ -52,12 +58,36 @@ export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope 
   })
 }
 
+/** The detail page and its navigation preload share one admitted read. */
+export const agentDetailQueryOptions = (apiClient: ApiClient, content: TeamContentContext, agentId?: string) =>
+  queryOptions<AgentRecord>({
+    queryKey: agentKeys.detail(agentId, content.generation),
+    queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get(
+      `/api/v1/agents/${encodeURIComponent(agentId ?? '')}`,
+      AgentRecordSchema,
+    )),
+    enabled: content.key !== null && Boolean(agentId),
+    // A failed mobile read should repair itself while the page remains open.
+    refetchInterval: (query) => query.state.status === 'error'
+      && !(query.state.error instanceof ApiClientError && query.state.error.status === 404)
+      ? 15_000 : false,
+    staleTime: 30_000,
+  })
+
+/** One entitled agent for its detail page, scoped to the selected team. */
+export const useAgentDetail = (agentId?: string) => {
+  const apiClient = useApiClient()
+  const content = useTeamContentContext()
+  const query = useQuery(agentDetailQueryOptions(apiClient, content, agentId))
+  return { ...query, data: content.key === null ? undefined : query.data }
+}
+
 /**
  * The agents a channel can hold: the ordinary list, plus the app-provided
  * shared agents (the Agent Designer, the Librarian) that `bindAgentToChannel`
  * now places like any other.
  *
- * `GET /api/agents` omits every `systemManaged` row, so the members popup, the
+ * `GET /api/v1/agents` omits every `systemManaged` row, so the members popup, the
  * channel roster and the @mention typeahead were all structurally blind to a
  * global agent — the same defect class as the address book. `?scope=all` is the
  * superset, and the identity directory already holds that exact query, so this
@@ -114,19 +144,27 @@ export const usePausedPrivateAgentCount = (enabled: boolean) => {
   })
 }
 
-export const useAgentModelOptions = (agentId?: string) => {
+export const useAgentModelOptions = (agentId?: string, options?: { privateCreate?: boolean; enabled?: boolean }) => {
   const apiClient = useApiClient()
+  const content = useTeamContentContext()
+  const scope = content.generation
+  const privateCreate = !agentId && options?.privateCreate === true
+  const catalogue = agentId ?? (privateCreate ? 'private-create' : 'create')
 
-  return useQuery<AgentModelOption[]>({
-    queryKey: agentKeys.modelOptions(agentId),
-    placeholderData: keepPreviousData,
-    queryFn: () => apiClient.get(
+  const query = useQuery<AgentModelOption[]>({
+    queryKey: agentKeys.modelOptions(agentId, scope, privateCreate),
+    placeholderData: (previousData, previousQuery) => previousQuery !== undefined
+      && previousQuery.queryKey.at(-1) === scope
+      && previousQuery.queryKey[2] === catalogue ? previousData : undefined,
+    queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get<AgentModelOption[]>(
       agentId
         ? `/api/v1/agents/models?agentId=${encodeURIComponent(agentId)}`
-        : '/api/v1/agents/models',
-    ),
+        : privateCreate ? '/api/v1/agents/models?scope=private_create' : '/api/v1/agents/models',
+    )),
+    enabled: content.key !== null && (options?.enabled ?? true),
     staleTime: 60_000,
   })
+  return { ...query, data: content.key === null ? undefined : query.data }
 }
 
 /** Shared with `navigation/prewarm.ts`; see `fetchThreadMessages` for why. */
@@ -149,21 +187,25 @@ export const useAgentStatus = (agentId?: string) => {
 /** A local agent's server-derived host readiness, never human presence. */
 export const useAgentAvailability = (agentId?: string, enabled = true) => {
   const apiClient = useApiClient()
+  const content = useTeamContentContext()
+  const scope = content.generation
 
-  return useQuery<AgentAvailabilityProjection>({
-    enabled: Boolean(agentId) && enabled,
+  const query = useQuery<AgentAvailabilityProjection>({
+    enabled: content.key !== null && Boolean(agentId) && enabled,
     // Availability may stay visible through a refetch for this same agent, but
     // must never flash one agent's host readiness on another agent's identity.
     placeholderData: (previousData, previousQuery) => (
-      previousQuery?.queryKey[1] === agentId ? previousData : undefined
+      previousQuery !== undefined && previousQuery.queryKey[1] === agentId
+        && previousQuery.queryKey.at(-1) === scope ? previousData : undefined
     ),
-    queryKey: agentKeys.availability(agentId),
-    queryFn: () => apiClient.get(
+    queryKey: agentKeys.availability(agentId, scope),
+    queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get(
       `/api/v1/agents/${agentId ?? ''}/availability`,
       AgentAvailabilityProjectionSchema,
-    ),
+    )),
     refetchInterval: 30_000,
   })
+  return { ...query, data: content.key === null ? undefined : query.data }
 }
 
 export const useAgentActivity = (agentId?: string) => {
@@ -219,12 +261,12 @@ export type AgentConversationPage = ApiResponse<AgentConversationRecord[]>
 export type AgentConversationPages = InfiniteData<AgentConversationPage, string | undefined>
 
 /**
- * One room's conversations, `pageSize` at a time (the server default when
- * null): an agent DM's own list, never the rooms the agent merely works in.
+ * A paged, searched conversation browser; `channelId` narrows explicitly to
+ * one room, while null keeps every room the caller may read.
  * `search` narrows every page on the server (`?q=`), so it reaches rows no page
  * has loaded; blank is none.
  */
-export type AgentConversationRoom = { channelId: string; pageSize: number | null; search?: string }
+export type AgentConversationRoom = { channelId: string | null; pageSize: number | null; search?: string }
 
 const agentConversationsPath = (
   agentId: string,
@@ -232,7 +274,7 @@ const agentConversationsPath = (
   room: AgentConversationRoom | null,
 ): string => {
   const search = new URLSearchParams()
-  if (room) search.set('channelId', room.channelId)
+  if (room?.channelId) search.set('channelId', room.channelId)
   if (room?.pageSize) search.set('limit', String(room.pageSize))
   const text = room?.search?.trim()
   if (text) search.set('q', text)
@@ -263,7 +305,9 @@ export const agentConversationsInfiniteQueryOptions = (
   queryFn: ({ pageParam }) =>
     apiClient.getPage<AgentConversationRecord[]>(agentConversationsPath(agentId, pageParam, room)),
   queryKey: room
-    ? agentKeys.roomConversations(agentId, room.channelId, room.pageSize, room.search?.trim() ?? '')
+    ? room.channelId
+      ? agentKeys.roomConversations(agentId, room.channelId, room.pageSize, room.search?.trim() ?? '')
+      : agentKeys.browsedConversations(agentId, room.pageSize, room.search?.trim() ?? '')
     : agentKeys.conversations(agentId),
 })
 
@@ -384,6 +428,13 @@ export const useRunToolCalls = (agentId?: string, runId?: string) => {
   })
 }
 
+/**
+ * One landing's observers share a read for this long; after it the cached
+ * answer is gone too, so a later opening still rechecks source access before
+ * anything paints.
+ */
+export const CONVERSATION_SUGGESTIONS_REUSE_MS = 10_000
+
 /** Opening the home rechecks source access; inference cadence belongs to the server. */
 export const useAgentConversationSuggestions = (agentId: string, channelId: string) => {
   const apiClient = useApiClient()
@@ -395,10 +446,28 @@ export const useAgentConversationSuggestions = (agentId: string, channelId: stri
       `/api/v1/agents/${encodeURIComponent(agentId)}/conversation-suggestions?channelId=${encodeURIComponent(channelId)}`,
       AgentConversationSuggestionsSchema,
     ),
-    staleTime: 0,
-    gcTime: 0,
+    staleTime: CONVERSATION_SUGGESTIONS_REUSE_MS,
+    gcTime: CONVERSATION_SUGGESTIONS_REUSE_MS,
     retry: false,
-    refetchOnMount: 'always',
-    refetchInterval: 60_000,
+    // While the worker makes fresh questions the server says so, and the home
+    // looks again within seconds rather than at its ordinary minute.
+    refetchInterval: (query) => (query.state.data?.refreshing ? 3_000 : 60_000),
+  })
+}
+
+export const useAgentList = (tab: 'mine' | 'shared' | 'built-in') => usePagedList<AgentRecord>({
+    preferenceKey: 'agents',
+  path: '/api/v1/agents', queryKey: agentKeys.all, schema: AgentRecordSchema.array(),
+  params: { scope: 'all', listTab: tab }, scope: tab,
+})
+
+/** Tombstones are identity-only and never enter an agent picker. */
+export const useRetiredAgentIds = () => {
+  const api = useApiClient()
+  const content = useTeamContentContext()
+  return useQuery<string[]>({
+    queryKey: agentKeys.retired(content.generation),
+    queryFn: () => runInAdmittedTeamContent(content, () => api.get('/api/v1/agents/retired-identities', z.string().uuid().array())),
+    enabled: content.key !== null,
   })
 }

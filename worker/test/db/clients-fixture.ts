@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import type { MetaGraphClient } from '@nessie/comms-meta'
 import { CLIENTS_REPLY_PURPOSE, type CommsAgentMode } from '@nessie/schemas'
-import { setCommsEndpointAgentAccess } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, setCommsEndpointAgentAccess } from '@nessie/team-admin'
 
 import { queueClientsReplyRun } from '../../src/control/clients-reply-run.js'
 import { processCommsMetaWebhookJob } from '../../src/control/comms-meta-webhook.js'
@@ -13,6 +13,7 @@ import {
   fakeWorkerMetaClient,
   graphId,
   META_WORKER_ENCRYPTION,
+  NO_PICTURE_FILES,
   withWorkerMetaChannel,
   type WorkerMetaFixture,
 } from './comms-meta-fixture.js'
@@ -65,6 +66,11 @@ const cleanUp = async (fixture: WorkerMetaFixture, agentId: string) => {
   for (const { id } of conversations) {
     await prisma.queueJob.deleteMany({ where: { idempotencyKey: { contains: id } } })
   }
+  // Each stored customer message queues its screening, keyed by the message.
+  const messages = await prisma.commsMessage.findMany({ where: { conversation: { organizationId } },
+    select: { id: true } })
+  await prisma.queueJob.deleteMany({ where: {
+    idempotencyKey: { in: messages.map(({ id }) => `comms-message-screening:${id}`) } } })
   const threadIds = threads.map((thread) => thread.id)
   await prisma.runThreadPendingMessage.deleteMany({ where: { threadId: { in: threadIds } } })
   await prisma.task.deleteMany({ where: { agentId } })
@@ -76,17 +82,22 @@ const cleanUp = async (fixture: WorkerMetaFixture, agentId: string) => {
   await prisma.agentBinding.deleteMany({ where: { agentId } })
   await prisma.commsEndpoint.updateMany({ where: { organizationId }, data: { roomChannelId: null } })
   await prisma.channel.deleteMany({ where: { organizationId, systemChannelType: 'client_channel' } })
+  // Real run preparation may provision the agent's canonical Documents home.
+  await prisma.knowledgeSpace.deleteMany({ where: { organizationId, ownerAgentId: agentId } })
   await prisma.agent.delete({ where: { id: agentId } })
 }
 
 export const withClients = (run: (fixture: ClientsFixture) => Promise<void>): Promise<void> =>
   withWorkerMetaChannel(async (base) => {
     const { prisma } = base
+    const endpoint = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: base.facebookEndpointId } })
     const agent = await prisma.agent.create({
-      data: { name: 'Juno', organizationId: base.organizationId, ownerUserId: base.memberId, visibility: 'team' },
+      data: { name: 'Juno', organizationId: base.organizationId, teamId: endpoint.teamId,
+        agentKind: 'shared', ownerUserId: base.memberId, visibility: 'team' },
       select: { id: true },
     })
-    const meta = fakeWorkerMetaClient({ customerProfile: async () => ({ displayName: 'Jana Nováková' }) })
+    const meta = fakeWorkerMetaClient({ customerProfile: async () => ({ displayName: 'Jana Nováková', pictureUrl: null }) })
+    const personDisplays = createLivePersonDisplayResolver()
     const fixture: ClientsFixture = {
       ...base,
       agentId: agent.id,
@@ -95,7 +106,10 @@ export const withClients = (run: (fixture: ClientsFixture) => Promise<void>): Pr
         organizationId: base.organizationId, endpointId, agentId: agent.id, mode, actorUserId: base.memberId,
       }),
       customerWrites: async (text, customerId = graphId()) => {
-        await processCommsMetaWebhookJob({ prisma, encryptionKeyRing: META_WORKER_ENCRYPTION, client: meta.client }, {
+        await processCommsMetaWebhookJob({
+          prisma, encryptionKeyRing: META_WORKER_ENCRYPTION, client: meta.client, fileService: NO_PICTURE_FILES,
+          realtimeTransport: { publishWs: async () => undefined },
+        }, {
           rawBody: delivery(base.pageId, customerId, text), receivedAt: new Date().toISOString(),
         })
         const stream = await prisma.commsStream.findUniqueOrThrow({
@@ -122,16 +136,17 @@ export const withClients = (run: (fixture: ClientsFixture) => Promise<void>): Pr
             requestId: randomUUID(),
             ...(input.wake === false ? {} : { purpose: CLIENTS_REPLY_PURPOSE }),
           },
-          tenant: { organizationId: base.organizationId },
+          tenant: { organizationId: base.organizationId, teamId: endpoint.teamId },
         },
         agentId: agent.id,
         agentKind: 'shared',
         atRestEncryptionKeyRing: META_WORKER_ENCRYPTION,
-        channel: { id: randomUUID(), organizationId: base.organizationId },
+        channel: { id: randomUUID(), organizationId: base.organizationId, teamId: endpoint.teamId },
         commsMetaClient: input.client === undefined ? meta.client : input.client,
         consumedSources: createConsumedSourceSink(),
         ledgerIdentity: null,
         prisma,
+        personDisplays,
         realtimeTransport: { publishWs: async () => undefined },
         run: { id: input.runId ?? randomUUID(), interactive: false, messageId: randomUUID(), threadId: randomUUID() },
         runContext: { commsConversationId: input.conversationId ?? null },

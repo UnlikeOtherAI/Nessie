@@ -18,6 +18,7 @@ import {
 } from './sheet-swipe'
 import { OverlayPortal } from './OverlayPortal'
 import { useOverlay } from './useOverlay'
+import { OverlayOwnerProvider, useOverlayOwner } from './overlay-owner'
 
 /**
  * The admin's one edge-anchored overlay shell (docs/navigation/overview.md §7).
@@ -185,11 +186,13 @@ export const Sheet = ({
 }: SheetProps) => {
   const titleId = useId()
   const layout = useNavigationLayout()
+  const owner = useOverlayOwner()
   const overlay = useOverlay({
     dismissDisabled,
     id: titleId,
     initialFocusRef,
     kind: 'sheet',
+    ownerKind: owner ?? undefined,
     label: `Close ${title}`,
     onClose,
     open,
@@ -226,7 +229,7 @@ export const Sheet = ({
           <h2 className="sr-only" id={titleId}>
             {title}
           </h2>
-          {children}
+          <OverlayOwnerProvider value={owner ?? 'sheet'}>{children}</OverlayOwnerProvider>
         </div>
       </div>
     </OverlayPortal>

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import test, { before, after } from 'node:test'
+import { createUoaAssuranceFixture } from './fixtures/uoa-assurance-fixture.js'
 
 import cookie from '@fastify/cookie'
 import cors from '@fastify/cors'
@@ -7,12 +8,20 @@ import Fastify, { type FastifyInstance } from 'fastify'
 
 import { REFRESH_COOKIE_NAME } from '../src/lib/refresh-cookie.js'
 import { createCorsOriginChecker } from '../src/lib/server-origin-policy.js'
-import { LANDING_TEAMS_PATH, registerAuthLandingTeamsRoute } from '../src/sections/identity/routes/auth-landing-teams.js'
-import {
-  clearUoaTeamDirectoryCache,
-  rememberUoaTeamDirectory,
-} from '../src/sections/identity/services/uoa-directory-cache.js'
-import { hashRefreshToken } from '../src/sections/identity/services/refresh-token-crypto.js'
+import { LANDING_TEAMS_PATH, registerAuthLandingTeamsRoute } from '../src/routes/auth-landing-teams.js'
+import { directoryDepsFor, settings } from './support/tenant-host-live-fixture.js'
+import type { UoaTeamDirectory } from '../src/services/uoa-team-directory.js'
+let upstreamDirectory: UoaTeamDirectory | undefined
+const setDirectoryFixture = (directory: UoaTeamDirectory) => { upstreamDirectory = directory }
+import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
+import { withTeamInterfaces } from './support/team-interface-fakes.js'
+
+let original: Awaited<ReturnType<typeof createUoaAssuranceFixture>>
+before(async () => {
+  original = await createUoaAssuranceFixture({ subject: 'uoa-subject-a',
+    organizationId: 'uoa-org-acme', teamId: 'uoa-team-design', tokenVersion: 3 }, settings)
+})
+after(async () => { await original?.close() })
 
 const LANDING = 'https://nessie.works'
 const LANDING_WWW = 'https://www.nessie.works'
@@ -61,6 +70,7 @@ const createFakePrisma = (input: {
   tokens: TokenRow[]
   revokedSessions?: string[]
   uoa?: boolean
+  legacy?: boolean
 }) => {
   const orgMembers = [
     { userId: USER_A, organizationId: '66666666-6666-4666-8666-666666666661', role: 'owner', organization: { id: '66666666-6666-4666-8666-666666666661', name: 'Acme' } },
@@ -118,7 +128,7 @@ const createFakePrisma = (input: {
             subject: 'uoa-subject-a',
             organizationId: 'uoa-org-acme',
             teamId: 'uoa-team-design',
-            tokenVersion: 3,
+            tokenVersion: 3, assuranceCredentialId: input.legacy ? null : original.identity.assuranceCredentialId,
             configUrl: 'https://authentication.unlikeotherai.com/config',
             refreshTokenHash: 'h',
             refreshTokenCiphertext: 'c',
@@ -130,6 +140,10 @@ const createFakePrisma = (input: {
           }
         : null,
     },
+    uoaAssuranceCredential: { findUnique: async () => ({ id: original.identity.assuranceCredentialId,
+      familyId: FAMILY_A, revokedAt: null, clientDomain: settings.sourceDomain,
+      subject: 'uoa-subject-a', organizationId: 'uoa-org-acme', teamId: 'uoa-team-design', tokenVersion: 3,
+      expiresAt: new Date(Date.now() + 600_000) }) },
     team: {
       // `resolveUoaLocalSessionContext` → the local team the UOA session proves.
       findFirst: async () => ({
@@ -140,6 +154,8 @@ const createFakePrisma = (input: {
       // `addLocalTeamAvatarIds`: no local avatar relay ids in this fixture.
       findMany: async () => [],
     },
+    // The team interface read; nothing stored means every team is work.
+    scopedSetting: { findMany: async () => [] },
     productAccountLink: {
       findUnique: async () => ({ id: 'link-a', status: 'linked', uoaSub: 'uoa-subject-a', uoaTokenVersion: 3 }),
     },
@@ -163,19 +179,24 @@ const buildApp = async (
   })
   await app.register(cookie)
   registerAuthLandingTeamsRoute(app, {
-    prisma: prisma as never,
+    authSecret: 'landing-entry-test-secret',
+    prisma: withTeamInterfaces(prisma) as never,
     landingOrigins: new Set(options.landingOrigins ?? [LANDING, LANDING_WWW]),
     teamHostBaseDomain: options.teamHostBaseDomain,
     adminOrigin: APP,
     resolveTeamAddress: async (teamId) =>
       teamId === 'uoa-team-design' ? { teamSlug: 'design', orgSlug: 'acme' } : null,
-    uoaDirectoryRefreshDeps: { settings: null },
+    uoaAssuranceResolver: original.resolver,
+    uoaDirectoryRefreshDeps: directoryDepsFor('uoa-org-acme', upstreamDirectory?.entries ?? []),
   })
   return app
 }
 
 const get = (app: FastifyInstance, headers: Record<string, string>) =>
   app.inject({ method: 'GET', url: LANDING_TEAMS_PATH, headers })
+const withoutEntryLinks = (body: { data: { teams: Array<Record<string, unknown>> } }) =>
+  ({ data: { teams: body.data.teams.map(team => Object.fromEntries(
+    Object.entries(team).filter(([key]) => key !== 'entryHref'))) } })
 
 test('signed out: 200 with no teams, readable only by the landing origin', async () => {
   const app = await buildApp(createFakePrisma({ tokens: [] }))
@@ -186,6 +207,17 @@ test('signed out: 200 with no teams, readable only by the landing origin', async
   assert.equal(response.headers['access-control-allow-credentials'], 'true')
   assert.equal(response.headers['cache-control'], 'no-store')
   await app.close()
+})
+
+test('a legacy UOA session is not advertised as an available team sign-in', async () => {
+  const app = await buildApp(createFakePrisma({ uoa: true, legacy: true,
+    tokens: [tokenRow('legacy', { providerId: 'uoa', providerType: 'uoa' })] }))
+  try {
+    const response = await get(app, { origin: LANDING, cookie: `${REFRESH_COOKIE_NAME}=legacy` })
+    assert.equal(response.statusCode, 200, response.body)
+    assert.deepEqual(response.json(), { data: { teams: [] } })
+    assert.equal(response.headers['set-cookie'], undefined)
+  } finally { await app.close() }
 })
 
 test('an unknown, revoked or expired cookie reads as signed out', async () => {
@@ -286,7 +318,7 @@ test('signed in without an IdP: only that person\'s teams, first membership acti
   const app = await buildApp(createFakePrisma({ tokens: [tokenRow('raw-a')] }))
   const response = await get(app, { origin: LANDING, cookie: `${REFRESH_COOKIE_NAME}=raw-a` })
   assert.equal(response.statusCode, 200)
-  assert.deepEqual(response.json(), {
+  assert.deepEqual(withoutEntryLinks(response.json()), {
     data: {
       teams: [
         { label: 'Design', orgName: 'Acme', active: true, href: `${APP}/channels` },
@@ -322,8 +354,8 @@ test('two accounts signed in on one browser: both accounts\' teams, each current
 })
 
 test('signed in through UOA: the directory, active team first, each linking to its own address', async () => {
-  clearUoaTeamDirectoryCache()
-  rememberUoaTeamDirectory(USER_A, {
+  upstreamDirectory = undefined
+  setDirectoryFixture({
     entries: [
       { organizationId: 'uoa-org-acme', teamId: 'uoa-team-ops', label: 'Operations', orgName: 'Acme' },
       {
@@ -343,7 +375,7 @@ test('signed in through UOA: the directory, active team first, each linking to i
   try {
     const response = await get(app, { origin: LANDING, cookie: `${REFRESH_COOKIE_NAME}=raw-a` })
     assert.equal(response.statusCode, 200)
-    assert.deepEqual(response.json(), {
+    assert.deepEqual(withoutEntryLinks(response.json()), {
       data: {
         teams: [
           {
@@ -351,22 +383,53 @@ test('signed in through UOA: the directory, active team first, each linking to i
             orgName: 'Acme',
             avatarImageUrl: 'https://authentication.unlikeotherai.com/teams/uoa-team-design/avatar?size=128',
             active: true,
-            href: 'https://design.acme.nessie.works/channels',
+            href: 'https://acme.nessie.works/design/channels',
           },
-          {
-            label: 'Operations',
-            orgName: 'Acme',
-            avatarImageUrl: 'https://authentication.unlikeotherai.com/teams/uoa-team-ops/avatar?size=128',
-            active: false,
-            // No address known: the app's canonical origin.
-            href: `${APP}/channels`,
-          },
+          { label: 'Operations', orgName: 'Acme',
+            avatarImageUrl: 'https://uoa.test/teams/uoa-team-ops/avatar?size=128', active: false, href: null },
         ],
       },
     })
     assert.doesNotMatch(response.body, /uoa-subject-a|uoa-org-acme/)
   } finally {
-    clearUoaTeamDirectoryCache()
+    upstreamDirectory = undefined
+    await app.close()
+  }
+})
+
+/**
+ * An organisation with a single team is entered by its own name, so the only
+ * team listed in an organisation links to the organisation's address
+ * (docs/standards/team-hosts.md, "An organisation's address").
+ */
+test('the only team keeps its stable path when other teams are added', async () => {
+  upstreamDirectory = undefined
+  setDirectoryFixture({
+    entries: [
+      { organizationId: 'uoa-org-acme', teamId: 'uoa-team-design', label: 'Design', orgName: 'Acme' },
+      { organizationId: 'uoa-org-other', teamId: 'uoa-team-elsewhere', label: 'Elsewhere', orgName: 'Other' },
+    ],
+    pendingInvites: [],
+  })
+  const app = await buildApp(
+    createFakePrisma({ tokens: [tokenRow('raw-a', { providerId: 'uoa', providerType: 'uoa' })], uoa: true }),
+    { teamHostBaseDomain: 'nessie.works' },
+  )
+  try {
+    const response = await get(app, { origin: LANDING, cookie: `${REFRESH_COOKIE_NAME}=raw-a` })
+    assert.equal(response.statusCode, 200)
+    const hrefs = Object.fromEntries(
+      (response.json().data.teams as Array<{ label: string; href: string }>)
+        .map((team) => [team.label, team.href]),
+    )
+    assert.deepEqual(hrefs, {
+      Design: 'https://acme.nessie.works/design/channels',
+      Elsewhere: null,
+      // No address known: the app's canonical origin, sole or not.
+
+    })
+  } finally {
+    upstreamDirectory = undefined
     await app.close()
   }
 })
@@ -389,17 +452,17 @@ test('signed in through UOA: the directory, active team first, each linking to i
  * and stated in docs/standards/team-hosts.md: the app opens on the session's
  * current team, and the person switches from there.
  */
-test('a team the /domain lookup cannot resolve falls back to the app, not a dead host', async () => {
-  clearUoaTeamDirectoryCache()
-  rememberUoaTeamDirectory(USER_A, {
+test('an unresolved domain never produces a link to the wrong team', async () => {
+  upstreamDirectory = undefined
+  setDirectoryFixture({
     entries: [
       {
         active: true,
         label: 'General',
         orgName: 'KiloMayo',
         orgSlug: 'kilomayo',
-        organizationId: 'uoa-org-kilomayo',
-        teamId: 'uoa-team-general',
+        organizationId: 'uoa-org-acme',
+        teamId: 'uoa-team-design',
         teamSlug: 'general',
       },
     ],
@@ -409,28 +472,30 @@ test('a team the /domain lookup cannot resolve falls back to the app, not a dead
   const app = Fastify()
   await app.register(cookie)
   registerAuthLandingTeamsRoute(app, {
+    authSecret: 'landing-entry-test-secret',
     adminOrigin: APP,
     landingOrigins: new Set([LANDING]),
-    prisma: createFakePrisma({
+    prisma: withTeamInterfaces(createFakePrisma({
       tokens: [tokenRow('raw-a', { providerId: 'uoa', providerType: 'uoa' })],
       uoa: true,
-    }) as never,
+    })) as never,
     // Every lookup refused, the way `/domain/*` refuses a cross-domain org.
     resolveTeamAddress: async () => { lookups += 1; return null },
     teamHostBaseDomain: 'nessie.works',
-    uoaDirectoryRefreshDeps: { settings: null },
+    uoaAssuranceResolver: original.resolver,
+    uoaDirectoryRefreshDeps: directoryDepsFor('uoa-org-acme', upstreamDirectory?.entries ?? []),
   })
   try {
     const response = await get(app, { origin: LANDING, cookie: `${REFRESH_COOKIE_NAME}=raw-a` })
     assert.equal(response.statusCode, 200)
     assert.equal(
       response.json().data.teams[0]?.href,
-      'https://app.nessie.works/channels',
+      null,
       'labels this deployment cannot serve must not become the link',
     )
     assert.equal(lookups, 1, 'the lookup is the test of whether an address exists')
   } finally {
-    clearUoaTeamDirectoryCache()
+    upstreamDirectory = undefined
     await app.close()
   }
 })

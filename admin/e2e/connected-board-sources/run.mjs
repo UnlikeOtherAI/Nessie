@@ -13,7 +13,7 @@ import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mj
 import { createConnectedBoardSourceFixtures, ids, sourceName } from './fixtures.mjs'
 
 const adminUrl = `http://localhost:${ADMIN_PORT}`
-const sourceSettingsPath = `/projects/${ids.project}/settings?section=sources&source=${ids.source}`
+const sourceSettingsPath = `/projects/${ids.project}/boards/${ids.board}/settings?tab=sources&source=${ids.source}`
 const watcherSettingsPath = `/projects/${ids.project}/boards/${ids.board}/settings?tab=watchers`
 const screenshotRoot = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -185,11 +185,11 @@ const exerciseWatcherSave = async (browser, fixtures) => {
       'watcher suggestions close after a choice while another option remains',
     )
     await page.keyboard.press('Enter')
-    const save = page.getByRole('button', { name: 'Save watchers' })
-    await save.click()
-    await page.waitForTimeout(50)
+    // The pick is the save: there is no Save watchers button.
+    assert.equal(await page.getByRole('button', { name: 'Save watchers' }).count(), 0)
+    await page.waitForFunction(() => document.body.innerText.includes('Saved'))
     const call = fixtures.calls.filter((entry) => entry.pathname.endsWith('/watchers') && entry.method === 'PUT').at(-1)
-    assert.deepEqual(call.body.watchers, [{ id: ids.watcher, kind: 'user' }], 'Save remains reachable and submits only the chosen watcher')
+    assert.deepEqual(call.body.watchers, [{ id: ids.watcher, kind: 'user' }], 'a pick saves only the chosen watcher')
     assert.deepEqual(errors, [], `watcher page errors: ${errors.join('; ')}`)
   } finally {
     await close()

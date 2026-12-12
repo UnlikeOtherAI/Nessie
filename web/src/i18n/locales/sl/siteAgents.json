@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Vsakemu izdelku dajte svojega agenta za spletno mesto",
+    "text": "Site Agent Toolbox poveže agenta s spletnim izdelkom, ki ga uporablja vaša ekipa. V Nessie Admin ustvarite namestitev za ta izdelek, nastavite njegovo povezavo in kopirate njegov lasten izsek kode v spletno mesto. Drugo namestitev lahko dodate za drug izdelek, ne da bi delila njegovo povezavo, zapiske o nastavitvi ali dostop do spletnega mesta."
+  },
+  "can": {
+    "title": "Kaj agent zmore",
+    "inspect": "Če je oseba prijavljena v povezano spletno mesto in ima dovoljenje za ukrepanje, agent lahko pregleda trenutno stran, sledi vidni povezavi, izpolni obrazec in uporabi njegove kontrolnike. Vidi stran, na kateri je oseba, in uporablja obstoječa dovoljenja spletnega mesta. Klepet ostane v trenutni seji brskalnika. Nessie ne hrani prepisa ali zgodovine zagonov za tega pomočnika na strani.",
+    "teach": "Skrbnik namestitve lahko iz klepeta nauči ponovljivega postopka na strani. Jev pregleda vsak predlagani spomin. Podatki, specifični za osebo ali ekipo, se odstranijo in ponovno pregledajo, preden je postopek mogoče shraniti. Zapisi o učenju opisujejo kontrolnike in korake na strani, ne pa strank ali vsebin ekipe."
+  },
+  "pays": {
+    "title": "Rabo umetne inteligence plača vaša prijavljena ekipa",
+    "signIn": "Ljudje se v klepetu Nessie prijavijo z UnlikeOtherAI in izberejo ekipo, ki plača sklepanje. Raba sledi že veljavnim pravilom te ekipe za modele in kredite. Namestitev ne aktivira naročnine ali preizkusa; ponavljajoči se zneski za namestitev in preizkusi še niso na voljo.",
+    "frame": "Spletno mesto prejme povezavo z orodji za stran. Okvir Nessie ohranja prijavo, izbiro ekipe in zahteve za sklepanje na izvoru Nessie."
+  },
+  "start": {
+    "title": "Začetek",
+    "text": "V Nessie Admin odprite Agenti za spletna mesta za izbrano ekipo, registrirajte točen varen izvor spletnega mesta in kopirajte njegovo namestitveno skripto. To eno skripto dodajte na spletno mesto, da se prikaže klepet. Nessie isto integracijo uporablja v svojem oknu Pomoč, kjer ljudje lahko preklapljajo med pomočjo za stran in klepetom.",
+    "setUp": "Nastavite agenta za spletno mesto"
+  }
+}

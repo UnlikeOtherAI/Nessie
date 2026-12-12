@@ -1,17 +1,24 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { hasBoardSourceAdapter } from '@nessie/board-sources'
 import type { AppDetailRecord, AuthorizedActionContext } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/team-admin'
 
 import { loadCatalogLocks } from '../mcp-catalog-effective-lock.js'
 import { catalogLockScopes, loadCatalogLockStanding } from '../mcp-catalog-locking.js'
-import { listInstancesVisibleToUser, resolveMcpUserAccess } from '../mcp-instances.js'
+import { listInstancesVisibleToUser, mcpRoleFromRoles, resolveMcpUserAccess } from '../mcp-instances.js'
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
 import { canStartOAuthForInstance } from '../mcp-oauth-completion.js'
+import { canManageEntry, isSuperAdminUser, type McpCatalogEntryRow } from '../mcp-catalog.js'
+import { loadAppClassifications } from './app-classification.js'
+import { isEditableCustomTransportSource } from '../mcp-catalog-transport.js'
 import {
   listAgentsWithAppAccess,
   type AppAccessRegistryRow,
 } from './app-agent-access.js'
-import { deriveConnectionStatus, presentAppConnection } from './app-connections.js'
+import { deriveConnectionStatus, disambiguateConnectionDisplayNames, presentAppConnection } from './app-connections.js'
+import {
+  builtinAppsNotEnabled, builtinIntegrationPaths, loadBuiltinApps, loadBuiltinConnectionStatuses,
+} from './app-builtin-integration.js'
 import { canManageAppConnectionScope } from './app-connection-management.js'
 import { loadUnreachableAppIds } from './app-health.js'
 import {
@@ -90,6 +97,16 @@ const loadProjections = async (
   })
 }
 
+/** The Manage doorway reads the catalogue's own owner/admin decision. */
+export const canEditCustomAppTransport = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+  entry: (Pick<McpCatalogEntryRow, 'ownerUserId' | 'organizationId'> & { appSource: string }) | null,
+): Promise<boolean> => Boolean(
+  entry && isEditableCustomTransportSource(entry)
+  && await canManageEntry(prisma, actorContext, entry),
+)
+
 export const getStoreApp = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
@@ -111,6 +128,9 @@ export const getStoreApp = async (
     prisma,
     organizationId,
     actorContext.actor.actorId,
+    selectedTeamIdOf(actorContext.tenant),
+    mcpRoleFromRoles(actorContext.actor.roles),
+    actorContext,
   )
   const visibleInstances = await listInstancesVisibleToUser(
     prisma,
@@ -121,11 +141,15 @@ export const getStoreApp = async (
   const instances = visibleInstances.filter(
     (instance) => instance.catalogEntryId === row.id,
   )
-  const [projections, unreachable, locks, standing] = await Promise.all([
+  const builtinApps = row.distribution === 'builtin' ? await loadBuiltinApps(prisma, { id: row.id }) : []
+  const [projections, unreachable, locks, standing, classifications, superuser, builtinStatuses] = await Promise.all([
     loadProjections(prisma, organizationId, instances.map((i) => i.id)),
     loadUnreachableAppIds(prisma, [row.id]),
     loadCatalogLocks(prisma, organizationId, [row]),
     loadCatalogLockStanding(prisma, actorContext),
+    loadAppClassifications(prisma, [row.id]),
+    isSuperAdminUser(prisma, actorContext),
+    loadBuiltinConnectionStatuses(prisma, actorContext, builtinApps),
   ])
   const appName = row.displayName ?? row.label
   // A product-managed entry refuses every generic lifecycle control, the lock
@@ -134,44 +158,64 @@ export const getStoreApp = async (
     row,
     row.integratedProducts.map((product) => product.slug),
   )
+  const customEntry = row.appSource === 'custom' || row.appSource === 'nessie'
+    ? await prisma.mcpCatalogEntry.findUnique({
+      select: { appSource: true, organizationId: true, ownerUserId: true },
+      where: { id: row.id },
+    })
+    : null
 
   return presentAppDetail(row, {
+    canCurate: superuser && !managed && row.organizationId === null && row.visibility === 'public',
+    classification: classifications.get(row.id),
+    canEditTransport: !managed && await canEditCustomAppTransport(prisma, actorContext, customEntry),
     // What locks it for this caller's organisation, and which of those locks
     // this caller's own control sets or lifts.
     locks: locks.get(row.id) ?? [],
     lockScopes: managed ? [] : catalogLockScopes(standing, row),
     setupSurface: boardSourceSetupSurface(row.name ?? '', row.displayName ?? row.label),
-    connectionStatuses: instances.map((instance) =>
-      deriveConnectionStatus(instance.lifecycleState),
-    ),
+    connectionStatuses: [
+      ...instances.map((instance) => deriveConnectionStatus(instance.lifecycleState)),
+      ...builtinStatuses.get(row.id) ?? [],
+    ],
     serverUnreachable: unreachable.has(row.id),
+    integrationPath: builtinIntegrationPaths(builtinApps).get(row.id) ?? null,
+    operatorNotEnabled: builtinAppsNotEnabled(builtinApps).has(row.id),
     capabilities: presentAppCapabilities(projections),
-    connections: await Promise.all(instances.map(async (instance) => {
-      const canManage = canManageAppConnectionScope(
-        { access, actorContext, prisma },
-        instance.scopeType,
-        instance.scopeId,
-      )
-      const canReconnect = canStartOAuthForInstance(
-        prisma,
-        organizationId,
-        actorContext.actor.actorId,
-        instance,
-      )
-      const [canDisconnect, reconnectAllowed] = await Promise.all([canManage, canReconnect])
-      return presentAppConnection(instance, appName, {
-        canDisconnect,
-        canReconnect: reconnectAllowed,
-        canRefreshCapabilities: canDisconnect,
-      })
-    })),
+    connections: disambiguateConnectionDisplayNames(
+      await Promise.all(instances.map(async (instance) => {
+        const canManage = canManageAppConnectionScope(
+          { access, actorContext, prisma },
+          instance.scopeType,
+          instance.scopeId,
+        )
+        const canReconnect = canStartOAuthForInstance(
+          prisma,
+          organizationId,
+          actorContext.actor.actorId,
+          instance,
+          selectedTeamIdOf(actorContext.tenant),
+          mcpRoleFromRoles(actorContext.actor.roles),
+          actorContext,
+        )
+        const [canDisconnect, reconnectAllowed] = await Promise.all([canManage, canReconnect])
+        return presentAppConnection(instance, appName, {
+          canDisconnect,
+          canReconnect: reconnectAllowed,
+          canRefreshCapabilities: canDisconnect,
+        })
+      })),
+      new Map(instances.map((instance) => [instance.id, instance.createdAt])),
+    ),
     // The caller's own context, not just the tenant id: which agents this
     // names is an entitlement question, answered by the same rule
-    // `GET /api/agents` answers it with.
+    // `GET /api/v1/agents` answers it with.
     agentsWithAccess: await listAgentsWithAppAccess(
       prisma,
       actorContext,
-      instances,
+      instances.map(instance => instance.scopeType === 'custom'
+        ? { ...instance, customAudienceAdmitted: access.customScopeIds?.includes(instance.scopeId) === true }
+        : instance),
       projections,
     ),
   })

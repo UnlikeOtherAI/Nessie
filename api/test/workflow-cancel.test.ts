@@ -5,7 +5,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { cancelWorkflowRun } from '../src/sections/workflows/services/workflow-run-controls.js'
+import { cancelWorkflowRun } from '../src/services/workflow-run-controls.js'
 
 // W2: cancelling a workflow run must propagate to its children, not just flip
 // the rows. Assertions are scoped to this suite's own organization seed; the
@@ -76,6 +76,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
       createdByActorId: user.id,
       createdByActorType: 'user',
       organizationId: org.id,
+      teamId: team.id,
       workflowTemplateId: template.id,
       workflowTemplateVersion: 1,
     },
@@ -219,7 +220,7 @@ runDatabaseTest('cancelWorkflowRun propagates to the child run, instance, and to
   const actorContext: AuthorizedActionContext = {
     actor: { actorId: seedValue.userId, actorType: 'user', roles: ['owner'] },
     actionContext: { requestId: 'wf-cancel-test' },
-    tenant: { organizationId: seedValue.organizationId },
+    tenant: { organizationId: seedValue.organizationId, teamId: seedValue.teamId },
   }
 
   const record = await cancelWorkflowRun(prisma, actorContext, seedValue.workflowRunId, {

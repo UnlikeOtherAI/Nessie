@@ -1,3 +1,5 @@
+import type { useFeedMessageMenu } from './useFeedMessageMenu'
+import type { PostedRun } from './posted-run'
 import { createContext, useContext } from 'react'
 
 /**
@@ -9,7 +11,11 @@ import { createContext, useContext } from 'react'
  * sits in, never from the screen behind it. Null while that surface has no
  * conversation yet.
  */
-export type FeedConversation = { channelId: string }
+export type FeedConversation = {
+  channelId: string
+  menu?: ReturnType<typeof useFeedMessageMenu>
+  openPostedRun?: (run: PostedRun) => void
+}
 
 export const FeedConversationContext = createContext<FeedConversation | null>(null)
 

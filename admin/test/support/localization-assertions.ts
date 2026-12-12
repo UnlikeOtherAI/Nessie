@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n.js'
-import { catalogs } from '../../src/i18n/catalogs.js'
+import { catalogs } from './catalogs.js'
 
 type Namespace = keyof typeof catalogs['en-GB']
 

@@ -1,0 +1,64 @@
+import { useRef, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { T3ExecutionIssuerReview } from '@nessie/schemas/t3-session/execution-issuer'
+import { Dialog } from '../../shared/Dialog'
+import { FormActions, FormError } from '../../shared/FormActions'
+
+/** Canonical status drives presentation only; the server checks both proofs.
+ * The private boundary includes the portal footer as well as the review body.
+ */
+export const ExecutionIssuerReview = ({ review, computer, team, now, pending, error, verification,
+  verifying, codeReady, revoking, onVerify, onApprove, onRevoke, onCancelRevoke, onRefresh, onClose }: {
+  review: T3ExecutionIssuerReview; computer: string; team: string; now: number; pending: boolean
+  error: string | null; verification?: ReactNode; verifying: boolean; codeReady: boolean; revoking: boolean
+  onVerify: () => void; onApprove: () => void; onRevoke: () => void; onCancelRevoke: () => void
+  onRefresh: () => void; onClose: () => void
+}) => {
+  const { t, i18n } = useTranslation('executors')
+  const { t: common } = useTranslation('common')
+  const cancel = useRef<HTMLButtonElement>(null)
+  const status = review.status === 'revoked' ? 'revoked'
+    : Date.parse(review.expiresAt) <= now || (review.status !== 'active' && review.challenge.expiresAtMs <= now)
+      ? 'expired' : review.status
+  const expiry = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
+    .format(new Date(review.expiresAt))
+  return <Dialog open title={t(revoking ? 'executionIssuer.revokeTitle' : 'executionIssuer.title')}
+    initialFocusRef={cancel} onClose={onClose} dismissDisabled={pending}
+    footer={<div data-nessie-private="human-approval"><FormActions className="px-4 pb-4 [&>div]:flex-wrap">
+      <button ref={cancel} type="button" className="admin-button admin-button-secondary" disabled={pending}
+        onClick={revoking ? onCancelRevoke : onClose}>{common('cancel')}</button>
+      {status !== 'revoked' ? <button type="button" className="admin-button admin-button-danger"
+        disabled={pending} onClick={onRevoke}>{t(revoking ? 'executionIssuer.confirmRevoke' : 'executionIssuer.revoke')}</button>
+        : null}
+      {!revoking && status === 'pending-human' ? <button type="button"
+        className="admin-button admin-button-primary" disabled={pending || (verifying && !codeReady)}
+        onClick={verifying ? onApprove : onVerify}>{t(verifying ? 'executionIssuer.approve' : 'review.sendCode')}</button>
+        : null}
+    </FormActions></div>}>
+    <div className="grid gap-4" data-testid="execution-issuer-review" data-execution-issuer-status={status}
+      data-nessie-private="human-approval">
+      <p>{t(revoking ? 'executionIssuer.revokeExplanation' : 'executionIssuer.explanation')}</p>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+        <dt>{t('retainedImport.computer')}</dt><dd className="break-words">{computer}</dd>
+        <dt>{t('retainedImport.team')}</dt><dd className="break-words">{team}</dd>
+        <dt>{t('retainedImport.expires')}</dt><dd>{expiry}</dd>
+      </dl>
+      <p role="status">{t(`executionIssuer.status.${status}`)}</p>
+      {!revoking && status === 'pending-local' ? <p>{t('executionIssuer.localStep', { computer })}</p> : null}
+      {!revoking && status === 'pending-human' ? verification : null}
+      <details className="text-sm">
+        <summary className="cursor-pointer py-3">{t('retainedImport.verifyDetails')}</summary>
+        <dl className="grid gap-2 break-all font-mono">
+          <dt>{t('retainedImport.fingerprint')}</dt><dd>{review.keyId}</dd>
+          <dt>{t('retainedImport.enrollmentId')}</dt><dd>{review.enrollmentId}</dd>
+          <dt>{t('executionIssuer.origin')}</dt><dd>{review.descriptor.pairedOrigin}</dd>
+          <dt>{t('executionIssuer.release')}</dt><dd>{review.descriptor.custody.releaseDigest}</dd>
+          <dt>{t('executionIssuer.service')}</dt><dd>{review.descriptor.custody.serviceImageDigest}</dd>
+        </dl>
+      </details>
+      <button type="button" className="admin-button admin-button-secondary justify-self-start"
+        onClick={onRefresh} disabled={pending}>{t('retainedImport.refresh')}</button>
+      <FormError>{error}</FormError>
+    </div>
+  </Dialog>
+}

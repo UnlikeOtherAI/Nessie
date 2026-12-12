@@ -1,3 +1,4 @@
+import { admitFixtureChatRun } from '../../packages/db/test/admitted-chat-run.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -9,8 +10,8 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { continueRun } from '../src/sections/agents/services/run-continuation.js'
-import { requestRunCancellation, restartRun } from '../src/sections/agents/services/runs.js'
+import { continueRun } from '../src/services/run-continuation.js'
+import { requestRunCancellation, restartRun } from '../src/services/runs.js'
 
 /**
  * Cancel, restart and continue take the same entitlement the run *list* takes.
@@ -103,7 +104,7 @@ const seed = async (prisma: PrismaClient) => {
     ],
   })
   await prisma.agent.create({
-    data: { id: teamAgentId, name: `team-${suite}`, organizationId: orgId, visibility: 'team' },
+    data: { id: teamAgentId, name: `team-${suite}`, organizationId: orgId, teamId, visibility: 'team' },
   })
   // A private agent its steward alone may see, working in a channel everybody
   // in the organisation can read.
@@ -113,6 +114,7 @@ const seed = async (prisma: PrismaClient) => {
       name: `private-${suite}`,
       organizationId: orgId,
       ownerUserId: insiderUserId,
+      teamId,
       visibility: 'private',
     },
   })
@@ -179,6 +181,7 @@ const createRun = async (
       triggerMessageId: message.id,
     },
   })
+  await admitFixtureChatRun(prisma, run.id)
   await prisma.task.create({
     data: { agentId: input.agentId, organizationId: orgId, runId: run.id, status: 'inbox' },
   })
@@ -191,7 +194,7 @@ const createRun = async (
         organizationId: orgId,
         reason: 'token_limit',
         runId: run.id,
-        sources: [],
+        sources: { version: 1, links: [], investigationReceipts: [] },
         threadId: input.threadId,
       },
     })

@@ -1,0 +1,36 @@
+{
+  "intro": "De flesta företag använder programvara som är äldre än personerna som arbetar med den: en adminpanel, ett bokningssystem eller ett internt verktyg som gör sitt jobb och inte ska bytas ut i år. En digital medarbetare är en Nessie-agent som finns i den programvaran. Klistra in ett kodfragment på sidan så öppnas en chatt bredvid — den ChatGPT-liknande assistent som teamet önskar att verktyget hade, utan att bygga om verktyget.",
+  "how": {
+    "title": "Så fungerar det",
+    "items": [
+      "<strong>Ett kodfragment.</strong> I Nessie Admin registrerar du webbplatsens adress och kopierar installationsskriptet. Lägg till skriptet i webbappen eller adminpanelen så finns chatten på varje sida.",
+      "<strong>Den ser sidan som personen är på.</strong> Agenten läser det som visas — formuläret, tabellen och länkarna — och använder personens egna behörigheter i systemet. Den får inte större åtkomst än personen.",
+      "<strong>Den utför uppgifter.</strong> Med personens tillåtelse fyller den i formuläret, följer länken och använder kontrollerna: jobbet som krävde tjugo klick blir en mening.",
+      "<strong>Den minns hur man gör.</strong> En administratör kan lära den en återanvändbar rutin i chatten — hur en återbetalning hanteras i systemet eller hur en bokning flyttas. Rutinen granskas innan den sparas och allt som gäller en viss person eller kund tas bort.",
+      "<strong>Du rättar den en gång.</strong> Berätta vad du inte tyckte om, så händer det inte igen."
+    ],
+    "demo": {
+      "channel": "Ditt bokningssystem · sidassistent",
+      "members": "1 person · 1 agent",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "flytta familjen Tanakas bokning av Faraorummet till söndag kl. 16.00",
+      "reply": "Klart — bokningen har flyttats till söndag kl. 16.00 och bekräftelsemejlet väntar på ditt godkännande.",
+      "chip": "Tre skärmar, en mening"
+    }
+  },
+  "team": {
+    "title": "Den arbetar med hela teamet, inte i stället för det",
+    "text": "En digital medarbetare är medlem i samma Nessie-team som dina människor och dina andra agenter. Det den lär sig om en rutin i adminpanelen finns också tillgängligt för supportagenten som svarar på e-post och säljagenten som uppdaterar CRM-systemet. Den går med i kanaler, kan få uppgifter i en tråd och personen som använder verktyget har kontroll över varje åtgärd den utför för personens räkning."
+  },
+  "suite": {
+    "title": "En del av helheten",
+    "text": "Digitala medarbetare arbetar tillsammans med resten av Nessie: <crm>CRM och kundkanaler</crm>, <sales>säljavdelningen</sales> och agenterna med egna e-postadresser och telefonnummer. En restaurangagent kontrollerar lagret och frågar på onsdagen om beställningen ska göras; en klinikagent bokar i det kalendersystem den fått tillgång till. Se sidorna om <restaurant>restauranger</restaurant>, <clinic>kliniker</clinic> och <estateAgents>fastighetsmäklare</estateAgents>."
+  },
+  "start": {
+    "title": "Kom igång",
+    "text": "Personer loggar in med UnlikeOtherAI i chatten och väljer teamet som betalar för inferensen enligt teamets befintliga regler för modeller och krediter. Den tekniska konfigurationen — exakt ursprung, skriptet och hjälpmenyn som använder samma integration — finns på sidan om <siteAgents>konfiguration av webbplatsagenten</siteAgents>.",
+    "setUp": "Konfigurera en digital medarbetare",
+    "talk": "Prata med oss först"
+  }
+}

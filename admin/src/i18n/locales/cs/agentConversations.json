@@ -2,17 +2,9 @@
   "starting": "Zahajování…",
   "newConversation": "Nová konverzace",
   "home": {
-    "personalIdeaPlan": "Pomoz mi naplánovat další kroky",
-    "personalIdeaSummary": "Shrň, co potřebuji vědět",
-    "personalIdeaProjects": "Najdi odpověď v mých projektech",
-    "agentIdeaRole": "S čím mi můžeš pomoci v roli {{role}}?",
-    "agentIdeaPlan": "Pomoz mi vytvořit plán",
-    "agentIdeaSummary": "Shrň důležité souvislosti",
+    "starterQuestion": "S čím mi můžeš pomoci?",
     "talkWith": "{{name}} — konverzace",
-    "description": "Vyberte konverzaci vlevo nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
-    "descriptionTab": "Vyberte konverzaci v záložce Konverzace nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
-    "descriptionSidebar": "Vyberte konverzaci pod položkou {{name}} v nabídce nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
-    "descriptionFirst": "Začněte konverzací. Každá konverzace si uchovává vlastní kontext.",
+    "description": "Pro každé téma začněte novou konverzaci.",
     "tryAsking": "Zkuste se zeptat",
     "startWithLatest": "Začínat poslední konverzací",
     "startWithLatestFailed": "Tuto volbu se nepodařilo uložit. Zkuste to znovu."
@@ -66,7 +58,6 @@
     "tryAgain": "Zkusit znovu",
     "empty": "Zatím žádné konverzace",
     "noMatches": "Hledání neodpovídá žádná konverzace",
-    "runningNow": "Právě probíhá",
     "loadedSoFar": "Dosud načteno: {{value}}",
     "tickets": "Úkoly",
     "documents": "Dokumenty",
@@ -79,5 +70,8 @@
     "hidden": "Konverzace, kterou nemůžete zobrazit.",
     "loadFailed": "Tuto konverzaci se nepodařilo načíst",
     "open": "Otevřít →"
+  },
+  "exchange": {
+    "loadFailed": "Tuto konverzaci se nepodařilo načíst."
   }
 }

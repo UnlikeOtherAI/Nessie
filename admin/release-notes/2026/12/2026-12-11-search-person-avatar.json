@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Keep people’s avatars current in search",
+  "changes": ["Person results use the same signed-in account avatar as other Nessie screens."]
+}

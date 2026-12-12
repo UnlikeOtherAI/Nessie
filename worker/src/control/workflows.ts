@@ -1,3 +1,6 @@
+import { loadWorkflowExecutionActorContext } from '@nessie/team-admin'
+import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../run/human-authority.js'
+import type { HumanAuthorityAdmission, UoaAssuranceResolver } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   collectWorkflowTaintedRefs,
@@ -10,7 +13,7 @@ import {
   type WorkflowBindingScope,
   type WorkflowBindingTemplate,
 } from '@nessie/team-admin'
-import type { LedgerIdentityService } from '@nessie/runtime'
+import type { ClassifierModelClient, LedgerIdentityService } from '@nessie/runtime'
 import {
   parseChannelId,
   parseOrganizationId,
@@ -21,29 +24,24 @@ import {
 import { randomUUID } from 'node:crypto'
 import { enqueueQueueJob } from '../queue.js'
 import {
-  WORKFLOW_STEP_LEASE_HEARTBEAT_MS,
   bumpWorkflowRunAttempt,
   ensureWorkflowStepRuns,
-  heartbeatWorkflowStepLease,
   listWorkflowStepRuns,
   loadWorkflowGraph,
-  markWorkflowRunFinished as markWorkflowRunFinishedRaw,
+  lockPendingWorkflowStep,
   markWorkflowRunStarted,
-  markWorkflowStepRunFinished as markWorkflowStepRunFinishedRaw,
   markWorkflowStepRunQueued,
   markWorkflowStepRunSkipped,
   markWorkflowStepRunStarted,
   reconcileWorkflowRunGraphSnapshot,
+  startWorkflowStepLeaseHeartbeat,
 } from '../run/workflows.js'
 import {
   executeWorkflowBuiltinTool,
   type WorkflowBuiltinToolRuntimeContext,
 } from '../run/tools.js'
-import {
-  buildWorkflowRunEventContext,
-  emitWorkflowRunTerminalEvent,
-  postWorkflowRunCard,
-} from './workflow-run-events.js'
+import { finishWorkflowStepRun, finishWorkflowRun } from '../run/workflow-step-finish.js'
+import { gateWorkflowStepBranch, runWorkflowClassifyStep } from './workflow-classify.js'
 import {
   evaluateWorkflowJmespathAtSink,
   executeWorkflowTransformStep,
@@ -343,35 +341,6 @@ const parseWorkflowStartedByActorType = (
   throw new Error(`WORKFLOW_ACTOR_TYPE_INVALID:${value}`)
 }
 
-const buildWorkflowExecutionActorContext = (input: {
-  channelId?: string | null
-  organizationId: string
-  projectId?: string | null
-  stepRunId: string
-  teamId?: string | null
-  workflowRunId: string
-  workflowStartedByActorId: string
-  workflowStartedByActorType: string
-}): AuthorizedActionContext => ({
-  actor: {
-    actorId: input.workflowStartedByActorId,
-    actorType: parseWorkflowStartedByActorType(input.workflowStartedByActorType),
-  },
-  tenant: {
-    organizationId: parseOrganizationId(input.organizationId),
-    ...(input.projectId ? { projectId: parseProjectId(input.projectId) } : {}),
-    ...(input.teamId ? { teamId: parseTeamId(input.teamId) } : {}),
-    ...(input.channelId ? { channelId: parseChannelId(input.channelId) } : {}),
-  },
-  actionContext: {
-    requestId: `workflow-environment:${input.stepRunId}`,
-    correlationId: input.workflowRunId,
-    ...(input.channelId ? { channelId: parseChannelId(input.channelId) } : {}),
-    purpose: 'workflow.environment.allocate',
-    sessionId: input.workflowRunId,
-  },
-})
-
 const createWorkflowMailboxMessage = async (
   prisma: Prisma.TransactionClient,
   input: {
@@ -543,61 +512,24 @@ type LoadedWorkflowGraph = NonNullable<Awaited<ReturnType<typeof loadWorkflowGra
 const markWorkflowStepRunFinished = async (
   prisma: PrismaClient,
   workflow: LoadedWorkflowGraph,
-  input: Parameters<typeof markWorkflowStepRunFinishedRaw>[1],
-): ReturnType<typeof markWorkflowStepRunFinishedRaw> => {
-  const result = await markWorkflowStepRunFinishedRaw(prisma, input)
-
-  // The guarded transition lost to a concurrent terminalization (cancel or a
-  // sibling step failure): that transition owns the terminal event, so emit
-  // nothing for a write that never landed.
-  if (!result.applied) {
-    return result
-  }
-
-  // W26: a `queue`-policy installation withholds follow-on runs while one is
-  // active; the transition that just freed the slot releases the next one
-  // (bounded depth at admission, FIFO here).
-  if (!result.continueWorkflow) {
+  input: Parameters<typeof finishWorkflowStepRun>[2],
+): ReturnType<typeof finishWorkflowStepRun> => {
+  const result = await finishWorkflowStepRun(prisma, workflow, input)
+  if (result.applied && !result.continueWorkflow) {
     await releaseWorkflowOverlapSlot(prisma, workflow.installation.id, workflow.run.id)
   }
-
-  if (!input.success) {
-    await emitWorkflowRunTerminalEvent(
-      prisma,
-      buildWorkflowRunEventContext(workflow),
-      'failed',
-      input.summary,
-    )
-    // W21: the failure card in the origin channel.
-    await postWorkflowRunCard(prisma, workflow, 'failed')
-  } else if (result.workflowRunCompleted) {
-    await emitWorkflowRunTerminalEvent(prisma, buildWorkflowRunEventContext(workflow), 'completed')
-    await postWorkflowRunCard(prisma, workflow, 'completed')
-  }
-
   return result
 }
 
 const markWorkflowRunFinished = async (
   prisma: PrismaClient,
   workflow: LoadedWorkflowGraph,
-  input: Parameters<typeof markWorkflowRunFinishedRaw>[1],
-): ReturnType<typeof markWorkflowRunFinishedRaw> => {
-  const result = await markWorkflowRunFinishedRaw(prisma, input)
-  if (!result.applied) {
-    return result
-  }
-  await releaseWorkflowOverlapSlot(prisma, workflow.installation.id, workflow.run.id)
-  await emitWorkflowRunTerminalEvent(
-    prisma,
-    buildWorkflowRunEventContext(workflow),
-    input.success ? 'completed' : 'failed',
-    input.summary,
-  )
-  await postWorkflowRunCard(prisma, workflow, input.success ? 'completed' : 'failed')
+  input: Parameters<typeof finishWorkflowRun>[2],
+): ReturnType<typeof finishWorkflowRun> => {
+  const result = await finishWorkflowRun(prisma, workflow, input)
+  if (result.applied) await releaseWorkflowOverlapSlot(prisma, workflow.installation.id, workflow.run.id)
   return result
 }
-
 
 // W26: release one withheld pending run and enqueue its execution under the
 // overlap lock, so the release cannot race a fresh admission for the same
@@ -613,7 +545,7 @@ const releaseWorkflowOverlapSlot = async (
       if (next) {
         await enqueueQueueJob(tx, {
           idempotencyKey: `workflow-run:start:${next.id}`,
-          payload: { workflowRunId: next.id },
+          payload: { actorContext: next.actorContext, workflowRunId: next.id },
           topic: 'workflow.run.execute',
         })
       }
@@ -635,7 +567,11 @@ const releaseWorkflowOverlapSlot = async (
 export const executeWorkflowRun = async (
   execution: {
     actorContext: AuthorizedActionContext
+    /** The decision model `classify` steps ask. Absent when the installation is not on Ledger. */
+    classifier?: ClassifierModelClient
     ledgerIdentity: LedgerIdentityService | null
+    humanAuthorityAdmission?: HumanAuthorityAdmission
+    uoaAssuranceResolver?: UoaAssuranceResolver
     prisma: PrismaClient
     workflowRunId: string
   },
@@ -653,6 +589,7 @@ export const executeWorkflowRun = async (
     return
   }
 
+  execution = { ...execution, actorContext: await loadWorkflowExecutionActorContext(prisma, workflowRunId) }
   const claimedTenant = execution.actorContext.tenant
   const durableActorType = parseWorkflowStartedByActorType(
     workflow.run.startedByActorType,
@@ -711,6 +648,15 @@ export const executeWorkflowRun = async (
     },
   }
 
+  const structuralService = actorContext.actor.actorType === 'service'
+    && actorContext.actor.actorId === workflow.run.installationId
+    && !actorContext.actionContext.effectiveUserId && !actorContext.actionContext.uoaIdentity
+  const assertAuthority = structuralService ? async () => undefined
+    : createWorkerHumanAuthority(execution, actorContext)
+  if (actorContext.actor.actorType === 'service' && !structuralService) {
+    throw new HumanAuthorityDeferredError('denied')
+  }
+  await assertAuthority()
   const materialization = await ensureWorkflowStepRuns(prisma, {
     workflowRunId,
     steps: workflow.graph.steps,
@@ -758,13 +704,15 @@ export const executeWorkflowRun = async (
   workflow.run.attempt += 1
 
   while (true) {
+    await assertAuthority()
     const stepRuns = await listWorkflowStepRuns(prisma, workflowRunId)
     const runningStep = stepRuns.find((step) => step.status === 'running')
     if (runningStep) {
       return
     }
 
-    const nextStep = stepRuns.find((step) => step.status === 'pending')
+    const nextStep = stepRuns.find((step) => step.status === 'pending' || step.status === 'blocked')
+    if (nextStep?.status === 'blocked') return
     if (!nextStep) {
       await markWorkflowRunFinished(prisma, workflow, {
         workflowRunId,
@@ -783,6 +731,27 @@ export const executeWorkflowRun = async (
         summary: 'Workflow step definition missing from template graph.',
       })
       return
+    }
+
+    // A step on a classifier's path runs only when that outcome was chosen.
+    // Otherwise it is skipped — never failed — and the run continues, as with
+    // a falsy `when:`; a step under a skipped classifier is skipped with it.
+    const branchGate = gateWorkflowStepBranch(stepDefinition.branch, stepRuns)
+    if (branchGate === 'invalid') {
+      await markWorkflowStepRunFinished(prisma, workflow, {
+        workflowRunId,
+        stepRunId: nextStep.id,
+        success: false,
+        summary: 'Workflow step has an invalid branch, so the path it belongs to is unknown.',
+      })
+      return
+    }
+    if (branchGate === 'not_taken') {
+      await markWorkflowStepRunSkipped(prisma, {
+        stepRunId: nextStep.id,
+        summary: 'Skipped: this path was not taken.',
+      })
+      continue
     }
 
     const bindingContext = buildWorkflowBindingContext({
@@ -881,7 +850,7 @@ export const executeWorkflowRun = async (
       )
 
       const leaseOwnerId = randomUUID()
-      await markWorkflowStepRunStarted(prisma, {
+      if (!await markWorkflowStepRunStarted(prisma, {
         input: stepInput,
         leaseOwnerId,
         output: {
@@ -889,21 +858,14 @@ export const executeWorkflowRun = async (
           toolName,
         },
         stepRunId: nextStep.id,
+      })) return
+
+      const stopLeaseHeartbeat = startWorkflowStepLeaseHeartbeat(prisma, {
+        ownerId: leaseOwnerId,
+        stepRunId: nextStep.id,
       })
 
-      // Heartbeat while the tool runs so a legitimately long call is never
-      // reclaimed; a crashed worker stops heartbeating and the reaper takes
-      // the step by its expired lease.
-      const leaseHeartbeat = setInterval(() => {
-        void heartbeatWorkflowStepLease(prisma, {
-          ownerId: leaseOwnerId,
-          stepRunId: nextStep.id,
-        }).catch((error) => {
-          console.error('[worker.workflow-step-lease] heartbeat failed', error)
-        })
-      }, WORKFLOW_STEP_LEASE_HEARTBEAT_MS)
-      leaseHeartbeat.unref()
-
+      let toolResult: Awaited<ReturnType<typeof executeWorkflowBuiltinTool>>
       try {
         const toolContext: WorkflowBuiltinToolRuntimeContext = {
           actorContext,
@@ -916,22 +878,7 @@ export const executeWorkflowRun = async (
           installationChannelId: workflow.installation.channelId,
           workflowRunAttempt: workflow.run.attempt,
         }
-        const toolResult = await executeWorkflowBuiltinTool(toolName, toolArgs, toolContext)
-
-        const finishResult = await markWorkflowStepRunFinished(prisma, workflow, {
-          output: {
-            result: toolResult.output,
-            toolName,
-          },
-          workflowRunId,
-          stepRunId: nextStep.id,
-          success: toolResult.success,
-          summary: toolResult.summary,
-        })
-
-        if (!toolResult.success || finishResult.workflowRunCompleted || !finishResult.continueWorkflow) {
-          return
-        }
+        toolResult = await executeWorkflowBuiltinTool(toolName, toolArgs, toolContext)
       } catch (error) {
         await markWorkflowStepRunFinished(prisma, workflow, {
           workflowRunId,
@@ -944,7 +891,22 @@ export const executeWorkflowRun = async (
         })
         return
       } finally {
-        clearInterval(leaseHeartbeat)
+        stopLeaseHeartbeat()
+      }
+
+      const finishResult = await markWorkflowStepRunFinished(prisma, workflow, {
+        output: {
+          result: toolResult.output,
+          toolName,
+        },
+        workflowRunId,
+        stepRunId: nextStep.id,
+        success: toolResult.success,
+        summary: toolResult.summary,
+      })
+
+      if (!toolResult.success || finishResult.workflowRunCompleted || !finishResult.continueWorkflow) {
+        return
       }
 
       continue
@@ -971,16 +933,16 @@ export const executeWorkflowRun = async (
       // W28: validation + mailbox insert in one transaction. A throw rolls
       // both back; the step is then finished below (outside the tx) with the
       // org-generic message.
-      let mailboxMessage: { id: string }
       try {
-        mailboxMessage = await prisma.$transaction(async (tx) => {
+        await prisma.$transaction(async (tx) => {
+          if (!await lockPendingWorkflowStep(tx, workflowRunId, nextStep.id)) return
           await assertWorkflowAgentTaskTargetInTransaction(tx, {
             organizationId: workflow.run.organizationId,
             toAgentId,
             channelId,
             threadId,
           })
-          return createWorkflowMailboxMessage(tx, {
+          const mailboxMessage = await createWorkflowMailboxMessage(tx, {
             actorId: workflow.run.startedByActorId,
             actorType: parseWorkflowStartedByActorType(workflow.run.startedByActorType),
             organizationId: workflow.run.organizationId,
@@ -998,6 +960,16 @@ export const executeWorkflowRun = async (
               collectWorkflowTaintedRefs(workflow.installation.resolvedBindings),
             ),
           })
+
+          await markWorkflowStepRunQueued(tx, {
+            input: stepInput,
+            workflowRunId,
+            workflowStepRunId: nextStep.id,
+            output: {
+              mailboxMessageId: mailboxMessage.id,
+              targetAgentId: toAgentId,
+            },
+          })
         })
       } catch (error) {
         await markWorkflowStepRunFinished(prisma, workflow, {
@@ -1008,16 +980,6 @@ export const executeWorkflowRun = async (
         })
         return
       }
-
-      await markWorkflowStepRunQueued(prisma, {
-        input: stepInput,
-        workflowRunId,
-        workflowStepRunId: nextStep.id,
-        output: {
-          mailboxMessageId: mailboxMessage.id,
-          targetAgentId: toAgentId,
-        },
-      })
       return
     }
 
@@ -1037,10 +999,10 @@ export const executeWorkflowRun = async (
         return
       }
 
-      await markWorkflowStepRunStarted(prisma, {
+      if (!await markWorkflowStepRunStarted(prisma, {
         input: stepInput,
         stepRunId: nextStep.id,
-      })
+      })) return
 
       const transform = await executeWorkflowTransformStep({
         expression,
@@ -1067,6 +1029,36 @@ export const executeWorkflowRun = async (
       })
 
       if (!transform.ok || !finishResult.continueWorkflow) {
+        return
+      }
+      continue
+    }
+
+    if (runtimeStepType === 'classify') {
+      // One typed question for the decision model. Its outcome is what the `branch` gate
+      // above reads for every step on one of this classifier's paths.
+      const classified = await runWorkflowClassifyStep({
+        actorContext,
+        classifier: execution.classifier,
+        prisma,
+        stepInput,
+        stepRun: nextStep,
+        stepSnapshots: bindingContext.stepSnapshots,
+        taintedRefs:
+          bindingContext.taintedRefs ??
+          collectWorkflowTaintedRefs(workflow.installation.resolvedBindings),
+        workflowInput: workflow.run.input,
+        workflowRunId,
+      })
+      if (!classified.ok && classified.lostClaim) return
+      const finishResult = await markWorkflowStepRunFinished(prisma, workflow, {
+        output: classified.ok ? classified.output : undefined,
+        workflowRunId,
+        stepRunId: nextStep.id,
+        success: classified.ok,
+        summary: classified.summary,
+      })
+      if (!classified.ok || !finishResult.continueWorkflow) {
         return
       }
       continue
@@ -1118,18 +1110,13 @@ export const executeWorkflowRun = async (
         return
       }
 
-      const actorContext = buildWorkflowExecutionActorContext({
-        channelId: resolvedChannelId,
-        organizationId: workflow.run.organizationId,
-        projectId: workflow.installation.projectId,
-        stepRunId: nextStep.id,
-        teamId: workflow.installation.teamId,
-        workflowRunId,
-        workflowStartedByActorId: workflow.run.startedByActorId,
-        workflowStartedByActorType: workflow.run.startedByActorType,
-      })
+      const environmentActorContext: AuthorizedActionContext = { ...actorContext,
+        actionContext: { ...actorContext.actionContext, requestId: `workflow-environment:${nextStep.id}`,
+          correlationId: workflowRunId, purpose: 'workflow.environment.allocate', sessionId: workflowRunId } }
+
 
       await prisma.$transaction(async (tx) => {
+        if (!await lockPendingWorkflowStep(tx, workflowRunId, nextStep.id)) return
         const created = await tx.executionEnvironmentInstance.create({
           data: {
             templateId,
@@ -1159,7 +1146,7 @@ export const executeWorkflowRun = async (
         await enqueueQueueJob(tx, {
           idempotencyKey: `execution-environment:${created.id}`,
           payload: {
-            actorContext,
+            actorContext: environmentActorContext,
             instanceId: created.id,
           },
           topic: 'execution.environment.allocate',

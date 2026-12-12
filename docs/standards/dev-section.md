@@ -1,0 +1,453 @@
+# Dev — tickets being developed, and the machines they run on
+
+Dev is the top-level section below Projects where a team follows software
+development: which tickets are being developed, which coding sessions work
+them, on which machines, and how much those machines can take. Its home is
+**Work**, a list of tickets, not of sessions or computers.
+
+Coding sessions come from two places. **T3 Code** ([pingdotgg/t3code](https://github.com/pingdotgg/t3code), MIT)
+runs coding agents as threads on a developer's own machine; each developer
+installs it and signs in to it. Nessie connects to a developer's T3 Code
+environment from outside, as an app, when that developer chooses, and contains
+none of it. A thread Nessie starts for a ticket is an ordinary T3 Code thread
+and appears in T3 Code's own apps; a person answers or steers it there, and Dev
+shows its log read-only. **Nessie Computer's own sessions** (`native`) keep
+the session screen Dev has always had, where their owner answers requests.
+
+The decisions, routes, storage and tranche ownership are in
+[the Dev on T3 Code plan](../plans/2026-12-07-dev-on-t3/overview.md); the T3
+wire contract, stage precedence and launch receipts are in
+[S1 notes](../plans/2026-12-07-dev-on-t3/s1-notes.md); defaults, capacity,
+pause and agent grants are in [S2 notes](../plans/2026-12-07-dev-on-t3/s2-notes.md).
+This file states the rules someone changing the section must keep.
+
+## Pages and addresses
+
+| Address | Page | What it answers |
+| --- | --- | --- |
+| `/dev` (wide), `/dev/work` (phone) | `DevWorkPage` | Which tickets are being developed, and which need me |
+| `/dev/work/:taskId` | `DevTicketPage` | What is happening on this ticket, and where it may run |
+| `/dev/work/:taskId/sessions/:sessionId` | `DevSessionLogPage` | What a T3 Code session did (read-only) |
+| `/dev/machines` | `DevMachinesPage` | Where work can go now; T3 Code connections |
+| `/dev/machines?view=monitor` | `DevMachinesPage` → `ComputersDashboard` | Live load of every machine |
+| `/dev/computers/:executorId` | `DevComputerPage` | One machine: Monitor, Computer sessions, Availability, Pause all work |
+| `/dev/:executorId/:sessionId` | `DevSessionPage` → `ExecutorSessionWatch` | One native session, where its owner answers |
+| `/dev/failing-ci` | `DevCiPage` | Pull requests with failing checks ([GitHub CI](../testing/github-ci.md)) |
+
+`/admin/computers/:executorId/sessions/:sessionId` renders the same
+`ExecutorSessionWatch` as `/dev/:executorId/:sessionId`; only Back differs.
+A second implementation of either view is the defect Rule zero names.
+`/dev/dashboard` is retired: the fleet monitor has the one address above.
+
+### The menu
+
+`buildDevMenuModel` draws, in order: the three pages (**Work**, **Machines**,
+**Failing CI**), then **Needs you** (tickets in `needs_you`) and **Tickets in
+progress** (every other open ticket), each row saying the ticket's key and its
+stage reason or stage. The shared session catalog (`ExecutorSessionCatalog`
+with `home="dev"`) adds the reader's coding sessions after them. Each group
+folds and remembers its fold in a cookie; the session catalog's settled group
+starts folded. Work, Machines and Failing CI are peers: no page Back beside the
+pinned menu; on a phone the shared Back returns to the menu.
+
+A reader who can reach no computer and has no open work sees the shared
+`SetupDoorway` on Work and on Machines (one button to Admin › Computers, per
+[setup flows](setup-flows.md)); Failing CI keeps working, because it reads the
+team's GitHub app, never a computer.
+
+## Work
+
+`GET /api/v1/executors/dev/work` (`DevWorkList`) lists tickets that have an
+`AgentTicketWork` record or a T3 thread link, plus `other`: the reader's own
+native sessions that belong to no ticket. **In progress** and **Done** are the
+`view=open|done` tabs. Tickets in `needs_you` come first, then latest change,
+then ticket id; the cursor keeps that order across pages. Below the list,
+**All coding sessions** is the shared session catalog (sources All, T3, Codex,
+Claude, and Import T3 history), so sessions started without a ticket stay
+reachable.
+
+Each row carries one `DevWorkStage` and an optional `stageReason` code. The
+page words the stage with `workStage.*` and the reason with `stageReason.*`
+through `stageReasonText` (`dev-work-words.tsx`), which shows nothing for a
+code outside its list; the menu shows the reason in place of the stage. Every
+code the server sends has words; there is no generic `failed` code.
+
+| Stage | Words | Reasons it carries (`stageReason.*`) |
+| --- | --- | --- |
+| `waiting` | Waiting to start | `pending_request` Waiting for someone's answer; `waiting_machine` Waiting for a machine; `queued` Queued; a machine reason; none while a session waits on background work |
+| `working` | In progress | None |
+| `needs_you` | Needs you | `pending_request`, worded on the row by the session's wait (Needs approval, Has a question, Asks for a secret) |
+| `review` | In review | None |
+| `merge_checks` | Checks before merge | `awaiting_delivery` Merged; waiting to be marked done |
+| `paused` | Paused | `work_paused` All work on its machine is paused |
+| `blocked` | Blocked | `hold` Merge is on hold; `work_failed` The work failed; `checks_failed` Pull request checks fail; `session_failed` A session failed |
+| `done` | Done | `cancelled` Cancelled |
+
+A machine reason uses the admission codes below, worded for a ticket:
+`offline` Its machine is offline, `turned_off` Its machine is turned off,
+`owner_paused` Its machine is paused on the computer, `sessions_off` Coding
+sessions are off on its machine, `outside_hours` Outside its machine's hours,
+`slots_full` No free slot on its machine, `not_lent` Its machine is not lent to
+the team, `platform_mismatch` No machine with the right platform,
+`pinned_elsewhere` Another machine is chosen for it, `no_access` The agent
+cannot use a machine, and `no_machine` No machine can take it. Precedence,
+highest first: [S1 notes](../plans/2026-12-07-dev-on-t3/s1-notes.md#work-list-stages-and-paging), `dev-work-stage.ts`.
+
+Reads of T3 state are bounded: a list or detail read refreshes at most four of
+the least recently checked links, and a database claim allows one sample per
+link per 30 seconds across API replicas (`dev-thread-refresh.ts`). A failed
+sample keeps the last known session and marks the environment `signed_out` or
+`unreachable`.
+
+## A ticket's page
+
+`GET /api/v1/executors/dev/work/:taskId` (`DevWorkDetail`). The header offers **Open
+ticket** (`ticketPath`) and **Open work conversation** (`threadPath`, only when
+the conversation's own read gate admits the reader). Then:
+
+- **A waiting notice** when a session waits on this reader: the sentence from
+  `ticket.waiting.*` and **Answer in T3 Code** (`openUrl`) for a T3 session, or
+  **Answer it** (`watchPath`) for a native one. `waiting.answerableHere` is
+  always false for T3: its requests are answered in T3 Code.
+- **Working on it**: one row per session (`DevSessionsTable`) with role (Main,
+  Review or Helper session), source, state, machine and model. A T3 row opens
+  its log and offers **Open in T3 Code**; a native row opens its session screen.
+- **Where it runs**: placement, below.
+- **What happened**: `events`, newest first, worded by `ticket.events.kind.*`.
+
+## A T3 Code session's log
+
+`GET /api/v1/executors/dev/sessions/:sessionId/log` (`DevSessionLog`) serves T3 links only.
+It always reads T3, pages with `before`/`after`, and shows instructions, agent
+messages and tool steps with their status and output. Long entries are marked
+Shortened. Only items whose source is the linked thread enter the log; T3's
+inherited fork history is discarded. The page says it is a record and offers
+**Open in T3 Code**; nothing on it writes to T3.
+
+Errors use the API envelope: `signed_out` (502), unreachable or unrecognised
+(502), an unresolved launch (409), a disconnected environment (410).
+
+**Who reads a ticket thread's log:** anyone who may read the ticket, inside the
+selected team, after task visibility and run-derived disclosure. A developer's
+own T3 threads that Nessie did not start are never listed or read: Dev never
+calls `t3_thread_list`.
+
+## Native sessions: the screen their owner answers on
+
+Sessions Nessie Computer runs itself keep `ExecutorSessionWatch`. The wire
+contract for requests, answers and delivery is
+[live sessions](../executor-protocol/live-sessions.md); transcript retention
+and access are in
+[coding session transcripts](disclosure-boundaries/coding-session-transcripts.md).
+
+Who may do what is the session view's answer (`canInteract`), never a second
+decision in the admin. The **owner** (the person who paired the computer,
+whom every session on it acts as) answers requests, sends input where the
+provider allows (`sendMode`) and interrupts (`canInterrupt`). Somebody the
+session is **shared with** reads the same conversation and cards without
+controls. A **raw terminal** is only watched: stdin is disabled and no route
+carries a keystroke ([terminal sessions](../executor-protocol/terminal-sessions.md)).
+
+### Request cards
+
+Requests are `ChatCardShell` cards at the end of the conversation (settled
+first, then pending), using the agent cards' own choice and secret blocks.
+
+| Kind | The card shows | The owner's controls |
+| --- | --- | --- |
+| `command` | Justification, the exact command, its folder | The provider's `decisions` in order: Approve, Approve for this session, Decline, Stop the turn |
+| `file_change` | Each file and change kind; Show the changes | The same decisions |
+| `permission` | The tool and its input | Allow, Allow for this session, Decline |
+| `question` | Question N of M; options, free text, masked secret field | Previous, Next, Submit; Decline where offered |
+| `secret` | What, why, `destination`, `envName` | Masked field, Save, Decline |
+
+A request held by the session's own client (`answerable: false`) shows no
+controls and says to answer it in that program. A settled card says how it
+ended; which decision was made is known only to the page that made it.
+
+An answer is an `answer` action on the actions route, under an id the page
+chose, with the message delivery states. Retry repeats the same id
+(`useTrackedSessionAction`) only when the server never confirmed the action. A
+4xx refusal (`actionRefusal`: `EXECUTOR_SESSION_REQUEST_NOT_PENDING`,
+`…_NOT_ANSWERABLE`, `…_ALREADY_ANSWERED`, `EXECUTOR_SESSION_ANSWER_INVALID`,
+`EXECUTOR_STATE_TRANSITION_INVALID`) has no Retry: nothing was stored, so the
+card says what happened and the page re-reads the view at once.
+
+A refused answer is never remembered as the page's own (`answeredHere`). A
+secret is cleared on Save, held only until the server has the action, and never
+drawn again. While an approval Nessie can answer waits, sending a message
+declines it with the message as feedback.
+
+**Live, not polled.** Computers publish an encrypted transcript; the activity
+socket tells entitled viewers a new sequence is ready, and the page reads only
+what it lacks.
+`executor.session.changed` (live-only, content-free) patches rows in place
+through `facades/executors/realtime.ts`; every socket handshake re-reads every
+executor query. Lists fall back to re-reading every 60 seconds with the socket,
+10 without. A wait the reader can answer sorts first and carries the alert
+badge; the shell toast (`DevSessionNotificationBridge`) tells the owner once
+per wait, finish or failure, unless they are on that page, the session is
+shared with them or focus mode is on.
+
+### The bell and the push switch
+
+The server writes an `executor_session` alert for the computer's pairing owner
+when a native session starts waiting on them, finishes its turn, fails or
+closes ([live sessions](../executor-protocol/live-sessions.md#alerts)).
+`AlertRow` names the reason, session and computer; `getAlertLink` opens
+`/dev/:executorId/:sessionId`. Settings › Notifications › **Coding sessions**
+(`pushCodingSessions`, absent means on) silences the push, never the bell row.
+T3 Code threads raise no Nessie alert in this change; Work's **Needs you** shows them.
+
+## Starting a session
+
+The pairing owner of a private computer starts a native session from
+`/dev/computers/:executorId` with **New session**: a reviewed folder
+(`codingSessions.rootNames`), an optional subfolder, the coding agent, model and
+effort the installed CLIs advertise (catalog tied to the configuration digest,
+five-minute expiry) and the first prompt. Nobody else is offered it; the routes
+tell anyone else the computer does not exist. A computer that cannot take one
+says why instead of offering the button.
+
+A start is the person asking their own Personal Assistant, in its home
+conversation (`launchExecutorRun`): `POST …/coding-sessions/starts` writes
+their message under the page's id and queues the run with
+`preparedToolCalls: [coding_session_start …]`, which the worker runs before the
+model under its own authorization, approval gates and tool-effect ledger. The
+same id reads the same start; the same id with different input is refused.
+`GET …/starts/:id` reports `starting`, `waiting_approval`, `started`, `refused`
+or `not_started`. A start beyond the limit or during a Dev pause is refused with
+its admission code. Checks: [Dev New session](../testing/focused-gates/dev-new-session.md).
+
+Agents start T3 Code threads with `dev_thread_start`, not this route (below).
+
+## Machines
+
+`GET /api/v1/executors/dev/machines` (`DevMachinesResponse`, at most 200, no paging). A
+machine is a paired computer (`Executor`); its Dev settings live on the same
+row. **Capacity** groups machines as **Team machines**, **Your computers** and
+**Shared with you**, each row with its coding sessions in use of the limit, its
+builds answer and its load. **Live load** is the existing fleet monitor
+([computer dashboard](../testing/computer-dashboard.md)). Load is null when the
+capture is older than 30 seconds, the heartbeat at least 60 seconds old, or the
+machine offline, and the row says No reading. A computer sends its load only
+while someone reads its monitor, so while Capacity is on screen the page reads
+every listed machine's monitor (`useExecutorMonitors`). The Capacity read names
+no process or account, and lists `work` only for the viewer's own computers and
+team machines.
+
+### What a machine is, when, and how many
+
+`DevMachineSettings`, edited on the machine's **Availability** tab
+(`DevMachineAvailability`) through `PUT /api/v1/executors/:id/dev-settings`:
+
+- `kind`: `personal` (its owner's work first) or `team` (kept for the team's
+  work; tickets go there first). Existing machines are `personal`.
+- `sessions` and `builds`: each on or off, with optional hours. `within` means
+  only during the listed hours; `outside` means every other time, which is how
+  "nights and weekends" is written. One same-day interval per weekday. At the
+  end of a window nothing new starts and running work finishes.
+- `maxSessions`: 1–64, helpers included. Without an explicit value the server
+  allows the smaller of one per four logical cores and one per 8 GiB of RAM
+  (at least 1).
+- `lendToTeam`: a personal computer takes team tickets only while this is on.
+  The owner's own work is never refused for not being lent.
+
+Who may change them (`viewer.canManage`, `machineViewer` in
+`packages/executor-manage/src/dev-machines.ts`): the computer's owner, someone
+with Admin access to the computer, and, for a team machine, a team admin.
+Others who may see the computer get the tab read-only.
+
+### Admission
+
+`evaluateDevAdmission` (`packages/executor-manage/src/dev-admission.ts`) is the
+one decision. It answers `DevUseNow` for a use, with the first reason that
+applies and when the answer next changes:
+
+| Code | Words (`admission.*`) |
+| --- | --- |
+| `no_access` | The agent cannot use it (no grant on this machine) |
+| `pinned_elsewhere` | Another machine is chosen (the ticket is pinned to a different machine) |
+| `platform_mismatch` | Wrong platform |
+| `turned_off` | Turned off (paused in Nessie) |
+| `owner_paused` | Paused on the computer (Nessie Computer's own pause) |
+| `offline` | Offline |
+| `work_paused` | All work paused |
+| `not_lent` | Not lent to the team |
+| `sessions_off` / `builds_off` | Coding sessions are off / Builds are off |
+| `slots_full` | No free slot |
+| `outside_hours` | Outside its hours |
+
+The limit is enforced in code when a session starts, never by the agent's
+judgement alone. The command delivery transaction locks the executor row,
+counts sessions and reserves a slot; two starts competing for the last slot get
+one envelope and one `slots_full`. T3 Code threads linked to tickets count
+against the same `maxSessions` as native sessions, each durable launch receipt
+once (`devRunningCount`). The Machines page, the placement list, a refused start
+and the `dev_machines` capacity read all use these codes.
+
+### Placement
+
+`GET|PUT /api/v1/executors/dev/placement/:taskId` (`DevPlacementView`). A person may say
+which platform a ticket needs, or choose one machine for it (**Run only on**); a
+chosen machine overrides the platform. Options list team machines first, then
+the viewer's own, then lent ones, eligible first, each with its reason. The pin
+persists while the machine is offline or full: the ticket waits rather than
+moving. Writes need the board edit check (`canEdit`); others see the section
+read-only. A pin makes every other machine answer `pinned_elsewhere`, never
+`no_access`. Agents start work only where admission says yes.
+
+### Pause all work
+
+`POST|DELETE /api/v1/executors/:id/dev-pause`. **Pause all work** on the machine's
+page offers For 1 hour, Until tomorrow at 08:00, and Until I resume it. A pause
+records who started it (shown by name, resolved live) and until when. The page
+says so in one sentence chosen whole, so each language can order it:
+`pauseAll.byUntil` ("Ondrej paused all work on this machine until 8 Dec 2026,
+08:00."), `byOpen`, or `onUntil`/`onOpen` when no name can be shown, then
+`pauseAll.kept`. Admitted, it interrupts running turns of native sessions and of
+T3 Code threads linked to tickets on that machine; sessions and their folders
+stay. Nothing new starts until **Resume work** or the deadline; its tickets show
+the `paused` stage. A new native session or follow-up checks the pause first.
+
+People pause a machine they manage. An agent may always pause a session it
+started itself (`dev_pause` with the session). Pausing a whole machine needs delegated management plus the machine-specific `dev.manage`
+grant: on the computer's page in Admin › Computers, the **Agents** tab has one
+switch per agent for using the computer, and each allowed agent has a second
+switch, **May pause all work**, which sends `manageDevWork` with the assignment
+(`PUT /api/v1/executors/:executorId/agents`); removing the agent removes it ([S2 notes](../plans/2026-12-07-dev-on-t3/s2-notes.md#pause-and-grants)).
+This is separate from Nessie Computer's own pause (`owner_paused`) and from
+Turn off for now (`turned_off`).
+
+## T3 Code environments
+
+A developer connects T3 Code in Admin › Apps and connections (app `t3-code`):
+they enter their public T3 Connect host and approve the sign-in in T3 Code
+through the ordinary OAuth customer-host flow. T3's sign-in lasts 30 days. Dev's
+**T3 Code** section on Machines (`DevEnvironmentsSection`, `/api/v1/executors/dev/environments`)
+then lists the viewer's connected but unused instances (**Use for Dev**),
+registers one for the selected team, and lets its owner say which computer it
+**Runs on**, so that machine's hours, limit and pause apply to its threads. A
+registration is personal: only its owner sees its T3 projects or changes it;
+others see its connection state and the names of agents allowed to use it.
+
+Agents are allowed through the one Accounts grant: the app projects a single
+local descriptor, `nessie_ticket_thread_access`
+(`packages/mcp-manage/src/dev-t3-grant.ts`), granted in **Agents with access**.
+Agents never receive T3's raw tools, because a T3 approval covers every
+project in the environment. They get Nessie's own builtins:
+
+| Tool | Does |
+| --- | --- |
+| `dev_thread_start` | Starts a T3 thread for the run's ticket in a granted environment, after admission and the ticket's pin, and records the link |
+| `dev_thread_send` / `dev_thread_interrupt` | Message or interrupt a linked thread |
+| `dev_thread_read` / `dev_thread_wait` | Read a linked thread's log; wait up to 30 seconds |
+| `dev_machines` | Capacity read: machines, kind, platform, availability now, slots, load, allowance (no account names), and where to start (below) |
+| `dev_pause` / `dev_resume` | Pause or resume, as above |
+
+`dev_machines` also lists, per machine, the T3 Code environments registered on
+it that the agent was granted, with their T3 projects, and the ticket's platform
+and chosen machine. The agent picks the environment and project from that list;
+no person types either.
+
+`dev_thread_start` commits a launch receipt before dispatch and uses its id as
+T3's `clientRequestId`, so a retried or concurrent start fills one thread.
+Removing a registration revokes its grants and keeps the ticket history.
+
+## In the phone apps
+
+The iPhone and iPad apps draw five Dev screens natively. Android draws the same
+five where it draws its other native pages: in the chat preview
+(`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`), on a phone. Every other Dev page is the
+page, shown as a web screen in the same stack, so nothing is unreachable.
+
+| Address | Screen | iOS (`mobile/modules/nessie-chat/ios`) | Android (`android-ui/dev`) |
+| --- | --- | --- | --- |
+| `/dev/work`, and `/dev` beside an iPad's list column | Work | `DevWorkPage` (`DevPage.swift`) | `AndroidDevWork` |
+| `/dev/work/:taskId` | A ticket, with where it runs | `DevTicketPage.swift` | `AndroidDevTicket` |
+| `/dev/work/:taskId/sessions/:sessionId` | A T3 Code session's log | `DevSessionLogPage.swift` | `AndroidDevSessionLog` |
+| `/dev/machines` (`view` absent or `capacity`) | Machines: capacity and T3 Code environments | `DevMachinesPage.swift` | `AndroidDevMachines` |
+| `/dev/computers/:id?view=availability` | A machine: pause and availability | `DevMachinePage.swift` | `AndroidDevMachine` |
+
+- **The page routes; the app draws.** Three tables name the same addresses and
+  the same query rule: `NATIVE_DEV_ROUTES` and `nativeDevQueryAllowed`
+  (`admin/src/navigation/native-dev-routes.ts`), `DevRoute` (iOS) and
+  `parseDevRoute` (Android). Their tests read each other's source, so a screen
+  added on one side fails until the others have it.
+- **Handoff.** A build advertises its screens as
+  `window.__nessieNativeShell.nativeDev`. A regular iOS build hands Dev over the
+  way it hands Clients over ([the native stack](../navigation/native-stack.md)):
+  every Dev page is in the app's stack, the five above as native screens, the
+  rest as web screens. That holds on an upright phone and on an iPad; a phone
+  held sideways shows Dev as pages, because only Clients has a column of its own
+  there. On an iPad the first detail beside the list is Work, so `/dev` itself is
+  the app's there and the menu's on a phone.
+- **Tabs the app does not draw** are the same address with another `view`:
+  Machines › Live load, a machine's Monitor and Sessions. A computer's page with
+  no `view` is its monitor, so it stays the page's; a row on the native Machines
+  screen opens `?view=availability`. Choosing such a tab on a native screen
+  replaces the entry with the page.
+- **Reads and writes** are the page's own endpoints, with the page's own pace:
+  lists re-read every 10 seconds while the screen is in front, a log every 4
+  seconds while its session works, and a pull reads at once. A switch or a choice
+  is saved when it is made; a machine's settings are sent one after another, and
+  a schedule the server would refuse (a day ending before it starts, no day at
+  all) waits. The Machines screen reads each listed machine's monitor every 5
+  seconds for the same reason the page does (`DevLoadDemand`,
+  `useDevLoadDemand`).
+- **Words.** `ios/Dev.xcstrings` holds the admin's own Dev keys and wording in
+  every app language, built by `node interface/dev-strings.mjs` from the admin's
+  `dev` namespace (plus the few words only the apps need). Android's copy,
+  `android-ui/dev/strings.generated.ts`, is built from the catalogue by
+  `node interface/compile.mjs`. `pnpm lint:navigation-surfaces` fails when either
+  is behind; `pnpm lint:translations` checks the catalogue.
+- **Still the page's:** Dev's menu (the page's menu model, drawn by the shell's
+  list like every section's), Failing CI, a session Nessie Computer runs itself,
+  New session and the live load boards.
+
+## Boundaries and where each is enforced
+
+| Rule | Enforced in |
+| --- | --- |
+| The selected team is the data boundary for every Dev read and write | Each Dev route and service, through `selectedTeamIdOf`, `executorInSelectedTeamWhere` and `projectInTeamWhere`, before any other check ([team model](team-model.md#the-team-is-the-data-boundary)) |
+| A ticket, its sessions and its log are read by whoever may read the ticket | `api/src/services/dev-work.ts`, task visibility and disclosure before any T3 read |
+| A native session's answers and input belong to its pairing owner | `executor-session-view-authority.ts` (`canInteract`) |
+| An agent touches only threads Nessie started for a ticket | `worker/src/run/dev-thread-authority.ts`, per call: registration, team, agent, run, active ticket work, project, grant |
+| Capacity, hours, lending, pause and platform | `evaluateDevAdmission`, at delivery and at `dev_thread_start` |
+| Machine settings and pause | `machineViewer` (`viewer.canManage`) in `packages/executor-manage/src/dev-machines.ts` |
+| Placement | `canActorEditProjectBoards`, in `api/src/routes/dev-placement.ts` |
+| What a personal computer shows to others | The machines read lists `work` only for the viewer's own computers and team machines |
+
+## Not in this change
+
+Automatic pickup of the next ticket when a machine frees a slot (Builderella);
+a pause item in the Nessie Computer app's menu; usage and cost history from T3
+Code (`dev_machines` reports the allowance Nessie Computer already reads); a
+Nessie-hosted T3 for corporate single sign-on; paired-agent (external MCP)
+mirrors of the Dev operations.
+
+The proof against a real T3 Code environment (connect, grant, start a thread
+for a ticket, read its log, interrupt it, see it in T3 Code) has not been run;
+the T3 transport is simulated in the database tests.
+
+## Verification
+
+- `pnpm --filter @nessie/admin test:e2e:dev-work` draws Work, Done, the
+  first-time doorway, the phone menu, a ticket working and needing you, a T3
+  log, Machines with and without T3 Code, Availability and a paused machine at
+  1280 and 390 px into `~/.nessie/testing/dev-work`, over mock data, and presses
+  a machine's switch, Pause all work, Resume and a ticket's machine.
+- `pnpm --filter @nessie/admin test:e2e:dev` keeps the native session checks:
+  request cards, refusals (`refuse=<code>`), live changes (`live=1`), the bell
+  (`bell=1`), the push switch (`page=notifications`) and New session
+  (`start=`). Unit tests: `admin/test/dev-live-sessions.test.ts`,
+  `admin/test/dev-session-requests.test.ts`, `admin/test/dev-work-data.test.ts`.
+- Server gates, through Turbo with `DATABASE_URL` exported: `test:dev-t3` on
+  `@nessie/api`, `@nessie/worker` and `@nessie/mcp-manage`; `test:dev-machines`
+  on `@nessie/api` and `@nessie/executor-manage`.
+- Machines and monitor checks: [Dev machines and monitor](../testing/dev-computers.md).
+- The phone apps: [native Dev](../testing/dev-native.md) (`node mobile/test/dev-native/run.mjs`,
+  `admin/test/native-dev-routes.test.ts`, the Android model and route tests, and the installed journey
+  over the Dev fixture).
+
+UI suites stay out of CI ([testing](testing.md)).

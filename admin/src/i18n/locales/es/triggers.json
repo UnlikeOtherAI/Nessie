@@ -36,18 +36,21 @@
     "allAgents": "Todos los agentes",
     "allProjects": "Todos los proyectos",
     "on": "Activados",
-    "turnedOff": "Desactivados"
+    "turnedOff": "Desactivados",
+    "done": "Finalizados"
   },
   "detail": {
-    "takeOverOwner": "Esta programación pertenece a otra persona. Toma el control explícitamente para ejecutarla en tu nombre.",
-    "takeOverTeam": "Tu equipo activo no es el mismo en el que se creó esta programación. Vuelve a ese equipo para reautorizarla o toma el control aquí.",
+    "privateManualStart": "Inicio manual privado",
+    "privateManualStartDescription": "Solo tú puedes ver este registro de inicio en este equipo.",
+    "takeOverOwner": "Otra persona autorizó este activador. Asume la autorización para reactivarlo con los permisos del agente.",
+    "takeOverTeam": "Cambia al equipo donde se configuró este activador para volver a autorizarlo.",
     "back": "Volver a activadores",
     "trigger": "Activador",
     "notFound": "No se encontró este activador. Puede que se haya eliminado.",
     "loadFailed": "No se pudieron cargar los activadores.",
-    "accessDenied": "No se pudo abrir este activador. Solo los propietarios y quien lo configuró pueden abrirlo.",
+    "accessDenied": "No se ha podido abrir este activador. Es posible que se haya eliminado o que no tengas acceso.",
     "loading": "Cargando activador…",
-    "reauthorizeFailed": "No se pudo volver a autorizar esta programación.",
+    "reauthorizeFailed": "No se pudo volver a autorizar este activador.",
     "fireFailed": "No se pudo ejecutar el activador.",
     "deleteFailed": "No se pudo eliminar el activador.",
     "deleteBlocked": "Este activador tiene un historial de entregas y no se puede eliminar. Páusalo.",
@@ -61,13 +64,18 @@
     "reauthorize": "Reautorizar",
     "firing": "Activando…",
     "runNow": "Ejecutar ahora",
-    "readOnly": "Solo un propietario de la organización puede cambiar este activador. Puedes configurar su acceso a máquinas abajo.",
-    "stopped": "Esta programación se ha detenido",
+    "readOnly": "Solo el propietario o un administrador de la organización puede modificar este activador.",
+    "stopped": "Este activador se ha detenido",
     "takeOver": "Tomar el control y reautorizar",
     "fired": "Activador ejecutado: la ejecución aparece entre las entregas recientes.",
+    "ticketTriggerRemoved": "Disparador eliminado",
+    "noAssignmentTrigger": "No se configuró ningún disparador para esta asignación.",
+    "ticketStartQueued": "El inicio de la tarea está en cola.",
+    "deleteTicketWarning": "La automatización de tareas se detiene y se conserva el historial de trabajo.",
     "deleteWarning": "Eliminar un activador es definitivo. Si tiene historial de entregas, no se puede eliminar; páusalo.",
     "deleteTitle": "¿Eliminar este activador?",
-    "backToAutomations": "Volver a Automatizaciones"
+    "backToAutomations": "Volver a Automatizaciones",
+    "takeOverSentry": "Otra persona autorizó este webhook de Sentry. Asume la autorización para que pueda usar tus permisos en el proyecto de destino."
   },
   "relative": {
     "soon": "en menos de 1 min",
@@ -105,18 +113,19 @@
     "once": "Una vez {{time}}",
     "oneOffUnscheduled": "Una sola vez (sin ejecución programada)",
     "rolling": "Agrupar las ejecuciones silenciosas en un mensaje de estado",
-    "eachRun": "Publicar cada ejecución como un mensaje nuevo"
+    "eachRun": "Publicar cada ejecución como un mensaje nuevo",
+    "oneOff": "Una sola vez"
   },
   "target": {
     "workflow": "Flujo de trabajo {{id}}",
-    "agentInChannel": "{{agent}} en #{{channel}}",
+    "agentInChannel": "{{agent}} en {{channel}}",
     "agent": "agente {{id}}",
     "workflowLower": "flujo de trabajo {{id}}",
     "unassigned": "sin asignar"
   },
   "health": {
-    "uoaIdentityUnverifiable": "Esta programación ya no puede verificar la identidad de UnlikeOtherAI con la que se creó, así que se ha detenido. Vuelve a autorizarla para reanudarla.",
-    "memberInactive": "La persona en cuyo nombre se ejecuta esta programación ya no es miembro activo de la organización, así que se ha detenido.",
+    "uoaIdentityUnverifiable": "Nessie no pudo verificar quién autorizó este activador. Vuelve a autorizarlo para reanudarlo.",
+    "memberInactive": "La persona que autorizó este activador ya no es miembro activo de la organización.",
     "teamUnreachable": "El equipo en el que se ejecuta esta programación ya no es accesible para esa persona, así que se ha detenido.",
     "channelAccessLost": "La persona en cuyo nombre se ejecuta esta programación ya no está en el canal de destino. Vuelve a añadirla y reanuda la programación.",
     "agentChannelAccessLost": "El agente ya no está en el canal de destino. Vuelve a añadirlo y reanuda la programación.",
@@ -141,7 +150,8 @@
     "status": "Estado",
     "type": "Tipo",
     "nextRun": "Próxima ejecución",
-    "open": "Abrir"
+    "open": "Abrir",
+    "lastRan": "Última ejecución"
   },
   "picker": {
     "triggerType": "Tipo de activador",
@@ -164,6 +174,10 @@
     "webhookInstructions": "Envía una solicitud POST a este endpoint con la clave de API como token Bearer para activar el activador.",
     "endpoint": "Punto de acceso",
     "apiKey": "Clave de API",
+    "createSecret": "Crear un secreto",
+    "regenerateSecret": "Regenerar",
+    "secret": "Secreto",
+    "secretFailed": "No se ha podido guardar el secreto.",
     "noApiKey": "Todavía no se ha generado una clave de API.",
     "recentDeliveries": "Entregas recientes",
     "noDeliveries": "Todavía no hay entregas.",
@@ -213,7 +227,9 @@
     "pended": "Despertó al agente en su hilo; se ejecuta después de la ejecución que ya trabaja allí.",
     "folded": "Añadido a una activación que ya esperaba.",
     "wakeLimit": "Despertado demasiadas veces para este asunto ({{subject}}); la próxima activación tras el límite cubre lo que llegó mientras tanto.",
-    "subject": "asunto"
+    "subject": "asunto",
+    "result": "Resultado",
+    "when": "Cuándo"
   },
   "fields": {
     "scheduleMode": "Modo de programación",
@@ -271,7 +287,16 @@
     "commentChannelNone": "No hay conectada ninguna página de Facebook ni cuenta de Instagram a la que puedas asignar un agente. Conecta una en Clientes › Canales.",
     "commentChannelHelp": "El agente responde a los nuevos comentarios públicos en las publicaciones de este canal. Quien vea una publicación verá sus respuestas.",
     "commentModeSuggestHelp": "Una persona aprueba cada respuesta pública y cada ocultación en su tarjeta, en el hilo de la publicación.",
-    "commentModeAutomaticHelp": "El agente responde y oculta por sí mismo mientras quien lo configuró siga gestionando el canal."
+    "commentModeAutomaticHelp": "El agente responde y oculta por sí mismo mientras quien lo configuró siga gestionando el canal.",
+    "issueProject": "Proyecto",
+    "issueProjectPlaceholder": "Elige un proyecto",
+    "issueSource": "Fuente de GitHub",
+    "issueSourcePlaceholder": "Elige un repositorio conectado",
+    "issueArrivalHelp": "Las etiquetas, los comentarios y el cierre se guardan también en GitHub. La prioridad solo se guarda en Nessie.",
+    "issueSourceNone": "Conecta un repositorio de GitHub en Ajustes del tablero → Fuentes conectadas de este proyecto, con lectura y escritura.",
+    "issueOpenBoard": "Abrir el tablero del proyecto en una pestaña nueva",
+    "issueInstructionsHelp": "El agente lee estas instrucciones cada vez que llega una incidencia nueva.",
+    "issueInstructionsExample": "Por ejemplo: Etiquetar errores y solicitudes de funciones, establecer la prioridad y cerrar duplicados claros con un enlace. Dejar abiertos los duplicados dudosos."
   },
   "meta": {
     "bindAgentChannel": "Vincula primero este agente a un canal",
@@ -289,7 +314,9 @@
     "addAgentToPublicChannel": "Añade primero este agente a un canal público del proyecto",
     "documentChannelHint": "Solo se muestran canales públicos del proyecto: el agente revisa cada cambio en un hilo aquí, así que toda persona que pueda leer el canal también debe poder leer los documentos que vigila.",
     "ticketChannelHint": "Solo se muestran canales públicos del proyecto: cada tarea tiene aquí su propio hilo de trabajo y toda persona que pueda leer una tarea también debe poder abrirla.",
-    "internalEventChannelHint": "Solo se muestran los canales de proyecto públicos: el agente abre aquí un hilo por cada {{subject}}, y cualquiera que pueda leer el canal puede abrirlo."
+    "internalEventChannelHint": "Solo se muestran los canales de proyecto públicos: el agente abre aquí un hilo por cada {{subject}}, y cualquiera que pueda leer el canal puede abrirlo.",
+    "privateHomeUnavailable": "El espacio privado del agente no está disponible",
+    "privateTicketHomeHint": "El trabajo se ejecuta en su espacio privado del agente. Los lectores del ticket ven el progreso delegado, no esta conversación."
   },
   "errors": {
     "nameRequired": "El nombre del activador es obligatorio.",
@@ -318,9 +345,7 @@
     "enableTrigger": "Activar activador",
     "enabled": "Activado",
     "cancel": "Cancelar",
-    "saving": "Guardando…",
     "creating": "Creando…",
-    "saveChanges": "Guardar cambios",
     "createTrigger": "Crear activador"
   },
   "machineAccess": {
@@ -353,7 +378,7 @@
     "prepareAgain": "Preparar de nuevo…",
     "setupDescription": "En tus propias máquinas y con tu identidad: elige una o dos y revisa la tarjeta que indica exactamente qué aceptas.",
     "setupTitle": "Configurar el acceso a las máquinas",
-    "noPrivateMachine": "No tienes ninguna máquina privada vinculada en esta organización. Primero vincula una desde Executors.",
+    "noPrivateMachine": "Aún no has añadido un ordenador propio en esta organización. Añade uno primero en Ordenadores.",
     "machinesLoadFailed": "No se pudieron cargar tus máquinas.",
     "loadingMachines": "Cargando tus máquinas…",
     "machineCount": "Máquinas (una o dos)",
@@ -431,7 +456,6 @@
       "working": "en curso",
       "position": ": posición {{position}}",
       "machinesOffline": "las máquinas están desconectadas",
-      "dailyLimit": "se agotó el límite de gasto de hoy",
       "machinesBusy": "todas las máquinas están ocupadas",
       "queued": "en cola{{position}}, {{reason}}",
       "offline": "en pausa: {{machine}} está desconectada{{since}}",
@@ -449,24 +473,20 @@
       "not_administrator": "Ya no administras {{machine}}.",
       "no_reviewed_coding_sessions": "{{machine}} no tiene sesiones de programación verificadas. Configura Claude Code y aprueba la revisión.",
       "offline": "{{machine}} está desconectada o en pausa. Primero vuelve a ponerla en línea.",
-      "older_executor": "{{machine}} necesita actualizar el ejecutor y aprobar una revisión antes de poder trabajar en tickets.",
-      "no_turn_budget": "{{machine}} necesita un límite de gasto por turno de Claude Code.",
-      "turn_budget_above_ticket": "El presupuesto por turno de {{machine}} supera el límite del ticket.",
+      "older_executor": "{{machine}} necesita una actualización de Nessie Computer, aprobada en él, antes de poder trabajar en tickets.",
+      "no_claude": "{{machine}} solo ofrece Codex; el trabajo en tickets sin supervisión necesita Claude Code.",
       "bypass_not_allowed": "{{machine}} puede ejecutar comandos sin preguntar. Permítelo explícitamente para usarla.",
       "root_missing": "A {{machine}} le falta una carpeta de código seleccionada.",
       "noFacts": "{{machine}} no tiene un puente verificado para sesiones de programación.",
       "anyCommand": "Claude Code en {{machine}} ejecuta cualquier comando sin preguntar; marca «{{option}}».",
-      "overBudget": "Claude Code en {{machine}} puede gastar {{turnUsd}} por turno, más que el límite de {{ticketUsd}} por ticket. Sube el límite del ticket o reduce el presupuesto de la máquina.",
       "missingRoot": "A {{machine}} le falta la carpeta de código {{roots}}."
     },
     "facts": {
-      "noTurnBudget": "sin presupuesto por turno",
-      "turnBudget": "hasta {{amount}} por turno",
       "canMerge": "puede integrar cambios",
       "cannotMerge": "no puede integrar cambios, así que los tickets se detienen en una solicitud de cambios abierta",
       "folder": "carpeta",
       "folders": "carpetas",
-      "summary": "Claude Code, {{budget}}, {{folders}} {{roots}}; {{merge}}"
+      "summary": "Claude Code, {{folders}} {{roots}}; {{merge}}"
     },
     "hourUnit_one": "hora",
     "hourUnit_other": "horas",
@@ -491,10 +511,6 @@
     "endWorkTitle": "Finalizar el trabajo cuando un ticket entre en",
     "anyTodoColumn": "Cualquier columna Por hacer",
     "anyDoneColumn": "Cualquier columna Hecho",
-    "limitsTitle": "Límites",
-    "wakesPerTicket": "Activaciones por ticket",
-    "startsPerDay": "Tickets iniciados al día",
-    "limitsHelp": "Cuando se agoten las activaciones de un ticket, el trabajo se detiene. Una persona puede reiniciarlo al sacar el ticket de una columna inicial y volverlo a colocar.",
     "waitingMachineHours": "Esperar a una máquina sin conexión (horas)",
     "waitingMachineHelp": "El trabajo cuya máquina se desconecta se pausa hasta que vuelva a conectarse. Tras este plazo se pone en cola para otra máquina autorizada, donde empieza una nueva sesión de programación.",
     "quietWakeHint": "Una red de seguridad para el trabajo que no activaría nada más: por ejemplo, cuando termina CI y el agente olvidó crear un recordatorio.",
@@ -520,8 +536,8 @@
       "assignee": "Un cambio de asignatario"
     },
     "instructions": {
-      "hint": "Cada activación muestra primero la primera sección y después la que corresponde al motivo.",
-      "title": "Instrucciones",
+      "hint": "Describe todo el proceso: inicio, cambios, seguimiento del progreso y finalización.",
+      "title": "Instrucciones de trabajo",
       "moreSections": "Más secciones",
       "fillExamples": "Rellenar las secciones vacías con el ejemplo",
       "labels": {
@@ -596,7 +612,8 @@
         "trigger_failed": "El activador no pudo iniciar el trabajo y se desactivó. Su propietario puede revisar el motivo y corregirlo en la página Activadores.",
         "machine_offline": "La máquina del ticket está desconectada, así que el agente no se activó. El trabajo continuará cuando vuelva a conectarse.",
         "limit_hours": "El trabajo agotó las horas permitidas de máquina y se detuvo. Para continuar, saca el ticket de una columna inicial y vuelve a colocarlo.",
-        "limit_cost": "El trabajo agotó el presupuesto de acceso a la máquina y se detuvo. Para continuar, saca el ticket de una columna inicial y vuelve a colocarlo."
+        "limit_cost": "El trabajo agotó el presupuesto de acceso a la máquina y se detuvo. Para continuar, saca el ticket de una columna inicial y vuelve a colocarlo.",
+        "research_owned": "Este agente sigue a cargo de otra empresa o de una acción incierta. Resuelve primero ese trabajo."
       },
       "reentry": {
         "agent_origin": "Lo devolvió un agente, así que el trabajo no se reanudó. Puede reanudarlo una persona con permiso para editar el tablero.",
@@ -623,7 +640,8 @@
         "session_closed": "una sesión de programación se cerró",
         "reminder": "un recordatorio",
         "quiet": "no había nada más programado",
-        "machine_back_online": "la máquina volvió a conectarse"
+        "machine_back_online": "la máquina volvió a conectarse",
+        "research_resumed": "la investigación de la misma empresa se reanudó tras la pausa"
       },
       "machineRefusal": {
         "policy_not_live": "Se ejecutó sin máquina: el acceso a máquinas de este activador ya no está activo.",
@@ -675,7 +693,11 @@
         "merged": "el ticket se fusionó",
         "mover_lost_access": "la persona que lo movió perdió el acceso",
         "trigger_disabled": "el activador se desactivó",
-        "identity_unverifiable": "no se pudo verificar la identidad"
+        "identity_unverifiable": "no se pudo verificar la identidad",
+        "goal_completed": "se completó el objetivo explícito",
+        "goal_stopped": "la persona detuvo el objetivo",
+        "research_complete": "se entregaron las pruebas de investigación",
+        "research_effect_uncertain": "el resultado de una acción CRM es incierto; la empresa sigue en espera"
       },
       "headline": "{{agent}} · {{status}} · iniciado a las {{time}}",
       "limitRemedy": "Para continuar, mueve el ticket fuera de una columna de inicio y vuelve a colocarlo allí.",
@@ -724,6 +746,7 @@
       "cancelling": "Cancelando…",
       "cancel": "Cancelar",
       "startedBy": "Iniciado por {{name}}",
+      "assignAgent": "Asignar a {{agent}}",
       "openThread": "Abrir el hilo de trabajo",
       "workHistory": "Historial de trabajo ({{count}})",
       "ariaLabel": "Trabajo del agente en este ticket",
@@ -742,8 +765,8 @@
         "trigger_disabled": "El activador de este ticket está desactivado, así que un mensaje aquí no activa nada.",
         "config_invalid": "El activador de este ticket ya no coincide con su tablero, así que un mensaje aquí no activa nada."
       },
-      "columnStartsTitle": "Al mover un ticket aquí, {{agents}} empezará a trabajar en él",
-      "columnStarts": "Mover aquí inicia el trabajo: {{agents}}",
+      "columnStartsTitle": "Los tickets que coincidan y se muevan aquí inician el trabajo con {{agents}}",
+      "columnStarts": "Flujo del agente: {{agents}}",
       "columnActions": "Acciones de la columna {{column}}",
       "startWorkWithAgent": "Iniciar trabajo con un agente…",
       "triggerName": "Iniciar trabajo desde {{column}}",
@@ -753,6 +776,34 @@
       "wakeCount_other": "· {{count}} de {{limit}} activaciones",
       "stoppedWakes_few": "Detenido: se usaron {{count}} activaciones. {{remedy}}",
       "wakeCount_few": "· {{count}} de {{limit}} activaciones"
+    },
+    "onAssignment": "Iniciar cuando se asigne una tarea a este agente",
+    "typesTitle": "Tipos de ticket",
+    "typesHint": "Sin selección se incluyen todos los tipos de ticket.",
+    "workProject": "Proyecto de trabajo",
+    "chooseWorkProject": "Elija un proyecto de trabajo",
+    "privateAssignmentHint": "El trabajo comienza solo cuando una persona asigna explícitamente este agente a un ticket.",
+    "research": {
+      "title": "Una empresa cada vez",
+      "hint": "Opcional. Un coordinador designado puede poner en cola tareas de empresas para este investigador.",
+      "enable": "Activar la investigación de empresas autorizada",
+      "authority": "La persona que autoriza este flujo permite las acciones de CRM seleccionadas. Su acceso actual se comprueba en cada acción. Al pausar la regla se conserva la empresa en curso.",
+      "coordinator": "Coordinador",
+      "chooseAgent": "Elige el coordinador",
+      "reviewColumn": "Columna lista para revisión",
+      "chooseColumn": "Elige una columna de revisión",
+      "reviewRule": "Regla de revisión del coordinador",
+      "chooseRule": "Elige su regla de tareas",
+      "unnamedRule": "Regla de tareas sin nombre",
+      "toolsHint": "Elige solo acciones de CRM ya concedidas. Esta aprobación no activa herramientas. Marca expresamente las acciones de solo lectura para comprobar resultados inciertos.",
+      "readbackTool": "Solo lectura: puede comprobar un resultado incierto",
+      "loadFailed": "No se pudieron cargar los agentes, reglas o acciones de CRM actuales. Reintenta antes de guardar.",
+      "indexing": "Los dosieres conservan el texto completo y sus enlaces. Este flujo omite los embeddings de IA al guardarlos. Abre el documento completo desde su tarea o enlace de CRM; no se garantiza la recuperación semántica automática.",
+      "local": "Configura primero el modelo local de este investigador en Ajustes. Si falta o no está disponible, la empresa queda en espera sin recurrir a la nube.",
+      "incomplete": "Elige coordinador, columna y regla de revisión, acciones de CRM permitidas y al menos una acción de solo lectura.",
+      "authorityRefused": "Deben estar disponibles la autorización original y los permisos actuales del equipo, tablero, modelo local y CRM. Inicia sesión como la persona que autorizó el trabajo o corrige las opciones señaladas.",
+      "authorityUnavailable": "La autorización original no está disponible. La empresa sigue en espera; vuelve a intentarlo cuando esté disponible el servicio de autorización.",
+      "authorityMissing": "Una persona debe autorizar expresamente este flujo del tablero. Los agentes y los accesos vinculados no pueden activarlo."
     }
   },
   "document": {
@@ -771,7 +822,7 @@
     "labels": "Etiquetas",
     "anyLabel": "Cualquier etiqueta",
     "labelsHelp": "Solo páginas que tengan al menos una de estas etiquetas.",
-    "spreadsheetHint": "Una hoja de cálculo nunca lo activa: sus cambios se guardan en celdas en tiempo real.",
+    "spreadsheetHint": "Un spreadsheet nunca lo activa: sus cambios se guardan en celdas en tiempo real.",
     "wakeTitle": "Activar al agente cuando haya",
     "kinds": {
       "document": {
@@ -840,7 +891,7 @@
       "removedPage": "una página eliminada",
       "unreadableSpace": "Un espacio que no puedes abrir",
       "labelFilter": "Solo páginas con las etiquetas {{labels}}",
-      "watchSummary": "{{kinds}}; nunca hojas de cálculo",
+      "watchSummary": "{{kinds}}; nunca spreadsheets",
       "wakesAgent": "Activa al agente",
       "wakeSummary": "{{window}} tras el primer {{action}}, una vez por cada cambio durante ese periodo",
       "agentEdits": "Cambios de agentes",
@@ -928,6 +979,143 @@
           "limit_reached": "El agente ya respondió tantas veces como permite una publicación en este periodo, así que no se activó."
         }
       }
+    },
+    "newsletter": {
+      "activity": {
+        "label": "Los destinatarios abren un boletín, hacen clic o se dan de baja",
+        "description": "Activa al agente con lo que hicieron los destinatarios de un boletín del que hace seguimiento desde la última vez: quién hizo clic en qué enlace, quién lo abrió, quién se dio de baja y por qué. Cada campaña tiene su propio hilo.",
+        "subject": "campaña",
+        "listensTo": "Los boletines de los que este agente hace seguimiento, elegidos en Clientes › Boletín"
+      }
+    },
+    "board": {
+      "issue_arrived": {
+        "label": "Nueva incidencia de GitHub",
+        "description": "Activa al agente para etiquetar las nuevas incidencias, asignarles prioridad y comprobar duplicados. Las incidencias existentes se omiten.",
+        "subject": "incidencia",
+        "skip": {
+          "backlog": "La incidencia es anterior a esta regla; las importaciones antiguas se omiten.",
+          "issue_unavailable": "La incidencia ya no está abierta en este tablero."
+        }
+      }
     }
+  },
+  "managedSource": {
+    "title": "Fuentes conectadas",
+    "guestBooking": "Reservas de invitados",
+    "responder": "Agente de respuesta en Clientes",
+    "service": "Solicitud de servicio en Clientes",
+    "inbound": "Correo entrante del agente"
+  },
+  "emailReceived": {
+    "readAccessRequired": "Este agente necesita acceso de lectura al buzón y herramientas de correo activadas antes de revisar los mensajes nuevos.",
+    "openAccountAccess": "Abrir acceso a la cuenta",
+    "label": "Correo recibido",
+    "intro": "Elige un buzón y lo que hace {{name}} cuando llega correo.",
+    "mailbox": "Buzón",
+    "chooseMailbox": "Elige un buzón",
+    "action": "Qué sucede después",
+    "review": "Revisar correo",
+    "draft": "Preparar respuesta",
+    "automatic": "Responder automáticamente",
+    "correspondent": "Responder solo a correos de",
+    "chooseCorrespondent": "Elige la dirección que recibe las respuestas.",
+    "correspondentHelp": "Las respuestas se envían desde {{address}}.",
+    "sourceUnavailable": "El buzón ya no está disponible",
+    "sourceError": "No se pudo comprobar la fuente de correo actual.",
+    "retry": "Reintentar",
+    "routingConflict": "El correo nuevo de la bandeja de entrada de este buzón ya va a otro sitio.",
+    "clientsRoles": "Funciones de Clientes",
+    "clientsInstructions": "Las respuestas de Clientes usan las instrucciones guardadas del agente.",
+    "instructionsLink": "Abrir Instrucciones",
+    "legacy": "Notificación existente. Se conservan el filtro del buzón y las instrucciones; no se añade aprobación para respuestas automáticas.",
+    "sourceLocked": "Este disparador mantiene el buzón y la dirección guardados.",
+    "sourceActive": "Recibe correo de la bandeja de entrada",
+    "sourceInactive": "No recibe correo de la bandeja de entrada",
+    "sourceDraft": "Clientes prepara respuestas a clientes para revisión.",
+    "sourceAutomatic": "Clientes responde automáticamente a correos de clientes.",
+    "readOnly": "Esta cuenta de Clientes es de solo lectura. No puede enviar respuestas.",
+    "sourceBlocked": "Un lector general gestiona las llegadas a la bandeja de entrada. Revisa las acciones de correo entrante de esta cuenta.",
+    "managedInClients": "Gestionar esta fuente en Clientes",
+    "anotherAgent": "Otro agente",
+    "destinationConflict": "Esta vigilancia ya publica en otra conversación privada. Abre su disparador para cambiarla.",
+    "automaticUnavailable": "Las respuestas automáticas no están disponibles para este proveedor.",
+    "loading": "Cargando disparadores…",
+    "loadError": "No se pudieron cargar los disparadores.",
+    "destinationUnavailable": "Elija un canal accesible de este equipo en el que el agente ya esté presente.",
+    "destinationJoinRequired": "La persona que configuró este activador de correo debe unirse a este canal. Abre el canal e inténtalo de nuevo.",
+    "openChannelToJoin": "Abrir el canal para unirse",
+    "chooseAddress": "Elige una dirección",
+    "answeredBy": "{{name}} ya responde al correo nuevo de la bandeja de entrada.",
+    "inboxOff": "El correo nuevo de la bandeja de entrada está en Sin acción.",
+    "answerInstead": "Dejar que responda {{name}}"
+  },
+  "personal": {
+    "description": "Tu ordenador envía las solicitudes de IA de esta tarea a OpenAI con tu plan de ChatGPT. Nessie no cobra ninguna tarifa de inferencia.",
+    "error": "No se pudo cambiar este permiso. Comprueba la cuenta actual e inténtalo de nuevo.",
+    "status": {
+      "source_unavailable": "Tu ordenador de ChatGPT, tu cuenta o tus permisos necesitan atención.",
+      "not_connected": "Este agente ya no tiene seleccionada tu conexión de ChatGPT."
+    },
+    "label": "Permitir que {{name}} use tu plan de ChatGPT para esta tarea programada mientras tu ordenador esté encendido",
+    "labelNoName": "Usar tu plan de ChatGPT para esta tarea programada mientras tu ordenador esté encendido",
+    "waiting": "Esperando a que lo permitas en {{computer}}",
+    "waitingNoName": "Esperando a que lo permitas en tu ordenador",
+    "openComputer": "Abrir ordenador"
+  },
+  "sentry": {
+    "name": "Sentry",
+    "source": "Origen del webhook",
+    "generic": "Otro servicio",
+    "mode": "Enviar a Nessie",
+    "newIssues": "Errores nuevos y recurrentes",
+    "everyEvent": "Cada evento de error",
+    "costHint": "Un ticket y un análisis inicial por incidencia de Sentry. Los eventos repetidos actualizan las pruebas sin volver a ejecutar el modelo; las regresiones reciben como máximo un análisis adicional al día.",
+    "businessHint": "Cada evento de error requiere Sentry Business o Enterprise. Usa incidencias nuevas para reducir el tráfico de webhooks.",
+    "organisation": "Organización de Sentry",
+    "project": "Proyecto de Nessie",
+    "chooseProject": "Elige un proyecto",
+    "board": "Tablero",
+    "chooseBoard": "Elige un tablero",
+    "type": "Tipo de ticket",
+    "chooseType": "Elige un tipo de ticket",
+    "routes": "Asignar proyectos de Sentry a épicas",
+    "projectSlug": "Proyecto de Sentry",
+    "addRoute": "Añadir un proyecto de Sentry",
+    "removeRoute": "Quitar asignación",
+    "secret": "Secreto de cliente de Sentry",
+    "secretSaved": "Secreto guardado. Pega uno nuevo para reemplazarlo.",
+    "secretNeeded": "Pega el secreto de cliente de tu integración interna de Sentry.",
+    "saveSecret": "Guardar secreto",
+    "secretUpdated": "Secreto actualizado.",
+    "secretFailed": "No se pudo guardar el secreto.",
+    "endpoint": "URL del webhook",
+    "endpointAfterSave": "Crea el disparador para obtener la URL del webhook.",
+    "setup": "En Sentry, crea una integración interna y suscríbete a los webhooks de incidencias (issue). Para cada evento, suscríbete también a los de errores (error). Pega esta URL en la integración.",
+    "invalid": "Elige una organización, un proyecto, un tablero, un tipo de ticket y una épica para cada proyecto de Sentry.",
+    "secretRequired": "Introduce el secreto de cliente de Sentry."
+  },
+  "visibility": {
+    "label": "Para quién es",
+    "private": "Privado",
+    "team": "Para todo el equipo",
+    "privateHelp": "Solo tú ves este activador. Se ejecuta en tu nombre, así que el agente puede usar los archivos y las cuentas conectadas a los que tú tienes acceso.",
+    "teamHelp": "Los propietarios y administradores de la organización con acceso al agente ven este activador. Tanto las ejecuciones automáticas como Ejecutar ahora usan los permisos del agente en este equipo.",
+    "privateTitle": "Solo tú ves este activador, y se ejecuta con tu acceso",
+    "privateFact": "Privado. Solo tú lo ves, y se ejecuta con tu acceso a archivos y cuentas conectadas.",
+    "teamFact": "Para todo el equipo. Las ejecuciones automáticas usan los permisos del agente en este equipo.",
+    "teamRunNowFact": "Para todo el equipo. Tanto las ejecuciones automáticas como «Ejecutar ahora» usan los permisos del agente en este equipo.",
+    "sentryFact": "Para todo el equipo. Antes de registrar incidencias de Sentry, Nessie comprueba el acceso al proyecto de destino de quien autorizó el webhook.",
+    "webhookReconnect": "Este webhook ya es privado. Crea un secreto en su página. La clave anterior ya no funciona.",
+    "webhookSignedReconnect": "Este webhook ya es privado. Actualiza tu integración con el nuevo secreto de firma. El secreto anterior ya no funciona.",
+    "webhookSigningSecret": "Nuevo secreto de firma",
+    "webhookSigningSecretHelp": "Introduce un secreto de firma distinto de al menos 16 caracteres. Después de guardar, configúralo en la integración que envía los eventos.",
+    "webhookSigningSecretReused": "El nuevo secreto de firma debe ser distinto del anterior."
+  },
+  "weeklyProjection": {
+    "label": "Publicar mi recuento semanal de eventos",
+    "description": "{{cron}} ({{zone}}). Publicar en el canal protegido {{channel}} solo el número de eventos de mi calendario personal que comenzaron en las 168 horas anteriores. Esto sustituye la ejecución programada. Al desactivarlo, cesan las publicaciones futuras. Las anteriores permanecen en el canal.",
+    "stale": "Este permiso ya no coincide con la tarea. Desactívalo antes de volver a concederlo.",
+    "error": "No se pudo cambiar el permiso. Revisa la tarea e inténtalo de nuevo."
   }
 }

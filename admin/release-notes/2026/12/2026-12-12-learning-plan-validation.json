@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Check learning plans before opening a database",
+  "changes": ["The evaluation command reports an incomplete plan before it asks for a database connection."]
+}

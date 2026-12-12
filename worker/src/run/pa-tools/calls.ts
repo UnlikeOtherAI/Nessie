@@ -10,6 +10,7 @@ import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember, resolveEffectiveUserId } from './access.js'
+import { MICROSOFT_365_PAGE } from './microsoft-access.js'
 
 const MeetingLinkCreateInputSchema = z.object({
   teamId: z.string().uuid(),
@@ -45,13 +46,24 @@ const rethrowCallLinkError = (error: CallLinkError): never => {
       'Your Google connection needs reauthorizing. Open /settings/google and reconnect, then ask me again.',
     )
   }
-  // Microsoft Teams is not connected yet in this deployment. Keep this typed
-  // refusal ready for the provider adapter, rather than making intent depend
-  // on a provider-name heuristic in the agent layer.
-  if (code === 'MICROSOFT_NOT_CONNECTED') {
-    throw new Error(
-      'Connect Microsoft at /settings/accounts, then ask me to create the Teams link again.',
-    )
+  if (error.code === 'MICROSOFT_NOT_CONNECTED') {
+    throw new Error(`Connect Microsoft at ${MICROSOFT_365_PAGE}, then ask me to create the Teams link again.`)
+  }
+  if (error.code === 'TEAMS_SCOPE_MISSING') {
+    throw new Error(`I need permission to create Teams meeting links. Grant it at ${MICROSOFT_365_PAGE}, `
+      + 'then ask me again.')
+  }
+  if (error.code === 'MICROSOFT_REAUTH_REQUIRED') {
+    throw new Error(`Your Microsoft connection needs signing in again. Open ${MICROSOFT_365_PAGE}, `
+      + 'then ask me again.')
+  }
+  if (error.code === 'MICROSOFT_ACCOUNT_AMBIGUOUS') {
+    throw new Error('You have more than one Microsoft account connected. Tell me which address to use, '
+      + `or disconnect the one you do not want at ${MICROSOFT_365_PAGE}.`)
+  }
+  if (error.code === 'TEAMS_LINK_FAILED') {
+    throw new Error('Microsoft Teams could not create a link. Teams meetings need a work or school account; '
+      + 'try again shortly if yours is one.')
   }
   if (error.code === 'TEAM_NOT_FOUND') throw new Error('Team not found')
   if (error.code === 'MEET_LINK_FAILED') {
@@ -82,13 +94,14 @@ export const runMeetingLinkCreateTool = async (
   try {
     // The run's own tenant — the organisation of the channel this conversation
     // is happening in, re-read by `resolveActingMember` — mirroring what
-    // `POST /api/meetings/links` passes from the session. A PA cannot carry
+    // `POST /api/v1/messaging/meetings/links` passes from the session. A PA cannot carry
     // home-org authority into another UOA organisation, and the shared seam
     // refuses a team outside it with the same `Team not found`.
     const link = await createCallLinkForTeamUser(context.prisma, {
       // Mirrors the route exactly: the team is named in the tool argument, so
       // the person must be in it.
       entitlement: 'team_member',
+      sourceActor: member.actorContext,
       organizationId: member.organizationId,
       teamId: args.teamId,
       userId: member.userId,
@@ -114,16 +127,17 @@ export const runCallStartTool = async (
   const member = await resolveActingMember(context)
 
   try {
-    // expectedOrganizationId is deliberately unset. The shared route seam
-    // resolves the target channel and re-reads this user's live membership in
-    // that channel's organisation, so a PA cannot carry home-org authority
-    // into another UOA organisation.
+    // A named channel cannot adopt another tenant. Preserve the original
+    // selected-team caller carried by this run, including its immutable custody.
     const call = await startCallForUser(context.prisma, {
+      sourceActor: member.actorContext,
+      expectedOrganizationId: member.organizationId,
       actingUserId: member.userId,
       channelId: args.channelId,
       createdViaAgentId: context.agentId,
       ...(args.provider ? { provider: args.provider } : {}),
-    }, { callLink: { encryptionSecret: context.executorCommandEncryptionSecret } })
+    }, { assuranceResolver: context.uoaAssuranceResolver,
+      callLink: { encryptionSecret: context.executorCommandEncryptionSecret } })
 
     // The REST route publishes this after committing. The channel banner is
     // best effort; durable ring jobs created by startCallForUser still deliver

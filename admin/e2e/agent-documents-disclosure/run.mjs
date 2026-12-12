@@ -22,6 +22,7 @@ import {
   startApi,
   stopProcess,
 } from '../navigation/lib/servers.mjs'
+import { seedPublishedReview, publishedReviewFlow } from './published-review.mjs'
 
 const screenshots = resolve(REPO_ROOT, 'e2e', 'screenshots', 'agent-documents-disclosure')
 const screenshot = resolve(screenshots, 'restricted-title.png')
@@ -35,7 +36,8 @@ const main = async () => {
   let browser = null
   try {
     admin = await startAdmin({ reuseExisting: false })
-    const { token } = await seedTeam(api)
+    const seed = await seedTeam(api)
+    const { token } = seed
     const call = async (path, init = {}) => {
       const response = await fetch(`${API_URL}${path}`, {
         ...init,
@@ -45,7 +47,7 @@ const main = async () => {
       if (!response.ok) throw new Error(`${response.status} ${JSON.stringify(payload)}`)
       return payload.data
     }
-    const me = await call('/api/v1/identity/auth/me')
+    const me = await call('/api/auth/me')
     const organizationId = me.context.organizationId
     const agent = await call('/api/v1/agents', {
       method: 'POST',
@@ -100,8 +102,8 @@ const main = async () => {
     browser = await launchBrowser()
     const page = await browser.newPage()
     await page.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
-    // The agent's documents are the Instructions tab's Its documents section.
-    await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=instructions`, { waitUntil: 'domcontentloaded' })
+    // The agent's documents are opened from the page's Advanced tab.
+    await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=documents`, { waitUntil: 'domcontentloaded' })
     await page.getByText('Documents can have narrower access than this agent. Don’t store secrets here.').waitFor()
     await page.getByText(controlTitle, { exact: true }).waitFor()
     // Nowhere in the page, whole or shortened, in text or in an attribute.
@@ -110,6 +112,9 @@ const main = async () => {
     await page.getByText(controlTitle, { exact: true }).scrollIntoViewIfNeeded()
     await mkdir(screenshots, { recursive: true })
     await page.screenshot({ path: screenshot, fullPage: true })
+    await page.close()
+    const publishedFixture = await seedPublishedReview({ prisma, token, seed, agentId: agent.id })
+    await publishedReviewFlow({ browser, fixture: publishedFixture, screenshots, prisma })
     console.log(`agent-documents-disclosure e2e: passed (${screenshot})`)
   } finally {
     await browser?.close()

@@ -8,12 +8,12 @@ import { emptyDeepWaterScopeState } from '@nessie/schemas'
 import {
   LedgerDeepWaterActiveRunsError,
   removeDeepWaterTeamInstance,
-} from '../src/sections/integrations/services/deepwater-activation.js'
+} from '../src/services/deepwater-activation.js'
 import {
   DEEP_WATER_AGENT_ACCESS_ERROR_CODES,
   DeepWaterAgentAccessError,
   setDeepWaterAgentAccess,
-} from '../src/sections/integrations/services/deepwater-agent-access.js'
+} from '../src/services/deepwater-agent-access.js'
 import {
   briefTeam,
   legacyRun,

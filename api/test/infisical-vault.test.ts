@@ -1,17 +1,18 @@
+import { beforeEach as beforeTransportTest } from 'node:test'
+import { mockPinnedFetch } from '../../packages/runtime/test/mock-pinned-fetch.js'
+
+beforeTransportTest(mockPinnedFetch)
+
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
-import Fastify from 'fastify'
-
-import { registerSecretRoutes } from '../src/sections/workflows/routes/secrets.js'
+import { makeSecretRouteApp, type StoredSecret } from './secret-vault-authority-local-route-fixture.js'
 import {
   InfisicalVault,
   InfisicalVaultError,
   infisicalSecretPath,
   type InfisicalSecretNamespace,
-} from '../src/sections/workflows/services/infisical-vault.js'
+} from '../src/services/infisical-vault.js'
 
 const ORGANIZATION_ID = '10000000-0000-4000-8000-000000000001'
 const OTHER_ORGANIZATION_ID = '10000000-0000-4000-8000-000000000002'
@@ -19,14 +20,7 @@ const USER_ID = '20000000-0000-4000-8000-000000000001'
 const OTHER_USER_ID = '20000000-0000-4000-8000-000000000002'
 const TEAM_ID = '30000000-0000-4000-8000-000000000001'
 const PROJECT_ID = '40000000-0000-4000-8000-000000000001'
-const SECRET_ID = '50000000-0000-4000-8000-000000000001'
 const OPAQUE_VAULT_NAME = 'NESSIE_SEC_0123456789ABCDEF0123456789ABCDEF'
-
-const actorContext: AuthorizedActionContext = {
-  actionContext: { requestId: 'infisical-vault-route-test' },
-  actor: { actorId: USER_ID, actorType: 'user', roles: ['owner'] },
-  tenant: { organizationId: ORGANIZATION_ID },
-}
 
 type InfisicalEnvironment = Record<
   'INFISICAL_API_URL' | 'INFISICAL_ENVIRONMENT' | 'INFISICAL_PROJECT_ID' | 'INFISICAL_SERVICE_TOKEN' | 'INFISICAL_SERVICE_TOKEN_FILE',
@@ -116,103 +110,6 @@ const expectedFolders = (namespace: InfisicalSecretNamespace) => [
     projectId: 'vault-project',
   },
 ]
-
-type StoredSecret = {
-  createdAt: Date
-  createdById: string
-  description: string | null
-  expiresAt: Date | null
-  id: string
-  name: string
-  organizationId: string
-  provider: string | null
-  reference: string
-  locked: boolean
-  rotatedAt: Date | null
-  scopeId: string
-  scopeType: InfisicalSecretNamespace['scopeType']
-  status: 'active' | 'revoked'
-  updatedAt: Date
-  vaultReference: string
-}
-
-/**
- * `seed` stands in for a secret that already exists at another level — the
- * only way to exercise the lock refusal, which has to happen *before* the
- * vault write so a refused create leaves no orphaned material behind.
- */
-const makeSecretRouteApp = ({ seed }: { seed?: StoredSecret } = {}) => {
-  let stored: StoredSecret | null = seed ?? null
-  const auditTransaction = {
-    $executeRaw: async () => 0,
-    auditLog: {
-      create: async () => ({}),
-      findFirst: async () => null,
-    },
-  }
-  const prisma = {
-    $transaction: async <T>(callback: (tx: typeof auditTransaction) => Promise<T>) =>
-      callback(auditTransaction),
-    // A create now asks whether a level above has locked this key, which reads
-    // the actor's memberships and the locked secrets across them. A fake that
-    // omits any of the three delegates fails at runtime as a 500 rather than a
-    // type error, so all three are here and answer honestly from `stored`.
-    projectMember: { findMany: async () => [] },
-    teamMember: { findMany: async () => [] },
-    secret: {
-      findMany: async ({ where }: { where: { locked?: boolean; name?: string; organizationId: string; status?: string } }) => (
-        stored
-          && stored.organizationId === where.organizationId
-          && (where.name === undefined || stored.name === where.name)
-          && (where.status === undefined || stored.status === where.status)
-          && (where.locked === undefined || stored.locked === where.locked)
-          ? [stored]
-          : []
-      ),
-      create: async ({ data }: { data: Omit<StoredSecret, 'createdAt' | 'id' | 'rotatedAt' | 'status' | 'updatedAt'> }) => {
-        const now = new Date('2026-08-31T12:00:00.000Z')
-        stored = {
-          ...data,
-          createdAt: now,
-          description: data.description ?? null,
-          locked: data.locked ?? false,
-          expiresAt: data.expiresAt ?? null,
-          id: SECRET_ID,
-          provider: data.provider ?? null,
-          rotatedAt: null,
-          status: 'active',
-          updatedAt: now,
-        }
-        return stored
-      },
-      findFirst: async ({ where }: { where: { organizationId: string; reference: string } }) =>
-        stored?.organizationId === where.organizationId && stored.reference === where.reference
-          ? stored
-          : null,
-      update: async ({
-        data,
-        where,
-      }: {
-        data: Partial<Pick<StoredSecret, 'rotatedAt' | 'status'>>
-        where: { id: string }
-      }) => {
-        assert.equal(where.id, SECRET_ID)
-        assert.ok(stored)
-        stored = { ...stored, ...data, updatedAt: new Date('2026-08-31T12:01:00.000Z') }
-        return stored
-      },
-    },
-  } as unknown as PrismaClient
-  const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerSecretRoutes(scoped, {
-      prisma,
-      requireActorContext: () => actorContext,
-    } as unknown as Parameters<typeof registerSecretRoutes>[1])
-  }, { prefix: '/api/v1/workflows' })
-
-  return { app, stored: () => stored }
-}
 
 test('Infisical paths partition every secret scope by stable IDs', () => {
   const namespaces: InfisicalSecretNamespace[] = [
@@ -327,6 +224,7 @@ test('concurrent first writes tolerate exact folder conflicts but not other fold
 const lockedOrganizationSecret = (name: string): StoredSecret => ({
   createdAt: new Date('2026-08-31T11:00:00.000Z'),
   createdById: USER_ID,
+  ownerUoaSubject: null,
   description: null,
   expiresAt: null,
   locked: true,

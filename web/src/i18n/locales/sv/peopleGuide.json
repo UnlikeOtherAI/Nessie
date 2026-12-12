@@ -1,0 +1,325 @@
+{
+  "intro": "Logga in på ditt team, acceptera en inbjudan eller byt till ett annat team du har åtkomst till. Öppna Personer för att se vilka som ingår i det aktuella teamet och, om du hanterar det, ge eller ta bort åtkomst.",
+  "figures": {
+    "calendar": {
+      "alt": "Sidan Kalender med en rad per person: upptagen tid i färgade block, skrafferad tid utanför arbetstid och när någon är borta, tre rader som säger varför ingen kalender visas, och ett grönt ledigt block på första raden.",
+      "caption": "Ledig för alla visar när alla vars kalender kan kontrolleras arbetar och är lediga."
+    },
+    "nessieCalendars": {
+      "alt": "Sidan Kalender med en teamkalender som en rad ovanför personerna, med en händelse, och samma händelse på raden för en person som den anger.",
+      "caption": "En teamkalender är en rad ovanför personerna. Dess händelser tar tid från de personer de anger."
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "Logga in på ditt team",
+      "steps": [
+        "Öppna teamadressen som organisationen gav dig. Om du bjöds in via e-post börjar du med länken i det meddelandet.",
+        "Tryck på <strong>Logga in</strong> när det erbjuds och följ inloggningsstegen. Om organisationen erbjuder ett separat inloggningsalternativ använder du det.",
+        "Om du ombeds välja ett team väljer du det du vill öppna. Om enheten erbjuder <strong>Fortsätt i webbläsaren</strong> slutför du inloggningen där."
+      ],
+      "after": [
+        "Om du inte kan öppna teamet kontrollerar du att du använde kontot som organisationen förväntar sig. Om du fortfarande inte kommer in ber du teamadministratören kontrollera din åtkomst."
+      ]
+    },
+    "switchTeams": {
+      "title": "Byt team eller konto",
+      "steps": [
+        "Öppna det aktuella teamets namn eller bild för att öppna <strong>Team</strong>.",
+        "Välj teamet du vill ha. Väljaren kan innehålla team från andra konton som redan är inloggade på enheten.",
+        "Om du vill logga in med ett annat konto öppnar du kontomenyn och väljer <strong>Lägg till ett annat konto</strong>."
+      ],
+      "after": [
+        "Om Nessie ber om ytterligare verifiering när du byter loggar du in igen för det teamet. Kontrollera teamnamnet innan du öppnar Personer eller delar arbete efter bytet."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Acceptera en inbjudan",
+      "steps": [
+        "Öppna inbjudningsmeddelandet och följ länken. Logga in med e-postadressen som tog emot det.",
+        "Om du redan är inloggad med det kontot kan du också öppna <strong>Team</strong> → <strong>Inbjudningar</strong> och trycka på <strong>Acceptera</strong> bredvid teamet.",
+        "Kontrollera teamnamnet när Nessie öppnar det."
+      ],
+      "after": [
+        "Om en inbjudan inte längre är giltig ber du personen som bjöd in dig kontrollera <strong>Väntande inbjudningar</strong> eller skicka en ny inbjudan."
+      ]
+    },
+    "where": {
+      "title": "Så hittar du den",
+      "items": [
+        "<strong>Admin</strong> i den vänstra listan → <strong>Personer</strong>.",
+        "<strong>Admin</strong> → <strong>Översikt</strong>: när inbjudningar väntar öppnar deras rad Personer på <strong>Väntande inbjudningar</strong>."
+      ],
+      "after": [
+        "Sidan visar alltid det team du arbetar i. Vill du se ett annat teams personer byter du till det teamet med teamväxlaren och öppnar Personer igen."
+      ]
+    },
+    "team": {
+      "title": "Se vem som finns i ditt team",
+      "text": [
+        "<strong>Medlemmar</strong> visar alla i teamet med deras e-postadress och deras roll i teamet."
+      ],
+      "steps": [
+        "Tryck på en person för att öppna den.",
+        "Välj en <strong>Roll</strong> för att spara den direkt, eller tryck på <strong>Ta bort från teamet</strong> och bekräfta. Borttagningen gäller endast detta team."
+      ],
+      "after": [
+        "Du ser bara dessa reglage när du får ändra teamets medlemmar."
+      ]
+    },
+    "invite": {
+      "title": "Bjud in någon",
+      "steps": [
+        "Tryck på <strong>Bjud in personer</strong>.",
+        "Välj <strong>Från din organisation</strong> och sök efter ett namn, eller välj <strong>Bjud in via e-post</strong> och skriv in adressen.",
+        "Välj en befintlig medlem för att lägga till personen i teamet, eller tryck på <strong>Skicka inbjudan</strong> för att skicka en länk till en ny person via e-post."
+      ],
+      "after": [
+        "Öppna teamväljaren för att tacka ja eller nej till en inbjudan du har fått.",
+        "Öppna inbjudan under <strong>Väntande inbjudningar</strong> för att kontrollera team och utgångsdatum när det visas. Om du hanterar inbjudan trycker du på <strong>Skicka igen</strong> eller <strong>Avbryt inbjudan</strong>.",
+        "Om Nessie ber om betalning eller säger att inga platser är tillgängliga läser du <billing>Platser och inbjudningar</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Ge personer automatisk teamåtkomst",
+      "text": [
+        "Om <strong>Automatisk teamåtkomst efter inloggning</strong> visas under <strong>Admin</strong> → <strong>Personer</strong> kan du använda en verifierad företags-e-postdomän för att lägga till personer i team när de loggar in."
+      ],
+      "steps": [
+        "Som organisationsadministratör trycker du på <strong>Lägg till en domän</strong> och anger en domän som organisationen kontrollerar.",
+        "Lägg till TXT-posten som Nessie ger dig i DNS. Tryck på <strong>Kontrollera DNS nu</strong> och kontrollera sedan igen minst tio minuter senare.",
+        "Välj <strong>Team att lägga till personer i</strong>. Slå på <strong>Lägg till personer från [domän] automatiskt</strong> och bekräfta med <strong>Slå på och lägg till personer</strong>."
+      ],
+      "after": [
+        "Personer går med som medlemmar i de valda teamen. Befintliga medlemmar som matchar läggs till i bakgrunden när du slår på regeln. Om du pausar regeln stoppas nya personer från att läggas till. Personer som redan gått med behåller sin åtkomst."
+      ]
+    },
+    "organisation": {
+      "title": "Hantera alla i organisationen",
+      "text": [
+        "Ägare och administratörer i organisationen får en extra flik, <strong>Alla i organisationen</strong>. Den visar varje person med deras roll i organisationen och de team de finns i."
+      ],
+      "steps": [
+        "Öppna <strong>Alla i organisationen</strong> och tryck på en person.",
+        "Ändra deras <strong>Organisationsroll</strong> eller välj bland teamen du hanterar under <strong>Teamåtkomst</strong>. Varje ändring sparas medan du gör den.",
+        "Tryck på <strong>Inaktivera i organisationen</strong> för att pausa deras åtkomst till alla team. Du kan aktivera dem igen senare."
+      ],
+      "after": [
+        "För ägare och administratörer visar <strong>Väntande inbjudningar</strong> inbjudningarna för alla team i organisationen, var och en med teamets namn."
+      ]
+    },
+    "accessLevels": {
+      "title": "Välj rätt åtkomstnivå",
+      "text": [
+        "Välj teamets standardåtkomst under Administration → Personer. Öppna en medlems uppgifter för att tillåta eller neka åtkomst till en viss sektion. Standardinställningarna gäller även för nya medlemmar. Dokument och kanaler är alltid tillgängliga. Ekonomi har separata behörigheter.",
+        "Använd <strong>Roll</strong> under <strong>Medlemmar</strong> för att ändra åtkomsten i det här teamet. Använd <strong>Organisationsroll</strong> under <strong>Alla i organisationen</strong> för ansvar som gäller hela organisationen. Tillgängliga roller och åtgärder beror på dina behörigheter."
+      ],
+      "items": [
+        "<strong>Ägare</strong> och <strong>Administratör</strong> är hanteringsroller. Organisationsägare och administratörer kan administrera organisationen och, vid molnfakturering, hantera betalningarna. En teamhanteringsroll gäller för det teamet.",
+        "<strong>Medlem</strong> är den vanliga rollen för någon som arbetar i teamet. <strong>Visningsperson</strong>, när den erbjuds, ger mer begränsad åtkomst.",
+        "<strong>Hela organisationen</strong>-team omfattar alla i organisationen, inklusive framtida medlemmar. Deras ägare och administratörer kommer från organisationen, så Personer har ingen separat medlemslista för teamet."
+      ],
+      "after": [
+        "Byt till teamet som arbetet tillhör innan du öppnar det. Inom teamet beror vad någon kan öppna fortfarande på åtkomsten till projektet, konversationen eller det andra objektet."
+      ]
+    },
+    "inactive": {
+      "title": "Visa inaktiva personer",
+      "text": [
+        "Personer vars åtkomst är pausad utelämnas från listorna. För att se dem slår du på <strong>Visa inaktiva</strong> längst till höger på flikraden, på <strong>Medlemmar</strong> eller <strong>Alla i organisationen</strong>. Listan visar då de inaktiverade personerna i stället för de aktiva.",
+        "För att ge någon tillbaka åtkomsten slår en ägare eller administratör på omkopplaren, öppnar personen under <strong>Alla i organisationen</strong> och trycker på <strong>Aktivera igen i organisationen</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Se vem som är ledig och boka ett möte",
+      "text": [
+        "<strong>Kalender</strong> visar ditt teams tid på en sida: en rad för varje person, med dygnets timmar bredvid. Ett färgat block är tid då personen är upptagen. Skrafferad tid är tid då personen är borta eller inte arbetar. Ett grönt block på första raden, <strong>Ledig för alla</strong>, är tid då alla på skärmen arbetar och är lediga.",
+        "Varje person väljer vad teamet ser av sin kalender: <strong>Titlar, platser och gäster</strong>, <strong>Titlar och platser</strong>, <strong>Endast upptagen</strong> eller <strong>Ingenting</strong>. Ingen kan ändra det valet åt någon annan, inte ens en ägare eller administratör. Arbetstider och ledighet visas alltid."
+      ],
+      "steps": [
+        "Öppna <strong>Clients</strong> och tryck på <strong>Översikt</strong> under <strong>Kalendrar</strong>. Under <strong>Din kalender</strong> trycker du på <strong>Anslut Google Calendar</strong> eller <strong>Anslut Outlook</strong> så att även din egen tid visas. Ditt konto visas sedan under <strong>Kalendrar</strong>: tryck på det för att öppna din egen vecka.",
+        "Välj <strong>Dag</strong> eller <strong>Vecka</strong>. Tryck på <strong>Alla</strong> för att välja vilka personer som ska visas, eller tryck på ett namn för att se den personens vecka.",
+        "Kontrollera <strong>Dina arbetstider</strong>. De börjar som måndag till fredag, 09:00 till 17:00: ändra tiderna, eller avmarkera en dag du inte arbetar. Lägg till semester under <strong>Ledighet</strong>. Arbetstiderna gäller i din tidszon.",
+        "Välj hur långt mötet ska vara, <strong>30 min</strong>, <strong>1 h</strong> eller <strong>2 h</strong>, och tryck sedan på ett grönt block i <strong>Ledig för alla</strong> eller tryck på <strong>Boka ett möte</strong>.",
+        "Ge mötet en titel, kontrollera gästerna och tryck på <strong>Skapa och bjud in</strong>. Mötet läggs i din egen kalender, och din kalender skickar inbjudningarna."
+      ],
+      "after": [
+        "En rad som säger <strong>Ingen kalender ansluten</strong>, <strong>Kalendern kan inte läsas just nu</strong> eller <strong>Visar teamet inget av sin kalender</strong> räknas aldrig som ledig. Du kan fortfarande bjuda in den personen.",
+        "Agenter ser teamets kalender bara så långt varje person visar den, och bara för den person de arbetar åt. En agent frågar innan den skickar inbjudningar."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Håll en kalender i Nessie",
+      "text": [
+        "Vissa saker finns inte i någons Google- eller Outlook-kalender: företagsledigheter, en jourlista, ett mötesrum, en lansering. Håll dem i en kalender i Nessie. En <strong>Teamkalender</strong> är till för alla i teamet, och en <strong>Projektkalender</strong> är till för personerna i ett projekt.",
+        "En händelse tar bara tid från de personer den anger. Markera <strong>Alla i teamet</strong> för en företagsledighet, eller markera ingen för ett datum som bara är en påminnelse. Ingenting skickas till någon."
+      ],
+      "steps": [
+        "Bläddra ner till <strong>Kalendrar i Nessie</strong> på <strong>Kalender</strong>. Skriv ett namn under <strong>Ny kalender</strong>, välj <strong>Hela teamet</strong> eller ett projekt och tryck på <strong>Skapa kalender</strong>.",
+        "Kalendern visas som en rad ovanför personerna. Tryck på plusset bredvid dess namn för att lägga till en händelse. Den finns också under <strong>Kalendrar</strong> i menyn: tryck på den där för att se just den kalendern.",
+        "Ge händelsen en titel och en tid, markera de personer den tar tid från och tryck på <strong>Spara händelse</strong>. Markera <strong>De är borta under den, till exempel en semester</strong> för att visa dem som borta.",
+        "Tryck på en händelse för att ändra eller ta bort den. Bredvid en kalenders namn ger <strong>Byt namn</strong> den ett nytt namn, och <strong>Ta bort</strong> tar bort den tillsammans med dess händelser."
+      ],
+      "after": [
+        "Har du ingen Google- eller Outlook-kalender? Tryck på <strong>Behåll din kalender i Nessie</strong>. Ditt team ser då när du är upptagen, så mycket du väljer, och du räknas i <strong>Ledig för alla</strong>."
+      ]
+    },
+    "supervised": {
+      "title": "Medlemmar under tillsyn",
+      "text": [
+        "Ett teams administratörer kan markera en vanlig medlem som en medlem under tillsyn. Då kan de läsa medlemmens samtal med agenter, ord för ord, utan att delta. Medlemmen får veta det: vart och ett av de samtalen visar <strong>Administratörer för det här teamet kan läsa det här samtalet.</strong>",
+        "Bara samtal där en agent finns med kan läsas: medlemmens egna samtal med agenter och grupper som en agent är med i. Samtal bara mellan människor förblir privata. I en grupp där en agent tillkom senare kan bara det som sades efter att agenten kom läsas. Samtal med deras egen personliga assistent ingår inte."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Markera en medlem under tillsyn",
+      "steps": [
+        "Tryck på personen under <strong>Medlemmar</strong>.",
+        "Slå på <strong>Under tillsyn</strong> under <strong>Tillsyn</strong>.",
+        "Välj deras <strong>Ålder</strong> om du vill. Agenter anpassar sina svar efter den."
+      ],
+      "after": [
+        "I en Nessie som din organisation driver utan inloggningstjänst väljer du i stället <strong>Tillsyn</strong> i menyn på personens rad.",
+        "Bara teamets administratörer kan göra detta, och aldrig för sig själva. Ägare och administratörer kan inte stå under tillsyn."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Bjud in någon som medlem under tillsyn",
+      "steps": [
+        "Tryck på <strong>Bjud in personer</strong> och välj <strong>Bjud in via e-post</strong>.",
+        "Ange adressen, markera <strong>Bjud in som medlem under tillsyn</strong> och välj ålder om du vill.",
+        "Tryck på <strong>Skicka inbjudan</strong>."
+      ],
+      "after": [
+        "De står under tillsyn från det ögonblick de går med. Om Nessie inte kan skicka en inbjudan till personen, till exempel för att hen redan kan gå med utan, lägg först till personen och markera hen sedan under tillsyn."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Läs deras samtal",
+      "steps": [
+        "Tryck på personen under <strong>Medlemmar</strong> och sedan på <strong>Läs samtal</strong>.",
+        "Välj ett samtal under <strong>Samtal med agenter</strong>."
+      ],
+      "after": [
+        "Du läser bara. Du kan inte skriva eller svara på något där, och du syns aldrig i samtalet. <strong>Vad agenterna kom ihåg</strong> visar vad agenter lärde sig i de här samtalen.",
+        "<strong>Inte kontrollerat</strong> på ett samtal betyder att Nessie inte kunde kontrollera de senaste svaren efter något du borde veta. Läs det själv.",
+        "Medlemmens senaste meddelanden visas när Nessie har kontrollerat agentens svar, eller efter två minuter om ingen agent svarar."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Vad en medlem under tillsyn inte kan göra",
+      "items": [
+        "Lägga till, ta bort eller ändra agenter.",
+        "Ansluta en app eller ett konto.",
+        "Bjuda in eller ta bort personer.",
+        "Svara på ett godkännande eller trycka på en kortknapp som agerar för dem, till exempel <strong>Skicka</strong> på ett e-postutkast.",
+        "Ändra tillsyn, riktlinjer eller tider.",
+        "Visa eller kopiera värdet på en åtkomstnyckel."
+      ],
+      "after": [
+        "Agenter som arbetar för en medlem under tillsyn kan inte använda e-post, samtal, sociala medier, Kunder, nyhetsbrev, en webbläsare eller anslutna appar, och kan inte utforma agenter. De kan fortfarande läsa medlemmens egen kalender och teamets vecka."
+      ]
+    },
+    "memberRules": {
+      "title": "Riktlinjer, tider och agenter för en medlem",
+      "text": [
+        "I samma fönster, under <strong>Tillsyn</strong>, bestämmer ett teams administratörer hur agenter arbetar för en medlem. Riktlinjer och tider finns för varje vanlig medlem. Att välja deras agenter gäller medlemmar under tillsyn."
+      ]
+    },
+    "guidance": {
+      "title": "Riktlinjer",
+      "text": [
+        "Riktlinjer är instruktioner med dina egna ord som agenter följer när de arbetar för den här medlemmen, till exempel ”Ge ledtrådar, inte svar.” En rad gäller alla agenter eller en."
+      ],
+      "steps": [
+        "Skriv raden under <strong>Riktlinjer</strong>.",
+        "Välj <strong>Alla agenter</strong> eller en agent under <strong>För</strong>.",
+        "Tryck på <strong>Lägg till</strong>."
+      ],
+      "after": [
+        "<strong>För alla medlemmar under tillsyn</strong> innehåller rader som gäller alla teamets medlemmar under tillsyn på en gång.",
+        "Medlemmen ser att det finns riktlinjer, men inte vad de säger. En ändring gäller från nästa svar som en agent påbörjar. Du kan också be din personliga assistent att lägga till en rad för en medlem."
+      ]
+    },
+    "hours": {
+      "title": "Tider",
+      "steps": [
+        "Slå på <strong>Svara bara på bestämda tider</strong> under <strong>Tider</strong>.",
+        "Välj <strong>Dagar</strong>, tiderna <strong>Från</strong> och <strong>Till</strong>, och <strong>Tidszon</strong>."
+      ],
+      "after": [
+        "Utanför de tiderna svarar medlemmens agenter inte, och inget debiteras. När medlemmen skriver svarar agenten en gång och säger när den är tillbaka. Tider som slutar innan de börjar fortsätter över midnatt."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agenter de får använda",
+      "text": [
+        "För en medlem under tillsyn listar <strong>Agenter de får använda</strong> teamets agenter. Markera dem de får prata med. Om ingen är markerad får de använda alla agenter. Deras egen personliga assistent finns alltid tillgänglig.",
+        "En agent som inte är markerad erbjuds dem inte och svarar dem inte, inte heller i ett gruppsamtal."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Aviseringar om en medlem under tillsyn",
+      "text": [
+        "Efter varje svar till en medlem under tillsyn bedömer Nessie om samtalet har kommit in på något som teamets administratörer borde veta. Om det har det får varje administratör en post i sin klocka: <strong>Något att veta</strong> om medlemmen, med en rad om varför. Posten öppnar samtalet. Medlemmen får aldrig någon avisering. Aviseringar kommer bara från samtal som administratörerna kan läsa."
+      ],
+      "steps": [
+        "Öppna kontomenyn → <strong>Dina inställningar</strong> → <strong>Aviseringar</strong>.",
+        "Välj vilka slags aviseringar du vill ha under <strong>Medlemmar under tillsyn</strong>."
+      ],
+      "items": [
+        "<strong>Säkerhet</strong> — någon kan vara i fara, skadas eller behandlas illa, eller ombeds göra något som ingen borde be dem om. Alltid på.",
+        "<strong>Nöd</strong> — de är djupt olyckliga eller rädda, och det går inte över.",
+        "<strong>Dina riktlinjer</strong> — något som enligt riktlinjerna du skrev ska komma till dig.",
+        "<strong>Kringgå en regel</strong> — de försöker gång på gång kringgå en regel efter att ha fått höra att den gäller."
+      ],
+      "after": [
+        "Tills du väljer får du Säkerhet, Nöd och Dina riktlinjer. Länken <strong>Välj vilka aviseringar du får.</strong> bredvid en medlems samtal öppnar samma inställningar. Tystade aviseringar och tysta timmar tystar dina enheter, aldrig posten i din klocka."
+      ]
+    },
+    "safeguarding": {
+      "title": "När en medlem under tillsyn säger att en administratör kanske skadar dem",
+      "text": [
+        "Ibland är den som en medlem under tillsyn säger skadar dem en av teamets administratörer. Att berätta för administratörerna kan då utsätta medlemmen för risk. När Nessie bedömer att en administratör kan vara källan till skadan:"
+      ],
+      "items": [
+        "Ingen i teamet får någon avisering eller får veta något.",
+        "Samtalet undanhålls teamets administratörer: det finns inte längre där när de läser medlemmens samtal.",
+        "Samtalet går till en person på Nessie som granskar barnskyddsärenden, utanför din organisation."
+      ],
+      "after": [
+        "Medlemmens eget samtal förändras inte. Ingen administratör kan stänga av detta.",
+        "Nessie är ingen larmtjänst. Om någon är i fara just nu, ring det lokala nödnumret."
+      ]
+    },
+    "words": {
+      "title": "Vad orden betyder",
+      "items": [
+        "<strong>Medlemmar</strong> — personerna i teamet du arbetar i.",
+        "<strong>Väntande inbjudningar</strong> — inbjudningar som ingen har accepterat än.",
+        "<strong>Alla i organisationen</strong> — varje person i varje team. Endast ägare och administratörer.",
+        "<strong>Visa inaktiva</strong> — visar de inaktiverade personerna i stället för de aktiva.",
+        "<strong>Inaktiverad</strong> — personen kan inte använda något team i organisationen förrän den aktiveras igen.",
+        "<strong>Ägare</strong>, <strong>Admin</strong>, <strong>Medlem</strong>, <strong>Läsare</strong> — en persons roll, i teamet eller i organisationen.",
+        "<strong>Under tillsyn</strong> — teamets administratörer kan läsa medlemmens samtal med agenter, och medlemmen vet om det. Samtal med deras egen personliga assistent ingår inte.",
+        "<strong>Inte kontrollerat</strong> — Nessie kunde inte kontrollera ett samtals senaste svar efter något en administratör borde veta."
+      ]
+    },
+    "good": {
+      "title": "Bra att veta",
+      "items": [
+        "Team är åtskilda. Personer visar ett team i taget, och bara ägare och administratörer ser hela organisationen.",
+        "Att ta bort någon från ett team tar inte bort den från organisationen.",
+        "Organisationens ägare kan inte inaktiveras.",
+        "Tillsyn hör till ett team. En medlem under tillsyn i ditt team står inte under tillsyn i organisationens andra team.",
+        "Om en medlem under tillsyn blir ägare eller administratör kan ingen längre läsa deras samtal."
+      ]
+    },
+    "enterprise": {
+      "title": "Använd teamets egen adress",
+      "steps": [
+        "Spara domänen under Admin → Enterprise, lägg till DNS-posterna som visas och testa DNS. Teamets ursprungliga adress fungerar fortfarande."
+      ]
+    }
+  }
+}

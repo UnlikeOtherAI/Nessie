@@ -1,0 +1,251 @@
+{
+  "purpose": {
+    "title": "Til hvers það er",
+    "text": "Dev sýnir hugbúnaðarþróun teymisins á einum stað: hvaða verkmiða umboðsmenn eru að þróa, hverjir þarfnast þín, hvað hver forritunarlota gerði og hvaða vélar geta tekið við meiri vinnu. Þú ákveður hvar verkmiði má keyra, hvenær hver vél er tiltæk og hve margar lotur hún tekur í einu, og þú getur hvenær sem er stöðvað alla vinnu á vél."
+  },
+  "where": {
+    "title": "Hvar þú finnur það",
+    "items": [
+      "Opnaðu <strong>Dev</strong> í aðalhliðarstikunni, fyrir neðan <strong>Projects</strong> (Verkefni). Það opnast á <strong>Work</strong> (Vinna).",
+      "Valmynd Dev er með þrjár síður, <strong>Work</strong>, <strong>Machines</strong> (Vélar) og <strong>Failing CI</strong> (CI sem mistekst), og svo <strong>Needs you</strong> (Þarfnast þín) og <strong>Tickets in progress</strong> (Verkmiðar í vinnslu) með einni línu fyrir hvern verkmiða. Forritunarlotur á tölvunum þínum koma þar á eftir.",
+      "Í síma opnast Dev á valmyndinni. Veldu <strong>Work</strong> eða verkmiða þaðan.",
+      "Síða vélar opnast úr línu hennar á <strong>Machines</strong>. Hún er með flipana <strong>Monitor</strong> (Vöktun), <strong>Computer sessions</strong> (Tölvulotur) og <strong>Availability</strong> (Tiltækileiki) og <strong>Pause all work</strong> (Setja alla vinnu í bið) efst."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Að minnsta kosti ein tölva keyrir <strong>Nessie Computer</strong> og er tengd teyminu þínu. <setup>Uppsetningarleiðbeiningarnar</setup> fara yfir það. Þangað til sýna Work og Machines hvernig á að tengja tölvu.",
+      "Umboðsmaður vinnur að verkmiðum, til dæmis CTO-umboðsmaður með vinnuflæði verkmiða. <development>Þróun</development> útskýrir hvernig á að setja hann upp.",
+      "Til að umboðsmenn vinni í gegnum T3 Code tengir hver forritari sinn eigin T3 Code. Sjá <connect>Tengdu T3 Code</connect> hér fyrir neðan."
+    ]
+  },
+  "t3": {
+    "title": "Hvað T3 Code er",
+    "intro": "T3 Code er forrit með opnum frumkóða sem keyrir forritunarumboðsmenn á borð við Claude Code og Codex á eigin vél forritarans. Hvert verk keyrir sem þráður: samtal við forritunarumboðsmann í einni verkefnismöppu. T3 Code er til fyrir tölvu, vef og síma, svo forritari getur fylgst með þráðunum sínum og svarað þeim hvaðan sem er.",
+    "items": [
+      "<strong>Hver forritari setur það upp og skráir sig inn sjálfur.</strong> Nessie setur ekki upp T3 Code, inniheldur ekkert af því og kemur ekki í staðinn fyrir það.",
+      "<strong>Nessie tengist því utan frá, sem forrit</strong>, og aðeins þegar forritarinn kýs það. Forritarinn samþykkir tenginguna í T3 Code og getur afturkallað hana þar.",
+      "<strong>Þráður sem Nessie ræsir fyrir verkmiða er venjulegur T3 Code-þráður.</strong> Hann birtist í forritum T3 Code við hlið annarra þráða forritarans.",
+      "<strong>Þú svarar þráðum og stýrir þeim í T3 Code.</strong> Dev sýnir hvað þráður gerði, aðeins til lestrar, og opnar hann í T3 Code með <strong>Open in T3 Code</strong> (Opna í T3 Code).",
+      "<strong>Nessie les aðeins þræðina sem það ræsti fyrir verkmiða.</strong> Aðrir T3 Code-þræðir forritara eru aldrei taldir upp eða lesnir í Nessie."
+    ],
+    "native": "Forritunarlotur sem Nessie Computer keyrir sjálft virka eins og áður: þær birtast í sömu listum og eigandinn svarar þeim á síðu þeirra í Dev."
+  },
+  "work": {
+    "title": "Sjáðu hvaða verkmiðar eru í þróun",
+    "intro": "<strong>Work</strong> telur upp verkmiðana sem umboðsmenn eru að þróa, þá sem þarfnast þín fyrst.",
+    "steps": [
+      "Opnaðu <strong>Dev → Work</strong>. <strong>In progress</strong> (Í vinnslu) er valið. Veldu <strong>Done</strong> (Lokið) til að sjá verkmiða þar sem þróun er lokið.",
+      "Lestu hverja línu: lykil, verkefni og titil verkmiðans; <strong>Stage</strong> (Stig) hans og undir því hvers vegna hann er þar; hverjir eru <strong>Working on it</strong> (Vinna að honum), með fjölda lota og vélinni; og <strong>Pull request</strong> (Pull request) hans með stöðu prófana.",
+      "Skoðaðu <strong>Needs you</strong> í valmyndinni eða stigið <strong>Needs you</strong> í listanum. Þeir verkmiðar bíða eftir svari sem aðeins þú getur gefið.",
+      "Opnaðu línu til að sjá þróun þess verkmiða."
+    ],
+    "allSessions": "Fyrir neðan listann sýnir <strong>All coding sessions</strong> (Allar forritunarlotur) allar forritunarlotur á tölvunum sem þú nærð til, líka þær sem voru ræstar án verkmiða.",
+    "figure": {
+      "alt": "Síðan Work í Dev: listi yfir verkmiða með stigi þeirra, umboðsmanninum og lotunum sem vinna að þeim og pull request. Tveir efstu verkmiðarnir eru merktir Needs you.",
+      "caption": "Work telur upp verkmiðana sem eru í þróun. Þeir sem þarfnast þín koma fyrst."
+    }
+  },
+  "ticket": {
+    "title": "Opnaðu verkmiða og lestu hvað lota gerði",
+    "steps": [
+      "Opnaðu verkmiðann úr <strong>Work</strong> eða úr valmynd Dev.",
+      "Ef lota bíður eftir þér segir tilkynning efst frá því. Fyrir T3 Code-lotu ýtirðu á <strong>Answer in T3 Code</strong> (Svara í T3 Code) og svarar þar. Fyrir Nessie Computer-lotu ýtirðu á <strong>Answer it</strong> (Svara henni) til að svara á síðu hennar í Dev.",
+      "Undir <strong>Working on it</strong> er hver lína ein forritunarlota: <strong>Main session</strong> (Aðallota), <strong>Review session</strong> (Yfirferðarlota) eða <strong>Helper session</strong> (Aðstoðarlota), með stöðu, vél og líkani.",
+      "Opnaðu T3 Code-lotu til að lesa hvað hún gerði: fyrirmæli þín, skilaboð umboðsmannsins og hvert verkfæri sem hann keyrði, með <strong>Show output</strong> (Sýna úttak) fyrir niðurstöðuna. Ýttu á <strong>Show earlier</strong> (Sýna eldra) fyrir eldri skref.",
+      "Til að svara lotunni eða breyta stefnu hennar ýtirðu á <strong>Open in T3 Code</strong>.",
+      "<strong>What happened</strong> (Hvað gerðist) neðst telur upp atburði verkmiðans, þá nýjustu fyrst. <strong>Open ticket</strong> (Opna verkmiða) og <strong>Open work conversation</strong> (Opna vinnusamtalið) efst fara með þig í verkmiðann á borðinu og í samtal umboðsmannsins um hann."
+    ],
+    "readOnly": "Lotusíðan í Dev er skráning. Ekkert sem þú gerir þar nær til lotunnar; þú svarar henni í T3 Code.",
+    "figure": {
+      "alt": "Síða verkmiða í Dev: tilkynning um að lota bíði samþykkis með hnappinum Answer in T3 Code, lotan sem vinnur að honum og listi yfir vélar sem gætu keyrt hann.",
+      "caption": "Verkmiði sem bíður samþykkis. Svarið er gefið í T3 Code."
+    },
+    "log": {
+      "alt": "Skráning T3 Code-lotu í Dev: fyrirmæli, skilaboð umboðsmanns og skipanir með Done, Failed og Running og hnappurinn Open in T3 Code.",
+      "caption": "Skráning lotu er aðeins til lestrar. Opnaðu hana í T3 Code til að svara henni."
+    }
+  },
+  "placement": {
+    "title": "Veldu hvar verkmiði keyrir",
+    "intro": "Sjálfgefið velur umboðsmaður hvaða vél sem er sem getur tekið við vinnunni. Þú getur þrengt það á síðu verkmiðans undir <strong>Where it runs</strong> (Hvar hann keyrir).",
+    "steps": [
+      "Opnaðu verkmiðann í Dev og skrunaðu að <strong>Where it runs</strong>.",
+      "Til að krefjast stýrikerfis velurðu það undir <strong>Platform it needs</strong> (Stýrikerfi sem hann þarf): macOS, Windows eða Linux.",
+      "Til að nota aðeins eina vél velurðu hana undir <strong>Run only on</strong> (Keyra aðeins á). Valin vél hefur forgang fram yfir stýrikerfið. Veldu <strong>Any machine that can take it</strong> (Hvaða vél sem getur tekið hann) til að umboðsmaðurinn velji aftur.",
+      "Lestu töfluna fyrir neðan: fyrir hverja vél <strong>Coding sessions</strong> (Forritunarlotur) í notkun og hvort hún <strong>Can take it now</strong> (Getur tekið hann núna). Ef hún getur það ekki stendur ástæðan við hliðina, með tímanum þegar það breytist ef hann er þekktur."
+    ],
+    "rules": "Umboðsmenn hefja vinnu aðeins á vél sem getur tekið við henni. Ef vélin sem þú valdir er ótengd eða full bíður verkmiðinn eftir henni; hann færist ekki á aðra vél. Aðeins þeir sem geta breytt borði verkmiðans geta breytt því hvar hann keyrir."
+  },
+  "machines": {
+    "title": "Lestu síðuna Machines",
+    "intro": "<strong>Machines</strong> svarar því hvert vinna getur farið núna. <strong>Capacity</strong> (Afkastageta) flokkar vélarnar:",
+    "groups": [
+      "<strong>Teymisvélar:</strong> vélar sem eru teknar frá fyrir vinnu teymisins. Verkmiðar fara fyrst þangað.",
+      "<strong>Tölvurnar þínar:</strong> þín eigin vinna gengur fyrir. Þær taka verkmiða teymisins aðeins þegar þú lánar þær.",
+      "<strong>Deilt með þér:</strong> tölvur annarra sem þú mátt nota."
+    ],
+    "columns": "Hver lína sýnir hve margar <strong>Coding sessions</strong> keyra af þeim sem vélin leyfir (<strong>4 of 6 in use</strong> (4 af 6 í notkun)) og undir því <strong>Taking work</strong> (Tekur við vinnu) eða hvers vegna ekki; hvort <strong>Builds</strong> (Smíðar) mega keyra; og <strong>Load</strong> (Álag) hennar, örgjörva og minni. Álagið er lesið meðan síðan er opin; <strong>No reading</strong> (Engin mæling) þýðir að vélin hefur ekki tilkynnt neitt síðustu 30 sekúndur, oft vegna þess að hún er ótengd. Veldu <strong>Live load</strong> (Álag í beinni) fyrir mælingar allra véla í beinni.",
+    "t3": "Hlutinn <strong>T3 Code</strong> neðst telur upp T3 Code-tengingarnar sem Dev notar, hvort hver þeirra er <strong>Connected</strong> (Tengt) og tölvuna sem hún <strong>Runs on</strong> (Keyrir á).",
+    "figure": {
+      "alt": "Síðan Machines í Dev: teymisvélar, tölvurnar þínar og tölvur sem deilt er með þér, hver með forritunarlotum í notkun, smíðum og álagi, og svo T3 Code-tengingarnar.",
+      "caption": "Capacity sýnir hve mikið hver vél keyrir og hvers vegna ein tekur ekki við vinnu."
+    }
+  },
+  "availability": {
+    "title": "Stilltu hvenær vél vinnur og hve mikið",
+    "intro": "Opnaðu vélina úr <strong>Machines</strong> og veldu flipann <strong>Availability</strong>. Breytingar vistast jafnóðum.",
+    "steps": [
+      "Undir <strong>What this machine is</strong> (Hvers konar vél þetta er) velurðu <strong>A personal computer</strong> (Einkatölva) (vinna eigandans gengur fyrir) eða <strong>A team machine</strong> (Teymisvél) (tekin frá fyrir vinnu teymisins; verkmiðar fara fyrst þangað).",
+      "Undir <strong>Coding sessions</strong> kveikir eða slekkur <strong>Agents may work on tickets here</strong> (Umboðsmenn mega vinna að verkmiðum hér) á vinnu við verkmiða.",
+      "Undir <strong>When</strong> (Hvenær) velurðu <strong>Any time</strong> (Hvenær sem er), <strong>Only during these hours</strong> (Aðeins á þessum tímum) eða <strong>Not during these hours</strong> (Ekki á þessum tímum), hakar svo við dagana og stillir tíma hvers dags og <strong>Time zone</strong> (Tímabelti). Til að nota vinnutölvu á nóttunni og um helgar velurðu <strong>Not during these hours</strong> og slærð inn vinnutímann þinn.",
+      "Undir <strong>How many at once</strong> (Hve margar í einu) stillirðu <strong>Sessions at once</strong> (Lotur í einu): mesta fjölda forritunarlota sem mega keyra samtímis á vélinni, aðstoðarlotur meðtaldar.",
+      "Á einkatölvu kveikirðu á <strong>Lend to the team</strong> (Lána teyminu) til að leyfa verkmiðum teymisins að keyra á henni á tímunum hér að ofan.",
+      "Undir <strong>Builds</strong> ráða <strong>Builds may run on this machine</strong> (Smíðar mega keyra á þessari vél) og tímar þess hvort smíðar og prófanir teymisins mega keyra þar."
+    ],
+    "rules": "Þegar tímanum lýkur hefst ekkert nýtt; vinna sem þegar er í gangi klárast. Ræsingu umfram <strong>Sessions at once</strong> er hafnað, svo ekki er hægt að ofhlaða vélina. Lán hindrar aldrei þína eigin vinnu. Aðeins sá sem tengdi tölvuna, einhver með stjórnandaaðgang að henni eða, ef um teymisvél er að ræða, stjórnandi teymisins getur breytt þessum stillingum.",
+    "figure": {
+      "alt": "Flipinn Availability á tölvu: einkatölva valin, forritunarlotur virkar utan mánudaga til föstudaga 08:00 til 18:00 í Europe/Prague, tvær lotur í einu, Lend to the team slökkt, smíðar slökktar.",
+      "caption": "Einkatölva sem tekur við forritunarlotum utan vinnutíma, tveimur í einu."
+    }
+  },
+  "pause": {
+    "title": "Settu alla vinnu á vél í bið",
+    "intro": "Notaðu þetta þegar vél þarf að stöðvast núna: þú þarft hana aftur, eitthvað er að fara úrskeiðis eða það á að færa hana.",
+    "steps": [
+      "Opnaðu vélina úr <strong>Machines</strong>.",
+      "Ýttu á <strong>Pause all work</strong> efst og veldu <strong>For 1 hour</strong> (Í 1 klukkustund), <strong>Until tomorrow at 08:00</strong> (Til morguns kl. 08:00) eða <strong>Until I resume it</strong> (Þar til ég held áfram).",
+      "Skref sem eru í gangi stöðvast. Lotur og möppur þeirra haldast. Síðan segir hver setti vélina í bið og hve lengi, til dæmis „Marta paused all work on this machine until 7 Dec 2026, 11:00.“ (Marta setti alla vinnu á þessari vél í bið til 7. des. 2026 kl. 11:00), vélin sýnir <strong>Paused</strong> (Í bið) á Machines og verkmiðar hennar sýna <strong>Paused</strong> á Work.",
+      "Til að byrja aftur ýtirðu á <strong>Resume work</strong> (Halda vinnu áfram). Tímabundin bið endar líka af sjálfu sér."
+    ],
+    "rules": "Allir sem geta breytt tiltækileika vélarinnar geta sett hana í bið. Biðin hér er aðskilin frá <strong>Pause</strong> (Bið) í valmynd Nessie Computer á tölvunni sjálfri, sem Dev sýnir sem <strong>Paused on the computer</strong> (Í bið á tölvunni), og frá <strong>Turn off for now</strong> (Slökkva í bili) í Admin › Computers, sem birtist sem <strong>Turned off</strong> (Slökkt).",
+    "figure": {
+      "alt": "Síða vélar með tilkynningu um að Marta hafi sett alla vinnu á henni í bið til 7. des. 2026 kl. 11:00, að skref í gangi hafi verið stöðvuð og lotum haldið, og hnappurinn Resume work.",
+      "caption": "Vél í bið segir hver setti hana í bið og hve lengi."
+    },
+    "agents": "Umboðsmaður getur alltaf sett í bið forritunarlotu sem hann ræsti sjálfur. Til að leyfa umboðsmanni að setja alla vinnu á vél í bið og halda henni áfram opnarðu tölvuna í <strong>Admin › Computers</strong> (Stjórnun › Tölvur), velur flipann <strong>Agents</strong> (Umboðsmenn) og kveikir á <strong>May pause all work</strong> (Má setja alla vinnu í bið) við hlið umboðsmannsins. Rofinn birtist þegar umboðsmaðurinn má nota tölvuna."
+  },
+  "connect": {
+    "title": "Tengdu T3 Code",
+    "intro": "Hver forritari gerir þetta einu sinni fyrir sinn eigin T3 Code. T3 Code þarf að vera uppsett og innskráð á vélinni þinni og vélin tengd Nessie með Nessie Computer.",
+    "steps": [
+      "Í T3 Code á þeirri vél opnarðu <strong>Settings → Sharing & access</strong> (Stillingar → Deiling og aðgangur) og kveikir á <strong>T3 Connect</strong>, svo Nessie nái til hennar um netið. Á vél með aðeins skipanalínu keyrirðu <code>t3 up</code> og velur T3 Connect.",
+      "Afritaðu vistfang umhverfisins: í T3 Code, <strong>Settings → Environments</strong> (Stillingar → Umhverfi), opnarðu valmynd umhverfisins og velur <strong>Copy MCP URL</strong> (Afrita MCP-slóð). Nessie þarf hýsilhlutann, án <code>https://</code> og <code>/mcp</code>.",
+      "Í Nessie opnarðu <strong>Dev → Machines</strong> og ýtir á <strong>Connect T3 Code</strong> (Tengja T3 Code) í hlutanum <strong>T3 Code</strong>. Það opnar T3 Code í <strong>Admin › Apps and connections</strong> (Stjórnun › Forrit og tengingar). Sláðu inn hýsilinn og tengdu.",
+      "T3 Code opnar innskráningarsíðu sem nefnir Nessie. Samþykktu hana með pörunarkóða úr <strong>Settings → Sharing & access</strong> eða úr vafra sem er þegar skráður inn í T3 Code. Veldu <strong>Supervised</strong> (Undir eftirliti) eða ham með meiri aðgangi: <strong>Read only</strong> (Aðeins lestur) leyfir Nessie ekki að ræsa þræði.",
+      "Aftur í <strong>Dev → Machines</strong> segir T3 Code-hlutinn að T3 Code sé tengt en Dev noti það ekki enn. Ýttu á <strong>Use for Dev</strong> (Nota fyrir Dev).",
+      "Undir <strong>Runs on</strong> velurðu tölvuna sem T3 Code keyrir á. Tímar, lotuhámark og bið þeirrar tölvu gilda þá um þræðina sem umboðsmenn ræsa þar.",
+      "Veldu hvaða umboðsmenn mega nota það: í <strong>Admin › Apps and connections</strong> opnarðu T3 Code og kveikir á umboðsmönnunum undir <strong>Agents with access</strong> (Umboðsmenn með aðgang). T3 Code-hlutinn á Machines telur þá svo upp."
+    ],
+    "states": "Dálkurinn <strong>Connection</strong> (Tenging) segir <strong>Connected</strong>, <strong>Not answering</strong> (Svarar ekki) (athugaðu að T3 Code sé í gangi á vélinni) eða <strong>Signed out</strong> (Útskráð) (tengdu það aftur). Innskráning T3 Code fyrir Nessie gildir í 30 daga; eftir það tengirðu aftur. Þú getur afturkallað aðgang Nessie í T3 Code undir <strong>Settings → Sharing & access</strong>.",
+    "who": "Aðeins þú sérð verkefnin í þínum T3 Code og getur breytt því hvar það keyrir. Aðrir í teyminu sjá hvort það er tengt og hvaða umboðsmenn mega nota það.",
+    "agentPicks": "Meira þarf umboðsmaður ekki. Hann sér á hvaða tölvum T3 Code keyrir og verkefnin í því og velur sjálfur verkefni fyrir hvern verkmiða; þú slærð hvorki inn verkefni né vistfang fyrir hann."
+  },
+  "apps": {
+    "title": "Dev í iPhone- og iPad-forritunum",
+    "intro": "Í iPhone- og iPad-forritunum opnarðu flipann <strong>More</strong> og velur <strong>Dev</strong>. Það opnast á valmynd sinni (<strong>Work</strong>, <strong>Machines</strong> og <strong>Failing CI</strong>, síðan verkmiðar sem þarfnast þín og verkmiðar í vinnslu) og þú getur togað niður á hvaða skjá sem er til að lesa hann aftur.",
+    "items": [
+      "<strong>Work</strong>: skiptu á milli <strong>In progress</strong> og <strong>Done</strong> og opnaðu verkmiða.",
+      "Verkmiði: lestu stig hans, forritunarloturnar hans og <strong>What happened</strong>, og veldu vettvang eða vél undir <strong>Where it runs</strong>. Þegar lota bíður eftir þér ýtirðu á <strong>Answer in T3 Code</strong>.",
+      "Skrá lotu: lestu hvað T3 Code-lota gerði. Til að svara henni ýtirðu á <strong>Open in T3 Code</strong>.",
+      "<strong>Machines</strong>: lestu <strong>Capacity</strong> fyrir vélar teymisins, tölvurnar þínar og tölvur sem deilt er með þér, og skoðaðu T3 Code-tengingarnar.",
+      "Vél: undir <strong>Availability</strong> stillirðu hvað vélin er, tímana fyrir forritunarlotur og smíðar, <strong>Sessions at once</strong> og <strong>Lend to the team</strong>, eða ýtir á <strong>Pause all work</strong> eða <strong>Resume work</strong>. Hver valkostur vistast um leið og þú velur hann. Tímar fylgja tímabeltinu sem sýnt er undir dögunum."
+    ],
+    "pages": "<strong>Monitor</strong> og <strong>Sessions</strong> flipar véla, <strong>Live load</strong> á <strong>Machines</strong>, <strong>Failing CI</strong> og lota sem Nessie Computer keyrir sjálft opnast inni í forritinu sem sömu síður og vafrinn sýnir. Til baka fer með þig þangað sem þú varst. Sími sem er haldið á hlið sýnir allt Dev sem síður. Verkmiðarnir, vélarnar og hverjir mega breyta þeim eru þau sömu og í vafranum.",
+    "android": "Í Android sýnir forritið Dev sem sömu síður og vafrinn."
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "headers": {
+      "word": "Á skjánum",
+      "meaning": "Hvað það þýðir"
+    },
+    "rows": [
+      {
+        "word": "Waiting to start (Bíður þess að hefjast)",
+        "meaning": "Engin lota vinnur enn að verkmiðanum. Línan undir segir hvers vegna: <strong>Queued</strong> (Í biðröð), <strong>Waiting for a machine</strong> (Bíður eftir vél), <strong>Waiting for someone’s answer</strong> (Bíður eftir svari einhvers) eða hvað hindrar vélina í að taka hann, til dæmis <strong>No free slot on its machine</strong> (Ekkert laust pláss á vélinni)."
+      },
+      {
+        "word": "In progress (Í vinnslu)",
+        "meaning": "Lota vinnur að verkmiðanum."
+      },
+      {
+        "word": "Needs you (Þarfnast þín)",
+        "meaning": "Lota bíður eftir svari sem aðeins þú getur gefið: <strong>Needs approval</strong> (Þarf samþykki), <strong>Has a question</strong> (Er með spurningu) eða <strong>Asks for a secret</strong> (Biður um leyndarmál)."
+      },
+      {
+        "word": "In review (Í yfirferð)",
+        "meaning": "Yfirferðarlota er að fara yfir verkið eða verkmiðinn er í yfirferð á borðinu sínu."
+      },
+      {
+        "word": "Checks before merge (Prófanir fyrir sameiningu)",
+        "meaning": "Pull request er opið eða <strong>Merged; waiting to be marked done</strong> (Sameinað; bíður þess að vera merkt lokið)."
+      },
+      {
+        "word": "Paused (Í bið)",
+        "meaning": "Öll vinna á vél verkmiðans er í bið."
+      },
+      {
+        "word": "Blocked (Stöðvað)",
+        "meaning": "Eitthvað stöðvaði vinnuna: <strong>A session failed</strong> (Lota mistókst), <strong>The work failed</strong> (Vinnan mistókst), <strong>Pull request checks fail</strong> (Prófanir pull request mistakast) eða <strong>Merge is on hold</strong> (Sameining er í bið)."
+      },
+      {
+        "word": "Done (Lokið)",
+        "meaning": "Þróun verkmiðans er lokið eða verkmiðinn var <strong>Cancelled</strong> (Hætt við)."
+      },
+      {
+        "word": "No free slot (Ekkert laust pláss)",
+        "meaning": "Vélin keyrir þegar eins margar lotur og <strong>Sessions at once</strong> leyfir."
+      },
+      {
+        "word": "Outside its hours (Utan tíma hennar)",
+        "meaning": "Tiltækir tímar vélarinnar leyfa ekki nýja vinnu núna. Tíminn við hliðina segir hvenær það breytist."
+      },
+      {
+        "word": "Not lent to the team (Ekki lánuð teyminu)",
+        "meaning": "Einkatölva þar sem eigandinn hefur ekki kveikt á <strong>Lend to the team</strong>."
+      },
+      {
+        "word": "Wrong platform (Rangt stýrikerfi)",
+        "meaning": "Verkmiðinn þarf annað stýrikerfi en þessi vél er með."
+      },
+      {
+        "word": "All work paused (Öll vinna í bið)",
+        "meaning": "Einhver ýtti á <strong>Pause all work</strong> á vélinni."
+      },
+      {
+        "word": "Paused on the computer (Í bið á tölvunni)",
+        "meaning": "Eigandinn setti Nessie Computer í bið á vélinni sjálfri."
+      },
+      {
+        "word": "Turned off (Slökkt)",
+        "meaning": "Slökkt er á tölvunni í Admin › Computers."
+      },
+      {
+        "word": "Offline (Ótengd)",
+        "meaning": "Tölvan sefur eða Nessie Computer er ekki í gangi."
+      },
+      {
+        "word": "The agent cannot use it (Umboðsmaðurinn getur ekki notað hana)",
+        "meaning": "Umboðsmanninum hefur ekki verið gefin þessi vél. Kveiktu á henni í flipanum <strong>Agents</strong> á tölvunni í Admin › Computers."
+      },
+      {
+        "word": "Another machine is chosen (Önnur vél er valin)",
+        "meaning": "Verkmiðinn er stilltur til að keyra aðeins á annarri vél undir <strong>Where it runs</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "<strong>Hvert teymi stendur eitt.</strong> Dev sýnir aðeins verkmiða, vélar og T3 Code-tengingar valda teymisins.",
+      "<strong>Hver sér skráningu lotu.</strong> Allir sem geta lesið verkmiða geta lesið skráningar T3 Code-lotanna sem vinna að honum.",
+      "<strong>Einkatölvur haldast einkamál.</strong> Aðrir sjá afkastagetu einkatölvu en ekki hvað keyrir á henni.",
+      "<strong>Hámarkið er ófrávíkjanlegt.</strong> Umboðsmenn geta ekki ræst fleiri lotur á vél en <strong>Sessions at once</strong> leyfir, hvað sem þeir ákveða.",
+      "<strong>Vinna færist ekki af sjálfu sér.</strong> Þegar pláss losnar á vél réttir Nessie henni ekki enn sjálfkrafa næsta verkmiða í bið; umboðsmaðurinn hefur vinnuna þegar hann skoðar verkmiðann næst.",
+      "<strong>Notkun og kostnaður</strong> úr T3 Code sést ekki í Nessie. Kvótinn sem Nessie Computer les úr forritunarforritunum þínum er á <strong>Live load</strong>."
+    ],
+    "more": "Um uppsetningu umboðsmanna og vinnuflæði verkmiða, sjá <development>Þróun</development>. Um tölvurnar sjálfar, sjá <computers>Nessie Computer</computers>."
+  }
+}

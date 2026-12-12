@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { userAvatarInitials } from '../src/lib/avatar.js'
 
 import {
   identityInitials,
@@ -51,6 +52,13 @@ test('initials cap at two letters and survive a name that yields none', () => {
   assert.equal(identityInitials('', 'W'), 'W')
   // A name whose first character is astral must not be cut mid-surrogate.
   assert.equal(identityInitials('𝔄da Lovelace'), '𝔄L')
+})
+
+test('people use the first and last name initials', () => {
+  assert.equal(userAvatarInitials('  Jakub Jan Rafaj  '), 'JR')
+  assert.equal(userAvatarInitials('Sam Avery'), 'SA')
+  assert.equal(userAvatarInitials('Prince'), 'P')
+  assert.equal(userAvatarInitials('   '), 'N')
 })
 
 test('nothing outside IdentityTile draws an identity picture', () => {

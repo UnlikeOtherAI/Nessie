@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "An agent no longer stops when a call cannot be counted",
+  "changes": ["When one model or tool call failed or came back without its usage, an agent could stop partway through long work with \"root_usage_unknown\". It now carries on: the uncounted call is kept in the usage records at its full reserved amount, and run budgets only guide the agent. Stop and Pause still end the work at once.", "A goal that was held for its budget before this change can be resumed."]
+}

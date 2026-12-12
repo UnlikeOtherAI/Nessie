@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { JSDOM } from 'jsdom'
-import { SURFACES } from '../src/navigation/surfaces'
+import { OUTSIDE_STACK_INTENTS, SURFACES } from '../src/navigation/surfaces'
 import { parseHashAnchor, parseHashParam, stripIntentParams } from '../src/navigation/intent'
 
 // Intent params are declared, not improvised (docs/navigation/overview.md §8): every
@@ -34,13 +34,18 @@ for (const surface of SURFACES) {
   for (const name of surface.intent?.consume ?? []) consumedNames.add(name)
   for (const name of surface.intent?.hash ?? []) hashNames.add(name)
 }
+for (const intent of Object.values(OUTSIDE_STACK_INTENTS)) {
+  for (const name of intent.consume ?? []) consumedNames.add(name)
+  for (const name of intent.hash ?? []) hashNames.add(name)
+}
 
 test('the registry declares the intents the app links with', () => {
   assert.deepEqual(
     [...consumedNames].sort(),
     [
-      'acceptCall', 'code', 'connect', 'connected', 'create', 'error', 'incomingCall', 'messageId', 'pageId',
-      'provider', 'scopeProjectId', 'spaceId', 'uoa_billing',
+      'acceptCall', 'add', 'billing_region', 'code', 'connect', 'connected', 'create', 'error', 'incomingCall',
+      'launch', 'list', 'messageId', 'new', 'newForm', 'pageId', 'provider', 'scopeProjectId',
+      'spaceId', 'sso_intent', 'uoa_billing',
     ],
   )
   assert.deepEqual([...hashNames].sort(), ['confirmationToken'])
@@ -110,8 +115,9 @@ test('every intent a screen consumes is declared on a registry row', () => {
 const resolveConstant = (text: string, identifier: string): string => {
   const own = new RegExp(`const ${identifier} = ['"]([^'"]+)['"]`).exec(text)
   if (own) return own[1] as string
-  // An imported constant: the billing return parameter.
+  // Imported constants: the billing return parameter and the unset billing region.
   if (identifier === 'UOA_BILLING_CHECKOUT_RETURN_PARAMETER') return 'uoa_billing'
+  if (identifier === 'BILLING_REGION_INTENT') return 'billing_region'
   throw new Error(`cannot resolve ${identifier}`)
 }
 

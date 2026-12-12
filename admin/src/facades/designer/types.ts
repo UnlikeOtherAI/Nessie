@@ -1,6 +1,6 @@
 import type { Dispatch } from 'react'
+import type { AgentContextStrategy, AgentEffort, AgentThinking } from '@nessie/schemas'
 import type { AgentModelOption } from '../../lib/api-client'
-import type { RunLimitsField, RunLimitsFormState } from './run-limits'
 
 /**
  * The Agent Designer form's contract.
@@ -11,10 +11,11 @@ import type { RunLimitsField, RunLimitsFormState } from './run-limits'
  * `facades/designer/*` from importing the hook that happens to produce them.
  */
 
-export type AgentEffortValue = 'none' | 'low' | 'medium' | 'high' | 'xhigh'
+export type AgentEffortValue = AgentEffort
 export type AgentVisibilityValue = 'private' | 'team'
 
 export type AgentFormState = {
+  contextStrategy: AgentContextStrategy
   effort: AgentEffortValue
   model: string
   /** Exact own-host observation for a local/ollama selection. */
@@ -33,9 +34,6 @@ export type AgentFormState = {
   name: string
   provider: string
   role: string
-  // Optional explicit per-run caps; blank fields mean "governed by the
-  // deployment backstop". Separate from `effort`, which is reasoning depth only.
-  runLimits: RunLimitsFormState
   /**
    * How this agent talks to people. The stored value is the *text*, never the
    * preset that seeded it — see `AGENT_SPEAKING_STYLE_PRESETS`. Empty = none.
@@ -43,6 +41,8 @@ export type AgentFormState = {
   speakingStyle: string
   streamingField: string | null
   systemPrompt: string
+  /** Thinking on the organisation's models, relative to the level; ignored on a person's own model. */
+  thinking: AgentThinking
   todosEnabled: boolean
   tools: Record<string, boolean>
   visibility: AgentVisibilityValue
@@ -55,13 +55,14 @@ export type AgentDesignerAction =
   | { field: string; type: 'clear_streaming' }
   | { field: string; type: 'set_streaming' }
   | { effort: AgentEffortValue; type: 'set_effort' }
+  | { thinking: AgentThinking; type: 'set_thinking' }
+  | { value: AgentContextStrategy; type: 'set_context_strategy' }
   // Model and provider are one decision: the form resolves its selection by
   // matching both, so a half-applied pair reads as no model at all.
   | { option: AgentModelOption; type: 'set_model_selection' }
   | { name: string; type: 'set_name' }
   | { prompt: string; type: 'set_system_prompt' }
   | { role: string; type: 'set_role' }
-  | { field: RunLimitsField; type: 'set_run_limit'; value: string }
   | { enabled: boolean; type: 'set_todos_enabled' }
   | { style: string; type: 'set_speaking_style' }
   | { type: 'set_voice_name'; voiceName: string }
@@ -71,17 +72,20 @@ export type AgentDesignerAction =
   // A stored draft coming back on mount. The reducer owns the state, so a
   // restore is an action rather than a second writer.
   | { state: AgentFormState; type: 'restore' }
+  // A refused save drawing its fields back to what the server holds.
+  | { fields: Partial<AgentFormState>; type: 'restore_fields' }
 
 export type AgentDesignerActions = {
   applyToolCall: (name: string, args: Record<string, unknown>) => void
   dispatch: Dispatch<AgentDesignerAction>
+  setContextStrategy: (value: AgentContextStrategy) => void
   setEffort: (effort: AgentEffortValue) => void
   setModelSelection: (option: AgentModelOption) => void
   setName: (name: string) => void
   setRole: (role: string) => void
-  setRunLimit: (field: RunLimitsField, value: string) => void
   setSpeakingStyle: (style: string) => void
   setSystemPrompt: (prompt: string) => void
+  setThinking: (thinking: AgentThinking) => void
   setTodosEnabled: (enabled: boolean) => void
   setVoiceName: (voiceName: string) => void
   toggleTool: (toolId: string, enabled: boolean) => void

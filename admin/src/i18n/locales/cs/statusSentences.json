@@ -49,6 +49,10 @@
     "paused": {
       "label": "Vypnuto",
       "sentence": "Vypnuto: znovu ho zapněte, aby se mohl spouštět."
+    },
+    "done": {
+      "label": "Hotovo",
+      "sentence": "Hotovo: mělo se spustit jednou a ten čas už uplynul. Chcete-li ho spustit znovu, nastavte mu nový čas."
     }
   },
   "delivery": {
@@ -142,7 +146,7 @@
     },
     "pending_pairing": {
       "label": "Nedokončeno",
-      "sentence": "Nedokončeno: potvrďte spárování na počítači."
+      "sentence": "Nedokončeno: nechte na něm otevřený Nessie Computer, dokud se nepřipojí."
     },
     "revoked": {
       "label": "Odpojeno",
@@ -193,7 +197,8 @@
     "policy_suspended": "jeho trvalý přístup byl pozastaven",
     "ticket_left_flow": "jeho tiket se dostal do koncového sloupce",
     "trigger_changed": "jeho spouštěč byl změněn nebo vypnut",
-    "work_limit": "dosáhl některého ze svých pracovních limitů"
+    "work_limit": "dosáhl některého ze svých pracovních limitů",
+    "goal_completed": "jeho výslovný cíl byl splněn"
   },
   "companion": {
     "awaiting_confirmation": "Čeká, až ho na tomto počítači potvrdíte",
@@ -206,6 +211,7 @@
     "descriptor_unreviewed": "jeho vlastník to na počítači zatím neschválil",
     "executor_not_discoverable": "s tímto agentem zde není sdílen žádný počítač",
     "executor_offline": "počítače, které by mohl použít, jsou offline",
+    "owner_paused": "vlastník pozastavil počítač, který by použil",
     "local_policy_denied": "nastavení samotného počítače to neumožňují",
     "logical_tool_ungranted": "agent tento nástroj nedostal k dispozici",
     "operation_ungranted": "agent to nesmí provést na žádném počítači",

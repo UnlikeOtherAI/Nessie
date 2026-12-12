@@ -1,7 +1,10 @@
 import { useCallback } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import {
   ChannelRecordSchema,
+  ChannelDirectoryEntrySchema,
+  LockedChannelDoorSchema,
   type ChannelDecisionPolicy,
   type SetChannelMuteRequest,
   type SetConversationStartBody,
@@ -12,6 +15,7 @@ import { userKeys } from '../users/keys'
 import { channelKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { upsertChannel } from './channel-cache'
+import { cacheDirectoryChannel, refreshDirectoryRecord } from '../navigation-directory/refresh'
 
 export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const apiClient = useApiClient()
@@ -25,13 +29,37 @@ export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) => {
   })
 }
 
+export const useLockedChannelDoors = () => {
+  const client = useApiClient()
+  return useQuery({ queryKey: channelKeys.locked, staleTime: 60_000,
+    queryFn: () => client.get('/api/v1/messaging/channels/locked', LockedChannelDoorSchema.array()) })
+}
+
+/** Direct doorways may address an integrated channel omitted from the channel directory. */
+export const useChannelById = (id: string | undefined) => {
+  const apiClient = useApiClient()
+  return useQuery({
+    enabled: Boolean(id),
+    queryKey: channelKeys.detail(id),
+    // Never replay another channel's entitlement or posting authority.
+    placeholderData: (previous, query) => query?.queryKey[2] === id ? previous : undefined,
+    queryFn: async () => {
+      const entry = await apiClient.get(`/api/v1/messaging/channels/${id}`, ChannelDirectoryEntrySchema)
+      return entry.access === 'full' ? entry.channel : entry
+    },
+    refetchInterval: query => query.state.data && 'access' in query.state.data
+      && query.state.data.accessRequestState === 'pending' ? 5000 : false,
+    retry: false,
+  })
+}
+
 export const useOpenDm = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (userId: string) =>
-      apiClient.post<ChannelRecord>(`/api/v1/messaging/direct-messages/${userId}`, undefined, undefined, ChannelRecordSchema),
+      apiClient.post<ChannelRecord>(`/api/v1/messaging/dm/${userId}`, undefined, undefined, ChannelRecordSchema),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
       void queryClient.invalidateQueries({ queryKey: userKeys.all })
@@ -74,8 +102,8 @@ export const useCreateChannel = () => {
       visibility?: ChannelRecord['visibility']
     }) =>
       apiClient.post<ChannelRecord>('/api/v1/messaging/channels', input, undefined, ChannelRecordSchema),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+    onSuccess: (channel) => {
+      return refreshDirectoryRecord(queryClient, apiClient, { kind: 'channel', id: channel.id }).catch(() => undefined)
     },
   })
 }
@@ -97,13 +125,14 @@ export const useAddChannelMember = () => {
 }
 
 export type ChannelMentionAudience = {
+  unavailable?: true
   outsiderUserIds: string[]
   viewerCanAddMembers: boolean
 }
 
 /**
  * Asked at send time, never cached: which of the people a draft @mentions
- * cannot read this channel, and whether the author may add them. The answer
+ * have not joined this channel, and whether the author may add them. The answer
  * belongs to the moment of sending — membership can change between two sends.
  */
 export const useChannelMentionAudienceCheck = () => {
@@ -161,8 +190,8 @@ export const useUpdateChannel = () => {
         ChannelRecordSchema,
       )
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+    onSuccess: (channel) => {
+      return refreshDirectoryRecord(queryClient, apiClient, { kind: 'channel', id: channel.id }).catch(() => undefined)
     },
   })
 }
@@ -179,8 +208,8 @@ export const useArchiveChannel = () => {
         undefined,
         ChannelRecordSchema,
       ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+    onSuccess: (channel) => {
+      return refreshDirectoryRecord(queryClient, apiClient, { kind: 'channel', id: channel.id }).catch(() => undefined)
     },
   })
 }
@@ -215,7 +244,8 @@ export const useJoinChannel = () => {
         undefined,
         ChannelRecordSchema,
       ),
-    onSuccess: () => {
+    onSuccess: (channel) => {
+      cacheDirectoryChannel(queryClient, channel.id, channel)
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
     },
   })
@@ -290,3 +320,11 @@ export const useSetConversationStart = () => {
     },
   })
 }
+
+export {
+  useChannelsInboxThreads,
+  useChannelsInboxUnread,
+  useMarkChannelsInboxRead,
+  type ChannelsInboxThreadItem,
+  type ChannelsInboxThreadsPage,
+} from './inbox-hooks'

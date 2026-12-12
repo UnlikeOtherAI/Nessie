@@ -1,20 +1,23 @@
-import { getGoogleCapability } from '@nessie/schemas'
+import { prepareMailPresentation, recordPrivateMailRead } from './mail-presentation-access.js'
+
 import {
   getGmailAttachment,
+  getGmailMessage,
+  GoogleResponseTooLargeError,
   listGmailLabels,
   modifyGmailThread,
-  respondToEvent,
   searchGoogleContacts,
   trashGmailThread,
+  type GmailMessageDetail,
 } from '@nessie/comms-google'
-import { loadUserGoogleCommsCredential } from '@nessie/team-admin'
-import { safeFetch } from '@nessie/runtime'
 import { z } from 'zod'
-import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
+import { FETCHED_FILE_MAX_BYTES } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { googleFetch } from './google-fetch.js'
+import { saveMailAttachmentToFileOrDocs, SaveToDocsSchema } from './mail-attachment-save.js'
 import {
-  explainGoogleFailure,
+  loadGoogleCredential,
   recordGoogleRead,
   resolveGoogleActingUserId,
 } from './google-access.js'
@@ -22,61 +25,13 @@ import { serializeMailboxResult } from './mailbox-overflow.js'
 
 /**
  * The tidying and lookup tools: labels, archive, trash, RSVP, contacts, and
- * reading an attachment.
+ * reading or saving an attachment.
  */
 
-/**
- * Provider fetches carry their own timeout: safeFetch sets none, so a Google
- * endpoint that accepts the connection and then stalls would outlive the
- * loop's per-tool timeout, leaving the socket orphaned against the worker's
- * pool while the loop reports a timeout and possibly retries a mutating call
- * that later completes. Same precedent as the web fetch in content-tools.
- * `timeoutMs` is a parameter only so a test can shrink it; production callers
- * never pass it. The signal is MERGED into the caller's init, never a
- * replacement for it.
- */
-const GOOGLE_PROVIDER_TIMEOUT_MS = 15_000
+// Re-exported for the fetch-timeout test, which reaches it through this module.
+export { googleFetch } from './google-fetch.js'
 
-// Exported for the fetch-timeout test; the tool handlers in this module are
-// the only production callers.
-export const googleFetch = async (
-  url: string,
-  init?: { method?: string; headers?: Record<string, string>; body?: string },
-  timeoutMs: number = GOOGLE_PROVIDER_TIMEOUT_MS,
-) => {
-  const response = await safeFetch(url, {
-    ...init,
-    signal: AbortSignal.timeout(timeoutMs),
-  })
-  return {
-    body: response.body,
-    headers: response.headers,
-    ok: response.ok,
-    status: response.status,
-    json: () => response.json(),
-    text: () => response.text(),
-  }
-}
-
-const encryptionSecret = () => resolveWorkerAtRestKeyRing()
-
-const credentialFor = async (
-  context: BuiltinToolRuntimeContext,
-  capabilityId: Parameters<typeof getGoogleCapability>[0],
-  userId: string,
-) => {
-  try {
-    return await loadUserGoogleCommsCredential(context.prisma, {
-      organizationId: context.channel.organizationId,
-      userId,
-      requiredScopes: getGoogleCapability(capabilityId).scopes,
-      capabilityId,
-      encryptionSecret: encryptionSecret(),
-    })
-  } catch (error) {
-    return explainGoogleFailure(context, capabilityId, userId, error)
-  }
-}
+const credentialFor = loadGoogleCredential
 
 /**
  * The production path always uses the credential coordinator and IP-pinned
@@ -94,6 +49,12 @@ type GmailLabelsListDependencies = {
   listGmailLabels?: typeof listGmailLabels
 }
 
+type GmailAttachmentSaveDependencies = {
+  credentialFor?: typeof credentialFor
+  getGmailAttachment?: typeof getGmailAttachment
+  getGmailMessage?: typeof getGmailMessage
+}
+
 const OrganiseSchema = z.object({
   threadId: z.string().min(1),
   addLabelIds: z.array(z.string()).max(20).optional(),
@@ -108,14 +69,12 @@ const AttachmentSchema = z.object({
   attachmentId: z.string().min(1),
 }).strict()
 
-const ContactsSchema = z.object({ query: z.string().min(1).max(200) }).strict()
-
-const RespondSchema = z.object({
-  calendarId: z.string().optional(),
-  eventId: z.string().min(1),
-  response: z.enum(['accepted', 'declined', 'tentative']),
-  comment: z.string().max(2000).optional(),
+const AttachmentSaveSchema = AttachmentSchema.extend({
+  accountId: z.string().uuid().optional(),
+  saveToDocs: SaveToDocsSchema.optional(),
 }).strict()
+
+const ContactsSchema = z.object({ query: z.string().min(1).max(200) }).strict()
 
 export const runGmailLabelsListTool = async (
   context: BuiltinToolRuntimeContext,
@@ -128,11 +87,12 @@ export const runGmailLabelsListTool = async (
     'gmail.read',
     userId,
   )
-  recordGoogleRead(context, credential.ownerUserId)
+  recordPrivateMailRead(context, credential.ownerUserId)
   const labels = await (dependencies.listGmailLabels ?? listGmailLabels)(
     googleFetch,
     credential.credential.accessToken,
   )
+  await prepareMailPresentation(context, { accountId: credential.id, mode: 'account', source: 'gmail' })
   return {
     inputSummary: '',
     outputPreview: serializeMailboxResult(labels, {
@@ -162,7 +122,7 @@ export const runGmailOrganiseTool = async (
     'gmail.modify',
     userId,
   )
-  recordGoogleRead(context, credential.ownerUserId)
+  recordPrivateMailRead(context, credential.ownerUserId)
 
   const addLabelIds = [...(args.addLabelIds ?? [])]
   const removeLabelIds = [...(args.removeLabelIds ?? [])]
@@ -205,9 +165,9 @@ export const runGmailOrganiseTool = async (
  * Read an attachment.
  *
  * The bytes are decoded and their text handed back when the file is textual;
- * anything else is reported with its type and size rather than pretending to
- * have read it. Storing binary attachments as durable Nessie files goes through
- * the FileService and is not done here — see the plan's open items.
+ * anything else is reported with its size rather than pretending to have read
+ * it. Nothing is stored: `gmail_attachment_save` keeps a file, which
+ * `attachment_read` then reads — a PDF by page.
  */
 export const runGmailAttachmentReadTool = async (
   context: BuiltinToolRuntimeContext,
@@ -216,13 +176,14 @@ export const runGmailAttachmentReadTool = async (
   const args = AttachmentSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
   const credential = await credentialFor(context, 'gmail.read', userId)
-  recordGoogleRead(context, credential.ownerUserId)
+  recordPrivateMailRead(context, credential.ownerUserId)
 
   const bytes = await getGmailAttachment(
     googleFetch,
     credential.credential.accessToken,
     args,
   )
+  await prepareMailPresentation(context, { accountId: credential.id, mode: 'account', source: 'gmail' })
   // A quick, content-based check: valid UTF-8 with no NUL bytes reads as text.
   // Guessing from the filename would be wrong for the common untyped cases.
   const isText = !bytes.includes(0)
@@ -245,6 +206,100 @@ export const runGmailAttachmentReadTool = async (
         }),
     toolName: 'gmail_attachment_read',
   }
+}
+
+type ListedAttachment = GmailMessageDetail['attachments'][number]
+
+const FETCHED_FILE_MAX_MIB = `${FETCHED_FILE_MAX_BYTES / (1024 * 1024)} MiB`
+
+const tooLargeToSave = (sizeBytes: number | null): Error => new Error(
+  `That attachment is ${sizeBytes === null ? `larger than ${FETCHED_FILE_MAX_MIB}` : `${sizeBytes} bytes`}; `
+  + `a file saved from mail may be at most ${FETCHED_FILE_MAX_BYTES} bytes (${FETCHED_FILE_MAX_MIB}), so `
+  + 'nothing was saved. Ask the person to download it themselves.',
+)
+
+/**
+ * The listed attachment these bytes are. Gmail can mint a fresh attachment id
+ * each time it lists a message, so the id the model read earlier need not be
+ * in this listing — but it still fetches the same bytes, and the listing says
+ * every attachment's size. The part is the one listed at exactly that size;
+ * several at that size must agree on name and type, or which file this is
+ * cannot be told and nothing is guessed.
+ */
+const listedPartOfSize = (attachments: readonly ListedAttachment[], sizeBytes: number): ListedAttachment => {
+  const sameSize = attachments.filter((attachment) => attachment.sizeBytes === sizeBytes)
+  const names = new Set(sameSize.map((attachment) => `${attachment.filename}\0${attachment.mimeType}`))
+  const part = sameSize[0]
+  if (!part) {
+    throw new Error(
+      'That attachment id is not a file this message lists. Read the message with gmail_message_read '
+      + 'and use an attachmentId from it.',
+    )
+  }
+  if (names.size > 1) {
+    throw new Error(
+      `This message lists ${sameSize.length} different files of exactly that size, so which one this is `
+      + 'cannot be told. Nothing was saved; ask the person to save the file they mean themselves.',
+    )
+  }
+  return part
+}
+
+/**
+ * Save an attachment as a file the mailbox's owner holds.
+ *
+ * The bytes come over the credential the reads use and land through the one
+ * `FileService` as a pending upload of the mailbox's owner — the person the
+ * call acts as — so `attachment_read` reads it back and `send_message` can
+ * attach it. Its name and type come from the message, never from the model.
+ * It is a read of the mailbox, so the owner's scope is stamped before a byte
+ * is fetched, exactly as the other reads do; a later `attachment_read` of the
+ * saved file stamps the same person again.
+ */
+export const runGmailAttachmentSaveTool = async (
+  context: BuiltinToolRuntimeContext,
+  input: Record<string, unknown>,
+  dependencies: GmailAttachmentSaveDependencies = {},
+): Promise<ToolExecutionResult> => {
+  const args = AttachmentSaveSchema.parse(input)
+  const userId = resolveGoogleActingUserId(context)
+  const credential = await (dependencies.credentialFor ?? credentialFor)(
+    context,
+    'gmail.read',
+    userId,
+    args.accountId,
+  )
+  recordPrivateMailRead(context, credential.ownerUserId)
+  const accessToken = credential.credential.accessToken
+
+  const message = await (dependencies.getGmailMessage ?? getGmailMessage)(googleFetch, accessToken, args.messageId)
+  const named = message.attachments.find((attachment) => attachment.attachmentId === args.attachmentId)
+  if (named && named.sizeBytes > FETCHED_FILE_MAX_BYTES) throw tooLargeToSave(named.sizeBytes)
+  let bytes: Buffer
+  try {
+    bytes = await (dependencies.getGmailAttachment ?? getGmailAttachment)(googleFetch, accessToken, {
+      attachmentId: args.attachmentId,
+      messageId: args.messageId,
+      maxBytes: FETCHED_FILE_MAX_BYTES,
+    })
+  } catch (error) {
+    if (error instanceof GoogleResponseTooLargeError) throw tooLargeToSave(named?.sizeBytes ?? null)
+    throw error
+  }
+  const part = named ?? listedPartOfSize(message.attachments, bytes.byteLength)
+
+  await prepareMailPresentation(context, { accountId: credential.id, mode: 'account', source: 'gmail' })
+  return saveMailAttachmentToFileOrDocs(context, {
+    bytes,
+    contentType: part.mimeType || 'application/octet-stream',
+    filename: part.filename,
+    inputSummary: `messageId=${args.messageId}`,
+    isPersonalMail: true,
+    ownerUserId: credential.ownerUserId,
+    saveToDocs: args.saveToDocs,
+    sourceTag: 'worker.gmail_attachment_save',
+    toolName: 'gmail_attachment_save',
+  })
 }
 
 export const runContactsSearchTool = async (
@@ -272,30 +327,5 @@ export const runContactsSearchTool = async (
           },
     ),
     toolName: 'contacts_search',
-  }
-}
-
-export const runCalendarEventRespondTool = async (
-  context: BuiltinToolRuntimeContext,
-  input: Record<string, unknown>,
-): Promise<ToolExecutionResult> => {
-  const args = RespondSchema.parse(input)
-  const userId = resolveGoogleActingUserId(context)
-  const credential = await credentialFor(context, 'calendar.write', userId)
-  recordGoogleRead(context, credential.ownerUserId)
-  const event = await respondToEvent(
-    googleFetch,
-    credential.credential.accessToken,
-    {
-      ...args,
-      // The account's own address decides which attendee row is ours; a caller
-      // must not be able to answer on somebody else's behalf.
-      selfEmail: credential.externalUserId,
-    },
-  )
-  return {
-    inputSummary: `eventId=${args.eventId} ${args.response}`,
-    outputPreview: JSON.stringify({ id: event.id, title: event.title, response: args.response }),
-    toolName: 'calendar_event_respond',
   }
 }

@@ -1,0 +1,168 @@
+import { useCallback, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
+import type { TableCellValue, TableRow } from '@nessie/schemas'
+import { useToasts } from '../../../../providers/ToastProvider'
+import { copyText, editText, parseCellInput } from './cell-format'
+import type { CellCommit } from './CellEditor'
+import { columnType, type GridColumn } from './column-types'
+import {
+  applyMove, rangeBox, selectedKeyAction, type GridCell, type GridRange,
+} from './grid-keys'
+import { blockToClipboard, parseClipboardBlock, planPaste } from './paste'
+import type { CellSaveResult, useRowWrites } from './useRowWrites'
+import { valueRefusalSentence } from './value-refusals'
+
+type Writes = Pick<ReturnType<typeof useRowWrites>, 'saveBlock'>
+
+type ControllerInput = {
+  rows: readonly TableRow[]
+  columns: readonly GridColumn[]
+  locale: string
+  yesNo: { yes: string; no: string }
+  writes: Writes
+  /** Draw a cell's new value now and save it behind (`useOptimisticCells`). */
+  save: (row: TableRow, column: GridColumn, value: TableCellValue) => Promise<CellSaveResult>
+  /** Bring a cell on screen after the keyboard moved to it. */
+  reveal: (cell: GridCell) => void
+  canEdit: boolean
+}
+
+export type GridEditing = { cell: GridCell; initialText: string; error: string | null; pending: boolean }
+
+/**
+ * The grid's cursor: which cell (or block) is selected, which one is being
+ * edited, and what every key, copy and paste does to them. A saved cell
+ * closes and moves on at once; its save goes out behind it, and a value the
+ * server refuses opens that cell again with the reason under it (or, while
+ * the person is typing in another cell, says it in a toast).
+ * docs/plans/2026-11-17-team-databases/interface.md → "Editing"
+ */
+export const useGridController = ({
+  canEdit, columns, locale, reveal, rows, save, writes, yesNo,
+}: ControllerInput) => {
+  const { pushToast } = useToasts()
+  const [range, setRange] = useState<GridRange | null>(null)
+  const [editing, setEditing] = useState<GridEditing | null>(null)
+  const bounds = { rows: rows.length, cols: columns.length }
+  // What is on screen when a save answers, which is later than the press that made it.
+  const latest = useRef({ columns, editing, rows })
+  latest.current = { columns, editing, rows }
+
+  const select = useCallback((cell: GridCell, extend = false) => {
+    setRange((current) => extend && current ? { anchor: current.anchor, focus: cell } : { anchor: cell, focus: cell })
+  }, [])
+
+  const cellAt = (cell: GridCell) => ({ row: rows[cell.row], column: columns[cell.col] })
+
+  const startEdit = (cell: GridCell, typed?: string) => {
+    const { column, row } = cellAt(cell)
+    if (!canEdit || !column || !row) return
+    if (columnType(column) === 'boolean') { toggle(cell); return }
+    setRange({ anchor: cell, focus: cell })
+    setEditing({ cell, initialText: typed ?? editText(column, row.values[column.key], locale), error: null,
+      pending: false })
+  }
+
+  const toggle = (cell: GridCell) => {
+    const { column, row } = cellAt(cell)
+    if (!canEdit || !column || !row || columnType(column) !== 'boolean') return
+    void save(row, column, row.values[column.key] !== true).then((result) => {
+      if (result.kind === 'refused') pushToast({ title: result.sentence, body: '' })
+    })
+  }
+
+  /** A refused value: its cell opens again with what was typed and why, unless another cell is being edited. */
+  const reopen = (rowId: string, columnId: string, text: string, sentence: string) => {
+    const now = latest.current
+    const cell = { row: now.rows.findIndex((row) => row.id === rowId),
+      col: now.columns.findIndex((column) => column.id === columnId) }
+    if (now.editing || cell.row < 0 || cell.col < 0) { pushToast({ title: sentence, body: '' }); return }
+    setRange({ anchor: cell, focus: cell })
+    setEditing({ cell, initialText: text, error: sentence, pending: false })
+    reveal(cell)
+  }
+
+  const moveAfterCommit = (cell: GridCell, drow: number, dcol: number) => {
+    // Saved by leaving the field: the cursor is wherever the person went, not moved from here.
+    if (drow === 0 && dcol === 0) return
+    const next = applyMove({ anchor: cell, focus: cell }, { kind: 'commit', drow, dcol }, bounds)
+    setRange(next)
+    reveal(next.anchor)
+  }
+
+  /** Save the open editor; true when it closed, false when it stays open with a reason. */
+  const commit = async ({ dcol, drow, text }: CellCommit): Promise<boolean> => {
+    if (!editing) return true
+    const { column, row } = cellAt(editing.cell)
+    if (!column || !row) { setEditing(null); return true }
+    const parsed = parseCellInput(column, text, locale, yesNo)
+    if (!parsed.ok) {
+      setEditing({ ...editing, error: valueRefusalSentence(parsed.code, column) })
+      return false
+    }
+    const before = row.values[column.key] ?? null
+    setEditing(null)
+    moveAfterCommit(editing.cell, drow, dcol)
+    if (parsed.value === before) return true
+    void save(row, column, parsed.value).then((result) => {
+      if (result.kind === 'refused') reopen(row.id, column.id, text, result.sentence)
+    })
+    return true
+  }
+
+  const cancel = () => setEditing(null)
+
+  /** Empty every selected cell, in one write. */
+  const clearSelection = () => {
+    if (!range || !canEdit) return
+    const box = rangeBox(range)
+    const block = Array.from({ length: box.rows }, () => Array.from({ length: box.cols }, () => ''))
+    const plan = planPaste({ block, at: { row: box.top, col: box.left }, rows, columns, locale, yesNo })
+    if (plan.rows.length) void writes.saveBlock(plan.rows, plan.skipped)
+  }
+
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (editing || !range) return
+    const { column } = cellAt(range.anchor)
+    const action = selectedKeyAction(event, { toggles: column ? columnType(column) === 'boolean' : false })
+    if (!action) return
+    event.preventDefault()
+    switch (action.kind) {
+      case 'edit': startEdit(range.anchor); return
+      case 'type': startEdit(range.anchor, action.text); return
+      case 'toggle': toggle(range.anchor); return
+      case 'clear': clearSelection(); return
+      default: {
+        const next = applyMove(range, action, bounds)
+        setRange(next)
+        reveal(next.focus)
+      }
+    }
+  }
+
+  const onCopy = (event: ClipboardEvent<HTMLElement>) => {
+    if (editing || !range) return
+    const box = rangeBox(range)
+    const block = Array.from({ length: box.rows }, (_, r) => Array.from({ length: box.cols }, (__, c) => {
+      const row = rows[box.top + r]
+      const column = columns[box.left + c]
+      return row && column ? copyText(column, row.values[column.key], yesNo) : ''
+    }))
+    event.clipboardData.setData('text/plain', blockToClipboard(block))
+    event.preventDefault()
+  }
+
+  const onPaste = (event: ClipboardEvent<HTMLElement>) => {
+    if (editing || !range || !canEdit) return
+    const block = parseClipboardBlock(event.clipboardData.getData('text/plain'))
+    if (block.length === 0) return
+    event.preventDefault()
+    const box = rangeBox(range)
+    const plan = planPaste({ block, at: { row: box.top, col: box.left }, fill: { rows: box.rows, cols: box.cols },
+      rows, columns, locale, yesNo })
+    if (plan.rows.length || plan.skipped) void writes.saveBlock(plan.rows, plan.skipped)
+  }
+
+  return { range, setRange, select, editing, startEdit, commit, cancel, toggle, onKeyDown, onCopy, onPaste }
+}
+
+export type GridController = ReturnType<typeof useGridController>

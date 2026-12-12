@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { agentToolsHref } from '../src/sections/identity/services/accounts/access-check/check-context.js'
+import { agentToolsHref } from '../src/services/accounts/access-check/check-context.js'
 
 // A Check access remedy that says "turn on its tools" opens the agent's page on
 // the tab that holds them. The agent page reads `?tab=`; the retired

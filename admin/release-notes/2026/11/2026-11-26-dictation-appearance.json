@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Dictation follows your Nessie theme",
+  "changes": [
+    "On Windows and Mac, the Dictation window and recording bar change colours with Nessie’s Appearance settings while they’re open.",
+    "Dictation opened from Nessie on iOS or Android uses the same theme as the app."
+  ]
+}

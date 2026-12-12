@@ -6,8 +6,8 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { registerKnowledgeBaseRoutes } from '../src/sections/knowledge/routes/knowledge-base.js'
-import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
+import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
+import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -22,6 +22,7 @@ type Seed = {
   ownerId: string
   outsiderId: string
   prisma: PrismaClient
+  teamId: string
   userIds: string[]
 }
 
@@ -66,6 +67,9 @@ const seed = async (): Promise<Seed> => {
     prisma.project.create({ data: { organizationId, name: 'Beta' } }),
     prisma.project.create({ data: { organizationId: foreignOrganizationId, name: 'Foreign' } }),
   ])
+  // Alpha and Beta are both projects of one team.
+  const team = await prisma.team.create({ data: { name: 'Alpha team', projectId: alpha.id } })
+  await prisma.project.update({ where: { id: beta.id }, data: { teamId: team.id } })
   await prisma.projectMember.createMany({
     data: [
       { projectId: alpha.id, userId: ownerId, role: 'owner' },
@@ -87,6 +91,7 @@ const seed = async (): Promise<Seed> => {
     ownerId,
     outsiderId,
     prisma,
+    teamId: team.id,
     userIds,
   }
 }
@@ -107,7 +112,7 @@ const contextFor = (
 ): AuthorizedActionContext => ({
   actionContext: { requestId: `knowledge-workflow-${userId}` },
   actor: { actorId: userId, actorType: 'user', roles: [role] },
-  tenant: { organizationId: seeded.organizationId, projectId },
+  tenant: { organizationId: seeded.organizationId, projectId, teamId: seeded.teamId },
 }) as AuthorizedActionContext
 
 dbTest('documents persist multi-user project permissions, moves, updates, and explicit cross-project sharing', async () => {
@@ -118,16 +123,14 @@ dbTest('documents persist multi-user project permissions, moves, updates, and ex
     ['carol', contextFor(seeded, seeded.carolId, 'member', seeded.betaProjectId)],
   ])
   const app = Fastify({ logger: false })
-  await app.register(async (scoped) => {
-    registerKnowledgeBaseRoutes(scoped, {
-      prisma: seeded.prisma,
-      knowledgeProvider: createNativeKnowledgeProvider(seeded.prisma),
-      requireActorContext: (request) => {
-        const actor = request.headers['x-knowledge-workflow-actor']
-        return typeof actor === 'string' ? actors.get(actor) : undefined
-      },
-    } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
-  }, { prefix: '/api/v1/knowledge' })
+  registerKnowledgeBaseRoutes(app, {
+    prisma: seeded.prisma,
+    knowledgeProvider: createNativeKnowledgeProvider(seeded.prisma),
+    requireActorContext: (request) => {
+      const actor = request.headers['x-knowledge-workflow-actor']
+      return typeof actor === 'string' ? actors.get(actor) : undefined
+    },
+  } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
 
   const requestAs = (
     actor: 'owner' | 'bob' | 'carol',
@@ -145,6 +148,25 @@ dbTest('documents persist multi-user project permissions, moves, updates, and ex
     })
     assert.equal(createSpace.statusCode, 201)
     const spaceId = (createSpace.json() as { data: { id: string } }).data.id
+
+    const teamSpace = await requestAs('owner', {
+      method: 'POST',
+      url: '/api/v1/knowledge/spaces',
+      payload: { name: 'Team answers', projectId: seeded.alphaProjectId,
+        visibility: 'team', teamId: seeded.foreignOrganizationId },
+    })
+    assert.equal(teamSpace.statusCode, 201)
+    const teamSpaceId = (teamSpace.json() as { data: { id: string } }).data.id
+    assert.equal((await seeded.prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: teamSpaceId } })).teamId,
+      seeded.teamId)
+    await seeded.prisma.knowledgeSpace.update({ where: { id: teamSpaceId }, data: { teamId: null } })
+    const repairTeamSpace = await requestAs('owner', {
+      method: 'PATCH', url: `/api/v1/knowledge/spaces/${teamSpaceId}`,
+      payload: { visibility: 'team' },
+    })
+    assert.equal(repairTeamSpace.statusCode, 200)
+    assert.equal((await seeded.prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: teamSpaceId } })).teamId,
+      seeded.teamId)
 
     const createParent = await requestAs('owner', {
       method: 'POST',

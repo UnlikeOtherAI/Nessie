@@ -1,3 +1,4 @@
+import { prepareDeepWaterSource } from './deepwater-source-authority.js'
 import type { Prisma } from '@prisma/client'
 import {
   DEEP_WATER_ACTION_RETRY_WINDOW_MS,
@@ -43,7 +44,7 @@ import {
   type DeepWaterCancelOutcome,
 } from './deepwater-cancel-outcome.js'
 import { ensureDeepWaterResearchCard } from './deepwater-messages.js'
-import type { DeepWaterWatchDeps } from './deepwater-watch.js'
+import { finishDeepWaterScopeProjection, finishDeepWaterStatusProjection, type DeepWaterWatchDeps } from './deepwater-watch.js'
 
 /**
  * A person's brief action, carried out by the worker (Water plan nessie.md
@@ -104,6 +105,7 @@ const ledgerCall = (
       args: {
         id,
         revision: action.revision,
+        ...(action.outputTier !== undefined ? { output_tier: action.outputTier } : {}),
         ...(action.pillars !== undefined ? { pillars: action.pillars } : {}),
         ...(action.settings !== undefined ? { settings: toLedgerBriefSettings(action.settings) } : {}),
         // Only a person publishes, and only when they chose to (overview §8).
@@ -128,18 +130,13 @@ const settle = async (
   })
 }
 
-/**
- * Apply a successful answer, renewing the requester's captured identity from
- * the live one this action carried (amendments-fable F4) in the same
- * transaction — the person acting again is the remedy a changed-sign-in block
- * names, so the watch resumes.
- */
+/** Apply an answer only while this action and its original authority still match. */
 const applyAnswer = async (
   deps: DeepWaterWatchDeps,
   payload: DeepWaterBriefActionJobPayload,
   apply: (tx: Prisma.TransactionClient, announce: DeepWaterAnnouncements) => Promise<DeepWaterProjectionOutcome>,
-): Promise<DeepWaterProjectionOutcome> =>
-  runDeepWaterTransaction(deps, async (tx, announce) => {
+): Promise<DeepWaterProjectionOutcome> => {
+  const outcome = await runDeepWaterTransaction(deps, async (tx, announce) => {
     const outcome = await apply(tx, announce)
     if (payload.actor.role === 'requester') {
       const renewed = await refreshDeepWaterRunIdentity(tx, {
@@ -152,6 +149,17 @@ const applyAnswer = async (
     if (outcome.applied && outcome.changed) announce.run(outcome.run)
     return outcome
   })
+  if (outcome.applied && (outcome.ledgerTerminal || outcome.run.cancelledStatusPending)) {
+    // The transaction may have renewed the requester's identity. Read that
+    // committed capture before importing summary bytes or delivering the result.
+    const run = await readDeepWaterBriefRun(deps.prisma, payload)
+    if (run) {
+      const finish = payload.action.kind === 'cancel' ? finishDeepWaterStatusProjection : finishDeepWaterScopeProjection
+      await finish(deps, run, { ...outcome, run })
+    }
+  }
+  return outcome
+}
 
 const applySuccess = async (
   deps: DeepWaterWatchDeps,
@@ -198,8 +206,8 @@ const applySuccess = async (
   if (!parsed.success) return malformed(deps, run, payload, 'the cancel answer is outside the contract')
   const outcome = await applyAnswer(deps, payload, (tx) =>
     applyDeepWaterStatusRead(tx, { ...target, status: parsed.data }))
-  // A research that finished before the cancel reached it is delivered by the
-  // watch, which the read rescheduled; nothing here posts its result.
+  // A research that finished before cancellation is delivered through the
+  // same summary capture and final-claim path as the watch, without its backoff.
   log(run, payload, outcome.applied ? `cancel answered ${parsed.data.status}` : `not applied (${outcome.reason})`)
 }
 
@@ -226,6 +234,9 @@ const refuse = async (
   errorCode: DeepWaterPendingActionErrorCode,
   ledgerCode: string | null,
 ): Promise<void> => {
+  const scoped = await prepareDeepWaterSource(deps, run, payload)
+  if (!scoped) return
+  deps = scoped
   const target = { organizationId: run.organizationId, runId: run.id, actionId: payload.actionId }
   if (payload.action.kind === 'scope_start') {
     // The brief never opened, so there is nothing to read or deliver.
@@ -294,6 +305,9 @@ export const runDeepWaterBriefAction = async (
     // It ended, already has its answer, or a newer cancel speaks for it now.
     return log(run, payload, 'no longer the launcher cancel in flight')
   }
+  const scoped = await prepareDeepWaterSource(deps, run, payload)
+  if (!scoped) return
+  deps = scoped
   const target = { organizationId: run.organizationId, runId: run.id, actionId: payload.actionId }
   const audited = isAuditedDeepWaterCancel(run, payload)
   /** End an action Ledger never answered, with what the run and the audit say. */
@@ -323,6 +337,7 @@ export const runDeepWaterBriefAction = async (
       // An owner cancels as themselves, never as the requester (F3).
       systemComponent: owner ? 'deep-water.owner-cancel' : 'deep-water.brief',
       identity: payload.actor.identity,
+      sourceActor: payload.sourceActor,
       userId: payload.actor.userId,
     }),
     toolCallId: `brief:${run.id}:${payload.actionId}`,

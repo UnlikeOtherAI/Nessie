@@ -1,20 +1,18 @@
+import { applyRepositoryIssueChange } from './repository-write.js'
+import { createGitHubAuth } from './oauth.js'
 import {
   type AssetStream,
   type BoardSourceAdapter,
-  type ConnectResult,
   type ConnectionContext,
   type ContainerDescription,
   type ContainerDescriptor,
-  type CredentialBundle,
   type NormalisedComment,
   type NormalisedItem,
-  type OAuthExchangeInput,
   type OutboundChange,
   type RemoteItemQuery,
   SourceAuthError,
   SourceContainerGoneError,
   SourceHttpError,
-  SourceRejectedError,
   type SyncCheckpoint,
   type SyncPage,
   type WebhookDelivery,
@@ -30,13 +28,11 @@ import {
   deleteGitHubComment,
   describeRepositoryLabels,
   fetchGitHubAsset,
-  labelNamesFor,
   updateGitHubComment,
 } from './activity.js'
 import {
   GITHUB_ALLOWED_HOSTS,
   GITHUB_API_HOST,
-  GITHUB_WEB_HOST,
   type GitHubTransport,
   defaultGitHubTransport,
   graphql,
@@ -44,7 +40,7 @@ import {
   repoApi,
   restHeaders,
 } from './http.js'
-import { fetchCommentsLane, fetchIssueComments, fetchIssuesLane } from './lanes.js'
+import { fetchCommentsLane, fetchIssueComments, fetchIssuesLane, GITHUB_REPOSITORY_IMPORT_VERSION } from './lanes.js'
 import {
   GITHUB_ASSET_HOSTS,
   GITHUB_ISSUE_STATES,
@@ -61,8 +57,8 @@ import { parseGitHubWebhook } from './webhook-parse.js'
 export { GITHUB_ALLOWED_HOSTS, GITHUB_API_HOST, GITHUB_WEB_HOST } from './http.js'
 
 export type GitHubAdapterConfig = {
-  clientId: string
-  clientSecret: string
+  clientId?: string
+  clientSecret?: string
   webhookSecret?: string
   /** Recorded answers in tests; production never sets it. */
   transport?: Partial<GitHubTransport>
@@ -115,91 +111,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
     assetHosts: GITHUB_ASSET_HOSTS,
     isAssetUrl: isGitHubAssetUrl,
 
-    auth: {
-      oauth: {
-        buildAuthorizeUrl: ({ state, redirectUri }) => {
-          const url = new URL(`https://${GITHUB_WEB_HOST}/login/oauth/authorize`)
-          url.searchParams.set('client_id', config.clientId)
-          url.searchParams.set('redirect_uri', redirectUri)
-          url.searchParams.set('state', state)
-          url.searchParams.set('scope', 'repo read:project read:org')
-          return url.toString()
-        },
-
-        exchange: async ({ code, redirectUri }: OAuthExchangeInput): Promise<ConnectResult> => {
-          const token = await http.json<{
-            access_token: string
-            refresh_token?: string
-            expires_in?: number
-            scope?: string
-          }>({
-            url: `https://${GITHUB_WEB_HOST}/login/oauth/access_token`,
-            method: 'POST',
-            allowedHosts: GITHUB_ALLOWED_HOSTS,
-            headers: { accept: 'application/json', 'content-type': 'application/json' },
-            body: JSON.stringify({
-              client_id: config.clientId,
-              client_secret: config.clientSecret,
-              code,
-              redirect_uri: redirectUri,
-            }),
-          })
-          const scopes = (token.scope ?? '').split(/[\s,]+/).filter(Boolean)
-          const me = await http.json<{ id: number; login: string }>({
-            url: `https://${GITHUB_API_HOST}/user`,
-            allowedHosts: GITHUB_ALLOWED_HOSTS,
-            headers: {
-              authorization: `Bearer ${token.access_token}`,
-              accept: 'application/vnd.github+json',
-              'user-agent': 'nessie-board-source',
-            },
-          })
-          return {
-            externalAccountId: String(me.id),
-            externalTenantId: '',
-            credential: {
-              accessToken: token.access_token,
-              ...(token.refresh_token ? { refreshToken: token.refresh_token } : {}),
-              ...(token.expires_in
-                ? { expiresAt: new Date(Date.now() + token.expires_in * 1000).toISOString() }
-                : {}),
-              scopes,
-            },
-            grantedScopes: scopes,
-          }
-        },
-
-        refresh: async (credential: CredentialBundle): Promise<CredentialBundle> => {
-          // A classic OAuth token does not expire; only a GitHub App's
-          // user-to-server token does, and only that one carries a refresh token.
-          if (!credential.refreshToken) return credential
-          const token = await http.json<{
-            access_token: string
-            refresh_token?: string
-            expires_in?: number
-          }>({
-            url: `https://${GITHUB_WEB_HOST}/login/oauth/access_token`,
-            method: 'POST',
-            allowedHosts: GITHUB_ALLOWED_HOSTS,
-            headers: { accept: 'application/json', 'content-type': 'application/json' },
-            body: JSON.stringify({
-              client_id: config.clientId,
-              client_secret: config.clientSecret,
-              grant_type: 'refresh_token',
-              refresh_token: credential.refreshToken,
-            }),
-          })
-          return {
-            accessToken: token.access_token,
-            refreshToken: token.refresh_token ?? credential.refreshToken,
-            ...(token.expires_in
-              ? { expiresAt: new Date(Date.now() + token.expires_in * 1000).toISOString() }
-              : {}),
-            scopes: credential.scopes,
-          }
-        },
-      },
-    },
+    auth: createGitHubAuth(config, http),
 
     listContainers: async (ctx: ConnectionContext): Promise<ContainerDescriptor[]> => {
       const repositories = await http.json<
@@ -207,6 +119,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
       >({
         url: `https://${GITHUB_API_HOST}/user/repos?per_page=100&sort=updated`,
         allowedHosts: GITHUB_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: restHeaders(ctx),
       })
 
@@ -248,6 +161,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
         const collaborators = await http.json<{ id: number; login: string }[]>({
           url: `${repoApi(container)}/collaborators?per_page=100`,
           allowedHosts: GITHUB_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: restHeaders(ctx),
         }).catch(() => [])
         return {
@@ -307,7 +221,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
       if (isRepository(container)) {
         // Two lanes over one checkpoint, Linear's state machine: issues, then
         // the repository's comments flat on their own clock.
-        return checkpoint.lane === 'comments'
+        return checkpoint.lane === 'comments' && checkpoint.githubRepositoryImportVersion === GITHUB_REPOSITORY_IMPORT_VERSION
           ? fetchCommentsLane(http, ctx, container, checkpoint)
           : fetchIssuesLane(http, ctx, container, checkpoint, options)
       }
@@ -355,6 +269,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
           const issue = await http.json<GitHubIssue>({
             url: `${repoApi(container)}/issues/${number}`,
             allowedHosts: GITHUB_ALLOWED_HOSTS,
+            assertCurrent: ctx.assertCurrent, signal: ctx.signal,
             headers: restHeaders(ctx),
           }).catch(() => null)
           if (!issue || issue.pull_request) return null
@@ -380,6 +295,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
       const found = await http.json<{ items?: GitHubIssue[] }>({
         url: url.toString(),
         allowedHosts: GITHUB_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: restHeaders(ctx),
       })
       // The search index returns pull requests under the same shape; the board
@@ -412,6 +328,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
           url: `https://${GITHUB_API_HOST}/repos/${owner}/${repo}/hooks`,
           method: 'POST',
           allowedHosts: GITHUB_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: { ...restHeaders(ctx), 'content-type': 'application/json' },
           body: JSON.stringify(buildRepositoryHookBody(callback)),
         })
@@ -445,6 +362,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
         )}/hooks/${externalId}`,
         method: 'DELETE',
         allowedHosts: GITHUB_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: restHeaders(ctx),
       })
     },
@@ -464,48 +382,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
       item: { externalId: string; externalKey: string },
       change: OutboundChange,
     ): Promise<NormalisedItem> => {
-      if (!isRepository(container)) {
-        throw new SourceRejectedError(
-          'GITHUB_PROJECT_READ_ONLY',
-          'Writing back to a GitHub Projects board is not supported yet — change it in GitHub.',
-        )
-      }
-      const number = item.externalKey.replace('#', '')
-
-      const body: Record<string, unknown> = {}
-      if (change.title !== undefined) body.title = change.title
-      if (change.description !== undefined) body.body = change.description
-      if (change.stateId !== undefined) {
-        body.state = change.stateId === 'open' ? 'open' : 'closed'
-        if (change.stateId === 'closed:not_planned') body.state_reason = 'not_planned'
-        if (change.stateId === 'closed:completed') body.state_reason = 'completed'
-      }
-      if (change.assigneeExternalUserId !== undefined) {
-        // GitHub assigns by login, and the id is what identity links store, so
-        // the login is resolved rather than guessed from a display name.
-        const login = change.assigneeExternalUserId
-          ? (
-              await http.json<{ login: string }>({
-                url: `https://${GITHUB_API_HOST}/user/${change.assigneeExternalUserId}`,
-                allowedHosts: GITHUB_ALLOWED_HOSTS,
-                headers: restHeaders(ctx),
-              })
-            ).login
-          : null
-        body.assignees = login ? [login] : []
-      }
-      if (change.labelIds !== undefined) {
-        body.labels = await labelNamesFor(http, ctx, container, change.labelIds)
-      }
-
-      const echo = await http.json<GitHubIssue>({
-        url: `${repoApi(container)}/issues/${number}`,
-        method: 'PATCH',
-        allowedHosts: GITHUB_ALLOWED_HOSTS,
-        headers: { ...restHeaders(ctx), 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-      return normaliseGitHubIssue(echo)
+      return applyRepositoryIssueChange(http, ctx, container, item, change)
     },
 
     fetchAsset: (ctx: ConnectionContext, asset: { url: string }): Promise<AssetStream | null> =>

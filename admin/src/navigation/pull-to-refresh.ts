@@ -107,7 +107,16 @@ export const usePullToRefresh = ({
       if (refreshing) return
       const touch = event.touches[0]
       if (!touch || event.touches.length !== 1 || !scrollerCanRefresh(scroller)) return
-      gesture.start(touch.clientY, scroller.scrollTop)
+      // Full-height pages scroll their body inside the route shell. A touch
+      // bubbling from that body may refresh only when every scroll owner
+      // between the touch and the shell is at the top.
+      let node = event.target instanceof Element ? event.target : null
+      let scrollTop = scroller.scrollTop
+      while (node && node !== scroller) {
+        scrollTop = Math.max(scrollTop, node.scrollTop)
+        node = node.parentElement
+      }
+      gesture.start(touch.clientY, scrollTop)
     }
     const onMove = (event: TouchEvent) => {
       if (refreshing) return

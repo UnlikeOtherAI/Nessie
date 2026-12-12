@@ -95,8 +95,8 @@ const heightClasses: Record<PillHeight, string> = {
 }
 
 const sizeClasses: Record<PillSize, string> = {
-  md: 'px-2.5 py-1 text-[11px]',
-  sm: 'px-2 py-0.5 text-[10px]',
+  md: 'px-2.5 py-1 text-xs leading-4',
+  sm: 'px-2 py-0.5 text-[11px] leading-4',
 }
 
 const radiusClasses: Record<PillRadius, string> = {
@@ -122,8 +122,12 @@ const radiusClasses: Record<PillRadius, string> = {
  * `uppercase` — that would be a second, contradicting rule.
  */
 const casingClasses: Record<'sentence' | 'uppercase', string> = {
-  sentence: '',
-  uppercase: 'uppercase font-semibold tracking-[0.16em]',
+  sentence: 'font-medium',
+  // A label, not a shout: the wide 0.16em tracking made a two-word status the
+  // widest thing in its row and read as a different product from the
+  // sentence-case chips beside it. Small caps at a modest tracking keep the
+  // "this is a system label" signal at the same width as the word itself.
+  uppercase: 'uppercase font-semibold tracking-[0.04em]',
 }
 
 export const Pill = ({

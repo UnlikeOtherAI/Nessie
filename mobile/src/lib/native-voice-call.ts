@@ -1,4 +1,5 @@
 import type { NativeVoiceCallProvisioning, NativeVoiceCallState } from '../../modules/nessie-voice-call'
+import { IDLE_NATIVE_VOICE_CALL_STATE } from '../../modules/nessie-voice-call/src/types'
 import type { NativeShellMessage } from './native-shell-message'
 
 /**
@@ -25,7 +26,8 @@ export type VoiceCallControlMessage = NativeShellMessage & {
 const isProvisioning = (value: unknown): value is NativeVoiceCallProvisioning => {
   if (typeof value !== 'object' || value === null) return false
   const candidate = value as Record<string, unknown>
-  return typeof candidate['apiBaseUrl'] === 'string'
+  return typeof candidate['ownerKey'] === 'string' && candidate['ownerKey'].length > 0
+    && typeof candidate['apiBaseUrl'] === 'string'
     && typeof candidate['token'] === 'string'
     && typeof candidate['tokenExpiresAt'] === 'string'
     && typeof candidate['refreshAfter'] === 'string'
@@ -50,11 +52,22 @@ export const isVoiceCallControlMessage = (
  * from CallKit, from the lock screen, and from a cellular call arriving — none
  * of which the page can observe on its own.
  */
-export const nativeVoiceCallStateScript = (state: NativeVoiceCallState): string => `
-try {
-  window.__nessieNativeVoiceCallState = ${JSON.stringify(state)};
+export type VoicePage = { ownerKey: string; generation: string }
+
+/** A refusal can arrive before native has a call to publish. A live call owned
+ * by the same caller still takes precedence over a rejected duplicate start. */
+export const nativeVoiceStartRefused = (ownerKey: string, active: NativeVoiceCallState): NativeVoiceCallState =>
+  active.ownerKey === ownerKey && active.phase !== 'idle' ? active : {
+    ...IDLE_NATIVE_VOICE_CALL_STATE, ownerKey, phase: 'failed', error: 'call_start_failed',
+  }
+
+export const nativeVoiceCallStateScript = (state: NativeVoiceCallState, page: VoicePage, origin: string): string => {
+  // Filter before serializing. A queued injection must also check its receiving document.
+  if (state.ownerKey !== page.ownerKey) return ''
+  return `
+if (window.location.origin === ${JSON.stringify(origin)} && window.__nessieContentGeneration === ${JSON.stringify(page.generation)}) {
   window.dispatchEvent(new CustomEvent(${JSON.stringify(NATIVE_VOICE_CALL_STATE_EVENT)}, {
     detail: ${JSON.stringify(state)},
   }));
-} catch (e) {}
-`
+}`
+}

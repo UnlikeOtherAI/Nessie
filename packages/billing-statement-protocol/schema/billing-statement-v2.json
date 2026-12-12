@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "/schemas/billing-statement-v2.json",
-  "title": "UOA canonical customer billing statement with connected-service portfolio",
+  "title": "UOA canonical customer billing statement",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -20,8 +20,7 @@
     "commercial_lines",
     "totals",
     "capabilities",
-    "actions",
-    "connected_service_usage"
+    "actions"
   ],
   "properties": {
     "schema_version": {
@@ -110,8 +109,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "ledger_snapshots",
-        "tariff"
+        "ledger_snapshots"
       ],
       "properties": {
         "ledger_snapshots": {
@@ -157,23 +155,6 @@
             }
           ],
           "items": false
-        },
-        "tariff": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "id",
-            "version"
-          ],
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "version": {
-              "type": "integer",
-              "minimum": 1
-            }
-          }
         }
       }
     },
@@ -181,45 +162,15 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "tariff_id",
-        "key",
-        "version",
-        "name",
         "display_name",
-        "mode",
         "collection_mode",
-        "markup_bps",
-        "markup_percent",
-        "markup_display",
-        "usage_multiplier_bps",
+        "usage_payment_mode",
         "monthly_subscription",
         "assignment"
       ],
       "properties": {
-        "tariff_id": {
-          "type": "string"
-        },
-        "key": {
-          "type": "string"
-        },
-        "version": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "name": {
-          "type": "string"
-        },
         "display_name": {
           "type": "string"
-        },
-        "mode": {
-          "type": "string",
-          "enum": [
-            "standard",
-            "free",
-            "at_cost",
-            "custom"
-          ]
         },
         "collection_mode": {
           "type": "string",
@@ -229,19 +180,11 @@
             "none"
           ]
         },
-        "markup_bps": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "markup_percent": {
-          "type": "string"
-        },
-        "markup_display": {
-          "type": "string"
-        },
-        "usage_multiplier_bps": {
-          "type": "integer",
-          "minimum": 0
+        "usage_payment_mode": {
+          "enum": [
+            "prepaid",
+            "pay_as_you_go"
+          ]
         },
         "monthly_subscription": {
           "type": "object",
@@ -250,7 +193,11 @@
             "amount",
             "currency",
             "display",
-            "amount_minor"
+            "amount_minor",
+            "charge_basis",
+            "seat_policy",
+            "seat_timing",
+            "amount_role"
           ],
           "properties": {
             "amount": {
@@ -267,6 +214,32 @@
             "amount_minor": {
               "type": "string",
               "pattern": "^(0|[1-9][0-9]*)$"
+            },
+            "charge_basis": {
+              "enum": [
+                "flat",
+                "per_seat"
+              ]
+            },
+            "seat_policy": {
+              "enum": [
+                "automatic",
+                "fixed",
+                null
+              ]
+            },
+            "seat_timing": {
+              "enum": [
+                "full_month",
+                "prorated",
+                null
+              ]
+            },
+            "amount_role": {
+              "enum": [
+                "monthly_total",
+                "per_seat_unit"
+              ]
             }
           }
         },
@@ -432,8 +405,7 @@
       "additionalProperties": false,
       "required": [
         "lines",
-        "totals",
-        "cost_totals",
+        "charge_totals",
         "user_totals"
       ],
       "properties": {
@@ -444,29 +416,12 @@
             "additionalProperties": false,
             "required": [
               "id",
-              "service_id",
-              "usage_unit",
-              "calls",
               "attribution",
-              "raw_units",
-              "billable_units",
-              "share",
-              "provider_cost",
-              "rated_charge"
+              "customer_charge"
             ],
             "properties": {
               "id": {
                 "type": "string"
-              },
-              "service_id": {
-                "type": "string"
-              },
-              "usage_unit": {
-                "type": "string"
-              },
-              "calls": {
-                "type": "string",
-                "pattern": "^(0|[1-9][0-9]*)$"
               },
               "attribution": {
                 "type": "object",
@@ -495,285 +450,50 @@
                   }
                 }
               },
-              "raw_units": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "input",
-                  "cached_input",
-                  "output",
-                  "total"
-                ],
-                "properties": {
-                  "input": {
-                    "type": "string",
-                    "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                  },
-                  "cached_input": {
-                    "type": "string",
-                    "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                  },
-                  "output": {
-                    "type": "string",
-                    "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                  },
-                  "total": {
-                    "type": "string",
-                    "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                  }
-                }
-              },
-              "billable_units": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "input",
-                  "cached_input",
-                  "output",
-                  "total"
-                ],
-                "properties": {
-                  "input": {
-                    "type": "string",
-                    "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                  },
-                  "cached_input": {
-                    "type": "string",
-                    "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                  },
-                  "output": {
-                    "type": "string",
-                    "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                  },
-                  "total": {
-                    "type": "string",
-                    "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                  }
-                }
-              },
-              "share": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "basis_points",
-                  "percent",
-                  "display"
-                ],
-                "properties": {
-                  "basis_points": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 10000
-                  },
-                  "percent": {
-                    "type": "string"
-                  },
-                  "display": {
-                    "type": "string"
-                  }
-                }
-              },
-              "provider_cost": {
+              "customer_charge": {
                 "anyOf": [
                   {
-                    "type": "null"
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "amount",
+                      "currency",
+                      "display"
+                    ],
+                    "properties": {
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      "display": {
+                        "type": "string"
+                      }
+                    }
                   },
                   {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "amount",
-                      "currency",
-                      "display",
-                      "provenance"
-                    ],
-                    "properties": {
-                      "amount": {
-                        "type": "string",
-                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                      },
-                      "currency": {
-                        "type": "string",
-                        "pattern": "^[A-Z]{3}$"
-                      },
-                      "display": {
-                        "type": "string"
-                      },
-                      "provenance": {
-                        "type": "string"
-                      }
-                    }
+                    "type": "null"
                   }
                 ]
-              },
-              "rated_charge": {
-                "type": [
-                  "object",
-                  "null"
-                ],
-                "additionalProperties": false,
-                "required": [
-                  "base",
-                  "markup",
-                  "total"
-                ],
-                "properties": {
-                  "base": {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "amount",
-                      "currency",
-                      "display"
-                    ],
-                    "properties": {
-                      "amount": {
-                        "type": "string",
-                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                      },
-                      "currency": {
-                        "type": "string",
-                        "pattern": "^[A-Z]{3}$"
-                      },
-                      "display": {
-                        "type": "string"
-                      }
-                    }
-                  },
-                  "markup": {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "amount",
-                      "currency",
-                      "display"
-                    ],
-                    "properties": {
-                      "amount": {
-                        "type": "string",
-                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                      },
-                      "currency": {
-                        "type": "string",
-                        "pattern": "^[A-Z]{3}$"
-                      },
-                      "display": {
-                        "type": "string"
-                      }
-                    }
-                  },
-                  "total": {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "amount",
-                      "currency",
-                      "display"
-                    ],
-                    "properties": {
-                      "amount": {
-                        "type": "string",
-                        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                      },
-                      "currency": {
-                        "type": "string",
-                        "pattern": "^[A-Z]{3}$"
-                      },
-                      "display": {
-                        "type": "string"
-                      }
-                    }
-                  }
-                }
               }
             }
           }
         },
-        "totals": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "usage_unit",
-              "raw_units",
-              "billable_units",
-              "display"
-            ],
-            "properties": {
-              "usage_unit": {
-                "type": "string"
-              },
-              "raw_units": {
-                "type": "string"
-              },
-              "billable_units": {
-                "type": "string"
-              },
-              "display": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "cost_totals": {
+        "charge_totals": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": [
               "currency",
-              "provider_cost",
-              "markup",
               "usage_charge"
             ],
             "properties": {
               "currency": {
                 "type": "string"
-              },
-              "provider_cost": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "amount",
-                  "currency",
-                  "display"
-                ],
-                "properties": {
-                  "amount": {
-                    "type": "string",
-                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                  },
-                  "currency": {
-                    "type": "string",
-                    "pattern": "^[A-Z]{3}$"
-                  },
-                  "display": {
-                    "type": "string"
-                  }
-                }
-              },
-              "markup": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "amount",
-                  "currency",
-                  "display"
-                ],
-                "properties": {
-                  "amount": {
-                    "type": "string",
-                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                  },
-                  "currency": {
-                    "type": "string",
-                    "pattern": "^[A-Z]{3}$"
-                  },
-                  "display": {
-                    "type": "string"
-                  }
-                }
               },
               "usage_charge": {
                 "type": "object",
@@ -809,9 +529,7 @@
               "user_id",
               "name",
               "email",
-              "calls",
-              "usage",
-              "costs"
+              "charges"
             ],
             "properties": {
               "user_id": {
@@ -826,91 +544,18 @@
               "email": {
                 "type": "string"
               },
-              "calls": {
-                "type": "string",
-                "pattern": "^(0|[1-9][0-9]*)$"
-              },
-              "usage": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "usage_unit",
-                    "raw_units",
-                    "billable_units"
-                  ],
-                  "properties": {
-                    "usage_unit": {
-                      "type": "string"
-                    },
-                    "raw_units": {
-                      "type": "string"
-                    },
-                    "billable_units": {
-                      "type": "string"
-                    }
-                  }
-                }
-              },
-              "costs": {
+              "charges": {
                 "type": "array",
                 "items": {
                   "type": "object",
                   "additionalProperties": false,
                   "required": [
                     "currency",
-                    "provider_cost",
-                    "markup",
                     "usage_charge"
                   ],
                   "properties": {
                     "currency": {
                       "type": "string"
-                    },
-                    "provider_cost": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "amount",
-                        "currency",
-                        "display"
-                      ],
-                      "properties": {
-                        "amount": {
-                          "type": "string",
-                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                        },
-                        "currency": {
-                          "type": "string",
-                          "pattern": "^[A-Z]{3}$"
-                        },
-                        "display": {
-                          "type": "string"
-                        }
-                      }
-                    },
-                    "markup": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "amount",
-                        "currency",
-                        "display"
-                      ],
-                      "properties": {
-                        "amount": {
-                          "type": "string",
-                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                        },
-                        "currency": {
-                          "type": "string",
-                          "pattern": "^[A-Z]{3}$"
-                        },
-                        "display": {
-                          "type": "string"
-                        }
-                      }
                     },
                     "usage_charge": {
                       "type": "object",
@@ -1223,146 +868,189 @@
         }
       }
     },
-    "connected_service_usage": {
+    "controlled_by": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "title",
-        "description",
-        "statement_product",
-        "services"
+        "scope",
+        "organisation_id",
+        "organisation_name",
+        "message",
+        "can_manage",
+        "manage_action_id"
       ],
       "properties": {
+        "scope": {
+          "const": "organisation"
+        },
+        "organisation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "organisation_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "can_manage": {
+          "type": "boolean"
+        },
+        "manage_action_id": {
+          "oneOf": [
+            {
+              "const": "org-billing-open"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "organisation_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organisation_id",
+        "organisation_name",
+        "title",
+        "description",
+        "teams",
+        "commercial_lines",
+        "totals"
+      ],
+      "properties": {
+        "organisation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "organisation_name": {
+          "type": "string",
+          "minLength": 1
+        },
         "title": {
           "type": "string"
         },
         "description": {
           "type": "string"
         },
-        "statement_product": {
-          "type": "string"
-        },
-        "services": {
+        "teams": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "billing_product",
-              "name",
+              "team_id",
+              "team_name",
               "display_name",
-              "access",
-              "direct_user_count",
-              "title",
-              "description",
-              "totals",
-              "origins",
-              "users"
+              "pinned_ledger_snapshot",
+              "commercial_lines",
+              "totals"
             ],
             "properties": {
-              "billing_product": {
-                "type": "string"
+              "team_id": {
+                "type": "string",
+                "minLength": 1
               },
-              "name": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+              "team_name": {
+                "type": "string"
               },
               "display_name": {
                 "type": "string"
               },
-              "access": {
-                "type": "string",
-                "enum": [
-                  "direct",
-                  "indirect"
-                ]
-              },
-              "direct_user_count": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "title": {
-                "type": "string"
-              },
-              "description": {
-                "type": "string"
-              },
-              "totals": {
+              "pinned_ledger_snapshot": {
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "calls",
-                  "usage",
-                  "provider_costs"
+                  "contract",
+                  "group_by",
+                  "cursor",
+                  "id",
+                  "captured_at",
+                  "sha256"
                 ],
                 "properties": {
-                  "calls": {
+                  "contract": {
+                    "const": "metering-portfolio-v1"
+                  },
+                  "group_by": {
+                    "const": "user"
+                  },
+                  "cursor": {
                     "type": "string",
-                    "pattern": "^(0|[1-9][0-9]*)$"
+                    "pattern": "^mup_[A-Za-z0-9_-]{32}$"
                   },
-                  "usage": {
-                    "type": "array",
-                    "items": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^mup_[A-Za-z0-9_-]{32}$"
+                  },
+                  "captured_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                }
+              },
+              "commercial_lines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "product",
+                    "label",
+                    "detail",
+                    "amount"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "monthly_subscription",
+                        "usage",
+                        "add_on",
+                        "credit"
+                      ]
+                    },
+                    "product": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "amount": {
                       "type": "object",
                       "additionalProperties": false,
                       "required": [
-                        "usage_unit",
-                        "raw_units",
-                        "display"
-                      ],
-                      "properties": {
-                        "usage_unit": {
-                          "type": "string"
-                        },
-                        "raw_units": {
-                          "type": "string",
-                          "pattern": "^(0|[1-9][0-9]*)$"
-                        },
-                        "display": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  },
-                  "provider_costs": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
+                        "amount",
                         "currency",
-                        "provider_cost",
                         "display"
                       ],
                       "properties": {
+                        "amount": {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                        },
                         "currency": {
                           "type": "string",
                           "pattern": "^[A-Z]{3}$"
                         },
-                        "provider_cost": {
-                          "type": "object",
-                          "additionalProperties": false,
-                          "required": [
-                            "amount",
-                            "currency",
-                            "display"
-                          ],
-                          "properties": {
-                            "amount": {
-                              "type": "string",
-                              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                            },
-                            "currency": {
-                              "type": "string",
-                              "pattern": "^[A-Z]{3}$"
-                            },
-                            "display": {
-                              "type": "string"
-                            }
-                          }
-                        },
                         "display": {
                           "type": "string"
                         }
@@ -1371,61 +1059,39 @@
                   }
                 }
               },
-              "origins": {
+              "totals": {
                 "type": "array",
                 "items": {
                   "type": "object",
                   "additionalProperties": false,
                   "required": [
-                    "product",
-                    "name",
-                    "display_name",
-                    "is_statement_product",
-                    "calls",
-                    "call_share",
+                    "currency",
+                    "monthly",
                     "usage",
-                    "provider_costs"
+                    "add_ons",
+                    "credits",
+                    "total_due"
                   ],
                   "properties": {
-                    "product": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "name": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "display_name": {
+                    "currency": {
                       "type": "string"
                     },
-                    "is_statement_product": {
-                      "type": "boolean"
-                    },
-                    "calls": {
-                      "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)$"
-                    },
-                    "call_share": {
+                    "monthly": {
                       "type": "object",
                       "additionalProperties": false,
                       "required": [
-                        "basis_points",
-                        "percent",
+                        "amount",
+                        "currency",
                         "display"
                       ],
                       "properties": {
-                        "basis_points": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 10000
-                        },
-                        "percent": {
+                        "amount": {
                           "type": "string",
-                          "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
                         },
                         "display": {
                           "type": "string"
@@ -1433,316 +1099,283 @@
                       }
                     },
                     "usage": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "required": [
-                          "usage_unit",
-                          "raw_units",
-                          "display",
-                          "share"
-                        ],
-                        "properties": {
-                          "usage_unit": {
-                            "type": "string"
-                          },
-                          "raw_units": {
-                            "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)$"
-                          },
-                          "display": {
-                            "type": "string"
-                          },
-                          "share": {
-                            "type": "object",
-                            "additionalProperties": false,
-                            "required": [
-                              "basis_points",
-                              "percent",
-                              "display"
-                            ],
-                            "properties": {
-                              "basis_points": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 10000
-                              },
-                              "percent": {
-                                "type": "string",
-                                "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                              },
-                              "display": {
-                                "type": "string"
-                              }
-                            }
-                          }
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "amount",
+                        "currency",
+                        "display"
+                      ],
+                      "properties": {
+                        "amount": {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        "display": {
+                          "type": "string"
                         }
                       }
                     },
-                    "provider_costs": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "required": [
-                          "currency",
-                          "provider_cost",
-                          "display",
-                          "share"
-                        ],
-                        "properties": {
-                          "currency": {
-                            "type": "string",
-                            "pattern": "^[A-Z]{3}$"
-                          },
-                          "provider_cost": {
-                            "type": "object",
-                            "additionalProperties": false,
-                            "required": [
-                              "amount",
-                              "currency",
-                              "display"
-                            ],
-                            "properties": {
-                              "amount": {
-                                "type": "string",
-                                "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                              },
-                              "currency": {
-                                "type": "string",
-                                "pattern": "^[A-Z]{3}$"
-                              },
-                              "display": {
-                                "type": "string"
-                              }
-                            }
-                          },
-                          "display": {
-                            "type": "string"
-                          },
-                          "share": {
-                            "anyOf": [
-                              {
-                                "type": "object",
-                                "additionalProperties": false,
-                                "required": [
-                                  "basis_points",
-                                  "percent",
-                                  "display"
-                                ],
-                                "properties": {
-                                  "basis_points": {
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 10000
-                                  },
-                                  "percent": {
-                                    "type": "string",
-                                    "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                                  },
-                                  "display": {
-                                    "type": "string"
-                                  }
-                                }
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          }
+                    "add_ons": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "amount",
+                        "currency",
+                        "display"
+                      ],
+                      "properties": {
+                        "amount": {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        "display": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "credits": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "amount",
+                        "currency",
+                        "display"
+                      ],
+                      "properties": {
+                        "amount": {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        "display": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "total_due": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "amount",
+                        "currency",
+                        "display"
+                      ],
+                      "properties": {
+                        "amount": {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        "display": {
+                          "type": "string"
                         }
                       }
                     }
                   }
                 }
+              }
+            }
+          }
+        },
+        "commercial_lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "product",
+              "label",
+              "detail",
+              "amount"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
               },
-              "users": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "user_id",
-                    "name",
-                    "email",
-                    "display_name",
-                    "calls",
-                    "call_share",
-                    "usage",
-                    "provider_costs"
-                  ],
-                  "properties": {
-                    "user_id": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "name": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "email": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "display_name": {
-                      "type": "string"
-                    },
-                    "calls": {
-                      "type": "string",
-                      "pattern": "^(0|[1-9][0-9]*)$"
-                    },
-                    "call_share": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "basis_points",
-                        "percent",
-                        "display"
-                      ],
-                      "properties": {
-                        "basis_points": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 10000
-                        },
-                        "percent": {
-                          "type": "string",
-                          "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                        },
-                        "display": {
-                          "type": "string"
-                        }
-                      }
-                    },
-                    "usage": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "required": [
-                          "usage_unit",
-                          "raw_units",
-                          "display",
-                          "share"
-                        ],
-                        "properties": {
-                          "usage_unit": {
-                            "type": "string"
-                          },
-                          "raw_units": {
-                            "type": "string",
-                            "pattern": "^(0|[1-9][0-9]*)$"
-                          },
-                          "display": {
-                            "type": "string"
-                          },
-                          "share": {
-                            "type": "object",
-                            "additionalProperties": false,
-                            "required": [
-                              "basis_points",
-                              "percent",
-                              "display"
-                            ],
-                            "properties": {
-                              "basis_points": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 10000
-                              },
-                              "percent": {
-                                "type": "string",
-                                "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                              },
-                              "display": {
-                                "type": "string"
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "provider_costs": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "required": [
-                          "currency",
-                          "provider_cost",
-                          "display",
-                          "share"
-                        ],
-                        "properties": {
-                          "currency": {
-                            "type": "string",
-                            "pattern": "^[A-Z]{3}$"
-                          },
-                          "provider_cost": {
-                            "type": "object",
-                            "additionalProperties": false,
-                            "required": [
-                              "amount",
-                              "currency",
-                              "display"
-                            ],
-                            "properties": {
-                              "amount": {
-                                "type": "string",
-                                "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                              },
-                              "currency": {
-                                "type": "string",
-                                "pattern": "^[A-Z]{3}$"
-                              },
-                              "display": {
-                                "type": "string"
-                              }
-                            }
-                          },
-                          "display": {
-                            "type": "string"
-                          },
-                          "share": {
-                            "anyOf": [
-                              {
-                                "type": "object",
-                                "additionalProperties": false,
-                                "required": [
-                                  "basis_points",
-                                  "percent",
-                                  "display"
-                                ],
-                                "properties": {
-                                  "basis_points": {
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 10000
-                                  },
-                                  "percent": {
-                                    "type": "string",
-                                    "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
-                                  },
-                                  "display": {
-                                    "type": "string"
-                                  }
-                                }
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          }
-                        }
-                      }
-                    }
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "monthly_subscription",
+                  "usage",
+                  "add_on",
+                  "credit"
+                ]
+              },
+              "product": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "currency",
+                  "display"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "display": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "totals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency",
+              "monthly",
+              "usage",
+              "add_ons",
+              "credits",
+              "total_due"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string"
+              },
+              "monthly": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "currency",
+                  "display"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "display": {
+                    "type": "string"
+                  }
+                }
+              },
+              "usage": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "currency",
+                  "display"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "display": {
+                    "type": "string"
+                  }
+                }
+              },
+              "add_ons": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "currency",
+                  "display"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "display": {
+                    "type": "string"
+                  }
+                }
+              },
+              "credits": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "currency",
+                  "display"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "display": {
+                    "type": "string"
+                  }
+                }
+              },
+              "total_due": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "currency",
+                  "display"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "display": {
+                    "type": "string"
                   }
                 }
               }

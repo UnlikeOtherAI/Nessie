@@ -63,7 +63,7 @@ What exists, verified against the tree:
   *any non-empty string* (`policy-check.ts:155,184`) — it is never checked
   against an `ApprovalRequest` row, a tool, or arguments. Since no live path
   populates `actorContext.approval.approvalProof`
-  (`packages/schemas/src/access-context.ts:76`), this has not yet been
+  (`executor/packages/protocol/src/access-context.ts:76`), this has not yet been
   exploitable, but the moment a proof is minted it must become verifiable.
 - **Vestigial suspend machinery.** `Run.status = 'waiting_approval'` exists in
   the enum (`packages/schemas/src/lifecycle.ts:107`, and in the DB enum — the

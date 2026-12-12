@@ -1,0 +1,33 @@
+{
+  "locale": "cs",
+  "states": {
+    "open": {
+      "title": "Platba čeká na dokončení",
+      "message": "Platbu znovu otevřete a dokončete ji."
+    },
+    "processing": {
+      "title": "Platbu ověřujeme",
+      "message": "Platbu ještě ověřujeme."
+    },
+    "requires_action": {
+      "title": "Potvrďte platbu",
+      "message": "Vaše banka potřebuje, abyste tuto platbu potvrdili. Vraťte se na platební stránku a dokončete ji."
+    },
+    "succeeded": {
+      "title": "Platba potvrzena",
+      "message": "Platba je potvrzená. Kredity byly připsány."
+    },
+    "failed": {
+      "title": "Platba se nepodařila",
+      "message": "Zkontrolujte údaje o kartě nebo se obraťte na banku. Pak platbu zkuste znovu."
+    },
+    "expired": {
+      "title": "Platba vypršela",
+      "message": "Platbu už nelze dokončit. Až budete připraveni, můžete začít znovu."
+    },
+    "needs_review": {
+      "title": "Stav platby zatím nelze ověřit",
+      "message": "Stav platby teď nemůžeme ověřit. Ověřte ho znovu za chvíli."
+    }
+  }
+}

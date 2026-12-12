@@ -1,14 +1,14 @@
-import {
-  useInfiniteQuery,
-  useMutation,
+import { useInfiniteQuery,
   useQueryClient,
-  type InfiniteData,
-} from '@tanstack/react-query'
+  type InfiniteData, } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import type {
   CreateTaskCommentBody,
   TaskCommentList,
   TaskCommentRecord,
 } from '@nessie/schemas'
+import { useAuthSession, useOptionalAuthSession } from '../../providers/AuthSessionProvider'
+import { sharedBoardKeys } from '../boards/keys'
 import { taskKeys } from '../tasks/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
@@ -17,10 +17,14 @@ export type { TaskCommentList, TaskCommentRecord }
 /** One page of the route's keyset; the section asks for 50 at a time. */
 export const TASK_COMMENTS_PAGE_SIZE = 50
 
-export const taskCommentsPath = (taskId: string, cursor: string | null): string => {
+const sharedCommentsPath = (shareId: string, taskId: string) =>
+  `/api/v1/tasks/shared-boards/${shareId}/tickets/${taskId}/comments`
+
+export const taskCommentsPath = (taskId: string, cursor: string | null, shareId?: string): string => {
   const search = new URLSearchParams({ limit: String(TASK_COMMENTS_PAGE_SIZE) })
   if (cursor) search.set('cursor', cursor)
-  return `/api/v1/tasks/${taskId}/comments?${search.toString()}`
+  const path = shareId ? sharedCommentsPath(shareId, taskId) : `/api/v1/tasks/${taskId}/comments`
+  return `${path}?${search.toString()}`
 }
 
 /**
@@ -37,15 +41,19 @@ export const flattenTaskComments = (
  * replaying them under its own title (the checklist's reasoning in
  * `facades/tasks/hooks.ts`).
  */
-export const useTaskComments = (taskId?: string) => {
+export const useTaskComments = (taskId?: string, shareId?: string) => {
   const apiClient = useApiClient()
+  const me = useOptionalAuthSession()?.me
   const query = useInfiniteQuery({
-    queryKey: taskKeys.comments(taskId),
+    queryKey: shareId
+      ? [...sharedBoardKeys.detail(me?.context.teamId, me?.user.id, shareId), 'comments', taskId]
+      : taskKeys.comments(taskId),
+    refetchInterval: shareId ? 15_000 : false,
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) =>
-      apiClient.get<TaskCommentList>(taskCommentsPath(taskId ?? '', pageParam)),
+      apiClient.get<TaskCommentList>(taskCommentsPath(taskId ?? '', pageParam, shareId)),
     getNextPageParam: (lastPage) => lastPage.nextCursor,
-    enabled: Boolean(taskId),
+    enabled: Boolean(taskId && (!shareId || (me?.context.teamId && me.user.id))),
   })
   const firstPage = query.data?.pages[0]
   return {
@@ -89,5 +97,17 @@ export const useDeleteTaskComment = (taskId: string) => {
     mutationFn: (commentId) =>
       apiClient.delete<null>(`/api/v1/tasks/${taskId}/comments/${commentId}`),
     onSuccess: () => invalidateActivity(queryClient),
+  })
+}
+
+export const usePostSharedComment = (shareId: string, taskId: string) => {
+  const api = useApiClient()
+  const cache = useQueryClient()
+  const { me } = useAuthSession()
+  return useMutation({
+    mutationFn: (body: string) => api.post<{ id: string }>(sharedCommentsPath(shareId, taskId), { body }),
+    onSettled: () => cache.invalidateQueries({
+      queryKey: sharedBoardKeys.detail(me?.context.teamId, me?.user.id, shareId),
+    }),
   })
 }

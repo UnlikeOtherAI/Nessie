@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Reduce idle updater CPU and disk use on Mac",
+  "changes": [
+    "Nessie now pins the Nessie Computer source that avoids repeatedly hashing an unchanged Mac installation and rewriting its idle update state. Installed Macs receive the fix with a Nessie Computer release."
+  ]
+}

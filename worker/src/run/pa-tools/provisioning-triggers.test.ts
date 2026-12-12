@@ -12,13 +12,6 @@ const CHANNEL_ID = '90a00000-0000-4000-8000-000000000005'
 const THREAD_ID = '90a00000-0000-4000-8000-000000000006'
 const AGENT_ID = '90a00000-0000-4000-8000-000000000007'
 
-const UOA_IDENTITY = {
-  organizationId: 'uoa-org-1',
-  subject: 'uoa-subject-1',
-  teamId: 'uoa-team-1',
-  tokenVersion: 1,
-}
-
 type TriggerType = 'event' | 'interval' | 'manual' | 'scheduled' | 'webhook'
 
 const makeContext = (
@@ -69,22 +62,27 @@ const makeContext = (
     },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     productAccountLink: { findUnique: async () => null },
-    team: { findFirst: async () => ({ id: TEAM_ID }) },
+    team: { findFirst: async () => ({ id: TEAM_ID, externalOrgId: null,
+      externalTeamId: null, systemManaged: false,
+      project: { organization: { externalOrgId: null } } }) },
+    teamMember: { count: async () => 1 },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     thread: { findFirst: async () => ({ id: THREAD_ID }) },
   }
 
   return {
     actorContext: {
-      actionContext: { requestId: 'request-1', teamId: TEAM_ID, uoaIdentity: UOA_IDENTITY },
+      actionContext: { requestId: 'request-1', teamId: TEAM_ID },
       actor: { actorId: USER_ID, actorType: 'user', roles: ['owner'] },
       tenant: { organizationId: ORGANIZATION_ID, projectId: PROJECT_ID, teamId: TEAM_ID },
     },
     agentId: 'personal-assistant-1',
     agentKind: 'personal_assistant',
-    channel: { id: CHANNEL_ID, organizationId: ORGANIZATION_ID },
+    channel: { id: CHANNEL_ID, organizationId: ORGANIZATION_ID, owningTeamId: TEAM_ID },
     prisma: prisma as unknown as BuiltinToolRuntimeContext['prisma'],
     realtimeTransport: {},
-    run: { id: 'run-1', messageId: 'message-1', threadId: THREAD_ID },
+    run: { id: 'run-1', interactive: true, messageId: 'message-1', threadId: THREAD_ID },
+    runContext: { soleReaderUserId: USER_ID },
     toolCallId: 'tool-call-1',
   } as unknown as BuiltinToolRuntimeContext
 }
@@ -130,6 +128,9 @@ test('agent_trigger_create creates every non-workflow trigger type with executab
       new RegExp(`^Created ${trigger.type} trigger \\[${trigger.name}\\]\\(/admin/automations/triggers/[0-9a-f-]{36}\\) for \\[Release Reporter\\]\\(/admin/agents/${AGENT_ID}\\)$`, 'm'),
     )
     assert.match(result.outputPreview, new RegExp(`posts into \\[#releases\\]\\(/channels/${CHANNEL_ID}\\)$`, 'm'))
+    if (trigger.type === 'webhook') {
+      assert.match(result.outputPreview, /Create its secret on the trigger page\. It is shown once\./)
+    }
   }
 
   assert.equal(created.length, cases.length)
@@ -141,10 +142,7 @@ test('agent_trigger_create creates every non-workflow trigger type with executab
 
   const byType = new Map(created.map((trigger) => [trigger.type as TriggerType, trigger]))
   assert.equal((byType.get('manual')?.config as Record<string, unknown>)['prompt'], 'Run the checklist')
-  assert.equal(
-    (byType.get('webhook')?.config as Record<string, unknown>)['apiKey']?.toString().startsWith('ntk_'),
-    true,
-  )
+  assert.equal((byType.get('webhook')?.config as Record<string, unknown>)['apiKey'], undefined)
   assert.deepEqual((byType.get('event')?.config as Record<string, unknown>)['events'], ['release.shipped'])
   assert.deepEqual(
     (byType.get('event')?.config as Record<string, unknown>)['filter'],
@@ -159,7 +157,6 @@ test('agent_trigger_create creates every non-workflow trigger type with executab
       organizationId: ORGANIZATION_ID,
       projectId: PROJECT_ID,
       teamId: TEAM_ID,
-      uoaIdentity: UOA_IDENTITY,
       userId: USER_ID,
     })
   }

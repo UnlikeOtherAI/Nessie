@@ -1,11 +1,12 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import type { TaskSetRecord } from '@nessie/schemas'
 import { usePagedList } from '../facades/pagination/usePagedList'
 import { taskSetKeys } from '../facades/task-sets/keys'
 import { taskSetCreatePath, taskSetPath } from '../navigation/task-sets'
 import { DataTable } from '../components/shared/DataTable'
-import { PageBody } from '../components/shared/PageBody'
+import { PageBody, PageFooter } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -17,8 +18,9 @@ import {
 /** Batch jobs — the second tab of Automations. */
 export const TaskSetsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('taskSets')
-  const navigate = useNavigate()
-  const rows = usePagedList<TaskSetRecord>({ path: '/api/v1/tasks/sets', queryKey: taskSetKeys.list })
+  const navigate = useOpenRoute()
+  const rows = usePagedList<TaskSetRecord>({
+    preferenceKey: 'task-sets', path: '/api/v1/tasks/task-sets', queryKey: taskSetKeys.list })
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ScreenHeader
@@ -57,10 +59,11 @@ export const TaskSetsPage = ({ host }: { host?: SettingsTabHostProps }) => {
               rowKey={(set) => set.id}
               rows={rows.items}
             />
-            <PaginationFooter {...rows} />
+
           </>}
         </QueryState>
       </PageBody>
+      <PageFooter><PaginationFooter {...rows} /></PageFooter>
     </section>
   )
 }

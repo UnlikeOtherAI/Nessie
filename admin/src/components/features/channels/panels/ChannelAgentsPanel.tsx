@@ -1,4 +1,6 @@
-import { useNavigate } from 'react-router-dom'
+import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import type {
   AgentRecord,
@@ -72,7 +74,7 @@ export const ChannelAgentsPanel = ({
   onCreateAgent: () => void
 }) => {
   const { t } = useTranslation('channels')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
 
   return (
     <div className="grid gap-4 p-5" data-testid="channel-agents-panel">
@@ -83,13 +85,13 @@ export const ChannelAgentsPanel = ({
             {t('agentsPanel.description')}
           </p>
         </div>
-        <button
+        <ChannelActionButton
           className="admin-button admin-button-secondary"
           onClick={onCreateAgent}
           type="button"
         >
           {t('agentsPanel.create')}
-        </button>
+        </ChannelActionButton>
       </div>
 
       {boundAgents.length > 0 ? (

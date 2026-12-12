@@ -7,8 +7,8 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 
 import { runReconcile } from '../src/db/reconcile-cli.js'
-import { NEW_ORGANIZATION_DEFAULT_POLICIES } from '../src/sections/workflows/services/policy-defaults.js'
-import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
+import { NEW_ORGANIZATION_DEFAULT_POLICIES } from '../src/services/policy-defaults.js'
+import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
  * Default policy seeding used to be a count-then-create with no lock and no
@@ -178,7 +178,7 @@ exclusiveDbTest('runReconcile twice leaves identical row counts', async () => {
 const collapseStatement = (): string => {
   const path = resolve(
     import.meta.dirname,
-    '../prisma/migrations/20260907130000_policy_rule_seed_key/migration.sql',
+    '../prisma/historical-test-fixtures/20260907130000_policy_rule_seed_key/migration.sql',
   )
   const sql = readFileSync(path, 'utf8')
   const start = sql.indexOf('-- >>> collapse-default-policy-duplicates')

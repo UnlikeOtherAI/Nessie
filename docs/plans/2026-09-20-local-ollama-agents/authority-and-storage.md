@@ -179,7 +179,10 @@ compaction and resumed checkpoints:
    conversation lineage is refused if any known private source author differs
    from that subject or lineage is unknown. Do not reinterpret an existing
    message-sharing grant as model-host consent. This limitation is explicit at
-   setup and produces `source_not_allowed` with a safe remedy.
+   setup and produces `source_not_allowed` with a safe remedy. Superseded on
+   2026-11-16: authors no longer decide what a computer is sent, only whether
+   its sender can read every source
+   ([local models](../../standards/local-ollama-agents.md#execution-and-storage)).
 4. Send only the model input and authorised tool schemas. Secrets already
    protected by run assembly stay protected; redact detected secrets at the
    same connector boundary, but never treat redaction as authorization.

@@ -1,15 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { NativePhoneChat } from './NativePhoneChat'
+import { supportsNativeChat } from '../../lib/native-shell'
+import { userDisplayLabel } from '../../lib/user-display-label'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { Suspense, useEffect, useRef, useState } from 'react'
+
 import { UserAvatar, useResolvedAvatarUrl } from '../../components/shared/UserAvatar'
 import { Dialog } from '../../components/shared/Dialog'
-import { SessionDebugDialog } from '../../components/shared/SessionDebugDialog'
-import { NewsContent } from '../../components/features/announcements/NewsContent'
+import { SessionDebugCode } from '../../components/shared/SessionDebugCode'
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { useNews } from '../../facades/announcements/hooks'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
-import { useDataUrl } from '../../lib/native-shell-avatar'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
+import { useAfterIdle } from '../../hooks/useAfterIdle'
+import { useDataUrl } from '../../hooks/useDataUrl'
 import { useMyAvatarRevision } from '../../facades/auth/hooks'
 import { isReactNativeWebView } from '../../lib/native-shell'
-import { buildSessionDebugDump } from '../../lib/session-debug-export'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { useLocalization } from '../../providers/LocalizationProvider'
@@ -17,6 +22,11 @@ import { useUserPresence } from '../../providers/PresenceProvider'
 import { UserMenuPopover, type UserMenuPopoverPlacement } from './UserMenuPopover'
 import { useTransientMenu } from './TransientMenuContext'
 import { useTranslation } from 'react-i18next'
+
+// News opens from the menu, so its code loads when the menu is reached
+// (docs/standards/admin/first-load.md).
+const NewsContent = lazyDoorway(() =>
+  import('../../components/features/announcements/NewsContent').then((module) => module.NewsContent))
 
 type UserMenuTriggerProps = {
   className?: string
@@ -29,6 +39,7 @@ type UserMenuTriggerProps = {
 type NativePhoneAccountWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
   __nessieToggleAccountMenu?: () => void
+  __nessieOpenWebAccountMenu?: () => void
 }
 
 // The desktop rail is the canonical account control. Other shells only change
@@ -41,15 +52,22 @@ export const UserMenuTrigger = ({
   ringColor = 'var(--rail)',
 }: UserMenuTriggerProps) => {
   const { t } = useTranslation('accountMenu')
-  const { t: tCommon } = useTranslation('common')
   const { me, token } = useAuthSession()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const layout = useNavigationLayout()
-  const news = useNews()
+  const avatarButtonRef = useRef<HTMLButtonElement>(null)
+  const nativeAccount = nativeShellBridge && supportsNativeChat()
+  const accountMenu = useTransientMenu(nativeAccount)
+  const webPopover = useTransientMenu()
+  const menuOpen = accountMenu.isOpen || webPopover.isOpen
+  const close = webPopover.isOpen ? webPopover.close : accountMenu.close
+  const toggle = webPopover.isOpen ? webPopover.close : accountMenu.toggle
+  // News only feeds the unread dot and the menu's count: it waits for the
+  // first idle moment, or for the menu if somebody opens it before then.
+  const idle = useAfterIdle()
+  const news = useNews({ enabled: idle || menuOpen })
   const [newsOpen, setNewsOpen] = useState(false)
   const [debugOpen, setDebugOpen] = useState(false)
-  const [debugCopied, setDebugCopied] = useState(false)
-  const debugDump = useMemo(() => debugOpen ? buildSessionDebugDump(me) : '', [debugOpen, me])
   const { focusModeEnabled } = useFocusMode()
   const { language } = useLocalization()
   // Follows a profile-photo change made on the settings page: the relay URL is
@@ -72,36 +90,36 @@ export const UserMenuTrigger = ({
   const nativeAvatarUrl = useDataUrl(
     nativeShellBridge && resolvedAvatarUrl?.startsWith('blob:') ? resolvedAvatarUrl : null,
   )
-  const avatarButtonRef = useRef<HTMLButtonElement>(null)
-  const { close, isOpen: menuOpen, toggle } = useTransientMenu()
 
   const openNews = () => {
     if (layout === 'single') navigate('/news')
     else setNewsOpen(true)
   }
 
-  const copyDebug = () => {
-    void navigator.clipboard
-      .writeText(debugDump)
-      .then(() => setDebugCopied(true))
-      .catch(() => setDebugCopied(false))
-  }
+  // The native shells open the menu through their bridge, with no pointer or
+  // focus on the button: the open menu itself is the notice that News may follow.
+  useEffect(() => {
+    if (menuOpen) NewsContent.preload()
+  }, [menuOpen])
 
   useEffect(() => {
     if (!nativeShellBridge || !isReactNativeWebView()) return undefined
     const target = window as NativePhoneAccountWindow
     target.__nessieToggleAccountMenu = toggle
+    target.__nessieOpenWebAccountMenu = webPopover.open
     return () => {
+      delete target.__nessieOpenWebAccountMenu
       delete target.__nessieToggleAccountMenu
     }
-  }, [nativeShellBridge, toggle])
+  }, [nativeShellBridge, toggle, webPopover.open])
 
   useEffect(() => {
     if (!nativeShellBridge || !isReactNativeWebView() || !me) return
     ;(window as NativePhoneAccountWindow).ReactNativeWebView?.postMessage(
       JSON.stringify({
         type: 'nessie:account',
-        userAvatarUrl: nativeAvatarUrl ?? resolvedAvatarUrl ?? null,
+        userId: me.user.id,
+        userAvatarUrl: resolvedAvatarUrl?.startsWith('blob:') ? nativeAvatarUrl : resolvedAvatarUrl,
         userName: me.user.displayName,
         userPresence: selfPresence?.state ?? 'offline',
         userFocusMode: focusModeEnabled,
@@ -141,14 +159,16 @@ export const UserMenuTrigger = ({
             : 'hover:ring-2 hover:ring-[color:var(--overlay)]',
         ].join(' ')}
         onClick={toggle}
+        onFocus={NewsContent.preload}
+        onPointerEnter={NewsContent.preload}
         ref={avatarButtonRef}
-        title={me.user.displayName}
+        title={userDisplayLabel(me.user.displayName)}
         type="button"
       >
         <UserAvatar
           avatarAttachmentId={me.user.avatarAttachmentId}
           avatarUrl={me.user.avatarUrl}
-          displayName={me.user.displayName}
+          displayName={userDisplayLabel(me.user.displayName)}
           focusPresence={focusModeEnabled}
           revision={avatarRevision}
           ringColor={ringColor}
@@ -162,34 +182,26 @@ export const UserMenuTrigger = ({
           <span aria-hidden="true" className="news-account-dot" />
         ) : null}
       </button>
-      <UserMenuPopover
+      {nativeAccount && !webPopover.isOpen ? (
+        menuOpen ? <NativePhoneChat close={close} logout={onLogout} path="/account-menu"
+          openAccountInWeb={webPopover.open} /> : null
+      ) : <UserMenuPopover
         anchorRef={avatarButtonRef}
         onClose={close}
         onLogout={onLogout}
         onNews={openNews}
-        onDebug={() => { setDebugCopied(false); setDebugOpen(true) }}
+        onDebug={() => setDebugOpen(true)}
         newsUnreadCount={news.data?.unreadCount ?? 0}
         open={menuOpen}
         placement={placement}
         token={token}
         user={me.user}
-      />
-      <SessionDebugDialog
-        actionLabel={debugCopied ? tCommon('sessionDebug.copied') : tCommon('sessionDebug.copy')}
-        actionMinWidth="10rem"
-        description={tCommon('sessionDebug.description')}
-        onAction={copyDebug}
-        onClose={() => setDebugOpen(false)}
-        open={debugOpen}
-        readOnly
-        selectOnFocus
-        textareaLabel={tCommon('sessionDebug.jsonLabel')}
-        title={tCommon('sessionDebug.title')}
-        value={debugDump}
-      />
+      />}
+      {me.user.superAdmin ? <SessionDebugCode open={debugOpen} onClose={() => setDebugOpen(false)} /> : null}
       {newsOpen ? (
         <Dialog onClose={() => setNewsOpen(false)} open size="lg" title={t('overhaul.news', { ns: 'accountMenu' })}>
-          <NewsContent />
+          {/* The shape NewsContent itself waits in, so the dialog does not change size. */}
+          <Suspense fallback={<Skeleton className="py-8" variant="feed" />}><NewsContent /></Suspense>
         </Dialog>
       ) : null}
     </>

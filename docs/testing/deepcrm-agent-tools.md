@@ -33,8 +33,8 @@ policy and grants as the worker does, answers the batch and single grant
 writers and the agent PUT, and records every write in order on
 `window.__deepCrmTools.calls`; any read it does not answer fails the step, so
 a component that starts asking for something new is noticed. It answers the
-About tab's `tool-groups` read too. `/api/v1/identity/auth/me` and the realtime stream
-(`/api/v1/workflows/events/stream`) are answered in the page.
+About tab's `tool-groups` read too. `/api/auth/me` and the realtime stream
+(`/api/events/stream`) are answered in the page.
 
 `?scenario=` picks the screen (`access`, `app`, `crm-settings`, `approvals`,
 `thought`),
@@ -71,7 +71,8 @@ shots under `e2e/screenshots/deepcrm-tools/<state>-<width>.png`:
   `ready` line after it; the Agents tab's row per agent with **Choose tools**,
   which pushes that agent's Access tab at `#agent-tool-deep-crm`;
 - **44** Clients › CRM settings under a saved DeepCRM choice (`ready`,
-  `not_synced` with Sync as me) and the line after a save;
+  `not_synced` with Sync as me), no Save button, and a field name that
+  saves when it is left;
 - **45** every approval card: may press, the person who asked, a member,
   signed out, the owner-only erase, the confirmation (Confirm / Don't, no
   note), every decided line (approved, rejected with its note, expired after
@@ -87,7 +88,7 @@ shots under `e2e/screenshots/deepcrm-tools/<state>-<width>.png`:
   also arrives on the activity socket's organisation subscription
   (`facades/agents/realtime.ts`), which calls the same invalidation;
 - **47** a DeepCRM run's thought process (`fixture-thought.ts`, the full log
-  answered at `GET /api/v1/messaging/threads/:threadId/runs/:runId/thinking`): the tool
+  answered at `GET /api/threads/:threadId/runs/:runId/thinking`): the tool
   lines read *Loading DeepCRM tools.*, *Using DeepCRM: Read workspace model.*
   and *Using DeepCRM: Create record.* — the worker's words, drawn as they are —
   with no *Working with a connected app.* line and no id, brace or argument
@@ -112,7 +113,7 @@ the pinned UOA exchange refuse a loopback address, and a probe needs a
 person's UOA sign-in the local stack does not have. So the Clients save's probe
 is played by its result — the owner signs in through the browser (the dev
 sign-in, then a switch into the team), the team is bound to a UOA team, the
-product seeds run (`seedPublicConnectors`, `seedAppStoreListings`), and
+the deploy's app sync runs (`syncNessieApps` over Nessie's manifest), and
 `projectDeepCrmTeamTools` projects DeepCRM's 75 tools with the owner as the
 sync identity, exactly as `enableDeepCrmForTeam` does after its probe.
 

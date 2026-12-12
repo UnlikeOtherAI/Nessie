@@ -1,0 +1,408 @@
+{
+  "intro": "An agent is an AI colleague with a name, instructions, a model and the tools you allow it. You decide what it does, what it may use and who can work with it. It then works in your conversations, channels and projects, and asks a person before anything that needs one.",
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "Select your team, then open <strong>Admin</strong> → <strong>Agents</strong>. Use <strong>Mine</strong> for your private agents, <strong>Shared</strong> for the team agents you can see, and <strong>Built-in</strong> for agents included with Nessie.",
+      "<strong>New agent</strong> at the top of that list, or the <strong>Create</strong> menu → <strong>Agent</strong>, starts a new one.",
+      "Select an agent in the list to open its page. If it offers <strong>Open conversation</strong>, use that to talk to it. Switch to <strong>Agent Store</strong> from the same screen to find agents you can add to your team.",
+      "In a conversation with one agent, <strong>Open agent page</strong> in the title bar opens its page. On a small screen it is under <strong>More page actions</strong>."
+    ]
+  },
+  "kinds": {
+    "title": "The three kinds of agent",
+    "items": [
+      "<strong>Your Personal Assistant.</strong> Everybody has one. Its conversation is private to you, and there it works with your permissions: your documents, your accounts, your projects.",
+      "<strong>Built-in agents.</strong> Marked <strong>Provided by Nessie</strong> and the same in every team. Each one has a private conversation with you, works with your permissions there, and changes only when Nessie is updated.",
+      "<strong>Your own agents.</strong> The ones your team creates. A private agent appears under <strong>Mine</strong>; a shared one under <strong>Shared</strong>."
+    ],
+    "builtInIntro": "The built-in agents are:",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — designs and sets up agents and teams of agents with you.",
+      "<strong>Delivery Manager</strong> — leads a requested outcome through planning, specialist work, checking and delivery.",
+      "<strong>Project Manager</strong> — organises project boards and decides which agents work tickets and how.",
+      "<strong>Dashboard Designer</strong> — builds dashboards from your data.",
+      "<strong>CFO</strong> — rebuilds and keeps a company’s books from its real records, as drafts or in full.",
+      "<strong>Wireframe Designer</strong> — edits clickable wireframes.",
+      "<strong>App Release Agent</strong> — Takes over an existing app release process or helps establish one. Open its conversation from the Built-in list. On first use, choose autonomous corrections or your final approval. Connect the required accounts and computers; the agent checks release notes, screenshots, descriptions and API compatibility, then follows the agreed schedule and publication permissions. Initial sign-in may be needed again if access expires."
+    ],
+    "hire": "The <strong>Agent Store</strong> also has a <strong>Provided by Nessie</strong> shelf of agents your team can hire, such as the <strong>Sales Director</strong>. A hired agent is not built-in: it joins your team as an ordinary shared agent that you can change. See <hire>Hire an agent Nessie provides</hire>."
+  },
+  "designer": {
+    "title": "Create an agent with the Agent Designer",
+    "intro": "The quickest way is to describe the agent and let the Agent Designer set it up.",
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>New agent</strong>. The <strong>Create</strong> tab is open.",
+      "In the chat, describe the agent in your own words: what it is for, who it works with, and what it must never do.",
+      "The Agent Designer asks what it still needs to know and fills in the <strong>Draft</strong> beside the chat: name, role, instructions, model, web access and who can use it.",
+      "Change anything in the draft with <strong>Edit details</strong>, or keep talking. <strong>Start over</strong> clears it.",
+      "Press <strong>Create agent</strong>. Your conversation with the new agent opens, and it is ready to work. If the conversation does not open, choose <strong>Open conversation</strong> to try again with the agent you already created."
+    ],
+    "continue": "<strong>Continue in chat</strong> moves the conversation into your own conversation with the Agent Designer, with the draft carried over. There it can also set up several agents that work together and show you the plan before anything is saved.",
+    "figureAlt": "New agent on the Create tab: the Agent Designer’s chat on one side and the draft agent on the other",
+    "figureCaption": "New agent → Create. The draft fills in as you describe the agent.",
+    "phoneAlt": "New agent on a phone, with the Agent Designer’s chat"
+  },
+  "advanced": {
+    "title": "Set every option yourself",
+    "steps": [
+      "Open <strong>New agent</strong> and choose the <strong>Advanced</strong> tab.",
+      "Under <strong>Identity</strong>, give it a <strong>Name</strong> and a <strong>Short description</strong>, which is shown beside its name.",
+      "Under <strong>What it does</strong>, write its <strong>Instructions</strong>: what it is for and how it should go about it.",
+      "Under <strong>Model</strong>, choose how capable it should be.",
+      "Under <strong>Access</strong>, switch <strong>Shared with the team</strong> on for an agent your team can use in channels, or leave it off so only you can use it.",
+      "Under <strong>Tools and apps</strong>, switch off anything it should not use, then press <strong>Create agent</strong>. Your conversation with the new agent opens."
+    ],
+    "note": "Built-in tools start on unless you switch them off; connected apps and protected tools start off."
+  },
+  "hire": {
+    "advertising": "In the Agent Store, hire the Advertising Agent and open its conversation. Ask which clients your team can access with your UnlikeOtherAI sign-in. Select a client before asking about a campaign. Review the account, amount and dates before approving a change. If the outcome is unclear, ask the agent to check the campaign before trying again. Before deployment, check the saved creative and effective targeting. For Amazon, check the listing and bid. On Amazon and Microsoft the amount reserved for the schedule is local. Daily spending can exceed the average, and the provider has no verified lifetime cap. To upload an image or video, open the client’s assets from the approved request. Ask for your team’s alerts and the decisions in its audit log. The approval card links to the provider’s official budget policy. If the campaign changes during review, ask the agent to show the current version and make a new proposal. Ask the agent to find a draft country or language, edit campaign details or the cover image, or update saved copy for a particular language and platform.",
+    "title": "Hire an agent Nessie provides",
+    "intro": "Nessie provides agents made for one job. The first is the <strong>Sales Director</strong>: it finds work for the business and helps win it, following Nessie’s sales method. Hiring it adds it to your team as a shared agent that you own. You change its instructions, model and tools like those of any agent you made.",
+    "steps": [
+      "Use the team switcher to select the team the agent will work for.",
+      "Open <strong>Admin</strong> → <strong>Agent Store</strong>. A search for “sales” in the store shows the card too.",
+      "On the <strong>Sales Director</strong> card, press <strong>Hire</strong>. The agent’s page opens, with a <strong>Getting started</strong> list on its <strong>About</strong> tab.",
+      "Work down the list. Each row opens the place where that step is set."
+    ],
+    "doorway": "You can also start from a Clients channel. When nobody on a channel drafts or replies, its agent picker offers <strong>Or hire the Sales Director Nessie provides</strong>, and so does a website chat’s <strong>Who answers</strong> step. After the hire you come back to the channel with the Sales Director chosen. Pick its role and press <strong>Add agent</strong>.",
+    "rowsIntro": "What each row of <strong>Getting started</strong> means:",
+    "rows": [
+      "<strong>Add it to a project's conversation, so the team can give it work</strong> — your team gives the Sales Director its work in a project’s conversation. An organisation owner or admin adds it there.",
+      "<strong>Give it a role on a Clients channel</strong> — with a role on a channel it reads that channel, and with a role that drafts or replies it answers customers there. A manager of the channel gives the role. When the row says the role needs renewing, open the channel and renew it.",
+      "<strong>Let it run research</strong> — lets it research companies and markets. An organisation owner or admin allows it on the research service’s page. When research is not on for the team, the row says to turn it on first.",
+      "<strong>Connect your team’s client records</strong> — the team chooses where its client records are kept. Shown until that choice is made.",
+      "<strong>Let this agent read client records</strong> — switches on the tool that reads client records. An organisation owner or admin does it; the row opens the switch on the agent’s Access."
+    ],
+    "rowsAfter": "A row you cannot do yourself says who can, and has no link. When every row is done, the list is replaced by one line: <strong>Ready.</strong> <strong>Open its project conversation to give it work.</strong>",
+    "notes": [
+      "Until Nessie has published the sales method the Sales Director works from, its card says <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> It cannot be hired until then.",
+      "A team has one Sales Director. Once it is hired the card says <strong>In this team</strong> and opens it. If another agent in the team already has its name, rename that agent and hire again.",
+      "Hiring grants nothing beyond what its card lists. Research, client records and the rest of <strong>Getting started</strong> are granted by the people who always grant them.",
+      "It reads its sales method at the start of every task. If the method is withdrawn, it cannot start a task until it is published again.",
+      "An agent Nessie provides can come with sub-agents of its own. Its card says how many, and hiring it creates them all, already connected to it. You find them on its <strong>Sub-agents</strong> tab.",
+      "An agent can come with notes on getting started. When it does, your conversation with it opens as soon as you hire it, and it goes through them with you: what to connect, and which schedules to set up. It sets up a schedule only after you agree. Both notes stay in its documents as <strong>INSTALL.md</strong> and <strong>IMPORT.md</strong>."
+    ],
+    "access": {
+      "title": "What a hired agent asks for",
+      "intro": "Some agents Nessie provides need access beyond their own tools: to keep tickets on their project’s boards, read calendars as each person shares them, change calendar entries for the person who asks, use a browser, or read the email of the person who asks. Their card lists it under <strong>Hiring it also lets it:</strong> before you press <strong>Hire</strong>.",
+      "items": [
+        "<strong>Hire</strong> grants everything on the list that you may grant. Anyone who may change the agent may grant tickets on its project’s boards; the rest needs an organisation owner or admin.",
+        "What you may not grant is marked <strong>(a team owner or admin gives this)</strong>. The agent joins without it, and an owner or admin can switch it on later in <strong>Getting started</strong> on the agent’s <strong>About</strong> tab.",
+        "Each one has its own switch in <strong>Getting started</strong>, for whoever may grant it or take it away."
+      ],
+      "note": "The Sales Director asks for none of these."
+    }
+  },
+  "store": {
+    "title": "Find and share copies in the Agent Store",
+    "intro": "The Agent Store lets you add a copy of an agent someone has published or prepare one of your own agents for others to add. The copy has its own settings and access in the team that adds it.",
+    "install": {
+      "title": "Add an agent someone published",
+      "figureAlt": "An Agent Store listing with the Checks tab open and the Add to my team button visible.",
+      "figureCaption": "Open Checks to see when the listing was checked and whether Nessie staff reviewed it.",
+      "steps": [
+        "Switch to the team that needs the agent. Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Search by name or narrow the results with <strong>Who it is for</strong> and <strong>Category</strong>.",
+        "Open the listing and read <strong>What's inside</strong> for the exact instructions. Look at <strong>Checks</strong> to see what was checked and whether Nessie staff reviewed it.",
+        "Choose <strong>Add to my team</strong>. Set the name, model and <strong>Who can use it</strong>. Choose which optional material to include and which tools or connected apps it may use. The instructions are always included. You choose whether the copy is private or shared at this step.",
+        "Press <strong>Add agent</strong>. Open its <strong>About</strong> tab and look under <strong>From the Agent Store</strong> for connections or grants it still needs. If some of the memories you selected did not load, use <strong>Load the rest</strong>."
+      ],
+      "after": "The publisher’s credentials, history and grants stay with the original. Any included schedules arrive switched off. If <strong>See what changed</strong> appears, a newer version is listed. Your copy keeps its current version."
+    },
+    "publish": {
+      "title": "Publish a copy of your agent",
+      "steps": [
+        "Open an agent you manage and choose <strong>Publish to the Agent Store</strong>, or open <strong>Agent Store</strong> and choose <strong>Publish your agent</strong>.",
+        "Fill in the listing. Under <strong>Who can add it</strong>, choose <strong>Your team</strong> or <strong>Your organisation</strong>. An organisation owner or admin can also choose <strong>Public</strong> for signed-in members across this Nessie. Public listings need a review by Nessie staff.",
+        "Under <strong>What travels</strong>, choose the material you want to share, then choose <strong>Prepare for publishing</strong>. Both instruction documents are included. Choose only documents and learned material that your audience may read.",
+        "Read the prepared text. Edit or exclude anything the checks require you to fix. Where you are asked to decide, review the passage before approving it. Publish when the checks are complete, or send a public version for review."
+      ],
+      "after": "Return to <strong>Agent Store</strong> → <strong>Yours</strong> to continue a draft or check a submission. On a listed agent, open <strong>Manage</strong> to publish a new version or choose <strong>Withdraw from the store</strong>. Withdrawal stops new installs. Copies already added keep working. Built-in agents, temporary helpers, external product agents and agents that use a model on your own computer cannot be published."
+    }
+  },
+  "page": {
+    "portrait": "Select the pencil on an agent’s portrait to upload a picture or draw a new one in your team’s portrait style, or in another style for that one portrait. Preview it before saving. A new drawing is charged to the team.",
+    "title": "The agent’s page",
+    "intro": "Everything about one agent is on its page, in six tabs. A person who manages the agent edits in place, and each change saves as it is made; anybody else sees the same tabs read-only.",
+    "items": [
+      "<strong>About</strong> — anything that needs attention, its name and short description, its instructions, its model, and where it works. An agent hired from <strong>Provided by Nessie</strong> also shows <strong>Getting started</strong> here.",
+      "<strong>Skills</strong> — the skills that guide how it works.",
+      "<strong>To-dos</strong> — reusable checklists it works through, when to-dos are on.",
+      "<strong>Sub-agents</strong> — the agents it can hand work to.",
+      "<strong>Triggers</strong> — everything that wakes it: schedules, events, webhooks and manual starts. See <automations>triggers and automations</automations>.",
+      "<strong>Advanced</strong> — what you open rarely: its <strong>Documents</strong>, its <strong>Memories</strong>, its <strong>Access</strong> (what it may use and who may use it) and its <strong>Activity</strong> (conversations and runs that failed), then the to-dos switch and deleting it."
+    ],
+    "header": "At the top of the page, <strong>Open conversation</strong> is available for agents you can talk to directly. If you can view a shared agent but cannot edit it, use <strong>Create a copy you own</strong> to make your own copy. Under the name, on every tab, you can see what the agent is doing and who manages it. <strong>Stop</strong> appears while it works.",
+    "figureAlt": "An agent’s page on the About tab, with the row of tabs from About to Advanced",
+    "figureCaption": "An agent’s page. Each tab is one part of its setup.",
+    "assistantTitle": "Get help changing an agent",
+    "assistant": "On an agent you manage, open <strong>Assistant</strong> at the far right of the title bar, or from <strong>More page actions</strong> on a small screen. Select <strong>Design Assistant</strong>. Ask it to change the agent’s instructions, name, role, model or tools. You can switch to <strong>Help</strong> for written guidance or <strong>Assistant</strong> for general help with the page. On this device, the panel remembers whether it is open or closed and your Help or Assistant choice across all pages. Leaving a designer shows the general Assistant. Your conversation and unfinished message are kept. Design Assistant is available once the instructions have loaded, except on Skills and Memories."
+  },
+  "portraits": {
+    "title": "Choose how your agents look",
+    "intro": "Every agent gets a cute portrait, drawn in the style your team chooses. The character hints at the agent’s job, people get varied faces, hair and skin tones, and each agent keeps its own background colour.",
+    "steps": [
+      "Open <strong>Your settings</strong>, choose <strong>Appearance</strong>, then the <strong>Agent portraits</strong> tab.",
+      "Choose a style. It saves as you press it and applies to every portrait drawn from then on. For <strong>Completely Custom</strong>, describe the style in your own words.",
+      "To bring the agents you already have into the new style, choose <strong>Redraw</strong> under <strong>Existing portraits</strong>."
+    ],
+    "styles": [
+      "<strong>Friendly Professionals</strong> — illustrated human colleagues.",
+      "<strong>Photorealistic Professionals</strong> — colleagues who look like real people.",
+      "<strong>Woodland Guides</strong> — cut-paper woodland animals.",
+      "<strong>Retro Helpers</strong> — screen-printed robots.",
+      "<strong>Enchanted Desk</strong> — desk objects that come to life.",
+      "<strong>Little Nessies</strong> — little lake creatures.",
+      "<strong>Completely Custom</strong> — any style you describe."
+    ],
+    "notes": [
+      "Owners and admins choose the team’s style, and can set one style for every team in the organisation. Everyone else sees the style in use and whom to ask.",
+      "Agents from the Agent Store and the Sales Director come with a portrait already drawn in each style except Completely Custom, so their portrait costs nothing. Every other drawing is charged to your team.",
+      "A redraw keeps pictures people uploaded and portraits already in the style."
+    ]
+  },
+  "instructions": {
+    "title": "Tell it what to do",
+    "items": [
+      "<strong>Instructions</strong>, on the <strong>About</strong> tab, are where every run starts. Say what the agent is for, how it should work and when it should ask. They are saved as the agent’s <code>AGENTS.md</code> document. Preferences learned in conversation stay in memory. To change the agent’s standing instructions, edit them here.",
+      "Instructions can be as long as the work needs: the agent always reads them in full. When they are long, <strong>About</strong> says so, because shorter instructions leave more room for the work itself.",
+      "<strong>More options</strong> under the instructions holds <strong>Voice and manner</strong>: how the agent talks to people (pick a style such as <strong>Brief and direct</strong>, then edit the wording) and the voice it speaks in on a call. Its working style is kept in <code>personality.md</code>.",
+      "<strong>Advanced</strong> → <strong>Documents</strong> is the agent’s own document space. Put reference material there, and it reads it when it works. A document can be shared more narrowly than the agent.",
+      "If <strong>About</strong> shows <strong>Restore required instructions</strong>, someone archived a file the agent needs. The person who manages the agent can choose <strong>Restore required file</strong> to restore it with its saved history.",
+      "Keep secrets out of instructions and documents. Anyone who can read the agent’s documents can read them."
+    ]
+  },
+  "skills": {
+    "title": "Give it skills",
+    "intro": "A skill is a published set of instructions for one kind of job, such as Nessie’s sales method. The agent’s <strong>Skills</strong> tab lists the skills it may use, each with two switches.",
+    "items": [
+      "<strong>… can use this</strong>, with the agent’s name — the agent knows the skill exists and opens it when a task needs it.",
+      "<strong>Read it at the start of every task</strong> — the agent gets the skill’s main page at the start of every task. A skill can have more pages. The agent is told their names and reads a page only when the task needs it."
+    ],
+    "note": "So a skill read at the start of every task should hold what every task needs on its main page. If a skill set to be read at the start of every task is withdrawn, the agent cannot start a task until it is published again. If the main pages of these skills are together too long to fit beside the task, the agent reads the ones that did not fit before it starts work."
+  },
+  "access": {
+    "title": "Choose what it may use",
+    "intro": "Open the agent’s <strong>Advanced</strong> tab and choose <strong>Access</strong>. Each switch saves as you press it, and a section’s own switch turns the whole section on or off.",
+    "items": [
+      "<strong>Who may use it</strong> — whether the agent is private or shared with the team, and who owns it.",
+      "<strong>Tools and apps</strong> — Nessie’s own tools, such as web search, documents and tickets, and the apps your team has connected.",
+      "<strong>Coding sessions</strong> — separate permissions for reading and controlling sessions. Turning a permission on does not make an unsupported operation available.",
+      "<strong>Cloud browser</strong> — lets the agent use websites in the team’s browser. An organisation owner or admin switches it on. See <browsers>agents with browsers</browsers>.",
+      "<strong>Email</strong> — gives the agent an email address of its own.",
+      "<strong>Computers, apps and research</strong> links to where you grant access. Use a computer’s <strong>Agents</strong> tab, an app’s <strong>Agents with access</strong>, or the research service’s page. To let the agent use an account you connected, follow the link to <strong>Connected accounts</strong> and manage access on the account itself.",
+      "<strong>Clients channels</strong> — every Clients channel the agent is on in this team: its kind, the agent’s role there, whether the agent has instructions for it, and for a website chat the folders it answers from and today’s automatic replies. Each row opens the channel’s page, where the role and instructions are changed. The section also says: “When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
+    ],
+    "check": "If you have UnlikeOtherAI system administrator access, <strong>Tools and apps</strong> offers <strong>Check access</strong> to see what the agent can reach and why.",
+    "protected": "Cloud browser, project and other protected tools are for an organisation owner or admin to grant.",
+    "figureAlt": "An agent’s Access, opened from Advanced, with switches for its tools and connected apps",
+    "figureCaption": "Access: each switch saves as you press it."
+  },
+  "email": {
+    "title": "Its email address",
+    "steps": [
+      "Every agent has its own address. Open the agent’s <strong>Advanced</strong> tab, choose <strong>Access</strong> and go to <strong>Email</strong> to see it and the name it sends as: the agent’s name and your team’s.",
+      "Switch on <strong>Receive email</strong>. People in your team can then email it. Jev checks every message first and holds anything that tries to take over the agent in <strong>Quarantine</strong>.",
+      "Under <strong>When an email arrives</strong>, write what it should do with its mail, for example open a ticket for each Sentry alert, and press <strong>Save instructions</strong>. Without instructions it keeps mail in its inbox and does nothing with it.",
+      "To let someone outside the team email it, add them to <strong>Allowed senders</strong>: an address, or @ and a domain for everyone there. People it emails after you press <strong>Send</strong> are added for you. Mail from <strong>Blocked senders</strong> goes straight to <strong>Spam</strong>.",
+      "Switch on <strong>Can write emails for you to send</strong> if it should write emails. You press <strong>Send</strong> on each one.",
+      "Switch on <strong>Email me what it sends</strong> to get the emails it sends to the people who ask for them, such as a weekly report. Each person switches it on and off for themselves. A team owner or admin first allows the agent to send them, and an email that mentions something one of its readers may not see waits for the agent’s owner to press <strong>Send</strong>.",
+      "<strong>Open inbox</strong> to read its mail and whole threads. You can’t write from there; ask the agent instead. Mail in <strong>Spam</strong> or <strong>Quarantine</strong> is deleted after seven days. <strong>Restore to Inbox</strong> or <strong>Release to Inbox</strong> brings a message back, and <strong>Block sender</strong> stops someone for good."
+    ],
+    "note": "Email depends on how your Nessie is set up. Where it is not, Access says <strong>Email is not available here yet.</strong>"
+  },
+  "phone": {
+    "title": "Its voice on the phone",
+    "text": "<strong>About</strong> → <strong>Model</strong> → <strong>More options</strong> → <strong>Telephone voice</strong> chooses the model and voice the agent speaks with on a phone call. The team’s phone numbers themselves are set up in Clients; see <crm>phone numbers and customer channels</crm>. On guest calls, the agent greets the caller without using its private instructions."
+  },
+  "model": {
+    "title": "Choose its model",
+    "steps": [
+      "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
+      "Under <strong>How capable should it be?</strong>, pick a level, from <strong>Low</strong> to <strong>Ultra</strong>. Each shows the model it runs on and roughly how many replies or longer tasks a number of credits buys; a higher level costs more for the same work. A level you may not choose is greyed out and says why; see <levelAccess>Who can choose a level</levelAccess>.",
+      "Under <strong>Thinking</strong>, keep <strong>Standard</strong>, or choose <strong>Quick</strong> for faster replies or <strong>Deep</strong> for more careful ones; see <thinking>Thinking</thinking>.",
+      "Open <strong>More options</strong> to run the agent on one of your own models instead, to set <strong>Effort</strong> (how hard the model thinks) on your own model, and for <strong>Working context</strong>, which can let the agent decide what to keep in mind on long tasks."
+    ],
+    "notes": [
+      "You pick a level, never a model by name. The people who run Nessie choose the model behind each level and how much it thinks. When they change it, your agent uses the new model from its next run.",
+      "Claude may still think at the lowest reasoning effort setting.",
+      "The model behind a level can also depend on where your team’s models run; see <residency>Where models run</residency>. When your team runs in one region, the line under the level says so, for example “Processed in the European Union.”",
+      "To run an agent on an AI plan you already pay for, link it in <strong>Connected accounts</strong>. An agent can also run on a model on your own computer; see <localModels>AI models on your own computers</localModels>.",
+      "If no model is set up for the place where your team’s models run, the model field says so and names the place. Choose one of your own models, or ask an owner or admin to choose another place.",
+      "To run it on a model you host, with Ollama or another model server on your own computer or local network, see <localModels>AI models on your own computers</localModels>. Local models never fall back to a cloud provider."
+    ],
+    "thinking": {
+      "title": "Thinking",
+      "intro": "Thinking sets how long the agent’s model thinks before each step. Each level is set up to think a certain amount, and Thinking makes the agent quicker or more careful than that. It appears under the model field while the agent is on a level.",
+      "words": [
+        "<strong>Quick</strong> — thinks less before each step. Replies arrive sooner.",
+        "<strong>Standard</strong> — the amount of thinking the level is set up for. Every agent starts here.",
+        "<strong>Deep</strong> — thinks longer before each step. Replies are slower, and a run usually uses 10–30% more credits. Where Deep runs at the model’s highest setting, the field adds that a long task can take 30 minutes or more."
+      ],
+      "notes": [
+        "A choice the level does not offer is greyed out, and the line under it says so.",
+        "The people who run Nessie decide what Standard and Deep mean on each level. Your choice keeps its meaning when you move the agent to another level.",
+        "If a level stops offering the agent’s choice, the agent uses Standard, and its model field says so.",
+        "Quick or Deep shows beside the level on the agent’s <strong>About</strong> tab and in a channel’s agent drawer, for example <strong>High · Deep thinking</strong>. Standard adds nothing.",
+        "On one of your own models there is no Thinking control: <strong>More options</strong> keeps <strong>Effort</strong>, on the provider’s own scale."
+      ]
+    },
+    "residency": {
+      "title": "Where models run",
+      "intro": "Owners and admins choose where requests to the organisation’s models are processed. Every agent on a level then runs only on models processed there. This is about processing: it does not change where Nessie stores your data.",
+      "steps": [
+        "Open <strong>Admin</strong> → <strong>AI models</strong>.",
+        "Under <strong>Where models run</strong>, pick <strong>Anywhere</strong>, <strong>United States only</strong> or <strong>European Union only</strong>. Each card shows its price and the models its levels run on.",
+        "Read the dialog. It lists what changes: where requests are processed, the price, and any level that runs on a different model there. Confirm with the button that names the place, such as <strong>Use European Union only</strong>.",
+        "To make every team run in this place with the organisation’s level settings, switch on <strong>Require these settings for every team</strong>. With it off, the place is only a default, and each team can choose its own.",
+        "To choose for one team while the switch is off, switch to that team. Under <strong>Where models run for</strong> and the team’s name, pick <strong>Follow the organisation</strong> or one of the three places, and confirm. The team’s own owners and admins can do this too."
+      ],
+      "words": [
+        "<strong>Anywhere</strong> — each provider processes a request in whichever of its regions it chooses. <strong>Standard price</strong>. An organisation that has chosen nothing uses this.",
+        "<strong>United States only</strong> — every request is processed in the United States. <strong>10% more</strong>.",
+        "<strong>European Union only</strong> — every request is processed in the European Union. <strong>10% more</strong>.",
+        "<strong>Follow the organisation</strong> — the team uses the organisation’s place and changes when the organisation changes it.",
+        "<strong>Not available</strong> — no models are set up for that place on this Nessie, so it cannot be picked. Ask the people who run your Nessie."
+      ],
+      "notes": [
+        "A team that runs in one region costs 10% more than Anywhere. The model providers charge this for processing in one region. It goes to them, not to Nessie.",
+        "While the switch is off, a team can choose any place, including Anywhere when the organisation chose a region. A team that has not chosen follows the organisation.",
+        "Turning the switch on moves every team to the organisation’s place; the dialog says how many teams move. Turning it off again gives each team back the place it chose before.",
+        "Each agent changes on its next run. Runs in progress finish where they started. Agents on a person’s own model are not affected.",
+        "A level can run on a different model in one place than in another, because a model is offered only where its provider can process it. <strong>Levels people choose from</strong> on the same page shows what each level runs on for the team.",
+        "Anywhere does not include China: Nessie offers no models from Chinese providers.",
+        "Everyone else sees on <strong>Admin</strong> → <strong>AI models</strong> where their team’s models run, who decided it, its price and whom to ask. The team’s page shows it too, under <strong>Overrides</strong>.",
+        "The choice covers the models your organisation pays for. A model on a person’s own computer stays available to them; <strong>AI on people’s own computers</strong> on the same page allows or stops that setup."
+      ]
+    },
+    "levelAccess": {
+      "title": "Who can choose a level",
+      "intro": "Owners and admins decide, level by level, who may choose that level for an agent.",
+      "words": [
+        "<strong>Everyone</strong> — any member who may change the agent’s model. Every level starts here.",
+        "<strong>Admins only</strong> — only admins: the organisation’s owners and admins, and the owners and admins of the agent’s team.",
+        "<strong>No one</strong> — the level is not offered in the model field."
+      ],
+      "steps": [
+        "Open <strong>Admin</strong> → <strong>AI models</strong> and go to <strong>Levels people choose from</strong>.",
+        "At the end of a level’s row, choose <strong>Everyone</strong>, <strong>Admins only</strong> or <strong>No one</strong>. The <strong>Organisation</strong> column covers every team; the column under the team’s name covers only that team. The team’s own owners and admins can change the team’s column.",
+        "If agents are on a level you set to <strong>No one</strong>, a dialog says how many and which level they will run on. Confirm with <strong>Stop offering</strong> and the level’s name."
+      ],
+      "notes": [
+        "A team can make a level stricter than the organisation, never looser. Its list starts with <strong>Same as the organisation</strong>.",
+        "With <strong>Require these settings for every team</strong> on, every team uses the organisation’s settings, and each level has one choice.",
+        "An agent already on a level that becomes <strong>Admins only</strong> keeps it. Someone who is not an admin can keep it or move the agent to another level, but cannot move an agent onto it.",
+        "An agent on a level that becomes <strong>No one</strong> runs on the nearest level below that is still offered, or the lowest one above, from its next run. It keeps the level as its saved choice and goes back to it if the level is offered again.",
+        "At least one level must stay available.",
+        "This decides who can choose a level for an agent. It does not decide who can talk to an agent.",
+        "Everyone else sees on the same page which levels only admins can choose and which are not offered."
+      ]
+    },
+    "computer": {
+      "title": "Run it on Codex or Claude Code on your computer",
+      "intro": "If Codex or Claude Code is installed and signed in on a computer you paired with Nessie, your agent can answer with it. Your agent keeps its instructions, tools and conversations in Nessie; the program on your computer writes each reply, using your own OpenAI or Anthropic plan.",
+      "before": "Before you start: install Nessie Computer on that computer and connect it to this team (see <computers>Nessie Computer</computers>), and sign in to Codex or Claude Code there. Nessie Computer offers each signed-in program to the team by itself; its switch in the AI tab is on unless you turned it off.",
+      "steps": [
+        "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
+        "Under <strong>Your computers</strong>, choose <strong>Codex on</strong> or <strong>Claude Code on</strong> followed by the computer’s name.",
+        "Read the note under the field: it says that prompts and replies go to OpenAI or Anthropic under your plan. Save."
+      ],
+      "wordsIntro": "When the program cannot answer, the agent’s model field, the computer’s <strong>AI that runs on this computer</strong> and the conversation say why:",
+      "words": [
+        "<strong>Turned off on</strong> the computer: you switched the program off in Nessie Computer’s AI tab there. Switch it on again.",
+        "<strong>Signed out</strong>: run <code>codex</code> or <code>claude</code> on that computer and sign in.",
+        "<strong>Not on</strong> the computer: the program or the account you added is gone. Install it and sign in.",
+        "<strong>Offline</strong> or <strong>Paused</strong>: Nessie Computer is not running there, or you paused it."
+      ],
+      "notes": [
+        "Prompts and replies do not stay on your computer: they go to OpenAI (Codex) or Anthropic (Claude Code) under your own plan. Nessie adds no inference fee and uses no team credits for them.",
+        "Only the computer’s owner can choose it, for their own agents. On a team agent, teammates can talk to the agent on your computer only while you share that computer with everyone in the team.",
+        "The program never runs tools itself. It proposes them, and Nessie runs them with the agent’s own permissions, as with any other model.",
+        "You are not asked for a context window: the program manages its own."
+      ]
+    }
+  },
+  "sharing": {
+    "title": "Who can use it and who can change it",
+    "items": [
+      "<strong>Private</strong> — only you can see and message the agent, and it works only in your private conversation with it.",
+      "<strong>Shared</strong> — the agent can work in shared channels. People who can see those channels can find it; people who can post there can address it. Add it to a channel from the channel’s <strong>Details</strong> → <strong>Agents</strong>.",
+      "Whether an agent is private or shared is chosen when it is created and cannot be changed afterwards."
+    ],
+    "ownershipIntro": "Open <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may change it</strong> to see who manages the agent:",
+    "ownership": [
+      "<strong>Owned by you</strong> means you can change the agent. Organisation owners and admins can also change a shared agent that you own.",
+      "<strong>Transfer ownership to team</strong> — everyone who can reach the agent through a channel can then edit its instructions, model, tools and limits. It shows as <strong>Team-owned</strong>.",
+      "<strong>Take ownership</strong> — makes a team-owned agent yours again, so that only you and organisation owners and admins can edit it."
+    ],
+    "store": "To give others a copy, <store>publish it in the Agent Store</store>. To keep an agent as a file, open <strong>Advanced</strong> and choose <strong>Download as a package</strong>. The package can include its sub-agents, instructions, settings, documents, checklists, skills and pictures. Conversations, memories, customer records, logins and keys stay out of the package.",
+    "figureAlt": "An agent’s Access, opened from Advanced: who may use it, who may change it, and the Transfer ownership to team button",
+    "figureCaption": "Access: who may use the agent and who may change it."
+  },
+  "supervision": {
+    "title": "Choose which agents a supervised member can use",
+    "items": [
+      "Team admins can open <strong>Admin</strong> → <strong>People</strong> → <strong>Members</strong> in the member’s team and select the person. Under <strong>Agents they may use</strong>, tick the agents they may talk to. Leave every box clear to allow all agents they can otherwise use. Their Personal Assistant stays available. See <memberRules>guidance, hours and allowed agents</memberRules>.",
+      "Where a conversation falls under supervision, the member sees <strong>Admins of this team can read this conversation.</strong> Admins have read-only access through <strong>Read conversations</strong> on the member’s page. The member’s own Personal Assistant conversations stay private. See <supervision>how supervision works</supervision>."
+    ]
+  },
+  "memories": {
+    "title": "What it remembers",
+    "intro": "Agents learn as they work: how you like to be addressed, the steps of a job they did well, facts about your work. <strong>Advanced</strong> → <strong>Memories</strong> shows what an agent has learned.",
+    "items": [
+      "<strong>Yours</strong> holds how you like to be treated and what the agent learned with you. <strong>Shared with the team</strong> holds what it keeps for everyone.",
+      "Something you mention about yourself in passing, such as a diet, the hours you are away or a spending limit, is remembered separately from the task you were asking about. The agent then keeps it in mind when you ask about something else, and only when it is you who asks.",
+      "Select a memory to see where it was learned. For a learned memory, <strong>Correct</strong> usually saves a draft while the current version stays in use. A correction to an unverified local procedure needs checking again. For a memory you explicitly asked the agent to save, <strong>Update memory</strong> replaces the saved version.",
+      "Switch off <strong>Keep memories for this agent</strong> to stop it learning reusable procedures and using the memory service. You can still read or forget existing memories. <strong>Saved memories</strong> you asked it to keep stay available when learned memory is off or disconnected.",
+      "When you tell an agent that something it learned has changed, such as a new process or a new value, it keeps the new version and stops using the old one. To see how something used to be, ask the agent; it can list the earlier versions with the dates they changed."
+    ],
+    "note": "You only see memories learned in places you can open. Use Forget to remove every version for everyone it was kept for. Messages already sent in conversations stay there.",
+    "figureAlt": "An agent’s Memories, opened from Advanced: the Keep memories for this agent switch, and the Yours and Shared with the team lists",
+    "figureCaption": "Memories: read, correct or forget what the agent learned."
+  },
+  "specialists": {
+    "title": "Give it sub-agents",
+    "intro": "An agent can hand parts of a job to other agents, called its sub-agents: a researcher, a reviewer, a writer. Each sub-agent is an ordinary agent with its own model level, instructions and access.",
+    "steps": [
+      "Open the agent’s <strong>Sub-agents</strong> tab.",
+      "For a ready-made one, press <strong>Add Researcher</strong>. Nessie creates it and connects it. The Researcher looks things up on the web and reports back to the agent, on the cheapest level you may choose.",
+      "To use an agent you already have, press <strong>Add sub-agent</strong>, or <strong>Use an agent you already have</strong> the first time. Pick it under <strong>Agent</strong>, say under <strong>What it does for this agent</strong> when to hand it work and what it should send back, and press <strong>Add this agent</strong>.",
+      "Later, press <strong>Edit</strong> to change what a sub-agent does or to switch off <strong>This agent may hand it work</strong>, or <strong>Remove</strong> to stop handing it work. Removing keeps the agent itself."
+    ],
+    "notes": [
+      "You can also just ask. Tell an agent to use a sub-agent or a cheaper helper for a job, and it adds the Researcher to its own team, or makes a sub-agent for another job you describe. It does this only for somebody who may edit it.",
+      "The Agent Designer can design the whole team with you in its conversation, and shows the diagram before saving it.",
+      "The Researcher starts with web search and page reading. To let it use a browser or deep research, grant them on its <strong>Advanced</strong> → <strong>Access</strong> page.",
+      "An agent never lends its own access. Each sub-agent works with its own setup and the access of the person who asked.",
+      "The chart shows who hands work to whom. Under it, the agent’s own sub-agents come first, each with what it does and its level.",
+      "For a single job, an agent may also start a temporary helper. Helpers appear under <strong>Advanced</strong> → <strong>Activity</strong> → <strong>Helpers it started</strong> and are never saved to the team.",
+      "When a job is running, choose it under <strong>Show</strong> to see its branches; <strong>Stop job</strong> stops it."
+    ],
+    "figureAlt": "An agent’s Sub-agents tab: a chart with the agent at the top and the sub-agents it hands work to below it",
+    "figureCaption": "Sub-agents: the chart shows who hands work to whom."
+  },
+  "delete": {
+    "title": "Delete an agent",
+    "text": "Open <strong>Admin</strong> → <strong>Agents</strong> in the agent’s team. You can delete your own agents; organisation owners and admins can also delete shared agents. Use the row’s delete button, or open the agent → <strong>Advanced</strong> → <strong>Delete this agent</strong>. The confirmation offers <strong>Download ZIP</strong> so you can keep its documents first. The ZIP includes uploaded files, document text, spreadsheets and folders, up to 500 items and 60 MiB of file content. A failed download leaves the agent and its documents in place. Choose <strong>Delete agent</strong> to remove the agent and its document folders, delete its triggers and cancel current runs. Past messages and references remain under <strong>Retired Agent</strong>."
+  },
+  "words": {
+    "title": "What the words mean",
+    "items": [
+      "<strong>Provided by Nessie</strong> — on an agent: a built-in agent. You can read its page, but its setup changes only when Nessie is updated. In the Agent Store: the shelf of agents your team can hire, which then become your team’s own.",
+      "<strong>Private</strong> / <strong>Shared</strong> — who can see and use the agent.",
+      "<strong>Owned by you</strong> / <strong>Team-owned</strong> — who can change it.",
+      "<strong>Helper</strong> — a temporary agent another agent started for part of its work.",
+      "<strong>Needs attention</strong> — on the About tab: something stops the agent working as it should, such as a model that is no longer offered or a trigger that stopped. It links to the fix."
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "An agent belongs to one team. Other teams in your organisation never see it, its conversations or its documents.",
+      "Nobody else sees your private agents, organisation owners and admins included.",
+      "Every email an agent writes waits for a person to press <strong>Send</strong>.",
+      "To talk to agents, steer their work and answer what they ask, see <conversations>working with an agent</conversations>.",
+      "A connected app such as ChatGPT or Claude can change an agent for you once you allow <strong>Create and change agents</strong>; see <connectAgents>Change an agent from a connected app</connectAgents>."
+    ]
+  }
+}

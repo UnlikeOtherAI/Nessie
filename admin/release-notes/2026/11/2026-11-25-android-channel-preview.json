@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Channels on Android",
+  "changes": [
+    "In the Android phone preview, open Channels, read and reply to conversations, and use Back to return to the same menu.",
+    "Tap the team icon to switch teams or respond to an invitation in the Android team picker.",
+    "Menu group headings use uppercase, and icons and chat controls follow your chosen theme."
+  ]
+}

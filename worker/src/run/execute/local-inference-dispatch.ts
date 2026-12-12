@@ -1,27 +1,52 @@
+import { reserveLocalInferenceUsage, settleLocalInferenceUsage } from './local-inference-accounting.js'
+import { BoardResearchInputAuthoritySchema, LocalInferenceResultSchema, type BoardResearchInputAuthority } from '@nessie/schemas'
+import { openLocalInferenceAttempt } from '@nessie/runtime'
+import { lockRootInferenceReservationInTransaction } from '@nessie/team-admin'
+import { currentContextSourceReceipt } from './context-source-authority.js'
+import {
+  personalInferenceRequestAuthority, reservePersonalInferenceAttempt, retainPersonalInferenceAttemptUnknown,
+} from './personal-inference-attempt.js'
+import { decodeReceipt } from './local-inference-dispatch-receipt.js'
+import { LocalInferenceDispatchError, localInferenceExpiryError,
+  localInferenceRecipientError } from './local-inference-dispatch-error.js'
+export { recoverCompletedLocalInferenceResult } from './local-inference-dispatch-receipt.js'
+export { LocalInferenceDispatchError, localInferenceExpiryError } from './local-inference-dispatch-error.js'
 import { createHash } from 'node:crypto'
-import { setTimeout as delay } from 'node:timers/promises'
 
 import {
   assertLocalInferenceSerializedSize,
-  LOCAL_INFERENCE_MAX_REQUEST_BYTES,
-  LocalInferenceAttemptRequestSchema,
-  LocalInferenceResultSchema,
+  LOCAL_INFERENCE_MAX_REQUEST_BYTES, LocalInferenceAttemptRequestSchema,
   type LocalInferenceAttemptRequest,
+  type LocalInferenceReasoningEffort,
 } from '@nessie/schemas'
-import { openLocalInferenceAttempt, sealLocalInferenceAttempt, type InferenceResult, type ToolSchemaDescriptor } from '@nessie/runtime'
+import {
+  inspectLocalInferenceAttemptLifecycle, lockLocalInferenceRun, notifyLocalInferenceAttempt,
+  sealLocalInferenceAttempt, type InferenceResult, type ToolSchemaDescriptor,
+} from '@nessie/runtime'
 
 import {
-  resolveLocalInferenceReceiptBinding, resolveRunLocalInferenceBinding, type RunLocalInferenceBinding,
+  resolveRunLocalInferenceBinding, type RunLocalInferenceBinding,
 } from './local-inference-binding.js'
-import { openProvenancedProviderInput, type ProviderInputFinalization } from './provenanced-provider-input.js'
+import { openProvenancedProviderInput, retainPersonalProviderInputAuthority, retainBoardResearchProviderInputAuthority,
+  type ProviderInputFinalization } from './provenanced-provider-input.js'
 import { authorizeLocalInferenceRecipient } from './local-inference-recipient.js'
+import { localInferenceMessages } from './local-inference-messages.js'
+import { watchLocalInferenceAttempt, type LocalInferenceAttemptWatch } from './local-inference-attempt-watch.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { localCliFrameError, localCliReasoningEffort } from './local-cli-engine.js'
+import { RunDrainedError } from '../loop-resume.js'
+import { WorkIdleError } from '../work-idle.js'
 
-export class LocalInferenceDispatchError extends Error {
-  override readonly name = 'LocalInferenceDispatchError'
-}
+/** How long a computer has to take a request up: past it nobody is there, which is not slowness. */
+export const LOCAL_PICKUP_DEADLINE_MS = 5 * 60_000
 
-const FIVE_MINUTES = 5 * 60_000
+/**
+ * The deadline signed into an attempt. The host and the API both enforce it
+ * and the protocol has no way to extend it, so it is no longer a generation
+ * limit, only a backstop no working model meets: the worker ends an attempt
+ * itself, at pickup or at the idle limit (`WORK_IDLE_LIMIT_MS`).
+ */
+export const LOCAL_ATTEMPT_BACKSTOP_MS = 24 * 60 * 60_000
 
 const canonicalJson = (value: unknown): string => {
   if (value === null || typeof value !== 'object') return JSON.stringify(value)
@@ -55,21 +80,23 @@ export const localInferenceFrameEvent = (
   const parsed = event !== null && typeof event === 'object' && !Array.isArray(event)
     ? event as Record<string, unknown>
     : null
-  const text = parsed?.type === 'output_text.delta' && typeof parsed.text === 'string'
-    ? parsed.text
-    : undefined
+  // A delta may be empty: the host always sends the stream's final frame,
+  // with whatever text is left, so a watcher learns where the stream ended
+  // (executor local-inference-frames.ts). An empty one is a no-op here, not an
+  // invalid frame; rejecting it failed every local run the moment it finished.
+  const isText = parsed?.type === 'output_text.delta' && typeof parsed.text === 'string'
   // The host's own thinking frames, in the same vocabulary every cloud
   // connector emits, so the thought log needs no local special case.
-  const reasoning = parsed?.type === 'reasoning_text.delta' && typeof parsed.text === 'string'
-    ? parsed.text
-    : undefined
+  const isReasoning = parsed?.type === 'reasoning_text.delta' && typeof parsed.text === 'string'
   const error = parsed?.type === 'response.error' && typeof parsed.message === 'string'
     && parsed.message.length > 0 && parsed.message.length <= 200
     ? parsed.message
     : undefined
-  if (!text && !reasoning && !error) {
+  if (!isText && !isReasoning && !error) {
     throw new LocalInferenceDispatchError('The local inference stream frame was invalid.')
   }
+  const text = isText ? String(parsed.text) : ''
+  const reasoning = isReasoning ? String(parsed.text) : ''
   return {
     ...(text ? { text } : {}),
     ...(reasoning ? { reasoning } : {}),
@@ -77,61 +104,40 @@ export const localInferenceFrameEvent = (
   }
 }
 
-const decodeReceipt = (
-  keyRing: NonNullable<ExecutionDependencies['atRestEncryptionKeyRing']>,
-  binding: RunLocalInferenceBinding, invocationId: string, encryptedResult: Uint8Array,
-): InferenceResult => {
-  const result = LocalInferenceResultSchema.parse(openLocalInferenceAttempt(keyRing, encryptedResult))
-  if (result.remoteHost !== null || result.remoteModel !== null || result.modelDigest !== binding.manifestDigest) {
-    throw new LocalInferenceDispatchError('The local host reported an unpinned model.')
+/**
+ * The sealed request a host receives, without its deadline or claim fence. A
+ * Claude Code or Codex engine (`binding.cli`) has no per-call output cap,
+ * takes no inference source and only text, and is told its effort on every
+ * turn; it ignores thinking (executor docs/local-cli-engines.md §3).
+ */
+export const localInferenceRequestIdentity = (input: {
+  binding: RunLocalInferenceBinding
+  maxOutputTokens?: number
+  messages: LocalInferenceAttemptRequest['messages']
+  reasoningEffort?: LocalInferenceReasoningEffort
+  runId: string
+  thinking: boolean
+  tools: ToolSchemaDescriptor[]
+}) => {
+  const personal = input.binding.personalInference
+  const cli = input.binding.cli
+  if (cli && input.messages.some((message) => message.content !== null && typeof message.content !== 'string')) {
+    throw new LocalInferenceDispatchError('unsupported_capability')
   }
-  if (result.finishReason === 'error') throw new LocalInferenceDispatchError('The local inference host reported an error.')
+  const cliEffort = cli ? localCliReasoningEffort(input.reasoningEffort) : undefined
   return {
-    finishReason: result.finishReason,
-    invocations: [{
-      invocationId, latencyMs: 0, model: binding.modelName, operationType: 'chat',
-      provider: 'openai-compatible', requestId: invocationId,
-      usage: {
-        ...(result.usage.inputTokens === null ? {} : { inputTokens: result.usage.inputTokens }),
-        ...(result.usage.outputTokens === null ? {} : { outputTokens: result.usage.outputTokens }),
-      },
-    }],
-    model: binding.modelName, outputText: result.content ?? '', provider: 'openai-compatible',
-    ...(result.reasoning ? { reasoningText: result.reasoning } : {}),
-    requestId: invocationId, toolCalls: result.toolCalls,
+    ...(personal ? personalInferenceRequestAuthority(personal, input.runId) : {}),
+    bindingId: input.binding.bindingId,
+    bindingRevision: input.binding.revision,
+    hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
+    ...(personal || cli || input.maxOutputTokens === undefined ? {} : { maxOutputTokens: input.maxOutputTokens }),
+    messages: input.messages, modelDigest: input.binding.manifestDigest,
+    modelName: input.binding.modelName, numCtx: input.binding.numCtx, protocolVersion: 1 as const,
+    runId: input.runId, ...(input.thinking && !cli ? { thinking: true } : {}),
+    ...(cli ? cliEffort ? { reasoningEffort: cliEffort } : {}
+      : (personal || input.thinking) && input.reasoningEffort ? { reasoningEffort: input.reasoningEffort } : {}),
+    tools: input.tools,
   }
-}
-
-/** Recovery never creates a request, re-pins a host or relaxes recipient authority. */
-export const recoverCompletedLocalInferenceResult = async (input: {
-  binding: RunLocalInferenceBinding; deps: ExecutionDependencies; context: RunContext;
-}): Promise<InferenceResult | null> => {
-  const keyRing = input.deps.atRestEncryptionKeyRing
-  if (!keyRing) return null
-  const current = await resolveLocalInferenceReceiptBinding(input.deps, input.context)
-  if (current.kind !== 'local' || current.binding.bindingId !== input.binding.bindingId
-    || current.binding.hostId !== input.binding.hostId || current.binding.revision !== input.binding.revision
-    || current.binding.manifestDigest !== input.binding.manifestDigest
-    || current.binding.modelName !== input.binding.modelName || current.binding.numCtx !== input.binding.numCtx
-    || !await authorizeLocalInferenceRecipient(input.deps, input.context)) return null
-  const attempts = await input.deps.prisma.localInferenceAttempt.findMany({
-    where: { runId: input.context.run.id }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: 33,
-  })
-  if (attempts.length === 0 || attempts.length > 32) return null
-  let final: InferenceResult | null = null
-  for (const attempt of attempts) {
-    if (final || attempt.state !== 'completed' || !attempt.encryptedRequest || !attempt.encryptedResult) return null
-    const request = LocalInferenceAttemptRequestSchema.parse(openLocalInferenceAttempt(
-      keyRing, attempt.encryptedRequest,
-    ))
-    if (request.runId !== input.context.run.id || request.bindingId !== input.binding.bindingId
-      || request.hostId !== input.binding.hostId || request.hostEpoch !== input.binding.hostEpoch
-      || request.bindingRevision !== input.binding.revision || request.modelDigest !== input.binding.manifestDigest
-      || request.modelName !== input.binding.modelName || request.numCtx !== input.binding.numCtx) return null
-    const result = decodeReceipt(keyRing, input.binding, attempt.invocationId, attempt.encryptedResult)
-    if (result.toolCalls.length === 0) final = result
-  }
-  return final
 }
 
 /**
@@ -142,6 +148,8 @@ export const recoverCompletedLocalInferenceResult = async (input: {
 export const dispatchLocalInference = async (input: {
   binding: RunLocalInferenceBinding
   deps: ExecutionDependencies
+  /** Once a host has taken the attempt, how long it may show no sign of life (`WORK_IDLE_LIMIT_MS`). */
+  idleLimitMs: number
   maxOutputTokens?: number
   providerInput: ProviderInputFinalization
   runFence: string
@@ -151,23 +159,37 @@ export const dispatchLocalInference = async (input: {
   onTextDelta?: (text: string) => Promise<void>
   /** Ask the host for the model's separate thinking (a live, shown turn). */
   thinking: boolean
+  /** How hard to think on that turn, in the vocabulary OpenAI-compatible servers accept. */
+  reasoningEffort?: LocalInferenceReasoningEffort
   tools: ToolSchemaDescriptor[]
 }): Promise<InferenceResult> => {
   // A provider input reaches the delivery store only after every ordered
   // component has a distinct source-adapter token. This stays before every
   // database read/write so an omitted adapter leaks neither an attempt nor a
   // frame byte.
-  const messages = input.providerInput.kind === 'ready'
+  const admittedMessages = input.providerInput.kind === 'ready'
     ? openProvenancedProviderInput(input.providerInput.providerInput)
     : null
-  if (!messages) {
+  if (!admittedMessages) {
     throw new LocalInferenceDispatchError('unclassified_input')
   }
+  const messages = localInferenceMessages(admittedMessages)
   const atRestEncryptionKeyRing = input.deps.atRestEncryptionKeyRing
   if (!atRestEncryptionKeyRing) {
     throw new LocalInferenceDispatchError('Local inference secure storage is unavailable.')
   }
-  const current = await resolveRunLocalInferenceBinding(input.deps, input.context)
+  // How the waiting dispatch hears about its attempt; the worker supplies both.
+  const { localInferenceFrames: frames, pgListener: listener } = input.deps
+  if (!frames || !listener) {
+    throw new LocalInferenceDispatchError('Local inference delivery is unavailable in this process.')
+  }
+  // Independent live checks run together so their identical UOA entitlement
+  // reads can share the existing in-flight request. Both must settle before
+  // any attempt is persisted; no decision survives this admission boundary.
+  const [current, recipient] = await Promise.all([
+    resolveRunLocalInferenceBinding(input.deps, input.context),
+    authorizeLocalInferenceRecipient(input.deps, input.context),
+  ])
   // This re-resolves the binding, host and live entitlement immediately before
   // persistence; its owner/custodian equality check is the recipient check,
   // not a fact trusted from the earlier run admission.
@@ -178,21 +200,22 @@ export const dispatchLocalInference = async (input: {
     || current.binding.manifestDigest !== input.binding.manifestDigest
     || current.binding.modelName !== input.binding.modelName
     || current.binding.numCtx !== input.binding.numCtx
+    || current.binding.hostId !== input.binding.hostId
   ) throw new LocalInferenceDispatchError('The selected local host needs repair.')
-  if (!(await authorizeLocalInferenceRecipient(input.deps, input.context))) {
-    throw new LocalInferenceDispatchError('source_not_allowed')
+  if (!recipient.allowed) {
+    // The durable trace of which check refused; it names no source and no person.
+    console.warn(JSON.stringify({ event: 'local_inference.recipient_refused', reason: recipient.reason,
+      runId: input.context.run.id }))
+    throw localInferenceRecipientError(recipient.reason)
   }
 
-  const proposedDeadline = new Date(Date.now() + FIVE_MINUTES)
-  const requestIdentity = {
-    bindingId: input.binding.bindingId,
-    bindingRevision: input.binding.revision,
-    hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
-    ...(input.maxOutputTokens === undefined ? {} : { maxOutputTokens: input.maxOutputTokens }),
-    messages, modelDigest: input.binding.manifestDigest,
-    modelName: input.binding.modelName, numCtx: input.binding.numCtx, protocolVersion: 1 as const,
-    runId: input.context.run.id, ...(input.thinking ? { thinking: true } : {}), tools: input.tools,
+  input.signal?.throwIfAborted()
+  const proposedDeadline = new Date(Date.now() + LOCAL_ATTEMPT_BACKSTOP_MS)
+  const personal = input.binding.personalInference
+  if (personal && input.maxOutputTokens !== undefined && input.maxOutputTokens < personal.naturalMaxOutputTokens) {
+    throw new LocalInferenceDispatchError('This ChatGPT route cannot enforce a smaller output cap. Remove the cap.')
   }
+  const requestIdentity = localInferenceRequestIdentity({ ...input, messages, runId: input.context.run.id })
   const requestDigest = localInferenceRequestDigest({
     ...requestIdentity, deadlineAt: proposedDeadline.toISOString(), runFence: input.runFence,
   })
@@ -200,9 +223,25 @@ export const dispatchLocalInference = async (input: {
   const invocationId = localInferenceInvocationId({
     ...requestIdentity, deadlineAt: proposedDeadline.toISOString(), runFence: input.runFence,
   })
-  const request: LocalInferenceAttemptRequest = {
+  const request: LocalInferenceAttemptRequest = LocalInferenceAttemptRequestSchema.parse({
     ...requestIdentity, attemptId, deadlineAt: proposedDeadline.toISOString(), invocationId, runFence: input.runFence,
+  })
+  if (personal && !input.context.captureContextSourceReceipts) {
+    throw new LocalInferenceDispatchError('This personal source requires a complete retained context authority.')
   }
+  if (current.binding.boardResearch && !input.context.captureContextSourceReceipts) {
+    throw new LocalInferenceDispatchError('This board source requires retained context authority.')
+  }
+  const contextReceipts = personal || current.binding.boardResearch
+    ? await input.context.captureContextSourceReceipts!() : []
+  const personalInputAuthority = personal && input.providerInput.kind === 'ready'
+    ? retainPersonalProviderInputAuthority(input.providerInput.providerInput, requestDigest, request.messages,
+      currentContextSourceReceipt(input.context), contextReceipts) : null
+  if (personal && !personalInputAuthority) throw new LocalInferenceDispatchError('unclassified_input')
+  const boardInputAuthority = current.binding.boardResearch && input.providerInput.kind === 'ready'
+    ? retainBoardResearchProviderInputAuthority(input.providerInput.providerInput, requestDigest, request.messages,
+      currentContextSourceReceipt(input.context), contextReceipts, current.binding.boardResearch) : null
+  if (current.binding.boardResearch && !boardInputAuthority) throw new LocalInferenceDispatchError('unclassified_input')
   try {
     assertLocalInferenceSerializedSize(request, LOCAL_INFERENCE_MAX_REQUEST_BYTES)
   } catch {
@@ -210,7 +249,10 @@ export const dispatchLocalInference = async (input: {
   }
   const existing = await input.deps.prisma.localInferenceAttempt.findUnique({
     where: { invocationId },
-    select: { deadlineAt: true, encryptedResult: true, id: true, modelDigest: true, requestDigest: true, state: true },
+    select: {
+      deadlineAt: true, dispatchFence: true, encryptedResult: true, id: true, modelDigest: true, requestDigest: true,
+      state: true, boardResearchInputAuthority: true,
+    },
   })
   if (existing && (existing.id !== request.attemptId || existing.requestDigest !== requestDigest
     || existing.modelDigest !== input.binding.manifestDigest)) {
@@ -220,85 +262,235 @@ export const dispatchLocalInference = async (input: {
   // The exact already-persisted result may still be consumed after the live
   // owner, binding, policy and disclosure checks above have succeeded.
   if (current.binding.hostEpoch !== input.binding.hostEpoch
-    && !(existing?.state === 'completed' && existing.encryptedResult)) {
+    && (personal || !(existing?.state === 'completed' && existing.encryptedResult))) {
     throw new LocalInferenceDispatchError('The selected local host needs repair.')
   }
-  if (!existing) {
-    await input.deps.prisma.localInferenceAttempt.create({
-      data: {
-        bindingId: input.binding.bindingId, deadlineAt: proposedDeadline, encryptedRequest: Uint8Array.from(
-          sealLocalInferenceAttempt(atRestEncryptionKeyRing, request),
-        ), hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
-        id: request.attemptId, invocationId, modelDigest: input.binding.manifestDigest,
-        organizationId: input.context.channel.organizationId,
-        requestDigest, runFence: input.runFence, runId: input.context.run.id,
-      },
-    })
-  }
-  const deadlineAt = existing?.deadlineAt ?? proposedDeadline
-  const consumeFrames = async (): Promise<void> => {
-    for (;;) {
-      const frame = await input.deps.prisma.localInferenceFrame.findFirst({
-        where: { acknowledgedAt: null, attemptId: request.attemptId },
-        orderBy: { sequence: 'asc' },
-        select: { encryptedData: true, id: true },
+  // Listening before the row exists: nothing about this attempt can be
+  // announced, or streamed, before its waiter is in place.
+  const watch = watchLocalInferenceAttempt({ attemptId: request.attemptId, frames, listener })
+  try {
+    if (existing) watch.watchFrames(existing.dispatchFence)
+    const dispatchFence = existing ? existing.dispatchFence : await input.deps.prisma.$transaction(async tx => {
+      await current.binding.lockSourceAuthority?.(tx)
+      let personalPublication = personal ? await reservePersonalInferenceAttempt(tx, request, personal) : {}
+      if (!personal && input.context.run.goalBudgetRootRunId) {
+        await lockRootInferenceReservationInTransaction(tx, input.context.run.goalBudgetRootRunId)
+      }
+      if (current.binding.sourceStillAuthorized && !await current.binding.sourceStillAuthorized(tx)) {
+        throw new LocalInferenceDispatchError('The original local inference source was withdrawn.')
+      }
+      const run = await lockLocalInferenceRun(tx, input.context.run.id)
+      input.signal?.throwIfAborted()
+      if (!run || run.status !== 'running' || run.cancelRequestedAt) {
+        throw new LocalInferenceDispatchError('The local inference run is no longer active.')
+      }
+      if (!personal && input.context.run.goalBudgetRootRunId) {
+        personalPublication = await reserveLocalInferenceUsage(tx, request, input.context.run.goalBudgetRootRunId)
+      }
+      if (proposedDeadline <= new Date()) throw new LocalInferenceDispatchError('The local inference attempt timed out.')
+      const created = await tx.localInferenceAttempt.create({
+        data: {
+          ...personalPublication,
+          ...(personalInputAuthority ? { personalInputAuthority } : {}),
+          ...(boardInputAuthority ? { boardResearchInputAuthority: boardInputAuthority } : {}),
+          bindingId: input.binding.bindingId, deadlineAt: proposedDeadline, encryptedRequest: Uint8Array.from(
+            sealLocalInferenceAttempt(atRestEncryptionKeyRing, request),
+          ), hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
+          id: request.attemptId, invocationId, modelDigest: input.binding.manifestDigest,
+          organizationId: input.context.channel.organizationId,
+          requestDigest, runFence: input.runFence, runId: input.context.run.id,
+        },
+        select: { dispatchFence: true },
       })
-      if (!frame) return
+      watch.watchFrames(created.dispatchFence)
+      // Delivered at commit: the API replica holding this host's socket (or
+      // a sibling's on the same resource) offers the attempt at once.
+      await notifyLocalInferenceAttempt(tx, { attemptId: request.attemptId, event: 'queued', hostId: input.binding.hostId })
+      return created.dispatchFence
+    })
+    const result = await awaitLocalInferenceReceipt({
+      boardInputAuthority: existing && current.binding.boardResearch
+        ? BoardResearchInputAuthoritySchema.parse(existing.boardResearchInputAuthority) : boardInputAuthority,
+      atRestEncryptionKeyRing, binding: current.binding, deadlineAt: existing?.deadlineAt ?? proposedDeadline,
+      deps: input.deps, dispatchFence, invocationId, attemptId: request.attemptId, watch,
+      idleLimitMs: input.idleLimitMs, pickupBy: Date.now() + LOCAL_PICKUP_DEADLINE_MS,
+      ...(input.onReasoningDelta ? { onReasoningDelta: input.onReasoningDelta } : {}),
+      ...(input.onTextDelta ? { onTextDelta: input.onTextDelta } : {}),
+      ...(input.signal ? { signal: input.signal } : {}),
+    })
+    if (!personal && input.context.run.goalBudgetRootRunId) {
+      await input.deps.prisma.$transaction(async tx => {
+        const attempt = await tx.localInferenceAttempt.findUniqueOrThrow({ where: { id: request.attemptId } })
+        if (!attempt.encryptedResult) throw new Error('The completed local receipt is unavailable')
+        await settleLocalInferenceUsage(tx, attempt, LocalInferenceResultSchema.parse(
+          openLocalInferenceAttempt(atRestEncryptionKeyRing, attempt.encryptedResult)))
+      })
+    }
+    return result
+  } catch (error) {
+    if (personal && await retainPersonalInferenceAttemptUnknown(input.deps.prisma, request.attemptId)
+      && error instanceof Error) Object.assign(error, { rootInferenceUsageUnknown: true })
+    throw error
+  } finally {
+    watch.close()
+  }
+}
+
+/** How the worker ended an unfinished attempt, as its row records it. */
+const ATTEMPT_ENDINGS = {
+  cancelled: { state: 'cancelled', failureReason: 'cancelled' },
+  deadline: { state: 'expired', failureReason: 'deadline_exceeded' },
+  idle: { state: 'expired', failureReason: 'idle_limit' },
+} as const
+
+/**
+ * End an unfinished attempt from the worker's side and tell the host at once
+ * (`cancelled`), in the transaction that made the end durable, so it stops
+ * generating rather than finishing an answer nobody will read. Nothing waits
+ * for the host to confirm.
+ */
+const endAttempt = async (
+  input: { attemptId: string; binding: RunLocalInferenceBinding; deps: ExecutionDependencies },
+  ending: keyof typeof ATTEMPT_ENDINGS,
+): Promise<void> => {
+  await input.deps.prisma.$transaction(async (tx) => {
+    const ended = await tx.localInferenceAttempt.updateMany({
+      where: { id: input.attemptId, state: { in: ['queued', 'leased', 'accepted'] } },
+      data: { ...ATTEMPT_ENDINGS[ending], terminalAt: new Date() },
+    })
+    if (ended.count > 0) {
+      await notifyLocalInferenceAttempt(tx, { attemptId: input.attemptId, event: 'cancelled', hostId: input.binding.hostId })
+    }
+  })
+}
+
+/**
+ * Wait for the receipt, publishing the attempt's frames while they arrive in
+ * order. The attempt row is read — under the run and attempt locks — only when
+ * a read is due: announced, after a listener reconnect, at the attempt's lease
+ * expiry, at its pickup deadline, when its idle limit would pass, or at its
+ * signed deadline. The receipt is the only source of the answer; frames are a
+ * preview of it, and whatever a gap kept from the preview is published from
+ * the receipt, so the streamed text is the receipt's text once.
+ */
+const awaitLocalInferenceReceipt = async (input: {
+  boardInputAuthority: BoardResearchInputAuthority | null
+  atRestEncryptionKeyRing: NonNullable<ExecutionDependencies['atRestEncryptionKeyRing']>
+  attemptId: string
+  binding: RunLocalInferenceBinding
+  deadlineAt: Date
+  deps: ExecutionDependencies
+  /** The fence frames are watched under; a read showing another one ends the preview. */
+  dispatchFence: number
+  idleLimitMs: number
+  invocationId: string
+  onReasoningDelta?: (text: string) => Promise<void>
+  onTextDelta?: (text: string) => Promise<void>
+  /** Epoch ms by which a host must have taken the attempt. */
+  pickupBy: number
+  signal?: AbortSignal
+  watch: LocalInferenceAttemptWatch
+}): Promise<InferenceResult> => {
+  const stream = { next: 1, reasoningLength: 0, stopped: false, textLength: 0 }
+  let leaseExpiresAt: number | null = null
+  // Null until a host has taken the attempt; then its last sign of life — the
+  // acceptance, then every frame, the first token's included. A model may take
+  // minutes to think before it streams; only the idle limit passing ends it.
+  const life = { last: null as number | null }
+  const alive = (at: number): void => { life.last = Math.max(life.last ?? at, at) }
+  // The attempt changes state on its own clock only at the deadline and the
+  // lease expiry; a host that stops renewing its lease is found expired by the
+  // read at expiry. Pickup and idle are the worker's own two instants.
+  const nextReadAt = (): number => Math.min(input.deadlineAt.getTime(), leaseExpiresAt ?? Infinity,
+    life.last === null ? input.pickupBy : life.last + input.idleLimitMs)
+  // A frame applies only in order: the next sequence of the dispatch fence the
+  // attempt carries. An earlier one is a repeat; a later one means a frame was
+  // lost, so the preview stops there and the receipt completes it.
+  const applyFrames = async (): Promise<void> => {
+    const frames = input.watch.takeFrames()
+    if (frames.length) await input.binding.assertOutputAuthority?.(input.boardInputAuthority)
+    for (const frame of frames) {
+      alive(Date.now())
+      if (stream.stopped || frame.dispatchFence !== input.dispatchFence || frame.sequence < stream.next) continue
+      if (frame.sequence > stream.next) {
+        stream.stopped = true
+        continue
+      }
       let event: unknown
       try {
-        const sealed = openLocalInferenceAttempt<{ data: string }>(
-          atRestEncryptionKeyRing,
-          frame.encryptedData as Uint8Array,
-        )
-        event = JSON.parse(Buffer.from(sealed.data, 'base64url').toString('utf8')) as unknown
+        event = JSON.parse(Buffer.from(frame.data, 'base64url').toString('utf8')) as unknown
       } catch {
-        throw new LocalInferenceDispatchError('The local inference stream frame was invalid.')
+        throw new LocalInferenceDispatchError('The local inference stream frame was invalid.', { retryable: true })
       }
       const { error, reasoning, text } = localInferenceFrameEvent(event)
-      const acknowledged = await input.deps.prisma.localInferenceFrame.updateMany({
-        where: { acknowledgedAt: null, id: frame.id },
-        data: { acknowledgedAt: new Date() },
-      })
-      if (acknowledged.count !== 1) continue
-      if (error) throw new LocalInferenceDispatchError(error)
-      if (reasoning) await input.onReasoningDelta?.(reasoning)
-      if (text) await input.onTextDelta?.(text)
+      stream.next += 1
+      if (error) throw localCliFrameError(error, input.binding.cli)
+      if (reasoning) {
+        stream.reasoningLength += reasoning.length
+        await input.onReasoningDelta?.(reasoning)
+      }
+      if (text) {
+        stream.textLength += text.length
+        await input.onTextDelta?.(text)
+      }
     }
   }
-  for (;;) {
-    // A worker drain abandons waiting, not the durable generation. Its
-    // successor recovers the same invocation and the host keeps its slot.
-    input.signal?.throwIfAborted()
-    const row = await input.deps.prisma.localInferenceAttempt.findUnique({
-      where: { id: request.attemptId },
-      select: { encryptedResult: true, failureReason: true, state: true },
-    })
-    if (row?.state === 'completed' && row.encryptedResult) {
-      await consumeFrames()
-      return decodeReceipt(atRestEncryptionKeyRing, input.binding, invocationId, row.encryptedResult)
+  try {
+    let readDue = true
+    for (;;) {
+      input.signal?.throwIfAborted()
+      if (readDue) {
+        const { state, attempt: row } = await input.deps.prisma.$transaction(tx =>
+          inspectLocalInferenceAttemptLifecycle(tx, { attemptId: input.attemptId }))
+        // A receipt accepted before expiry remains recoverable after the run or
+        // host generation ends. This path never dispatches another request.
+        if (state === 'completed' && row?.encryptedResult) {
+          await input.binding.assertOutputAuthority?.(input.boardInputAuthority)
+          await applyFrames()
+          const result = decodeReceipt(input.atRestEncryptionKeyRing, input.binding, input.invocationId,
+            row.encryptedResult)
+          const reasoningTail = result.reasoningText?.slice(stream.reasoningLength)
+          if (reasoningTail) await input.onReasoningDelta?.(reasoningTail)
+          const textTail = result.outputText.slice(stream.textLength)
+          if (textTail) await input.onTextDelta?.(textTail)
+          return result
+        }
+        if (state === 'expired') throw localInferenceExpiryError(row)
+        if (state !== 'active') {
+          throw new LocalInferenceDispatchError(row?.failureReason ?? 'The local inference run is no longer active.')
+        }
+        if (Date.now() >= input.deadlineAt.getTime()) break
+        // A re-dispatch under another fence ends the preview; the receipt completes it.
+        if (row?.dispatchFence !== input.dispatchFence) stream.stopped = true
+        leaseExpiresAt = row?.leaseExpiresAt?.getTime() ?? null
+        if (row?.acceptedAt) alive(row.acceptedAt.getTime())
+        await applyFrames()
+        if (life.last === null && Date.now() >= input.pickupBy) {
+          await endAttempt(input, 'deadline')
+          throw new LocalInferenceDispatchError('The local inference attempt timed out.',
+            { notice: 'local_pickup_deadline' })
+        }
+        if (life.last !== null && Date.now() >= life.last + input.idleLimitMs) {
+          await endAttempt(input, 'idle')
+          throw new WorkIdleError(input.binding.modelName, input.idleLimitMs)
+        }
+      }
+      await applyFrames()
+      readDue = await input.watch.wait(nextReadAt(), input.signal)
     }
-    if (row?.state === 'cancelled' || row?.state === 'expired' || row?.state === 'failed') {
-      throw new LocalInferenceDispatchError(row.failureReason ?? 'The local inference attempt did not complete.')
+  } catch (error) {
+    // An actual queue drain hands the generation to a successor. A person's
+    // Stop or Pause, or any other abort, withdraws the attempt so the host
+    // stops generating.
+    if (input.signal?.aborted && !(input.signal.reason instanceof RunDrainedError)) {
+      await endAttempt(input, 'cancelled')
     }
-    // Deadline limits generation, not recovery of a receipt already accepted
-    // before that deadline. A later worker still consumes that exact result.
-    if (Date.now() >= deadlineAt.getTime()) break
-    await consumeFrames()
-    const run = await input.deps.prisma.run.findUnique({
-      where: { id: input.context.run.id }, select: { cancelRequestedAt: true },
-    })
-    if (run?.cancelRequestedAt) {
-      await input.deps.prisma.localInferenceAttempt.updateMany({
-        where: { id: request.attemptId, state: { in: ['queued', 'leased', 'accepted'] } },
-        data: { failureReason: 'cancelled', state: 'cancelled', terminalAt: new Date() },
-      })
-      throw new LocalInferenceDispatchError('The local inference attempt was cancelled.')
-    }
-    await delay(250)
+    if (input.signal?.aborted) throw input.signal.reason
+    throw error
   }
-  await input.deps.prisma.localInferenceAttempt.updateMany({
-    where: { id: request.attemptId, state: { in: ['queued', 'leased', 'accepted'] } },
-    data: { failureReason: 'deadline_exceeded', state: 'expired', terminalAt: new Date() },
+  await endAttempt(input, 'deadline')
+  const expired = await input.deps.prisma.localInferenceAttempt.findUnique({
+    where: { id: input.attemptId },
   })
-  throw new LocalInferenceDispatchError('The local inference attempt timed out.')
+  throw localInferenceExpiryError(expired)
 }

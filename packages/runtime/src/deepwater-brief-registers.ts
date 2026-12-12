@@ -250,7 +250,7 @@ export const applyScopeResultToState = (
 
   const pendingChanged = pendingAction !== state.pendingAction
   return {
-    state: { brief, turn, turnAuthors, pendingAction, progress: state.progress },
+    state: { ...state, brief, turn, turnAuthors, pendingAction },
     briefAdvanced,
     turnAdvanced,
     pendingActionCleared,
@@ -303,6 +303,13 @@ const fableWatchDelayMs = (input: {
   msSinceLastChange: number
 }): number => {
   if (input.state && (isOpenTurn(input.state.turn) || isPendingActionInFlight(input.state.pendingAction))) {
+    return 5 * SECOND_MS
+  }
+  const brief = input.state?.brief
+  if (input.status === 'drafting' && brief
+    && (brief.messagesRevision === null || brief.messagesRevision < brief.revision)) {
+    // Settling the turn does not finish its transcript read. A lost follow-up
+    // must catch up promptly instead of taking an idle brief's hours of backoff.
     return 5 * SECOND_MS
   }
   if (input.status === 'running') {

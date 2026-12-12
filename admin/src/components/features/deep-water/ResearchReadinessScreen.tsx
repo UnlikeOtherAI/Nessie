@@ -8,7 +8,7 @@ import { readinessCopy } from './research-presentation'
  * Why research cannot start here yet, and the one way forward (nessie.md
  * §7.7 "the not-ready dialog screen"): a team owner is sent to the DeepWater
  * page, where they turn it on or update it for the team — only an owner may
- * (`viewerIsOwner`, the team-enablement route's own standing) — anyone else,
+ * (`viewerIsOrganizationAdmin`, the team-enablement route's own standing) — anyone else,
  * admins included, is told who can; a person whose sign-in is not linked signs
  * in again.
  * The composer button always opens this rather than hiding, so research is
@@ -20,16 +20,16 @@ export const DEEP_WATER_APP_PATH = '/admin/apps/deep-water'
 export const ResearchReadinessScreen = ({
   onClose,
   state,
-  viewerIsOwner,
+  viewerIsOrganizationAdmin,
 }: {
   onClose: () => void
   state: Exclude<DeepWaterResearchReadinessState, 'ready'>
-  viewerIsOwner: boolean
+  viewerIsOrganizationAdmin: boolean
 }) => {
   const { t } = useTranslation('deepWater')
   const { logout } = useAuthSession()
-  const copy = readinessCopy(state, viewerIsOwner)
-  const ownerAction = viewerIsOwner && (state === 'team_off' || state === 'contract_outdated')
+  const copy = readinessCopy(state, viewerIsOrganizationAdmin)
+  const ownerAction = viewerIsOrganizationAdmin && (state === 'team_off' || state === 'contract_outdated')
     ? t(state === 'team_off' ? 'team.control.turnOn' : 'team.control.update')
     : null
 

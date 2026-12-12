@@ -1,19 +1,30 @@
+import type { AgentRunNotice } from '@nessie/schemas'
 import type { ConnectorUsage, ProviderToolCall } from '@nessie/runtime'
+import type { AgentCardSuspension, WorkerEvidenceReceipt } from './tool-types.js'
+export type { AgentCardSuspension } from './tool-types.js'
 import { circuitBreakerKey, ToolCircuitBreaker } from './circuit-breaker.js'
+import { runInterruptionOf } from './execute/run-control.js'
+import { guardToolCall, INTERRUPTED_CALL_OUTPUT } from './tool-call-guard.js'
 import { isFatalToolExecutionError } from './tool-execution-errors.js'
+import { WorkIdleError } from './work-idle.js'
 import type { ToolImageRef } from './tool-images.js'
-import { countToolCall, noteWatchProgress, strongerNudge, type WatchReport } from './tool-loop-detection.js'
+import {
+  countToolCall, noteWatchProgress, releaseToolCall, strongerNudge, type WatchReport,
+} from './tool-loop-detection.js'
 import { summarizeToolInput } from './tool-util.js'
 
 export type ToolApprovalSuspension = {
   approvalId: string
-  notice: string
+  notice: AgentRunNotice
   toolName: string
 }
 
-export type AgentCardSuspension = { cardId: string } | { accessBlockId: string }
-
 export type ExecutedToolResult = {
+  knowledgeDiscovery?: import('./discovery-continuation.js').KnowledgeDiscovery
+  workerEvidence?: WorkerEvidenceReceipt
+  /** Available originals are transient until the canonical context evidence wrapper commits and strips them. */
+  originalOutputs?: string[]
+  evidenceRef?: string
   acknowledgeDelivery?: () => void
   connectorUsage?: ConnectorUsage
   /** See `AgenticToolResult.correctable`: never counted by the circuit breaker. */
@@ -31,6 +42,8 @@ export type ExecutedToolResult = {
   toolName?: string
   /** See `AgenticToolResult.watch`: read by the loop detector after the call. */
   watch?: WatchReport
+  /** See `AgenticToolResult.workReceipts`. */
+  workReceipts?: import('./execute/run-work-state.js').WorkReceiptDraft[]
 }
 
 // Both callbacks end with the provider's id for the call, which is what pairs
@@ -48,7 +61,8 @@ export type ToolBatchCallbacks = {
     connectorUsage: ConnectorUsage | undefined,
     toolCallRecordId: string | undefined,
     toolCallId: string,
-  ) => Promise<void>
+    outcome?: { correctable?: true },
+  ) => Promise<string | void>
 }
 
 export type ExecuteToolFn = (
@@ -56,12 +70,13 @@ export type ExecuteToolFn = (
   args: Record<string, unknown>,
   toolCallId: string,
   /**
-   * Aborted the moment the batch's per-call timeout fires. Optional because
+   * Aborted the moment the call is cut short: its own timeout, the idle limit,
+   * or the person's Stop or Pause (`tool-call-guard.ts`). Optional because
    * executors that finish synchronously can ignore it, but any executor that
-   * dials out must wire it to its request: the timeout arm only wins the
-   * race, and without the abort the in-flight request lives on — the loop
-   * reports a timeout while the socket stays held against the worker's pool,
-   * and a mutating call the loop may retry can still complete underneath it.
+   * dials out must wire it to its request: the guard only wins the race, and
+   * without the abort the in-flight request lives on — the socket stays held
+   * against the worker's pool, and a mutating call the loop may retry can still
+   * complete underneath it.
    */
   signal?: AbortSignal,
 ) => Promise<ExecutedToolResult>
@@ -88,40 +103,17 @@ export type PrepareToolFn = (
   toolCallId: string,
 ) => Promise<PreparedToolExecution>
 
-const DEFAULT_TOOL_TIMEOUT_MS = 30_000
-
 /** What an in-order call answers when the person stopped the run before it was sent. */
 export const STOPPED_BEFORE_DISPATCH_OUTPUT = 'Not run: the person stopped this run before this call was sent.'
 
-const withTimeout = async <T>(
-  promise: Promise<T>,
-  timeoutMs: number,
-  label: string,
-  timeoutError?: () => Error | null,
-  onTimeout?: () => void,
-): Promise<T> => {
-  let timer: ReturnType<typeof setTimeout>
-  const timeoutPromise = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => {
-        // Settle the race with the timeout verdict FIRST: an executor that
-        // fails synchronously on abort would otherwise win the race with its
-        // own abort error, and the loop would record "aborted" rather than
-        // the timeout it actually enforced.
-        reject(timeoutError?.() ?? new Error(`${label} timed out after ${timeoutMs}ms`))
-        // Then tell the losing promise, so its in-flight request is torn
-        // down instead of living on against the worker's socket pool.
-        onTimeout?.()
-      },
-      timeoutMs,
-    )
-  })
-  try {
-    return await Promise.race([promise, timeoutPromise])
-  } finally {
-    clearTimeout(timer!)
-  }
-}
+/** What an in-order call answers when the person wrote while it waited to be sent. */
+export const STEERED_BEFORE_DISPATCH_OUTPUT = 'Not run: the person wrote while this call was queued. Their message '
+  + 'follows; decide whether this call is still wanted and call it again if so.'
+
+const recordIdOf = (error: unknown): string | undefined =>
+  error instanceof Error && typeof (error as Error & { toolCallRecordId?: unknown }).toolCallRecordId === 'string'
+    ? (error as Error & { toolCallRecordId: string }).toolCallRecordId
+    : undefined
 
 type RunnableToolCall = {
   index: number
@@ -141,7 +133,7 @@ export const executeToolBatch = async (input: {
    * lane, and each one's expiry runs from the moment it is created, so a batch
    * that dispatched three at once spent its own TTLs queueing behind itself.
    */
-  dispatchesInOrder?: (toolName: string) => boolean
+  dispatchesInOrder?: (toolName: string, args: Record<string, unknown>) => boolean
   executeTool: ExecuteToolFn
   /**
    * The name a call is counted under by the circuit breaker and the loop
@@ -159,11 +151,32 @@ export const executeToolBatch = async (input: {
    * waited out all five. A call already sent still runs to its end.
    */
   stopRequested?: () => Promise<boolean>
+  /**
+   * Asked after the Stop probe before each in-order call is sent: whether the
+   * person the run works for wrote a steer it will take. The person's message
+   * outranks queued work as Stop does: once one waits, that call and every
+   * in-order call behind it answer `STEERED_BEFORE_DISPATCH_OUTPUT` instead of
+   * being sent, and the loop-detection count each took is given back, so a
+   * re-issue is its first attempt. A call already sent runs to its end; calls
+   * dispatched beside the batch are all in flight already. A probe that cannot
+   * read is no steer.
+   */
+  steeringWaiting?: () => Promise<boolean>
+  /** Strong owner-state probe before queued dispatch. Failure cannot authorize an effect. */
+  workSettled?: () => Promise<boolean>
+  /**
+   * The run-scoped control signal. Stop or Pause aborts every call in flight
+   * within the watch's second; each answers `INTERRUPTED_CALL_OUTPUT`, which the
+   * circuit breaker never counts, and the loop's boundary checks end the run.
+   */
+  runSignal?: AbortSignal
+  /** The idle limit for a call with no deadline of its own; undefined lets it run until it ends. */
+  idleLimitMs?: number
   toolCalls: ProviderToolCall[]
   /** The error a timed-out call answers with; given the provider's call id. */
-  toolTimeoutError?: (toolName: string, toolCallId: string) => Error | null
-  /** Each tool's own timeout; undefined keeps the batch default. */
-  toolTimeoutMsFor?: (toolName: string) => number | undefined
+  toolTimeoutError?: (toolName: string, toolCallId: string, args: Record<string, unknown>) => Error | null
+  /** Each tool's own deadline, which wins over the idle limit; undefined when it has none. */
+  toolTimeoutMsFor?: (toolName: string, args: Record<string, unknown>) => number | undefined
 }): Promise<{
   deliveredToConversation: boolean
   /** What to tell the model when a call was refused as a loop; null when none was. */
@@ -252,24 +265,25 @@ export const executeToolBatch = async (input: {
   }
 
   const runPrepared = async ({ execute, toolCall }: PreparedToolCall): Promise<ExecutedToolResult> => {
-    const timeoutMs = input.toolTimeoutMsFor?.(toolCall.toolName) ?? DEFAULT_TOOL_TIMEOUT_MS
+    const timeoutMs = input.toolTimeoutMsFor?.(toolCall.toolName, toolCall.arguments)
     const breakerKey = circuitBreakerKey(countedName(toolCall), toolCall.arguments)
     await input.callbacks.onToolCallStart(toolCall.toolName, toolCall.arguments, toolCall.toolCallId)
     const startedAt = new Date()
-    // One controller per call: the timeout arm aborts it, so a stalled
-    // execution is cancelled rather than merely out-raced. A bare
-    // `Promise.race` rejection leaves the losing promise running — orphaned
-    // sockets accumulate against the worker's pool through a provider
-    // brownout, and a retried mutating call can complete twice.
-    const controller = new AbortController()
     try {
-      const result = await withTimeout(
-        execute(controller.signal),
-        timeoutMs,
-        toolCall.toolName,
-        () => input.toolTimeoutError?.(toolCall.toolName, toolCall.toolCallId) ?? null,
-        () => controller.abort(),
-      )
+      // The call's own deadline wins where it has one; otherwise it lives as
+      // long as it shows signs of life. Either way the guard aborts the call's
+      // signal, so a stalled execution is cancelled rather than merely
+      // out-raced: orphaned sockets accumulate against the worker's pool
+      // through a provider brownout, and a retried mutating call can complete
+      // twice.
+      const result = await guardToolCall({
+        ...(input.runSignal ? { runSignal: input.runSignal } : {}),
+        ...(timeoutMs !== undefined ? { timeoutMs } : input.idleLimitMs !== undefined
+          ? { idleLimitMs: input.idleLimitMs } : {}),
+        subject: countedName(toolCall),
+        timeoutError: () => input.toolTimeoutError?.(toolCall.toolName, toolCall.toolCallId, toolCall.arguments)
+          ?? new Error(`${toolCall.toolName} timed out after ${timeoutMs}ms`),
+      }, execute)
       const durationMs = Date.now() - startedAt.getTime()
       toolMs += durationMs
       // A correctable failure says nothing about whether the tool works, so
@@ -289,7 +303,7 @@ export const executeToolBatch = async (input: {
         )
         if (stalled) loopNudge = strongerNudge(loopNudge, stalled)
       }
-      await input.callbacks.onToolCallEnd(
+      const recordedId = await input.callbacks.onToolCallEnd(
         toolCall.toolName,
         toolCall.arguments,
         result.output,
@@ -300,14 +314,20 @@ export const executeToolBatch = async (input: {
         result.connectorUsage,
         result.toolCallRecordId,
         toolCall.toolCallId,
+        { ...(result.correctable ? { correctable: true } : {}) },
       )
-      return { ...result, toolCallId: toolCall.toolCallId, toolName: toolCall.toolName }
+      return { ...result, toolCallId: toolCall.toolCallId, toolName: toolCall.toolName,
+        ...(typeof recordedId === 'string' ? { toolCallRecordId: recordedId } : {}) }
     } catch (error) {
-      const fatal = isFatalToolExecutionError(error)
-      const output = fatal
-        ? 'Tool execution could not be confirmed; retrying safely.'
-        : error instanceof Error ? error.message : 'Tool execution failed'
-      input.circuitBreaker.recordError(breakerKey)
+      // The person's Stop or Pause, whatever the call threw on its way out: an
+      // answer that says so, never an error, a timeout or a breaker count.
+      const interruption = runInterruptionOf(input.runSignal, error)
+      const idle = !interruption && error instanceof WorkIdleError
+      const fatal = !interruption && isFatalToolExecutionError(error)
+      const output = interruption ? INTERRUPTED_CALL_OUTPUT[interruption.kind]
+        : fatal ? 'Tool execution could not be confirmed; retrying safely.'
+          : error instanceof Error ? error.message : 'Tool execution failed'
+      if (!interruption) input.circuitBreaker.recordError(breakerKey)
       const durationMs = Date.now() - startedAt.getTime()
       toolMs += durationMs
       try {
@@ -320,15 +340,18 @@ export const executeToolBatch = async (input: {
           summarizeToolInput(toolCall.arguments),
           startedAt,
           undefined,
-          error instanceof Error && typeof (error as Error & { toolCallRecordId?: unknown }).toolCallRecordId === 'string'
-            ? (error as Error & { toolCallRecordId: string }).toolCallRecordId
-            : undefined,
+          // An executor dispatch opened its ToolCall row before the command
+          // existed; the error that names it (an interrupted call asks for the
+          // one its deadline would have raised) ends that row, never a second.
+          recordIdOf(interruption
+            ? input.toolTimeoutError?.(toolCall.toolName, toolCall.toolCallId, toolCall.arguments) : error),
           toolCall.toolCallId,
         )
       } catch (callbackError) {
         if (!fatal) throw callbackError
       }
-      if (fatal) throw error
+      // An idle cut-off ends the run with the notice that names the tool.
+      if (fatal || idle) throw error
       return {
         inputSummary: summarizeToolInput(toolCall.arguments),
         output,
@@ -339,10 +362,11 @@ export const executeToolBatch = async (input: {
     }
   }
 
-  // Only a fatal error or a failed callback rejects `runPrepared`, and either
-  // one throws this batch. The in-order calls behind it are then never
-  // dispatched: `then` passes the rejection along without running them, and a
-  // replay dispatches them afresh because nothing ever claimed them.
+  // Only a fatal error, an idle cut-off or a failed callback rejects
+  // `runPrepared`, and each one throws this batch. The in-order calls behind it
+  // are then never dispatched: `then` passes the rejection along without
+  // running them, and a replay dispatches them afresh because nothing ever
+  // claimed them.
   //
   // A Stop requested while they wait turns each unsent one into a stopped
   // answer; a probe that cannot read the flag is no Stop.
@@ -354,13 +378,23 @@ export const executeToolBatch = async (input: {
     toolName: toolCall.toolName,
   })
   let inOrder: Promise<unknown> = Promise.resolve()
+  let steered = false
+  const deferredForSteer = (call: PreparedToolCall): ExecutedToolResult => {
+    releaseToolCall(input.signatureCounts, countedName(call.toolCall), call.toolCall.arguments)
+    return { ...stoppedBeforeDispatch(call), output: STEERED_BEFORE_DISPATCH_OUTPUT }
+  }
   const settled = await Promise.allSettled(prepared.map((call) => {
-    if (!input.dispatchesInOrder?.(call.toolCall.toolName)) return runPrepared(call)
-    const queued = inOrder.then(async () => (
-      await input.stopRequested?.().catch(() => false)
-        ? stoppedBeforeDispatch(call)
-        : runPrepared(call)
-    ))
+    if (!input.dispatchesInOrder?.(call.toolCall.toolName, call.toolCall.arguments)) return runPrepared(call)
+    const queued = inOrder.then(async () => {
+      if (await input.stopRequested?.().catch(() => false)) return stoppedBeforeDispatch(call)
+      if (steered || await input.steeringWaiting?.().catch(() => false)) {
+        steered = true
+        return deferredForSteer(call)
+      }
+      if (await input.workSettled?.()) return { ...stoppedBeforeDispatch(call),
+        output: 'This call was not dispatched because the assigned work is already settled.' }
+      return runPrepared(call)
+    })
     inOrder = queued
     return queued
   }))

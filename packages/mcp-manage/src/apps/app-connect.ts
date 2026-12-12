@@ -1,4 +1,5 @@
 import type { McpServerScopeType } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { getCatalogEntry, type McpCatalogEntryRow } from '../mcp-catalog.js'
 import { McpCredentialError, resolveCredentialRef } from '../mcp-credentials.js'
@@ -6,17 +7,23 @@ import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from '../mcp-instance-erro
 import { refreshInstance, testInstance } from '../mcp-instance-testing.js'
 import {
   createInstance,
+  mcpRoleFromRoles,
   deleteInstance,
   getInstance,
   type McpInstanceRow,
 } from '../mcp-instances.js'
 import { resolveInstanceTransport } from '../mcp-instance-probe.js'
 import { canStartOAuthForInstance } from '../mcp-oauth-completion.js'
-import { startOAuth } from '../mcp-oauth.js'
+import { McpOAuthError, startOAuth } from '../mcp-oauth.js'
 import { discoverMcpEndpoint } from '../discovery.js'
+import { connectionFieldsOfCredential } from '../connection-fields.js'
+import { connectServiceAccount } from '../client-credentials.js'
+import { admitConnectionAddress, remoteAddressConfigOf } from '../remote-address.js'
 
 import { captureConnectionCapabilities } from './app-capabilities.js'
+import { builtinIntegrationOf } from './app-builtin-integration.js'
 import { deriveConnectionStatus } from './app-connections.js'
+import { connectorAccountSlug } from '@nessie/schemas'
 import { canManageAppConnectionScope } from './app-connection-management.js'
 import {
   chooseConnectStep,
@@ -34,6 +41,7 @@ import {
 } from './app-connect-errors.js'
 import { getStoreApp } from './app-store-detail.js'
 
+export { setAppConnectionAudience } from './app-connection-audience.js'
 export * from './app-connect-contract.js'
 export * from './app-connect-errors.js'
 
@@ -56,9 +64,7 @@ export * from './app-connect-errors.js'
 
 // ─── Internals ──────────────────────────────────────────────────────────────
 
-// Annotated on the binding, not only on the arrow: TypeScript treats a call as
-// never-returning (and narrows after it) only when the variable itself carries
-// an explicit type.
+// Annotated on the binding: only then does TypeScript narrow after a call.
 const appNotFound: () => never = () => {
   // An app hidden by tenancy, moderation or trust answers exactly as one that
   // never existed — the same silence `GET /api/v1/integrations/apps/:slug` keeps.
@@ -135,18 +141,12 @@ const instanceEndpointUrl = (
  * need to sign in", which is a different fact with a different remedy.
  *
  * The MCP authorization spec says a server states its auth by refusing an
- * unauthenticated request and pointing at its metadata (RFC 9728). Nessie has
- * always implemented that in `discoverMcpEndpoint`; the App Store connect path
- * simply never reached it, because `chooseConnectStep` trusted the catalogue's
- * `authMethod` — and on a registry-ingested row that value is the column
- * default, not a statement anybody made. GitLab's official server is the case
- * in point: it answers 401 with
- * `WWW-Authenticate: Bearer resource_metadata="…/oauth-protected-resource/api/v4/mcp"`,
- * advertises an authorization server and even a DCR registration endpoint —
- * everything this codebase already speaks — and the store still told people
- * "we couldn't reach the server", for 4,685 of 5,548 rows.
- *
- * So a failed probe asks the server what it wants before giving up.
+ * unauthenticated request and pointing at its metadata (RFC 9728), which
+ * `discoverMcpEndpoint` reads. On a registry-ingested row `authMethod` is the
+ * column default, not a statement anybody made: GitLab's official server
+ * answers 401 with `resource_metadata` and a DCR endpoint, yet the store told
+ * people "we couldn't reach the server" for 4,685 of 5,548 rows. So a failed
+ * probe asks the server what it wants before giving up.
  */
 const learnAuthFromServer = async (
   ctx: AppConnectContext,
@@ -162,7 +162,7 @@ const learnAuthFromServer = async (
     select: { appSource: true },
     where: { id: entry.id },
   })
-  if (row?.appSource !== 'mcp_registry') return null
+  if (row?.appSource !== 'mcp_registry' && row?.appSource !== 'nessie_catalog') return null
   const endpoint = instanceEndpointUrl(instance, entry)
   if (!endpoint) return null
 
@@ -213,43 +213,41 @@ export const runConnectHandshake = async (
   if (step === 'secret') {
     return { status: 'needs_secret', connectionId: instance.id }
   }
-  // The two steps carry different rights because they do different things.
-  // `oauth` mints a credential for the caller's own identity — all that reaching
-  // a connection has ever authorised. A probe is a shared *write*: `testInstance`
-  // rewrites `lifecycleState`, `discoveredTools`, the failure counter and
-  // `lastError` on the account everyone at that scope uses and re-projects its
-  // tool rows, so it takes the manage right its own route
-  // (`POST /api/v1/integrations/mcp/instances/:id/test`) requires. Otherwise a member could flip
-  // a shared connector to `error` for the organisation by connecting at a moment
-  // the upstream was down.
+  // `oauth` mints a credential for the caller's own identity — all that reaching a
+  // connection authorises. A probe is a shared *write* (`testInstance` rewrites the
+  // account's state and tool rows), so it takes the manage right of
+  // `POST /api/v1/integrations/mcp/instances/:id/test`: a member must not flip a shared connector
+  // to `error` by connecting while the upstream is down.
   if (step === 'probe' && !(await canManageAppConnectionScope(ctx, instance.scopeType, instance.scopeId))) {
     forbidden('You do not have permission to verify this connected account')
   }
 
+  const authorize = async (connectionFields: unknown): Promise<AppConnectOutcome> => {
+    const flow = await startOAuth({
+      prisma: ctx.prisma, secretResolver: ctx.secretResolver, clientResolution: ctx.oauth.clientResolution,
+      store: ctx.oauth.stateStore, secretStore: ctx.oauth.secretStore, instanceId: instance.id,
+      actorContext: ctx.actorContext, callbackUrl: ctx.oauth.callbackUrl, discovery: ctx.oauth.discovery,
+      resolveHost: ctx.oauth.resolveHost, requestBinding: ctx.oauth.requestBinding,
+      ...(connectionFields === undefined ? {} : { connectionFields }),
+    })
+    return { status: 'authorize', connectionId: instance.id, authorizationUrl: flow.authorizationUrl }
+  }
+
   try {
     if (step === 'oauth') {
-      const flow = await startOAuth({
-        prisma: ctx.prisma,
-        store: ctx.oauth.stateStore,
-        secretStore: ctx.oauth.secretStore,
-        instanceId: instance.id,
-        actorContext: ctx.actorContext,
-        callbackUrl: ctx.oauth.callbackUrl,
-        discovery: ctx.oauth.discovery,
-        resolveHost: ctx.oauth.resolveHost,
-      })
-      return {
-        status: 'authorize',
-        connectionId: instance.id,
-        authorizationUrl: flow.authorizationUrl,
-      }
+      const connectionFields = ctx.oauth.connectionFields
+        ?? await connectionFieldsOfCredential(entry.defaultTransportConfig, credentialRef, ctx.secretResolver)
+      // A service account signs in server-side, then the connection is probed like any other.
+      if (!(await connectServiceAccount(ctx, instance, connectionFields))) return await authorize(connectionFields)
     }
     await testInstance(
       ctx.prisma,
       ctx.actorContext.tenant.organizationId,
       instance.id,
       {
+        sourceActor: ctx.actorContext,
         probeUserId: ctx.actorContext.actor.actorId,
+        probeTeamId: ctx.actorContext.tenant.teamId,
         secretResolver: ctx.secretResolver,
         managerFactory: ctx.managerFactory,
       },
@@ -259,12 +257,29 @@ export const runConnectHandshake = async (
     await captureConnectionCapabilities(ctx, instance)
     return { status: 'connected', connectionId: instance.id }
   } catch (error) {
+    if (error instanceof McpOAuthError && error.code === 'oauth_needs_client') {
+      return { status: 'needs_client', connectionId: instance.id }
+    }
+    if (error instanceof McpOAuthError && error.code === 'oauth_needs_service_account') {
+      return { status: 'needs_client', connectionId: instance.id, serviceAccount: true }
+    }
     // Before calling it unreachable, ask the server what it wants. A 401
     // carrying RFC 9728 metadata is a working server stating its terms.
     if (
       error instanceof McpInstanceError
-      && error.code === MCP_INSTANCE_ERROR_CODES.PROBE_FAILED
+      && (error.code === MCP_INSTANCE_ERROR_CODES.PROBE_FAILED
+        || error.code === MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED)
     ) {
+      if (error.code === MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED) {
+        // After a sign-in this attempt made itself, a refusal is the answer, not a reason to sign in again.
+        if (entry.authMethod === 'oauth2' && step === 'probe') {
+          return runConnectHandshake(ctx, entry, instance, { reauthorize: true })
+        }
+        if (entry.authMethod === 'bearer' || entry.authMethod === 'api_key'
+          || entry.authMethod === 'basic') {
+          return { status: 'needs_secret', connectionId: instance.id }
+        }
+      }
       const learned = await learnAuthFromServer(ctx, entry, instance)
       if (learned === 'secret') {
         return { status: 'needs_secret', connectionId: instance.id }
@@ -280,55 +295,87 @@ export const runConnectHandshake = async (
 }
 
 /**
- * The connection for this app at this scope, adopting the row that is already
- * there rather than colliding with it: two people connecting the same shared
- * app are one connected account, and a second attempt after a cancelled
- * sign-in must resume rather than answer 409.
+ * Creates a new connected account at this scope, or continues an explicit
+ * existing `connectionId` (verifying reach and templated-remote address match).
  *
  * The two paths carry different rights on purpose. *Creating* a connection at
  * a scope is the connector surface's manage right; *reaching* one that already
  * exists is `canStartOAuthForInstance` — enough to mint a credential for the
  * caller's own identity and no more, which is why `runConnectHandshake` gates
  * its probe separately rather than treating reach as permission to write.
+ * A remote at the customer's own address is created at the address this
+ * attempt's fields fill; an existing one is reached only by naming its own.
  */
 export const resolveConnection = async (
   ctx: AppConnectContext,
   catalogEntryId: string,
-  scopeType: McpServerScopeType,
-  scopeId: string,
-): Promise<McpInstanceRow> => {
+  scopeType?: McpServerScopeType,
+  scopeId?: string,
+  entry?: { defaultTransportConfig: unknown },
+  accountLabel = '',
+  customAudience?: ConnectAppInput['customAudience'],
+  connectionId?: string,
+): Promise<{ instance: McpInstanceRow; created: boolean }> => {
+  const remote = remoteAddressConfigOf(entry?.defaultTransportConfig)
   const organizationId = ctx.actorContext.tenant.organizationId
-  const existing = await ctx.prisma.mcpServerInstance.findFirst({
-    where: { organizationId, catalogEntryId, scopeType, scopeId },
-  })
-  if (existing) {
+  const admitExisting = async (existing: McpInstanceRow) => {
     const allowed = await canStartOAuthForInstance(
       ctx.prisma,
       organizationId,
       ctx.actorContext.actor.actorId,
       existing,
+      selectedTeamIdOf(ctx.actorContext.tenant),
+      mcpRoleFromRoles(ctx.actorContext.actor.roles),
+      ctx.actorContext,
     )
     if (!allowed) forbidden('You do not have access to this connected account')
+    if (remote) {
+      await admitConnectionAddress(remote, existing.transportConfig, ctx.oauth.connectionFields,
+        { resolveHost: ctx.oauth.resolveHost })
+    }
     return existing
   }
-  if (!(await canManageAppConnectionScope(ctx, scopeType, scopeId))) {
+  if (connectionId) {
+    const existing = await ctx.prisma.mcpServerInstance.findFirst({
+      where: { id: connectionId, organizationId, catalogEntryId },
+    })
+    if (
+      !existing
+      || existing.id !== connectionId
+      || existing.organizationId !== organizationId
+      || existing.catalogEntryId !== catalogEntryId
+    ) {
+      connectionNotFound()
+    }
+    return { instance: await admitExisting(existing), created: false }
+  }
+  if (!scopeType || !scopeId) {
+    throw new AppConnectError(
+      APP_CONNECT_ERROR_CODES.SERVER_INVALID,
+      'scopeType and scopeId are required when creating a new connection.',
+    )
+  }
+  if (scopeType !== 'custom' && !(await canManageAppConnectionScope(ctx, scopeType, scopeId))) {
     forbidden('You do not have permission to connect apps at this scope')
   }
   try {
-    return await createInstance(ctx.prisma, ctx.actorContext, {
+    const created = await createInstance(ctx.prisma, ctx.actorContext, {
       catalogEntryId,
       scopeType,
       scopeId,
-      // Installing an app is not the same decision as letting an agent use it
-      // (the brief separates INSTALL from ASSIGN). Set only on the create
-      // branch: an existing connection keeps the open rows it already had, and
-      // no agent loses a tool it is using today.
+      ...(customAudience ? { customAudience } : {}),
+      // Installing an app is not letting an agent use it (INSTALL vs ASSIGN). Set
+      // only on create: an existing connection keeps the open rows it had.
       requiresExplicitToolGrant: true,
+      ...(accountLabel ? { accountLabel } : {}),
+      ...(remote
+        ? { connectionFields: ctx.oauth.connectionFields, urlSafety: { resolveHost: ctx.oauth.resolveHost } } : {}),
     })
+    return { instance: created, created: true }
   } catch (error) {
     // The transport guard quotes the address it refused. Every other install
-    // refusal (locked, duplicate scope, integration-managed) names a label or
-    // a caller-supplied id and travels as it is.
+    // refusal (locked, integration-managed) names a label or a caller-supplied id
+    // and travels as it is.
     if (
       error instanceof McpInstanceError
       && error.code === MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID
@@ -358,9 +405,37 @@ export const connectApp = async (
     app.id,
   )
   if (!entry) appNotFound()
+  // A built-in app is one of Nessie's own connectors: its Integrations page
+  // owns the sign-in and the account, so there is no instance to make here.
+  if (builtinIntegrationOf(entry.defaultTransportConfig)) {
+    throw new AppConnectError(APP_CONNECT_ERROR_CODES.BUILTIN_APP,
+      `${app.displayName} connects on its own page in Nessie.`)
+  }
 
-  const instance = await resolveConnection(ctx, entry.id, input.scopeType, input.scopeId)
-  return { app, outcome: await runConnectHandshake(ctx, entry, instance) }
+  const { instance, created } = await resolveConnection(
+    ctx, entry.id, input.scopeType, input.scopeId, entry, input.accountLabel, input.customAudience,
+    input.connectionId,
+  )
+  try {
+    return {
+      app,
+      scope: { scopeType: instance.scopeType, scopeId: instance.scopeId },
+      outcome: await runConnectHandshake(ctx, entry, instance, {
+        // Connect is an explicit request to sign in, including when continuing an
+        // existing OAuth connection. Refresh capabilities owns the ordinary probe.
+        reauthorize: entry.authMethod === 'oauth2',
+      }),
+    }
+  } catch (error) {
+    if (created) {
+      try {
+        await deleteInstance(ctx.prisma, ctx.actorContext.tenant.organizationId, instance.id)
+      } catch {
+        // Keep the original handshake failure intact if cleanup fails.
+      }
+    }
+    throw error
+  }
 }
 
 // ─── One connected account ──────────────────────────────────────────────────
@@ -377,10 +452,14 @@ const loadConnection = async (
   return { instance, entry }
 }
 
-/** Sign in again — see `chooseConnectStep` for why this never probes first. */
+/**
+ * Sign in again by default (`verify: false`) or probe a newly saved secret
+ * (`verify: true`) — see `chooseConnectStep`.
+ */
 export const reconnectAppConnection = async (
   ctx: AppConnectContext,
   connectionId: string,
+  options: { verify?: boolean } = {},
 ): Promise<AppConnectOutcome> => {
   const { instance, entry } = await loadConnection(ctx, connectionId)
   const allowed = await canStartOAuthForInstance(
@@ -388,9 +467,12 @@ export const reconnectAppConnection = async (
     ctx.actorContext.tenant.organizationId,
     ctx.actorContext.actor.actorId,
     instance,
+    selectedTeamIdOf(ctx.actorContext.tenant),
+    mcpRoleFromRoles(ctx.actorContext.actor.roles),
+    ctx.actorContext,
   )
   if (!allowed) forbidden('You do not have access to this connected account')
-  return runConnectHandshake(ctx, entry, instance, { reauthorize: true })
+  return runConnectHandshake(ctx, entry, instance, { reauthorize: options.verify !== true })
 }
 
 /**
@@ -404,6 +486,18 @@ export const reconnectAppConnection = async (
  * write, and this is the call site they belong on — a failed probe included,
  * because "unavailable" is exactly the fact a card needs.
  */
+export const setAppConnectionToolset = async (ctx: AppConnectContext, connectionId: string, full: boolean) => {
+  const { instance, entry } = await loadConnection(ctx, connectionId)
+  if (!connectorAccountSlug(entry.id)
+    || !(await canManageAppConnectionScope(ctx, instance.scopeType, instance.scopeId))) {
+    forbidden('You do not have permission to change the tools for this connected account')
+  }
+  await ctx.prisma.mcpServerInstance.update({
+    where: { id: connectionId, organizationId: ctx.actorContext.tenant.organizationId }, data: { fullToolset: full },
+  })
+  return { connectionId, fullToolset: full }
+}
+
 export const refreshAppConnectionCapabilities = async (
   ctx: AppConnectContext,
   connectionId: string,
@@ -418,6 +512,8 @@ export const refreshAppConnectionCapabilities = async (
     connectionId,
     {
       probeUserId: ctx.actorContext.actor.actorId,
+      probeTeamId: ctx.actorContext.tenant.teamId,
+      sourceActor: ctx.actorContext,
       secretResolver: ctx.secretResolver,
       managerFactory: ctx.managerFactory,
     },

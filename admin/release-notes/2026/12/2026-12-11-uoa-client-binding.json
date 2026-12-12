@@ -1,0 +1,1 @@
+{"schema":1,"title":"Keep signing in during the UOA update","changes":["Nessie recognises both the current and new UOA client identifiers when you sign in, renew a session or switch teams."]}

@@ -23,12 +23,15 @@
  */
 
 import type { Prisma, PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { resolveDashboardActor } from './services/dashboard-actor.js'
 import { isAdminRole } from '@nessie/schemas'
 
 export type DashboardActor = {
+  sourceActor?: AuthorizedActionContext
   userId: string
   organizationId: string
-  /** Live role from the OrganizationMember row, never an enqueue-time snapshot. */
+  /** Current canonical role; local membership is used only in unbound mode. */
   role: 'owner' | 'admin' | 'member'
   /** Present when the actor is an agent run acting for a user. */
   agentId?: string
@@ -55,6 +58,10 @@ export type DashboardContainerRef =
  * passes the same predicates the rest of the product uses.
  */
 export type DashboardMembership = {
+  selectedTeamId: string | null
+  /** Database-backed predicates must use the active transaction connection. */
+  forTransaction?: (tx: Prisma.TransactionClient) => DashboardMembership
+  isProjectInSelectedTeam: (projectId: string) => Promise<boolean>
   isProjectMember: (userId: string, projectId: string) => Promise<boolean>
   isTeamMember: (userId: string, teamId: string) => Promise<boolean>
   isChannelMember: (userId: string, channelId: string) => Promise<boolean>
@@ -180,10 +187,13 @@ const containerReadable = async (
 export const resolveDashboardAccess = async (
   input: ResolveDashboardAccessInput,
 ): Promise<DashboardAccessDecision> => {
-  const { prisma, membership, actor, resource, capability, container } = input
+  const { prisma, membership, resource, capability, container } = input
+  const actor = await resolveDashboardActor(prisma, { ...input.actor, teamId: membership.selectedTeamId })
+  if (!actor) return NOT_FOUND
 
   const dashboard = await loadDashboardFor(prisma, actor.organizationId, resource)
   if (!dashboard) return NOT_FOUND
+  if (!(await membership.isProjectInSelectedTeam(dashboard.projectId))) return NOT_FOUND
 
   // An embed read must satisfy the container as well as the resource. Checked
   // first: if the viewer cannot see the message, the widget's existence is not
@@ -198,6 +208,11 @@ export const resolveDashboardAccess = async (
   // Archived dashboards are readable but frozen, so history and embeds keep
   // resolving while nothing new can be written.
   const mutating = capability !== 'view'
+  if (mutating) {
+    const project = await prisma.project.findUnique({ where: { id: dashboard.projectId },
+      select: { archivedAt: true } })
+    if (!project || project.archivedAt) return DENIED
+  }
   if (dashboard.archivedAt && mutating && capability !== 'archive') return DENIED
 
   if (isOwnerOrAdmin) return { allowed: true, via: 'org_role' }

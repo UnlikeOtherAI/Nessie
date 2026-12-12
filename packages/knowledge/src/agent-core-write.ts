@@ -13,10 +13,14 @@ import {
   resolveAgentDocumentProjectId,
 } from './provisioning.js'
 import { loadActiveAgentCoreDocuments, type ActiveCoreDocument } from './agent-core-documents.js'
+import { recoverEmptyAgentCoreSources } from './agent-core-source-recovery.js'
 import { CORE_DOCUMENT_ROLES, coreDocumentFilename } from './agent-core-contract.js'
 import type { KnowledgeProvider } from './types.js'
+import type { VersionIntent } from './version-collapse.js'
 import type {
   KnowledgeAuthorType,
+  KnowledgeDocumentOrigin,
+  KnowledgeDocumentTrust,
   KnowledgePageVersionBasisScope,
   KnowledgePageVersionDisclosureSource,
 } from './types.js'
@@ -25,6 +29,11 @@ const DEFAULT_CORE_TOKEN_BUDGET = 2_000
 
 const estimatedTokens = (text: string): number => Math.ceil(text.length / 4)
 
+/**
+ * Advice, never a refusal: above this estimate the agent page says the
+ * instructions are long. Every run still admits them whole; the model's real
+ * context window is the only limit they meet.
+ */
 export const agentCoreTokenBudget = (): number => {
   const value = Number.parseInt(process.env.NESSIE_AGENT_CORE_TOKEN_BUDGET ?? '', 10)
   return Number.isSafeInteger(value) && value > 0 ? value : DEFAULT_CORE_TOKEN_BUDGET
@@ -40,7 +49,8 @@ const deleteStaged = async (
   organizationId: string,
   attribution: LedgerAttribution,
 ): Promise<void> => {
-  await Promise.all(ids.map((id) => files.delete(id, organizationId, attribution).catch(() => undefined)))
+  await Promise.all(ids.map((id) => files.delete(id, organizationId, attribution,
+    undefined, { onlyUnreferenced: true }).catch(() => undefined)))
 }
 
 const stage = async (
@@ -94,6 +104,9 @@ export type CanonicalAgentCore = {
 }
 
 export type EnsureCanonicalAgentCoreInput = {
+  /** Provenance of newly provisioned files, e.g. a published store copy. */
+  origin?: KnowledgeDocumentOrigin
+  trust?: KnowledgeDocumentTrust
   agentId: string
   attribution: LedgerAttribution
   authorId: string
@@ -190,6 +203,7 @@ export const ensureCanonicalAgentCore = async (
       where: { agentId: agent.id }, select: { documentCount: true },
     })
     if (marker?.documentCount === CORE_DOCUMENT_ROLES.length) {
+      await recoverEmptyAgentCoreSources(prisma, provider, files, input)
       if (input.provisionOnly) return null
       const existing = await readCanonicalAgentCore(prisma, files, {
         agentId: agent.id, organizationId: input.organizationId,
@@ -238,6 +252,8 @@ export const ensureCanonicalAgentCore = async (
             authorId: input.authorId,
             authorType: input.authorType,
             drafts: staged,
+            ...(input.origin ? { origin: input.origin } : {}),
+            ...(input.trust ? { trust: input.trust } : {}),
             organizationId: input.organizationId,
             projectId,
             spaceId: home.spaceId,
@@ -247,6 +263,8 @@ export const ensureCanonicalAgentCore = async (
             authorId: input.authorId,
             authorType: input.authorType,
             drafts: staged,
+            ...(input.origin ? { origin: input.origin } : {}),
+            ...(input.trust ? { trust: input.trust } : {}),
             organizationId: input.organizationId,
             projectId,
             spaceId: home.spaceId,
@@ -306,6 +324,12 @@ export const writeCanonicalAgentCore = async (
     speakingStyle?: string | null
     systemPrompt?: string
     userId: string
+    /**
+     * The agent page saves each field as it is committed, so its edits are
+     * autosaves (`version-collapse.ts`); `version` also seals them, as leaving
+     * the Instructions tab does.
+     */
+    versionIntent?: VersionIntent
   },
 ): Promise<CanonicalAgentCore> => {
   if (!provider.updateAgentCoreDocuments) {
@@ -337,6 +361,10 @@ export const writeCanonicalAgentCore = async (
   })
   const home = await ensureAgentDocsSpace(prisma, {
     agentId: agent.id, agentName: agent.name, organizationId: input.organizationId, projectId,
+  })
+  await recoverEmptyAgentCoreSources(prisma, provider, files, {
+    agentId: input.agentId, organizationId: input.organizationId,
+    attribution: input.attribution, uploaderId: input.userId,
   })
   let existing = await readCanonicalAgentCore(prisma, files, {
     agentId: input.agentId, organizationId: input.organizationId,
@@ -393,23 +421,29 @@ export const writeCanonicalAgentCore = async (
     })
     if (!existing) throw new Error('Agent core migration did not complete')
   }
-  if (input.systemPrompt === undefined && input.speakingStyle === undefined) return existing
   const systemPrompt = input.systemPrompt === undefined ? existing.systemPrompt : input.systemPrompt
   const speakingStyle = input.speakingStyle === undefined ? existing.speakingStyle : input.speakingStyle ?? ''
-  const estimate = estimatedTokens(systemPrompt) + estimatedTokens(speakingStyle)
-  if (estimate > agentCoreTokenBudget()) {
-    throw new Error(
-      `Core instructions estimate ${estimate} tokens, above the ${agentCoreTokenBudget()} token limit`,
-    )
+  // An autosaving editor resends a field it did not change; that writes no version.
+  const autosave = input.versionIntent !== undefined
+  const changed = (role: 'identity' | 'working_rules'): boolean => role === 'identity'
+    ? input.systemPrompt !== undefined && (!autosave || systemPrompt !== existing.systemPrompt)
+    : input.speakingStyle !== undefined && (!autosave || speakingStyle !== existing.speakingStyle)
+  const sealOnly = input.systemPrompt === undefined && input.speakingStyle === undefined
+  const roles: ('identity' | 'working_rules')[] = sealOnly
+    ? []
+    : existing.documents.length === 0 ? ['identity', 'working_rules'] : CORE_DOCUMENT_ROLES.filter(changed)
+  if (roles.length === 0) {
+    if (input.versionIntent === 'version') {
+      await prisma.knowledgePage.updateMany({
+        where: { organizationId: input.organizationId, coreDocumentFor: { agentId: input.agentId } },
+        data: { openVersionId: null },
+      })
+    }
+    return existing
   }
   const byRole = new Map(existing.documents.map((document) => [document.role, document]))
-  const roles: ('identity' | 'working_rules')[] = existing.documents.length === 0
-    ? ['identity', 'working_rules']
-    : [
-        ...(input.systemPrompt === undefined ? [] : ['identity' as const]),
-        ...(input.speakingStyle === undefined ? [] : ['working_rules' as const]),
-      ]
   const drafts: { attachmentId: string; expectedPublishedVersionId?: string; role: 'identity' | 'working_rules' }[] = []
+  let released: string[] = []
   try {
     for (const role of roles) {
       const text = role === 'identity' ? systemPrompt : speakingStyle
@@ -430,11 +464,15 @@ export const writeCanonicalAgentCore = async (
     const result = await provider.updateAgentCoreDocuments({
       agentId: input.agentId, authorId: input.userId, authorType: 'user', drafts, organizationId: input.organizationId,
       projectId, spaceId: home.spaceId,
+      ...(input.versionIntent ? { versionIntent: input.versionIntent } : {}),
     })
     if (result.kind === 'stale') throw new Error('Agent instructions changed while you were editing; reload and retry')
+    released = result.releasedAttachmentIds ?? []
   } catch (error) {
     await deleteStaged(files, drafts.map((draft) => draft.attachmentId), input.organizationId, input.attribution)
     throw error
   }
+  // Committed: the versions these edits replaced no longer name their bytes.
+  await deleteStaged(files, released, input.organizationId, input.attribution)
   return toCanonical(await readCore(prisma, files, input.agentId, input.organizationId))
 }

@@ -11,6 +11,7 @@ import {
 import {
   fireHooksFor,
   type InternalEventFireInput,
+  type InternalEventAuthorization,
   type InternalEventTriggerRow,
 } from './internal-event-hooks.js'
 
@@ -133,12 +134,13 @@ export const skipInternalEventWake = async (
 export const rerenderInternalEventKickoff = async (
   prisma: PrismaClient,
   input: { messageId: string; metadata: unknown; agentId: string; threadId: string },
+  authorization: InternalEventAuthorization = {},
 ): Promise<string | null> => {
   const wake = await loadInternalEventWake(prisma, input)
   if (!wake) return null
   const hooks = fireHooksFor(wake.entry.name)
   const checked = await hooks.recheck(prisma, {
-    entry: wake.entry, trigger: wake.row, fire: wake.fire, atRunStart: true,
+    entry: wake.entry, trigger: wake.row, fire: wake.fire, atRunStart: true, ...authorization,
   })
   const content = hooks.kickoff({
     entry: wake.entry,

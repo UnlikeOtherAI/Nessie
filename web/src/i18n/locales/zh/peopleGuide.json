@@ -1,0 +1,325 @@
+{
+  "intro": "登录团队、接受邀请，或切换到你有权访问的其他团队。打开 People 查看当前团队成员；如果你管理该团队，可以授予或移除访问权限。",
+  "figures": {
+    "calendar": {
+      "alt": "“日历”页面，每人一行：忙碌时段用彩色块表示，外出和非工作时间用斜线阴影表示，三行说明为何不显示日历，第一行有绿色的全员空闲块。",
+      "caption": "“全员空闲”显示所有可查看日历的人员是否都在工作且有空。"
+    },
+    "nessieCalendars": {
+      "alt": "“日历”页面，团队日历以一行的形式显示在各成员上方，其中含有一个事件；同一事件也显示在其所指定成员的那一行上。",
+      "caption": "团队日历以一行的形式显示在各成员上方。其中的事件只占用它们所指定成员的时间。"
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "登录团队",
+      "steps": [
+        "打开组织提供的团队地址。如果通过电子邮件受邀，请先使用邮件中的链接。",
+        "出现提示时按 <strong>Get in</strong>，并按照登录步骤操作。如果组织提供单独的登录选项，请使用该选项。",
+        "如果系统要求选择团队，请选择要打开的团队。如果设备提供 <strong>Continue in browser</strong>，请在那里完成登录。"
+      ],
+      "after": [
+        "如果无法打开团队，请确认使用了组织要求的账户。如果仍无法进入，请让团队管理员检查你的访问权限。"
+      ]
+    },
+    "switchTeams": {
+      "title": "切换团队或账户",
+      "steps": [
+        "打开当前团队的名称或图片以打开 <strong>Teams</strong>。",
+        "选择要使用的团队。选择器可能包含此设备上已登录其他账户的团队。",
+        "要使用其他账户登录，请打开账户菜单并选择 <strong>Add another account</strong>。"
+      ],
+      "after": [
+        "如果切换时 Nessie 要求进一步验证，请为该团队重新登录。切换后，在打开 People 或共享工作前检查团队名称。"
+      ]
+    },
+    "acceptInvitation": {
+      "title": "接受邀请",
+      "steps": [
+        "打开邀请邮件并点击其中的链接。使用收到邀请的电子邮件地址登录。",
+        "如果已经使用该账户登录，也可以打开 <strong>Teams</strong> → <strong>Invitations</strong>，然后按团队旁的 <strong>Accept</strong>。",
+        "Nessie 打开团队后检查团队名称。"
+      ],
+      "after": [
+        "如果邀请不再有效，请让邀请者检查 <strong>Pending invitations</strong>，或发送新邀请。"
+      ]
+    },
+    "where": {
+      "title": "在哪里找到它",
+      "items": [
+        "左侧导航栏中的<strong>管理后台</strong> → <strong>人员</strong>。",
+        "<strong>管理后台</strong> → <strong>概览</strong>：有待处理的邀请时，点击其所在行会打开人员页面并定位到<strong>待处理的邀请</strong>。"
+      ],
+      "after": [
+        "该页面始终显示你当前所在的团队。要查看其他团队的成员，请用团队切换器切换到该团队，然后再次打开人员页面。"
+      ]
+    },
+    "team": {
+      "title": "查看团队成员",
+      "text": [
+        "<strong>成员</strong>列出团队中的所有人，显示每个人的邮箱地址和其在团队中的角色。"
+      ],
+      "steps": [
+        "点击某人即可打开其详情。",
+        "选择 <strong>Role</strong> 可立即保存，或按 <strong>Remove from team</strong> 并确认。移除仅适用于此团队。"
+      ],
+      "after": [
+        "只有当你有权更改团队成员时，才会显示这些控件。"
+      ]
+    },
+    "invite": {
+      "title": "邀请他人",
+      "steps": [
+        "点击<strong>邀请成员</strong>。",
+        "选择<strong>从你的组织中选择</strong>并搜索姓名，或选择<strong>通过邮箱邀请</strong>并输入邮箱地址。",
+        "选择现有成员将其加入此团队，或按 <strong>Send invitation</strong> 通过电子邮件向新成员发送加入链接。"
+      ],
+      "after": [
+        "打开团队切换菜单，即可接受或拒绝收到的邀请。",
+        "在 <strong>Pending invitations</strong> 下打开邀请，检查团队和显示的到期日期。如果你管理该邀请，可按 <strong>Resend</strong> 或 <strong>Cancel invitation</strong>。",
+        "如果 Nessie 要求付款或表示没有可用席位，请参阅 <billing>Seats and invitations</billing>。"
+      ]
+    },
+    "automaticAccess": {
+      "title": "让人员自动获得团队访问权限",
+      "text": [
+        "如果 <strong>Admin</strong> → <strong>People</strong> 下出现 <strong>Automatic team access after sign-in</strong>，你可以使用已验证的公司电子邮件域，让人员登录时自动加入团队。"
+      ],
+      "steps": [
+        "作为组织管理员，按 <strong>Add a domain</strong> 并输入组织控制的域名。",
+        "将 Nessie 提供的 TXT 记录添加到 DNS。按 <strong>Check DNS now</strong>，至少十分钟后再检查一次。",
+        "选择 <strong>Teams to add people to</strong>。开启 <strong>Add people from [domain] automatically</strong>，并用 <strong>Turn on and add people</strong> 确认。"
+      ],
+      "after": [
+        "人员会作为成员加入选定团队。开启规则后，匹配的现有成员会在后台加入。暂停规则会停止添加新人；已加入的人员保留访问权限。"
+      ]
+    },
+    "organisation": {
+      "title": "管理组织中的所有人",
+      "text": [
+        "组织所有者和管理员会多出一个标签页：<strong>组织中的所有人</strong>。它列出每个人的组织角色及其所在的团队。"
+      ],
+      "steps": [
+        "打开<strong>组织中的所有人</strong>并点击某人。",
+        "更改其 <strong>Organisation role</strong>，或在 <strong>Team access</strong> 下从你管理的团队中选择。每次更改都会立即保存。",
+        "点击<strong>在组织中停用</strong>，可暂停其对所有团队的访问。之后你可以重新启用。"
+      ],
+      "after": [
+        "对于所有者和管理员，<strong>待处理的邀请</strong>会列出组织中每个团队的邀请，并标明各自的团队名称。"
+      ]
+    },
+    "accessLevels": {
+      "title": "选择合适的访问级别",
+      "text": [
+        "在“管理 → 人员”中选择团队默认可用的版块。打开成员详情，即可单独允许或拒绝该成员访问某个版块。默认设置也适用于新成员。文档和频道始终可用，财务操作仍需相应的独立权限。",
+        "在 <strong>Members</strong> 上使用 <strong>Role</strong> 更改此团队中的访问权限。在 <strong>Everyone in the organisation</strong> 上使用 <strong>Organisation role</strong> 设置组织范围的职责。可用角色和操作取决于你的权限。"
+      ],
+      "items": [
+        "<strong>Owner</strong> 和 <strong>Admin</strong> 是管理角色。组织所有者和管理员可以管理组织，并在托管计费中管理付款。团队管理角色仅适用于该团队。",
+        "<strong>Member</strong> 是团队工作人员的普通角色。提供 <strong>Viewer</strong> 时，它授予更有限的访问权限。",
+        "<strong>Organisation-wide</strong> 团队包含组织中的所有人，包括未来成员。其所有者和管理员来自组织，因此 People 对该团队没有单独的成员列表。"
+      ],
+      "after": [
+        "打开项目或内容前，先切换到工作所属的团队。在该团队内，能打开哪些内容仍取决于其对项目、对话或其他项目的访问权限。"
+      ]
+    },
+    "inactive": {
+      "title": "显示已停用的人员",
+      "text": [
+        "访问已暂停的人员不会出现在列表中。要查看他们，请在标签行末尾打开<strong>显示已停用</strong>，适用于<strong>成员</strong>或<strong>组织中的所有人</strong>。列表会显示已停用的人员，而不是已启用的人员。",
+        "要恢复某人的访问权限，所有者或管理员需打开开关，在<strong>组织中的所有人</strong>中打开该人员，然后点击<strong>在组织中重新启用</strong>。"
+      ]
+    },
+    "calendar": {
+      "title": "查看谁有空，并安排会议",
+      "text": [
+        "<strong>日历</strong>在一个页面上显示团队的时间：每人一行，横向排列一天中的各个时段。彩色块表示该成员忙碌的时间。斜线阴影表示其外出或非工作时间。第一行中的绿色块<strong>全员空闲</strong>，表示屏幕上所有人都在工作且有空的时间。",
+        "每个人自行决定团队能看到自己日历的哪些内容：<strong>标题、地点和参会人</strong>、<strong>标题和地点</strong>、<strong>仅显示忙碌</strong>或<strong>不显示任何内容</strong>。任何人都不能替他人更改这一选择，包括所有者或管理员。工作时间和休假始终可见。"
+      ],
+      "steps": [
+        "打开<strong>客户</strong>，在<strong>日历</strong>下点按<strong>概览</strong>。在<strong>你的日历</strong>下，点按<strong>连接 Google Calendar</strong>或<strong>连接 Outlook</strong>，这样你自己的时间也会显示出来。你的账户随后会列在<strong>日历</strong>下：点按它即可打开你自己的一周。",
+        "选择<strong>日</strong>或<strong>周</strong>。点按<strong>所有人</strong>选择要显示的人员，或点按某个姓名查看该人员的一周安排。",
+        "检查<strong>你的工作时间</strong>。默认为周一至周五，09:00 至 17:00：你可以更改时间，或取消勾选你不工作的某一天。在<strong>休假</strong>下添加假期。工作时间按你的时区计算。",
+        "选择会议时长：<strong>30 分钟</strong>、<strong>1 小时</strong>或<strong>2 小时</strong>，然后点按<strong>全员空闲</strong>中的一个绿色块，或点按<strong>安排会议</strong>。",
+        "为会议填写标题，检查参会人，然后点按<strong>创建并邀请</strong>。会议会添加到你自己的日历中，并由你的日历发送邀请。"
+      ],
+      "after": [
+        "显示<strong>未连接日历</strong>、<strong>目前无法读取日历</strong>或<strong>不向团队显示其日历的任何内容</strong>的行，永远不会被计为空闲。你仍然可以邀请该人员。",
+        "智能体只能看到每个人向团队显示的日历内容，并且只在其为之工作的人员范围内查看。智能体在发送邀请之前会先询问。"
+      ]
+    },
+    "nessieCalendars": {
+      "title": "在 Nessie 中保存日历",
+      "text": [
+        "有些事项不在任何人的 Google 或 Outlook 日历上，例如公司假日、值班表、会议室或发布计划。请将它们保存在 Nessie 的日历中。<strong>团队日历</strong>供团队中的所有人使用，<strong>项目日历</strong>供某个项目的成员使用。",
+        "一个事件只占用它所指定人员的时间。公司假日请勾选<strong>团队所有人</strong>；仅作提醒的日期则不勾选任何人。不会向任何人发送任何内容。"
+      ],
+      "steps": [
+        "在<strong>日历</strong>页面中向下滚动到<strong>保存在 Nessie 中的日历</strong>。在<strong>新建日历</strong>下输入名称，选择<strong>整个团队</strong>或某个项目，然后点按<strong>创建日历</strong>。",
+        "日历会以一行的形式显示在各成员上方。点按其名称旁的加号即可添加事件。它也会列在菜单的<strong>日历</strong>下：在那里点按它，即可单独查看该日历。",
+        "为事件填写标题和时间，勾选其占用时间的人员，然后点按<strong>保存事件</strong>。如需将这些人员显示为外出状态（例如休假），请勾选<strong>他们因此外出，例如休假</strong>。",
+        "点按某个事件即可更改或移除。在日历名称旁，<strong>重命名</strong>可为其设置新名称，<strong>移除</strong>会连同其中的事件一并删除该日历。"
+      ],
+      "after": [
+        "没有 Google 或 Outlook 日历？请点按<strong>将你的日历保存在 Nessie 中</strong>。之后，团队可以看到你在哪些时段忙碌（范围由你选择），而你也会计入<strong>全员空闲</strong>。"
+      ]
+    },
+    "supervised": {
+      "title": "受监护的成员",
+      "text": [
+        "团队管理员可以把普通成员设为受监护。设定后，管理员可以逐字阅读该成员与智能体的对话，但不参与其中。成员本人知道这一点：每段这样的对话都会显示 <strong>本团队的管理员可以阅读此对话。</strong>",
+        "只有有智能体参与的对话可以阅读：成员自己与智能体的对话，以及有智能体参与的群组。只有人参与的对话仍然保密。在智能体后来才加入的群组里，只能读到智能体加入之后的内容。他与自己的个人助理之间的对话不包括在内。"
+      ]
+    },
+    "supervisedMark": {
+      "title": "将成员设为受监护",
+      "steps": [
+        "在 <strong>成员</strong> 中点按此人。",
+        "在 <strong>监护</strong> 下打开 <strong>受监护</strong>。",
+        "如有需要，选择 <strong>年龄</strong>。智能体会据此调整回答。"
+      ],
+      "after": [
+        "如果你的组织在没有登录服务的情况下自行托管 Nessie，请改为在此人那一行的菜单中选择 <strong>监护</strong>。",
+        "只有团队管理员能这样做，而且不能对自己这样做。所有者和管理员不能被监护。"
+      ]
+    },
+    "supervisedInvite": {
+      "title": "以受监护成员的身份邀请某人",
+      "steps": [
+        "点按 <strong>邀请成员</strong>，然后选择 <strong>通过邮箱邀请</strong>。",
+        "输入地址，勾选 <strong>以受监护成员身份邀请</strong>，如有需要再选择年龄。",
+        "点按 <strong>发送邀请</strong>。"
+      ],
+      "after": [
+        "此人从加入那一刻起就受监护。如果 Nessie 无法给此人发送邀请，例如因为他不需要邀请也能加入，请先添加此人，再将其设为受监护。"
+      ]
+    },
+    "supervisedRead": {
+      "title": "阅读他的对话",
+      "steps": [
+        "在 <strong>成员</strong> 中点按此人，然后点按 <strong>阅读对话</strong>。",
+        "在 <strong>与智能体的对话</strong> 下选择一段对话。"
+      ],
+      "after": [
+        "你只能阅读。你不能在那里写任何内容或回复任何内容，也永远不会出现在对话中。<strong>智能体记住的内容</strong> 显示智能体在这些对话中了解到的信息。",
+        "对话上显示 <strong>未检查</strong>，表示 Nessie 未能检查最新的回复里是否有你应该知道的事。请你自己阅读。",
+        "成员的最新消息会在 Nessie 检查完智能体的回复后显示；如果没有智能体回复，则在两分钟后显示。"
+      ]
+    },
+    "supervisedLimits": {
+      "title": "受监护成员不能做的事",
+      "items": [
+        "添加、删除或更改智能体。",
+        "连接应用或账户。",
+        "邀请或移除成员。",
+        "回应审批，或点按代表他执行操作的卡片按钮，例如邮件草稿上的 <strong>发送</strong>。",
+        "更改监护、指导或时间。",
+        "显示或复制访问密钥的值。"
+      ],
+      "after": [
+        "为受监护成员工作的智能体不能使用邮件、通话、社交媒体、客户、新闻通讯、浏览器或已连接的应用，也不能设计智能体。它们仍可以读取成员本人的日历和团队的一周安排。"
+      ]
+    },
+    "memberRules": {
+      "title": "针对一位成员的指导、时间和智能体",
+      "text": [
+        "在同一个窗口中，<strong>监护</strong> 下方，团队管理员可以决定智能体如何为一位成员工作。指导和时间适用于任何普通成员。选择智能体仅适用于受监护的成员。"
+      ]
+    },
+    "guidance": {
+      "title": "指导",
+      "text": [
+        "指导是用你自己的话写下的指示，智能体为这位成员工作时会遵守，例如“给提示，不要直接给答案。”每一行可以适用于所有智能体或其中一个。"
+      ],
+      "steps": [
+        "在 <strong>指导</strong> 下写下这一行。",
+        "在 <strong>适用于</strong> 中选择 <strong>所有智能体</strong> 或某一个智能体。",
+        "点按 <strong>添加</strong>。"
+      ],
+      "after": [
+        "<strong>适用于所有受监护成员</strong> 中的各行同时适用于团队中所有受监护的成员。",
+        "成员能看到有指导存在，但看不到内容。更改从智能体下一次开始的回复起生效。你也可以让你的个人助理为某位成员添加一行。"
+      ]
+    },
+    "hours": {
+      "title": "时间",
+      "steps": [
+        "在 <strong>时间</strong> 下打开 <strong>只在设定时间回复</strong>。",
+        "选择 <strong>日期</strong>、<strong>从</strong> 和 <strong>至</strong> 的时间，以及 <strong>时区</strong>。"
+      ],
+      "after": [
+        "在这些时间以外，成员的智能体不会回复，也不收取任何费用。成员发消息时，智能体会回复一次，说明何时回来。结束时间早于开始时间的时段会跨过午夜。"
+      ]
+    },
+    "allowedAgents": {
+      "title": "可以使用的智能体",
+      "text": [
+        "对受监护的成员，<strong>可以使用的智能体</strong> 会列出团队的智能体。勾选他可以交谈的智能体。如果一个都不勾选，他可以使用所有智能体。他自己的个人助理始终可用。",
+        "未勾选的智能体不会出现在他面前，也不会回复他，在群组对话中也一样。"
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "关于受监护成员的提醒",
+      "text": [
+        "每次回复受监护成员后，Nessie 都会判断对话是否转向了团队管理员应该知道的事。如果是，每位管理员都会在铃铛中收到一条记录：关于该成员的 <strong>需要了解的情况</strong>，附一行原因说明。这条记录会打开对话。成员本人永远不会收到提醒。提醒只来自管理员能阅读的对话。"
+      ],
+      "steps": [
+        "打开账户菜单 → <strong>你的设置</strong> → <strong>通知</strong>。",
+        "在 <strong>受监护的成员</strong> 下选择你想接收的提醒类型。"
+      ],
+      "items": [
+        "<strong>安全</strong> — 有人可能处于危险中、受到伤害或虐待，或被要求做不该被要求的事。始终开启。",
+        "<strong>痛苦</strong> — 他非常不快乐或害怕，而且这种状态没有过去。",
+        "<strong>你的指导</strong> — 按照你写下的指导应该告知你的事。",
+        "<strong>绕过规则</strong> — 在被告知规则仍然有效后，他仍一再试图绕过规则。"
+      ],
+      "after": [
+        "在你选择之前，你会收到安全、痛苦和你的指导这几类提醒。成员对话旁边的链接 <strong>选择你接收哪些提醒。</strong> 会打开同样的设置。静音通知和免打扰时段只会让你的设备安静下来，铃铛中的记录始终保留。"
+      ]
+    },
+    "safeguarding": {
+      "title": "当受监护成员说可能有管理员在伤害他时",
+      "text": [
+        "有时，受监护成员说正在伤害他的人，正是团队管理员之一。这时告诉管理员可能会让成员陷入危险。当 Nessie 判断伤害来源可能是管理员时："
+      ],
+      "items": [
+        "团队中没有人会收到提醒或得知任何情况。",
+        "这段对话会对团队管理员隐藏：管理员阅读该成员的对话时，它已不在其中。",
+        "这段对话会转给 Nessie 一位负责审查儿童保护案例的人员，此人来自你的组织之外。"
+      ],
+      "after": [
+        "成员自己的对话不会改变。任何管理员都无法关闭此功能。",
+        "Nessie 不是紧急服务。如果有人此刻正处于危险中，请拨打当地紧急电话。"
+      ]
+    },
+    "words": {
+      "title": "各词语的含义",
+      "items": [
+        "<strong>成员</strong>——你所在团队中的人员。",
+        "<strong>待处理的邀请</strong>——尚未被任何人接受的邀请。",
+        "<strong>组织中的所有人</strong>——每个团队中的所有人。仅限所有者和管理员。",
+        "<strong>显示已停用</strong>——列表显示已停用的人员，而不是已启用的人员。",
+        "<strong>已停用</strong>——在重新启用之前，此人无法使用组织中的任何团队。",
+        "<strong>所有者</strong>、<strong>管理员</strong>、<strong>成员</strong>、<strong>查看者</strong>——此人在团队或组织中的角色。",
+        "<strong>受监护</strong> — 团队管理员可以阅读该成员与智能体的对话，成员本人也知道。他与自己的个人助理之间的对话不包括在内。",
+        "<strong>未检查</strong> — Nessie 未能检查对话的最新回复中是否有管理员应该知道的事。"
+      ]
+    },
+    "good": {
+      "title": "须知",
+      "items": [
+        "团队相互独立。人员页面一次只显示一个团队，只有所有者和管理员能看到整个组织。",
+        "将某人移出团队，并不会将其移出组织。",
+        "组织的所有者无法被停用。",
+        "监护属于某一个团队。在你的团队中受监护的成员，在组织的其他团队中并不受监护。",
+        "如果受监护成员成为所有者或管理员，就再也没有人能阅读他的对话。"
+      ]
+    },
+    "enterprise": {
+      "title": "使用团队的自定义地址",
+      "steps": [
+        "在 Admin → Enterprise 中保存域名，添加页面上列出的 DNS 记录，然后测试 DNS。原有的团队地址仍然可以使用。"
+      ]
+    }
+  }
+}

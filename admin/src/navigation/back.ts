@@ -1,11 +1,14 @@
 import type { LocalBackSnapshot } from './local-back-registry'
 import {
   currentPhoneHistoryEntry,
+  pathnameOf,
   type PhoneHistoryLedger,
   resolvePhoneLedgerBackAction,
 } from './phone-navigation-ledger'
 import { getPhoneNavigationBackTarget } from './phone-navigation'
 import { matchSurface } from './surfaces'
+import { readMenuReturnTo } from './menu-return'
+import { financeSettingsPayrollOrigin, financeSettingsRoot } from './finance-settings-paths'
 
 // The one Back decision. Every entry point — the header button, the edge
 // swipe, Android hardware Back, Escape, a browser POP landing on a parent —
@@ -45,6 +48,7 @@ export type ResolveBackInput = {
   owners: LocalBackSnapshot | null
   // The ledger, or null when the caller has no history (metadata-only Back).
   ledger: PhoneHistoryLedger | null
+  state?: unknown
 }
 
 // A cold detail link can carry linkable list state without having a prior list
@@ -62,7 +66,7 @@ const parentStateFromCurrentEntry = (ledger: PhoneHistoryLedger | null, parentPa
   return query ? `?${query}` : ''
 }
 
-export const resolveBack = ({ pathname, owners, ledger }: ResolveBackInput): BackAction | null => {
+export const resolveBack = ({ pathname, owners, ledger, state }: ResolveBackInput): BackAction | null => {
   const owner = owners?.active ?? null
   if (owner) {
     return {
@@ -77,7 +81,33 @@ export const resolveBack = ({ pathname, owners, ledger }: ResolveBackInput): Bac
   const target = getPhoneNavigationBackTarget(pathname)
   if (!target) return null
 
-  const action = ledger ? resolvePhoneLedgerBackAction(ledger) : null
+  const previous = ledger?.entries[ledger.index - 1]
+  const payrollOrigin = pathnameOf(pathname) === financeSettingsRoot ? financeSettingsPayrollOrigin(state) : null
+  if (payrollOrigin) {
+    return { kind: 'route', label: 'Back', mode: previous?.path === payrollOrigin ? 'pop' : 'replace',
+      to: payrollOrigin, swipeable: true }
+  }
+
+  const menu = readMenuReturnTo(pathname, state)
+  if (menu) {
+    const previous = ledger?.entries[ledger.index - 1]?.path.split(/[?#]/, 1)[0]
+    return {
+      kind: 'route',
+      label: 'Back to Channels',
+      mode: previous === menu ? 'pop' : 'replace',
+      to: menu,
+      swipeable: true,
+    }
+  }
+
+  // Native chat can open a reply or hand off to the web from a sibling in the
+  // same section. The sender key must match real adjacent history before Back
+  // can use that caller instead of the route's semantic parent.
+  const originKey = state && typeof state === 'object' && 'interfaceChatOriginKey' in state
+    ? state.interfaceChatOriginKey : null
+  const action = previous && previous.key === originKey
+    ? { mode: 'pop' as const, to: pathnameOf(previous.path) }
+    : ledger ? resolvePhoneLedgerBackAction(ledger) : null
   // A pop to somewhere other than the declared parent — an origin screen's
   // real predecessor, the section a push came from — has no registry label,
   // so the control says only "Back" rather than naming a screen it will not

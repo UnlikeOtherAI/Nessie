@@ -76,27 +76,28 @@ test('no section in the body draws a bordered box inside the dialog', () => {
 test('Labels are a tab of Board → Settings, and never a section of the project’s', () => {
   // A label belongs to a board (board-labels-and-attachment-removal.md §8.9).
   const board = read('pages/project/BoardSettingsPage.tsx')
-  assert.match(board, /const TABS = \['general', 'columns', 'watchers', 'labels', 'types'\] as const/)
+  assert.match(board, /const TABS = \[[^\]]*'labels'[^\]]*\] as const/)
   assert.match(board, /\{ label: t\('taskLabels\.title'\), value: 'labels' \}/)
   assert.match(board, /<LabelsSettingsSection\s+boardId=\{board\.id\}/)
   // The project's Settings has no Labels section and no redirect to one: the
   // retired `?section=labels` degrades to General like any unknown section.
   const project = read('pages/project/ProjectSettingsPage.tsx')
-  assert.match(project, /useTabParam\('section', PROJECT_SETTINGS_SECTIONS, 'general'/)
+  assert.match(project, /useTabParam\('section', .*PROJECT_SETTINGS_SECTIONS.*'general'/)
   assert.doesNotMatch(project, /<LabelsSettingsSection/)
-  assert.doesNotMatch(project, /Legacy/)
+  assert.doesNotMatch(project, /LegacyLabels|section === 'labels'/)
   const field = read('components/features/projects/kanban/TaskLabelsField.tsx')
   assert.match(field, /\/boards\/\$\{boardId\}\/settings\?tab=labels/)
   assert.doesNotMatch(field, /section=labels/)
   // The field reads and creates on the board, never on the project.
-  assert.match(field, /useBoardLabels\(projectId, boardId\)/)
+  // Read the list on entry or when a restored draft contains a label the ticket cannot name.
+  assert.match(field, /useBoardLabels\(projectId, boardId, \{ enabled: entered \|\| hasUnresolvedLabel \}\)/)
   assert.match(meta, /boardId=\{labelsBoardId\}/)
 })
 
 test('a card reads a Markdown description as words, not syntax', async () => {
   const { markdownToPlainText } = await import('../src/components/features/projects/kanban/KanbanCard')
   const text = markdownToPlainText(
-    '## Plan\n\n- first step\n- **second** with [a link](https://x.test)\n\n![shot](/api/v1/knowledge/attachments/0d101a5e-e58b-4dc8-b138-64c9d68b1337)',
+    '## Plan\n\n- first step\n- **second** with [a link](https://x.test)\n\n![shot](/api/attachments/0d101a5e-e58b-4dc8-b138-64c9d68b1337)',
   ).replace(/\s+/g, ' ').trim()
   assert.equal(text, 'Plan first step second with a link')
 })

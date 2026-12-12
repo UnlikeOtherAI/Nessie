@@ -2,7 +2,7 @@
 use std::{fs, process::Stdio};
 use tauri::{AppHandle, Manager, WebviewWindow};
 
-use super::{approved_api_base_url, assert_approved_companion_caller, choose_workspace, confirm, require_local_control};
+use super::{approved_api_base_url, assert_approved_companion_caller, choose_workspace, require_local_control};
 use super::runtime::{executor_command, executor_state_dir, start_daemon, ExecutorCompanionState};
 
 fn run(app: &AppHandle, action: &str, arguments: &[String]) -> Result<serde_json::Value, String> {
@@ -67,30 +67,20 @@ pub async fn executor_companion_pairing_cancel(app: AppHandle, webview: WebviewW
     }).await.map_err(|_| "Pairing stopped unexpectedly.".to_owned())?
 }
 
+/// The admin calls this right after its claim. The claim already completed the
+/// pairing, so nothing is asked here: the attempt's status reads `paired`, and
+/// the connection is saved and its daemon started. The name stays because the
+/// hosted admin invokes it by name.
 #[tauri::command]
 pub async fn executor_companion_pairing_confirm(app: AppHandle, webview: WebviewWindow) -> Result<(), String> {
     check(&app, &webview)?;
-    let view = tauri::async_runtime::spawn_blocking({ let app = app.clone(); move || {
-        let state = app.state::<ExecutorCompanionState>();
-        let _guard = state.pairing.lock().map_err(|_| "Pairing is unavailable.".to_owned())?;
-        let view = run(&app, "status", &[])?;
-        if view.get("status").and_then(serde_json::Value::as_str) == Some("paired") { complete(&app, &state, &view)?; }
-        Ok::<_, String>(view)
-    } })
-        .await.map_err(|_| "Pairing stopped unexpectedly.".to_owned())??;
-    if view.get("status").and_then(serde_json::Value::as_str) == Some("paired") { return Ok(()); }
-    let digest = view.get("claimDigest").and_then(serde_json::Value::as_str)
-        .ok_or_else(|| "Review and claim this code in Nessie first.".to_owned())?.to_owned();
-    let organisation = view.get("organizationName").and_then(serde_json::Value::as_str).unwrap_or("Nessie");
-    let team = view.get("teamName").and_then(serde_json::Value::as_str).unwrap_or("No team");
-    let origin = view.get("apiBaseUrl").and_then(serde_json::Value::as_str).unwrap_or("");
-    if !confirm(app.clone(), "Add Nessie account", format!("Connect this computer to {organisation}, {team}, at {origin}? Existing connections stay online."), "Connect").await? {
-        return Err("Connection was not confirmed.".to_owned());
-    }
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<ExecutorCompanionState>();
         let _guard = state.pairing.lock().map_err(|_| "Pairing is unavailable.".to_owned())?;
-        let paired = run(&app, "confirm", &["--claim-digest".to_owned(), digest])?;
-        complete(&app, &state, &paired)
+        let view = run(&app, "status", &[])?;
+        if view.get("status").and_then(serde_json::Value::as_str) != Some("paired") {
+            return Err("Enter this computer's code in Nessie first.".to_owned());
+        }
+        complete(&app, &state, &view)
     }).await.map_err(|_| "Pairing stopped unexpectedly.".to_owned())?
 }

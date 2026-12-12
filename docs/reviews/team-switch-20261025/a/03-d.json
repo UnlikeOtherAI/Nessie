@@ -1,0 +1,44 @@
+{
+  "scenario": "tenant-switch-refused",
+  "width": 1280,
+  "before": false,
+  "passed": true,
+  "documents": [
+    "https://rafiki.nessie.test/rafiki/channels",
+    "https://nessie.test/login",
+    "https://identity.nessie.test/signin",
+    "https://nessie.test/login"
+  ],
+  "counters": {
+    "sourceSwitches": 1,
+    "canonicalSwitches": 0,
+    "sourceHandoffs": 1,
+    "targetHandoffs": 0,
+    "sourceRedemptions": 1,
+    "targetRedemptions": 0,
+    "authorizations": 1,
+    "exchanges": 1,
+    "unrelatedReads": 0,
+    "revocations": 0,
+    "wrongTeamReads": 0,
+    "prematureTargetHandoffs": 0
+  },
+  "screenshots": [
+    "tenant-switch-refused-after-source-app-1280.png",
+    "tenant-switch-refused-after-source-picker-1280.png",
+    "tenant-switch-refused-after-source-opening-1280.png",
+    "tenant-switch-refused-after-source-handoff-opening-1280.png",
+    "tenant-switch-refused-after-canonical-restoring-source-1280.png",
+    "tenant-switch-refused-after-canonical-opening-team-1280.png",
+    "tenant-switch-refused-after-provider-1280.png",
+    "tenant-switch-refused-after-callback-opening-team-1280.png",
+    "tenant-switch-refused-after-authorization-refused-source-retained-1280.png"
+  ],
+  "pendingResources": [
+    "https://api.nessie.test/api/threads/33333333-3333-4333-8333-000000001020/reminders"
+  ],
+  "failedResources": [
+    "403 https://api.nessie.test/api/auth/uoa/team",
+    "403 https://api.nessie.test/api/auth/session"
+  ]
+}

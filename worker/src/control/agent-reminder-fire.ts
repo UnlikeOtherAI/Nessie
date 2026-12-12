@@ -1,10 +1,15 @@
+import { isDeepStrictEqual } from 'node:util'
+import { consumePrivateTicketOwnerGrant, preparePrivateTicketOwnerGrant,
+  type HumanAuthorityAdmission } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  AgentReminderAuthorizationSchema,
   AGENT_REMINDER_PURPOSE,
   TICKET_WORK_LIVE_STATUSES,
   TicketChangedStoredConfigSchema,
 } from '@nessie/schemas'
 import { agentReminderThreadRefusal } from '@nessie/team-admin'
+import { readRunAuthorityOrigin, resolveChannelOwningTeamId, runTriggerContributorsAreCurrent } from '@nessie/db'
 
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { settleTicketDelivery } from './ticket-trigger-settle.js'
@@ -21,15 +26,14 @@ import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serializa
  * it, so two workers never both fire one and a crash leaves it pending.
  *
  * - **In ticket work** it is the record's `reminder` wake through the work
- *   seam — a `ticket.work` run, counted against `wakesPerTicket`, with the
+ *   seam — a `ticket.work` run, counted in its `wakeCount`, with the
  *   record's policy re-checked at bind — and one delivery row deduped on
  *   `reminder:<id>`. A wake that throws leaves a failed, retryable delivery,
  *   which the delivery-retry poller re-attempts; the reminder itself is then
  *   fired, because the delivery owns its outcome.
  * - **Outside ticket work** it wakes the agent in the same conversation as
- *   itself: no effective user, not interactive, purpose `agent.reminder`,
- *   which drains alone. A conversation it can no longer wake in cancels it
- *   `undeliverable`.
+ *   itself under its original human sponsor. Its noninteractive run drains alone.
+ *   The reminder is marked `undeliverable` if the agent loses access to the conversation.
  */
 
 type DueReminder = { id: string; workId: string | null }
@@ -56,42 +60,142 @@ const conversationKickoff = (reminder: { note: string; createdAt: Date; dueAt: D
   return [
     `You asked at ${at(reminder.createdAt)} to check back in this conversation after ${minutes} minutes, `
       + `and it is now ${at(now)}. Your note: ${JSON.stringify(reminder.note)}.`,
-    'Nobody is behind this run: you act as yourself, and nothing needs a person\'s answer right now. Check what '
+    'Act as yourself. No person is waiting for a reply right now. Check what '
       + 'you were waiting for, and say here what the people in this conversation should know. If it is still not '
       + 'ready, you may call check_back_in again.',
   ].join('\n')
 }
 
-const fireConversationReminder = async (prisma: PrismaClient, id: string, now: Date): Promise<void> => {
+const fireConversationReminder = async (
+  prisma: PrismaClient, id: string, now: Date, admission?: HumanAuthorityAdmission,
+): Promise<void> => {
+  const candidate = await prisma.agentReminder.findUnique({ where: { id },
+    select: { authorizationOrigin: true } })
+  const original = AgentReminderAuthorizationSchema.safeParse(candidate?.authorizationOrigin)
+  if (!original.success || original.data.kind !== 'human' || !admission) return
+  const sponsor = original.data.origin
+  const prepared = await preparePrivateTicketOwnerGrant(admission, { origin: sponsor, ownerUserId: sponsor.userId })
+  if (prepared.decision.status === 'denied') {
+    await prisma.agentReminder.updateMany({
+      where: { id, status: 'pending', workId: null, dueAt: { lte: now },
+        authorizationOrigin: { equals: original.data as Prisma.InputJsonValue } },
+      data: { status: 'cancelled', cancelledReason: 'undeliverable' },
+    })
+    return
+  }
+  if (prepared.decision.status !== 'allowed') return
   await prisma.$transaction(async (tx) => {
     if (!(await lockPendingReminder(tx, id))) return
     const reminder = await tx.agentReminder.findUniqueOrThrow({
       where: { id },
-      select: { agentId: true, threadId: true, note: true, createdAt: true, dueAt: true },
+      select: { agentId: true, threadId: true, note: true, createdAt: true,
+        dueAt: true, workId: true, createdByRunId: true, authorizationOrigin: true },
     })
-    const refusal = await agentReminderThreadRefusal(tx, reminder)
-    if (refusal) {
-      await tx.agentReminder.update({ where: { id }, data: { status: 'cancelled', cancelledReason: 'undeliverable' } })
-      return
-    }
-    await markFired(tx, id, now)
+    const authorization = AgentReminderAuthorizationSchema.safeParse(reminder.authorizationOrigin)
+    if (reminder.workId || reminder.dueAt > now || !reminder.createdByRunId
+      || !authorization.success || !isDeepStrictEqual(authorization.data, original.data)) return
     const thread = await tx.thread.findUniqueOrThrow({
       where: { id: reminder.threadId },
-      select: { channelId: true, channel: { select: { organizationId: true, teamId: true, projectId: true } } },
+      select: {
+        channelId: true,
+        channel: {
+          select: { organizationId: true, projectId: true, type: true, visibility: true,
+            members: { where: { userId: sponsor.userId }, select: { userId: true } } },
+        },
+      },
     })
+    await lockThreadRunSlot(tx, reminder)
+    const cancel = () => tx.agentReminder.update({
+      where: { id }, data: { status: 'cancelled', cancelledReason: 'undeliverable' },
+    })
+    if (await agentReminderThreadRefusal(tx, reminder)) {
+      await cancel()
+      return
+    }
+    const teamId = await resolveChannelOwningTeamId(tx, {
+      channelId: thread.channelId, organizationId: thread.channel.organizationId,
+    })
+    if (sponsor.organizationId !== thread.channel.organizationId || sponsor.teamId !== teamId
+      || (thread.channel.members.length === 0
+        && (thread.channel.type !== 'standard' || thread.channel.visibility !== 'public'))) {
+      await cancel()
+      return
+    }
+    const agent = await tx.agent.findFirst({
+      where: { id: reminder.agentId, organizationId: sponsor.organizationId, teamId, deletedAt: null },
+      select: { visibility: true, ownerUserId: true },
+    })
+    if (!agent || (agent.visibility === 'private' && agent.ownerUserId !== sponsor.userId)) {
+      await cancel()
+      return
+    }
+
+    const [parent] = await tx.$queryRaw<{ id: string; parentTriggerId: string; rootTriggerId: string }[]>`
+      SELECT r.id,
+        COALESCE(proof.nested_lineage->>'triggerId', r.trigger_id::text) AS "parentTriggerId",
+        COALESCE(proof.nested_lineage->>'rootTriggerId', r.trigger_id::text) AS "rootTriggerId"
+      FROM runs r JOIN independent_run_admission_receipts proof ON proof.run_id = r.id AND proof.verified
+      WHERE r.id = ${reminder.createdByRunId}::uuid AND r.agent_id = ${reminder.agentId}::uuid
+        AND r.thread_id = ${reminder.threadId}::uuid
+    `
+    const parentActor = parent && await readRunAuthorityOrigin(tx, {
+      runId: parent.id, organizationId: sponsor.organizationId,
+    })
+    if (!parent?.parentTriggerId || !parent.rootTriggerId
+      || !isDeepStrictEqual(parentActor?.actionContext.authorizerOrigin, sponsor)
+      || !await runTriggerContributorsAreCurrent(tx, parent.id)) {
+      await cancel()
+      return
+    }
+
+    const decision = await consumePrivateTicketOwnerGrant(tx, prepared.grant, {
+      ownerUserId: sponsor.userId, organizationId: sponsor.organizationId, teamId: sponsor.teamId, origin: sponsor,
+    })
+    if (decision.status === 'denied') {
+      await cancel()
+      return
+    }
+    if (decision.status !== 'allowed') return
+    if (decision.entitlements.kind === 'local' && !await tx.teamMember.findUnique({
+      where: { teamId_userId: { teamId: sponsor.teamId, userId: sponsor.userId } },
+      select: { userId: true },
+    })) {
+      await cancel()
+      return
+    }
+
+    const [trigger] = await tx.$queryRaw<{ id: string; launchRevision: string }[]>`
+      SELECT id, launch_revision AS "launchRevision" FROM agent_triggers
+      WHERE managed_source_key = ${`agent-reminder:${id}`} AND agent_id = ${reminder.agentId}::uuid
+        AND target_channel_id = ${thread.channelId}::uuid AND target_thread_id = ${reminder.threadId}::uuid
+        AND type = 'event' AND enabled AND status = 'active' AND retired_at IS NULL
+      FOR NO KEY UPDATE
+    `
+    if (!trigger) return
     const kickoff = await tx.message.create({
       data: {
         threadId: reminder.threadId,
         role: 'system',
         content: conversationKickoff(reminder, now),
-        metadata: { agentReminder: { reminderId: id } } as Prisma.InputJsonValue,
+        metadata: { agentReminder: { reminderId: id } },
       },
       select: { id: true },
     })
-    // As the agent, with nobody behind it: whoever was talking when the
-    // reminder was set is not asking now, so their identity is never re-armed.
-    // Machine setup may recheck assignments inherited from a completed private
-    // chat run; that narrow continuation does not change this actor context.
+    const delivery = await tx.agentTriggerDelivery.create({
+      data: {
+        triggerId: trigger.id, launchRevision: trigger.launchRevision, source: AGENT_REMINDER_PURPOSE,
+        dedupeKey: id, status: 'delivered', deliveredAt: now,
+        payload: { reminderId: id, messageId: kickoff.id, parentRunId: parent.id,
+          organizationId: sponsor.organizationId, teamId: sponsor.teamId, responsibleUserId: sponsor.userId,
+          responsibleSubject: sponsor.uoaIdentity?.subject ?? sponsor.userId },
+      },
+      select: { id: true },
+    })
+    await tx.agentTrigger.update({ where: { id: trigger.id }, data: {
+      lastFiredAt: now, nestedParentTriggerId: parent.parentTriggerId, nestedRootTriggerId: parent.rootTriggerId,
+    } })
+    await markFired(tx, id, now)
+    const occurrence = { triggerId: trigger.id, triggerDeliveryId: delivery.id, launchParentRunId: parent.id }
     const actorContext = buildAgentActorContext({
       agentId: reminder.agentId,
       channelId: thread.channelId,
@@ -99,9 +203,11 @@ const fireConversationReminder = async (prisma: PrismaClient, id: string, now: D
       organizationId: thread.channel.organizationId,
       projectId: thread.channel.projectId,
       source: AGENT_REMINDER_PURPOSE,
-      teamId: thread.channel.teamId,
+      teamId,
+      authorizerOrigin: sponsor,
       threadId: reminder.threadId,
     })
+    actorContext.actionContext.machineSourceId = id
     const claim = await claimThreadRunOrPend(tx, {
       agentId: reminder.agentId,
       threadId: reminder.threadId,
@@ -111,6 +217,7 @@ const fireConversationReminder = async (prisma: PrismaClient, id: string, now: D
         interactive: false,
         messageId: kickoff.id,
         replyPlacement: 'channel',
+        ...occurrence,
       },
     })
     if (claim === 'claimed') {
@@ -121,13 +228,15 @@ const fireConversationReminder = async (prisma: PrismaClient, id: string, now: D
         messageId: kickoff.id,
         organizationId: thread.channel.organizationId,
         purpose: `Reminder: ${reminder.note}`,
+        ...occurrence,
         threadId: reminder.threadId,
       })
     }
   })
 }
 
-type TicketReminderOptions = { seam?: TicketWorkSeam; retry?: RetryContext; now?: Date }
+type TicketReminderOptions = { seam?: TicketWorkSeam; retry?: RetryContext; now?: Date;
+  humanAuthorityAdmission?: HumanAuthorityAdmission }
 
 /**
  * A ticket work reminder as the record's `reminder` wake. Also the
@@ -172,15 +281,24 @@ export const fireTicketWorkReminder = async (
     })
     if (options.retry?.reuseDeliveryId) {
       await prisma.agentTriggerDelivery.updateMany({
-        where: { id: options.retry.reuseDeliveryId, status: 'failed' },
+        where: { id: options.retry.reuseDeliveryId, status: 'failed', nextRetryAt: options.retry.retryLeaseUntil },
         data: { status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null },
       })
     }
     return
   }
   const config = TicketChangedStoredConfigSchema.safeParse(trigger.config)
-  const seam = options.seam ?? createTicketWorkSeam(prisma)
+  const seam = options.seam ?? createTicketWorkSeam(prisma, options.humanAuthorityAdmission)
   const agentId = trigger.agentId
+  const candidate = {
+              id: trigger.id,
+              agentId,
+              organizationId: work.organizationId,
+              targetChannelId: trigger.targetChannelId,
+              config: config.success ? config.data : undefined!,
+            }
+  const preparedTrigger = config.success
+    ? await seam.prepare?.({ trigger: candidate, workId: work.id }) ?? candidate : null
   await settleTicketDelivery(prisma, {
     triggerId: trigger.id,
     dedupeKey: `reminder:${reminder.id}`,
@@ -203,13 +321,7 @@ export const fireTicketWorkReminder = async (
     ...(config.success
       ? {
           act: (tx, deliveryId) => seam.wakeTicketWork(tx, {
-            trigger: {
-              id: trigger.id,
-              agentId,
-              organizationId: work.organizationId,
-              targetChannelId: trigger.targetChannelId,
-              config: config.data,
-            },
+            trigger: preparedTrigger!,
             task: { id: work.taskId, projectId: work.projectId },
             event: { id: reminder.id, eventType: 'reminder', createdAt: reminder.dueAt, kind: 'reminder' },
             workId: work.id,
@@ -234,7 +346,7 @@ export const fireTicketWorkReminder = async (
  */
 export const sweepDueAgentReminders = async (
   prisma: PrismaClient,
-  input: { limit: number; now?: Date; seam?: TicketWorkSeam },
+  input: { limit: number; now?: Date; seam?: TicketWorkSeam; humanAuthorityAdmission?: HumanAuthorityAdmission },
 ): Promise<void> => {
   const now = input.now ?? new Date()
   const due = await prisma.$queryRaw<DueReminder[]>(Prisma.sql`
@@ -243,6 +355,10 @@ export const sweepDueAgentReminders = async (
     LEFT JOIN agent_ticket_work w ON w.id = r.work_id
     WHERE r.status = 'pending'
       AND r.due_at <= ${now}
+      AND (r.work_id IS NOT NULL OR (r.authorization_origin->>'kind' = 'human' AND EXISTS (
+        SELECT 1 FROM agent_triggers rule WHERE rule.managed_source_key = 'agent-reminder:' || r.id::text
+          AND rule.enabled AND rule.status = 'active' AND rule.retired_at IS NULL
+      )))
       AND NOT EXISTS (
         SELECT 1 FROM agent_trigger_deliveries d
         WHERE d.trigger_id = w.trigger_id AND d.dedupe_key = 'reminder:' || r.id::text
@@ -253,9 +369,10 @@ export const sweepDueAgentReminders = async (
   for (const reminder of due) {
     try {
       if (reminder.workId) {
-        await fireTicketWorkReminder(prisma, reminder.id, { now, ...(input.seam ? { seam: input.seam } : {}) })
+        await fireTicketWorkReminder(prisma, reminder.id, { now, ...(input.seam ? { seam: input.seam } : {}),
+          humanAuthorityAdmission: input.humanAuthorityAdmission })
       } else {
-        await fireConversationReminder(prisma, reminder.id, now)
+        await fireConversationReminder(prisma, reminder.id, now, input.humanAuthorityAdmission)
       }
     } catch (error) {
       // One reminder that throws never stalls the rest; it stays pending and

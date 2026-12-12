@@ -27,9 +27,13 @@ export type OriginGateState = {
   /** Whether this session has actually loaded one of them. */
   touchedAuthenticated: boolean
   /**
-   * The page the session is on, tracked as it navigates so the approval gate
-   * can decide without a CDP round trip of its own — the gate runs before
-   * every `browser_act`, and a second observe per action would be felt.
+   * The origin of the page the session is on, tracked as it navigates so the
+   * approval gate can decide without a CDP round trip of its own — the gate
+   * runs before every `browser_act`, and a second observe per action would be
+   * felt. Only the origin: every decision here is by origin, and this is
+   * persisted on the session row, where a full address would keep whatever a
+   * page put in it — a query string carrying a password a secure entry typed
+   * and a form then sent by GET.
    */
   currentUrl: string | null
 }
@@ -178,7 +182,9 @@ export const evaluateOriginGate = (
 export const noteVisitedOrigin = (state: OriginGateState, url: string): void => {
   const origin = originOf(url)
   if (!origin) return
-  state.currentUrl = url
+  // An opaque origin (`about:`, `data:`) is kept as one that is still opaque,
+  // so the gate judges it exactly as it judged the address.
+  state.currentUrl = origin === 'null' ? 'about:blank' : origin
   if (originIsAuthenticated(origin, state.authenticatedOrigins)) {
     state.touchedAuthenticated = true
   }

@@ -1,5 +1,6 @@
 import type { CommsOverviewQueueTab, CommsOverviewTrendDays } from '@nessie/schemas'
 import type { PresenceState } from '../../../../lib/api-client'
+import { comparePresence } from '../../../../lib/presence-order'
 
 /**
  * The Clients Dashboard's reading of its URL state and its number formats.
@@ -52,27 +53,27 @@ export const formatShare = (count: number, total: number, locale: string): strin
   new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 })
     .format(total === 0 ? 0 : count / total)
 
-/** "GMT+02:00" for the zone at `now`; plain "GMT" for UTC itself. */
-export const timeZoneOffsetLabel = (timeZone: string, now: Date): string =>
-  new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
-    .formatToParts(now).find((part) => part.type === 'timeZoneName')?.value ?? 'GMT'
 
 /** A trend day ("2026-09-15") as the axis reads it ("15 Sep"). */
 export const formatTrendDay = (date: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
     .format(new Date(`${date}T00:00:00Z`))
 
-const PRESENCE_RANK: Record<PresenceState, number> = { online: 0, away: 1, offline: 2 }
+const compareMemberLabels = (left: string | null, right: string | null, locale: string): number => {
+  if (left === null) return right === null ? 0 : 1
+  if (right === null) return -1
+  return left.localeCompare(right, locale)
+}
 
 /** Online first, then away, then offline; busier people first; then by name. */
-export const sortTeamMembers = <T extends { label: string; openAssigned: number }>(
+export const sortTeamMembers = <T extends { label: string | null; openAssigned: number }>(
   members: readonly T[],
   presenceOf: (member: T) => PresenceState,
   locale: string,
 ): T[] => [...members].sort((a, b) =>
-  PRESENCE_RANK[presenceOf(a)] - PRESENCE_RANK[presenceOf(b)]
+  comparePresence(presenceOf(a), presenceOf(b))
   || b.openAssigned - a.openAssigned
-  || a.label.localeCompare(b.label, locale))
+  || compareMemberLabels(a.label, b.label, locale))
 
 export const pageOf = <T>(items: readonly T[], page: number): { rows: T[]; page: number; pageCount: number } => {
   const pageCount = Math.max(1, Math.ceil(items.length / DASHBOARD_PAGE_SIZE))

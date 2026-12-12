@@ -1,80 +1,23 @@
-import { Prisma } from '@prisma/client'
-import { buildPrefixTsQuery } from '@nessie/runtime'
+import { messageThreadAdmissionWhere } from '@nessie/team-admin'
+
+import { channelReferenceProjectSelect } from '../channel-reference.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   buildVisibleChannelWhere,
+  resolveRunTeamId,
   resolveAccessibleChannelIds,
 } from './access.js'
 import {
   buildChannelLink,
-  buildSnippet,
   clampLimit,
   formatChannelRef,
-  formatMessageLine,
   formatSection,
   MAX_SEARCH_RESULTS,
   truncate,
 } from './tool-output.js'
-import {
-  recordMessageChannelRead,
-  recordPrivateConversationMessageRead,
-  UNRESTRICTED_MESSAGES_ONLY,
-} from './message-search-basis.js'
-
-type MessageIdRow = { id: string }
-
-/**
- * Candidate message ids for an agent content search, matched through the
- * message full-text index rather than a `contains` (ILIKE) predicate, which
- * Postgres cannot serve from an index and which therefore scanned every message
- * the agent could reach. Access scoping is unchanged: the caller supplies either
- * an explicit accessible-channel id list or the visible-channel predicate, and
- * both are applied inside this query.
- */
-const searchMessageIdsByContent = async (
-  context: BuiltinToolRuntimeContext,
-  input: {
-    authorUserId?: string
-    channelIds?: string[]
-    query: string
-    take: number
-    visibleChannelWhere?: Prisma.ChannelWhereInput
-  },
-): Promise<string[]> => {
-  const prefixQuery = buildPrefixTsQuery(input.query)
-  if (!prefixQuery) return []
-
-  // The visible-channel form is a Prisma predicate, so resolve it to ids first
-  // and keep one SQL shape for both callers.
-  const channelIds = input.channelIds
-    ?? (input.visibleChannelWhere
-      ? (
-        await context.prisma.channel.findMany({
-          where: input.visibleChannelWhere,
-          select: { id: true },
-        })
-      ).map((channel) => channel.id)
-      : [])
-  if (channelIds.length === 0) return []
-
-  const rows = await context.prisma.$queryRaw<MessageIdRow[]>(Prisma.sql`
-    SELECT m."id"
-      FROM "messages" m
-      JOIN "threads" t ON t."id" = m."thread_id"
-     WHERE t."channel_id" IN (${Prisma.join(
-       channelIds.map((id) => Prisma.sql`${id}::uuid`),
-     )})
-       AND m."deleted_at" IS NULL
-       AND to_tsvector('english', m."content") @@ to_tsquery('english', ${prefixQuery})
-       AND ${UNRESTRICTED_MESSAGES_ONLY}
-       ${input.authorUserId
-         ? Prisma.sql`AND m."user_id" = ${input.authorUserId}::uuid`
-         : Prisma.empty}
-     ORDER BY m."created_at" DESC
-     LIMIT ${input.take}
-  `)
-  return rows.map((row) => row.id)
-}
+import { recordMessageChannelRead, recordVisibleAgentRead } from './message-search-basis.js'
+import { presentMessageHits, searchRunMessages, stampReturnedMessages } from './message-search-run.js'
+import { resolveRunMessageThreads } from './message-thread-reader.js'
 
 export const runTeamSearchTool = async (
   context: BuiltinToolRuntimeContext,
@@ -87,8 +30,11 @@ export const runTeamSearchTool = async (
   }
 
   const take = clampLimit(limit, MAX_SEARCH_RESULTS)
-  const channelIds = await resolveAccessibleChannelIds(context)
-  if (channelIds.length === 0) {
+  const reach = await resolveAccessibleChannelIds(context)
+  // The rooms, thread titles and messages this run may read: the thread rule
+  // `message_history` asks too, inside the run's reach.
+  const admission = reach.length > 0 ? await resolveRunMessageThreads(context, reach) : null
+  if (!admission || admission.channelIds.length === 0) {
     return {
       inputSummary: `query=${searchQuery}`,
       outputPreview: `No accessible conversations matched "${searchQuery}".`,
@@ -96,19 +42,13 @@ export const runTeamSearchTool = async (
     }
   }
 
-  const channelFilter = { id: { in: channelIds } }
+  const channelFilter = { id: { in: [...admission.channelIds] } }
   // Channel and thread *labels* are short and few, so a contains match is fine.
-  // Message *content* is the big table: match it through the FTS index
-  // (messages_content_fts_idx) instead of an un-indexable ILIKE that scans every
-  // message the agent can see.
+  // Message *content* is the big table: it goes through the shared message
+  // search, the same one `message_search` and a person's search box use.
   const textFilter = { contains: searchQuery, mode: 'insensitive' as const }
-  const messageIds = await searchMessageIdsByContent(context, {
-    channelIds,
-    query: searchQuery,
-    take,
-  })
 
-  const [channels, threads, messages] = await Promise.all([
+  const [channels, threads, messageHits] = await Promise.all([
     context.prisma.channel.findMany({
       where: {
         ...channelFilter,
@@ -120,13 +60,11 @@ export const runTeamSearchTool = async (
         label: true,
         type: true,
         visibility: true,
-        team: {
-          select: {
-            name: true,
-            project: { select: { name: true } },
-          },
-        },
+        ...channelReferenceProjectSelect,
+        team: { select: { name: true } },
+        // The room's first thread this run may read, never a hidden one's title.
         threads: {
+          where: messageThreadAdmissionWhere(admission),
           orderBy: { createdAt: 'asc' },
           take: 1,
           select: { id: true, title: true },
@@ -135,103 +73,45 @@ export const runTeamSearchTool = async (
       take,
     }),
     context.prisma.thread.findMany({
-      where: {
-        channelId: { in: channelIds },
-        title: textFilter,
-      },
+      where: { AND: [messageThreadAdmissionWhere(admission), { title: textFilter }] },
       orderBy: { updatedAt: 'desc' },
       select: {
         id: true,
         title: true,
+        agentId: true,
+        agent: { select: { visibility: true } },
         channel: {
           select: {
             id: true,
             label: true,
             visibility: true,
-            team: {
-              select: {
-                name: true,
-                project: { select: { name: true } },
-              },
-            },
+            ...channelReferenceProjectSelect,
+            team: { select: { name: true } },
           },
         },
       },
       take,
     }),
-    context.prisma.message.findMany({
-      where: { id: { in: messageIds } },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        agentId: true,
-        content: true,
-        createdAt: true,
-        metadata: true,
-        onBehalfOfUserId: true,
-        role: true,
-        disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-        rootMessageId: true,
-        thread: {
-          select: {
-            id: true,
-            title: true,
-            channel: {
-              select: {
-                id: true,
-                label: true,
-                visibility: true,
-                team: {
-                  select: {
-                    name: true,
-                    project: { select: { name: true } },
-                  },
-                },
-              },
-            },
-          },
-        },
-        user: {
-          select: {
-            displayName: true,
-            id: true,
-          },
-        },
-        agent: {
-          select: {
-            name: true,
-            id: true,
-          },
-        },
-      },
-      take,
-    }),
+    searchRunMessages(context, { query: searchQuery, threads: admission, take }),
   ])
+  const { returned, lines: messageLines } = await presentMessageHits(context, messageHits, {
+    query: searchQuery, withThreadTitle: true,
+  })
 
   // Labels, titles and snippets are all content from somewhere. Record every
   // non-public channel this search actually surfaced, so a reply built on it
-  // inherits that scope.
+  // inherits that scope; the messages stamp exactly what is returned.
   recordMessageChannelRead(context, [
     ...channels.map((channel) => ({ id: channel.id, visibility: channel.visibility })),
     ...threads.map((thread) => ({
       id: thread.channel.id,
       visibility: thread.channel.visibility,
     })),
-    ...messages.map((message) => ({
-      id: message.thread.channel.id,
-      visibility: message.thread.channel.visibility,
-    })),
   ])
-  recordPrivateConversationMessageRead(context, messages.map((message) => ({
-    agentId: message.agentId,
-    channelId: message.thread.channel.id,
-    channelVisibility: message.thread.channel.visibility,
-    disclosureSources: message.disclosureSources,
-    metadata: message.metadata,
-    onBehalfOfUserId: message.onBehalfOfUserId,
-    role: message.role,
-    userId: message.user?.id ?? null,
-  })))
+  // A private agent's thread title is its owner's, as its messages are.
+  recordVisibleAgentRead(context, threads.flatMap((thread) =>
+    thread.agentId && thread.agent ? [{ id: thread.agentId, visibility: thread.agent.visibility }] : []))
+  stampReturnedMessages(context, returned)
 
   const lines: string[] = []
 
@@ -252,23 +132,6 @@ export const runTeamSearchTool = async (
       `   link=${buildChannelLink(thread.channel.id)}`,
     ].join('\n'),
   )
-  const messageLines = messages.map((message, index) =>
-    formatMessageLine({
-      author:
-        message.user?.displayName ??
-        message.agent?.name ??
-        'Unknown',
-      channelId: message.thread.channel.id,
-      channelLabel: formatChannelRef(message.thread.channel),
-      createdAt: message.createdAt.toISOString(),
-      messageId: message.id,
-      rootMessageId: message.rootMessageId,
-      snippet: buildSnippet(message.content, searchQuery),
-      threadLabel: message.thread.title ?? null,
-      threadId: message.thread.id,
-    }).replace(/^-\s/, `${index + 1}. `),
-  )
-
   lines.push(
     formatSection(`Channels (${channelLines.length})`, channelLines),
     formatSection(`Threads (${threadLines.length})`, threadLines),
@@ -312,73 +175,22 @@ export const runAuthoredMessageSearchTool = async (
   }
 
   const take = clampLimit(limit, MAX_SEARCH_RESULTS)
-  const visibleChannelWhere = buildVisibleChannelWhere(
-    context.channel.organizationId,
-    userId,
-  )
-  // Same reasoning as team_search: FTS the candidate ids, then hydrate them
-  // through the rich select below.
-  const messageIds = await searchMessageIdsByContent(context, {
-    authorUserId: userId,
-    query: searchQuery,
-    take,
-    visibleChannelWhere,
-  })
-
-  const messages = await context.prisma.message.findMany({
-    where: { id: { in: messageIds } },
-    orderBy: { createdAt: 'desc' },
-    select: {
-      id: true,
-      content: true,
-      createdAt: true,
-      rootMessageId: true,
-      thread: {
-        select: {
-          id: true,
-          title: true,
-          channel: {
-            select: {
-            id: true,
-            label: true,
-            visibility: true,
-            team: {
-              select: {
-                name: true,
-                project: { select: { name: true } },
-              },
-            },
-          },
-        },
-        },
-      },
-    },
-    take,
+  // The person's own rooms in the run's team, as the visible-channel rule reads them.
+  const channelIds = (await context.prisma.channel.findMany({
+    where: buildVisibleChannelWhere(context.channel.organizationId, userId, resolveRunTeamId(context)),
+    select: { id: true },
+  })).map((channel) => channel.id)
+  const threads = await resolveRunMessageThreads(context, channelIds)
+  const hits = await searchRunMessages(context, { query: searchQuery, threads, take, authorUserId: userId })
+  const { returned, lines: messageLines } = await presentMessageHits(context, hits, {
+    query: searchQuery, withThreadTitle: true, author: 'You',
   })
 
   // The acting user may read these, but the room the reply lands in may not:
   // an owner's own #board post relayed into #general is still a disclosure.
-  recordMessageChannelRead(
-    context,
-    messages.map((message) => ({
-      id: message.thread.channel.id,
-      visibility: message.thread.channel.visibility,
-    })),
-  )
-
-  const messageLines = messages.map((message, index) =>
-    formatMessageLine({
-      author: 'You',
-      channelId: message.thread.channel.id,
-      channelLabel: formatChannelRef(message.thread.channel),
-      createdAt: message.createdAt.toISOString(),
-      messageId: message.id,
-      rootMessageId: message.rootMessageId,
-      snippet: buildSnippet(message.content, searchQuery),
-      threadLabel: message.thread.title ?? null,
-      threadId: message.thread.id,
-    }).replace(/^-\s/, `${index + 1}. `),
-  )
+  recordMessageChannelRead(context, returned.map(({ basis }) => ({
+    id: basis.channelId, visibility: basis.channelVisibility,
+  })))
 
   return {
     inputSummary: `query=${searchQuery}`,

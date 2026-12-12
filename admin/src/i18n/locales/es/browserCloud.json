@@ -6,24 +6,20 @@
     "close": "Cerrar",
     "done": "Hecho",
     "cancel": "Cancelar",
-    "save": "Guardar",
-    "saving": "Guardando…",
-    "clear": "Borrar",
     "notAvailable": "No disponible",
     "unknown": "Desconocido",
     "agent": "Agente"
   },
   "agent": {
     "loadFailed": "No se pudo cargar el navegador de este agente.",
-    "empty": "Este agente aún no tiene navegador. Se creará cuando lo abras tú o el agente por primera vez y conservará los inicios de sesión entre ejecuciones.",
     "importLink": "para importar los inicios de sesión de Chrome seleccionados.",
     "companyAccount": "Se ejecuta con la cuenta de Browserbase de la empresa.",
     "personalAccount": "Se ejecuta con la cuenta personal de Browserbase de su propietario.",
     "lastUsed": "Último uso: {{date}}.",
     "neverUsed": "Aún no se ha usado.",
     "openNow": "Abierto ahora",
-    "privateLegacyTitle": "Este navegador compartido seguirá siendo privado hasta que se restablezca.",
-    "privateLegacyBody": "Puede contener el inicio de sesión de una persona anterior a la implantación de los espacios privados del navegador. Sus páginas no se pueden abrir ni ver. Restablécelo y usa después un agente privado o el navegador del Asistente personal para iniciar sesión.",
+    "privateLegacyTitle": "Este navegador del equipo seguirá siendo privado hasta que se restablezca.",
+    "privateLegacyBody": "Contiene un inicio de sesión que nadie confirmó para todo el equipo. Sus páginas no se pueden abrir ni ver. Restablécelo para empezar de nuevo el navegador del equipo.",
     "signedOut": "No hay ninguna sesión iniciada. Cuando necesite iniciar sesión, lo pedirá en el chat y tú escribirás directamente en el navegador.",
     "signedInTo": "Sesión iniciada en",
     "someone": "Alguien",
@@ -36,7 +32,17 @@
     "resetFailed": "No se pudo restablecer el navegador.",
     "resetError": "No se pudo restablecer el navegador.",
     "lastState": "Inicios de sesión del navegador",
-    "loginsDescription": "Servicios en los que has iniciado sesión desde el navegador de un agente. Restablece el navegador desde la pestaña Acceso del agente para borrarlos."
+    "loginsDescription": "Servicios en los que has iniciado sesión en este equipo, en tu navegador personal o en el del equipo. Para borrarlos, restablece ese navegador desde el Navegador de tu conversación contigo mismo o desde la tarjeta Navegador de un agente.",
+    "emptyTeam": "Este equipo aún no tiene un navegador compartido. Se creará cuando lo abra por primera vez uno de los agentes del equipo o tú, y conservará los inicios de sesión entre ejecuciones.",
+    "teamBrowser": "Este es el navegador del equipo: todos los agentes de este equipo lo usan junto con sus inicios de sesión, cada uno en sus propias pestañas.",
+    "signedOutTeam": "No hay ninguna sesión iniciada.",
+    "resetWarningTeam": "Se borrarán todos los inicios de sesión del navegador del equipo para todos sus agentes, junto con sus pestañas guardadas. Los agentes tendrán que volver a iniciar sesión antes de acceder a esos servicios.",
+    "resetTitleTeam": "¿Restablecer el navegador del equipo?",
+    "emptyPersonal": "Aún no tienes un navegador personal en este equipo. Se creará la primera vez que lo abras tú o uno de tus agentes en tu conversación privada con él, y conservará tus inicios de sesión entre ejecuciones.",
+    "personalBrowser": "Este es tu navegador personal en este equipo: tus agentes personales y los agentes globales lo usan junto con tus inicios de sesión, solo en tus conversaciones privadas con ellos, cada uno en sus propias pestañas.",
+    "loginPersonal": "Tu navegador personal",
+    "loginTeam": "Navegador del equipo",
+    "platformAccount": "Nessie proporciona la cuenta del navegador en la nube."
   },
   "cloud": {
     "section": "Navegadores en la nube",
@@ -76,7 +82,7 @@
     "disconnectHelp": "Al desconectar se elimina la clave guardada, pero los inicios de sesión permanecen en Browserbase. Primero hay que cerrar los navegadores abiertos, porque después no se podrá pedir a Browserbase que los detenga.",
     "disconnectWarning": "Los agentes no podrán abrir un navegador con esta cuenta hasta que se vuelva a conectar. Los inicios de sesión guardados permanecen en Browserbase.",
     "disconnectTitle": "¿Desconectar esta cuenta de Browserbase?",
-    "disconnectFailed": "No se pudo desconectar.",
+    "disconnectFailed": "No se pudo desconectar. Revisa los navegadores activos, la facturación pendiente y la limpieza de los navegadores guardados.",
     "saveFailed": "No se pudo guardar.",
     "openNow_one": "{{count}} abierto ahora",
     "openNow_other": "{{count}} abiertos ahora",
@@ -86,7 +92,7 @@
     "openNow_many": "{{count}} abiertos ahora",
     "minutesUsed": "Se han usado {{count}} minutos de navegador",
     "openNow": "{{count}} abiertos ahora",
-    "ownerOnly": "Solo el propietario de la organización puede conectar, sustituir o desconectar esta cuenta.",
+    "ownerOnly": "Solo el propietario o administrador de la organización puede conectar, sustituir o desconectar esta cuenta.",
     "accountsLoadFailed": "No se pudieron comprobar las cuentas de navegador guardadas. Inténtalo de nuevo antes de volver a conectarte."
   },
   "connection": {
@@ -109,10 +115,9 @@
     "label": "Página de inicio",
     "help": "Página que muestra el navegador abierto con esta cuenta antes de que el agente navegue. Déjalo vacío para seguir la dirección atenuada: la del nivel superior o la predeterminada de Nessie si nadie ha elegido otra.",
     "placeholderUrl": "https://example.com",
-    "cleared": "Página de inicio borrada.",
-    "saved": "Página de inicio guardada.",
     "invalidAddress": "Introduce una dirección pública http:// o https:// sin nombre de usuario ni contraseña.",
-    "saveFailed": "No se pudo guardar."
+    "saveFailed": "No se pudo guardar esa dirección.",
+    "clear": "Borrar la página de inicio"
   },
   "navigation": {
     "back": "Atrás",
@@ -136,7 +141,8 @@
       "wide": "Panorámica",
       "tablet": "Tableta",
       "phone": "Teléfono"
-    }
+    },
+    "invalidAddress": "Introduce una dirección HTTPS válida."
   },
   "viewer": {
     "status": {
@@ -159,14 +165,13 @@
     "pillLive": "En directo",
     "pillClosed": "Cerrado",
     "controlPaused": "Conexión de control en pausa",
-    "stopping": "Deteniendo…",
-    "stopPrivateAccess": "Detener el acceso privado",
     "saving": "Guardando…",
     "done": "Hecho",
     "handBack": "Devolver el control",
     "reconnect": "Volver a conectar",
     "takeControl": "Tomar el control",
     "claimFailed": "No se pudo tomar el control; inténtalo con el botón de arriba.",
+    "resizeShared": "Ahora mismo alguien más está usando este navegador. Podrás cambiar su tamaño cuando seas la única persona en él.",
     "inputConnectionStopped": "La conexión de control se interrumpió antes de que el navegador aceptara la entrada. Vuelve a conectarte para continuar.",
     "inputExpired": "El control caducó antes de que el navegador aceptara la entrada. Tómalo para continuar.",
     "watchOnly": "Puedes ver este navegador, pero solo su propietario privado puede controlarlo.",
@@ -174,39 +179,51 @@
     "liveTakeControl": "Vista previa en directo. Toma el control para usar el navegador.",
     "agentBrowser": "Navegador de {{agent}}"
   },
+  "handoff": {
+    "signInTo": "Inicia sesión en: {{sites}}",
+    "thenHandBack": "Cuando termines, devuelve el ordenador a {{agent}}.",
+    "handBackTo": "Devolver a {{agent}}"
+  },
   "preview": {
     "closing": "El navegador se está cerrando.",
     "closesIn": "Se cierra en {{time}}.",
     "keeping": "Ampliando…",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "keepFailed": "No se pudo mantener abierto el navegador."
   },
   "lastState": {
     "seen": "Visto {{date}}",
     "opening": "Abriendo…",
-    "tapToOpen": "Toca para abrirlo a pantalla completa y tomar el control",
+    "tapToOpen": "Pulsa reproducir para abrirlo a pantalla completa",
     "notOpened": "Aún no se ha abierto",
     "openBrowser": "Abrir navegador",
-    "quarantined": "Este navegador compartido puede contener un inicio de sesión personal, por lo que sus páginas son privadas. Restablécelo abajo antes de abrir un navegador para este agente.",
+    "quarantined": "Este navegador del equipo contiene un inicio de sesión que nadie confirmó para todo el equipo, por lo que sus páginas son privadas. Restablécelo abajo antes de abrirlo.",
     "rememberedTabs": "Pestañas recordadas",
     "tab": "Pestaña",
     "openOn": "Abrir el navegador en {{page}}{{seen}}",
     "open": "Abrir navegador",
-    "noPicture": "No hay imagen de esta página",
-    "nothingOpen": "Aún no hay nada abierto",
-    "seenAndInstruction": "{{seen}} · {{instruction}}"
+    "seenAndInstruction": "{{seen}} · {{instruction}}",
+    "startPagePicture": "La página de inicio en la que se abre este navegador"
   },
   "resume": {
     "connect": "Conectar Browserbase",
     "reconnect": "Volver a conectar Browserbase",
-    "askOwner": "Pide a un propietario de la organización que conecte o vuelva a conectar Browserbase.",
-    "noConnection": "Hay que conectar una cuenta de Browserbase antes de poder abrir el navegador de este agente.",
-    "authFailed": "Hay que restablecer la conexión con Browserbase antes de abrir este navegador.",
-    "alreadyOpen": "El agente está usando el navegador. Espera a que termine e inténtalo de nuevo.",
+    "askOwner": "Pida a un superusuario de toda la instancia de Nessie que configure o repare la cuenta compartida del navegador.",
+    "noConnection": "Un superusuario de toda la instancia de Nessie debe configurar los navegadores en la nube antes de abrir este navegador.",
+    "authFailed": "Pide a un superusuario de toda la instancia de Nessie que repare la conexión compartida de los navegadores.",
+    "alreadyOpen": "Este agente ya está usando este navegador, o se está iniciando o cerrando. Inténtalo de nuevo en un momento.",
     "capacity": "Todos los navegadores de este equipo están en uso. Cierra uno e inténtalo de nuevo.",
     "signedInBySomeoneElse": "Otra persona inició sesión en este navegador, así que solo ella puede abrirlo.",
     "unreachable": "No se pudo acceder a Browserbase. Intenta abrir el navegador de nuevo.",
     "tryAgain": "Intentar de nuevo",
-    "failed": "No se pudo abrir el navegador."
+    "failed": "No se pudo abrir el navegador.",
+    "billingUnavailable": "La facturación del navegador en la nube no está disponible temporalmente. Inténtalo más tarde.",
+    "openBilling": "Abrir facturación",
+    "billingSetupRequired": "Pide a un superusuario de la instancia de Nessie que revise la tarifa del navegador y la conexión de facturación en UnlikeOtherAI.",
+    "billingAccessRequired": "Vuelve a iniciar sesión y comprueba que tienes acceso al equipo seleccionado.",
+    "insufficientCredits": "No hay suficientes créditos prepago para este navegador. Añade o solicita créditos en Facturación.",
+    "budgetExceeded": "Un límite de gasto bloquea este navegador. Revisa el presupuesto correspondiente en Facturación.",
+    "billingPaymentRequired": "Antes de abrir este navegador, hay que revisar la facturación. Abre Facturación o contacta con el administrador de tu organización."
   },
   "recovery": {
     "status": {
@@ -227,12 +244,12 @@
     "destination": "Destino: {{agent}} en su espacio privado.",
     "retention": "Las cookies seleccionadas permanecen en este navegador privado hasta que las restablezcas o revoques.",
     "expiry": "La solicitud caduca en cinco minutos. Solo se ofrecerán a Chrome los sitios de abajo.",
-    "executorLabel": "Ejecutor privado",
-    "executorPlaceholder": "Selecciona tu ejecutor privado",
+    "executorLabel": "Tu ordenador",
+    "executorPlaceholder": "Elige uno de tus ordenadores",
     "originsLabel": "Sitios HTTPS exactos",
     "originsPlaceholder": "https://accounts.example.com",
     "originsHelp": "Un origen exacto por línea, hasta 20. Aquí no se seleccionan redirecciones ni otros sitios.",
-    "helperNotVerified": "Nessie aún no ha verificado este complemento. Después de solicitarlo, abre la extensión de Chrome instalada en este ejecutor privado. Si no está instalada o no responde, cancela esta solicitud de cinco minutos e inicia sesión manualmente.",
+    "helperNotVerified": "Nessie aún no ha verificado este complemento. Después de solicitarlo, abre la extensión de Chrome instalada en este ordenador. Si no está instalada o no responde, cancela esta solicitud de cinco minutos e inicia sesión manualmente.",
     "waiting": "Esperando el complemento de Chrome · caduca en {{time}}.",
     "imported": "Se importaron las cookies de Chrome seleccionadas en este navegador privado.",
     "failed": "La importación no se completó{{error}}. Comprueba el complemento y actualiza.",
@@ -242,5 +259,85 @@
     "requesting": "Enviando solicitud…",
     "request": "Solicitar importación de Chrome",
     "requestFailed": "La solicitud de importación falló. Comprueba el complemento de Chrome e inténtalo de nuevo."
+  },
+  "grant": {
+    "label": "Navegador",
+    "description": "Permite que este agente abra y use un navegador en la nube. Un solo interruptor para todas las acciones del navegador: abrir, leer, actuar, descargar, cerrar y pedir un inicio de sesión.",
+    "descriptionReader": "Si este agente puede usar un navegador en la nube. Lo cambia un propietario o administrador de la organización.",
+    "error": "No se pudo cambiar el acceso al navegador."
+  },
+  "direct": {
+    "you": "Tú",
+    "yourBrowser": "Tu navegador",
+    "pickerLabel": "Qué navegador abrir",
+    "session": {
+      "personal": "Personal",
+      "team": "Equipo",
+      "private": "Privado"
+    },
+    "about": {
+      "personal": "Tu navegador personal. En los sitios en los que inicies sesión aquí seguirás con la sesión iniciada para tu asistente personal y tus agentes personales en tus conversaciones privadas de este equipo, y para nadie más.",
+      "team": "El navegador del equipo. Los sitios en los que inicies sesión aquí se comparten con todo el equipo: cualquier agente de este equipo puede usarlos.",
+      "private": "Una ventana privada para un sitio en el que no confías. No se guarda nada: ni inicios de sesión ni pestañas."
+    },
+    "resetWhoPersonal": "Solo tú puedes restablecer tu navegador personal.",
+    "resetWhoTeam": "Puede restablecer el navegador del equipo cualquiera que haya iniciado sesión en él, o un propietario o administrador de la organización.",
+    "resetTitlePersonal": "¿Restablecer tu navegador personal?",
+    "resetWarningPersonal": "Se borran todos los inicios de sesión de tu navegador personal y, con ellos, tus pestañas guardadas. Tus agentes necesitarán que vuelvas a iniciar sesión antes de poder acceder a esos servicios.",
+    "alreadyOpen": "Tu navegador ya está abierto aquí, o se está iniciando o cerrando. Inténtalo de nuevo en un momento.",
+    "teamShare": {
+      "title": "¿Compartir tus inicios de sesión con todo el equipo?",
+      "body": "Todo aquello en lo que inicies sesión mientras controlas el navegador del equipo se guarda allí, y cualquier agente de este equipo puede usarlo.",
+      "removal": "Permanece hasta que tú, o un propietario o administrador de la organización, restablezcáis el navegador del equipo con Cerrar sesión y restablecer en esta columna Navegador.",
+      "confirm": "Compartir con el equipo"
+    }
+  },
+  "control": {
+    "you": "Tienes el control",
+    "youElsewhere": "Tienes el control en otra ventana",
+    "agent": "{{agent}} tiene el control",
+    "someone": "Otra persona tiene el control",
+    "nobody": "Nadie tiene el control",
+    "viewOnly": "Solo lectura",
+    "closed": "Navegador cerrado",
+    "takeHere": "Tomar el control aquí",
+    "takeFailed": "No se pudo tomar el control.",
+    "takeHint": "{{agent}} espera hasta que le devuelvas el control."
+  },
+  "pip": {
+    "region": "Navegador de {{agent}}",
+    "open": "Abrir el navegador de {{agent}}",
+    "restore": "Mostrar el navegador de {{agent}}",
+    "windowControls": "Controles de la ventana de vista previa",
+    "close": "Ocultar vista previa",
+    "minimise": "Minimizar vista previa",
+    "popOut": "Abrir en su propia ventana",
+    "waiting": "Esperando la primera imagen…",
+    "tabs": "Pestañas",
+    "openOwn": "Abrir tu navegador",
+    "restoreOwn": "Mostrar tu navegador"
+  },
+  "platform": {
+    "title": "Navegadores en la nube",
+    "available": "Los navegadores en la nube están conectados.",
+    "memberHelp": "Nessie proporciona el servicio de navegador y paga la cuota mensual fija del proveedor. Los accesos personales y del equipo a sitios web siguen separados.",
+    "operatorHelp": "Configura Browserbase una sola vez para todos los usuarios de esta instalación de Nessie. Solo los superusuarios de la instancia pueden modificar esta conexión.",
+    "keyHelp": "Introduce la clave de Browserbase para esta instalación.",
+    "disconnectWarning": "La desconexión impide abrir nuevos navegadores en la nube para todos. Primero cierra los navegadores activos, espera a que termine la facturación y restablece los navegadores guardados.",
+    "projectId": "ID del proyecto de Browserbase",
+    "verifyHelp": "Comprueba el acceso al proyecto sin iniciar una sesión de pago.",
+    "price": "Tiempo de navegador prepago: {{price}} por minuto.",
+    "perMinute": "Facturación por cada minuto iniciado.",
+    "usageStatus": "{{running}} activos · {{pending}} pendientes de facturación · {{review}} requieren revisión",
+    "billingHelp": "Configure la tarifa del proveedor en UnlikeOtherAI, en Nessie → Cloud browsers. Para iniciar un navegador de pago se necesitan una tarifa vigente y créditos prepagados.",
+    "manageTariff": "Gestionar la tarifa del navegador en UnlikeOtherAI"
+  },
+  "availability": {
+    "ready": "Los navegadores en la nube están conectados.",
+    "provider_setup_required": "Los navegadores en la nube no están disponibles. Pide a un superusuario de la instancia de Nessie que los configure.",
+    "provider_attention": "Pide a un superusuario de toda la instancia de Nessie que repare la conexión compartida de los navegadores.",
+    "billing_setup_required": "Pide a un superusuario de la instancia de Nessie que revise la tarifa del navegador y la conexión de facturación en UnlikeOtherAI.",
+    "billing_access_required": "Vuelve a iniciar sesión y comprueba que tienes acceso al equipo seleccionado.",
+    "billing_unavailable": "La facturación del navegador en la nube no está disponible temporalmente. Inténtalo más tarde."
   }
 }

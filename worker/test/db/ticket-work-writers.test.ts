@@ -29,7 +29,7 @@ const assistantContext = (prisma: PrismaClient, s: TicketWorkSeed, userId: strin
   actorContext: {
     actor: { actorId: userId, actorType: 'user', roles: ['member'] },
     actionContext: { effectiveUserId: userId, requestId: randomUUID() },
-    tenant: { organizationId: s.organizationId },
+    tenant: { organizationId: s.organizationId, teamId: s.teamId },
   },
   agentId: randomUUID(),
   agentKind: 'personal_assistant',

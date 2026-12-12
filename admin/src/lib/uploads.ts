@@ -1,13 +1,9 @@
-import { useEffect, useState } from 'react'
-import type { ApiResponse } from '@nessie/schemas'
+import { assertCurrentTeamContent, readTeamContentContext, type TeamContentContext } from './team-content-context'
+import { AttachmentRecordSchema, createApiResponseSchema, type AttachmentRecord } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
 import {
-  blobCacheKey,
-  peekBlobUrl,
-  releaseBlobUrl,
-  retainBlobUrl,
-  storeBlobUrl,
-} from './blob-cache'
+  downloadNativeFile, readNativeDownloadBlob, usesNativeFileDownload,
+} from './native-file-download'
 
 /**
  * **Every download helper below must follow redirects, and none may set
@@ -24,30 +20,7 @@ import {
  * proxies every download and none of this applies.
  */
 
-export type AttachmentRecord = {
-  id: string
-  organizationId: string
-  uploaderId?: string
-  messageId?: string
-  knowledgePageId?: string
-  kind: string
-  mime: string
-  filename: string
-  // BigInt on the server, serialized as a decimal string.
-  sizeBytes: string
-  width?: number
-  height?: number
-  createdAt: string
-  // Small WebP preview at /api/v1/knowledge/attachments/:id/thumbnail. Absent for
-  // attachments stored before thumbnails existed (never backfilled) and for
-  // kinds with no preview — render the original or a download chip instead.
-  hasThumbnail?: boolean
-  thumbnailStatus?: 'pending' | 'ready' | 'unavailable'
-  thumbnailMime?: string
-  thumbnailSizeBytes?: string
-  thumbnailWidth?: number
-  thumbnailHeight?: number
-}
+export type { AttachmentRecord } from '@nessie/schemas'
 
 // Multipart upload helper. The shared JSON ApiClient cannot send FormData, so
 // attachments POST to /api/v1/knowledge/uploads with a raw fetch carrying the bearer token.
@@ -55,6 +28,7 @@ export const uploadAttachment = async (
   file: File,
   token: string | null,
 ): Promise<AttachmentRecord> => {
+  const context = readTeamContentContext()
   const form = new FormData()
   form.append('file', file)
 
@@ -67,6 +41,7 @@ export const uploadAttachment = async (
     body: form,
     headers,
     method: 'POST',
+    signal: context.signal,
   })
 
   if (!response.ok) {
@@ -74,7 +49,8 @@ export const uploadAttachment = async (
     throw new Error(text || `${response.status} ${response.statusText}`)
   }
 
-  const payload = (await response.json()) as ApiResponse<AttachmentRecord>
+  const payload = createApiResponseSchema(AttachmentRecordSchema).parse(await response.json())
+  assertCurrentTeamContent(context)
   return payload.data
 }
 
@@ -87,6 +63,7 @@ const uploadRelayedAvatar = async (
   file: File,
   token: string | null,
 ): Promise<void> => {
+  const context = readTeamContentContext()
   const form = new FormData()
   form.append('file', file)
 
@@ -99,6 +76,7 @@ const uploadRelayedAvatar = async (
     body: form,
     headers,
     method: 'PUT',
+    signal: context.signal,
   })
 
   if (!response.ok) {
@@ -112,156 +90,63 @@ const uploadRelayedAvatar = async (
 }
 
 export const uploadTeamAvatar = (file: File, token: string | null): Promise<void> =>
-  uploadRelayedAvatar('/api/v1/identity/teams/avatar', file, token)
+  uploadRelayedAvatar('/api/v1/identity/team/avatar', file, token)
 
 /** Replace the signed-in person's UnlikeOtherAI-hosted profile photo. */
 export const uploadMyUoaAvatar = (file: File, token: string | null): Promise<void> =>
-  uploadRelayedAvatar('/api/v1/identity/auth/me/avatar/uoa', file, token)
+  uploadRelayedAvatar('/api/auth/me/avatar/uoa', file, token)
 
 // URL the browser can use to fetch attachment bytes (image preview / download).
-export const attachmentUrl = (id: string): string => `${getBaseUrl()}/api/v1/knowledge/attachments/${id}`
+export const attachmentUrl = (id: string): string => `${getBaseUrl()}/api/attachments/${id}`
 
 // Paths (not absolute URLs) for the authed-fetch hooks below.
-export const attachmentPath = (id: string): string => `/api/v1/knowledge/attachments/${id}`
+export const attachmentPath = (id: string): string => `/api/attachments/${id}`
 export const attachmentThumbnailPath = (id: string): string =>
-  `/api/v1/knowledge/attachments/${id}/thumbnail`
+  `/api/attachments/${id}/thumbnail`
 
-// Fetch a download path with the bearer token and expose it as an object URL so
-// authenticated previews work (a bare <img>/<iframe> src cannot send an auth
-// header). Returns null while loading, on error, or when `path` is null.
-//
-// Bytes come from the shared blob cache (`lib/blob-cache.ts`), so a face that
-// was on screen a second ago — a retained layer coming back, the same avatar in
-// a second place — paints on the first frame instead of re-fetching. A cache
-// hit is read synchronously during the initial render, never in an effect,
-// which is what makes it show immediately rather than one paint late.
-export const useAuthedObjectUrlFromPath = (
-  path: string | null,
-  token: string | null,
-  mimeOverride?: string,
-): string | null => {
-  const cacheKey = path ? blobCacheKey(path, mimeOverride) : null
-  // The resolved URL carries the key it belongs to, so a key change reads as a
-  // miss on the very render it happens rather than one effect later — that gap
-  // is how an <img> ends up showing the previous path's bytes.
-  const [resolved, setResolved] = useState<{ key: string; url: string } | null>(null)
-  useEffect(() => {
-    if (!cacheKey || !path) {
-      setResolved(null)
-      return
-    }
-    const setUrl = (next: string | null) =>
-      setResolved(next === null ? null : { key: cacheKey, url: next })
-    const cached = retainBlobUrl(cacheKey)
-    if (cached) {
-      setUrl(cached)
-      return () => releaseBlobUrl(cacheKey)
-    }
-    let cancelled = false
-    let held = false
-    const headers = new Headers()
-    if (token) headers.set('authorization', `Bearer ${token}`)
-    fetch(`${getBaseUrl()}${path}`, { headers })
-      .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
-      .then((blob) => {
-        // A blob: URL inherits the admin origin, so the blob's MIME type drives
-        // how an <iframe> renders it. The server echoes the upload's (attacker-
-        // controllable) content-type, so trusting it here would let an uploaded
-        // text/html file named "x.pdf" execute scripts in this session. When the
-        // caller knows the safe type, pin it (zero-copy re-type via slice).
-        const typed = mimeOverride ? blob.slice(0, blob.size, mimeOverride) : blob
-        // Store even when this hook has been torn down: the bytes are paid for,
-        // and the store's own reference is released immediately below so the
-        // entry is evictable.
-        const shared = storeBlobUrl(cacheKey, URL.createObjectURL(typed))
-        if (cancelled) {
-          releaseBlobUrl(cacheKey)
-          return
-        }
-        held = true
-        setUrl(shared)
-      })
-      .catch(() => {
-        if (!cancelled) setUrl(null)
-      })
-    return () => {
-      cancelled = true
-      // The URL is not revoked here — the cache owns its lifetime and revokes
-      // on eviction. Clearing the state matters all the same: a dep change
-      // must not leave an <img> pointing at the previous path's bytes.
-      if (held) releaseBlobUrl(cacheKey)
-      setResolved(null)
-    }
-  }, [cacheKey, path, token, mimeOverride])
-  if (!cacheKey) return null
-  if (resolved?.key === cacheKey) return resolved.url
-  // A hit is available before the effect runs, so the first paint already has
-  // it; the effect then takes the reference that keeps it alive.
-  return peekBlobUrl(cacheKey)
-}
+/**
+ * Where an attachment's inline preview comes from: its thumbnail when it has
+ * one, else the original for an image (stored before thumbnails existed, which
+ * are never backfilled), else nowhere — the caller draws a file glyph or pill.
+ */
+export const attachmentPreviewPath = (
+  attachment: Pick<AttachmentRecord, 'hasThumbnail' | 'id' | 'kind'>,
+): string | null => attachment.hasThumbnail
+  ? attachmentThumbnailPath(attachment.id)
+  : attachment.kind === 'image' ? attachmentPath(attachment.id) : null
 
-export type AuthedTextState = {
-  text: string | null
-  truncated: boolean
-  loading: boolean
-  error: boolean
-}
-
-// Fetch a text file's content with the bearer token for an inline plain-text
-// preview, capped so a huge "text" file can't lock the tab.
-export const useAuthedTextFromPath = (
-  path: string | null,
-  token: string | null,
-  maxBytes = 512 * 1024,
-): AuthedTextState => {
-  const [state, setState] = useState<AuthedTextState>({
-    text: null,
-    truncated: false,
-    loading: Boolean(path),
-    error: false,
-  })
-  useEffect(() => {
-    if (!path) {
-      setState({ text: null, truncated: false, loading: false, error: false })
-      return
-    }
-    let cancelled = false
-    setState({ text: null, truncated: false, loading: true, error: false })
-    const headers = new Headers()
-    if (token) headers.set('authorization', `Bearer ${token}`)
-    fetch(`${getBaseUrl()}${path}`, { headers })
-      .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
-      .then(async (blob) => {
-        const truncated = blob.size > maxBytes
-        const text = await (truncated ? blob.slice(0, maxBytes) : blob).text()
-        if (!cancelled) setState({ text, truncated, loading: false, error: false })
-      })
-      .catch(() => {
-        if (!cancelled) setState({ text: null, truncated: false, loading: false, error: true })
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [path, token, maxBytes])
-  return state
-}
-
-// Authenticated image/preview by attachment id (chat attachments).
-export const useAuthedObjectUrl = (id: string | null, token: string | null): string | null =>
-  useAuthedObjectUrlFromPath(id ? `/api/v1/knowledge/attachments/${id}` : null, token)
-
-// Trigger a browser download of an authed path (bytes fetched with the token,
-// then handed to a transient <a download> link).
+// Fetch authenticated bytes, then hand them to the native save/share bridge or
+// a transient browser download link. Never navigate the WebView to a blob URL.
 export const downloadAuthedPath = async (
   path: string,
   filename: string,
   token: string | null,
 ): Promise<void> => {
+  const context = readTeamContentContext()
+  const native = usesNativeFileDownload()
   const headers = new Headers()
   if (token) headers.set('authorization', `Bearer ${token}`)
-  const res = await fetch(`${getBaseUrl()}${path}`, { headers })
+  const res = await fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
-  const blob = await res.blob()
+  const blob = native ? await readNativeDownloadBlob(res) : await res.blob()
+  await saveDownloadBlob(blob, filename, context)
+}
+
+/** A document number such as "J/000001" carries path separators, which the phone app's save sheet refuses. */
+const downloadFileName = (filename: string): string => filename.replace(/[\u0000-\u001f\u007f\\/]/g, '-')
+
+/** Save generated exports through the same browser/native owner as downloaded files. */
+export const saveDownloadBlob = async (
+  blob: Blob, filename: string, context: TeamContentContext,
+): Promise<void> => {
+  assertCurrentTeamContent(context)
+  const name = downloadFileName(filename)
+  if (await downloadNativeFile(blob, name, context.signal)) return
+  assertCurrentTeamContent(context)
+  saveBrowserDownloadBlob(blob, name)
+}
+
+export const saveBrowserDownloadBlob = (blob: Blob, filename: string): void => {
   const objectUrl = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = objectUrl
@@ -270,4 +155,40 @@ export const downloadAuthedPath = async (
   anchor.click()
   anchor.remove()
   URL.revokeObjectURL(objectUrl)
+}
+
+/** Bounded authenticated bytes for an in-memory export, fenced to its original team. */
+export const readExportBytes = async (
+  path: string, token: string | null, maxBytes: number, context: TeamContentContext,
+): Promise<Uint8Array> => {
+  assertCurrentTeamContent(context)
+  const headers = new Headers()
+  if (token) headers.set('authorization', `Bearer ${token}`)
+  const response = await fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
+  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
+  if (Number(response.headers.get('content-length')) > maxBytes) {
+    await response.body?.cancel()
+    throw new RangeError('export-size')
+  }
+  if (!response.body) return new Uint8Array()
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > maxBytes) {
+        await reader.cancel()
+        throw new RangeError('export-size')
+      }
+      chunks.push(value)
+    }
+  } finally { reader.releaseLock() }
+  assertCurrentTeamContent(context)
+  const bytes = new Uint8Array(size)
+  let offset = 0
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length }
+  return bytes
 }

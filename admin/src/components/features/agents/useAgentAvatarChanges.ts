@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { AgentAvatarStyle } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import {
   useGenerateAgentAvatar,
@@ -56,6 +57,7 @@ export const useAgentAvatarChanges = (
 
   const generate = async (
     instructions?: string,
+    style?: AgentAvatarStyle,
   ): Promise<GeneratedAgentAvatar | null> => {
     setError(null)
     try {
@@ -63,6 +65,7 @@ export const useAgentAvatarChanges = (
         agentId,
         ...avatarContext,
         instructions: instructions?.trim() || undefined,
+        ...(style ? { style } : {}),
       })
     } catch (generationError) {
       setError(formErrorMessage(generationError, t('avatar.generateFailed')))

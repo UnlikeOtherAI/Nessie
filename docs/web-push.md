@@ -32,7 +32,7 @@ The browser path uses the standard W3C Push API + Service Worker stack:
 | Stage | Where | Responsibility |
 |-------|-------|----------------|
 | Subscribe | Admin SPA (`/settings/notifications`) | User opts in; browser mints a `PushSubscription` and the SPA registers it with the API |
-| Store | API (`/api/v1/messaging/push/web/*`) | Persists/removes the caller's tenant/user enrollment of a browser subscription |
+| Store | API (`/api/push/web/*`) | Persists/removes the caller's tenant/user enrollment of a browser subscription |
 | Encrypt + sign | Worker (`@nessie/push`) | Builds an RFC 8291 encrypted payload and an RFC 8292 VAPID JWT |
 | Relay | Browser's push service | The endpoint URL in the subscription (Apple/Google/Mozilla-operated) |
 | Display | Service worker (`admin/public/sw.js`) | Receives the `push` event, shows the notification, opens the deep link on click |
@@ -43,13 +43,34 @@ reports `enabled: false`, the SPA hides the opt-in, and the worker simply skips
 the browser fan-out.
 
 Message pushes use the sender's name as their title and the channel as their
-destination context. They carry a text preview by default, including a
+destination context. In a direct message, the worker omits the subtitle when
+the conversation name matches the sender name shown to the recipient.
+Message pushes carry a text preview by default, including a
 restricted agent reply only after the worker checks the addressed reader's
-current disclosure access. The reply preview comes from the current message,
-not a queued copy. **Settings › Notifications › Show message text** is a
+current disclosure access. For interactive agent replies over 20 words, the
+model can supply a one-line `notificationSummary` in the same response. The
+worker reads that summary from the saved message. Short replies, replies with
+no summary and edited replies show an excerpt of the current message instead.
+**Settings › Notifications › Show message text** is a
 recipient preference shared by native and browser push. Turning it off retains
 the sender, context and deep link while replacing message text with generic
 wording. A DeepWater notice's already generic wording remains unchanged.
+
+## Native APNs response handling
+
+The native sender in `@nessie/push` keeps HTTP/2 response chunks as bytes and
+decodes UTF-8 once after concatenation. Calling `setEncoding('utf8')` on that
+stream would produce strings, which `Buffer.concat` rejects in the asynchronous
+end handler. An ordinary APNs rejection must return a classified push result,
+not terminate the worker and interrupt unrelated agent or computer jobs.
+The same session remains usable after a rejected notification.
+
+`packages/push/test/http2-transport.test.ts` exercises the real transport against
+a local HTTP/2 server: a nonempty `DeviceTokenNotForTopic` response through
+`ApnsClient`, an empty success on the same connection, a UTF-8 character split
+across DATA frames, and reconnect after close. Run it with the package suite:
+`pnpm exec turbo run test --filter=@nessie/push --concurrency=1`.
+These checks need no Apple credentials and send no external notifications.
 
 ## Standards and crypto
 
@@ -131,10 +152,10 @@ All three are authenticated and scoped to the calling user within their tenant
 
 | Method + path | Body | Behaviour |
 |---------------|------|-----------|
-| `GET /api/v1/messaging/push/web/config` | — | Returns `{ enabled, publicKey, registeredEndpoints }`. `registeredEndpoints` lists only the caller's current-organization enrollments, so the SPA can distinguish an existing browser `PushSubscription` from this tenant's registration. `publicKey` is `null` when web push is off. |
-| `POST /api/v1/messaging/push/web/subscribe` | the browser's `PushSubscription.toJSON()` (`{ endpoint, keys: { p256dh, auth } }`) | Validates the endpoint (`https` only, SSRF-guarded — see Security) and the key sizes (65-byte `p256dh`, 16-byte `auth`), then upserts the caller's enrollment by `(organizationId, userId, endpoint)`, records the UA, and evicts only this tenant/user's oldest rows beyond the cap. Returns `201` with the stored record. |
-| `POST /api/v1/messaging/push/web/unsubscribe` | `{ endpoint }` | Removes the caller's matching current-organization enrollment. Idempotent (missing row is not an error); returns `204`. It deliberately does not call browser `PushSubscription.unsubscribe()`, so removing organization A leaves an explicit organization B enrollment usable. |
-| `POST /api/v1/messaging/push/web/logout` | `{ endpoint }` | Removes every enrollment of that endpoint for the authenticated person before their session ends. A later person on the same browser starts unregistered and cannot receive the former person's payloads. |
+| `GET /api/push/web/config` | — | Returns `{ enabled, publicKey, registeredEndpoints }`. `registeredEndpoints` lists only the caller's current-organization enrollments, so the SPA can distinguish an existing browser `PushSubscription` from this tenant's registration. `publicKey` is `null` when web push is off. |
+| `POST /api/push/web/subscribe` | the browser's `PushSubscription.toJSON()` (`{ endpoint, keys: { p256dh, auth } }`) | Validates the endpoint (`https` only, SSRF-guarded — see Security) and the key sizes (65-byte `p256dh`, 16-byte `auth`), then upserts the caller's enrollment by `(organizationId, userId, endpoint)`, records the UA, and evicts only this tenant/user's oldest rows beyond the cap. Returns `201` with the stored record. |
+| `POST /api/push/web/unsubscribe` | `{ endpoint }` | Removes the caller's matching current-organization enrollment. Idempotent (missing row is not an error); returns `204`. It deliberately does not call browser `PushSubscription.unsubscribe()`, so removing organization A leaves an explicit organization B enrollment usable. |
+| `POST /api/push/web/logout` | `{ endpoint }` | Removes every enrollment of that endpoint for the authenticated person before their session ends. A later person on the same browser starts unregistered and cannot receive the former person's payloads. |
 
 ## Worker delivery
 
@@ -244,7 +265,7 @@ They carry only the internal path
 internal-path-only trust boundary. Browser Web Push is RFC 8291 encrypted, so
 its payload may additionally carry the meeting URI and two compact signed
 response tokens (accept and decline). A token binds the call id, recipient user
-id, action, expiry, and call revision. `POST /api/v1/messaging/calls/:callId/respond` is the
+id, action, expiry, and call revision. `POST /api/calls/:callId/respond` is the
 only unauthenticated call endpoint; it consumes a still-ringing invite exactly
 once and returns `204` with no call record or meeting URI. The normal call
 routes remain bearer-authenticated.
@@ -339,7 +360,7 @@ it never clears every notification card to cancel one call.
   display, icons) makes the admin installable as a PWA, which is required for
   Web Push on iOS.
 - **Opt-in toggle** — a "Browser notifications" control on
-  `/settings/notifications`. It reads `GET /api/v1/messaging/push/web/config`, compares its
+  `/settings/notifications`. It reads `GET /api/push/web/config`, compares its
   current browser endpoint with `registeredEndpoints`, and posts the JSON
   subscription only when the current person explicitly enables that tenant.
   Disabling removes the current tenant's API registration but leaves the shared

@@ -1,3 +1,26 @@
+import { readNativeShellInfo } from './native-shell'
+import { currentAppFolder } from './team-path'
+
+/**
+ * Nessie's own native return: the desktop app's, and the mobile app's when an
+ * older installed shell names none.
+ */
+export const DESKTOP_REDIRECT_URI = 'nessie://auth/callback'
+
+const NATIVE_CALLBACK_URI = /^[a-z][a-z0-9+.-]*:\/\/auth\/callback$/
+
+/**
+ * The installed mobile app's own sign-in return, which its shell publishes as
+ * `authCallbackUrl`: `nessie://auth/callback` for Nessie and
+ * `nessie-family://auth/callback` for Nessie Family. Each app owns only its
+ * own scheme, so a return addressed to the other app's would open that app.
+ * The API refuses any value it has not registered.
+ */
+export const nativeAuthRedirectUri = (): string => {
+  const advertised = readNativeShellInfo()?.authCallbackUrl
+  return typeof advertised === 'string' && NATIVE_CALLBACK_URI.test(advertised) ? advertised : DESKTOP_REDIRECT_URI
+}
+
 export type ExternalAuthCallback =
   | { code: string; kind: 'code'; state: string | null }
   | { kind: 'cancelled'; state: string | null }
@@ -8,8 +31,26 @@ export type ExternalAuthCallbackEnvelope = {
   redirectUri: string
 }
 
+/**
+ * The web redirect URI the provider binds into its code, and the one screen
+ * the callback completes on: `LoginRoute` shows the waiting card instead of
+ * the form while a callback is in the address.
+ */
 export const WEB_EXTERNAL_AUTH_LANDING_PATH = '/login'
-export const WEB_EXTERNAL_AUTH_COMPLETION_PATH = '/login/completing'
+
+const TEAM_ARRIVAL_PARAM = 'arrive'
+const TEAM_ARRIVAL_VALUE = 'team'
+
+/**
+ * The registered redirect a browser asks for when its sign-in may finish on
+ * the team's own address (docs/standards/team-hosts.md). The API advertises
+ * the same URL (`teamSignIn.redirectUri`) and registers it with the provider.
+ */
+export const teamArrivalRedirectUri = (origin: string): string =>
+  `${origin}${WEB_EXTERNAL_AUTH_LANDING_PATH}?${TEAM_ARRIVAL_PARAM}=${TEAM_ARRIVAL_VALUE}`
+
+const isTeamArrivalRedirect = (url: URL): boolean =>
+  url.searchParams.get(TEAM_ARRIVAL_PARAM) === TEAM_ARRIVAL_VALUE
 
 export const hasWebExternalAuthCallback = (search: string): boolean => {
   const params = new URLSearchParams(search)
@@ -45,7 +86,11 @@ const parseCallbackParams = (url: URL): ExternalAuthCallback | null => {
   return null
 }
 
-export const parseNativeAuthCallbackUrl = (value: string): ExternalAuthCallback | null => {
+/** A callback on the native return this app asked for, and on no other app's. */
+export const parseNativeAuthCallbackUrl = (
+  value: string,
+  redirectUri: string = DESKTOP_REDIRECT_URI,
+): ExternalAuthCallback | null => {
   let url: URL
   try {
     url = new URL(value)
@@ -53,7 +98,7 @@ export const parseNativeAuthCallbackUrl = (value: string): ExternalAuthCallback 
     return null
   }
   if (
-    url.protocol !== 'nessie:'
+    url.protocol !== new URL(redirectUri).protocol
     || url.hostname !== 'auth'
     || url.pathname !== '/callback'
     || url.username !== ''
@@ -76,16 +121,56 @@ export const parseWebAuthCallbackUrl = (
   } catch {
     return null
   }
+  // The family address's sign-in is under the app's folder (`/app/login`).
+  const landingPath = `${currentAppFolder()}${WEB_EXTERNAL_AUTH_LANDING_PATH}`
   if (
     url.origin !== expectedOrigin
-    || (url.pathname !== WEB_EXTERNAL_AUTH_LANDING_PATH
-      && url.pathname !== WEB_EXTERNAL_AUTH_COMPLETION_PATH)
+    || url.pathname !== landingPath
     || url.hash !== ''
   ) return null
   const callback = parseCallbackParams(url)
-  return callback
-    ? { callback, redirectUri: `${expectedOrigin}${WEB_EXTERNAL_AUTH_LANDING_PATH}` }
-    : null
+  if (!callback) return null
+  // A code is exchanged with the registered URL it arrived on. A sign-in that
+  // asked to finish on a team's address and resolved no team comes back on
+  // that request's own URL, which is this page with its marker.
+  const landing = `${expectedOrigin}${landingPath}`
+  return { callback, redirectUri: isTeamArrivalRedirect(url) ? teamArrivalRedirectUri(expectedOrigin) : landing }
+}
+
+// The shape UOA holds its team labels to; a team's label is its path segment.
+const TEAM_PATH_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
+
+export type TeamArrivalCallback = {
+  code: string
+  state: string
+  /** The address the code arrived on, which is what it is exchanged with. */
+  redirectUri: string
+  /** The team's path prefix on this organisation's address, e.g. `/design`. */
+  teamPath: string
+}
+
+/**
+ * A code the provider delivered to a team's own address:
+ * `<team>/login?code=…&state=…` on an organisation's address. Only a
+ * completed sign-in arrives there; a cancelled or failed one returns to the
+ * registered URL on the shared entry.
+ */
+export const parseTeamArrivalCallbackUrl = (value: string): TeamArrivalCallback | null => {
+  let url: URL
+  try {
+    url = new URL(value)
+  } catch {
+    return null
+  }
+  const [, team, route, ...rest] = url.pathname.split('/')
+  if (url.protocol !== 'https:' || url.hash !== '' || rest.length > 0 || !team
+    || !TEAM_PATH_LABEL.test(team) || `/${route}` !== WEB_EXTERNAL_AUTH_LANDING_PATH) return null
+  const callback = parseCallbackParams(url)
+  if (callback?.kind !== 'code' || callback.state === null) return null
+  return {
+    code: callback.code, state: callback.state,
+    redirectUri: `${url.origin}/${team}${WEB_EXTERNAL_AUTH_LANDING_PATH}`, teamPath: `/${team}`,
+  }
 }
 
 const semanticKey = (envelope: ExternalAuthCallbackEnvelope): string => {
@@ -164,9 +249,10 @@ export const createExternalAuthCallbackHub = (
     })
   }
   const handleNativeUrl = (url: string): Promise<void> => {
-    const callback = parseNativeAuthCallbackUrl(url)
+    const redirectUri = nativeAuthRedirectUri()
+    const callback = parseNativeAuthCallbackUrl(url, redirectUri)
     return callback
-      ? submit({ callback, redirectUri: 'nessie://auth/callback' })
+      ? submit({ callback, redirectUri })
       : onInvalidNativeCallback?.() ?? Promise.resolve()
   }
 

@@ -4,12 +4,9 @@ import test from 'node:test'
 import type { AppSummaryRecord } from '@nessie/schemas'
 
 import {
-  ALL_CATEGORIES_VALUE,
   APPS_FILTER_STORAGE_KEY,
-  APP_GRID_CLASS,
   appCategoryOptions,
   appFilterOptions,
-  appGridColumns,
   buildCategorySections,
   CATALOGUE_FOOTER_NUDGE,
   catalogueEmptyMessage,
@@ -19,7 +16,6 @@ import {
   parseAppFilter,
   readStoredAppFilter,
   sectionOffersShowAll,
-  sectionPageSize,
   sectionRemainingLabel,
   sectionToggleLabel,
   sectionVisibleApps,
@@ -27,8 +23,8 @@ import {
   visibleShelves,
   writeStoredAppFilter,
   type AppCategorySectionModel,
-  type AppGridBreakpointMatches,
 } from '../src/components/features/apps/app-catalogue-view.js'
+import { ALL_CATEGORIES_VALUE } from '../src/components/shared/catalogue/CatalogueCategorySelect.js'
 
 /**
  * How the catalogue arranges itself: which apps a section holds, how much of it
@@ -63,16 +59,6 @@ const app = (overrides: Partial<AppSummaryRecord> = {}): AppSummaryRecord => ({
   toolCount: null,
   trustLevel: 'verified',
   vendor: null,
-  ...overrides,
-})
-
-const breakpoints = (
-  overrides: Partial<AppGridBreakpointMatches> = {},
-): AppGridBreakpointMatches => ({
-  twoColumns: false,
-  threeColumns: false,
-  fourColumns: false,
-  fiveColumns: false,
   ...overrides,
 })
 
@@ -146,29 +132,6 @@ test('filter counts come from the server totals, so All 47 stays 47 while a sear
     { count: 47, label: 'All', value: 'all' },
     { count: 3, label: 'Installed', value: 'installed' },
   ])
-})
-
-test('the column ladder reports the same counts the grid classes actually render', () => {
-  assert.equal(appGridColumns(breakpoints()), 1)
-  assert.equal(appGridColumns(breakpoints({ twoColumns: true })), 2)
-  assert.equal(appGridColumns(breakpoints({ twoColumns: true, threeColumns: true })), 3)
-  assert.equal(
-    appGridColumns(breakpoints({ twoColumns: true, threeColumns: true, fourColumns: true })),
-    4,
-  )
-  assert.equal(appGridColumns(breakpoints({ fiveColumns: true })), 5)
-
-  // "Show the first two rows" is computed from the layout that rendered, so the
-  // two have to change together.
-  for (const columns of [1, 2, 3, 4, 5]) {
-    assert.ok(APP_GRID_CLASS.includes(`grid-cols-${columns}`), `grid-cols-${columns}`)
-  }
-})
-
-test('a section pages after two rows, and a zero-column measurement still shows something', () => {
-  assert.equal(sectionPageSize(4), 8)
-  assert.equal(sectionPageSize(1), 2)
-  assert.equal(sectionPageSize(0), 2)
 })
 
 test('the server counts decide which sections exist, including one whose cards did not fit', () => {

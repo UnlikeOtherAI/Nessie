@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Agent, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import { createAgentRecord } from './agent-create.js'
 import { requireSpecialistAgent, resolveSpecialistViewer } from './agent-specialist-access.js'
 import { specialistEdgeCreatesCycle, upsertAgentSpecialist } from './agent-specialists.js'
@@ -10,6 +11,7 @@ import { OutcomeJobError, requireOutcomeJob } from './outcome-jobs.js'
 /** A saved coordinator has reusable instructions only; it never inherits job inputs or grants. */
 const savedCoordinator = async (
   prisma: PrismaClient,
+  context: AuthorizedActionContext,
   job: { id: string; organizationId: string; requesterUserId: string; title: string; originThreadId: string },
 ): Promise<string> => {
   await prisma.outcomeJobConfiguredAgent.createMany({
@@ -22,11 +24,20 @@ const savedCoordinator = async (
   let agent = await prisma.agent.findUnique({ where: { id: reserved.plannedAgentId } })
   if (!agent) {
     const origin = await prisma.thread.findUniqueOrThrow({ where: { id: job.originThreadId },
-      select: { channel: { select: { teamId: true } } } })
+      select: { channelId: true } })
+    // The owning team of the job's room, never `Channel.teamId` (a system team
+    // for a home DM).
+    const teamId = await resolveChannelOwningTeamId(prisma, {
+      channelId: origin.channelId, organizationId: job.organizationId,
+    })
+    if (!teamId) {
+      throw new OutcomeJobError('OUTCOME_JOB_SAVED_LEAD_UNAVAILABLE', 'Save this team from inside a team.', 409)
+    }
     try {
       await createAgentRecord(prisma, {
+        sourceActor: context,
         id: reserved.plannedAgentId, organizationId: job.organizationId, ownerUserId: job.requesterUserId,
-        teamId: origin.channel.teamId,
+        teamId,
         name: `${job.title} team`.slice(0, 120), role: 'Delivery coordinator', visibility: 'private',
         systemPrompt: DELIVERY_MANAGER_BLUEPRINT.buildSystemPrompt({ organizationId: job.organizationId }),
       })
@@ -83,7 +94,9 @@ export const saveOutcomeJobTeam = async (
         'Ask the Designer to review permanent model settings for this specialist before saving.', 409)
     }
   }
-  const savedLeadAgentId = providedLead ? await savedCoordinator(prisma, job) : lead.id
+  const savedLeadAgentId = providedLead
+    ? await savedCoordinator(prisma, context, job)
+    : lead.id
   const mapped = members.map((member) => ({
     ...member, coordinatorAgentId: member.coordinatorAgentId === lead.id ? savedLeadAgentId : member.coordinatorAgentId,
   }))

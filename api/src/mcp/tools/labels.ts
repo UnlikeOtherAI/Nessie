@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { TASK_LABEL_NAME_MAX_CHARS, type TaskLabelRecord } from '@nessie/schemas'
-import { findProjectLabelBoard, publishProjectBoardUpdated, type BoardRef } from '@nessie/team-admin'
+import { findProjectLabelBoard, projectOwningTeamId, publishProjectBoardUpdated, type BoardRef } from '@nessie/team-admin'
 
 import {
   createBoardLabel,
@@ -9,7 +9,7 @@ import {
   listBoardLabels,
   listProjectLabels,
   updateBoardLabel,
-} from '../../sections/tasks/public.js'
+} from '../../services/task-labels.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { describeWriteFailure, PROJECT_NOT_REACHABLE, projectAccess } from './boards.js'
@@ -52,9 +52,12 @@ const repaint = async (
   project: { id: string; organizationId: string },
 ): Promise<void> => {
   if (!context.realtime) return
+  const teamId = await projectOwningTeamId(context.prisma, project.id)
+  if (!teamId) return
   await publishProjectBoardUpdated(context.realtime, {
     organizationId: project.organizationId,
     projectId: project.id,
+    teamId,
   })
 }
 
@@ -85,6 +88,8 @@ export const labelTools = (): McpToolDefinition[] => [
       + "GitHub, Trello) owns it. A task's labels are the labels of the board it "
       + 'is on: use that board\'s ids as labelIds on nessie_task_create and nessie_task_update.',
     inputSchema: { boardId: z.string().uuid().optional(), projectId: z.string().uuid() },
+    effect: 'read',
+    title: 'List labels',
     name: 'nessie_label_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -111,6 +116,8 @@ export const labelTools = (): McpToolDefinition[] => [
       name: LabelNameSchema,
       projectId: z.string().uuid(),
     },
+    effect: 'write',
+    title: 'Create a label',
     name: 'nessie_label_create',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -143,6 +150,8 @@ export const labelTools = (): McpToolDefinition[] => [
       name: LabelNameSchema.optional(),
       projectId: z.string().uuid(),
     },
+    effect: 'write',
+    title: 'Update a label',
     name: 'nessie_label_update',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -185,6 +194,8 @@ export const labelTools = (): McpToolDefinition[] => [
       labelId: z.string().uuid(),
       projectId: z.string().uuid(),
     },
+    effect: 'delete',
+    title: 'Delete a label',
     name: 'nessie_label_delete',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')

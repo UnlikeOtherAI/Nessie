@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Agents work at once in a new organisation",
+  "changes": [
+    "Agents in an organisation you have just created can reach their AI model straight away; they failed until your next sign-in."
+  ]
+}

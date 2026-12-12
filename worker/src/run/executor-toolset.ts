@@ -1,5 +1,8 @@
+import type { DeliveryObservation } from './ticket-work-delivery.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
-  ensureExecutorLogicalTools,
+  ensureExecutorLogicalTools, isLocalTicketAgent, localTicketCodingBindingAvailable,
+  reportedCodingModelCatalog,
   reviewedCodingSessionsServer,
 } from '@nessie/executor-manage'
 import { EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, ExecutorMcpServerNamesSchema } from '@nessie/schemas'
@@ -25,6 +28,7 @@ import { HOST_OUTPUT_OPERATION_KEYS, type ExecutorHostOutputDisclosure } from '.
 import { createExecutorMcpCatalogs, type ExecutorMcpCatalogAnswer } from './executor-mcp-catalog.js'
 import { descriptorFor, executorToolName } from './executor-tool-descriptors.js'
 import { shapeExecutorToolArguments } from './executor-tool-arguments.js'
+import { coerceToolArgumentsToSchema, toolArgumentShapeFailure } from './tool-argument-coercion.js'
 import {
   TICKET_WORK_CODING_WAIT_TIMING,
   TICKET_WORK_CODING_WAIT_TOOL_TIMEOUT_MS,
@@ -35,6 +39,7 @@ import {
 } from './ticket-work-coding-sessions.js'
 import { summarizeToolInput } from './tool-util.js'
 import { combineExecutorToolsets } from './executor-machine-toolset.js'
+import { createExecutorBrowserControl, EXECUTOR_BROWSER_CONTROL_TOOL_NAME } from './executor-browser-control.js'
 import type { AgenticToolResult } from './tools.js'
 
 // The descriptors and the command machinery live in their own modules; these
@@ -72,6 +77,8 @@ const codingBridgeNames = (descriptor: unknown): ReadonlySet<string> => {
 }
 
 export type ExecutorToolset = {
+  /** Original T3 finite tools use their own catalog group and current authorized actor. */
+  t3Tools?: import('./execute/run-t3-tools.js').RunT3Tools
   machines?: Array<{ executorId: string; label: string; toolNames: ReadonlySet<string> }>
   /**
    * The first-class coding-session tools, when this run is offered them
@@ -80,13 +87,15 @@ export type ExecutorToolset = {
    */
   codingSessions: ExecutorCodingSessions | null
   descriptors: ToolSchemaDescriptor[]
-  dispatch: (toolName: string, args: Record<string, unknown>, providerToolCallId: string) => Promise<AgenticToolResult>
+  dispatch: (toolName: string, args: Record<string, unknown>, providerToolCallId: string,
+    options?: { signal?: AbortSignal; expiresBy?: Date }) => Promise<AgenticToolResult>
   handledNames: Set<string>
   /**
    * A local program's whole catalog, walked page by page through `mcp.tools`
    * the first time this run asks and kept for the rest of it.
    */
-  mcpCatalog: (server: string, providerToolCallId: string, executorId?: unknown) => Promise<ExecutorMcpCatalogAnswer>
+  mcpCatalog: (server: string, providerToolCallId: string, executorId?: unknown,
+    signal?: AbortSignal) => Promise<ExecutorMcpCatalogAnswer>
   finishCatalogRead: (toolCallRecordId: string, success: boolean, executorId?: string) => Promise<void>
   /**
    * Fatal and replay-safe for this run's executor tools, naming the ToolCall
@@ -100,6 +109,7 @@ export type ExecutorToolset = {
 export const buildExecutorToolset = async (
   prisma: PrismaClient,
   input: {
+    actorContext?: AuthorizedActionContext
     agentToolPolicy: Record<string, boolean> | null
     agentId: string
     encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput | undefined
@@ -117,7 +127,11 @@ export const buildExecutorToolset = async (
      * A `ticket.work` run the standing binder bound: its coding tools are the
      * ticket's own (`ticket-work-coding-sessions.ts`).
      */
-    ticketWork?: TicketWorkCodingScope | null
+    ticketWork?: readonly TicketWorkCodingScope[] | null
+    completeTicketWork?: (scope: TicketWorkCodingScope,
+      ...observation: Parameters<DeliveryObservation>) => ReturnType<DeliveryObservation>
+    /** Whether a steer the run takes is waiting (`run-steering.ts`); a coding wait gives way to one. */
+    steeringWaiting?: () => Promise<boolean>
   },
 ): Promise<ExecutorToolset> => {
   const encryptionSecret = input.encryptionSecret
@@ -144,8 +158,9 @@ export const buildExecutorToolset = async (
         // Who the binding was made for, and whose machine it is: the coding
         // tools are offered only to a private executor's pairing owner.
         candidateHandleDigest: true,
+        originalOwnerGeneration: true,
         executorId: true,
-        executor: { select: { label: true, pairingOwnerUserId: true, scopeKind: true } },
+        executor: { select: { label: true, pairingOwnerUserId: true, scopeKind: true, localMcp: true } },
         id: true,
         operationKey: true,
         session: { select: { id: true, profile: true, status: true } },
@@ -172,13 +187,15 @@ export const buildExecutorToolset = async (
   // refuses it too (`standingProgramRefusal`). Standing whenever a binding of
   // the run says so, whether or not the ticket's coding scope loaded â€” and
   // with no scope, not even the coding tools are offered.
-  const standing = Boolean(input.ticketWork)
-    || bindings.some((binding) => Boolean(binding.standingPolicyId || binding.ticketWorkId))
+  const standing = bindings.some((binding) => Boolean(binding.standingPolicyId))
   const mcpCallToolId = logicalTools.get('mcp.call')
+  const ticketWork = input.ticketWork?.find((scope) => scope.executorId === bindings[0]?.executorId) ?? null
   const codingOffer = standing && !input.ticketWork ? null : await codingSessionsOffer(
     prisma,
     bindings,
     mcpCallToolId !== undefined && input.agentToolPolicy?.[mcpCallToolId] === true,
+    input.actorContext,
+    ticketWork?.runId === input.runId ? ticketWork : null,
   )
   const codingOperationKeys = new Set(['coding.launch', 'coding.observe', 'workspace.review', 'sandbox.stop'])
   const browserBindings = bindings.filter((binding) => (
@@ -323,13 +340,18 @@ export const buildExecutorToolset = async (
   }
   const catalogs = createExecutorMcpCatalogs({
     endPage: endRecord('A page of the program catalog.'),
-    listPage: (args, providerToolCallId) => dispatch(executorToolName('mcp.tools'), args, providerToolCallId),
+    listPage: (args, providerToolCallId, signal) => dispatch(executorToolName('mcp.tools'), args, providerToolCallId, { signal }),
     mcpServers: () => entryByName.get(executorToolName('mcp.tools'))?.mcpServers ?? [],
   })
   const dispatchCommand = createExecutorCommandDispatch({
+    actorContext: input.actorContext,
     agentId: input.agentId, encryptionSecret, prisma, recordHostOutput, recordIdByProviderCall, runId: input.runId,
   })
-  const ticketWork = input.ticketWork ?? null
+  const codingBinding = bindings.find(binding => binding.id === codingOffer?.bindingId)
+  const liveModelCatalog = codingOffer !== null && Boolean(reportedCodingModelCatalog(
+    codingBinding?.executor.localMcp, codingOffer.facts.configDigest,
+  ))
+  const completeTicketWork = input.completeTicketWork
   // The coding tools reach the bridge over the mcp.call binding itself, which
   // a standing bind pins even though the generic tool is not offered.
   const baseCodingSessions = codingOffer
@@ -343,10 +365,13 @@ export const buildExecutorToolset = async (
       }, toolName, args, providerToolCallId, options),
       endRecord: endRecord('A status read of the coding session.'),
       facts: codingOffer.facts,
+      liveModelCatalog,
       ...(ticketWork
         ? {
-            descriptors: ticketWorkCodingDescriptors(codingOffer.facts, ticketWork),
-            observe: ticketWorkCodingObserver(prisma, ticketWork),
+            descriptors: ticketWorkCodingDescriptors(isLocalTicketAgent(input.actorContext)
+              ? { ...codingOffer.facts, existingSessions: undefined } : codingOffer.facts, ticketWork),
+            observe: ticketWorkCodingObserver(prisma, ticketWork, completeTicketWork
+              ? (...observation) => completeTicketWork(ticketWork, ...observation) : undefined),
             ticket: true,
             timing: TICKET_WORK_CODING_WAIT_TIMING,
           }
@@ -356,10 +381,15 @@ export const buildExecutorToolset = async (
       ...codingWaitRunChecks(prisma, {
         agentId: input.agentId, runId: input.runId, ...(ticketWork ? { ticketWorkId: ticketWork.workId } : {}),
       }),
+      ...(input.steeringWaiting ? { steeringWaiting: input.steeringWaiting } : {}),
     })
     : null
   const codingSessions = baseCodingSessions && ticketWork
-    ? ticketWorkCodingSessions(prisma, baseCodingSessions, ticketWork)
+    ? ticketWorkCodingSessions(prisma, baseCodingSessions, ticketWork,
+      input.actorContext && isLocalTicketAgent(input.actorContext) && codingOffer
+        ? tx => localTicketCodingBindingAvailable(tx, input.actorContext!, { runId: input.runId,
+            executorId: ticketWork.executorId, bindingId: codingOffer.bindingId })
+        : undefined)
     : baseCodingSessions
   // The bridge is not a program the generic pair reaches. Asked for anyway,
   // the model is pointed at its own tools, or told why it has none.
@@ -376,9 +406,19 @@ export const buildExecutorToolset = async (
   const reachesBridge = (entry: ExecutorEntry | undefined, server: unknown): boolean =>
     entry !== undefined && typeof server === 'string' && entry.codingBridgeNames.has(server)
 
-  const dispatch: ExecutorToolset['dispatch'] = async (toolName, modelArgs, providerToolCallId) => {
+  let browserControl: ReturnType<typeof createExecutorBrowserControl> | null = null
+  const dispatch: ExecutorToolset['dispatch'] = async (toolName, modelArgs, providerToolCallId, options) => {
+    options?.signal?.throwIfAborted()
+    try { modelArgs = coerceToolArgumentsToSchema(undefined, modelArgs) } catch (error) {
+      const failure = toolArgumentShapeFailure(error)
+      if (failure) return failure
+      throw error
+    }
+    if (browserControl && toolName === EXECUTOR_BROWSER_CONTROL_TOOL_NAME) {
+      return browserControl.execute(modelArgs, providerToolCallId, options)
+    }
     if (codingSessions && isCodingSessionToolName(toolName)) {
-      return codingSessions.execute(toolName, modelArgs, providerToolCallId)
+      return codingSessions.execute(toolName, modelArgs, providerToolCallId, { signal: options?.signal })
     }
     const entry = entryByName.get(toolName)
     if (!entry && standing) {
@@ -401,27 +441,36 @@ export const buildExecutorToolset = async (
     if (HOST_OUTPUT_OPERATION_KEYS.has(entry.operationKey) && reachesBridge(entry, args.server)) {
       return bridgeViaGenericPair(args)
     }
-    const outcome = await dispatchCommand(entry, toolName, args, providerToolCallId)
+    const outcome = await dispatchCommand(entry, toolName, args, providerToolCallId, options)
     if (outcome.kind === 'expired') throw new ExecutorUnknownOutcomeError(outcome.toolCallRecordId)
     return outcome.result
   }
 
+  if (hasExactBrowserBundle && browserSessionId && entries.some((entry) => entry.operationKey.startsWith('browser.'))) {
+    browserControl = createExecutorBrowserControl({
+      sessionId: browserSessionId, allowedNames: new Set(entryByName.keys()), dispatch,
+    })
+  }
   const timeouts = executorToolTimeouts(
     (toolName) => entryByName.get(toolName)?.operationKey
+      ?? (browserControl && toolName === EXECUTOR_BROWSER_CONTROL_TOOL_NAME ? 'browser.act' : undefined)
       ?? (codingSessions && isCodingSessionToolName(toolName) ? 'mcp.call' : undefined),
     (providerToolCallId) => recordIdByProviderCall.get(providerToolCallId),
   )
   return {
     codingSessions,
-    descriptors: [...entries.map((entry) => entry.descriptor), ...(codingSessions?.descriptors ?? [])],
+    descriptors: [...entries.filter((entry) => !browserControl || !entry.operationKey.startsWith('browser.'))
+      .map((entry) => entry.descriptor),
+    ...(browserControl ? [browserControl.descriptor] : []), ...(codingSessions?.descriptors ?? [])],
     dispatch,
     handledNames: new Set([
       ...entries.map((entry) => entry.toolName),
+      ...(browserControl ? [EXECUTOR_BROWSER_CONTROL_TOOL_NAME] : []),
       ...(codingSessions?.descriptors ?? []).map((descriptor) => descriptor.toolName),
     ]),
-    mcpCatalog: async (server, providerToolCallId) => (reachesBridge(entryByName.get(executorToolName('mcp.tools')), server)
+    mcpCatalog: async (server, providerToolCallId, _executorId, signal) => (reachesBridge(entryByName.get(executorToolName('mcp.tools')), server)
       ? { failure: bridgeViaGenericPair({ server }) }
-      : catalogs.load(server, providerToolCallId)),
+      : catalogs.load(server, providerToolCallId, signal)),
     finishCatalogRead: async (recordId, success) => endRecord('Program capability catalog inspected.')(
       recordId, { inputSummary: 'program catalog', output: '', success }, 0,
     ),

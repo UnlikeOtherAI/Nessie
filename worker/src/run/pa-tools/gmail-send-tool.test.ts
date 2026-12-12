@@ -14,9 +14,10 @@ const ENCRYPTION_KEY_RING = {
   keys: { test: 'gmail-send-tool-encryption-root' },
 } as const
 
-test('a raw resumed payload proof cannot authorize a Gmail send handler', async () => {
+test('an execution flag and raw resumed proof cannot authorize a Gmail send handler', async () => {
   const context = {
     agentId: 'agent-1',
+    gmailDraftSendApproved: true as const,
     actorContext: {
       actor: { actorId: USER, actorType: 'user', roles: [] },
       approval: { approvalId: 'approval-1', approvalProof: 'untrusted-raw-token' },
@@ -26,6 +27,7 @@ test('a raw resumed payload proof cannot authorize a Gmail send handler', async 
     channel: { id: 'channel-1', organizationId: parseOrganizationId(ORGANIZATION) },
     prisma: {
       commsConnection: { findFirst: async () => null },
+      approvalRequest: { findFirst: async () => null },
       gmailDraftAction: {
         findFirst: async () => ({
           connectionId: CONNECTION,
@@ -44,7 +46,7 @@ test('a raw resumed payload proof cannot authorize a Gmail send handler', async 
   )
 })
 
-test('a trusted standing decision reaches Gmail send without a second grant check', async () => {
+test('a legacy standing decision cannot authorize Gmail send', async () => {
   const context = {
     agentId: 'agent-1',
     actorContext: {
@@ -57,8 +59,8 @@ test('a trusted standing decision reaches Gmail send without a second grant chec
     gmailDraftSendStandingAuthorized: true as const,
     prisma: {
       gmailDraftAction: {
-        // A state error from the durable sender proves this handler crossed the
-        // standing gate without calling the old always-only grant lookup.
+        // Even a legacy execution flag cannot reach the durable sender without
+        // the consumed exact human receipt.
         findFirst: async () => ({
           connectionId: CONNECTION,
           contentFingerprint: 'fingerprint',
@@ -74,6 +76,6 @@ test('a trusted standing decision reaches Gmail send without a second grant chec
 
   await assert.rejects(
     runGmailDraftSendTool(context as never, { draftId: DRAFT }),
-    /already been sent or is being sent/i,
+    /need approval before sending/i,
   )
 })

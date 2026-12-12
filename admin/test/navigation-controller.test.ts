@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { hasBackAction, resolveBack } from '../src/navigation/back'
+import {
+  menuReturnState,
+  menuRootState,
+  menuSelectionHistory,
+  readMenuRootHold,
+} from '../src/navigation/menu-return'
 import { canGoBack, canGoForward, lastPathInSection, resolveSectionTarget } from '../src/navigation/history'
 import {
   __resetStackTransitionState,
@@ -20,6 +26,19 @@ const ledgerOf = (paths: string[]) => {
   })
   return ledger
 }
+
+test('journal Back returns to its report origin or restores pinned history on a cold link', () => {
+  const pathname = '/finance/live/general-ledger/journals/j1'
+  const historyQuery = '?accountId=a1&from=2026-02-01&until=2026-02-28&before=13&throughSequence=15'
+  const report = '/finance/live/cash/reports'
+  const reportQuery = '?view=accounting&from=2026-02-01&until=2026-02-28&throughSequence=15&statement=profit_and_loss&account=a1'
+  assert.deepEqual(resolveBack({ pathname, owners: null,
+    ledger: ledgerOf([report + reportQuery, pathname + '?throughSequence=15']),
+  }), { kind: 'route', label: 'Back', mode: 'pop', to: report, swipeable: true })
+  assert.deepEqual(resolveBack({ pathname, owners: null, ledger: ledgerOf([pathname + historyQuery]),
+  }), { kind: 'route', label: 'Back', mode: 'replace',
+    to: '/finance/live/general-ledger/history' + historyQuery, swipeable: true })
+})
 
 test('an active owner wins Back and carries its swipeability', () => {
   const owner = { active: true, id: 'editor', label: 'Back from page editor', onBack: () => {}, swipeable: false }
@@ -57,6 +76,49 @@ test('route Back pops when the previous entry is the parent, else replaces', () 
   assert.equal(replaced?.kind, 'route')
   assert.equal(replaced?.mode, 'replace')
   assert.equal(replaced?.to, '/channels')
+})
+
+test('a conversation selected from the tree returns straight to its menu', () => {
+  const pathname = '/channels/c1/threads/t1'
+  const state = menuReturnState()
+  for (const prior of ['/admin/agents/a1', '/channels/c1', '/channels/c2/threads/t2']) {
+    assert.deepEqual(resolveBack({
+      pathname, state, owners: null, ledger: ledgerOf([prior, pathname]),
+    }), {
+      kind: 'route', label: 'Back to Channels', mode: 'replace', to: '/channels', swipeable: true,
+    })
+  }
+  assert.deepEqual(resolveBack({
+    pathname, state, owners: null, ledger: ledgerOf(['/channels', pathname]),
+  }), {
+    kind: 'route', label: 'Back to Channels', mode: 'pop', to: '/channels', swipeable: true,
+  })
+  assert.equal(resolveBack({ pathname, state: null, owners: null, ledger: null })?.to, '/channels/c1')
+})
+
+test('native chat Back pops to the same-section caller only when its ledger key matches', () => {
+  const pathname = '/channels/c1/threads/t1/replies/m1'
+  const ledger = ledgerOf(['/channels', '/threads?view=unread', pathname + '?message=m2'])
+  assert.deepEqual(resolveBack({
+    pathname, ledger, owners: null, state: { interfaceChatOriginKey: 'k1' },
+  }), {
+    kind: 'route', label: 'Back', mode: 'pop', to: '/threads', swipeable: true,
+  })
+  const stale = resolveBack({
+    pathname, ledger, owners: null, state: { interfaceChatOriginKey: 'k0' },
+  })
+  assert.deepEqual(stale, {
+    kind: 'route', label: 'Back to conversation', mode: 'replace', to: '/channels/c1?message=m2', swipeable: true,
+  })
+})
+
+test('menu selections put the menu immediately behind the destination in browser history', () => {
+  assert.equal(menuSelectionHistory('/channels', '/admin', '/channels'), 'push')
+  assert.equal(menuSelectionHistory('/channels/c1', '/channels', '/channels'), 'replace')
+  assert.equal(menuSelectionHistory('/channels/c1', '/channels/c2', '/channels'), 'replace-root-then-push')
+  assert.equal(menuSelectionHistory('/admin/agents', null, '/channels'), 'replace-root-then-push')
+  assert.equal(readMenuRootHold(menuRootState()), true)
+  assert.equal(readMenuRootHold(null), false)
 })
 
 test('cold Clients detail Back retains only linkable Inbox filters', () => {

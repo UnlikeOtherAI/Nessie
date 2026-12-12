@@ -1,19 +1,21 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { AGENT_TOOL_POLICY_BATCH_LIMIT, type AgentToolPolicyTarget } from '@nessie/schemas'
 import {
-  fingerprintMcpToolDescriptor,
   MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY,
-  mcpToolDescriptorAnnotationsFromMetadata,
 } from './index.js'
+import { mcpRegistryDescriptorName, mcpRegistryDescriptorFingerprint } from './mcp-registry-descriptor.js'
+import { DEV_T3_CATALOG_ID, isDevThreadGrant } from './dev-t3-grant.js'
 
 import {
   AGENT_TOOL_POLICY_ERROR_CODES,
   AgentToolPolicyError,
+  actorOf,
   mergeAgentToolPolicy,
   mutateAgentToolPolicy,
   mutateAgentToolPolicyInTransaction,
   registryEntryPolicyKey,
   registryEntryRequiresExplicitPolicy,
+  type AgentToolPolicyActor,
 } from '@nessie/team-admin'
 import {
   acquireProductTransitionLock,
@@ -40,9 +42,8 @@ type ManagedProductTeam = {
 }
 
 type RegistryDb = PrismaClient | Prisma.TransactionClient
-type PolicyInput = {
+type PolicyInput = AgentToolPolicyActor & {
   agentId: string
-  actorUserId?: string
   enabled: boolean
   organizationId: string
   toolRegistryEntryId: string
@@ -56,6 +57,7 @@ export const registryEntrySelect = {
   metadata: true,
   mcpInstance: {
     select: {
+      id: true,
       scopeId: true,
       scopeType: true,
       catalogEntry: {
@@ -149,23 +151,6 @@ const sameManagedProductTeam = (
   b: ManagedProductTeam | null,
 ): boolean => a?.productSlug === b?.productSlug && a?.teamId === b?.teamId
 
-const stringRecord = (value: unknown): Record<string, unknown> =>
-  value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : {}
-
-/** Mirrors the worker's persisted-registry descriptor name resolution. */
-const mcpDescriptorName = (entry: McpAgentGrantDescriptor): string | null => {
-  const configuredName = stringRecord(entry.transportConfig).toolName
-  if (typeof configuredName === 'string' && configuredName.length > 0) {
-    return configuredName
-  }
-  const separator = entry.toolId.lastIndexOf(':')
-  return separator >= 0 && separator < entry.toolId.length - 1
-    ? entry.toolId.slice(separator + 1)
-    : null
-}
-
 /**
  * Keep protected MCP policy and its descriptor-bound agent grant in one
  * transaction. The caller already holds the per-agent policy advisory lock.
@@ -202,7 +187,7 @@ export const synchronizeMcpAgentGrant = async (
     return
   }
 
-  const name = mcpDescriptorName(entry)
+  const name = mcpRegistryDescriptorName(entry)
   if (!name) {
     throw new AgentToolPolicyError(
       AGENT_TOOL_POLICY_ERROR_CODES.TOOL_NOT_FOUND,
@@ -210,13 +195,7 @@ export const synchronizeMcpAgentGrant = async (
     )
   }
   const config = {
-    [MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY]: fingerprintMcpToolDescriptor({
-      annotations: mcpToolDescriptorAnnotationsFromMetadata(entry.metadata),
-      description: entry.description,
-      inputSchema: entry.inputSchema,
-      name,
-      outputSchema: entry.outputSchema,
-    }),
+    [MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY]: mcpRegistryDescriptorFingerprint(entry, name),
   }
   // ToolGrant has no natural Prisma compound key for an agent override. The
   // already-held per-agent advisory lock makes update-then-create an upsert for
@@ -300,6 +279,22 @@ const applyEntryPolicy = async (
   expected?: ManagedProductTeam | null,
 ): Promise<Record<string, boolean>> => {
   const entry = await requireExplicitEntry(policyTx, input)
+  if (isDevThreadGrant(entry.metadata)) {
+    const instanceId = entry.mcpInstance?.id
+    if (!instanceId) {
+      throw new AgentToolPolicyError(AGENT_TOOL_POLICY_ERROR_CODES.TOOL_NOT_FOUND, 'Environment not found.')
+    }
+    await policyTx.$queryRaw`SELECT id FROM mcp_server_instances WHERE id = ${instanceId}::uuid FOR UPDATE`
+    const owner = input.actorUserId && await policyTx.devEnvironment.findFirst({
+      where: { organizationId: input.organizationId, teamId: input.actorTeamId,
+        instanceId },
+    })
+    if (!owner || entry.mcpInstance?.scopeType !== 'user' || entry.mcpInstance.scopeId !== input.actorUserId
+      || !await policyTx.mcpServerInstance.count({ where: { id: instanceId, installedBy: input.actorUserId,
+        catalogEntryId: DEV_T3_CATALOG_ID } })) {
+      throw new AgentToolPolicyError(AGENT_TOOL_POLICY_ERROR_CODES.TOOL_NOT_FOUND, 'Environment not found.')
+    }
+  }
   if (expected !== undefined && !sameManagedProductTeam(managedProductTeam(entry), expected)) {
     throw new AgentToolPolicyError(
       AGENT_TOOL_POLICY_ERROR_CODES.TOOL_NOT_FOUND,
@@ -382,8 +377,8 @@ const updateEntryPolicy = (
         mutateAgentToolPolicy(prisma, mutation)
 
   return mutate({
+    ...actorOf(input),
     agentId: input.agentId,
-    actorUserId: input.actorUserId,
     organizationId: input.organizationId,
     update: (current, policyTx) => applyEntryPolicy(current, policyTx, input, expected),
   })
@@ -422,15 +417,14 @@ const namingEntry = async <T>(
   }
 }
 
-export type AgentToolPolicyBatchInput = {
+export type AgentToolPolicyBatchInput = AgentToolPolicyActor & {
   agentId: string
-  actorUserId?: string
   organizationId: string
   entries: ReadonlyArray<{ toolRegistryEntryId: string; enabled: boolean }>
 }
 
 /**
- * Several explicit rows for one agent, all or nothing — a DeepCRM group
+ * Several explicit rows for one agent, all or nothing â€” a DeepCRM group
  * switch, or the Designer granting a whole group in one call. Each entry goes
  * through the same single-row core as `setAgentToolPolicyForRegistryEntry`
  * (so a DeepWater row keeps its guards), inside one transaction that takes
@@ -439,7 +433,7 @@ export type AgentToolPolicyBatchInput = {
  * `details.toolRegistryEntryId` and nothing is written.
  */
 export const setAgentToolPoliciesForRegistryEntries = async (
-  prisma: PrismaClient,
+  prisma: RegistryDb,
   input: AgentToolPolicyBatchInput,
 ): Promise<AgentToolPolicyTarget> => {
   const ids = input.entries.map((entry) => entry.toolRegistryEntryId)
@@ -450,8 +444,8 @@ export const setAgentToolPoliciesForRegistryEntries = async (
     )
   }
   const entryInput = (entry: AgentToolPolicyBatchInput['entries'][number]): PolicyInput => ({
+    ...actorOf(input),
     agentId: input.agentId,
-    actorUserId: input.actorUserId,
     enabled: entry.enabled,
     organizationId: input.organizationId,
     toolRegistryEntryId: entry.toolRegistryEntryId,
@@ -469,7 +463,7 @@ export const setAgentToolPoliciesForRegistryEntries = async (
   const lockOrder = [...locks.values()].sort((a, b) =>
     a.productSlug.localeCompare(b.productSlug) || a.teamId.localeCompare(b.teamId))
 
-  return prisma.$transaction(async (tx) => {
+  const apply = async (tx: Prisma.TransactionClient) => {
     for (const lock of lockOrder) {
       await acquireProductTransitionLock(tx, {
         organizationId: input.organizationId,
@@ -478,8 +472,8 @@ export const setAgentToolPoliciesForRegistryEntries = async (
       })
     }
     return mutateAgentToolPolicyInTransaction(tx, {
+      ...actorOf(input),
       agentId: input.agentId,
-      actorUserId: input.actorUserId,
       organizationId: input.organizationId,
       update: async (current, policyTx) => {
         let next = current
@@ -494,5 +488,6 @@ export const setAgentToolPoliciesForRegistryEntries = async (
         return next
       },
     })
-  })
+  }
+  return '$transaction' in prisma ? prisma.$transaction(apply) : apply(prisma)
 }

@@ -3,7 +3,9 @@ import test from 'node:test'
 
 import { ToolCircuitBreaker } from './circuit-breaker.js'
 import { ExecutorUnknownOutcomeError } from './executor-command-timing.js'
-import { executeToolBatch, STOPPED_BEFORE_DISPATCH_OUTPUT, type ExecutedToolResult } from './tool-batch.js'
+import {
+  executeToolBatch, STEERED_BEFORE_DISPATCH_OUTPUT, STOPPED_BEFORE_DISPATCH_OUTPUT, type ExecutedToolResult,
+} from './tool-batch.js'
 import { FatalToolExecutionError } from './tool-execution-errors.js'
 
 /**
@@ -182,6 +184,80 @@ test('a Stop requested while executor calls wait turns the unsent ones into stop
   assert.equal(batch.results[2]?.output, STOPPED_BEFORE_DISPATCH_OUTPUT)
 })
 
+// A message reaches a working run (docs/standards/tech-and-run-budgets.md):
+// the person writing outranks queued work as Stop does, and the call it
+// defers is never counted against the loop detector.
+test('a steer written while executor calls wait defers the unsent ones and gives their counts back', async () => {
+  const sent: string[] = []
+  const probes: string[] = []
+  let wrote = false
+  const counts = new Map<string, number>()
+  const batch = await executeToolBatch({
+    callbacks: noopCallbacks,
+    circuitBreaker: new ToolCircuitBreaker(),
+    dispatchesInOrder: isExecutorTool,
+    executeTool: async (toolName, _args, toolCallId) => {
+      sent.push(toolCallId)
+      // "nejdřív jen Q3" arrives while the first call is on the machine.
+      if (toolCallId === 'exec-1') wrote = true
+      return ok(`${toolName} ${toolCallId}`)
+    },
+    signatureCounts: counts,
+    steeringWaiting: async () => {
+      probes.push('asked')
+      return wrote
+    },
+    stopRequested: async () => false,
+    toolCalls: [
+      { arguments: { n: 1 }, toolCallId: 'exec-1', toolName: 'executor_mcp_call' },
+      { arguments: { q: 'x' }, toolCallId: 'search', toolName: 'kb_search' },
+      { arguments: { n: 2 }, toolCallId: 'exec-2', toolName: 'executor_mcp_call' },
+      { arguments: { n: 3 }, toolCallId: 'exec-3', toolName: 'executor_mcp_call' },
+    ],
+    toolTimeoutMsFor: () => 5_000,
+  })
+  assert.deepEqual(sent.sort(), ['exec-1', 'search'], 'the call already sent and the one beside it ran')
+  assert.deepEqual(batch.results.map((result) => [result.toolCallId, result.success, result.output]), [
+    ['exec-1', true, 'executor_mcp_call exec-1'],
+    ['search', true, 'kb_search search'],
+    ['exec-2', false, STEERED_BEFORE_DISPATCH_OUTPUT],
+    ['exec-3', false, STEERED_BEFORE_DISPATCH_OUTPUT],
+  ])
+  assert.equal(probes.length, 2, 'once a steer waits, the calls behind it are deferred without asking again')
+  assert.deepEqual([...counts.keys()].sort(), [
+    '#repeat:executor_mcp_call:{"n":1}', '#repeat:kb_search:{"q":"x"}',
+  ], 'the deferred calls hold no count, so calling them again is their first attempt')
+})
+
+test('a Stop wins over a steer, and a steer probe that cannot read is no steer', async () => {
+  const stopped = await executeToolBatch({
+    callbacks: noopCallbacks,
+    circuitBreaker: new ToolCircuitBreaker(),
+    dispatchesInOrder: isExecutorTool,
+    executeTool: async (toolName) => ok(toolName),
+    signatureCounts: new Map(),
+    steeringWaiting: async () => true,
+    stopRequested: async () => true,
+    toolCalls: [{ arguments: {}, toolCallId: 'exec-1', toolName: 'executor_mcp_call' }],
+  })
+  assert.equal(stopped.results[0]?.output, STOPPED_BEFORE_DISPATCH_OUTPUT)
+
+  const sent: string[] = []
+  await executeToolBatch({
+    callbacks: noopCallbacks,
+    circuitBreaker: new ToolCircuitBreaker(),
+    dispatchesInOrder: isExecutorTool,
+    executeTool: async (toolName, _args, toolCallId) => {
+      sent.push(toolCallId)
+      return ok(toolName)
+    },
+    signatureCounts: new Map(),
+    steeringWaiting: async () => { throw new Error('database unavailable') },
+    toolCalls: [{ arguments: {}, toolCallId: 'exec-1', toolName: 'executor_mcp_call' }],
+  })
+  assert.deepEqual(sent, ['exec-1'])
+})
+
 test('a Stop probe that cannot read the flag sends the call as before', async () => {
   const sent: string[] = []
   await executeToolBatch({
@@ -198,4 +274,30 @@ test('a Stop probe that cannot read the flag sends the call as before', async ()
     toolTimeoutMsFor: () => 5_000,
   })
   assert.deepEqual(sent, ['exec-1'])
+})
+
+const workCall = (toolName: string, toolCallId: string) => ({ toolName, toolCallId, arguments: {} })
+
+test('settled assigned work refuses queued effects without inventing a human Stop', async () => {
+  const sent: string[] = []
+  let settled = false
+  const batch = await executeToolBatch({ callbacks: noopCallbacks, circuitBreaker: new ToolCircuitBreaker(),
+    dispatchesInOrder: () => true, signatureCounts: new Map(), workSettled: async () => settled,
+    executeTool: async (_name, _args, id) => { sent.push(id); settled = true; return ok(id) },
+    toolCalls: [workCall('complete', 'complete-1'), workCall('executor_command', 'later-2')] })
+  assert.deepEqual(sent, ['complete-1'])
+  assert.equal(batch.results[0]!.success, true)
+  assert.equal(batch.results[1]!.success, false)
+  assert.match(batch.results[1]!.output, /not dispatched.*work is already settled/)
+  assert(!batch.results[1]!.output.includes('Stop'))
+})
+
+test('a failed work-owner probe cannot authorize a queued effect', async () => {
+  let effects = 0
+  await assert.rejects(executeToolBatch({ callbacks: noopCallbacks, circuitBreaker: new ToolCircuitBreaker(),
+    dispatchesInOrder: () => true, signatureCounts: new Map(),
+    workSettled: async () => { throw new Error('owner state unavailable') },
+    executeTool: async () => { effects += 1; return ok('must not run') },
+    toolCalls: [workCall('executor_command', 'denied-1')] }), /owner state unavailable/)
+  assert.equal(effects, 0)
 })

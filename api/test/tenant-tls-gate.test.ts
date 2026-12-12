@@ -2,11 +2,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import Fastify, { type FastifyInstance } from 'fastify'
+import { withTeamInterfaces } from './support/team-interface-fakes.js'
 
 // The roster client builds its settings from the environment at call time, so
 // this has to be in place before the route module is imported.
 process.env.UOA_DOMAIN ??= 'api.example.test'
-process.env.UOA_CONFIG_URL ??= 'https://api.example.test/api/v1/identity/auth/sso/config'
+process.env.UOA_CONFIG_URL ??= 'https://api.example.test/api/auth/sso/config'
 process.env.UOA_JWKS_URL ??= 'https://api.example.test/.well-known/jwks.json'
 process.env.UOA_REDIRECT_URL ??= 'https://app.example.test/login'
 process.env.UOA_CONFIG_JWT_KID ??= 'test-kid'
@@ -16,7 +17,7 @@ process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 ??= Buffer.from('not-a-real-key').toS
 // and admissions this file is about.
 process.env.UOA_CLIENT_SECRET ??= 'test-client-secret'
 
-const { registerTeamProvisioningRoutes } = await import('../src/sections/identity/routes/team-provisioning.js')
+const { registerTeamProvisioningRoutes } = await import('../src/routes/team-provisioning.js')
 
 const KEY = 'gate-key-for-tests'
 const BASE = 'nessie.test'
@@ -50,11 +51,10 @@ const buildApp = (
   { configured = true, calls = [] as string[] } = {},
 ): FastifyInstance => {
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerTeamProvisioningRoutes(
-    scoped,
+  registerTeamProvisioningRoutes(
+    app,
     {
-      prisma: {} as never,
+      prisma: withTeamInterfaces({}) as never,
       requireActorContext: () => null,
       requireUserActor: () => false,
       teamHostBaseDomain: BASE,
@@ -69,14 +69,13 @@ const buildApp = (
       resolveHost: (async () => ['93.184.216.34']) as never,
     },
   )
-  }, { prefix: '/api/v1/identity' })
   return app
 }
 
 const ask = async (app: FastifyInstance, query: string, key: string | null = KEY) =>
   app.inject({
     method: 'GET',
-    url: `/api/v1/identity/hosts/tls-check?${query}`,
+    url: `/api/hosts/tls-check?${query}`,
     ...(key === null ? {} : { headers: { 'x-nessie-tls-check-key': key } }),
   })
 
@@ -99,7 +98,7 @@ test('a real team host may be issued a certificate', async () => {
 })
 
 test('a made-up team label inside a real organisation is refused', async () => {
-  // This is the whole reason the gate is not wired to /api/v1/identity/hosts/resolve, which
+  // This is the whole reason the gate is not wired to /api/hosts/resolve, which
   // answers `kind: "team"` here because it verifies only the organisation. A
   // certificate for every guessed label would exhaust Let's Encrypt's weekly
   // allowance for the entire base domain.
@@ -192,7 +191,7 @@ test('the product\'s own hostnames are never a tenant', async () => {
   const calls: string[] = []
   const app = buildApp({ calls })
   try {
-    for (const label of ['app', 'api', 'admin', 'www', 'vault', 'status']) {
+    for (const label of ['app', 'api', 'admin', 'www', 'vault', 'status', 'downloads', 'family']) {
       assert.equal((await ask(app, `domain=${label}.${BASE}`)).statusCode, 404, label)
     }
     assert.deepEqual(calls, [], 'a reserved label must not even be asked about')
@@ -217,11 +216,10 @@ test('an unexpected failure refuses like everything else, never 5xx', async () =
   // anything that was not UoaRosterUnavailableError, which Fastify turns into a
   // 500 — a refusal the caller can tell apart from the rest.
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerTeamProvisioningRoutes(
-    scoped,
+  registerTeamProvisioningRoutes(
+    app,
     {
-      prisma: {} as never,
+      prisma: withTeamInterfaces({}) as never,
       requireActorContext: () => null,
       requireUserActor: () => false,
       teamHostBaseDomain: BASE,
@@ -234,7 +232,6 @@ test('an unexpected failure refuses like everything else, never 5xx', async () =
       resolveHost: (async () => ['93.184.216.34']) as never,
     },
   )
-  }, { prefix: '/api/v1/identity' })
   try {
     const response = await ask(app, `domain=acme.${BASE}`)
     assert.equal(response.statusCode, 404)

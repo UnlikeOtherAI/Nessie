@@ -1,0 +1,13 @@
+[Unit]
+Description=Serve the Actions cache shared by every Nessie CI slot
+After=docker.service
+Requires=docker.service
+
+[Service]
+ExecStart=/bin/bash /srv/forgejo/nessie-pr-runner/run-cache-server.sh
+ExecStop=/usr/bin/docker stop nessie-ci-cache
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

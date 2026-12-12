@@ -26,3 +26,15 @@ test('native bar taps retain their originating layer and menu entry', () => {
     'window.__nessieScreenBarBack && window.__nessieScreenBarBack("channel:2:thread");',
   ])
 })
+
+test('native menu requests transport only scoped ids with safe quoting', () => {
+  const scripts: string[] = []
+  const actions = createNativeWebviewActions((script) => scripts.push(script))
+  const calls: unknown[][] = []
+  const window = { __nessieScreenBarMenu: (...args: unknown[]) => calls.push(args), __nessieToggleTabMenu: () => calls.push(['tabs']) }
+  actions.openScreenBarMenu('channel:2:"thread', 'sort')
+  actions.openScreenBarMenu('shell', null, ['sort', 'save'])
+  actions.toggleTabMenu()
+  for (const script of scripts) void new Function('window', script)(window)
+  assert.deepEqual(calls, [['channel:2:"thread', 'sort', []], ['shell', null, ['sort', 'save']], ['tabs']])
+})

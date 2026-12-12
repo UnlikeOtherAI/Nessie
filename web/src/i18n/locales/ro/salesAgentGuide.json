@@ -1,0 +1,258 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Un agent de cercetare pentru vânzări ia o listă de firme pe care o aveți deja în Documente, află cine este fiecare, păstrează ce a găsit în CRM și scrie un prim mesaj pentru fiecare firmă care merită contactată. Mesajele așteaptă în <strong>Clienți</strong> › <strong>Cutia de ieșire</strong> până când o persoană le citește și apasă Trimite. Nimic nu pleacă de la sine.",
+      "Acest ghid configurează unul de la zero, rulează o firmă ca test și apoi îl extinde. Exemplul este o berărie, Rush, al cărei agent cercetează pub-uri și scrie proprietarilor."
+    ]
+  },
+  "pieces": {
+    "title": "Piesele și de ce este fiecare separată",
+    "text": [
+      "Un agent poate face doar ce îi dați. Fiecare dintre acestea este o permisiune proprie: activarea uneia nu activează niciodată alta."
+    ],
+    "terms": [
+      {
+        "term": "Agentul",
+        "meaning": "Un agent partajat, cu instrucțiuni pentru această sarcină. Doar un agent partajat poate pregăti mesaje în Cutia de ieșire."
+      },
+      {
+        "term": "Modelul său",
+        "meaning": "AI-ul care scrie răspunsurile. Funcționează orice model oferit de organizația dvs.; unul capabil face o cercetare mai bună. Vedeți <agents>Alegeți modelul său</agents>."
+      },
+      {
+        "term": "Sursa din Documente",
+        "meaning": "Dosarul care conține lista dvs. de firme, partajat cu agentul sub <strong>Agenți cu acces</strong>, plus instrumentele sale <strong>Baza de cunoștințe</strong> și <strong>Spreadsheets</strong> pentru a-l citi."
+      },
+      {
+        "term": "Instrumentele de cercetare",
+        "meaning": "<strong>Web Search</strong> și <strong>Web Fetch</strong> sub <strong>Web & research</strong>, ca să poată citi site-urile firmelor și registrele publice."
+      },
+      {
+        "term": "Instrumentele CRM",
+        "meaning": "Instrumentele <strong>DeepCRM</strong> care citesc, creează și actualizează fișe și note. Lucrează în CRM ca persoana care a cerut."
+      },
+      {
+        "term": "Un canal cu clienții",
+        "meaning": "Adresa de e-mail sau numărul de telefon de pe care ar pleca mesajele. Agentul trebuie adăugat pe acest canal."
+      },
+      {
+        "term": "Instrumentele Cutia de ieșire",
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> și <strong>Rewrite Client Messages</strong>. Pun mesaje în Cutia de ieșire, citesc fiecare listă a ei și rescriu ce trimiteți înapoi; niciunul nu trimite."
+      }
+    ],
+    "after": [
+      "Un computer nu face parte din această sarcină. Lista trăiește în Documente, iar cercetarea se face pe web, deci lăsați computerele oprite, cu excepția cazului în care sarcina are nevoie de un program care rulează doar acolo."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "Agentul: <strong>Admin</strong> › <strong>Agenți</strong> › <strong>Partajate</strong>, apoi filele <strong>Acces</strong> și <strong>Setări</strong>.",
+      "Sursa: <strong>Documente</strong>, dosarul cu lista dvs., apoi <strong>Partajare și setări</strong>.",
+      "Canalul: <strong>Admin</strong> › <strong>Clienți</strong>, apoi pagina canalului.",
+      "Rezultatul: <strong>Clienți</strong> › <strong>Cutia de ieșire</strong> › <strong>De revizuit</strong>, iar fișele din <strong>Clienți</strong> › <strong>Contacte</strong> și <strong>Companii</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Lista dvs. de firme din Documente: un spreadsheet cu un rând pentru fiecare firmă și, idealmente, un ID stabil pentru fiecare rând. Vedeți <spreadsheets>Spreadsheet-uri</spreadsheets>.",
+      "Un document scurt care spune ce vindeți și ce puteți afirma: produsele, ce fac și ce să nu promiteți. Mesajele agentului nu trebuie să spună nimic care nu se află în el.",
+      "CRM-ul echipei. Vedeți <crm>Contacte și CRM</crm>.",
+      "Un canal de e-mail sau un număr de telefon în Clienți, de pe care vor pleca mesajele. Vedeți <channels>Canalele cu clienții</channels>.",
+      "Cineva care poate crea agenți în echipa selectată, un manager de canal pentru a adăuga agentul și un proprietar sau administrator pentru orice instrument restricționat."
+    ]
+  },
+  "hire": {
+    "title": "Sau angajați Directorul de vânzări",
+    "text": [
+      "În loc să vă creați propriul agent la pasul următor, puteți angaja <strong>Directorul de vânzări</strong> furnizat de Nessie. Urmează metoda de vânzări a Nessie, pe care o citește la începutul fiecărei sarcini. Devine un agent partajat obișnuit al echipei dvs. și îl puteți modifica."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Agent Store</strong> și, sub <strong>Furnizat de Nessie</strong>, apăsați <strong>Angajați</strong> pe cardul <strong>Directorului de vânzări</strong>.",
+      "Pe pagina sa, lucrați prin <strong>Noțiuni introductive</strong>. Adăugați-l la conversația unui proiect, acordați-i un rol pe un canal de clienți și permiteți cercetarea și accesul la înregistrările clienților. Unele rânduri au un comutator. Alții deschid setările relevante sau spun cine poate ajuta.",
+      "Apoi dați-i lista din Documente și sarcina, ca în pașii de mai jos."
+    ],
+    "after": [
+      "Dacă cardul spune că directorul de vânzări este indisponibil, creați un agent partajat utilizând secțiunea următoare. Consultați <hire>Angajați un agent oferit de Nessie</hire> pentru cerințele de angajare."
+    ]
+  },
+  "create": {
+    "title": "Creați agentul",
+    "steps": [
+      "Folosiți comutatorul de echipă ca să selectați echipa pentru care va lucra agentul. Tot ce urmează se petrece în acea echipă.",
+      "Deschideți <strong>Admin</strong> › <strong>Agenți</strong> și apăsați <strong>Agent nou</strong>.",
+      "Descrieți sarcina pentru Agent Designer, de exemplu: „Un agent partajat care cercetează pub-urile din lista noastră din Documente, păstrează ce găsește în CRM și pregătește un prim e-mail pe care să-l verificăm noi. Nu trimite niciodată nimic.” Setați-l ca <strong>Partajate</strong>.",
+      "Verificați numele, instrucțiunile și modelul în <strong>Ciornă</strong>, apoi creați-l. Apare sub <strong>Partajate</strong>."
+    ],
+    "after": [
+      "Mai multe despre crearea și configurarea agenților: <agents>Agenții</agents>."
+    ]
+  },
+  "source": {
+    "title": "Dați-i lista din Documente",
+    "steps": [
+      "Deschideți <strong>Documente</strong> și dosarul care conține lista și documentul dvs. cu oferta.",
+      "Deschideți <strong>Partajare și setări</strong>. Sub <strong>Agenți cu acces</strong>, selectați agentul și așteptați până dispare <strong>Se salvează…</strong>.",
+      "Pe fila <strong>Acces</strong> a agentului, verificați că instrumentele <strong>Baza de cunoștințe</strong> și <strong>Spreadsheets</strong> sunt pornite. Fără ele, agentul nu poate deschide dosarul pe care i l-ați dat."
+    ],
+    "after": [
+      "Partajați doar dosarul pe care îl cere sarcina, nu un spațiu întreg. Agentul vede doar ce partajați cu el."
+    ]
+  },
+  "research": {
+    "title": "Lăsați-l să cerceteze",
+    "text": [
+      "Pe fila <strong>Acces</strong> a agentului, căutați instrumentele după <strong>web</strong> și activați <strong>Web Search</strong> și <strong>Web Fetch</strong>. Atât este suficient ca să citească site-urile firmelor, directoarele și registrele publice ale firmelor."
+    ],
+    "after": [
+      "Un site care cere autentificare sau care nu își arată conținutul la o simplă preluare are nevoie de un browser. Aceasta este o permisiune separată, acordată de un proprietar sau administrator: vedeți <browsers>Agenții cu browsere</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Lăsați-l să păstreze ce găsește",
+    "steps": [
+      "Pe fila <strong>Acces</strong> a agentului, găsiți secțiunea <strong>DeepCRM</strong>.",
+      "Activați grupurile pentru citirea fișelor și pentru crearea și actualizarea fișelor și notelor. Lăsați ștergerea dezactivată.",
+      "Un instrument marcat <strong>Off until an owner or admin grants it</strong> are nevoie ca unul dintre ei să-l activeze."
+    ],
+    "after": [
+      "Agentul lucrează în CRM ca persoana care i-a cerut, deci nu poate ajunge niciodată la o fișă la care acea persoană nu are acces."
+    ]
+  },
+  "channel": {
+    "title": "Conectați-l la canalul de pe care pleacă mesajele",
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Clienți</strong> și canalul de e-mail sau numărul de telefon de pe care vor pleca mesajele.",
+      "Sub <strong>Agenți</strong>, apăsați <strong>Alegeți un agent</strong> și alegeți-l. Pe un canal de e-mail alegeți <strong>La cerere</strong>: „Citește și redactează doar când i se cere. Verificați e-mailul și apăsați singur Trimite.” Pe celelalte canale, același rol se numește <strong>Ajută când este cerut</strong>.",
+      "Apăsați <strong>Adăugați agent</strong>. Păstrați orice agent care răspunde deja canalului; acesta doar ajută când i se cere.",
+      "În fila <strong>Acces</strong> a agentului, căutați instrumentele după <strong>client</strong> și verificați că <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> și <strong>Rewrite Client Messages</strong> sunt activate."
+    ],
+    "after": [
+      "Instrumentele și canalul sunt doi pași separați. Cu instrumentele active, dar cu agentul neadăugat pe canal, nu are de unde să pregătească mesaje.",
+      "Un canal de e-mail care este încă <strong>Doar citire</strong> este în regulă pentru asta: mesajele pot fi pregătite și verificate. Trimiterea din Nessie necesită ulterior <strong>Activați trimiterea</strong>, iar pe e-mail o persoană apasă mereu Trimite."
+    ],
+    "figure": {
+      "alt": "Secțiunea Agenți a paginii unui canal: fiecare agent cu rolul său și un rând pentru a adăuga altul, cu Helps when asked ales.",
+      "caption": "Adăugați agentul pe canal cu rolul care doar ajută când i se cere. O persoană aprobă orice ar trimite."
+    }
+  },
+  "brief": {
+    "title": "Dați-i sarcina: mai întâi o firmă",
+    "text": [
+      "Scrieți agentului pe un canal în care se află sau apăsați <strong>Deschide conversația</strong> pe pagina lui. Începeți cu o singură firmă, ca să verificați fiecare pas înainte să îi încredințați cincizeci. Spuneți unde este lista, ce să înregistreze, cum să scrie și ce să nu facă. De exemplu:"
+    ],
+    "example": "Cercetează o singură berărie din lista „Pubs to research” din Documente › Sales, începând cu primul rând. Citește oferta noastră din „What we sell” și nu afirma nimic care nu se află în ea. Verifică dacă pub-ul funcționează încă și cine îl conduce, folosind site-ul său și registrul comercial. Ține separate marca, locul și firma care îl operează. Înainte să creezi ceva, caută pub-ul în CRM după nume, adresă și numărul de înregistrare al firmei. Salvează ce găsești, cu adresa sursei, data la care ai citit-o și cât de sigur ești, și notează ce nu ai putut găsi. Apoi pregătește un singur e-mail în engleză pentru a-l verifica noi, către o adresă pe care o publică pub-ul, adresat pub-ului decât dacă știi cine îl citește. Menționează rândul folosit. Nu trimite nimic.",
+    "after": [
+      "Numiți sursa exactă. Un agent căruia i se dă un dosar de documente citește ce îi indicați; unul căruia nu i se dă nicio sursă poate găsi altceva."
+    ]
+  },
+  "run": {
+    "title": "Ce vedeți cât timp lucrează",
+    "items": [
+      "Conversația arată agentul lucrând, cu fiecare instrument pe care îl folosește: <strong>Using KB Workbook Read</strong> pentru listă, <strong>Using Web Search</strong> și <strong>Using Web Fetch</strong> pentru cercetare, <strong>Using DeepCRM</strong> pentru fișe, apoi <strong>Prepare Client Messages</strong>.",
+      "<strong>Pune pe pauză</strong> și <strong>Oprește</strong> sunt disponibile pe tot parcursul. Îi puteți scrie cât timp lucrează, de exemplu ca să corectați firma pe care a ales-o.",
+      "Când termină, răspunde cu ce a găsit și unde a salvat, plus un card cu <strong>Revizuiți în cutia de ieșire</strong>."
+    ]
+  },
+  "review": {
+    "title": "Verificați cercetarea și mesajul",
+    "steps": [
+      "Deschideți fișa pe care o numește agentul în <strong>Clienți</strong> și citiți ce a salvat. Verificați un fapt sau două față de sursele lor.",
+      "Apăsați <strong>Revizuiți în cutia de ieșire</strong> pe cardul său sau deschideți <strong>Clienți</strong> › <strong>Cutia de ieșire</strong> › <strong>De revizuit</strong>.",
+      "Deschideți mesajul. Acesta vine primul, cu destinatarul. Dedesubt, <strong>De ce acest mesaj</strong> arată de ce l-a ales agentul, ce a găsit și dovezile folosite. Verificați că dovezile indică rândul potrivit și firma potrivită.",
+      "Editați cuvintele dacă doriți, apoi trimiteți-l, programați-l sau lăsați-l persoanei care răspunde pe acel canal."
+    ],
+    "after": [
+      "Cuvinte greșite? <strong>Trimiteți înapoi agentului…</strong> cu o notă. Agentul o citește cu <strong>Read The Outbox</strong> și returnează o rescriere marcată <strong>Rescris</strong>.",
+      "Dovezi greșite, cum ar fi rândul greșit sau compania greșită? O rescrie schimbă subiectul, textul și motivul. Pentru a înlocui dovezile, apăsați <strong>Skip</strong> și solicitați agentului o înlocuire într-o nouă solicitare. Cereți-i să numească mesajul vechi în motivul său. Vechea solicitare deține deja adresa respectivă, iar versiunea nefinalizată rămâne sub <strong>Skipped</strong>.",
+      "Când clientul răspunde, deschideți conversația în <strong>Clients</strong> la <followUp>pregătiți-vă urmărirea în Outbox</followUp>."
+    ],
+    "figure": {
+      "alt": "Cutia de ieșire-ul: e-mailuri pregătite de verificat în stânga, unul deschis în dreapta, cu e-mailul întâi, apoi de ce a ales agentul acea persoană, ce a găsit și dovezile sale.",
+      "caption": "Fiecare mesaj pregătit arată motivele și dovezile agentului. Omite, Trimiteți înapoi agentului…, Programează… și Trimite email sunt toate ale persoanei."
+    }
+  },
+  "recovery": {
+    "title": "Când agentul nu poate termina",
+    "items": [
+      "Dacă agentul nu poate deschide foaia de calcul, verificați dacă ați selectat echipa potrivită și ați partajat folderul acesteia sub <strong>Agents with access</strong>. Pe pagina agentului, deschideți <strong>Advanced</strong> → <strong>Access</strong> și verificați dacă <strong>Baza de cunoștințe</strong> și <strong>Spreadsheets</strong> sunt activate. Apoi încercați din nou un rând.",
+      "Dacă <strong>Începerea</strong> spune că rolul canalului trebuie reînnoit, cereți managerului canalului respectiv să îl reînnoiască. Dacă agentul poate citi înregistrările clientului, dar nu poate salva constatările sale, verificați instrumentele CRM pentru crearea și actualizarea înregistrărilor și accesul persoanei solicitante.",
+      "Dacă un e-mail este gata, dar <strong>Trimite e-mail</strong> nu este disponibil, cereți pe cineva care poate răspunde pe canal să îl examineze. Pentru un canal de e-mail <strong>Numai citire</strong>, activați trimiterea înainte de a încerca din nou.",
+      "După o rulare parțială, verificați înregistrările CRM salvate și Căsuța de ieșire înainte de a reporni. Spuneți agentului care rânduri sunt încă nerezolvate și reutilizați cererea inițială pentru acele rânduri dacă este încă disponibilă."
+    ]
+  },
+  "learn": {
+    "title": "Corectați-l o dată și păstrați lecția",
+    "text": [
+      "Când corectați agentul, cereți-i explicit să salveze lecția pentru această sarcină, de exemplu: „Salvează asta ca regulă pentru cercetarea pub-urilor.” El o salvează cu <strong>Memory Save</strong> și vi-o poate citi înapoi; cereți-i să o facă și verificați formularea.",
+      "O lecție salvată astfel într-o cameră a echipei este păstrată pentru acel agent și acea cameră. Lucrul ulterior din acea cameră o poate folosi, chiar dacă învățarea automată a agentului este oprită. Este o notă pe care o citește agentul, nu o modificare a modelului, și nu îl face să țină minte fiecare conversație.",
+      "Lecțiile dintr-o cameră partajată nu sunt neapărat listate în fila <strong>Amintiri</strong> a agentului, sub <strong>Ale dvs.</strong> sau <strong>Partajat cu echipa</strong>: acestea arată ce a învățat agentul cu dumneavoastră personal și ce păstrează pentru întreaga echipă. O filă goală nu înseamnă că lecția s-a pierdut; cereți agentului s-o citească înapoi. Vedeți <memories>Ce ține minte</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Extindeți după un test reușit",
+    "steps": [
+      "Rulați o firmă și verificați totul: fișa, sursele, mesajul și dovezile sale. Corectați instrucțiunile sau salvați o lecție pentru orice a fost greșit.",
+      "Rulați câteva altele, să zicem cinci, într-o singură cerere, și verificați-le la fel.",
+      "Apoi cereți numărul complet. Spuneți câte firme contează și că o firmă pe care o respinge rămâne înregistrată, cu motivul, și este înlocuită din aceeași listă."
+    ],
+    "after": [
+      "Un apel de pregătire conține cel mult 25 de mesaje, iar o cerere până la 1.000. Cereți agentului să păstreze un job mare într-o singură cerere: Cutia de ieșire-ul îl listează atunci sub <strong>Requests</strong> ca un singur job. Un mesaj către o adresă pe care o deține deja cererea nu este adăugat de două ori."
+    ]
+  },
+  "quality": {
+    "title": "Cum arată o cercetare bună",
+    "items": [
+      "<strong>Locul, marca și firma sunt ținute separat.</strong> Un pub poate purta numele unei berării și poate fi condus de altcineva. Verificați cine îl operează înainte să îl numiți.",
+      "<strong>Contactele aparțin locului în care au fost găsite.</strong> Căsuța publică sau numărul de rezervări al unui loc aparține locului, nu proprietarului său: păstrați-le la firmă, nu pe fișa unei persoane. Fără adrese ghicite.",
+      "<strong>Scrieți celui care citește adresa.</strong> Dacă nimeni nu știe cine citește căsuța locului, adresați-vă locului, nu unei persoane numite.",
+      "<strong>Datele înseamnă ce spun.</strong> Data la care a fost înregistrată o firmă nu este data la care proprietarul ei a preluat acest loc.",
+      "<strong>Funcționează acum, verificat acum.</strong> Statusul dintr-un spreadsheet este vechi; un meniu actual sau un program de funcționare sunt dovezi.",
+      "<strong>Fiecare fapt are o sursă:</strong> adresa, data citirii și cât de sigur este agentul. Ce nu a putut găsi este notat și el.",
+      "<strong>Firmele respinse sunt păstrate.</strong> Închise, duplicate sau în afara sferei, cercetarea și motivul rămân în CRM.",
+      "<strong>Fișele sunt căutate înainte să fie create,</strong> după nume, adresă și numărul de înregistrare.",
+      "<strong>Mesajul afirmă doar ce vindeți,</strong> fără prețuri, reduceri sau date care nu se află în documentul dvs. cu oferta."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "La cerere",
+        "meaning": "Rolul agentului pe un canal de e-mail: citește și redactează doar când i se cere, iar o persoană apasă Trimite."
+      },
+      {
+        "term": "Doar citire",
+        "meaning": "Un canal de e-mail pe care Nessie îl citește, dar de pe care încă nu trimite. Pregătirea mesajelor funcționează în continuare."
+      },
+      {
+        "term": "De revizuit",
+        "meaning": "Un mesaj pregătit care așteaptă o persoană în Cutia de ieșire."
+      },
+      {
+        "term": "Cu agentul",
+        "meaning": "Un mesaj pe care l-ați trimis înapoi cu o notă, în așteptarea rescrierii de către agent."
+      },
+      {
+        "term": "Rewritten",
+        "meaning": "Rescrierea agentului a unui mesaj pe care l-ați trimis înapoi, care așteaptă lângă nota dumneavoastră."
+      },
+      {
+        "term": "Omis",
+        "meaning": "Pus deoparte fără să fie trimis. <strong>Revizuiți din nou</strong> îl readuce."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Pregătirea nu trimite nimic. Toată echipa poate citi Cutia de ieșire, dar doar o persoană care poate răspunde pe acel canal îi poate trimite mesajele.",
+      "Cercetarea agentului rulează pe modelul său și folosește creditele echipei dvs., cu excepția cazului în care modelul său rulează pe un computer al dvs.: vedeți <localModels>Modelele AI de pe propriile computere</localModels>.",
+      "Mesajele din Cutia de ieșire sunt câte unul pentru fiecare persoană. Ca să trimiteți același mesaj unei liste întregi, folosiți un lot de outreach: vedeți <outreach>Outreach și Cutia de ieșire</outreach>.",
+      "Agentul citește Cutia de ieșire a canalelor lui în fiecare listă, inclusiv ce a fost trimis, dacă a ajuns și dacă clientul a răspuns. Pentru a verifica săptămânal fișele clienților, folosiți un program privat. Proprietarul trebuie să aibă acces la fișe și să aprobe sarcina și locul unde agentul publică rezultatele.",
+      "Cutia de ieșire conține e-mailuri și mesaje text. Un prim mesaj către o firmă pe Facebook sau Instagram pleacă în schimb din browserul echipei, cât timp sunteți cu agentul în conversația proiectului. Agentul vă arată contul și cuvintele exacte și trimite doar după ce sunteți de acord. Nessie nu mai întreabă o dată înainte de trimitere, așa că citiți cuvintele înainte să acceptați. Trimite un mesaj pe rând, niciodată în masă sau după o programare. Browserul echipei are nevoie de o permisiune de la un proprietar sau administrator: vedeți <browsers>agenții cu browsere</browsers>."
+    ]
+  }
+}

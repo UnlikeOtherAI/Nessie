@@ -1,0 +1,118 @@
+
+> @nessie/admin@0.0.0 test:e2e:read-cache C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin
+> node e2e/read-cache/run.mjs
+
+{
+  errors: [],
+  pending: [
+    '/api/channels',
+    '/api/alerts/summary',
+    '/api/push-surfaces/heartbeat',
+    '/api/news',
+    '/api/announcements/banner',
+    '/api/organizations/current',
+    '/api/alerts',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/agents/77777777-7777-4777-8777-000000000001/conversation-summaries',
+    '/api/agents/77777777-7777-4777-8777-000000000002/conversation-summaries',
+    '/api/agents/77777777-7777-4777-8777-000000000003/conversation-summaries',
+    '/api/agents/77777777-7777-4777-8777-000000000004/conversation-summaries',
+    '/api/agents/77777777-7777-4777-8777-000000000005/conversation-summaries',
+    '/api/billing/capability',
+    '/api/integrations/products',
+    '/api/users',
+    '/api/channels/11111111-1111-4111-8111-000000000008',
+    '/api/agents',
+    '/api/agents',
+    '/api/favorites',
+    '/api/voice/capability',
+    '/api/push-surfaces/heartbeat',
+    '/api/projects/11111111-1111-4111-8111-000000000002/boards',
+    '/api/presence',
+    '/api/presence/heartbeat',
+    '/api/personal-assistant',
+    '/api/projects',
+    '/api/teams',
+    '/api/threads/activity',
+    '/api/direct-messages/unread',
+    '/api/organizations/current',
+    '/api/themes',
+    '/api/channels',
+    '/api/alerts/summary',
+    '/api/push-surfaces/heartbeat',
+    '/api/news',
+    '/api/announcements/banner',
+    '/api/organizations/current',
+    '/api/alerts',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/agents/77777777-7777-4777-8777-000000000001/conversation-summaries',
+    '/api/agents/77777777-7777-4777-8777-000000000002/conversation-summaries',
+    '/api/agents/77777777-7777-4777-8777-000000000003/conversation-summaries',
+    '/api/agents/77777777-7777-4777-8777-000000000004/conversation-summaries',
+    '/api/agents/77777777-7777-4777-8777-000000000005/conversation-summaries',
+    '/api/billing/capability',
+    '/api/integrations/products',
+    '/api/users',
+    '/api/channels/11111111-1111-4111-8111-000000000008',
+    '/api/agents',
+    '/api/agents',
+    '/api/favorites',
+    '/api/voice/capability',
+    '/api/push-surfaces/heartbeat',
+    '/api/projects/11111111-1111-4111-8111-000000000002/boards',
+    '/api/presence',
+    '/api/presence/heartbeat',
+    '/api/personal-assistant',
+    '/api/projects',
+    '/api/teams',
+    '/api/threads/activity',
+    '/api/direct-messages/unread',
+    '/api/push-surfaces/heartbeat'
+  ],
+  recent: [
+    '/api/threads/11111111-1111-4111-8111-000000000018/document-streams',
+    '/api/auth/me',
+    '/api/alerts/summary',
+    '/api/alerts',
+    '/api/channels/11111111-1111-4111-8111-000000000008/call',
+    '/api/threads/activity',
+    '/api/direct-messages/unread',
+    '/api/presence',
+    '/api/events/stream',
+    '/api/presence/heartbeat',
+    '/api/channels/11111111-1111-4111-8111-000000000008/call',
+    '/api/threads/11111111-1111-4111-8111-000000000018/stream',
+    '/api/threads/11111111-1111-4111-8111-000000000018/thinking',
+    '/api/threads/11111111-1111-4111-8111-000000000018/document-streams',
+    '/api/push-surfaces/heartbeat',
+    '/api/channels/11111111-1111-4111-8111-000000000008/call',
+    '/api/auth/me',
+    '/api/news',
+    '/api/alerts/summary',
+    '/api/alerts'
+  ],
+  saved: '{"version":2,"scope":"4e51bacff646966a45146b58b899689ff27c2922e25105defc52353b69554a1b","entries":[{"key":["agents","77777777-7777-4777-8777-000000000001","conversations","sidebar","77777777-7777-4777-8777-000000000011",15],"data":{"pages":[{"data":[{"id":"77777777-7777-4777-8777-000000000100","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 1","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T16:33:34.076Z","unreadCount":2,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000101","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 2","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T16:32:34.076Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000102","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 3","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T16:31:34.076Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000103","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 4","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T16:30:34.076Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000104","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 5","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T16:29:34.076Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000105","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 6","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-08T16:33:34.076Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000106","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 7","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-07T16:33:34.076Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000107","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 8","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-06T16:33:34.076Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000108","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 9","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-05T16:33:34.076Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000109","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 10","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-04T16:33:34.076Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000110","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 11","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-03T16:33:34.076Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000111","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 12","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-02T16:33:34.076Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000112","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 13","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-01T16:33:34.076Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000113","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 14","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-09-30T16:33:34.076Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000114","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 15","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-09-29T16:33:34.076Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"}],"meta":{"hasMore":true,"nextCursor":"15","prevCursor":null}}],"pageParams":[null]},"updatedAt":1792168414215},{"key":["agents","77777777-7777-4777-8777-000000000002","conversations","sidebar","77777777-7777-4777-8777-000000000012",15],"data":{"pages":[{"data":[{"id":"77777777-7777-4777-8777-000000000200","agentId":"77777777-7777-4777-8777-000000000002","title":"Colleague 2 conversation 1","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000012","label":"Colleague 2","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T16:33:34.077Z","unreadCount":2,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000201","agentId":"77777777-7777-4777-8777-000000000002","title":"Colleague 2 conversation 2","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000012","label":"Colleague 2","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T16:32:34.077Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000202","agentId":"77777777-7777-4777-8777-000000000002","title":"Colleague 2 conversation 3","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000012","label":"Colleague 2","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T16:31:34.077Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000203","agentId":"77777777-7777-4777-8777-000000000002","title":"Colleague 2 conversation 4","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000012","label":"Colleague 2","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T16:30:34.077Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000204","agentId":"77777777-7777-4777-8777-000000000002","title":"Colleague 2 conversation 5","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000012","label":"Colleague 2","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T16:29:34.080Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000205","agentId":"77777777-7777-4777-8777-000000000002","title":"Colleague 2 conversation 6","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000012","label":"Colleague 2","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-08T16:33:34.080Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000206","agentId":"77777777-7777-4777-8777-000000000002","title":"Colleague 2 conversation 7","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000012","label":"Colleague 2","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-07T16:33:34.080Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T16:31:07.441Z"},{"id":"77777777-7777-4777-8777-000000000207","agentId":"77777777-7777-4777-8777-000000000002","title":"Colleague 2 conversation 8"'... 38607 more characters
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('Avery Morgan', { exact: true }).filter({ visible: true }).first() to be visible
+
+    at C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin\e2e\read-cache\run.mjs:102:48 {
+  log: [
+    "  - waiting for getByText('Avery Morgan', { exact: true }).filter({ visible: true }).first() to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.17.0
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nessie/admin@0.0.0 test:e2e:read-cache: `node e2e/read-cache/run.mjs`
+Exit status 1

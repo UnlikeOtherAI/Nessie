@@ -1,0 +1,9 @@
+[Unit]
+Description=Check Forgejo for a verified main release
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=60s
+
+[Install]
+WantedBy=timers.target

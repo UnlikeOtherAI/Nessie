@@ -16,6 +16,8 @@ import { Pill } from '../../../components/primitives/Pill'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { ConnectSourceDialog } from './ConnectSourceDialog'
 import { SourceMappingPanel } from './SourceMappingPanel'
+import { LinearBoardSetupSection } from './LinearBoardSetupSection'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 
 /**
  * Each health state names the one thing that fixes it — the standard is
@@ -51,12 +53,14 @@ type SourcesSettingsSectionProps = {
   onSaveError: (message: string) => void
   onSaved: () => void
   projectId: string
+  boardId: string
+  provider?: BoardSourceRecord['provider']
   startWithConnect: boolean
 }
 
 /**
- * Settings › Connected tools: the Jira, Linear, Trello and GitHub work mirrored
- * onto this project's boards. Which one is open below the list is `?source=`,
+ * Board settings › Connected sources: Jira, Linear, Trello and GitHub work
+ * mirrored onto this board. Which one is open below the list is `?source=`,
  * linkable state (a failed sync's alert and the board's sync remedy both name
  * it), written with `replace` so choosing a tool is never a history entry.
  */
@@ -65,9 +69,12 @@ export const SourcesSettingsSection = ({
   onSaveError,
   onSaved,
   projectId,
+  boardId,
+  provider,
   startWithConnect,
 }: SourcesSettingsSectionProps) => {
   const { t } = useTranslation('projects')
+  const { me } = useAuthSession()
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedSourceId = searchParams.get('source') ?? ''
   const onSelectSource = (sourceId: string) =>
@@ -76,7 +83,7 @@ export const SourcesSettingsSection = ({
       next.set('source', sourceId)
       return next
     }, { replace: true })
-  const { data: sources = [] } = useProjectSources(projectId)
+  const { data: sources = [] } = useProjectSources(projectId, boardId)
   const action = useSourceAction(projectId)
   const removeSource = useDeleteProjectSource(projectId)
   const [connectOpen, setConnectOpen] = useState(startWithConnect)
@@ -139,7 +146,8 @@ export const SourcesSettingsSection = ({
                       className="inline-flex min-h-11 items-center px-2 text-xs text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
                       onClick={() =>
                         action.mutate(
-                          { id: source.id, action: remedy.action as 'sync' | 'pause' | 'resume' | 'retry' },
+                          { id: source.id, action: remedy.action as 'sync' | 'pause' | 'resume' | 'retry',
+                            sourceProjectId: source.projectId },
                           {
                             onError: (cause) =>
                               onSaveError(formErrorMessage(cause, t('sourceSettings.changeError'))),
@@ -160,7 +168,7 @@ export const SourcesSettingsSection = ({
                         disabled={isSourceSyncing(source)}
                         onClick={() =>
                           action.mutate(
-                            { id: source.id, action: 'sync' },
+                          { id: source.id, action: 'sync', sourceProjectId: source.projectId },
                             {
                               onError: (cause) =>
                                 onSaveError(formErrorMessage(cause, t('sourceSettings.syncError'))),
@@ -200,22 +208,28 @@ export const SourcesSettingsSection = ({
         ) : null}
       </Section>
 
+      {canAdminister && selected?.provider === 'linear' ? selected.connectionOwnerUserId === me?.user.id ? (
+        <LinearBoardSetupSection projectId={selected.projectId} sourceId={selected.id} key={selected.id} />
+      ) : <p className="text-sm text-[color:var(--tx2)]">{t('linearBoards.ownerOnly')}</p> : null}
+
       {selected ? (
         <SourceMappingPanel
           canAdminister={canAdminister}
           onSaveError={onSaveError}
           onSaved={onSaved}
-          projectId={projectId}
+          projectId={selected.projectId}
           sourceId={selected.id}
         />
       ) : null}
 
-      <ConnectSourceDialog
+      {connectOpen ? <ConnectSourceDialog
+        boardId={boardId}
+        provider={provider}
         onClose={() => setConnectOpen(false)}
         onCreated={onSelectSource}
         open={connectOpen}
         projectId={projectId}
-      />
+      /> : null}
 
       <ConfirmDialog
         body={t('sourceSettings.removeBody')}
@@ -226,7 +240,7 @@ export const SourcesSettingsSection = ({
           const target = removeTarget
           setRemoveTarget(null)
           if (!target) return
-          removeSource.mutate(target.id, {
+          removeSource.mutate({ sourceId: target.id, sourceProjectId: target.projectId }, {
             onError: (cause) => onSaveError(formErrorMessage(cause, t('sourceSettings.removeError'))),
             onSuccess: onSaved,
           })

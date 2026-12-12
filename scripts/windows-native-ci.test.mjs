@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { tmpdir } from "node:os";
@@ -88,13 +88,22 @@ test("workflow parsing accepts Windows CRLF checkouts", () => {
 });
 
 test("each Windows-native Cargo test has its own explicit exit-enforcing step", () => {
-  const windowsNative = jobBlock(ciWorkflow, "windows-native");
+  const desktopTests = jobBlock(ciWorkflow, "windows-desktop-tests");
+  const executorTests = jobBlock(ciWorkflow, "windows-executor-tests");
+  for (const job of [desktopTests, executorTests]) {
+    assert.match(job, /\n    needs: windows-scope\n/);
+    assert.match(job, /RUSTC_WRAPPER: sccache/);
+    assert.match(job, /SCCACHE_GHA_ENABLED: "true"/);
+  }
   const cargoCommands =
-    windowsNative.match(/^          cargo test --manifest-path .+$/gm) ?? [];
+    ciWorkflow.match(/^          cargo test --manifest-path .+$/gm) ?? [];
   assert.equal(cargoCommands.length, nativeCargoTests.length);
 
   for (const [stepName, manifestPath] of nativeCargoTests) {
-    const step = stepBlock(windowsNative, stepName);
+    const owningJob = manifestPath.startsWith("desktop/")
+      ? desktopTests
+      : executorTests;
+    const step = stepBlock(owningJob, stepName);
     assert.match(step, /shell: pwsh/);
     assert.match(
       step,
@@ -133,32 +142,49 @@ test(
 );
 
 test("Windows Native builds and smoke-tests unsigned installers without signing", () => {
+  const desktopInstaller = jobBlock(ciWorkflow, "windows-desktop-installer");
+  const executorMsi = jobBlock(ciWorkflow, "windows-executor-msi");
   const windowsNative = jobBlock(ciWorkflow, "windows-native");
   for (const stepName of [
-    "Create verified executor MSI CI kernel fixture",
     "Build unsigned Windows desktop installers",
     "Validate unsigned Windows desktop MSI",
-    "Build unsigned Windows executor MSI",
     "Smoke-test unsigned Windows desktop installer",
-    "Smoke-test unsigned Windows executor MSI",
   ]) {
     assert.notEqual(
-      windowsNative.indexOf(`      - name: ${stepName}\n`),
+      desktopInstaller.indexOf(`      - name: ${stepName}\n`),
       -1,
       stepName,
     );
   }
-  assert.match(windowsNative, /wix msi validate/);
-  assert.match(windowsNative, /desktop\/scripts\/windows-installer-smoke\.ps1/);
+  for (const stepName of [
+    "Run Windows installer-authoring tests",
+    "Create verified executor MSI CI kernel fixture",
+    "Enable VBScript for MSI validation",
+    "Build unsigned Windows executor MSI",
+    "Smoke-test unsigned Windows executor MSI",
+  ]) {
+    assert.notEqual(
+      executorMsi.indexOf(`      - name: ${stepName}\n`),
+      -1,
+      stepName,
+    );
+  }
+  for (const job of [desktopInstaller, executorMsi]) {
+    assert.match(job, /\n    needs: windows-scope\n/);
+    assert.match(job, /CARGO_PROFILE_RELEASE_DEBUG: "0"/);
+    assert.match(job, /RUSTC_WRAPPER: sccache/);
+  }
+  assert.match(desktopInstaller, /wix msi validate/);
+  assert.match(desktopInstaller, /desktop\/scripts\/windows-installer-smoke\.ps1/);
   assert.match(
-    windowsNative,
+    executorMsi,
     /executor\/packaging\/windows\/installer-smoke\.ps1/,
   );
   assert.match(
-    windowsNative,
+    executorMsi,
     /create-ci-guest-kernel\.ps1 -OutputPath \$fixturePath/,
   );
-  assert.match(windowsNative, /node executor\/packaging\/windows\/build-msi\.mjs/);
+  assert.match(executorMsi, /node executor\/packaging\/windows\/build-msi\.mjs/);
   assert.match(executorMsiBuild, /'msi', 'validate'/);
   assert.match(
     executorCiKernelFixture,
@@ -173,8 +199,20 @@ test("Windows Native builds and smoke-tests unsigned installers without signing"
     /Get-FileHash -LiteralPath \$absoluteOutputPath -Algorithm SHA256/,
   );
   assert.match(executorCiKernelFixture, /nessie\\\.args=initrd/);
-  assert.doesNotMatch(windowsNative, /\n    needs:/);
-  assert.doesNotMatch(windowsNative, /WINDOWS_SIGN_|TAURI_SIGNING_/);
+  assert.match(windowsNative, /name: Windows Native/);
+  assert.match(windowsNative, /\n    if: always\(\)\n/);
+  for (const neededJob of [
+    "windows-scope",
+    "windows-desktop-tests",
+    "windows-executor-tests",
+    "windows-desktop-installer",
+    "windows-executor-msi",
+  ]) {
+    assert.match(windowsNative, new RegExp(`- ${neededJob}\\n`));
+  }
+  assert.match(windowsNative, /test "\$SCOPE" = success/);
+  assert.match(windowsNative, /test "\$leg" = "\$expected"/);
+  assert.doesNotMatch(ciWorkflow, /WINDOWS_SIGN_|TAURI_SIGNING_/);
   assert.match(
     releaseWorkflow,
     /desktop\/scripts\/windows-installer-smoke\.ps1/,
@@ -195,6 +233,57 @@ test("the release gives Tauri an argument-safe Artifact Signing command", () => 
     desktopBuild,
     /signCommand = \$env:WINDOWS_SIGN_COMMAND/,
   );
+});
+
+test("Artifact Signing tool setup is bounded and avoids package-manager installation", async () => {
+  const setup = stepBlock(releaseWorkflow, "Install Artifact Signing client tools");
+  assert.match(setup, /timeout-minutes: 5/);
+  assert.match(setup, /scripts\/prepare-windows-signing\.ps1/);
+  assert.doesNotMatch(setup, /winget|msiexec/i);
+  assert.match(stepBlock(releaseWorkflow, "Setup Artifact Signing .NET runtime"), /dotnet-version: '8\.0\.x'/);
+  const signing = await readFile(resolve(repositoryDirectory, "scripts/sign-windows-artifact.ps1"), "utf8");
+  assert.match(signing, /if \(\$env:NESSIE_ARTIFACT_SIGNING_CLIENT_ROOT\)/);
+  assert.match(signing, /configured Artifact Signing client directory is unavailable/);
+});
+
+test("Artifact Signing tool setup refuses an unpinned archive or unsigned library", {
+  skip: process.platform !== "win32",
+}, async () => {
+  const directory = await mkdtemp(join(tmpdir(), "nessie-signing-setup-"));
+  const quote = value => `'${value.replaceAll("'", "''")}'`;
+  try {
+    for (const scenario of ["hash", "publisher"]) {
+      const envFile = join(directory, `${scenario}.env`);
+      await writeFile(envFile, "");
+      const fixture = `
+        $ErrorActionPreference = 'Stop'
+        function Invoke-WebRequest {
+          param($Uri, $OutFile, $TimeoutSec, [switch]$UseBasicParsing)
+          if ($TimeoutSec -ne 60) { throw 'The download lost its deadline.' }
+          [System.IO.File]::WriteAllText($OutFile, 'untrusted fixture')
+        }
+        ${scenario === "publisher" ? `
+          function Get-FileHash { param($LiteralPath, $Algorithm)
+            @{ Hash = '7761e5d8f31e54b764da21d33cd8b0a2940e1b05526c7dfcb5e94b0431426f70' }
+          }
+          function Expand-Archive { param($LiteralPath, $DestinationPath, [switch]$Force)
+            $bin = Join-Path $DestinationPath 'bin/x64'
+            New-Item -ItemType Directory -Path $bin -Force | Out-Null
+            [System.IO.File]::WriteAllText((Join-Path $bin 'Azure.CodeSigning.Dlib.dll'), 'unsigned fixture')
+          }
+        ` : ""}
+        & ${quote(resolve(repositoryDirectory, "scripts/prepare-windows-signing.ps1"))} -DestinationDirectory ${quote(join(directory, scenario))}
+      `;
+      // Match the release shell; Windows PowerShell cannot use CI's Core module path.
+      const result = spawnSync("pwsh", [
+        "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", fixture,
+      ], { encoding: "utf8", timeout: 20_000, env: { ...process.env, GITHUB_ENV: envFile } });
+      assert.ifError(result.error);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, scenario === "hash" ? /pinned SHA-256/ : /valid Microsoft signature/);
+      assert.equal(await readFile(envFile, "utf8"), "", "an untrusted tool must never enter the signing environment");
+    }
+  } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
 // PowerShell's EnhancedKeyUsageList items carry the OID as a string ObjectId

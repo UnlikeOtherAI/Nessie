@@ -1,20 +1,20 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { usePopoverOutsidePress } from '../../components/overlays/usePopoverOutsidePress'
+import { OVERLAY_LAYER } from '../../navigation/overlay'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+
 import { useTranslation } from 'react-i18next'
 
-import { HighlightedText } from '../../components/features/search/HighlightedText'
-import { SearchModeToggle } from '../../components/features/search/SearchModeToggle'
-import {
-  buildSearchResultItems,
-  type SearchResultItem,
-} from '../../components/features/search/search-result-items'
-import { SearchResultMarker } from '../../components/features/search/SearchResultMarker'
-import { TaskTypeMark } from '../../components/shared/TaskTypeMark'
+import type { EntitySearchHit } from '@nessie/schemas'
+
+import type { SearchHitGroup } from '../../components/features/search/search-groups'
 import { useCurrentOrganization } from '../../facades/organization/hooks'
 import {
-  useGlobalSearch,
+  LOCAL_SEARCH_KINDS,
+  useEntitySearch,
   usePersistedGlobalSearchMode,
 } from '../../facades/search/hooks'
+import { isStaleBuildError, reloadForStaleBuild } from '../../lib/build-freshness'
 
 const SearchGlyph = () => (
   <svg fill="none" height="16" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="16">
@@ -22,6 +22,46 @@ const SearchGlyph = () => (
     <path d="m20 20-3.5-3.5" strokeLinecap="round" />
   </svg>
 )
+
+// What search shows once it is used (how a hit is described, the list of
+// hits, the Text/Semantic toggle) stays out of the first download and is asked
+// for once, when a person reaches for the field
+// (docs/standards/admin/first-load.md). It is held as a module rather than
+// drawn through `lazy`: the field's keyboard cursor walks the same items the
+// list draws, and the field itself must never wait on a download.
+const importResultsSurface = () => import('../../components/features/search/top-bar-search-surface')
+type ResultsSurface = Awaited<ReturnType<typeof importResultsSurface>>
+
+let loadedSurface: ResultsSurface | null = null
+let surfaceRequest: Promise<ResultsSurface> | undefined
+
+/** One request for every field. A failed one is forgotten, so the next reach asks again. */
+const loadResultsSurface = (): Promise<ResultsSurface> => {
+  surfaceRequest ??= importResultsSurface().then(
+    (surface) => {
+      loadedSurface = surface
+      return surface
+    },
+    (error: unknown) => {
+      surfaceRequest = undefined
+      throw error
+    },
+  )
+  return surfaceRequest
+}
+
+const useResultsSurface = () => {
+  const [surface, setSurface] = useState(loadedSurface)
+  // `using`: the person is in the field. A file a deploy removed then means
+  // this tab is a build behind, and it goes to the current one as a lazy
+  // screen does; a pointer passing over the field never reloads the page.
+  const load = useCallback((using: boolean) => {
+    loadResultsSurface().then(setSurface, (error: unknown) => {
+      if (using && isStaleBuildError(error)) reloadForStaleBuild()
+    })
+  }, [])
+  return { load, surface }
+}
 
 type TopBarSearchProps = {
   autoFocus?: boolean
@@ -36,8 +76,7 @@ export const TopBarSearch = ({
   variant = 'topbar',
 }: TopBarSearchProps) => {
   const { t: shellT } = useTranslation('shell')
-  const { t: searchT } = useTranslation('search')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { data: organization } = useCurrentOrganization()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -48,15 +87,17 @@ export const TopBarSearch = ({
   const containerRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listboxId = useId()
+  const { load, surface } = useResultsSurface()
 
-  const results = useGlobalSearch(query, mode)
+  const results = useEntitySearch(query, mode, { kinds: LOCAL_SEARCH_KINDS, perKind: 4 })
   const active = query.trim().length >= 2
-  const items = useMemo(
-    () => active
-      ? buildSearchResultItems(results, results.appliedQuery, mode, { limitPerSection: 4 })
-      : [],
-    [active, mode, results],
+  // What is typed before the surface arrives is kept here and searched for
+  // already; its hits are listed the moment there is something to list them.
+  const groups = useMemo<SearchHitGroup[]>(
+    () => active && surface ? surface.groupSearchHits(results.hits, { perKind: 4 }) : [],
+    [active, results.hits, surface],
   )
+  const items = useMemo(() => groups.flatMap((group) => group.hits), [groups])
 
   useEffect(() => {
     setActiveIndex((current) => (current >= items.length ? 0 : current))
@@ -79,14 +120,9 @@ export const TopBarSearch = ({
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  useEffect(() => {
-    if (!open) return undefined
-    const onClick = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onClick)
-    return () => document.removeEventListener('mousedown', onClick)
-  }, [open])
+  const closeDropdown = useCallback(() => setOpen(false), [])
+  usePopoverOutsidePress({ active: open, anchorRef: inputRef, panelRef: containerRef,
+    layer: OVERLAY_LAYER.popover, onClose: closeDropdown })
 
   const close = () => {
     setOpen(false)
@@ -98,8 +134,8 @@ export const TopBarSearch = ({
   const fullSearchHref = () =>
     `/search?query=${encodeURIComponent(query.trim())}&mode=${mode}`
 
-  const openItem = (item: SearchResultItem) => {
-    navigate(item.href ?? fullSearchHref())
+  const openItem = (item: EntitySearchHit) => {
+    navigate(item.card.destination ?? fullSearchHref())
     close()
   }
 
@@ -124,8 +160,7 @@ export const TopBarSearch = ({
     }
   }
 
-  const showDropdown = open && active
-  let previousSection: string | null = null
+  const showDropdown = open && active && surface !== null
 
   return (
     <div
@@ -133,6 +168,7 @@ export const TopBarSearch = ({
         'admin-topbar-search',
         variant === 'overlay' ? 'admin-topbar-search--overlay' : '',
       ].filter(Boolean).join(' ')}
+      onPointerEnter={() => load(false)}
       ref={containerRef}
     >
       <div className="admin-topbar-search-field">
@@ -148,10 +184,15 @@ export const TopBarSearch = ({
           className="admin-topbar-search-input"
           maxLength={200}
           onChange={(event) => {
+            load(true)
             setQuery(event.target.value)
             setOpen(true)
           }}
-          onFocus={() => setOpen(true)}
+          onClick={() => setOpen(true)}
+          onFocus={() => {
+            load(true)
+            setOpen(true)
+          }}
           onKeyDown={onKeyDown}
           placeholder={organization?.name
             ? shellT('search.placeholderNamed', { name: organization.name })
@@ -162,92 +203,30 @@ export const TopBarSearch = ({
           value={query}
         />
       </div>
+      {/* The toggle opens with its content: before the surface arrives there
+          is nothing to make room for, and it slides in as it always does. */}
       <div
-        className={['admin-topbar-search-toggle', open ? 'is-open' : '']
+        className={['admin-topbar-search-toggle', open && surface ? 'is-open' : '']
           .filter(Boolean)
           .join(' ')}
       >
-        <SearchModeToggle compact mode={mode} onChange={setMode} />
+        {surface ? <surface.SearchModeToggle compact mode={mode} onChange={setMode} /> : null}
       </div>
 
       {showDropdown ? (
-        <div className="admin-topbar-results" id={listboxId} role="listbox">
-          <p className="px-3 pb-2 pt-1 text-xs text-[color:var(--tx3)]">
-            {mode === 'semantic'
-              ? searchT('semanticHelp')
-              : searchT('fulltextHelp')}
-          </p>
-          {results.errorMessage && items.length === 0 ? (
-            <p className="px-3 py-4 text-sm text-[color:var(--danger)]">
-              {results.errorMessage}
-            </p>
-          ) : items.length === 0 ? (
-            <p className="px-3 py-4 text-sm text-[color:var(--tx3)]">
-              {results.isLoading ? searchT('searching') : searchT('noResults')}
-            </p>
-          ) : (
-            <>
-              {results.errorMessage ? (
-                <p className="px-3 pb-2 text-xs text-[color:var(--danger)]">
-                  {shellT('search.partialError', { error: results.errorMessage })}
-                </p>
-              ) : null}
-              {items.map((item, index) => {
-                const showHeading = item.section !== previousSection
-                previousSection = item.section
-                return (
-                  <div key={item.id} role="presentation">
-                    {showHeading ? (
-                      <p
-                        className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--tx3)]"
-                        role="presentation"
-                      >
-                        {searchT(`sections.${item.section.toLowerCase()}`)}
-                      </p>
-                    ) : null}
-                    <button
-                      aria-selected={index === activeIndex}
-                      className={[
-                        'admin-topbar-result',
-                        index === activeIndex ? 'is-active' : '',
-                      ].join(' ')}
-                      id={`${listboxId}-option-${index}`}
-                      onClick={() => openItem(item)}
-                      onMouseEnter={() => setActiveIndex(index)}
-                      role="option"
-                      type="button"
-                    >
-                      <SearchResultMarker size={28} subject={item.subject} />
-                      <span className="min-w-0 flex-1">
-                        <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-[color:var(--tx)]">
-                          {item.taskType ? <TaskTypeMark type={item.taskType} /> : null}
-                          <span className="min-w-0 truncate">
-                            <HighlightedText query={results.appliedQuery} text={item.primary} />
-                          </span>
-                        </span>
-                        {item.secondary ? (
-                          <span className="block truncate text-xs text-[color:var(--tx3)]">
-                            <HighlightedText query={results.appliedQuery} text={item.secondary} />
-                          </span>
-                        ) : null}
-                      </span>
-                    </button>
-                  </div>
-                )
-              })}
-              <button
-                className="admin-topbar-result justify-center text-xs font-medium text-[color:var(--accent)]"
-                onClick={() => {
-                  navigate(fullSearchHref())
-                  close()
-                }}
-                type="button"
-              >
-                {shellT('search.seeAllResults')}
-              </button>
-            </>
-          )}
-        </div>
+        <surface.TopBarSearchResults
+          activeIndex={activeIndex}
+          groups={groups}
+          id={listboxId}
+          mode={mode}
+          onActivate={setActiveIndex}
+          onOpen={openItem}
+          onSeeAll={() => {
+            navigate(fullSearchHref())
+            close()
+          }}
+          results={results}
+        />
       ) : null}
     </div>
   )

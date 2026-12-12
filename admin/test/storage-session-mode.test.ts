@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  clearStoredToken,
+  loadStoredToken,
   loadStoredTokenMode,
   storeToken,
 } from '../src/lib/storage'
@@ -37,12 +39,13 @@ class MemoryStorage implements Storage {
   }
 }
 
-test('stored session mode is token-bound and partial writes fail closed', () => {
+test('session mode stays token-bound when a partial disk write retains the current document sign-in', () => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
   const storage = new MemoryStorage()
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage })
 
   try {
+    clearStoredToken()
     storage.setItem('nessie.admin.token', 'legacy-token')
     assert.equal(loadStoredTokenMode(), 'renewable')
 
@@ -50,11 +53,18 @@ test('stored session mode is token-bound and partial writes fail closed', () => 
     assert.equal(loadStoredTokenMode(), 'renewable')
     storeToken('imported-token', 'imported')
     assert.equal(loadStoredTokenMode(), 'imported')
+    storage.setItem('nessie.admin.token', 'different-token')
+    assert.equal(loadStoredTokenMode(), 'imported', 'An unmatched disk marker must never make a token renewable')
+    storage.setItem('nessie.admin.token', 'imported-token')
 
     storage.failTokenWrite = true
-    assert.throws(() => storeToken('replacement-token', 'renewable'), /storage failure/)
-    assert.equal(loadStoredTokenMode(), 'imported')
+    storeToken('replacement-token', 'renewable')
+    assert.equal(loadStoredToken(), 'replacement-token')
+    assert.equal(loadStoredTokenMode(), 'renewable')
+    assert.equal(storage.getItem('nessie.admin.token'), 'imported-token')
+    assert.equal(JSON.parse(storage.getItem('nessie.admin.token-mode')!).token, 'replacement-token')
   } finally {
+    clearStoredToken()
     if (previous) Object.defineProperty(globalThis, 'localStorage', previous)
     else Reflect.deleteProperty(globalThis, 'localStorage')
   }

@@ -86,14 +86,15 @@ const buildDockerProvisionArgs = (context: ProvisioningContext): string[] => {
 
 export const probeDocker = async (): Promise<ProviderProbe> => {
   try {
-    const { stdout } = await runCommand('docker', ['version', '--format', '{{json .Server}}'])
-    const server = JSON.parse(stdout) as { Version?: string }
+    const { stdout } = await runCommand('docker', ['info', '--format', '{{.ID}}\t{{.ServerVersion}}'])
+    const [daemonId, version] = stdout.trim().split('\t')
     return {
       available: true,
       capabilities: ['container'],
       metadata: {
         source: 'worker',
-        version: server.Version ?? 'unknown',
+        version: version || 'unknown',
+        ...(daemonId ? { dockerDaemonId: daemonId } : {}),
       },
     }
   } catch (error) {

@@ -9,7 +9,7 @@ import {
 } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
-import { registerApprovalRoutes } from '../src/sections/workflows/routes/approvals.js'
+import { registerApprovalRoutes } from '../src/routes/approvals.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -64,13 +64,11 @@ const cleanup = async (prisma: PrismaClient, s: Seed): Promise<void> => {
 
 const createApp = (prisma: PrismaClient, actorContext: AuthorizedActionContext): FastifyInstance => {
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerApprovalRoutes(scoped, {
-      prisma,
-      realtimeHub: { publishWs: async () => undefined },
-      requireActorContext: () => actorContext,
-    } as unknown as RouteDeps)
-  }, { prefix: '/api/v1/workflows' })
+  registerApprovalRoutes(app, {
+    prisma,
+    realtimeHub: { publishWs: async () => undefined },
+    requireActorContext: () => actorContext,
+  } as unknown as RouteDeps)
   return app
 }
 

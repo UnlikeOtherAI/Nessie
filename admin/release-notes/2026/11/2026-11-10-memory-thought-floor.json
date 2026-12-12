@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Agents stop loading memories that do not fit the question",
+  "changes": [
+    "With the production embedding model, a recalled memory that is not similar enough to the question is no longer put into the agent's context. Measured on the recall benchmark with 10,000 memories: a message such as \"thanks!\" brings in 0.3 memories on average instead of 5, and the right memory is still among those kept for 82% of questions, against 85% before.",
+    "The memory recall benchmark now has results for jina-embeddings-v3, the embedding model production uses."
+  ]
+}

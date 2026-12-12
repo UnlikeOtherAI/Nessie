@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Til hvers það er",
+    "text": [
+      "<strong>Innhólf</strong> safnar tölvupóstinum þínum og ólesnum Nessie-samtölum á einn stað. Þú lest, flokkar og svarar pósti, nærð upp svörum og breytir skilaboðum í verkefni án þess að skipta um verkfæri."
+    ]
+  },
+  "where": {
+    "title": "Hvar það er",
+    "items": [
+      "Opnaðu <strong>Rásir</strong>. <strong>Innhólf</strong> er fyrsti hluti valmyndarinnar, fyrir ofan <strong>Stjörnumerkt</strong>, <strong>Verkefni</strong>, <strong>Rásir</strong> og <strong>Bein skilaboð</strong>.",
+      "<strong>Þræðir</strong> og ólesin skilaboð eru nú inni í <strong>Innhólfi</strong>, ekki í sérstökum línum efst í valmyndinni. Gamlir tenglar á póst, þræði og ólesið opnast þar.",
+      "Veldu <strong>Opna póst</strong> undir <strong>Þínar stillingar</strong> → <strong>Tengdir reikningar</strong> eða <strong>Stjórnun</strong> → <strong>Netföng</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Tengja tölvupóstreikning",
+    "steps": [
+      "Ýttu á <strong>+</strong> við <strong>Innhólf</strong> og veldu <strong>Tengja pósthólf</strong>.",
+      "Veldu Gmail, Microsoft 365 eða annað netfang. Gmail og Microsoft 365 biðja þig að skrá þig inn hjá þjónustuveitunni. Önnur netföng nota IMAP- og SMTP-þjóna og lykilorð.",
+      "Pósthólfið birtist undir <strong>Innhólfi</strong>. Í <strong>⋯</strong>-valmyndinni eru <strong>Stillingar pósthólfs</strong> og <strong>Samstilla núna</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Persónuleg pósthólf og teymispósthólf",
+    "items": [
+      "Persónulegt pósthólf sýnir lás og <strong>Aðeins þú</strong>. Samstarfsfólk sér hvorki póst, skrár, drög, leitarniðurstöður né fjölda ólesinna.",
+      "Teymispósthólf er opið þeim í völdu teymi sem hafa aðgang að því.",
+      "Viðskiptavinarásum og svörum við Úthólfs-skilaboðum sem send eru úr einkapósthólfi er svarað í <clients>Viðskiptavinir › Innhólf</clients> svo svörum sé úthlutað og þeim fylgt eftir; ótengdur einkapóstur helst einkamál.",
+      "Áður en eitthvað úr <strong>Aðeins þú</strong> pósthólfi er afritað þangað sem teymið sér það biður Nessie um staðfestingu."
+    ]
+  },
+  "organise": {
+    "title": "Lesa og skipuleggja póst",
+    "items": [
+      "Með tveimur eða fleiri pósthólfum sýnir <strong>Öll innhólf</strong> póstinn saman, nýjast fyrst. Þegar samtal er opnað birtist nýjasta skeytið efst.",
+      "Örin við pósthólf sýnir möppurnar: <strong>Innhólf</strong>, <strong>Merkt</strong>, <strong>Drög</strong>, <strong>Sent</strong>, <strong>Safn</strong>, <strong>Ruslpóstur</strong>, <strong>Rusl</strong> og þínar eigin möppur eða merki. Skeyti sem þú sendir án svars haldast í Sent þar til einhver svarar.",
+      "Sýndu <strong>Allt</strong>, <strong>Ólesið</strong>, <strong>Merkt</strong> eða <strong>Skrár</strong>. Þrengdu leit með <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> eða <code>since:2026-01-31</code>.",
+      "Veldu mörg samtöl til að merkja þau lesin, flagga, setja í safn, færa eða henda þeim saman."
+    ]
+  },
+  "shortcuts": {
+    "title": "Flýtilyklar",
+    "text": [
+      "Þeir virka í tölvu og með lyklaborði tengdu við iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Næsta eða fyrra samtal"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Svara, svara öllum, áframsenda"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Setja í safn, færa í rusl"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Flagga, merkja lesið eða ólesið, færa í möppu"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Nýr póstur, leit"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Senda"
+      },
+      {
+        "term": "Bil",
+        "meaning": "Forskoða valda skrá"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Hreinsa val eða loka"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Ná upp Nessie-samtölum",
+    "items": [
+      "<strong>Þræðir</strong> sýnir svarþræðina sem þú fylgist með. Liðurinn helst í valmyndinni þótt ekkert sé ólesið.",
+      "Lína birtist fyrir hvert verkefni með ólesnum skilaboðum og fyrir <strong>Beinar</strong> og <strong>Sameiginlegar</strong> rásir. Hún hverfur þegar allt er lesið.",
+      "Opnaðu línu til að sjá ólesnu samtölin við hlið þess sem þú ert að lesa, frá fyrstu ólesnu skilaboðum. Svaraðu þar.",
+      "Hægrismelltu eða haltu inni línu til að merkja hana lesna."
+    ]
+  },
+  "compose": {
+    "title": "Skrifa og senda",
+    "steps": [
+      "Veldu <strong>Nýr póstur</strong>, eða <strong>Svara</strong>, <strong>Svara öllum</strong> eða <strong>Áframsenda</strong> á skilaboðum.",
+      "Athugaðu <strong>Frá</strong>, bættu við viðtakendum og skrifaðu. Þú getur sniðið texta, bætt við myndum og undirskrift eða lesið fyrir.",
+      "Bættu skrá við með því að draga hana inn, velja af tækinu eða nota <strong>Hengja við úr Nessie-skjölum</strong>. Hengdu við afrit eða settu inn tengil á skjalið.",
+      "Ýttu á <strong>Senda</strong>. Þú hefur 15 sekúndur til að ýta á <strong>Afturkalla</strong>, sem sækir drögin aftur."
+    ]
+  },
+  "files": {
+    "title": "Skrár og fjarlægar myndir",
+    "items": [
+      "Opnaðu viðhengi til að forskoða það. Í iPhone og iPad opnast það í Quick Look, í Android í skoðara kerfisins.",
+      "Sæktu skrána eða veldu <strong>Vista í Skjöl</strong> til að setja afrit í möppu í <documents>Skjölum</documents>.",
+      "Fjarlægum myndum í pósti frá öðrum er lokað svo sendandinn sjái ekki að þú opnaðir skilaboðin; veldu <strong>Hlaða myndum</strong> ef þú treystir honum. Þinn eigin sendi póstur sýnir myndirnar sínar alltaf."
+    ]
+  },
+  "actions": {
+    "title": "Breyttu pósti í verkefni",
+    "terms": [
+      {
+        "term": "Búa til miða",
+        "meaning": "Býr til miða með efni, samantekt, tengli á póstinn og skránum sem þú velur."
+      },
+      {
+        "term": "Senda í Fjármál",
+        "meaning": "Sendir reikning eða kvittun til yfirferðar í Fjármálum. Þú þarft fjármálaaðgang í teyminu."
+      },
+      {
+        "term": "Samþykkja, Kannski, Hafna",
+        "meaning": "Svarar dagatalsboði (.ics-skrá) og sýnir hvort það rekst á dagatalið þitt."
+      },
+      {
+        "term": "Deila á rás",
+        "meaning": "Birtir tengil á póstinn, eða úrdrátt sem þú staðfestir, á rás eða í beinum skilaboðum."
+      },
+      {
+        "term": "Spyrja umboðsmann",
+        "meaning": "Biður umboðsmann með aðgang að pósthólfinu um samantekt, svardrög eða lista yfir aðgerðir."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Innhólfið úr Claude eða Codex",
+    "text": [
+      "Tengt gervigreindarforrit getur notað tvo verkfærahluta, <strong>Mail</strong> og <strong>Channels · Inbox</strong>. Það nær aðeins því sem þú nærð, með heimildunum og pósthólfunum sem þú hakar við undir <strong>Þínar stillingar</strong> → <strong>Öryggi</strong> → <strong>Nessie MCP</strong>. Lestur, breytingar og sendingar eru aðskildar heimildir.",
+      "Forrit sem má senda spyr ekki í hvert sinn. Hver póstur bíður í 15 sekúndur og á þeim tíma má afturkalla hann. Sjá <connect>tengja gervigreindarforrit</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Í síma og tölvu",
+    "items": [
+      "iPhone og iPad: innbyggðir póstskjáir með strokaðgerðum og Quick Look. iPad sýnir valmynd, lista og skilaboð hlið við hlið.",
+      "Android: innbyggðir skjáir með stroku og afturköllun, listi og skilaboð hlið við hlið á breiðum skjám og skoðun og vistun skráa í kerfinu.",
+      "Tölvuforritið: <strong>Mail</strong>-valmynd með flýtilyklum fyrir nýjan póst, svar, svar til allra, safn og samstillingu allra pósthólfa."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Umboðsmaður les pósthólf fyrst eftir að hann hefur fengið aðgang að því.",
+      "Það sem umboðsmaður les úr <strong>Aðeins þú</strong> pósthólfi er ekki sýnt samstarfsfólki.",
+      "Hægt er að afturkalla eyðingu úr <strong>Rusli</strong>."
+    ]
+  }
+}

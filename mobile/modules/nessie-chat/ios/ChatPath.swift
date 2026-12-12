@@ -1,0 +1,332 @@
+import Foundation
+
+/// A conversation, inbox, alerts, info, or tool address handled natively (`/channels/<room>/threads/...`,
+/// `/channels/inbox/...`, legacy `/mail/...`, `/threads`, `/unread-messages`). The query is never part of a segment.
+enum ChatPath {
+  enum InboxTriageScope: Equatable, Hashable {
+    case all
+    case project(String)
+    case direct
+    case shared
+  }
+
+  struct MailAccountRouteRef: Equatable, Hashable {
+    let source: String
+    let accountID: String
+  }
+
+  struct MailComposeRouteTarget: Equatable, Hashable {
+    var account: MailAccountRouteRef?
+    var folder: String?
+    var threadID: String?
+    var draftID: String?
+    var replyMessageID: String?
+    var mode: String?
+    var to: String?
+    var subject: String?
+    var body: String?
+  }
+
+  enum InboxRoute: Equatable, Hashable {
+    case mailInbox(account: MailAccountRouteRef?, folder: String?, filter: String?)
+    case mailThread(account: MailAccountRouteRef, threadID: String, folder: String?)
+    case mailCompose(MailComposeRouteTarget)
+    case threads
+    case unread(InboxTriageScope)
+  }
+
+  static let validTabs: Set<String> = [
+    "conversations", "messages", "files", "to-dos", "triggers", "automations", "agents",
+  ]
+  static let validInfoSections: Set<String> = [
+    "general", "agents", "notifications", "responses", "automations", "webhooks",
+  ]
+  static let validAlertsQueryKeys: Set<String> = ["unread", "cursor", "page", "direction", "limit"]
+  private static let mailSources: Set<String> = ["gmail", "microsoft", "mailbox"]
+  private static let connectedMailQueryKeys: Set<String> = [
+    "filter", "folder", "mode", "reply", "replyAll", "forward", "threadId", "draftId", "new", "compose",
+  ]
+
+  static func pathname(_ path: String) -> String {
+    String(path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
+  }
+  static func parts(_ path: String) -> [String] {
+    pathname(path).split(separator: "/").map(String.init)
+  }
+
+  static func query(_ path: String, _ name: String) -> String? {
+    URLComponents(string: path)?.queryItems?.first { $0.name == name }?.value
+  }
+
+  /// The message a link asks to open at (`?message=` or `?messageId=`), when it is a UUID.
+  static func message(_ path: String) -> String? {
+    let raw = query(path, "message") ?? query(path, "messageId")
+    return raw.flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
+  }
+
+  static func tab(_ path: String) -> String? {
+    query(path, "tab").flatMap { validTabs.contains($0) ? $0 : nil }
+  }
+
+  static func infoSection(_ path: String) -> String? {
+    query(path, "section").flatMap { validInfoSections.contains($0) ? $0 : nil }
+  }
+
+  static func research(_ path: String) -> String? {
+    guard let value = query(path, "research") else { return nil }
+    return (value == "new" || UUID(uuidString: value) != nil) ? value : nil
+  }
+
+  static func channelFilter(_ path: String) -> String? {
+    query(path, "channelId").flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
+  }
+
+  private static func isUUID(_ text: String) -> Bool { UUID(uuidString: text) != nil }
+
+  private static func isResearchValue(_ value: String?) -> Bool {
+    guard let value else { return false }
+    return value == "new" || isUUID(value)
+  }
+
+  private static func hasOnlyQuery(_ url: URLComponents, allowed: (String, String?) -> Bool) -> Bool {
+    guard url.query != nil else { return true }
+    guard let items = url.queryItems, !items.isEmpty else { return false }
+    return items.allSatisfy { allowed($0.name, $0.value) }
+  }
+
+  private static func nonEmptyQuery(_ components: URLComponents, _ name: String) -> String? {
+    guard let value = components.queryItems?.first(where: { $0.name == name })?.value, !value.isEmpty else {
+      return nil
+    }
+    return value
+  }
+
+  static func inboxRoute(_ path: String) -> InboxRoute? {
+    guard path.hasPrefix("/"), !path.hasPrefix("//"), let url = URLComponents(string: path),
+      url.fragment == nil else { return nil }
+    let encodedSegments = url.percentEncodedPath.split(separator: "/")
+    let segments = encodedSegments.compactMap { $0.removingPercentEncoding }
+    guard encodedSegments.count == segments.count else { return nil }
+    guard !segments.isEmpty else { return nil }
+    if nonEmptyQuery(url, "agentCard") != nil { return nil }
+
+    if (segments == ["threads"] && research(path) == nil) || segments == ["channels", "inbox", "threads"] {
+      return .threads
+    }
+    if segments == ["channels", "inbox", "unread"], nonEmptyQuery(url, "channelId") != nil {
+      return nil
+    }
+    if segments == ["unread-messages"] || segments == ["channels", "inbox", "unread"] {
+      return .unread(.all)
+    }
+    if segments == ["channels", "inbox", "direct"] {
+      return .unread(.direct)
+    }
+    if segments == ["channels", "inbox", "shared"] {
+      return .unread(.shared)
+    }
+    if segments.count == 4, segments[0] == "channels", segments[1] == "inbox", segments[2] == "projects",
+       UUID(uuidString: segments[3]) != nil {
+      return .unread(.project(segments[3]))
+    }
+
+    let mailSegments: [String]?
+    if segments[0] == "mail" {
+      mailSegments = Array(segments.dropFirst())
+    } else if segments.count >= 2, segments[0] == "channels", segments[1] == "inbox" {
+      if segments.count == 2 || (segments.count == 3 && segments[2] == "all") {
+        mailSegments = []
+      } else if segments.count == 3, segments[2] == "compose" {
+        mailSegments = ["compose"]
+      } else if segments.count >= 3, segments[2] == "mail" {
+        mailSegments = Array(segments.dropFirst(3))
+      } else {
+        mailSegments = nil
+      }
+    } else {
+      mailSegments = nil
+    }
+
+    guard let mailSegments else { return nil }
+    let folder = nonEmptyQuery(url, "folder")
+    let filter = nonEmptyQuery(url, "filter")
+
+    func composeTarget(account: MailAccountRouteRef?) -> MailComposeRouteTarget {
+      let rawMode = nonEmptyQuery(url, "mode")
+      let mode: String? = (rawMode == "reply_all" || nonEmptyQuery(url, "replyAll") == "1")
+        ? "replyAll"
+        : (nonEmptyQuery(url, "forward") != nil ? "forward" : rawMode)
+      return MailComposeRouteTarget(
+        account: account,
+        folder: folder,
+        threadID: nonEmptyQuery(url, "threadId"),
+        draftID: nonEmptyQuery(url, "draftId"),
+        replyMessageID: nonEmptyQuery(url, "reply") ?? nonEmptyQuery(url, "forward"),
+        mode: mode,
+        to: nonEmptyQuery(url, "to"),
+        subject: nonEmptyQuery(url, "subject"),
+        body: nonEmptyQuery(url, "body")
+      )
+    }
+
+    if mailSegments.isEmpty {
+      return .mailInbox(account: nil, folder: folder, filter: filter)
+    }
+    if mailSegments == ["compose"] {
+      return .mailCompose(composeTarget(account: nil))
+    }
+    guard mailSegments.count >= 2, mailSources.contains(mailSegments[0]),
+          UUID(uuidString: mailSegments[1]) != nil else {
+      return nil
+    }
+    let account = MailAccountRouteRef(source: mailSegments[0], accountID: mailSegments[1])
+    if mailSegments.count == 2 {
+      return .mailInbox(account: account, folder: folder, filter: filter)
+    }
+    if mailSegments.count == 3 {
+      if mailSegments[2] == "compose" {
+        return .mailCompose(composeTarget(account: account))
+      }
+      if !mailSegments[2].isEmpty {
+        return .mailThread(account: account, threadID: mailSegments[2], folder: folder)
+      }
+    }
+    if mailSegments.count == 4, mailSegments[2] == "threads", !mailSegments[3].isEmpty {
+      return .mailThread(account: account, threadID: mailSegments[3], folder: folder)
+    }
+    return nil
+  }
+
+  /// Canonical mail destinations supported on regular iOS builds.
+  static func connectedMailRoute(_ path: String) -> InboxRoute? {
+    guard path.hasPrefix("/"), let url = URLComponents(string: path), url.fragment == nil,
+      !url.percentEncodedPath.contains("//"),
+      hasOnlyQuery(url, allowed: { name, _ in connectedMailQueryKeys.contains(name) }) else { return nil }
+    let segments = url.percentEncodedPath.split(separator: "/")
+    if segments == ["channels", "inbox", "all"] || segments == ["channels", "inbox", "mail", "compose"] {
+      return inboxRoute(path)
+    }
+    guard segments.count >= 5, segments.starts(with: ["channels", "inbox", "mail"]),
+      mailSources.contains(String(segments[3])), isUUID(String(segments[4])) else { return nil }
+    // The web registry declares the explicit /threads/:threadId form.
+    guard segments.count == 5 || (segments.count == 6 && segments[5] == "compose")
+      || (segments.count == 7 && segments[5] == "threads") else { return nil }
+    return inboxRoute(path)
+  }
+
+  static func encodedRouteSegment(_ value: String) -> String {
+    value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/%"))) ?? value
+  }
+
+  static func canonicalPath(for route: InboxRoute) -> String {
+    var components = URLComponents()
+    var queryItems: [URLQueryItem] = []
+
+    switch route {
+    case .threads:
+      components.percentEncodedPath = "/channels/inbox/threads"
+    case .unread(let scope):
+      switch scope {
+      case .all: components.percentEncodedPath = "/channels/inbox/unread"
+      case .project(let projectID): components.percentEncodedPath = "/channels/inbox/projects/" + encodedRouteSegment(projectID)
+      case .direct: components.percentEncodedPath = "/channels/inbox/direct"
+      case .shared: components.percentEncodedPath = "/channels/inbox/shared"
+      }
+    case .mailInbox(let account, let folder, let filter):
+      if let account {
+        components.percentEncodedPath = "/channels/inbox/mail/\(encodedRouteSegment(account.source))/\(encodedRouteSegment(account.accountID))"
+      } else {
+        components.percentEncodedPath = "/channels/inbox/all"
+      }
+      if let folder, !folder.isEmpty { queryItems.append(URLQueryItem(name: "folder", value: folder)) }
+      if let filter, !filter.isEmpty { queryItems.append(URLQueryItem(name: "filter", value: filter)) }
+    case .mailThread(let account, let threadID, let folder):
+      components.percentEncodedPath = "/channels/inbox/mail/\(encodedRouteSegment(account.source))/\(encodedRouteSegment(account.accountID))/threads/\(encodedRouteSegment(threadID))"
+      if let folder, !folder.isEmpty { queryItems.append(URLQueryItem(name: "folder", value: folder)) }
+    case .mailCompose(let target):
+      if let account = target.account {
+        components.percentEncodedPath = "/channels/inbox/mail/\(encodedRouteSegment(account.source))/\(encodedRouteSegment(account.accountID))/compose"
+      } else {
+        components.percentEncodedPath = "/channels/inbox/mail/compose"
+      }
+      if let folder = target.folder, !folder.isEmpty { queryItems.append(URLQueryItem(name: "folder", value: folder)) }
+      if let threadID = target.threadID, !threadID.isEmpty { queryItems.append(URLQueryItem(name: "threadId", value: threadID)) }
+      if let draftID = target.draftID, !draftID.isEmpty { queryItems.append(URLQueryItem(name: "draftId", value: draftID)) }
+      if let reply = target.replyMessageID, !reply.isEmpty { queryItems.append(URLQueryItem(name: "reply", value: reply)) }
+      if let mode = target.mode, !mode.isEmpty { queryItems.append(URLQueryItem(name: "mode", value: mode)) }
+      if let to = target.to, !to.isEmpty { queryItems.append(URLQueryItem(name: "to", value: to)) }
+      if let subject = target.subject, !subject.isEmpty { queryItems.append(URLQueryItem(name: "subject", value: subject)) }
+      if let body = target.body, !body.isEmpty { queryItems.append(URLQueryItem(name: "body", value: body)) }
+    }
+
+    if !queryItems.isEmpty { setFormQuery(queryItems, on: &components) }
+    return components.string ?? components.percentEncodedPath
+  }
+
+  static func setFormQuery(_ items: [URLQueryItem], on components: inout URLComponents) {
+    components.queryItems = items
+    // Both the WebView and the API parse a literal plus as a form-encoded space.
+    components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+  }
+
+  /// Keep a route in the native stack whenever ChatPage or native inbox views handle its complete address.
+  static func canOpenFromChannels(_ path: String) -> Bool {
+    if inboxRoute(path) != nil { return true }
+    guard path.hasPrefix("/"), !path.hasPrefix("//"), let url = URLComponents(string: path),
+      url.fragment == nil else { return false }
+    let parts = url.percentEncodedPath.split(separator: "/", omittingEmptySubsequences: false).dropFirst().map(String.init)
+    if parts == ["threads"] {
+      return hasOnlyQuery(url) { name, value in name == "research" && isResearchValue(value) }
+    }
+    if parts == ["unread-messages"] {
+      return hasOnlyQuery(url) { name, value in name == "channelId" && value.map(isUUID) == true }
+    }
+    if parts == ["alerts"] {
+      return hasOnlyQuery(url) { name, _ in validAlertsQueryKeys.contains(name) }
+    }
+    guard parts.count >= 2, parts[0] == "channels", isUUID(parts[1]) else { return false }
+    if parts.count == 3 {
+      if parts[2] == "info" {
+        return hasOnlyQuery(url) { name, value in
+          guard let value else { return false }
+          return (name == "section" && validInfoSections.contains(value))
+            || (name == "tab" && validTabs.contains(value))
+        }
+      }
+      return url.query == nil && ["files", "search"].contains(parts[2])
+    }
+    if parts.count == 4 && parts[2] == "tools" && parts[3] == "conversations" {
+      return url.query == nil
+    }
+    if parts.count >= 4 && parts[2] == "info" {
+      let rest = Array(parts.dropFirst(3))
+      guard rest == ["members"] || rest == ["members", "add"] else { return false }
+      return hasOnlyQuery(url) { name, value in
+        guard let value else { return false }
+        return (name == "section" && validInfoSections.contains(value))
+          || (name == "tab" && validTabs.contains(value))
+      }
+    }
+    if parts.count >= 5 && parts[2] == "threads" && isUUID(parts[3]) && parts[4] == "info" {
+      let rest = Array(parts.dropFirst(5))
+      guard rest.isEmpty || rest == ["members"] || rest == ["members", "add"] else { return false }
+      return hasOnlyQuery(url) { name, value in
+        guard let value else { return false }
+        return (name == "section" && validInfoSections.contains(value))
+          || (name == "tab" && validTabs.contains(value))
+      }
+    }
+    let isRoom = parts.count == 2
+    let isThread = parts.count == 4 && parts[2] == "threads" && isUUID(parts[3])
+    let isReply = parts.count == 6 && parts[2] == "threads" && isUUID(parts[3])
+      && parts[4] == "replies" && isUUID(parts[5])
+    guard isRoom || isThread || isReply else { return false }
+    return hasOnlyQuery(url) { name, value in
+      guard let value else { return false }
+      if name == "message" || name == "messageId" { return isUUID(value) }
+      if name == "research" { return isResearchValue(value) }
+      if name == "tab" && !isReply { return validTabs.contains(value) }
+      return false
+    }
+  }
+}

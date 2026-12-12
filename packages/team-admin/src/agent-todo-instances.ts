@@ -1,3 +1,5 @@
+import { lockRunTriggerContributors } from '@nessie/db'
+import { agentTodoInventoryWhere, agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   AgentTodoTemplateRecordSchema,
@@ -27,20 +29,23 @@ import { TERMINAL_RUN_STATUSES } from './agent-todo-run-statuses.js'
 
 type PrismaLike = PrismaClient | Prisma.TransactionClient
 
-type AgentTodoIdentity = {
+type AgentTodoIdentity = AgentTodoScope & {
   agentId: string
   organizationId: string
 }
 
 type AgentTodoReadInput = AgentTodoIdentity & {
-  visibility?: AgentVisibilityScope
+  visiblePrincipalUserId?: string | null
+  visibility?: AgentVisibilityScope & { teamId: string }
 }
 
 type AgentTodoStartInput = AgentTodoIdentity & {
   runId: string
   threadId: string
+  includeSharedWithPrivate?: boolean
+  visiblePrincipalUserId?: string | null
 } & (
-    | { templateId: string; todoId?: never; title?: never; steps?: never }
+    | { templateId: string; todoId?: never; title?: string; steps?: never }
     | { templateId?: never; todoId: string; title?: never; steps?: never }
     | {
         templateId?: never
@@ -59,10 +64,10 @@ const isStandaloneTodoStart = (
   steps: readonly AgentTodoTemplateStepInput[]
 } => input.title !== undefined && input.steps !== undefined
 
-const filterAgentTodoThreadLinks = async (
+export const filterAgentTodoThreadLinks = async (
   prisma: PrismaLike,
   rows: readonly AgentTodoWithOrderedSteps[],
-  visibility: AgentVisibilityScope | undefined,
+  visibility: (AgentVisibilityScope & { teamId: string }) | undefined,
 ): Promise<AgentTodoRecord[]> => {
   if (!visibility) return rows.map((row) => mapAgentTodoRecord(row))
 
@@ -91,7 +96,8 @@ const withTransaction = async <T>(
 
 const refuseIfRunAlreadyHasTodo = async (
   tx: Prisma.TransactionClient,
-  input: AgentTodoIdentity & { runId: string },
+  input: AgentTodoIdentity & { runId: string; includeSharedWithPrivate?: boolean;
+    visiblePrincipalUserId?: string | null },
 ): Promise<void> => {
   const activeForRun = await tx.agentTodo.findFirst({
     select: { title: true },
@@ -100,6 +106,7 @@ const refuseIfRunAlreadyHasTodo = async (
       activeRunId: input.runId,
       agentId: input.agentId,
       organizationId: input.organizationId,
+      ...agentTodoInventoryWhere(input),
       status: { in: ['open', 'running'] },
     },
   })
@@ -120,6 +127,7 @@ export const listAgentTodos = async (
     where: {
       agentId: input.agentId,
       organizationId: input.organizationId,
+      ...agentTodoInventoryWhere(input),
       ...(input.status ? { status: input.status } : {}),
     },
   })
@@ -136,6 +144,7 @@ export const getAgentTodo = async (
       agentId: input.agentId,
       id: input.todoId,
       organizationId: input.organizationId,
+      ...agentTodoScopeWhere(input),
     },
   })
   if (!row) return null
@@ -147,6 +156,8 @@ export const createAgentTodoFromTemplate = async (
   input: AgentTodoIdentity & {
     createdByUserId: string | null
     templateId: string
+    title?: string
+    allowSharedTemplate?: boolean
   },
 ): Promise<AgentTodoRecord> =>
   withTransaction(prisma, async (tx) => {
@@ -155,6 +166,9 @@ export const createAgentTodoFromTemplate = async (
         agentId: input.agentId,
         id: input.templateId,
         organizationId: input.organizationId,
+        ...(input.allowSharedTemplate && input.principalUserId
+          ? agentTodoInventoryWhere({ ...input, includeSharedWithPrivate: true })
+          : agentTodoScopeWhere(input)),
       },
     })
     if (!template || template.status !== 'active') {
@@ -170,9 +184,13 @@ export const createAgentTodoFromTemplate = async (
         agentId: input.agentId,
         createdByUserId: input.createdByUserId,
         organizationId: input.organizationId,
+        principalUserId: input.principalUserId ?? null,
+        teamId: input.teamId,
         templateId: template.id,
         templateVersion: template.version,
-        title: template.name,
+        title: input.title === undefined
+          ? template.name
+          : AgentTodoTemplateRecordSchema.shape.name.parse(input.title),
         steps: {
           create: steps.map((step, sequence) => ({
             instructions: step.instructions,
@@ -201,6 +219,8 @@ export const createStandaloneAgentTodo = async (
       agentId: input.agentId,
       createdByUserId: input.createdByUserId,
       organizationId: input.organizationId,
+      principalUserId: input.principalUserId ?? null,
+      teamId: input.teamId,
       title: AgentTodoTemplateRecordSchema.shape.name.parse(input.title),
       steps: {
         create: steps.map((step, sequence) => ({
@@ -243,6 +263,7 @@ export const claimAgentTodoForRun = async (
         agentId: input.agentId,
         id: input.todoId,
         organizationId: input.organizationId,
+        ...agentTodoScopeWhere(input),
         status: { in: ['open', 'running'] },
         OR: [
           { activeRunId: null },
@@ -261,6 +282,7 @@ export const claimAgentTodoForRun = async (
           agentId: input.agentId,
           id: input.todoId,
           organizationId: input.organizationId,
+          ...agentTodoScopeWhere(input),
         },
       })
       if (!existing) {
@@ -314,17 +336,23 @@ export const startAgentTodoForRun = async (
     if (isStandaloneTodoStart(input)) {
       todoId = (await createStandaloneAgentTodo(tx, {
         agentId: input.agentId,
-        createdByUserId: null,
+        createdByUserId: input.principalUserId ?? null,
         organizationId: input.organizationId,
+        principalUserId: input.principalUserId ?? null,
+        teamId: input.teamId,
         steps: input.steps,
         title: input.title,
       })).id
     } else if (input.templateId !== undefined) {
       todoId = (await createAgentTodoFromTemplate(tx, {
         agentId: input.agentId,
-        createdByUserId: null,
+        createdByUserId: input.principalUserId ?? null,
         organizationId: input.organizationId,
+        principalUserId: input.principalUserId ?? null,
+        teamId: input.teamId,
         templateId: input.templateId,
+        title: input.title,
+        allowSharedTemplate: input.includeSharedWithPrivate,
       })).id
     } else if (input.todoId !== undefined) {
       todoId = input.todoId
@@ -335,6 +363,8 @@ export const startAgentTodoForRun = async (
     return claimAgentTodoForRun(tx, {
       agentId: input.agentId,
       organizationId: input.organizationId,
+      principalUserId: input.principalUserId ?? null,
+      teamId: input.teamId,
       runId: input.runId,
       threadId: input.threadId,
       todoId,
@@ -358,6 +388,7 @@ export const materializeScheduledAgentTodosForRun = async (
 ): Promise<AgentTodoRecord[]> =>
   withTransaction(prisma, async (tx) => {
     await acquireAgentTodoRunLock(tx, input.runId)
+    await lockRunTriggerContributors(tx, input.runId)
     await refuseIfRunAlreadyHasTodo(tx, input)
     const templateRefs = [...new Map(
       input.templateRefs.map((template) => [template.templateId, template]),
@@ -368,6 +399,7 @@ export const materializeScheduledAgentTodosForRun = async (
         agentId: input.agentId,
         id: { in: templateIds },
         organizationId: input.organizationId,
+        ...agentTodoScopeWhere(input),
         status: 'active',
       },
     })
@@ -383,8 +415,10 @@ export const materializeScheduledAgentTodosForRun = async (
     const todos = await Promise.all(templateRefs.map(async (template) => {
       const todo = await createAgentTodoFromTemplate(tx, {
         agentId: input.agentId,
-        createdByUserId: null,
+        createdByUserId: input.principalUserId ?? null,
         organizationId: input.organizationId,
+        principalUserId: input.principalUserId ?? null,
+        teamId: input.teamId,
         templateId: template.templateId,
       })
       const updated = await tx.agentTodo.update({
@@ -398,6 +432,8 @@ export const materializeScheduledAgentTodosForRun = async (
     const claimed = await claimAgentTodoForRun(tx, {
       agentId: input.agentId,
       organizationId: input.organizationId,
+      principalUserId: input.principalUserId ?? null,
+      teamId: input.teamId,
       runId: input.runId,
       threadId: input.threadId,
       todoId: first.id,
@@ -417,6 +453,7 @@ export const cancelAgentTodo = async (
         agentId: input.agentId,
         id: input.todoId,
         organizationId: input.organizationId,
+        ...agentTodoScopeWhere(input),
         status: { in: ['open', 'running'] },
       },
     })

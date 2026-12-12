@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { usageFromOpenAi } from '../src/inference/connectors/openai-chat-protocol.js'
-import { usageFromAnthropic } from '../src/inference/connectors/kimi-anthropic-protocol.js'
+import { collectChatStream, usageFromOpenAi } from '../src/inference/connectors/openai-chat-protocol.js'
+import { OpenAiProtocolError } from '../src/inference/connectors/openai-tool-protocol.js'
+import { usageFromCodex } from '../src/inference/connectors/codex-responses-protocol.js'
+import { usageFromAnthropic } from '../src/inference/connectors/anthropic-protocol.js'
 
 test('usageFromOpenAi splits cached tokens out of prompt_tokens', () => {
   const usage = usageFromOpenAi({
@@ -22,6 +24,31 @@ test('usageFromOpenAi without cache details leaves input unchanged', () => {
   const usage = usageFromOpenAi({ prompt_tokens: 300, completion_tokens: 20 })
   assert.equal(usage.inputTokens, 300)
   assert.equal(usage.cacheReadTokens, undefined)
+})
+
+test('DeepSeek cache hits are split from the inclusive prompt total', () => {
+  assert.deepEqual(usageFromOpenAi({ prompt_tokens: 1_000, completion_tokens: 20,
+    prompt_cache_hit_tokens: 400, prompt_cache_miss_tokens: 600 }), {
+    inputTokens: 600, outputTokens: 20, cacheReadTokens: 400, totalTokens: 1_020,
+  })
+})
+
+test('Responses cache reads are split from its inclusive input total', () => {
+  const usage = usageFromCodex({ input_tokens: 1_000, output_tokens: 100,
+    total_tokens: 1_100, input_tokens_details: { cached_tokens: 400 } })
+  assert.equal(usage.inputTokens, 600)
+  assert.equal(usage.cacheReadTokens, 400)
+})
+
+test('a final OpenAI usage frame without a newline survives rejection of incomplete transport', async () => {
+  const response = new Response('data: {"usage":{"prompt_tokens":10,"completion_tokens":2}}')
+  const stream = collectChatStream(response)
+  await assert.rejects(stream.next(), (error: unknown) => {
+    assert.ok(error instanceof OpenAiProtocolError)
+    assert.equal(error.code, 'incomplete_stream')
+    assert.equal(error.usage.totalTokens, 12)
+    return true
+  })
 })
 
 test('usageFromAnthropic keeps input separate from cache_read_input_tokens', () => {

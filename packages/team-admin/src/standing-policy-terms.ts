@@ -1,5 +1,5 @@
 import { stableStringify } from '@nessie/db'
-import type { StandingPolicyPinnedTerms } from '@nessie/schemas'
+import type { StandingPolicyLimits, StandingPolicyPinnedTerms } from '@nessie/schemas'
 
 /**
  * How a trigger edit is judged against what a standing policy pinned, and
@@ -19,12 +19,11 @@ const INSTRUCTION_LABELS: Record<string, string> = {
   onTicketChanged: 'the instructions for a ticket change',
 }
 
-const LIMIT_LABELS: Record<keyof StandingPolicyPinnedTerms['limits'], string> = {
-  dailyUsd: 'the daily spend',
-  startsPerDay: 'the tickets a day',
-  ticketHours: 'the hours a ticket',
-  ticketUsd: 'the spend a ticket',
-  wakesPerTicket: 'the wakes a ticket',
+// The advisory targets a policy pins. The retired trigger limits (`wakesPerTicket`, `startsPerDay`) are not compared.
+const LIMIT_LABELS: Record<keyof StandingPolicyLimits, string> = {
+  dailyUsd: 'the daily spend target',
+  ticketHours: 'the hours target a ticket',
+  ticketUsd: 'the spend target a ticket',
 }
 
 const FIELD_LABELS: Record<Exclude<keyof StandingPolicyPinnedTerms, 'instructions' | 'limits'>, string> = {
@@ -60,7 +59,7 @@ export const changedStandingPolicyTerms = (
 
 /**
  * How a trigger edit stands against what a policy pinned: unchanged; only
- * limits lowered (or kept), which is the one edit that keeps the policy live
+ * targets lowered (or kept), which is the one edit that keeps the policy live
  * with its terms moved down; or changed, which suspends it.
  */
 export const judgeStandingPolicyTermsChange = (
@@ -71,7 +70,7 @@ export const judgeStandingPolicyTermsChange = (
   const { limits: pinnedLimits, ...pinnedRest } = pinned
   const { limits: currentLimits, ...currentRest } = current
   const lowered = same(pinnedRest, currentRest)
-    && (Object.keys(pinnedLimits) as (keyof typeof pinnedLimits)[])
+    && (Object.keys(LIMIT_LABELS) as (keyof typeof LIMIT_LABELS)[])
       .every((key) => currentLimits[key] <= pinnedLimits[key])
   return lowered ? { kind: 'lowered' } : { kind: 'changed', fields: changedStandingPolicyTerms(pinned, current) }
 }

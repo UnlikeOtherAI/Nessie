@@ -1,77 +1,46 @@
 import { randomUUID } from 'node:crypto'
 
-import { getGoogleCapability, type GoogleCapabilityId } from '@nessie/schemas'
 import {
-  createEvent,
   deleteEvent,
   listCalendars,
   listEvents,
   patchEvent,
   queryFreeBusy,
+  respondToEvent,
+  type CalendarEvent,
 } from '@nessie/comms-google'
-import { loadUserGoogleCommsCredential } from '@nessie/team-admin'
-import { safeFetch } from '@nessie/runtime'
+import {
+  deleteMicrosoftEvent,
+  listMicrosoftBusyBlocks,
+  listMicrosoftCalendars,
+  listMicrosoftEvents,
+  respondToMicrosoftEvent,
+  updateMicrosoftEvent,
+  type MicrosoftCalendarEvent,
+} from '@nessie/comms-microsoft'
+import { createCalendarEvent, MeetLinkUnsupportedError } from '@nessie/team-admin'
 import { z } from 'zod'
-import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import {
-  explainGoogleFailure,
-  recordGoogleRead,
-  resolveGoogleActingUserId,
-} from './google-access.js'
+import { recordGoogleRead, resolveGoogleActingUserId } from './google-access.js'
 import { serializeMailboxResult } from './mailbox-overflow.js'
+import { calendarCredentialFor, onCalendar } from './calendar-credential.js'
+import { runTeamWeekRead } from './team-week-read.js'
+
+import { calendarFetch } from '../../google-calendar-transport.js'
+export { calendarFetch } from '../../google-calendar-transport.js'
 
 /**
- * Provider fetches carry their own timeout: safeFetch sets none, so a
- * Calendar endpoint that accepts the connection and then stalls would
- * outlive the loop's per-tool timeout, leaving the socket orphaned against
- * the worker's pool while the loop reports a timeout and possibly retries a
- * mutating call that later completes. Same precedent as the web fetch in
- * content-tools. `timeoutMs` is a parameter only so a test can shrink it;
- * production callers never pass it. The signal is MERGED into the caller's
- * init, never a replacement for it.
+ * The calendar tools, for a person's Google or Microsoft calendar. The tool
+ * shapes are Google's; a Microsoft calendar answers every one the shape
+ * allows, and refuses in words what Microsoft cannot do here (a Meet link,
+ * another person's availability). Every read stamps the owner's basis.
  */
-const GOOGLE_PROVIDER_TIMEOUT_MS = 15_000
 
-// Exported for the fetch-timeout test; the tool handlers in this module are
-// the only production callers.
-export const calendarFetch = async (
-  url: string,
-  init?: { method?: string; headers?: Record<string, string>; body?: string },
-  timeoutMs: number = GOOGLE_PROVIDER_TIMEOUT_MS,
-) => {
-  const response = await safeFetch(url, {
-    ...init,
-    signal: AbortSignal.timeout(timeoutMs),
-  })
-  return {
-    ok: response.ok,
-    status: response.status,
-    json: () => response.json(),
-    text: () => response.text(),
-  }
-}
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
-const encryptionSecret = () => resolveWorkerAtRestKeyRing()
-
-const credentialFor = async (
-  context: BuiltinToolRuntimeContext,
-  capabilityId: GoogleCapabilityId,
-  userId: string,
-) => {
-  try {
-    return await loadUserGoogleCommsCredential(context.prisma, {
-      organizationId: context.channel.organizationId,
-      userId,
-      requiredScopes: getGoogleCapability(capabilityId).scopes,
-      capabilityId,
-      encryptionSecret: encryptionSecret(),
-    })
-  } catch (error) {
-    return explainGoogleFailure(context, capabilityId, userId, error)
-  }
-}
+/** An event of whichever calendar the person connected: each provider reports its own markings. */
+type ProviderEvent = CalendarEvent | MicrosoftCalendarEvent
 
 const EventsListSchema = z.object({
   calendarId: z.string().optional(),
@@ -113,17 +82,24 @@ const EventCancelSchema = z.object({
   eventId: z.string().min(1),
 }).strict()
 
+const RespondSchema = z.object({
+  calendarId: z.string().optional(),
+  eventId: z.string().min(1),
+  response: z.enum(['accepted', 'declined', 'tentative']),
+  comment: z.string().max(2000).optional(),
+}).strict()
+
 export const runCalendarListTool = async (
   context: BuiltinToolRuntimeContext,
   _input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const userId = resolveGoogleActingUserId(context)
-  const credential = await credentialFor(context, 'calendar.read', userId)
+  const credential = await calendarCredentialFor(context, 'calendar.read', userId)
   recordGoogleRead(context, credential.ownerUserId)
-  const calendars = await listCalendars(
-    calendarFetch,
-    credential.credential.accessToken,
-  )
+  const token = credential.credential.accessToken
+  const calendars = await onCalendar(context, credential, () => credential.provider === 'microsoft'
+    ? listMicrosoftCalendars(calendarFetch, token)
+    : listCalendars(calendarFetch, token))
   return {
     inputSummary: '',
     outputPreview: JSON.stringify(calendars),
@@ -135,15 +111,23 @@ export const runCalendarEventsListTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const args = EventsListSchema.parse(input)
+  // The team's week is the Calendar page's own read, as the person asking (`team-week-read.ts`).
+  if (input.scope === 'team') return runTeamWeekRead(context, input)
+  // `scope: 'mine'` is the default said out loud; anything else is refused by the strict schema.
+  const args = EventsListSchema.parse(Object.fromEntries(
+    Object.entries(input).filter(([key, value]) => !(key === 'scope' && value === 'mine'))))
   const userId = resolveGoogleActingUserId(context)
-  const credential = await credentialFor(context, 'calendar.read', userId)
+  const credential = await calendarCredentialFor(context, 'calendar.read', userId)
   recordGoogleRead(context, credential.ownerUserId)
-  const events = await listEvents(
-    calendarFetch,
-    credential.credential.accessToken,
-    args,
-  )
+  const token = credential.credential.accessToken
+  // Microsoft reads a range only; an open range is the coming week.
+  const timeMin = args.timeMin ?? new Date().toISOString()
+  const events = await onCalendar<ProviderEvent[]>(context, credential, () => credential.provider === 'microsoft'
+    ? listMicrosoftEvents(calendarFetch, token, {
+        ...args, timeMin, timeMax: args.timeMax ?? new Date(Date.parse(timeMin) + WEEK_MS).toISOString(),
+        maxResults: 100,
+      })
+    : listEvents(calendarFetch, token, args))
   return {
     inputSummary: `${args.timeMin ?? 'now'}..${args.timeMax ?? ''}`,
     outputPreview: serializeMailboxResult(events, {
@@ -163,6 +147,8 @@ export const runCalendarEventsListTool = async (
  * organisation on the grounds that Team publishes it domain-wide, but a
  * Nessie organisation is not proof of a shared Google domain, so the entitlement
  * does not translate. Times only ever leave here — no titles, guests or notes.
+ * A Microsoft calendar answers for its owner only: Graph's getSchedule does
+ * not serve personal accounts, so busy time is read from the owner's events.
  */
 export const runCalendarFreeBusyTool = async (
   context: BuiltinToolRuntimeContext,
@@ -170,17 +156,21 @@ export const runCalendarFreeBusyTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = FreeBusySchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
-  const credential = await credentialFor(context, 'calendar.freebusy', userId)
+  const credential = await calendarCredentialFor(context, 'calendar.freebusy', userId)
   recordGoogleRead(context, credential.ownerUserId)
-  const blocks = await queryFreeBusy(
-    calendarFetch,
-    credential.credential.accessToken,
-    {
-      timeMin: args.timeMin,
-      timeMax: args.timeMax,
-      emails: [credential.externalUserId, ...(args.attendees ?? [])],
-    },
-  )
+  const token = credential.credential.accessToken
+  if (credential.provider === 'microsoft' && (args.attendees ?? []).length > 0) {
+    throw new Error('A Microsoft calendar shows only its owner\'s busy times here, so I cannot check '
+      + 'anyone else\'s. Ask me for yours, or ask them.')
+  }
+  const blocks = await onCalendar(context, credential, () => credential.provider === 'microsoft'
+    ? listMicrosoftBusyBlocks(calendarFetch, token, { ...args, email: credential.externalUserId })
+    : queryFreeBusy(calendarFetch, token, {
+        timeMin: args.timeMin,
+        timeMax: args.timeMax,
+        emails: [credential.serviceCalendar && credential.serviceCalendar.calendarId !== 'primary'
+          ? credential.serviceCalendar.calendarId : credential.externalUserId, ...(args.attendees ?? [])],
+      }))
   return {
     inputSummary: `${args.timeMin}..${args.timeMax}`,
     outputPreview: serializeMailboxResult(blocks, {
@@ -198,21 +188,26 @@ export const runCalendarEventCreateTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = EventCreateSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
-  const credential = await credentialFor(context, 'calendar.write', userId)
+  const credential = await calendarCredentialFor(context, 'calendar.write', userId)
   recordGoogleRead(context, credential.ownerUserId)
-  const event = await createEvent(
-    calendarFetch,
-    credential.credential.accessToken,
-    {
-      ...args,
-      // Fresh per attempt: Google keys the async conference creation on it, and
-      // reusing one would return the previous conference instead of a new link.
-      ...(args.addMeet ? { conferenceRequestId: randomUUID() } : {}),
-      // No attendees means nothing to notify; asking Google to mail nobody
-      // saves a pointless notification round trip.
-      sendUpdates: (args.attendees ?? []).length > 0 ? 'all' : 'none',
-    },
-  )
+  // The one create the Calendar page's "Schedule a meeting" calls too.
+  const event = await onCalendar(context, credential, () => createCalendarEvent(calendarFetch, credential, args, {
+    // Fresh per attempt: each provider keys a repeated create on its id.
+    transactionId: randomUUID(), conferenceRequestId: randomUUID(),
+  })).catch((error: unknown) => {
+    if (error instanceof MeetLinkUnsupportedError) {
+      throw new Error('A Google Meet link can only be added to a Google calendar event. Create the event '
+        + 'without one, or add a link with meeting_link_create.')
+    }
+    throw error
+  })
+  if (credential.provider === 'microsoft') {
+    return {
+      inputSummary: `${args.title} ${args.start}`,
+      outputPreview: JSON.stringify(event),
+      toolName: 'calendar_event_create',
+    }
+  }
   return {
     inputSummary: `${args.title} ${args.start}`,
     outputPreview: JSON.stringify({
@@ -233,13 +228,12 @@ export const runCalendarEventUpdateTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = EventUpdateSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
-  const credential = await credentialFor(context, 'calendar.write', userId)
+  const credential = await calendarCredentialFor(context, 'calendar.write', userId)
   recordGoogleRead(context, credential.ownerUserId)
-  const event = await patchEvent(
-    calendarFetch,
-    credential.credential.accessToken,
-    args,
-  )
+  const token = credential.credential.accessToken
+  const event = await onCalendar<ProviderEvent>(context, credential, () => credential.provider === 'microsoft'
+    ? updateMicrosoftEvent(calendarFetch, token, args)
+    : patchEvent(calendarFetch, token, args))
   return {
     inputSummary: `eventId=${args.eventId}`,
     outputPreview: JSON.stringify(event),
@@ -253,12 +247,40 @@ export const runCalendarEventCancelTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = EventCancelSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
-  const credential = await credentialFor(context, 'calendar.write', userId)
+  const credential = await calendarCredentialFor(context, 'calendar.write', userId)
   recordGoogleRead(context, credential.ownerUserId)
-  await deleteEvent(calendarFetch, credential.credential.accessToken, args)
+  const token = credential.credential.accessToken
+  await onCalendar(context, credential, () => credential.provider === 'microsoft'
+    ? deleteMicrosoftEvent(calendarFetch, token, args)
+    : deleteEvent(calendarFetch, token, args))
   return {
     inputSummary: `eventId=${args.eventId}`,
     outputPreview: JSON.stringify({ cancelled: true, eventId: args.eventId }),
     toolName: 'calendar_event_cancel',
+  }
+}
+
+export const runCalendarEventRespondTool = async (
+  context: BuiltinToolRuntimeContext,
+  input: Record<string, unknown>,
+): Promise<ToolExecutionResult> => {
+  const args = RespondSchema.parse(input)
+  const userId = resolveGoogleActingUserId(context)
+  const credential = await calendarCredentialFor(context, 'calendar.write', userId)
+  recordGoogleRead(context, credential.ownerUserId)
+  const token = credential.credential.accessToken
+  const event = await onCalendar<ProviderEvent>(context, credential, () => credential.provider === 'microsoft'
+    // Graph answers on the token's own mailbox: nobody else's reply can be sent.
+    ? respondToMicrosoftEvent(calendarFetch, token, args)
+    : respondToEvent(calendarFetch, token, {
+        ...args,
+        // The account's own address decides which attendee row is ours; a caller
+        // must not be able to answer on somebody else's behalf.
+        selfEmail: credential.externalUserId,
+      }))
+  return {
+    inputSummary: `eventId=${args.eventId} ${args.response}`,
+    outputPreview: JSON.stringify({ id: event.id, title: event.title, response: args.response }),
+    toolName: 'calendar_event_respond',
   }
 }

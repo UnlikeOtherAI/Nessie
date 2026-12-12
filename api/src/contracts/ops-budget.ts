@@ -1,0 +1,81 @@
+import { PricingSourceSchema, WorkerHealthStatusSchema } from '@nessie/schemas'
+import { z } from 'zod'
+
+
+// ─── Ops health (observability) ───────────────────────────────────────────
+
+export { WorkerHealthStatusSchema, OpsWorkerHealthSchema, OpsDeadJobSchema, OpsDeadLetterSchema,
+  OpsRateLimitBucketSchema, OpsRateLimitSchema, OpsHealthResponseSchema } from '@nessie/schemas'
+export type { WorkerHealthStatus, OpsRateLimit, OpsHealthResponse } from '@nessie/schemas'
+
+export const ReadinessResponseSchema = z.object({
+  ready: z.boolean(),
+  checks: z.object({
+    database: z.boolean(),
+    worker: WorkerHealthStatusSchema,
+  }),
+})
+export type ReadinessResponse = z.infer<typeof ReadinessResponseSchema>
+
+// ─── Budget (usage targets and alerts; nothing is stopped) ────────────────
+
+export const BudgetModeSchema = z.enum(['off', 'warn', 'unlimited'])
+export const BudgetScopeTypeSchema = z.enum(['organization', 'project', 'team'])
+export const BudgetPeriodSchema = z.enum(['weekly', 'monthly', 'yearly'])
+export const BudgetScopeIdSchema = z.string().uuid()
+
+export const BudgetStatusResponseSchema = z.object({
+  scopeType: BudgetScopeTypeSchema,
+  scopeId: z.string(),
+  // The organisation's, team's or project's name, read on the server; null
+  // when the scope no longer exists in this organisation.
+  scopeName: z.string().nullable(),
+  mode: BudgetModeSchema,
+  period: BudgetPeriodSchema,
+  costLimitUsd: z.number().nonnegative().nullable(),
+  tokenLimit: z.number().int().nonnegative().nullable(),
+  spentUsd: z.number().nonnegative(),
+  spentTokens: z.number().int().nonnegative(),
+  // Read side is lenient (the strict 1–100 bound is enforced on the write schema
+  // below) so an out-of-range stored value can never 500 the status read.
+  warnThresholdPercent: z.number().int(),
+  level: z.enum(['ok', 'warn', 'over']),
+  percentUsed: z.number().int().nonnegative().nullable(),
+  costTrackingActive: z.boolean(),
+  // Storage quota for this scope (BigInt bytes serialized as strings). limit is
+  // null when no cap is configured; used is the current stored-bytes total.
+  storageLimitBytes: z.string().nullable(),
+  storageUsedBytes: z.string(),
+})
+
+export const SetBudgetBodySchema = z.object({
+  scopeType: BudgetScopeTypeSchema,
+  scopeId: BudgetScopeIdSchema,
+  costLimitUsd: z.number().nonnegative().nullable(),
+  tokenLimit: z.number().int().nonnegative().nullable(),
+  mode: BudgetModeSchema,
+  period: BudgetPeriodSchema,
+  warnThresholdPercent: z.number().int().min(1).max(100),
+  // Storage quota in bytes for this scope (null = unlimited). Within JS safe
+  // integer range up to ~9 PB, so a plain number is sufficient from the client.
+  storageLimitBytes: z.number().int().nonnegative().nullable().default(null),
+})
+
+// ─── Model pricing (turns the usage ledger into dollars) ──────────────────────
+
+const PerMillionRate = z.number().nonnegative().nullable().default(null)
+
+// Per-million-token rates for a (provider, modelPattern). modelPattern matches an
+// exact model or '*' as the provider-wide fallback.
+export const SetPricingProfileBodySchema = z.object({
+  provider: z.string().min(1).max(120),
+  modelPattern: z.string().min(1).max(200),
+  currency: z.string().min(1).max(8).default('USD'),
+  source: PricingSourceSchema.default('manual'),
+  inputPerMillion: PerMillionRate,
+  outputPerMillion: PerMillionRate,
+  cachedInputPerMillion: PerMillionRate,
+  cachedOutputPerMillion: PerMillionRate,
+  cacheReadPerMillion: PerMillionRate,
+  cacheWritePerMillion: PerMillionRate,
+})

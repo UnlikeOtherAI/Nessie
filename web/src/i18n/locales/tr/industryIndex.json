@@ -1,0 +1,96 @@
+{
+  "home": {
+    "kicker": "Sektörler",
+    "title": "Hangi sektörde çalışıyorsunuz?",
+    "text": "Kendi sektörünüze dokunun; bir ajan ekibinin orada gün boyunca ne yaptığını, sıradaki işi istenmeden nasıl yaptığını ve çalışanlarınızın nerede kontrolde kaldığını görün.",
+    "other": "Diğer sektörler"
+  },
+  "suite": {
+    "sales": "Satış departmanı",
+    "research": "Araştırma ve ihale takibi",
+    "crm": "CRM",
+    "phone": "Telefon numaraları, WhatsApp ve SMS",
+    "mailboxes": "Paylaşılan posta kutuları",
+    "newsletter": "Bültenler ve kampanyalar",
+    "social": "Sosyal medya",
+    "support": "Belgelerinizden müşteri desteği",
+    "translation": "Her dil",
+    "documents": "Belgeleriniz",
+    "employees": "Kendi yazılımınızdaki dijital çalışanlar",
+    "browser": "Tarayıcılı ajanlar"
+  },
+  "items": {
+    "breweries": {
+      "label": "Bira fabrikaları ve içecek üreticileri",
+      "subtitle": "Ülkedeki her bira barı bulunur, ulaşılır ve takip edilir.",
+      "title": "Ülkedeki her craft bira barına ulaşan bir bira fabrikası",
+      "summary": "Tedarik etmeye değer her barın listesini oluşturan, konuşmayı SMS ya da e-postayla başlatan, unutmadan takip eden ve yalnızca stokta olan birayı öneren ajanlar."
+    },
+    "escapeRooms": {
+      "label": "Kaçış odaları ve eğlence mekânları",
+      "subtitle": "Her ziyaretçinin kendi dilinde rezervasyonlar, sorular ve bültenler.",
+      "title": "Her ziyaretçiye kendi dilinde yanıt veren bir kaçış odası",
+      "summary": "İletişim formu, rezervasyon takvimi ve bülten listesi; hepsini her ziyaretçiyi hatırlayan ve onlara kendi dillerinde yazan ajanlar yönetir."
+    },
+    "hotels": {
+      "label": "Oteller ve tatil kiralamaları",
+      "subtitle": "Misafirlere gece gündüz, kendi dillerinde yanıt verilir.",
+      "title": "Hiç kapanmayan bir resepsiyon",
+      "summary": "E-posta, WhatsApp ve telefonda misafirlere, onlara anlattığınız odalar, bölge ve kurallara dayanarak kendi dillerinde yanıt veren ajanlar."
+    },
+    "restaurants": {
+      "label": "Restoranlar ve kafeler",
+      "subtitle": "Stok, rezervasyonlar, yorumlar ve çarşamba siparişi.",
+      "title": "Rafın boşalmadan sipariş veren bir restoran",
+      "summary": "Stok sisteminizi, rezervasyonlarınızı ve yorumlarınızı gören; hafta sonu eksik kalmamanız için çarşamba günü siparişin verilip verilmeyeceğini soran ajanlar."
+    },
+    "accountants": {
+      "label": "Mali müşavirler ve danışmanlar",
+      "subtitle": "Belgeler takip edilir, süreler kaçırılmaz, yeni müşteriler sürece alınır.",
+      "title": "Her son tarihin gecikmeden takip edildiği bir büro",
+      "summary": "Sizin beklediğiniz belgeler için müşterileri takip eden, her beyanname son tarihini panoda tutan, yeni bir müşteriyi sürece alan ve müşterilerin her çeyrek sorduğu soruları yanıtlayan ajanlar."
+    },
+    "charities": {
+      "label": "Vakıflar ve dernekler",
+      "subtitle": "Hibeler bulunup taslağı hazırlanır, bağışçılara teşekkür edilir, gönüllüler organize edilir.",
+      "title": "Sabaha beş hibe başvurusu hazır olan bir vakıf",
+      "summary": "Uygun olduğunuz her hibeyi bulan, başvuruyu kendi belgelerinizden taslak olarak hazırlayan, her bağışçıya teşekkür eden ve gönüllüleri bilgilendiren ajanlar."
+    },
+    "clinics": {
+      "label": "Klinikler, kuaförler ve stüdyolar",
+      "subtitle": "Randevu takvimi dolu, hatırlatmalar gönderilir, gelmeyen müşterilerin boşluğu doldurulur.",
+      "title": "Kendi kendini dolduran ve dolu kalan bir takvim",
+      "summary": "Randevuları her kanaldan alan, hatırlatmaları gönderen, iptal edilen saati bekleme listesinden dolduran ve her gün gelen soruları yanıtlayan ajanlar."
+    },
+    "recruiters": {
+      "label": "İşe alım ajansları",
+      "subtitle": "Adaylar bulunur, ön elemeden geçirilir, görüşmeleri planlanır; müşteriler ilgiyle takip edilir.",
+      "title": "Siz yerleştirme yaparken aday bulan bir işe alım masası",
+      "summary": "Aday bulan, ilk değerlendirmeyi yapan, görüşmeleri ayarlayan ve her müşteri ile adayı takip eden ajanlar; danışmanlarınız günlerini yerleştirmeye ayırır."
+    },
+    "architects": {
+      "label": "Mimarlık ofisleri",
+      "subtitle": "Adını verdiğiniz belediyeler ve büyük müşteriler, sonraki ihale için izlenir.",
+      "title": "Her sabah dört teklifi hazır bekleyen bir mimarlık ofisi",
+      "summary": "Bir ajana her belediyeyi ve en büyük şirketleri mimarlık işleri için izlemesini söyleyin; teklifler siz gelmeden taslak olarak hazır olsun."
+    },
+    "builders": {
+      "label": "İnşaat firmaları ve ustalar",
+      "subtitle": "İhaleler bulunur, teklif taslakları hazırlanır, müşteriler bilgilendirilir.",
+      "title": "Girmesi gereken her işe teklif veren bir inşaat firması",
+      "summary": "Kamu ihalelerini ve özel talepleri izleyen, teklif taslaklarını fiyat listenizden hazırlayan ve her müşteriyi şantiyede neler olduğundan haberdar eden ajanlar."
+    },
+    "estateAgents": {
+      "label": "Emlak ve kiralama ofisleri",
+      "subtitle": "Ev gezileri planlanır, alıcılar takip edilir, ev sahipleri bilgilendirilir.",
+      "title": "Hiçbir ev gezisinin unutulmadığı bir emlak ofisi",
+      "summary": "Her portal talebini yanıtlayan, ev gezilerini planlayan, her alıcıyı takip eden ve emlak danışmanı telefona bakmadan ev sahiplerini ve satıcıları bilgilendiren ajanlar."
+    },
+    "shops": {
+      "label": "Dükkânlar ve internet mağazaları",
+      "subtitle": "Düzenli müşterilere stok güncellemeleri, kendi belgelerinizden destek ve kampanyalar.",
+      "title": "Düzenli müşterilerinin neyin geldiğini hep bildiği bir dükkân",
+      "summary": "Düzenli müşterilerinize WhatsApp ya da SMS ile yeni gelen ürünleri bildiren, destek sorularını kendi belgelerinizden yanıtlayan ve ekibinizin onayladığı kampanyaları yürüten ajanlar."
+    }
+  }
+}

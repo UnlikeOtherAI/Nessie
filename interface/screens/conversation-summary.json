@@ -1,0 +1,9 @@
+{
+  "model": "ConversationSummaryModel",
+  "component": "ActionRow",
+  "action": "openConversation",
+  "title": { "component": "RowTitle", "bind": "title" },
+  "subtitle": { "component": "RowPreview", "bind": "preview" },
+  "accessoriesLayout": "ConversationAccessories",
+  "accessories": [{ "component": "UnreadBadge", "bind": "unreadCount" }]
+}

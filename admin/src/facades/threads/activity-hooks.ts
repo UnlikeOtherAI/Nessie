@@ -1,8 +1,12 @@
+import { invalidateThreadReadProjections } from './read-invalidation'
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useMemo } from 'react'
+import { createCoalescedRefresh } from '../realtime/coalesced-refresh'
 import { threadKeys } from './keys'
 import { useEventStream } from '../realtime/event-stream'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { usePagedList } from '../pagination/usePagedList'
 
 export type ThreadActivity = {
   rootMessageId: string
@@ -32,6 +36,13 @@ export type ThreadActivityResponse = {
 }
 
 type ThreadActivityCache = InfiniteData<ThreadActivityResponse>
+
+/** The owning Inbox pages; compact badges keep their bounded unread projection. */
+export const useThreadActivityPage = (unreadOnly: boolean) => usePagedList<ThreadActivity, ThreadActivityResponse>({
+  preferenceKey: 'inbox-threads', backward: 'trail', path: '/api/v1/messaging/threads/activity',
+  queryKey: threadKeys.activity(unreadOnly), items: (data) => data.items,
+  params: { unread: unreadOnly ? 'true' : undefined }, scope: String(unreadOnly), refetchInterval: 15_000,
+})
 
 // Keep the inbox mounted while a read marker is acknowledged. A query reset
 // clears every page and makes the scroll container jump before its refetch
@@ -73,16 +84,16 @@ export const markThreadActivityReadInCache = (
 
 const parseThreadReadEvent = (
   frameData: string | undefined,
-): { rootMessageId: string; threadId: string } | null => {
+): { rootMessageId?: string; threadId: string; refreshReadState: boolean } | null => {
   if (!frameData) return null
   try {
     const envelope = JSON.parse(frameData) as unknown
     if (typeof envelope !== 'object' || envelope === null || Array.isArray(envelope)) return null
     const data = 'data' in envelope ? envelope.data : envelope
     if (typeof data !== 'object' || data === null || Array.isArray(data)) return null
-    const { rootMessageId, threadId } = data as Record<string, unknown>
-    return typeof rootMessageId === 'string' && typeof threadId === 'string'
-      ? { rootMessageId, threadId }
+    const { rootMessageId, threadId, refreshReadState } = data as Record<string, unknown>
+    return (rootMessageId === undefined || typeof rootMessageId === 'string') && typeof threadId === 'string'
+      ? { rootMessageId, threadId, refreshReadState: refreshReadState === true }
       : null
   } catch {
     return null
@@ -120,7 +131,7 @@ export const useThreadActivity = ({ unreadOnly = false }: { unreadOnly?: boolean
   }
 }
 
-// A subscriber on the one shared /api/v1/workflows/events/stream connection, not a second
+// A subscriber on the one shared /api/v1/messaging/events/stream connection, not a second
 // socket. This hook opened its own fetch with a flat 2s retry and no terminal
 // classification, which is exactly the pair of connections — each parsing every
 // frame and discarding the other's events, each retrying a 403 forever — that
@@ -132,7 +143,7 @@ const ACTIVITY_EVENTS = new Set([
   'message.reply',
   'message.reply.meta',
 ])
-const UNREAD_DIRECT_MESSAGE_EVENTS = new Set([
+const UNREAD_MESSAGE_EVENTS = new Set([
   'message.deleted',
   'message.new',
   'message.reply',
@@ -142,6 +153,11 @@ const UNREAD_DIRECT_MESSAGE_EVENTS = new Set([
 export const useThreadActivityEvents = (): void => {
   const queryClient = useQueryClient()
   const { token } = useAuthSession()
+  // One shell-wide unread list and one activity list: a burst of frames refreshes each at most twice.
+  const refresh = useMemo(() => ({
+    unread: createCoalescedRefresh(() => queryClient.invalidateQueries({ queryKey: threadKeys.unreadMessages })),
+    activity: createCoalescedRefresh(() => queryClient.resetQueries({ queryKey: threadKeys.activityRoot })),
+  }), [queryClient])
 
   useEventStream({
     enabled: Boolean(token),
@@ -150,6 +166,13 @@ export const useThreadActivityEvents = (): void => {
       if (frame.event === 'thread.read') {
         const read = parseThreadReadEvent(frame.data)
         if (!read) return
+        invalidateThreadReadProjections(queryClient, read.threadId, read.rootMessageId, refresh.unread)
+        void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot,
+          predicate: (query) => query.queryKey.length > 3 })
+        if (!read.rootMessageId || read.refreshReadState) {
+          refresh.activity()
+          return
+        }
         let needsRefresh = false
         for (const unreadOnly of [false, true]) {
           const key = threadKeys.activity(unreadOnly)
@@ -170,11 +193,9 @@ export const useThreadActivityEvents = (): void => {
         // Pages are keyset slices. An activity change can move an item across a
         // saved boundary, so retain only page one before refetching rather than
         // flattening stale pages into duplicates.
-        void queryClient.resetQueries({ queryKey: threadKeys.activityRoot })
+        refresh.activity()
       }
-      if (UNREAD_DIRECT_MESSAGE_EVENTS.has(frame.event)) {
-        void queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })
-      }
+      if (UNREAD_MESSAGE_EVENTS.has(frame.event)) refresh.unread()
     },
   })
 }

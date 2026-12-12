@@ -4,7 +4,7 @@ import { usePhoneLayout } from './mobile-shell';
 import { useLocalBackSnapshot } from './LocalBackContext';
 import { useMobileNav } from '../providers/ShellStateContext';
 import { PhoneBackButton } from './PhoneBackButton';
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider';
+import { usePhoneNavigation } from './PhoneNavigationContext';
 
 // The phone's single leading doorway. What it does is decided by the one
 // Back resolver (navigation/back.ts): the topmost registered owner (an open
@@ -23,7 +23,7 @@ export const PhoneNavigationButton = () => {
   useLocalBackSnapshot();
   const action = navigation?.resolveBackAction(location.pathname) ?? null;
 
-  if (!phoneLayout || !nav) {
+  if (!phoneLayout) {
     return null;
   }
 
@@ -34,6 +34,12 @@ export const PhoneNavigationButton = () => {
         onBack={() => navigation?.performBack()}
       />
     );
+  }
+
+  // The section menu exists only where a shell has a drawer to open: the
+  // family frame has its tab bar instead, and keeps only the Back above.
+  if (!nav) {
+    return null;
   }
 
   return (

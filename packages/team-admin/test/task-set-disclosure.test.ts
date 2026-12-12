@@ -25,7 +25,7 @@ const item = {
   disclosure: input, resultDisclosure: result,
 }
 const actor = {
-  actor: { actorType: 'agent', actorId: authorId }, tenant: { organizationId },
+  actor: { actorType: 'agent', actorId: authorId }, tenant: { organizationId, teamId: setId },
   actionContext: { effectiveUserId: userId, requestId: 'task-set-disclosure' },
 } as AuthorizedActionContext
 
@@ -48,13 +48,18 @@ const reader = (channels = [channelId]) => ({
     assert.deepEqual(where, { id: organizationId })
     return { externalOrgId: null }
   } },
+  user: { findUnique: async () => ({ uoaSub: null }) },
   organizationMember: { findFirst: async ({ where }: { where: unknown }) => {
     assert.deepEqual(where, { organizationId, userId, deactivatedAt: null })
     return { id: userId, role: 'member' }
   } },
   channelMember: { findMany: async () => channels.map((id) => ({ channelId: id })) },
   teamMember: { findMany: async () => [] }, projectMember: { findMany: async () => [] },
+  // The selected team holds the source's project (the stub files it under the
+  // organisation id).
+  project: { findMany: async () => [{ id: organizationId }] },
   agent: { findMany: async () => [] },
+  knowledgeSpace: { findMany: async () => [] },
   taskSet: { findFirst: async () => ({ id: setId, disclosure: owner, totalItems: 1, source: null }) },
   taskSetItem: { findFirst: async () => item, findMany: async () => [item] },
 }) as unknown as PrismaClient

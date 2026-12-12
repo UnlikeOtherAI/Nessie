@@ -109,6 +109,9 @@ export const respondMeta = ({ body, method, pathname, route, state }) => {
       state.setAutomation(id, 'paused_by_person')
       return json(route, { revision: state.bumpRevision(id) })
     }
+    if (rest === 'seen' && method === 'POST') {
+      return json(route, { marked: state.markSeen(id, JSON.parse(body).messageId) })
+    }
     if (rest === 'automation/resume' && method === 'POST') {
       state.setConversation(id, { assignedUserId: null, assignedUserLabel: null })
       state.setAutomation(id, 'on')
@@ -121,6 +124,7 @@ export const respondMeta = ({ body, method, pathname, route, state }) => {
       })
       return json(route, { id: crypto.randomUUID() })
     }
+    if (rest === 'typing' && method === 'POST') return json(route, { sent: true })
     if (rest === 'replies' && method === 'POST') {
       const refusal = state.takeReplyRefusal()
       if (refusal) return refuse(route, refusal)

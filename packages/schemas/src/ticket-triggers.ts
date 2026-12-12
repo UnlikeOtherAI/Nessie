@@ -1,8 +1,10 @@
 import { z } from 'zod'
+import { BoardResearchPolicySchema } from './board-research.js'
 
-import { ExecutorCodingSessionStatusSchema } from './executor-coding-sessions.js'
+import { ExecutorCodingSessionStatusSchema } from '@nessie/executor-protocol/executor-coding-sessions'
 import {
   StandingPolicyBindRefusalReasonSchema,
+  TicketSessionQuestionIdSchema,
   TicketWorkWakeReasonSchema,
   type StandingPolicyBindRefusalReason,
   type TicketWorkWakeReason,
@@ -78,6 +80,8 @@ export const TICKET_TRIGGER_EVENT_TYPES = [
   'labels_changed',
   'assigned',
   'unassigned',
+  'research_ready',
+  'work_start_requested',
 ] as const
 export type TicketTriggerEventType = (typeof TICKET_TRIGGER_EVENT_TYPES)[number]
 
@@ -97,6 +101,8 @@ export const TICKET_EVENT_FOLLOW_KINDS = {
   labels_changed: 'labels',
   assigned: 'assignee',
   unassigned: 'assignee',
+  research_ready: null,
+  work_start_requested: null,
 } as const satisfies Record<TicketTriggerEventType, TicketFollowKind | null>
 
 /** A column that ends the work: every column of a category, or one column. */
@@ -107,9 +113,8 @@ export const TicketEndOnSchema = z.union([
 ])
 export type TicketEndOn = z.infer<typeof TicketEndOnSchema>
 
-/** By default, leaving for any todo- or done-category column ends the work. */
+/** To Do may start work; only completion ends it by default. */
 export const DEFAULT_TICKET_END_ON: readonly TicketEndOn[] = [
-  { category: 'todo' },
   { category: 'done' },
 ]
 
@@ -122,6 +127,11 @@ export const TicketAssignOnPickupSchema = z
 export const TicketChangedStoredConfigSchema = z
   .object({
     boardId: uuid.describe('The board whose tickets this trigger reacts to.'),
+    boardResearch: BoardResearchPolicySchema.nullable().optional(),
+    onAssignment: z.boolean().default(false)
+      .describe('Start work when a person assigns the ticket to this trigger’s agent.'),
+    typeIds: z.array(uuid).default([])
+      .describe('Ticket types this rule applies to. Empty means every type, including epics.'),
     pickup: z
       .object({
         columnIds: z
@@ -200,6 +210,7 @@ export const TicketTriggerSkipReasonSchema = z.enum([
   'system_origin',
   // A person's session, but they cannot edit the board.
   'not_board_editor',
+  'research_owned',
   // The trigger's own agent moved its ticket into an end column: its own
   // action wakes nothing, so it cannot loop on itself.
   'own_agent_event',
@@ -214,9 +225,10 @@ export const TicketTriggerSkipReasonSchema = z.enum([
   // A failed delivery, retried, whose event no longer starts or wakes
   // anything (the work ended, or the ticket moved on).
   'no_longer_applies',
-  // The platform's limits (`limits` on the trigger). A wake past
-  // `wakesPerTicket` stops the work instead of running; a pickup past
-  // `startsPerDay` records the work as stopped without running.
+  'question_report_unavailable',
+  // Historical only: the retired trigger limits (`wakesPerTicket`,
+  // `startsPerDay`) once stopped a wake or skipped a pickup. Nothing writes
+  // these now; older delivery rows still read with them.
   'limit_wakes',
   'limit_starts',
   // The ticket had already left the start-work set when the pickup or the
@@ -237,8 +249,9 @@ export const TicketTriggerSkipReasonSchema = z.enum([
   // that assigned the agent and started nothing still has a reason on it.
   'trigger_failed',
   // Standing machine access (T4): the machine pinned to the work was offline
-  // when the wake came, so no run started and the work waits for it; or the
-  // work was over its policy's hours or spend, so it stopped instead.
+  // when the wake came, so no run started and the work waits for it. The two
+  // after it are historical only: a retired policy's hours or spend once
+  // stopped work; nothing writes them now.
   'machine_offline',
   'limit_hours',
   'limit_cost',
@@ -255,10 +268,12 @@ export const TICKET_TRIGGER_SKIP_SENTENCES = {
   source_origin: 'Changed on the connected board, so work did not start. A person who can edit the board can start it.',
   system_origin: 'Changed by Nessie itself, so work did not start.',
   not_board_editor: 'Changed by someone who cannot edit this board, so work did not start.',
+  research_owned: 'This agent is still responsible for another company. Its checkpoint or an uncertain action must be resolved first.',
   own_agent_event: 'The agent moved its own ticket, so it was not woken for it.',
   already_in_pickup_column: 'The ticket was already in a start-work column, so moving it between them started nothing.',
   priority_while_queued: 'The ticket is queued: its new priority re-sorts the queue and wakes nothing.',
   config_invalid: 'This trigger\'s configuration names no board or no longer parses, so it matches nothing.',
+  question_report_unavailable: 'The computer could not confirm whether the question was still open. A fresh report can wake the agent.',
   no_longer_applies: 'By the time this was retried, it no longer started or woke any work.',
   limit_wakes: 'This ticket\'s work used all the wakes its trigger allows, so it stopped. '
     + 'Move the ticket out of and back into a start-work column to continue.',
@@ -329,14 +344,16 @@ export const TicketTriggerDeliveryPayloadSchema = z
       .object({
         sessionId: uuid,
         turn: z.number().int().nonnegative(),
-        status: ExecutorCodingSessionStatusSchema.extract(['waiting_for_input', 'interrupted', 'failed', 'closed']),
+        questionId: TicketSessionQuestionIdSchema.optional(),
+        status: ExecutorCodingSessionStatusSchema.extract(['working', 'waiting_for_input', 'interrupted', 'failed', 'closed']),
         reason: z.string().regex(/^[a-z][a-z0-9_]{0,63}$/).optional(),
       })
       .strict()
+      .refine(session => (session.status === 'working') === Boolean(session.questionId))
       .optional(),
     taskId: uuid,
     eventType: z.enum([
-      ...TICKET_TRIGGER_EVENT_TYPES, 'thread_message', 'reminder', 'quiet', 'dequeued', 'session', 'machine_back_online',
+      ...TICKET_TRIGGER_EVENT_TYPES, 'thread_message', 'reminder', 'quiet', 'dequeued', 'session', 'machine_back_online', 'research_resumed',
     ]),
     originKind: z.enum(['session', 'token', 'agent', 'source', 'system']),
     outcome: TicketTriggerDispatchOutcomeSchema,

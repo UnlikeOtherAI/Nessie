@@ -2,10 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   collectCodexStream,
-  mapMessagesToCodex,
-  mapToolsToCodex,
   readCodexResponse,
 } from '../src/inference/connectors/codex-responses-protocol.js'
+import { mapMessagesToResponses, mapToolsToResponses } from '../src/inference/responses-input.js'
 import type { ProviderStreamEvent } from '../src/inference/types.js'
 
 /**
@@ -110,7 +109,7 @@ test('unparseable lines never abort the stream', async () => {
 })
 
 test('system turns become instructions and tool results their own item', () => {
-  const { input, instructions } = mapMessagesToCodex(
+  const { input, instructions } = mapMessagesToResponses(
     [
       { content: 'Be brief.', role: 'system' },
       { content: 'Hi', role: 'user' },
@@ -132,7 +131,7 @@ test('system turns become instructions and tool results their own item', () => {
 })
 
 test('a vision-capable Codex request carries an attached image as an input_image part', () => {
-  const { input } = mapMessagesToCodex(
+  const { input } = mapMessagesToResponses(
     [{
       content: 'Evaluate this chart.',
       images: [{ dataBase64: 'AAECAw==', mime: 'image/png' }],
@@ -151,7 +150,7 @@ test('a vision-capable Codex request carries an attached image as an input_image
 })
 
 test('a non-vision Codex request omits image bytes', () => {
-  const { input } = mapMessagesToCodex(
+  const { input } = mapMessagesToResponses(
     [{
       content: 'Evaluate this chart.',
       images: [{ dataBase64: 'AAECAw==', mime: 'image/png' }],
@@ -167,13 +166,13 @@ test('a non-vision Codex request omits image bytes', () => {
 })
 
 test('tools are flat in the Responses shape, not nested under a function key', () => {
-  const tools = mapToolsToCodex([
+  const tools = mapToolsToResponses([
     { description: 'Search', inputSchema: { type: 'object' }, toolName: 'search' },
   ])
   assert.deepEqual(tools, [
     { description: 'Search', name: 'search', parameters: { type: 'object' }, type: 'function' },
   ])
-  assert.equal(mapToolsToCodex([]), undefined)
+  assert.equal(mapToolsToResponses([]), undefined)
 })
 
 test('a non-streaming response reads the same way as a streamed one', () => {

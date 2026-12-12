@@ -47,9 +47,6 @@ export const TicketsAccountControls = ({
                 { provider: connection.provider, reauthorizeConnectionId: connection.id },
                 {
                   onError: (cause) => setError(cause instanceof Error ? cause.message : t('projectTools.connectError')),
-                  onSuccess: ({ authorizeUrl }) => {
-                    window.open(authorizeUrl, 'nessie-board-source', 'width=620,height=760')
-                  },
                 },
               )
             }}

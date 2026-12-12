@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Searchable admin component catalogue",
+  "changes": [
+    "Developers can find component definitions by name or source path and try pagination, calendar and text comparison examples.",
+    "Paged lists, chat cards and calendar views reuse the same controls across screen sizes."
+  ]
+}

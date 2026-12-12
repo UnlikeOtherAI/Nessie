@@ -4,7 +4,7 @@ import test from 'node:test'
 import { AT_REST_SECRET_PURPOSE, openSecret } from '@nessie/runtime'
 import { MetaGraphError } from '@nessie/comms-meta'
 
-import { registerCommsMetaConnectRoutes } from '../src/sections/comms/routes/comms/meta-connect.js'
+import { registerCommsMetaConnectRoutes } from '../src/routes/comms/meta-connect.js'
 import {
   discoveredPage,
   fakeMetaRuntime,
@@ -21,11 +21,13 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 type Runtime = ReturnType<typeof fakeMetaRuntime>
 
-const connectApp = (fixture: { prisma: MetaFixture['prisma']; organizationId: string }, userId: string, meta: Runtime | null) => {
+const connectApp = (
+  fixture: { prisma: MetaFixture['prisma']; organizationId: string; teamId: string },
+  userId: string,
+  meta: Runtime | null,
+) => {
   const app = metaApp()
-  void app.register(async (scoped) => {
-    registerCommsMetaConnectRoutes(scoped, metaRouteDeps(fixture, userId), meta)
-  }, { prefix: '/api/v1/comms' })
+  registerCommsMetaConnectRoutes(app, metaRouteDeps(fixture, userId), meta)
   return app
 }
 
@@ -36,7 +38,7 @@ const signIn = async (app: ReturnType<typeof metaApp>) => {
   const { authorizeUrl, sessionId } = started.json().data as { authorizeUrl: string; sessionId: string }
   const state = new URL(authorizeUrl).searchParams.get('state')!
   const callback = await app.inject({
-    method: 'GET', url: `/api/v1/comms/meta/callback?code=one-time-code&state=${encodeURIComponent(state)}`,
+    method: 'GET', url: `/api/comms/meta/callback?code=one-time-code&state=${encodeURIComponent(state)}`,
   })
   assert.equal(callback.statusCode, 302)
   assert.ok(callback.headers.location?.endsWith(`/comms/accounts/connect?session=${sessionId}`))
@@ -53,7 +55,7 @@ databaseTest('a connect session belongs to the person who started it, and expire
       assert.equal(started.statusCode, 200, started.body)
       const { authorizeUrl, sessionId } = started.json().data
       assert.equal(new URL(authorizeUrl).searchParams.get('redirect_uri'),
-        'https://api.example.test/api/v1/comms/meta/callback')
+        'https://api.example.test/api/comms/meta/callback')
       const own = await app.inject({ method: 'GET', url: `/api/v1/comms/meta/connect/${sessionId}` })
       assert.equal(own.json().data.status, 'pending')
       const theirs = await outsiderApp.inject({ method: 'GET', url: `/api/v1/comms/meta/connect/${sessionId}` })
@@ -69,7 +71,7 @@ databaseTest('a connect session belongs to the person who started it, and expire
       assert.equal(expired.json().data.status, 'expired')
       const late = await app.inject({
         method: 'GET',
-        url: `/api/v1/comms/meta/callback?code=x&state=${new URL(authorizeUrl).searchParams.get('state')}`,
+        url: `/api/comms/meta/callback?code=x&state=${new URL(authorizeUrl).searchParams.get('state')}`,
       })
       assert.ok(late.headers.location?.endsWith('?error=state_invalid'), 'an expired state is refused')
     } finally {
@@ -82,9 +84,7 @@ databaseTest('a connect session belongs to the person who started it, and expire
 databaseTest('starting a sign-in needs an administrator, a browser origin and a configured app', async () => {
   await withMetaFixture(async (fixture) => {
     const member = metaApp()
-    await member.register(async (scoped) => {
-      registerCommsMetaConnectRoutes(scoped, metaRouteDeps(fixture, fixture.memberId, ['member']), fakeMetaRuntime())
-    }, { prefix: '/api/v1/comms' })
+    registerCommsMetaConnectRoutes(member, metaRouteDeps(fixture, fixture.memberId, ['member']), fakeMetaRuntime())
     const unconfigured = connectApp(fixture, fixture.memberId, null)
     try {
       assert.equal((await member.inject(mutation('POST', '/api/v1/comms/meta/connect'))).statusCode, 403)
@@ -121,12 +121,12 @@ databaseTest('the callback claims its state once and shows the accounts without 
     try {
       const { sessionId, state } = await signIn(app)
       const replay = await app.inject({
-        method: 'GET', url: `/api/v1/comms/meta/callback?code=one-time-code&state=${encodeURIComponent(state)}`,
+        method: 'GET', url: `/api/comms/meta/callback?code=one-time-code&state=${encodeURIComponent(state)}`,
       })
       assert.ok(replay.headers.location?.endsWith('?error=state_invalid'))
       assert.equal(meta.callsTo('exchangeCode').length, 1, 'the code is exchanged once')
       assert.deepEqual(meta.callsTo('exchangeCode')[0]!.input, {
-        code: 'one-time-code', redirectUri: 'https://api.example.test/api/v1/comms/meta/callback',
+        code: 'one-time-code', redirectUri: 'https://api.example.test/api/comms/meta/callback',
       })
       const response = await app.inject({ method: 'GET', url: `/api/v1/comms/meta/connect/${sessionId}` })
       const session = response.json().data
@@ -162,7 +162,7 @@ databaseTest('a refused, empty or failed sign-in is read from the session', asyn
         const started = await app.inject(mutation('POST', '/api/v1/comms/meta/connect'))
         const { authorizeUrl, sessionId } = started.json().data
         const state = new URL(authorizeUrl).searchParams.get('state')!
-        await app.inject({ method: 'GET', url: `/api/v1/comms/meta/callback?state=${encodeURIComponent(state)}&${query}` })
+        await app.inject({ method: 'GET', url: `/api/comms/meta/callback?state=${encodeURIComponent(state)}&${query}` })
         return (await app.inject({ method: 'GET', url: `/api/v1/comms/meta/connect/${sessionId}` })).json().data
       } finally {
         await app.close()
@@ -254,7 +254,9 @@ databaseTest('a Page another organisation holds is refused, and a refusal keeps 
       listPages: async () => [discoveredPage({ pageId: fixture.pageId })],
       grantedScopes: async () => ['pages_messaging'],
     })
-    const app = connectApp({ prisma: fixture.prisma, organizationId: other.organizationId }, other.adminId, meta)
+    const app = connectApp(
+      { prisma: fixture.prisma, organizationId: other.organizationId, teamId: other.teamId }, other.adminId, meta,
+    )
     try {
       const { sessionId } = await signIn(app)
       const session = (await app.inject({ method: 'GET', url: `/api/v1/comms/meta/connect/${sessionId}` })).json().data

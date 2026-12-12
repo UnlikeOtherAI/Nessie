@@ -1,23 +1,34 @@
+import { hasInvestigation, investigationReceipts, revalidateInvestigation } from './investigation-receipts.js'
+import { citeInvestigatedEvidence } from './investigation-citation.js'
+import { publishClientsQuestionDelivery } from '../../control/clients-question-delivery.js'
 import { Prisma } from '@prisma/client'
-import { claimMessageEmbeddingInTransaction, enqueueQueueJob } from '@nessie/db'
+import { admitMessageEmbeddingSourceInTransaction, claimMessageEmbeddingInTransaction,
+  enqueueQueueJob } from '@nessie/db'
 import {
   RUN_COMPLETION_FOLLOWUP_TOPIC,
+  hasPersonalAgentTodoScope,
   type RunCompletionFollowupJobPayload,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
-import type { InvocationRecord } from '@nessie/runtime'
+import { requiresDirectKnowledgeAccess, type InvocationRecord } from '@nessie/runtime'
+import { agentTodoInventoryWhere, ConnectedMailPresentationError } from '@nessie/team-admin'
 
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { createAgentMessage } from './agent-message.js'
-import { recordTicketWorkRunSpend } from './ticket-work-setup.js'
+import { armTicketWorkCheckBack, recordTicketWorkRunSpend } from './ticket-work-setup.js'
 import { commitSuccessfulRun } from './completion-commit.js'
+import { authorizeContextSources, currentContextSourceReceipt } from './context-source-authority.js'
+import { authorizeExactSpacePublication } from './exact-space-publication.js'
+import { resolveEffectiveUserId } from '../pa-tools/access.js'
 import { applyRunReplyBookkeeping } from './lifecycle.js'
 import { noteSubscriptionSuccess } from './subscription-health.js'
-import type { ExecutionDependencies, RetrievedMemory, RunContext, RunPlanContext } from './types.js'
+import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
+import type { RetrievedMemory } from './conversation-types.js'
 import { foldWatchStatus } from './watch-status.js'
 import { DONE_REACTION } from './one-on-one-plan.js'
 import { setAgentReaction } from './working-marker.js'
 import { recordDelegationCompletion } from '../delegation/completion.js'
+import { resolveRunAgentTodoScope } from './delegated-run-scopes.js'
 
 export const completeRunExecution = async (
   deps: ExecutionDependencies,
@@ -29,13 +40,15 @@ export const completeRunExecution = async (
     iterations: number
     memories: RetrievedMemory[]
     messageMetadata?: Record<string, unknown>
+    notificationSummary?: string
     responseText: string
     rollingWatch?: { triggerId: string }
     reactionWasTheAnswer?: boolean
     /** One-on-one work finished with nothing worth reading: mark the message done. */
     markedDone?: boolean
-    /** Configured policy work answered with a bare mark: nothing to report. */
+    /** Configured background work answered with a bare mark: nothing to report. */
     concludedQuietly?: boolean
+    mailOutcome?: import("./mail-automation-outcome.js").MailAutomationOutcome
     toolCallsUsed: number
   },
 ): Promise<void> => {
@@ -46,11 +59,28 @@ export const completeRunExecution = async (
     invocations: input.invocations,
   })
   await recordTicketWorkRunSpend(deps.prisma, { actorContext: payload.actorContext, runId: context.run.id })
+  await armTicketWorkCheckBack(deps.prisma, { actorContext: payload.actorContext, runId: context.run.id })
 
   // A successful run on a personal subscription clears any transient health
   // problem and records that the credential was actually used.
   await noteSubscriptionSuccess(deps, context)
 
+  const doorway = input.mailOutcome === 'notify' ? context.deferredMailDoorway : undefined
+  // A delayed notification gets a fresh receipt, even if the run outlived the original one.
+  const access = await doorway?.prepare().catch((error: unknown) => {
+    if (error instanceof ConnectedMailPresentationError && !error.retryable) return null
+    throw error
+  })
+  await revalidateInvestigation(deps, payload, context)
+  if (context.authorizePresencePost) await context.assertHumanAuthority?.()
+  // A stream can finish after the member's space grant or the admitted version changed.
+  const exactSource = context.consumedSources.list().some(requiresDirectKnowledgeAccess)
+    ? currentContextSourceReceipt(context) : null
+  let publicationRole: string | null = null
+  if (exactSource) {
+    await authorizeContextSources(deps, payload, context, [exactSource], role => { publicationRole = role })
+  }
+  const responseText = citeInvestigatedEvidence(input.responseText, context.investigationCitations)
   const completedAt = new Date()
   await commitSuccessfulRun(
     deps.prisma,
@@ -61,8 +91,32 @@ export const completeRunExecution = async (
       taskId: context.task.id,
     },
     async (tx) => {
+      await context.authorizePresencePost?.(tx)
+      if (exactSource) await authorizeExactSpacePublication(tx, exactSource, {
+        organizationId: context.channel.organizationId,
+        teamId: context.channel.owningTeamId ?? context.channel.teamId,
+        userId: resolveEffectiveUserId({ actorContext: payload.actorContext }),
+        organizationRole: publicationRole,
+      })
+      // A supervised member's run: its judgement is recorded with its answer.
+      if (context.supervision) await context.supervision.record(tx)
+      if (input.mailOutcome) await tx.taskEvent.create({ data: {
+        taskId: context.task.id, eventType: 'run.mail_outcome',
+        payload: { outcome: input.mailOutcome, runId: context.run.id },
+      } })
       let delivery: RunCompletionFollowupJobPayload['delivery']
-      if (await recordDelegationCompletion(tx, context, input.responseText)) {
+      let deliverMail = true
+      if (doorway) {
+        deliverMail = Boolean(access)
+        try { await access?.authorizePost(tx) } catch (error) {
+          if (!(error instanceof ConnectedMailPresentationError) || error.retryable) throw error
+          deliverMail = false
+        }
+      }
+      if (!deliverMail) delivery = { kind: 'silent' }
+      else if (await recordDelegationCompletion(tx, context, responseText)) {
+        delivery = { kind: 'silent' }
+      } else if (input.concludedQuietly) {
         delivery = { kind: 'silent' }
       } else if (input.reactionWasTheAnswer) {
         delivery = { kind: 'reaction', sourceMessageId: payload.messageId }
@@ -80,26 +134,26 @@ export const completeRunExecution = async (
       } else if (input.rollingWatch) {
         const fold = await foldWatchStatus(tx, context, {
           agentId: context.agent.id,
-          content: input.responseText,
+          content: responseText,
           lastRunId: context.run.id,
           now: completedAt,
           threadId: context.run.threadId,
           triggerId: input.rollingWatch.triggerId,
         })
         delivery = {
-          content: input.responseText,
+          content: responseText,
           editedAt: fold.editedAt.toISOString(),
           kind: 'watch',
           messageId: fold.messageId,
-          restricted: fold.restricted,
+          restricted: hasInvestigation(context) || fold.restricted,
         }
-      } else if (input.concludedQuietly || input.responseText.trim().length === 0) {
+      } else if (input.concludedQuietly || responseText.trim().length === 0) {
         // Nothing was said, so nothing is posted. An agent that answers with a
         // card has already put its whole turn in the conversation, and an empty
         // bubble behind it is the second message this exists to remove. The
         // test is emptiness and nothing else — a bare "👍" is a real message
         // and is only ever suppressed by the reaction branch above, which knows
-        // the run actually reacted — except for configured policy work, which
+        // the run actually reacted — except for configured background work, which
         // is told to answer with a bare mark when it has nothing to report
         // (`concludesQuietly`).
         delivery = { kind: 'silent' }
@@ -113,24 +167,41 @@ export const completeRunExecution = async (
                 : null)
             : null
         const rootMessageId = delegatedOwnerId ? undefined : context.replyRootMessageId
-        const activeTodo = await tx.agentTodo.findFirst({
-          select: { id: true },
-          where: {
+        const todoScope = resolveRunAgentTodoScope(context, payload.actorContext)
+        const todoWhere = todoScope ? {
+            ...agentTodoInventoryWhere({ ...todoScope,
+              includeSharedWithPrivate: Boolean(todoScope.principalUserId
+                && !hasPersonalAgentTodoScope(context.agent)) }),
+            agentId: context.agent.id,
+            organizationId: context.channel.organizationId,
             activeRunId: context.run.id,
             activeRun: { is: { status: { notIn: ['completed', 'failed', 'cancelled'] } } },
-          },
-        })
+          } satisfies Prisma.AgentTodoWhereInput : null
+        const todoOrder: Prisma.AgentTodoOrderByWithRelationInput[] = [{ updatedAt: 'desc' }, { id: 'asc' }]
+        // Finished instances keep their run link until terminal cleanup. The
+        // next checklist's live work must win over those older reply cards.
+        const activeTodo = todoWhere ? await tx.agentTodo.findFirst({
+          select: { id: true }, orderBy: todoOrder,
+          where: { ...todoWhere, status: { in: ['open', 'running'] } },
+        }) ?? await tx.agentTodo.findFirst({
+          select: { id: true },
+          orderBy: [{ completedAt: { sort: 'desc', nulls: 'last' } }, ...todoOrder],
+          where: { ...todoWhere, status: { notIn: ['open', 'running'] } },
+        }) : null
         // Jev placed this answer in the main chat with a link back to the
         // earlier message it is about; the admin draws that link.
         const earlier = context.oneOnOnePlan?.earlier
         const extraMetadata = {
           ...(input.messageMetadata ?? {}),
+          ...(!delegatedOwnerId && input.notificationSummary ? { notificationSummary: input.notificationSummary } : {}),
+          ...(doorway ? { mailSurfaceDoorway: doorway.pointer } : {}),
           ...(activeTodo ? { todoRef: { todoId: activeTodo.id } } : {}),
           ...(earlier?.reference === 'link' ? { messageRef: { messageId: earlier.messageId } } : {}),
         }
         const assistantMessage = await createAgentMessage(tx, context, delegatedOwnerId
           ? {
-              content: input.responseText,
+              clientMessageId: `run-reply:${context.run.id}`,
+              content: responseText,
               metadata: {
                 ...extraMetadata,
                 delegatedByAgentId: context.agent.id,
@@ -141,8 +212,9 @@ export const completeRunExecution = async (
               userId: delegatedOwnerId,
             }
           : {
+              clientMessageId: `run-reply:${context.run.id}`,
               agentId: context.agent.id,
-              content: input.responseText,
+              content: responseText,
               role: 'assistant',
               threadId: context.run.threadId,
               ...(Object.keys(extraMetadata).length > 0
@@ -157,7 +229,9 @@ export const completeRunExecution = async (
             ? payload.actorContext.actor.actorId
             : null)
         const requesterIdentity = payload.actorContext.actionContext.uoaIdentity
-        if (requesterId && requesterIdentity) {
+        await admitMessageEmbeddingSourceInTransaction(tx, { id: assistantMessage.id,
+          organizationId: context.channel.organizationId })
+        if (requesterId && requesterIdentity && context.run.personalInferenceSnapshot == null) {
           await claimMessageEmbeddingInTransaction(tx, {
             content: assistantMessage.content,
             embeddingModel: deps.modelClient.embeddingModel,
@@ -172,11 +246,15 @@ export const completeRunExecution = async (
 
         delivery = {
           authoredByOwner: delegatedOwnerId !== null,
+          ...(Object.keys(extraMetadata).length > 0 ? { metadata: { ...extraMetadata,
+            ...(delegatedOwnerId
+              ? { delegatedByAgentId: context.agent.id, delegatedFromRunId: context.run.id } : {}),
+          } } : {}),
           content: assistantMessage.content,
           createdAt: assistantMessage.createdAt.toISOString(),
           kind: 'message',
           messageId: assistantMessage.id,
-          restricted: assistantMessage.basis.length > 0,
+          restricted: hasInvestigation(context) || assistantMessage.basis.length > 0,
           role: delegatedOwnerId ? 'user' : 'assistant',
           ...(reply
             ? {
@@ -194,9 +272,10 @@ export const completeRunExecution = async (
       const followup = {
         completedAt: completedAt.toISOString(),
         delivery,
+        investigationReceipts: investigationReceipts(context.investigationCitations),
         iterations: input.iterations,
         planId: planContext.planId,
-        responseText: input.responseText,
+        responseText,
         rootStepId: planContext.rootStepId,
         source: payload,
         toolCallsUsed: input.toolCallsUsed,
@@ -209,4 +288,7 @@ export const completeRunExecution = async (
       })
     },
   )
+  if (context.commsConversationId) await publishClientsQuestionDelivery(
+    deps.prisma, deps.realtimeTransport, context.run.id)
+    .catch(() => console.warn('[worker] question delivery notice could not be published'))
 }

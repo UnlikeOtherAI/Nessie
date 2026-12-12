@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { QueryClient } from '@tanstack/react-query'
+import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import type { IntegratedProductResponse } from '@nessie/schemas'
 
 import { copyText, researchArtifactPath } from '../src/facades/deep-water/artifacts.js'
@@ -74,11 +74,36 @@ test('one event refetches that run for every viewer scope and every list, and no
     deepWaterKeys.view(OTHER_RUN, scope),
   ]
   for (const key of keys) client.setQueryData(key, { cached: true })
-  invalidateResearchRun(client, RUN)
-  await Promise.resolve()
+  await invalidateResearchRun(client, RUN)
   const stale = keys.map((key) => client.getQueryState(key)?.isInvalidated)
   assert.deepEqual(stale, [true, true, true, true, false])
 })
+
+for (const key of [deepWaterKeys.view(RUN, scope), deepWaterKeys.brief(RUN, scope), deepWaterKeys.list(scope)]) {
+  test(`a terminal event replaces the uncached initial read for ${key.join('/')}`, async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const earlier = Promise.withResolvers<{ status: string }>()
+    let reads = 0
+    const observer = new QueryObserver(client, { queryKey: key, queryFn: () => {
+      reads += 1
+      return reads === 1 ? earlier.promise : Promise.resolve({ status: 'cancelled' })
+    } })
+    const stop = observer.subscribe(() => {})
+    try {
+      assert.equal(reads, 1)
+      await invalidateResearchRun(client, RUN)
+      earlier.resolve({ status: 'running' })
+      await new Promise<void>((done) => setImmediate(done))
+      assert.equal(reads, 2, 'the event must replace the initial pre-event read')
+      assert.deepEqual(client.getQueryData(key), { status: 'cancelled' })
+      assert.equal(client.getQueryState(key)?.isInvalidated, false)
+    } finally {
+      earlier.resolve({ status: 'running' })
+      stop()
+      client.clear()
+    }
+  })
+}
 
 test('every research key starts with its run, so a run\'s keys are one prefix', () => {
   const run = deepWaterKeys.run(RUN)

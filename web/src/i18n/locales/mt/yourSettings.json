@@ -1,0 +1,178 @@
+{
+  "intro": "Iftaħ Settings tiegħek biex tibdel il-profil tiegħek, torganizza l-app u tagħżel kif Nessie tinnotifikak.",
+  "sections": {
+    "where": {
+      "title": "Fejn issibhom",
+      "text": [
+        "Iftaħ il-menu tal-kont → <strong>L-impostazzjonijiet tiegħek</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — kif tidher.",
+        "<strong>Kontijiet konnessi</strong> → <strong>Email</strong> — il-kontijiet tal-email u tal-kalendarju tiegħek, u x’jara t-tim tiegħek mill-kalendarju tiegħek.",
+        "<strong>Dehra</strong> — kuluri, navigazzjoni, daqs tat-test u settings oħra tal-wiri.",
+        "<strong>Notifiki</strong> — liema notifiki jitwasslu u meta.",
+        "<strong>Sigurtà</strong> → <strong>Ċwievet tal-aċċess</strong> — ċwievet u dettalji tad-dħul issejvjati għall-integrazzjonijiet."
+      ]
+    },
+    "appearance": {
+      "title": "Ibdel kif tidher Nessie",
+      "items": [
+        "Iftaħ <strong>Settings tiegħek</strong> → <strong>Dehra</strong> → <strong>Kuluri</strong> biex tagħżel <strong>Tema</strong> għall-kont tiegħek.",
+        "Taħt <strong>Stili</strong>, agħżel id-<strong>Daqs tat-test</strong> jew l-<strong>Istil tan-navigazzjoni</strong> tiegħek. <strong>Klassiku</strong> jelenka l-konverżazzjonijiet tal-aġent ħdejn iċ-chat. <strong>Siġra</strong> telenkahom taħt l-aġent fil-menu tax-xellug u tiftaħ id-dokumenti bħala siġra.",
+        "Fejn l-app tappoġġjaha, ibdel l-<strong>Ikona tal-app</strong> taħt <strong>Stili</strong>."
+      ],
+      "after": [
+        "<strong>Ritratti tal-aġenti</strong> turi s-settings tar-ritratti tat-tim. Is-sidien u l-amministraturi tal-organizzazzjoni jistgħu jbiddluhom għat-tim."
+      ]
+    },
+    "navigation": {
+      "title": "Ordna mill-ġdid in-navigazzjoni u żid shortcuts tal-proġetti",
+      "steps": [
+        "Iftaħ <strong>Settings tiegħek</strong> → <strong>Dehra</strong> → <strong>Sezzjonijiet</strong>.",
+        "Ikaxkar sezzjoni biex tmexxiha, jew uża l-kontrolli tagħha biex timxi ’l fuq u ’l isfel.",
+        "Agħfas <strong>Żid proġett</strong>, agħżel proġett u agħfas <strong>Żid shortcut</strong> biex tpoġġih fin-navigazzjoni tiegħek. Uża l-kontroll tat-tneħħija ħdejn is-shortcut meta ma jkollokx aktar bżonnu."
+      ],
+      "after": [
+        "Kull membru ta’ tim tax-xogħol jista’ jiftaħ <strong>Finance</strong> u <strong>Dev</strong> mill-menu prinċipali.",
+        "L-ordni u s-shortcuts tiegħek jiġu ssejvjati għal dan it-tim u jsegwuk bejn it-tagħmir."
+      ]
+    },
+    "notifications": {
+      "title": "Agħżel liema notifiki jilħquk",
+      "text": [
+        "Iftaħ <strong>Settings tiegħek</strong> → <strong>Notifiki</strong>. L-istess kontrolli jinsabu fuq <strong>Profil</strong>. Il-bidliet jissejvjaw hekk kif tagħmilhom."
+      ],
+      "items": [
+        "Taħt <strong>Push</strong>, uża <strong>Push attivat</strong> biex tikkontrolla t-twassil. Taħt <strong>Innotifikani dwar</strong>, agħżel it-tipi li trid, bħal <strong>Messaġġi tal-kanali</strong> jew <strong>Mentions</strong>. Itfi <strong>Uri t-test tal-messaġġ</strong> biex iżżomm it-test tal-messaġġ barra min-notifiki push. Fin-notifiki dwar messaġġi diretti, l-isem tal-konverżazzjoni jidher biss jekk ikun differenti minn isem il-mittent.",
+        "Meta jintwera t-test tal-messaġġi, in-notifiki għal tweġibiet ta’ aktar minn 20 kelma jistgħu juru sommarju ta’ linja waħda miktub mill-aġent. Għal tweġibiet iqsar jintwera t-test tal-messaġġ.",
+        "Ixgħel <strong>Sigħat kwieti</strong> u agħżel <strong>Bidu</strong>, <strong>Tmiem</strong> u <strong>Żona tal-ħin</strong> biex tikkalma t-twassil skont skeda.",
+        "Għal pawża fuq it-tagħmir Nessie kollu tiegħek, uża <strong>Modalità Fokus</strong> → <strong>Pawża d-distrazzjonijiet</strong>. Din tqiegħed f’pawża notifiki push, badges tal-app u enfasi mhux moqrija sakemm titfiha.",
+        "Fuq browser appoġġjat, ixgħel <strong>Notifiki tal-browser</strong> u ħalli n-notifiki meta jitlob il-browser. Jekk qabel imblukkajthom, ibdel il-permess fis-settings tal-browser tiegħek."
+      ]
+    },
+    "muteConversation": {
+      "title": "Sieket jew neħħi s-skiet ta’ konverżazzjoni",
+      "steps": [
+        "Iftaħ il-konverżazzjoni u mur għal <strong>Dettalji</strong> → <strong>Notifiki</strong>.",
+        "Ixgħel <strong>Sieket din il-konverżazzjoni</strong>.",
+        "Biex tneħħiha, erġa’ lura għas-settings tal-konverżazzjoni jew iftaħ <strong>Settings tiegħek</strong> → <strong>Notifiki</strong> → <strong>Konverżazzjonijiet siekta</strong> u agħfas <strong>Neħħi s-skiet</strong> ħdejha."
+      ]
+    },
+    "appear": {
+      "title": "Kif tidher",
+      "text": [
+        "Taħt <strong>Profil</strong> → <strong>Kif tidher</strong>, agħżel żewġ affarijiet għal din l-organizzazzjoni:"
+      ],
+      "items": [
+        "<strong>Il-kulur tiegħek</strong> — jirrappreżentak kull fejn it-tim tiegħek jintwera ħdejn xulxin, bħall-kalendarju tat-tim. Jiġi ssejvjat meta tagħfas.",
+        "<strong>Kif isejħulek l-aġenti</strong> — isem jew forma ta’ indirizzar, bħal Tom jew Is-Sinjura Carter, f’linja waħda sa 60 karattru. Agħfas <strong>Issejvja</strong>. Kull aġent li jaħdem għalik jużah."
+      ],
+      "after": [
+        "Nessie juri l-inizjali tiegħek jekk ir-ritratt tal-profil tiegħek ma jkunx jista’ jitgħabba."
+      ]
+    },
+    "timeZone": {
+      "title": "Iż-żona taż-żmien tiegħek",
+      "text": [
+        "Taħt <strong>Profil</strong> → <strong>Kif tidher</strong>, <strong>Iż-żona taż-żmien tiegħek</strong> hija ż-żona li fiha l-aġenti tiegħek jaqraw il-ħinijiet. Il-ħinijiet tax-xogħol tiegħek fil-<strong>Kalendarju</strong> huma wkoll fiha. Tiġi ssejvjata hekk kif tagħżilha."
+      ],
+      "items": [
+        "<strong>Awtomatiku</strong> — iż-żona taż-żmien tal-apparat li qed tuża. Nessie jissettjaha għalik u jibdilha meta l-apparat jibdel iż-żona, pereżempju meta tivvjaġġa.",
+        "Kwalunkwe żona oħra li tagħżel tibqa' sakemm tibdilha, irrispettivament minn fejn ikun l-apparat.",
+        "L-aġenti jaraw id-data u l-ħin attwali fiż-żona taż-żmien tiegħek u meta ntbagħat kull messaġġ, għalhekk “fit-3 ta' waranofsinhar” u “għada” jfissru t-3 ta' waranofsinhar tiegħek u l-għada tiegħek."
+      ],
+      "after": [
+        "Is-sidien u l-amministraturi jistgħu jissettjaw żona predefinita għall-organizzazzjoni u għal kull tim taħt <strong>Admin</strong> → <strong>Organizzazzjoni</strong> → <strong>Profil</strong> → <strong>Żona taż-żmien</strong>. Tintuża għal min ma ssettjax tiegħu u għax-xogħol skedat tal-aġenti."
+      ]
+    },
+    "calendar": {
+      "title": "X’jara t-tim tiegħek mill-kalendarju tiegħek",
+      "text": [
+        "F’<strong>Kontijiet konnessi</strong> → <strong>Email</strong>, <strong>X’jara t-tim tiegħek mill-kalendarju tiegħek</strong> jiddeċiedi kemm mill-kalendarju konness tiegħek jistgħu jaraw il-kollegi. Jiġi ssejvjat meta tagħfas u japplika għat-timijiet kollha tal-organizzazzjoni."
+      ],
+      "items": [
+        "<strong>Titli, postijiet u mistednin</strong> — dettalji tal-avveniment, inklużi l-mistednin.",
+        "<strong>Titli u postijiet</strong> — dettalji tal-avveniment mingħajr il-lista tal-mistednin. Avvenimenti li mmarkajt privati jidhru biss bħala okkupat.",
+        "<strong>Okkupat biss</strong> — meta tkun okkupat, u xejn dwar x’inhu. Kulħadd jibda minn hawn.",
+        "<strong>Xejn</strong> — xejn mill-kalendarju tiegħek."
+      ],
+      "after": [
+        "Il-kalendarju tiegħek tarah dejjem sħiħ. Ħadd ieħor ma jista’ jwessa’ dan minflokek, lanqas sid jew amministratur."
+      ]
+    },
+    "microsoft": {
+      "title": "Qabbad kalendarju ta’ Microsoft",
+      "text": [
+        "Il-kalendarju tiegħek jista’ jkun ta’ Google jew ta’ Microsoft. Kalendarju ta’ Google jitqabbad f’<strong>Kalendarju u Meet</strong>. Għal Microsoft:"
+      ],
+      "steps": [
+        "F’<strong>Email</strong>, agħfas <strong>Qabbad kaxxa postali</strong>, agħżel <strong>Microsoft</strong> u idħol. Il-kont jitqabbad għall-email.",
+        "Taħt <strong>X’jara t-tim tiegħek mill-kalendarju tiegħek</strong>, agħfas <strong>Ippermetti l-kalendarju</strong> ħdejn il-kont u aċċetta għand Microsoft.",
+        "Biex l-aġenti jkunu jistgħu jibdlu wkoll l-entrati, agħfas <strong>Ippermetti l-bidliet</strong>."
+      ]
+    },
+    "agents": {
+      "title": "X’jaqra aġent b’aċċess għall-kalendarju",
+      "text": [
+        "Aġent li jista’ jaqra kalendarji jaqra l-kalendarju tiegħek u l-ġimgħa tat-tim. Qatt ma jara aktar milli tara l-persuna li għaliha jaħdem."
+      ],
+      "items": [
+        "Il-kalendarji tal-kollegi jarahom biss kif għażel kull wieħed minnhom taħt <strong>X’jara t-tim tiegħek mill-kalendarju tiegħek</strong>.",
+        "Meta jwieġeb f’konversazzjoni maqsuma, dak li qara minn kalendarju jasal biss għand il-persuni li jistgħu jarawh huma stess.",
+        "Jibdel entrati biss fil-kalendarju tal-persuna li titlob, u biss jekk jista’ jibdel entrati tal-kalendarju.",
+        "L-assistent personali tiegħek jista’ jaqra kalendarji. Għal kull aġent ieħor, jixgħlu sid jew amministratur tal-organizzazzjoni."
+      ]
+    },
+    "health": {
+      "title": "Meta kont konness jieqaf jaħdem",
+      "text": [
+        "Meta l-kont tiegħek ta’ Google jew ta’ Microsoft, jew kaxxa postali li qabbadt bil-password, jieqaf jaħdem, tieħu entrata waħda fil-qanpiena. Ħadd ieħor ma jsir jaf. L-entrata tgħid x’għandek tagħmel:"
+      ],
+      "items": [
+        "<strong>Erġa’ idħol</strong> — il-fornitur irrifjuta d-dħul issejvjat, jew il-kaxxa postali rrifjutat il-password. Erġa’ qabbad il-kont; għal kaxxa postali, bil-password attwali tagħha.",
+        "<strong>Erġa’ ippermetti l-kalendarju</strong> — il-kont għadu jidħol, iżda l-fornitur m’għadux iħalli lil Nessie taqra l-kalendarju tiegħu. Agħfas <strong>Ippermetti l-kalendarju</strong> ħdejh."
+      ],
+      "after": [
+        "L-entrata tiftaħ <strong>Kontijiet konnessi</strong> → <strong>Email</strong>, fejn issewwih. Tisparixxi meta l-kont jerġa’ jaħdem. Fornitur bil-mod jew mhux disponibbli għal ftit ħin mhuwiex ħsara u ma jibgħat xejn."
+      ]
+    },
+    "keys": {
+      "title": "Ċwievet tal-aċċess",
+      "text": [
+        "<strong>Sigurtà</strong> → <strong>Ċwievet tal-aċċess</strong> jelenka ċ-ċwievet u d-dettalji tad-dħul issejvjati għall-integrazzjonijiet: tiegħek u dawk tal-organizzazzjoni, tat-tim fejn taħdem u tal-proġetti tiegħu. Il-valuri tagħhom jibqgħu fil-kaxxaforti."
+      ]
+    },
+    "showKey": {
+      "title": "Uri jew ikkopja ċavetta",
+      "text": [
+        "Tista’ turi jew tikkopja l-valur ta’ ċavetta li tista’ tibdel: iċ-ċwievet tiegħek, iċ-ċwievet kollha fil-paġna jekk int sid jew amministratur tal-organizzazzjoni, u ċ-ċwievet ta’ proġett jekk il-proġett huwa protett (jistgħu jiftħuh biss il-membri tiegħu) u int wieħed minnhom."
+      ],
+      "steps": [
+        "Agħfas <strong>Uri</strong> jew <strong>Ikkopja</strong> fir-ringiela taċ-ċavetta.",
+        "Meta jinfetaħ <strong>Erġa’ idħol</strong>, ipprova li int. B’kont ta’ Nessie, daħħal il-kodiċi li Nessie tibgħatlek bl-email u, jekk tużaha, il-kodiċi tal-app tal-awtentikazzjoni. F’Nessie li l-organizzazzjoni tiegħek tospita mingħajr servizz ta’ dħul, daħħal il-password tiegħek.",
+        "Il-valur jidher. Jerġa’ jinħeba wara 30 sekonda jew hekk kif titlaq mit-tieqa."
+      ],
+      "after": [
+        "Wara li terġa’ tidħol, tista’ turi valuri f’dak il-browser għal ħames minuti mingħajr ma terġa’ tintalab. Ikkopja ma jbattalx il-clipboard wara. Tista’ turi 30 valur f’għaxar minuti. Kull Uri u Ikkopja jiġi rreġistrat fir-reġistru tal-verifika. Membru taħt superviżjoni ma jistax jara l-valuri."
+      ]
+    },
+    "editKey": {
+      "title": "Editja ċavetta",
+      "steps": [
+        "Agħfas <strong>Editja</strong> fuq ċavetta li tista’ tibdel.",
+        "Ibdel isimha, id-<strong>Deskrizzjoni</strong>, l-<strong>Isem tal-utent</strong>, l-<strong>Indirizz web</strong> jew in-<strong>Nota</strong>. Biex tibdel il-valur, iktbu f’<strong>Valur ġdid</strong>; jekk tħallih vojt, il-valur jibqa’ kif inhu.",
+        "Agħfas <strong>Issejvja l-bidliet</strong>."
+      ],
+      "after": [
+        "L-integrazzjonijiet isibu ċavetta minn isimha. Meta tibdel l-isem ta’ ċavetta, jinbidel dak l-isem, għalhekk aġġorna dak kollu li juża l-isem il-qadim."
+      ]
+    },
+    "good": {
+      "title": "Tajjeb li tkun taf",
+      "items": [
+        "Il-kulur tiegħek, kif isejħulek l-aġenti u x’jara t-tim tiegħek mill-kalendarju tiegħek japplikaw f’organizzazzjoni waħda. F’organizzazzjoni oħra terġa’ tagħżel.",
+        "Kont ta’ Google jew ta’ Microsoft jappartjeni lit-tim fejn qabbadtu."
+      ]
+    }
+  }
+}

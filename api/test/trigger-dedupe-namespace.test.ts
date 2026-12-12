@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { dispatchAgentTrigger } from '../src/sections/workflows/services/trigger-dispatch.js'
+import { dispatchAgentTrigger } from '../src/services/trigger-dispatch.js'
 
 // Delivery dedupe keys share one namespace per trigger, and the scheduler's are
 // predictable: `scheduled:<triggerId>:<next run ISO>`. `queueTriggerRun` skips a
@@ -38,7 +38,9 @@ const seedScheduledTrigger = async (prisma: PrismaClient): Promise<Seed> => {
     },
   })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
-  const agent = await prisma.agent.create({ data: { name: 'A', organizationId: org.id } })
+  const agent = await prisma.agent.create({ data: {
+    name: 'A', organizationId: org.id, projectId: project.id, teamId: team.id,
+  } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const trigger = await prisma.agentTrigger.create({
     data: {

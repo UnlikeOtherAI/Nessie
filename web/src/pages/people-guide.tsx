@@ -1,0 +1,71 @@
+// /docs/people: who is in the team you are working in, inviting someone, and —
+// for the organisation's owners and admins — everyone in the organisation, on
+// Admin › People, and the team's Calendar (docs/standards/team-calendar.md);
+// then supervised members, the guidance, hours and agents a
+// team's admins set for one member, their alerts and the safeguarding rule
+// (docs/standards/member-supervision.md, member-agent-rules.md,
+// safeguarding-review.md). Words in the `peopleGuide` catalog; order and ids
+// here (skills/product-docs/SKILL.md §3).
+import { useCopy } from '../i18n/catalog'
+import { linkTags } from '../i18n/link-tags'
+import { Rich } from '../i18n/rich'
+import { GuideSections, type GuideSection } from './guide'
+
+const sections: GuideSection[] = [
+  { id: 'sign-in', key: 'signIn' },
+  { id: 'custom-team-domain', key: 'enterprise' },
+  { id: 'switch-teams', key: 'switchTeams' },
+  { id: 'accept-an-invitation', key: 'acceptInvitation' },
+  { id: 'where-to-find-it', key: 'where' },
+  { id: 'see-who-is-in-your-team', key: 'team' },
+  { id: 'invite-someone', key: 'invite' },
+  { id: 'automatic-team-access', key: 'automaticAccess' },
+  { id: 'everyone-in-the-organisation', key: 'organisation' },
+  { id: 'access-levels', key: 'accessLevels' },
+  { id: 'show-inactive-people', key: 'inactive' },
+  {
+    figures: [{ height: 552, key: 'calendar', src: '/media/people/team-calendar.webp', width: 1280 }],
+    id: 'team-calendar',
+    key: 'calendar',
+  },
+  {
+    figures: [{ height: 596, key: 'nessieCalendars', src: '/media/people/team-calendar-nessie.webp', width: 1280 }],
+    id: 'calendars-kept-in-nessie',
+    key: 'nessieCalendars',
+  },
+  {
+    id: 'supervised-members',
+    key: 'supervised',
+    subsections: [
+      { id: 'mark-a-member-supervised', key: 'supervisedMark' },
+      { id: 'invite-a-supervised-member', key: 'supervisedInvite' },
+      { id: 'read-their-conversations', key: 'supervisedRead' },
+      { id: 'what-a-supervised-member-cannot-do', key: 'supervisedLimits' },
+    ],
+  },
+  {
+    id: 'guidance-hours-and-agents',
+    key: 'memberRules',
+    subsections: [
+      { id: 'guidance', key: 'guidance' },
+      { id: 'hours', key: 'hours' },
+      { id: 'agents-they-may-use', key: 'allowedAgents' },
+    ],
+  },
+  { id: 'alerts-about-a-supervised-member', key: 'supervisionAlerts' },
+  { id: 'safeguarding', key: 'safeguarding' },
+  { id: 'words', key: 'words' },
+  { id: 'good-to-know', key: 'good' },
+]
+
+const tags = linkTags({ billing: '/docs/billing#seats-and-invitations' })
+
+export const PeopleGuidePage = () => {
+  const copy = useCopy('peopleGuide')
+  return (
+    <>
+      <p><Rich tags={tags} text={copy.intro} /></p>
+      <GuideSections copy={copy} sections={sections} tags={tags} />
+    </>
+  )
+}

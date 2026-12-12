@@ -299,7 +299,7 @@ are swept after one hour, and the local receipt journal holds eight receipts
 with a one-hour TTL (`api/src/services/local-inference-transport-sweep.ts`,
 lines 3–35; `executor/src/local-inference-receipts.ts`, lines 5–7). They cannot
 serve as the long-term result store. Local input context is capped at 8,192
-tokens (`packages/schemas/src/local-agent-inference.ts`, line 159), so each
+tokens (`executor/packages/protocol/src/local-agent-inference.ts`, line 159), so each
 item's research and dependency input must be bounded.
 
 The host loop currently serializes its own calls

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "title": "Triggers are private or team-wide, and agents get the matching access",
+  "changes": [
+    "When you set up a trigger on a shared agent you now choose who it is for. A private trigger is seen and changed only by you, and it runs as you: the agent can use the files and connected accounts you can. A team-wide trigger is seen by everyone who can use the agent, and it runs with the agent's own access in the team.",
+    "This applies to automatic runs from a schedule, repeating interval, webhook or open event. Pressing Run starts a run with the access of the signed-in person.",
+    "A new schedule starts as private and a new webhook, event or manual trigger as team-wide. You can change either while creating it or later, in the trigger's editor.",
+    "Schedules that already exist keep running as the person who set them up, so they are now private: only that person sees them on the Schedules and triggers page and on the agent. To let the team see and manage one, open it and choose Team-wide; it then stops using your personal access.",
+    "A team-wide schedule that stops because the person who set it up lost access says so, and an organisation owner or admin can take it over with Reauthorize.",
+    "The Personal Assistant's triggers and a private agent's triggers stay private. Ticket, document and catalogue event triggers, and Sentry webhooks, stay team-wide.",
+    "Agents that manage triggers for you (agent_trigger_create, agent_trigger_update and agent_trigger_list) take and show the same choice, and never list or change somebody else's private trigger.",
+    "A downloaded agent package and an Agent Store listing no longer include another person's private schedules."
+  ]
+}

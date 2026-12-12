@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Open Personal Assistant model settings reliably",
+  "changes": [
+    "Opening Personal Assistant from Agents now keeps its model settings visible instead of reporting that the agent could not be found."
+  ]
+}

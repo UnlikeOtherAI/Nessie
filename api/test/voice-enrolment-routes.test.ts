@@ -3,8 +3,8 @@ import test from 'node:test'
 
 import Fastify from 'fastify'
 
-import { registerVoiceEnrolmentRoutes } from '../src/sections/messaging/routes/voice-enrolment.js'
-import { registerVoiceRoutes } from '../src/sections/messaging/routes/voice.js'
+import { registerVoiceEnrolmentRoutes } from '../src/routes/voice-enrolment.js'
+import { registerVoiceRoutes } from '../src/routes/voice.js'
 
 /**
  * `voice.ts` keeps shedding modules as it meets the 500-line cap — enrolment
@@ -22,7 +22,7 @@ import { registerVoiceRoutes } from '../src/sections/messaging/routes/voice.js'
 /**
  * Collected through `onRoute` rather than by parsing `printRoutes`, whose
  * output is a display tree that folds a parameter segment onto its own line —
- * the first version of this test read `/api/voice/installations` twice and
+ * the first version of this test read `/api/v1/messaging/voice/installations` twice and
  * lost the `:installationId` route it was written to protect.
  */
 const routeTable = async (
@@ -37,9 +37,7 @@ const routeTable = async (
       duringACall.add(`${route.method as string} ${route.url}`)
     }
   })
-  await app.register(async (scoped) => {
-    register(scoped)
-  }, { prefix: '/api/v1/messaging' })
+  register(app)
   await app.ready()
   await app.close()
   return { duringACall: [...duringACall].sort(), paths: [...paths].sort() }
@@ -74,9 +72,11 @@ test('the voice subsystem still registers every route in its authorization matri
     '/api/v1/messaging/voice/sessions/:sessionId/pa-send',
     '/api/v1/messaging/voice/sessions/:sessionId/replies',
     '/api/v1/messaging/voice/sessions/:sessionId/rotate',
+    '/api/v1/messaging/voice/sessions/:sessionId/stream',
     '/api/v1/messaging/voice/sessions/:sessionId/tool-call',
     '/api/v1/messaging/voice/sessions/:sessionId/transcript',
     '/api/v1/messaging/voice/sessions/:sessionId/usage',
+    '/api/v1/messaging/voice/sessions/:sessionId/webrtc',
     '/api/v1/messaging/voice/transcriptions',
   ])
 
@@ -86,8 +86,10 @@ test('the voice subsystem still registers every route in its authorization matri
   // sign-out that should have ended it.
   assert.deepEqual(duringACall, [
     'GET /api/v1/messaging/voice/sessions/:sessionId/replies',
+    'GET /api/v1/messaging/voice/sessions/:sessionId/stream',
     // Fastify registers HEAD alongside every GET; the scope must cover it too.
     'HEAD /api/v1/messaging/voice/sessions/:sessionId/replies',
+    'HEAD /api/v1/messaging/voice/sessions/:sessionId/stream',
     'POST /api/v1/messaging/voice/device-token/refresh',
     'POST /api/v1/messaging/voice/sessions',
     'POST /api/v1/messaging/voice/sessions/:sessionId/end',
@@ -96,6 +98,7 @@ test('the voice subsystem still registers every route in its authorization matri
     'POST /api/v1/messaging/voice/sessions/:sessionId/tool-call',
     'POST /api/v1/messaging/voice/sessions/:sessionId/transcript',
     'POST /api/v1/messaging/voice/sessions/:sessionId/usage',
+    'POST /api/v1/messaging/voice/sessions/:sessionId/webrtc',
   ])
 })
 

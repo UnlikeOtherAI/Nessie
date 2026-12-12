@@ -1,0 +1,96 @@
+{
+  "source": "577271dc23d0bc1e2bf5478335fda4420e0efb22",
+  "productCorrection": "878e8dedafaa747978f3fdd5abaa70a2adb72029",
+  "focused": {
+    "command": "pnpm exec turbo run test:selected-team-admission --filter=@nessie/api --filter=@nessie/admin --concurrency=1",
+    "api": 64,
+    "admin": 30,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "tasks": 39,
+    "cached": 37,
+    "elapsed": "1m46.176s"
+  },
+  "types": {
+    "command": "pnpm exec turbo run typecheck --filter=@nessie/api --filter=@nessie/admin --concurrency=1",
+    "tasks": 40,
+    "cached": 38,
+    "elapsed": "3m26.858s",
+    "ownersExecuted": [
+      "api",
+      "admin"
+    ]
+  },
+  "unchangedClientCore": {
+    "tests": 19,
+    "source": "41da27eb26",
+    "packageTree": "6afea7c88d359af25f81db7b247a010910690209",
+    "reused": true
+  },
+  "database": {
+    "actualDatabaseUrlExported": true,
+    "isolatedDatabase": "nessie_menu_loading_20261016",
+    "timezone": "UTC",
+    "syntheticEncryptionRing": true,
+    "privateConnectionRetained": false
+  },
+  "renderedRecovery": {
+    "evidenceHead": "dacf73fd169e80d67b5d2ba09113d240505c6c00",
+    "runSource": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+    "manifest": "rendered-proof/manifest.json",
+    "manifestSha256": "280e5f23518f4dbeacee523f31d796913ef822e84ff1fe44f9374ea30151789c",
+    "scenariosPassed": 14,
+    "complete": true,
+    "acceptedPng": 50,
+    "artifacts": 54,
+    "hashMismatches": 0,
+    "authorizedLateBHttp200": 8,
+    "unexpectedRoutes": 0,
+    "caughtReactErrors": 0
+  },
+  "artifacts": [
+    {
+      "path": "api-5bac.log",
+      "bytes": 28933,
+      "sha256": "50b5ac58bd094cc6d793645f969e3addd7881da660889c643b797763ef7fceb3",
+      "status": "verification"
+    },
+    {
+      "path": "attempt-41da-focused.log",
+      "bytes": 45760,
+      "sha256": "184f63c034bb7cb9235fdab264033b36d46a541f8ecd97a3b59cab79b1135921",
+      "status": "diagnostic"
+    },
+    {
+      "path": "attempt-68225-focused.log",
+      "bytes": 47655,
+      "sha256": "fffd71494bf8288bb53d41382d31c9961e19cc2c8e43ff620e6783e5a237f3ab",
+      "status": "diagnostic"
+    },
+    {
+      "path": "attempt-c6c17-api.log",
+      "bytes": 38812,
+      "sha256": "7305a5614fbbcc22391b0d243d906ebf19a8cf038fd5d1535eb110162fa79a14",
+      "status": "diagnostic"
+    },
+    {
+      "path": "focused-577.log",
+      "bytes": 35058,
+      "sha256": "21493708a954550d0ba3e947e28da985043761004473d43e947142d3b32ec346",
+      "status": "verification"
+    },
+    {
+      "path": "types-577.log",
+      "bytes": 22733,
+      "sha256": "b04c6937bf9986d3dd40d1e895bc983345951608790cc6e5bcf2b88cb097f676",
+      "status": "verification"
+    },
+    {
+      "path": "types-5bac.log",
+      "bytes": 22638,
+      "sha256": "2f6133870acefe95ffd26da66186642d42b09cde072c529b280747afa81d1193",
+      "status": "verification"
+    }
+  ]
+}

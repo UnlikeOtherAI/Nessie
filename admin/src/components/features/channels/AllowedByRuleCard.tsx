@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Pill } from '../../primitives/Pill'
@@ -47,7 +47,7 @@ export const AllowedByRuleCard = ({
 }) => {
   const { t } = useTranslation('channels')
   const card = readAllowedByRule(metadata)
-  const [showDetails, setShowDetails] = useState(false)
+  const [showDetails, setShowDetails] = useTranscriptRowState('rule:details', false)
 
   if (!card) return null
 

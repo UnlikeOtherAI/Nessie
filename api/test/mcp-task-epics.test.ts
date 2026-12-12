@@ -4,11 +4,11 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, taskHierarchyRefusalSentence } from '@nessie/schemas'
-import { listBoardTaskTypes, seedBoardTaskTypes } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, listBoardTaskTypes, seedBoardTaskTypes } from '@nessie/team-admin'
 
 import { nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
-import { getTask } from '../src/sections/tasks/public.js'
+import { getTask } from '../src/services/tasks.js'
 
 // Epics through the MCP server, against a real database: an epic type made
 // with its role, a task created into an epic and taken out of it, each
@@ -64,7 +64,8 @@ const contextFor = (prisma: PrismaClient, s: Seed, hidden: Set<string>): McpTool
   // The caller's own read gate: a task it may not read is no task to it.
   getTask: async (taskId) => (hidden.has(taskId)
     ? null
-    : getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined) as never),
+    : getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined,
+      createLivePersonDisplayResolver()) as never),
   isProjectAccessibleToActor: async () => true,
   knowledge: null,
   prisma,

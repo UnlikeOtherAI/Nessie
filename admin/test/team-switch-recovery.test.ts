@@ -7,7 +7,7 @@ import {
   createSessionMutationCoordinator,
   type SessionPayload,
 } from '@nessie/client-core'
-import { recoverTeamSwitchFailure } from '../src/layouts/admin-shell/team-switch-recovery.js'
+import { recoverTeamSwitchFailure } from '../src/lib/team-switch-recovery.js'
 import type { Team } from '../src/lib/teams.js'
 import { createSessionQueryBoundary } from '../src/providers/auth-session-query-reset.js'
 
@@ -116,6 +116,8 @@ test('all proof-gap codes reauthorize before reconciliation', async () => {
     'INVALID_REFRESH_TOKEN',
     'NO_REFRESH_TOKEN',
     'TEAM_SWITCH_REAUTH_REQUIRED',
+    'UOA_SESSION_REQUIRED',
+    'SSO_TEAM_REAUTH_REQUIRED',
   ]) {
     let calls = 0
     const result = await recoverTeamSwitchFailure({
@@ -129,5 +131,21 @@ test('all proof-gap codes reauthorize before reconciliation', async () => {
     })
     assert.deepEqual(result, { outcome: 'reauthorize' }, code)
     assert.equal(calls, 0, code)
+  }
+})
+
+test('a sign-in service that did not answer is named, not blamed on the switch', async () => {
+  for (const code of ['TEAM_SWITCH_UNAVAILABLE', 'UOA_AUTHORIZATION_UNAVAILABLE']) {
+    const result = await recoverTeamSwitchFailure({
+      currentTeam: source,
+      error: new AuthSessionApiError('unavailable', code, 503),
+      reconcileSession: async () => payload(source),
+      targetTeam: target,
+    })
+    assert.equal(result.outcome, 'failed')
+    if (result.outcome === 'failed') {
+      assert.match(result.message, /still in Alpha/)
+      assert.match(result.message, /sign-in service didn’t answer/)
+    }
   }
 })

@@ -74,7 +74,7 @@ runDatabaseTest('a board editor\'s message in the work thread is a thread_messag
     where: { threadId: work.threadId, role: 'system', content: { startsWith: '## Why you were woken\nthread_message' } },
   })
   assert.match(kickoff.content, /thread_message: Ondrej wrote in this thread:\n> Use the staging URL, not production\./)
-  assert.ok(kickoff.content.includes('## Instructions\nRead the ticket, then comment what you will do.\nAnswer the change on the ticket.'))
+  assert.ok(kickoff.content.includes('## Instructions\nRead the ticket, then comment what you will do. Say hello on pickup. Answer changes on the ticket.'))
   assert.equal(await prisma.run.count({ where: { threadId: work.threadId } }), 2)
 
   // A stamped message from someone who cannot edit the board — the route

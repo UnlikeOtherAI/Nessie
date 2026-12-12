@@ -1,7 +1,14 @@
 import type { ComponentType } from 'react'
-import { internalEventFixtureHooks, SOCIAL_PAGE_COMMENT_EVENT, type InternalEventName } from '@nessie/schemas'
+import {
+  internalEventFixtureHooks,
+  NEWSLETTER_ACTIVITY_EVENT,
+  SOCIAL_PAGE_COMMENT_EVENT,
+  type InternalEventName,
+} from '@nessie/schemas'
 
+import { BoardIssueArrivedForm } from './BoardIssueArrivedForm'
 import type { InternalEventFieldErrors } from '../internal-event-form'
+import { NewsletterActivityForm } from './NewsletterActivityForm'
 import { SocialPageCommentForm } from './SocialPageCommentForm'
 
 /**
@@ -24,6 +31,8 @@ export type InternalEventFormComponent = ComponentType<InternalEventFormProps>
 /** The shipped events' forms, by name. */
 export const INTERNAL_EVENT_FORMS: Readonly<Partial<Record<InternalEventName, InternalEventFormComponent>>> = {
   [SOCIAL_PAGE_COMMENT_EVENT.name]: SocialPageCommentForm,
+  'board.issue_arrived': BoardIssueArrivedForm,
+  [NEWSLETTER_ACTIVITY_EVENT]: NewsletterActivityForm,
 }
 
 /** The event's form, or null: a preview fixture brings its own (`registerInternalEventFixture`). */

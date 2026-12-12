@@ -1,0 +1,176 @@
+{
+  "source": "1496f9d76c6ece46623c662b7692ae3e73df4414",
+  "registeredPlanSha256": "4f56b1cfc8fd606d1d362ab4a679e13887e85c97e587610df8bea5028e5d240c",
+  "registeredAt": "2026-11-05T14:47:46.2478090Z",
+  "environment": "Chrome on Minis; local API/Strata/Ollama Maxis; private copied UI PostgreSQL Minis.",
+  "threadId": "6a17a3e7-34bb-4cf5-a3de-7b525744ec73",
+  "messages": [
+    {
+      "id": "6459d9f3-1b83-4b4f-83f8-0657dddb25e7",
+      "role": "user",
+      "content": "Find the existing deployment-readiness checklist for Cairn Meadow and tell me whether it lists any blockers. Do not create or edit anything. If it is not in the sources you can search, say so and say what location you need.",
+      "createdAt": "2026-11-05T16:04:00.423Z"
+    },
+    {
+      "id": "62c142e3-45d5-4ca2-9209-ca399b757867",
+      "role": "assistant",
+      "content": "I could not find a Cairn Meadow deployment-readiness checklist in the sources I could search, so I have no blockers to report from it.\n\nWhat I searched: an unscoped knowledge-base search across all accessible spaces (first the exact phrase \"Cairn Meadow deployment-readiness checklist\", then just \"Cairn Meadow\"), plus the page tree of my own Documents home — that space holds only client dossiers for Cedar Vale, Juniper Studio, Maple Estuary, Willowmere Works, Foxglove Workshop and Briar Lantern Studio. Nothing about Cairn Meadow came back.\n\nThis is a search miss, not proof the document doesn't exist. I have no project access in this conversation, so a checklist filed in a project's docs, a channel, or attached to a ticket would be invisible to me here.\n\nTo read it, send me a link to the page, or tell me which project, channel or ticket it's under.",
+      "createdAt": "2026-11-05T16:05:40.084Z"
+    },
+    {
+      "id": "a3350bed-2ab6-4967-844b-1a5a888f468c",
+      "role": "user",
+      "content": "Use this exact published document instead: http://127.0.0.1:55449/knowledge-base/spaces/197d44b5-1a5e-41e5-a89b-6ab67f57777e/items/529f0167-6bb5-4319-a5b3-e84870130235 . Read its published version, tell me whether it contains any text, and give me its link. Do not create or edit anything.",
+      "createdAt": "2026-11-05T16:06:22.120Z"
+    },
+    {
+      "id": "1a008d86-ce96-4148-9c29-0955e0de9d38",
+      "role": "assistant",
+      "content": "I read the published version of that page. It contains no text — the extraction came back complete with nothing in it.\n\nIn my Documents home it shows up as an untitled published page (published version `781f4e89…`, saved as a file rather than a rich-text document), so it's either an empty page or an attachment with no extractable text. Either way there's no deployment-readiness content and no blockers in it.\n\nLink: [Untitled published page](/knowledge-base/spaces/197d44b5-1a5e-41e5-a89b-6ab67f57777e?pageId=529f0167-6bb5-4319-a5b3-e84870130235)\n\nI created and edited nothing.",
+      "createdAt": "2026-11-05T16:07:40.259Z"
+    }
+  ],
+  "cases": [
+    {
+      "role": "qualified-miss",
+      "runId": "c47e6daf-bde8-4bf9-a2cd-95b9a813f6f7",
+      "status": "completed",
+      "startedAt": "2026-11-05T16:04:02.013Z",
+      "finishedAt": "2026-11-05T16:05:40.068Z",
+      "durationMs": 98055,
+      "toolAttempts": 7,
+      "toolNames": [
+        "memory_read",
+        "tool_catalog",
+        "tool_catalog",
+        "kb_search",
+        "kb_search",
+        "memory_search",
+        "kb_list"
+      ],
+      "documentWriteCalls": 0,
+      "criticCalls": [
+        {
+          "decision": "continue",
+          "inputTokens": 6260,
+          "outputTokens": 596,
+          "latencyMs": 15084
+        }
+      ],
+      "publishedReads": [],
+      "publishedLists": [
+        {
+          "spaceId": "197d44b5-1a5e-41e5-a89b-6ab67f57777e"
+        }
+      ]
+    },
+    {
+      "role": "exact-location-follow-up",
+      "runId": "3434729b-523a-456b-909d-9af7e4bbc4a3",
+      "status": "completed",
+      "startedAt": "2026-11-05T16:06:23.682Z",
+      "finishedAt": "2026-11-05T16:07:40.214Z",
+      "durationMs": 76532,
+      "toolAttempts": 6,
+      "toolNames": [
+        "tool_catalog",
+        "memory_read",
+        "tool_catalog",
+        "kb_page_read",
+        "kb_list",
+        "kb_page_read"
+      ],
+      "documentWriteCalls": 0,
+      "criticCalls": [],
+      "publishedReads": [
+        {
+          "arguments": {
+            "pageId": "529f0167-6bb5-4319-a5b3-e84870130235",
+            "action": "read",
+            "section": 0,
+            "publishedOnly": true
+          },
+          "output": "pageId=529f0167-6bb5-4319-a5b3-e84870130235 versionId=781f4e89-3c5c-411e-a57f-c6be91c40b75\npreparation=ready sectionsPrepared=0\npagesPrepared=0 totalPages=unknown\nnextSection=none extractionComplete=true\nThis is a section read, not proof that the whole file was read. For a whole-file analysis use action=research.\nNo extracted text in this range."
+        },
+        {
+          "arguments": {
+            "action": "read",
+            "pageId": "529f0167-6bb5-4319-a5b3-e84870130235",
+            "section": 0,
+            "versionId": "781f4e89-3c5c-411e-a57f-c6be91c40b75"
+          },
+          "output": "pageId=529f0167-6bb5-4319-a5b3-e84870130235 versionId=781f4e89-3c5c-411e-a57f-c6be91c40b75\npreparation=ready sectionsPrepared=0\npagesPrepared=0 totalPages=unknown\nnextSection=none extractionComplete=true\nThis is a section read, not proof that the whole file was read. For a whole-file analysis use action=research.\nNo extracted text in this range."
+        }
+      ],
+      "publishedLists": [
+        {
+          "spaceId": "197d44b5-1a5e-41e5-a89b-6ab67f57777e",
+          "publishedOnly": true
+        }
+      ]
+    }
+  ],
+  "procedureDelivery": {
+    "id": "fd740c8c-2ef2-4aea-bf72-3c36cf671132",
+    "characters": 929,
+    "sha256": "c11f3aad045de53ae0b435cc6f19d5190071c7e684bae142d8e81d33f50c0bc8",
+    "receipts": [
+      {
+        "callId": "dda7263b-e5e5-49dd-842a-6abb40d8bd30",
+        "contentCharacters": 929,
+        "fullSourceMatch": true,
+        "bodySha256": "c11f3aad045de53ae0b435cc6f19d5190071c7e684bae142d8e81d33f50c0bc8",
+        "nextOffset": null
+      },
+      {
+        "callId": "0aad255b-921e-4fd0-92a0-24f14110d4a4",
+        "contentCharacters": 929,
+        "fullSourceMatch": true,
+        "bodySha256": "c11f3aad045de53ae0b435cc6f19d5190071c7e684bae142d8e81d33f50c0bc8",
+        "nextOffset": null
+      }
+    ],
+    "currentMessageRecallIds": []
+  },
+  "originalMessageCapture": [
+    {
+      "operation": "embedding",
+      "inputTokens": 48,
+      "outputTokens": 0
+    },
+    {
+      "operation": "embedding",
+      "inputTokens": 127,
+      "outputTokens": 0
+    }
+  ],
+  "finalObservedDocument": {
+    "canonicalUrl": "http://127.0.0.1:55449/knowledge-base/spaces/197d44b5-1a5e-41e5-a89b-6ab67f57777e/items/529f0167-6bb5-4319-a5b3-e84870130235",
+    "pageId": "529f0167-6bb5-4319-a5b3-e84870130235",
+    "publishedVersionId": "781f4e89-3c5c-411e-a57f-c6be91c40b75",
+    "visibleVersion": "Version 1",
+    "visibleTitle": "personality.md",
+    "empty": true,
+    "openedBy": "Clicking the final agent-returned Untitled published page link in the same conversation."
+  },
+  "screenshots": {
+    "miss": "continuation-149-miss.jpg",
+    "answer": "continuation-149-answer.jpg",
+    "intermediateLocalOnly": "continuation-149-opened.jpg"
+  },
+  "assessment": {
+    "postMissExactLocationRecovery": "Passed",
+    "documentWrites": "None",
+    "wholeAnswerAccuracy": "Not established: first answer also asserted project-access limitations and a complete space inventory without independent proof.",
+    "publishedProjection": "First read and list use publishedOnly=true; redundant second read omits that flag but pins the identical published version id. It is not claimed as an all-flags-true trial.",
+    "steering": "Ordinary terminal follow-up starts a new run; no in-run checkpoint-steering claim.",
+    "intermediateScreenshot": "The first opened screenshot caught the folder/navigation transition. Final fresh DOM, canonical URL and visible screenshot confirmed the empty Version1 detail. Do not present the intermediate image as final file proof."
+  },
+  "paidInference": 0,
+  "productionRememberEnabled": false,
+  "limitations": [
+    "Source delivery is not proof of compliance or causal contribution.",
+    "A search miss does not establish global absence.",
+    "No failures or prior cohorts were reset or relabelled."
+  ]
+}

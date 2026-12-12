@@ -12,8 +12,9 @@ import { CommentThread } from '../comments/CommentThread'
 import { useAnnotationActions } from '../comments/useAnnotationActions'
 import { useAnnotationAuthors } from '../comments/useAnnotationAuthors'
 import { RichTextContent, type SelectionPoint } from '../RichTextContent'
-import { usePopoverPlacement } from '../../../../lib/popover-placement-hook'
+import { usePopoverPlacement } from '../../../../hooks/usePopoverPlacement'
 import type { NoteAnchorInput } from './note-highlight-extension'
+import { useIsProjectArchived } from '../../../../facades/projects/hooks'
 
 const RIGHT_CARD_CLASS = [
   'fixed right-6 top-24 z-40 flex max-h-[70vh] w-[340px] flex-col gap-3 overflow-y-auto',
@@ -34,12 +35,15 @@ export const PageNotesLayer = ({
   pageId,
   body,
   versionId,
+  projectId,
 }: {
   canWrite: boolean
   pageId: string
   body: string
   versionId: string | null
+  projectId?: string
 }) => {
+  const readOnly = useIsProjectArchived(projectId)
   const { t } = useTranslation('knowledgeContent')
   const { me } = useAuthSession()
   const { data: notes = [] } = useKnowledgeAnnotations(pageId, 'note')
@@ -206,6 +210,7 @@ export const PageNotesLayer = ({
             authorLabel={authorLabel}
             canResolve={canWrite}
             currentUserId={me?.user.id}
+            readOnly={readOnly}
             showAnchorQuote
           />
         </aside>

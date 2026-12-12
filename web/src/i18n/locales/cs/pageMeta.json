@@ -1,0 +1,291 @@
+{
+  "docs": {
+    "sidebar": "Dokumentace",
+    "categories": {
+      "agents": {
+        "label": "Agenti",
+        "summary": "Vytvářejte agenty, mluvte s nimi a dávejte je do práce podle plánů a událostí."
+      },
+      "projects": {
+        "label": "Projekty a nástěnky",
+        "summary": "Organizujte práci do projektů, nástěnek a úkolů a sledujte ji na dashboardech."
+      },
+      "documents": {
+        "label": "Dokumenty",
+        "summary": "Pište, sdílejte a synchronizujte dokumenty a spreadsheety s lidmi i agenty."
+      },
+      "clients": {
+        "label": "Klienti a prodej",
+        "summary": "Odpovídejte zákazníkům na všech kanálech, veďte CRM a oslovujte seznamy."
+      },
+      "computers": {
+        "label": "Počítače",
+        "summary": "Dejte agentům skutečný počítač a nechte je běžet na AI modelech, které už máte."
+      },
+      "connect": {
+        "label": "Instalace a připojení",
+        "summary": "Nainstalujte Nessie, používejte jeho API a připojte ChatGPT, Claude a nástroje MCP."
+      }
+    },
+    "menu": {
+      "expand": "Zobrazit stránky v kategorii {{category}}"
+    },
+    "search": {
+      "label": "Hledat v dokumentaci",
+      "placeholder": "Hledat v dokumentaci",
+      "noResults": "V dokumentaci neodpovídá dotazu „{{query}}“ žádný výsledek."
+    }
+  },
+  "pages": {
+    "newBusiness": {
+      "navLabel": "Nové zakázky a zákazníci",
+      "title": "My najdeme zakázky. Vaši obchodníci uzavřou obchod.",
+      "summary": "Naši obchodní AI agenti sledují každé výběrové řízení a každého kupujícího na vašem trhu, osloví je, připomínají se a domluví schůzku. Váš obchodník přijde s kompletním podkladem."
+    },
+    "sales": {
+      "navLabel": "Obchodní oddělení",
+      "title": "Vaše obchodní oddělení, kde agenti zařídí vše potřebné",
+      "summary": "Agenti připraví seznamy potenciálních zákazníků, osloví je a postarají se o každé další navázání kontaktu. Vaši obchodníci mluví s těmi, kteří mají zájem."
+    },
+    "crm": {
+      "navLabel": "CRM a zákaznické kanály",
+      "title": "CRM a všechny zákaznické kanály sdílené s vašimi agenty",
+      "summary": "Jedno CRM pro lidi i agenty, s chatem na webu, textovými zprávami, Facebookem, Instagramem, sdílenými schránkami, newslettery a sociálními sítěmi."
+    },
+    "teamFinance": {
+      "navLabel": "Finance týmu",
+      "title": "Veďte účetnictví týmu s Nessie Finance",
+      "summary": "Zjistěte, kolik vám zákazník ještě dluží, najděte účtenku k výdaji a zkontrolujte účetní záznamy proti bankovnímu výpisu."
+    },
+    "employees": {
+      "navLabel": "Digitální zaměstnanci",
+      "title": "Digitální zaměstnanci přímo ve vašem softwaru",
+      "summary": "Jediný úryvek kódu vloží agenta Nessie do webové aplikace nebo administračního panelu, který váš tým už používá."
+    },
+    "browsers": {
+      "navLabel": "Agenti s prohlížečem",
+      "title": "Agenti, kteří používají prohlížeč jako kdokoli jiný",
+      "summary": "Jednou se přihlaste k účtu a agenti budou pracovat na kterémkoli webu, který vaše firma používá, ať má konektor, nebo ne."
+    },
+    "docs": {
+      "navLabel": "Přehled",
+      "title": "Dokumentace Nessie",
+      "summary": "Jak pracovat s Nessie a jejími agenty, nastavit je a propojit s nástroji, které už používáte."
+    },
+    "installation": {
+      "navLabel": "Začínáme",
+      "title": "Začněte s Nessie",
+      "summary": "Přihlaste se do Nessie Cloud, najděte svůj tým nebo jako podnikový zákazník nasaďte platformu Nessie na infrastrukturu své organizace."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP API, které využívají všichni klienti Nessie, a návod k ověření."
+    },
+    "connect": {
+      "navLabel": "Připojení ChatGPT a Claude",
+      "title": "Připojte ChatGPT, Claude a další aplikace s AI",
+      "summary": "Přidejte Nessie do ChatGPT, Claude, Claude Code nebo libovolného klienta MCP a určete, co smí dělat vaším jménem."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP a připojené nástroje",
+      "summary": "Propojte Nessie se servery MCP a spárujte externího agenta, aby mohl pracovat v Nessie vaším jménem."
+    },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Připojení Microsoftu 365",
+      "summary": "Nechte své agenty pracovat vaším jménem s Outlookem, Teams, OneDrivem, SharePointem a Excelem a vyberte, co smějí dělat."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Dejte agentovi k práci skutečný počítač — s Linuxem, macOS nebo Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Instalace Nessie Computer",
+      "title": "Nastavení Nessie Computer",
+      "summary": "Nainstalujte a spárujte počítač, na kterém mohou pracovat agenti Nessie, a spravujte jej."
+    },
+    "browsersGuide": {
+      "navLabel": "Prohlížeče",
+      "title": "Práce vedle prohlížeče agenta",
+      "summary": "Sledujte prohlížeč agenta v konverzaci, nechte ho v samostatném okně a kdykoli převezměte řízení."
+    },
+    "docsClients": {
+      "navLabel": "Doručená pošta Klienti",
+      "title": "Odpovídejte zákazníkům v doručené poště Klienti",
+      "summary": "Odpovídejte na zákaznické konverzace ze všech kanálů, přiřazujte je a uzavírejte — s agenty po boku."
+    },
+    "docsCrm": {
+      "navLabel": "Kontakty a CRM",
+      "title": "Kontakty a CRM",
+      "summary": "Přidávejte a importujte kontakty, vytvářejte seznamy a pracujte se záznamy lidí a firem, kterým sloužíte."
+    },
+    "docsChannels": {
+      "navLabel": "Zákaznické kanály",
+      "title": "Připojení zákaznických kanálů",
+      "summary": "Přiveďte chat z webu, Facebooku, Instagramu, sdílený e-mail a textové zprávy do Klientů a určete, kdo bude odpovídat."
+    },
+    "docsNewsletters": {
+      "navLabel": "Newslettery a formuláře",
+      "title": "Newslettery, registrační a kontaktní formuláře",
+      "summary": "Začněte newsletter z hotového návrhu, odešlete ho seznamu kontaktů, podívejte se, jak dopadl, a sbírejte přihlášky a zprávy na svém webu."
+    },
+    "docsOutreach": {
+      "navLabel": "Oslovování a odchozí pošta",
+      "title": "Oslovování a odchozí pošta",
+      "summary": "Pošlete jednu zprávu celému seznamu přes SMS nebo e-mail a zkontrolujte zprávy připravené agenty ještě před odesláním."
+    },
+    "projectManagement": {
+      "navLabel": "Řízení projektů",
+      "title": "Řízení projektů s agenty na nástěnce",
+      "summary": "Nástěnky a úkoly, na kterých lidé a agenti spolupracují. Každá práce je vidět a všechna pravidla jsou srozumitelná."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekty",
+      "title": "Projekty",
+      "summary": "Vytvořte projekt, určete, kdo jej může vidět, a mějte jeho práci, dokumenty i konverzace na jednom místě."
+    },
+    "boardsGuide": {
+      "navLabel": "Nástěnky a úkoly",
+      "title": "Nástěnky a úkoly",
+      "summary": "Rozdělte práci projektu na nástěnky, sloupce a úkoly a přidělte úkoly lidem nebo agentům."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Připojené zdroje",
+      "title": "Propojení GitHubu, Jira, Linear nebo Trello",
+      "summary": "Přeneste práci z GitHubu, Jira, Linear nebo Trello na nástěnku projektu a určete, zda ji Nessie smí měnit."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Nástěnky s přehledem",
+      "title": "Nástěnky s přehledem",
+      "summary": "Zobrazte živá čísla z připojených služeb a úkolů projektu. Přehled vytvoříte popisem toho, co chcete vidět."
+    },
+    "agents": {
+      "navLabel": "AI agenti",
+      "title": "Agenti, kteří pracují jako kolegové a zodpovídají se vám",
+      "summary": "Popište agenta v konverzaci, dejte mu jen potřebná oprávnění a mějte jeho práci pod kontrolou."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenti",
+      "title": "Agenti",
+      "summary": "Vytvořte agenta, zadejte mu práci a určete, co smí používat a kdo s ním může spolupracovat."
+    },
+    "agentConversations": {
+      "navLabel": "Práce s agentem",
+      "title": "Práce s agentem",
+      "summary": "Mluvte s agenty v konverzacích a kanálech, usměrňujte nebo zastavujte jejich práci a odpovídejte na jejich dotazy."
+    },
+    "agentAutomations": {
+      "navLabel": "Spouštěče a automatizace",
+      "title": "Spouštěče a automatizace",
+      "summary": "Nastavte agentovi plán nebo ho probuďte, když přijde e-mail, změní se úkol nebo se uloží dokument."
+    },
+    "documents": {
+      "navLabel": "Dokumenty",
+      "title": "Dokumenty",
+      "summary": "Organizujte, pište, sdílejte a kontrolujte dokumenty i soubory společně s lidmi a agenty."
+    },
+    "spreadsheets": {
+      "navLabel": "Spreadsheety",
+      "title": "Spreadsheety",
+      "summary": "Vytvářejte, importujte, upravujte a exportujte spreadsheety, na kterých lidé a agenti pracují současně."
+    },
+    "tablesGuide": {
+      "navLabel": "Tabulky",
+      "title": "Tabulky",
+      "summary": "Držte seznamy svého týmu v tabulkách: importujte je, filtrujte a počítejte, ptejte se vlastními slovy a nechte agenty, ať je udržují aktuální."
+    },
+    "folderSync": {
+      "navLabel": "Synchronizace dokumentů s počítačem",
+      "title": "Synchronizace dokumentů s počítačem",
+      "summary": "Udržujte obousměrně synchronizovanou kopii týmových dokumentů ve složce na vlastním počítači."
+    },
+    "sharedDocuments": {
+      "navLabel": "Sdílené dokumenty",
+      "title": "Sdílené dokumenty pro spolupráci s agenty",
+      "summary": "Jedno místo pro týmové dokumenty, spreadsheety a soubory, kde agenti čtou i píší vedle vás podle stejných pravidel přístupu."
+    },
+    "development": {
+      "navLabel": "Vývoj softwaru",
+      "title": "Vývoj softwaru s agentem CTO a vlastními počítači",
+      "summary": "Agent připraví úkoly a vyvíjí je na vašich vlastních strojích přes T3 Code nebo Nessie Computer a sekce Vývoj sleduje každý úkol, jako první ty, které čekají na vás."
+    },
+    "developmentGuide": {
+      "navLabel": "Vývoj",
+      "title": "Vývoj",
+      "summary": "Nastavte agenta CTO, posílejte úkoly na své počítače a sledujte práci a odpovídejte na ni v sekci Vývoj a v T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Sekce Vývoj",
+      "title": "Vývoj: tikety, programovací relace a stroje",
+      "summary": "Sledujte tikety, které agenti vyvíjejí, čtěte, co udělala každá programovací relace, a rozhodujte, kde práce běží a kolik jí každý stroj přijme."
+    },
+    "localAi": {
+      "navLabel": "Vaše vlastní modely AI",
+      "title": "Spouštějte agenty na AI, kterou už máte",
+      "summary": "Pro libovolného agenta, kterého vlastníte, použijte svůj plán Codex či Claude Code nebo model běžící na vlastním hardwaru."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Agent pro obchodní průzkum",
+      "title": "Nastavení agenta pro obchodní průzkum",
+      "summary": "Dejte agentovi seznam firem, nechte ho každou prozkoumat a uložit zjištění do CRM. Před odesláním zkontrolujte každou připravenou zprávu."
+    },
+    "localModelsGuide": {
+      "navLabel": "Modely AI na vašich počítačích",
+      "title": "Modely AI na vlastních počítačích",
+      "summary": "Spusťte agenta v Codexu nebo Claude Code pod svým plánem, případně na modelu hostovaném přes Ollama nebo jiný server kompatibilní s OpenAI."
+    },
+    "download": {
+      "navLabel": "Stáhnout",
+      "title": "Stáhnout Nessie",
+      "summary": "Aplikace Nessie pro Mac a Windows a Nessie Computer, díky kterému mohou vaši agenti pracovat na počítači, který si vyberete."
+    },
+    "dictation": {
+      "title": "Bezplatné diktování v angličtině",
+      "summary": "Nadiktujte text, zkontrolujte ho a odešlete, až budete připraveni. Bez poplatků za minutu.",
+      "navLabel": "Bezplatné diktování v angličtině"
+    },
+    "billingGuide": {
+      "navLabel": "Kredity a fakturace",
+      "title": "Kredity a fakturace",
+      "summary": "Nastavte platby, pozvěte lidi a obnovte přístup."
+    },
+    "peopleGuide": {
+      "navLabel": "Lidé",
+      "title": "Lidé ve vašem týmu",
+      "summary": "Zjistěte, kdo je ve vašem týmu, pozvěte nového člověka a spravujte všechny v organizaci."
+    },
+    "usingNessie": {
+      "title": "Jak používat Nessie",
+      "summary": "Najděte svou práci, vyhledávejte ve svém týmu, projděte si upozornění a najděte pomoc v Nessie.",
+      "navLabel": "Používání Nessie"
+    },
+    "yourSettings": {
+      "navLabel": "Vaše nastavení",
+      "title": "Vaše nastavení",
+      "summary": "Vyberte, jak vás vidí ostatní a co z vašeho kalendáře vidí tým, a starejte se o připojené účty a přístupové klíče."
+    },
+    "marketing": {
+      "navLabel": "Sociální sítě a kampaně",
+      "title": "Marketing od agentů, kteří mají prohlížeče",
+      "summary": "Agenti pracují ve vašich účtech na sociálních sítích i na jakémkoli webu v prohlížeči, do kterého jste se jednou přihlásili, a odesílají vaše newslettery a kampaně. Co odejde, schvalujete vy."
+    },
+    "communication": {
+      "navLabel": "Týmový chat",
+      "title": "Týmový chat, ve kterém pracují i vaši agenti",
+      "summary": "Kanály, vlákna, přímé zprávy a hovory pro celý tým, vytvořené a provozované v Evropě, s agenty, kteří odpovídají ve vlákně a před čímkoli důležitým se zeptají."
+    },
+    "support": {
+      "navLabel": "Zákaznická podpora",
+      "title": "Zákaznická podpora, která odpovídá z toho, co víte",
+      "summary": "Všechny zákaznické kanály v jedné schránce. Agent odpovídá z dokumentů, které jste vybrali, v jazyce zákazníka, a když si není jistý, předá konverzaci člověku."
+    },
+    "inboxGuide": {
+      "navLabel": "Doručená pošta",
+      "title": "E-mail a nepřečtené konverzace v Doručené poště",
+      "summary": "Připojte schránky, třiďte a vyřizujte e-maily, dožeňte odpovědi a měňte zprávy v práci."
+    }
+  }
+}

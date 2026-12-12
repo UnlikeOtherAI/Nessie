@@ -1,5 +1,7 @@
+import { userDisplayLabel } from '../../../lib/user-display-label'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { LoaderCircle, Plus } from 'lucide-react'
 import type { MeUser, SignedInAccount } from '@nessie/schemas'
@@ -7,16 +9,16 @@ import type { MeUser, SignedInAccount } from '@nessie/schemas'
 import { UserAvatar } from '../../../components/shared/UserAvatar'
 import { useSignedInAccounts } from '../../../facades/auth/accounts'
 import { useAuthProviders } from '../../../facades/auth/hooks'
-import { useTeamSwitchNavigation } from '../../../facades/team/navigation'
+import { useTeamSwitchNavigation } from '../../../providers/useTeamSwitchNavigation'
 import { startAddAccount } from '../../../lib/external-auth'
-import { canAddSignedInAccount, otherSignedInAccounts } from '../../../lib/signed-in-accounts'
+import { ADD_ACCOUNT_LOGIN_PATH, canAddSignedInAccount, otherSignedInAccounts } from '../../../lib/signed-in-accounts'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../../providers/FocusModeProvider'
 import { useTheme } from '../../../providers/ThemeProvider'
 import { useToasts } from '../../../providers/ToastProvider'
 
 /** The sign-in screen, in the mode that adds an account beside the current one. */
-export const ADD_ACCOUNT_LOGIN_PATH = '/login?intent=add-account'
+export { ADD_ACCOUNT_LOGIN_PATH } from '../../../lib/signed-in-accounts'
 
 type AccountsSectionProps = {
   onClose: () => void
@@ -40,10 +42,11 @@ export const AccountsSection = ({ onClose, open, token, user }: AccountsSectionP
   const { t } = useTranslation('accountMenu')
   const { me, switchAccount } = useAuthSession()
   const { focusModeEnabled } = useFocusMode()
-  const { data: providers = [] } = useAuthProviders()
+  // The menu stays mounted while closed; "+" is pressed only once it is open.
+  const { data: providers = [] } = useAuthProviders({ enabled: open })
   const { signInTheme } = useTheme()
   const { pushToast } = useToasts()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const landInTeam = useTeamSwitchNavigation()
   const accounts = useSignedInAccounts({ enabled: open })
   const [busyUserId, setBusyUserId] = useState<string | null>(null)
@@ -92,7 +95,7 @@ export const AccountsSection = ({ onClose, open, token, user }: AccountsSectionP
         <UserAvatar
           avatarAttachmentId={user.avatarAttachmentId}
           avatarUrl={user.avatarUrl}
-          displayName={user.displayName}
+          displayName={userDisplayLabel(user.displayName)}
           focusPresence={focusModeEnabled}
           ringColor="var(--panel)"
           showPresence
@@ -103,7 +106,7 @@ export const AccountsSection = ({ onClose, open, token, user }: AccountsSectionP
         />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[13px] font-semibold text-[color:var(--tx)]">
-            {user.displayName}
+            {userDisplayLabel(user.displayName)}
           </div>
           <div className="truncate text-[11px] text-[color:var(--tx3)]">{user.email}</div>
         </div>
@@ -136,13 +139,13 @@ export const AccountsSection = ({ onClose, open, token, user }: AccountsSectionP
                 the relay refuses and the profile picture or initials stand. */}
             <UserAvatar
               avatarUrl={account.user.avatarUrl}
-              displayName={account.user.displayName}
+              displayName={userDisplayLabel(account.user.displayName)}
               size={24}
               token={token}
               userId={account.user.id}
             />
             <span className="min-w-0 flex-1">
-              <span className="block truncate">{account.user.displayName}</span>
+              <span className="block truncate">{userDisplayLabel(account.user.displayName)}</span>
               <span className="block truncate text-[11px] text-[color:var(--tx3)]">
                 {account.user.email}
               </span>

@@ -2,7 +2,7 @@ import type { ScreenBarLeading } from '@nessie/screen-bar'
 import { androidDockGeometry } from './android-tablet-dock'
 import { getIpadContentTop } from './ipad-native-chrome'
 import { IPHONE_TAB_BAR_HEIGHT } from './iphone-tab-bar'
-import { DEFAULT_TAB_KEY, TABS, type TabKey } from './tabs'
+import { DEFAULT_TAB_KEY, TABS, type TabDef, type TabKey } from './tabs'
 import type { ScreenType } from './native-shell-message'
 
 export const NATIVE_PHONE_MENU_HEADER_HEIGHT = 64
@@ -23,6 +23,7 @@ export type NativeSafeAreaInsets = {
 export type NativeAttentionBadges = Partial<Record<TabKey, number>>
 
 type NativeTabRoute = {
+  image?: string
   badge?: string
   key: string
   preventsDefault?: boolean
@@ -83,12 +84,16 @@ export const shouldShowNativePhoneCreationControl = (input: {
   bandShowing: boolean
   isTabRoot: boolean
   leading: ScreenBarLeading | null
+  // The native stack owns its root/detail state. Null selects the WebView descriptor.
+  nativeChannelsRoot: boolean | null
   section: TabKey
   showTabBar: boolean
   split: boolean
   suspended: boolean
-}): boolean => input.bandShowing && input.showTabBar && !input.split && !input.suspended
-  && input.isTabRoot && input.section === 'channels' && input.leading?.kind === 'team'
+}): boolean => input.showTabBar && !input.suspended && (
+  input.nativeChannelsRoot ?? (input.bandShowing && !input.split
+    && input.isTabRoot && input.section === 'channels' && input.leading?.kind === 'team')
+)
 
 export const getNativePhoneHeaderHeight = (landscape: boolean): number =>
   landscape ? NATIVE_PHONE_LANDSCAPE_HEADER_HEIGHT : NATIVE_PHONE_MENU_HEADER_HEIGHT
@@ -151,14 +156,15 @@ export const getNativeWebviewFrameInsets = (input: {
 export const createNativeTabNavigationState = (
   index: number,
   badges: NativeAttentionBadges,
-  titles?: Record<TabKey, string>,
+  titles?: Partial<Record<TabKey, string>>,
+  tabs = TABS,
 ): NativeTabNavigationState => ({
   index,
-  routes: TABS.map((tab) => {
+  routes: tabs.map((tab: TabDef) => {
     const value = badges[tab.key] ?? 0
     return {
       key: tab.key,
-      title: titles?.[tab.key] ?? tab.title,
+      title: tabs === TABS ? titles?.[tab.key] ?? tab.title : tab.title,
       role: tab.role,
       badge: value > 0 ? String(value) : undefined,
     }

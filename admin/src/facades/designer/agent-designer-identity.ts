@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { AGENT_DESIGNER_SLUG } from '@nessie/schemas'
 
 import type { AgentRecord } from '../../lib/api-client'

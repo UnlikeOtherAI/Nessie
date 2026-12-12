@@ -7,16 +7,16 @@ import { PrismaClient } from '@prisma/client'
 import {
   mapMessageRecordWithAttachments,
   messageInclude,
-} from '../src/sections/messaging/services/message-read-model.js'
+} from '../src/services/message-read-model.js'
 import {
   loadAgentActivity,
   loadAgentMessages,
   loadAgentStatus,
   loadRunToolCalls,
-} from '../src/sections/agents/services/agent-read-model.js'
-import { buildSnapshotForScopes } from '../src/sections/agents/services/agent-read-snapshot.js'
-import { canUserReadRunBasis } from '../src/sections/agents/services/run-disclosure.js'
-import { loadThreadThinking } from '../src/sections/agents/services/run-thinking.js'
+} from '../src/services/agent-read-model.js'
+import { buildSnapshotForScopes } from '../src/services/agent-read-snapshot.js'
+import { canUserReadRunBasis } from '../src/services/run-disclosure.js'
+import { loadThreadThinking } from '../src/services/run-thinking.js'
 import { seed } from './disclosure-read-fixtures.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -250,11 +250,13 @@ runDatabaseTest('agent history and tool activity use the same live disclosure ga
 
   const outsiderVisibility = {
     organizationId: s.organizationId,
+    teamId: s.teamId,
     uoaIdentity: undefined,
     userId: s.outsiderId,
   }
   const insiderVisibility = {
     organizationId: s.organizationId,
+    teamId: s.teamId,
     uoaIdentity: undefined,
     userId: s.insiderId,
   }

@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "pullRequest": 63,
+  "title": "The admin dev server loads on Windows again",
+  "changes": ["The local admin dev server no longer stops with a blank page on Windows while loading its translations. Adding or removing a language or catalog during development reloads the page. Production builds are unchanged, and people using Nessie see no difference."]
+}

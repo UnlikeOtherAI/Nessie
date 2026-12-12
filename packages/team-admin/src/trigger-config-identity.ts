@@ -2,14 +2,31 @@ const SERVER_OWNED_TRIGGER_CONFIG_KEYS = new Set([
   // Who set the trigger up, for every type. Authorship only: it grants
   // nothing, and no fire path reads it as the identity a run acts as. That
   // identity is `createdByUserId` with `launchOrigin`, a schedule's alone.
+  'mailboxRouting',
+  'managedMailSource',
+  'managedClientsEndpointId',
+  'emailSource',
+  'emailReplyBehavior',
   'authorUserId',
   'createdByUserId',
+  'visibilityRevision',
   'createdViaTool',
   // Whose standing an internal event's recheck asks
   // (docs/standards/internal-events.md): stamped by the server on every
   // create, config edit and resume by a person, never given by a client.
   'installedByUserId',
   'launchOrigin',
+  'authorizerOrigin',
+  'boardResearchAuthorization',
+  // Whose approval a schedule's carried client-record reads hold
+  // (`trigger-carried-authority.ts`), and what a scheduled task's
+  // instructions were written from (`scheduled-task-disclosure.ts`): stamped
+  // by the server only, never given or cleared by a client.
+  'carriedAuthority',
+  'taskDisclosure',
+  // The unsigned webhook's bearer secret. The server mints it from
+  // `issueWebhookSecret` and never takes one from a client.
+  'apiKey',
 ])
 
 const asRecord = (value: unknown): Record<string, unknown> =>

@@ -12,6 +12,7 @@ import {
   appDetailHref,
   appIconInitials,
   appKindPill,
+  appOpenHref,
   appUnavailableExplanation,
 } from '../src/components/features/apps/app-card-presentation.js'
 
@@ -184,7 +185,7 @@ test('a built-in offers Open, not Connect — there is no account, only a surfac
   })
 })
 
-test('connecting is a button that opens the dialog on this page, never a navigation', () => {
+test('new connections open review; account recovery opens the existing accounts', () => {
   // Connect happens in the AppConnectDialog on /admin/apps, so the card action is a
   // button and never needs a second route.
   assert.deepEqual(appCardAction(app()), {
@@ -193,14 +194,16 @@ test('connecting is a button that opens the dialog on this page, never a navigat
     tone: 'primary',
   })
   assert.deepEqual(appCardAction(app({ state: 'auth_expired' })), {
-    kind: 'connect',
+    kind: 'link',
+    href: '/admin/apps/github?tab=accounts',
     label: 'Reconnect',
-    tone: 'primary',
+    tone: 'secondary',
   })
   assert.deepEqual(appCardAction(app({ state: 'error' })), {
-    kind: 'connect',
+    kind: 'link',
+    href: '/admin/apps/github?tab=accounts',
     label: 'Retry',
-    tone: 'primary',
+    tone: 'secondary',
   })
 })
 
@@ -240,15 +243,15 @@ test('each availability verdict is worded, and says who can change it', () => {
   // explain — rendered a bare "Unavailable" with no sentence under it.
   const blocked = appUnavailableExplanation(app({ state: 'disabled', trustLevel: 'blocked' }))
   assert.match(blocked?.text ?? '', /Blocked for this organisation/)
-  assert.match(blocked?.text ?? '', /An owner can lift that/)
+  assert.match(blocked?.text ?? '', /An owner or admin can lift that/)
 
   const deprecated = appUnavailableExplanation(app({ state: 'disabled' }))
   assert.match(deprecated?.text ?? '', /No longer offered by its publisher/)
-  assert.match(deprecated?.text ?? '', /An owner can point you at a replacement/)
+  assert.match(deprecated?.text ?? '', /An owner or admin can point you at a replacement/)
 
   const unreachable = appUnavailableExplanation(app({ state: 'unavailable' }))
   assert.match(unreachable?.text ?? '', /could not reach this app's server/)
-  assert.match(unreachable?.text ?? '', /an owner can look into it/)
+  assert.match(unreachable?.text ?? '', /an owner or admin can look into it/)
 })
 
 test('a verdict is never worded over an app that is connected and working', () => {
@@ -329,4 +332,35 @@ test('the category label and the per-app test hook read from the record, not fro
   assert.equal(appCategoryLabel(app({ primaryCategory: 'crm_sales' })), 'CRM & Sales')
   assert.equal(appCardTestId(app()), 'app-card-github')
   assert.equal(appCardTestId(app({ slug: null })), 'app-card-app-1')
+})
+
+test('a built-in app with an Integrations page connects there, in every state', () => {
+  const page = '/admin/apps/integrations/google-workspace'
+  const gmail = (overrides: Partial<AppSummaryRecord> = {}) =>
+    app({ distribution: 'builtin', integrationPath: page, slug: 'gmail', ...overrides })
+  // Not "Always available": it is connected through that page, like any account.
+  assert.deepEqual(appCardStatus(gmail()), { kind: 'none' })
+  assert.deepEqual(appCardAction(gmail()), { kind: 'open', href: page, label: 'Connect', tone: 'primary' })
+  assert.deepEqual(appCardAction(gmail({ state: 'connected', connectionCount: 1 })),
+    { kind: 'open', href: page, label: 'Manage', tone: 'secondary' })
+  assert.deepEqual(appCardAction(gmail({ state: 'auth_expired', connectionCount: 1 })),
+    { kind: 'open', href: page, label: 'Reconnect', tone: 'primary' })
+  assert.deepEqual(appCardAction(gmail({ state: 'disabled' })), { kind: 'none' })
+  // Its title opens the same page; any other app opens its detail page.
+  assert.equal(appOpenHref(gmail()), page)
+  assert.equal(appOpenHref(app()), '/admin/apps/github')
+  // A built-in with nothing to connect keeps its old shape.
+  assert.equal(appCardAction(app({ distribution: 'builtin' })).kind, 'link')
+})
+
+test('a built-in Google product the operator has not enabled says so instead of offering Connect', () => {
+  const page = '/admin/apps/integrations/google-workspace'
+  const drive = app({ distribution: 'builtin', integrationPath: page, operatorNotEnabled: true, slug: 'google-drive' })
+  const why = 'The operator of this Nessie installation has to enable this Google service before it can be connected.'
+  assert.deepEqual(appCardAction(drive), { kind: 'disabled', label: 'Not available yet', title: why, tone: 'primary' })
+  // The detail hero says the same sentence beside the greyed button.
+  assert.deepEqual(appUnavailableExplanation(drive), { link: null, text: why })
+  // Once the operator enables it, the same row connects on its Integrations page again.
+  assert.deepEqual(appCardAction({ ...drive, operatorNotEnabled: undefined }),
+    { kind: 'open', href: page, label: 'Connect', tone: 'primary' })
 })

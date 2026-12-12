@@ -1,0 +1,389 @@
+pnpm.cmd : ÔÇó turbo 2.9.5
+At line:15 char:1
++ pnpm.cmd exec turbo run test:menu-loading test:document-links test:cl ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ÔÇó turbo 2.9.5:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+   ÔÇó Packages in scope: @nessie/api, @nessie/knowledge, @nessie/runtime, @nessie/schemas, @nessie/team-admin
+   ÔÇó Running test:menu-loading, test:document-links, test:clients-lifecycle in 5 packages
+   ÔÇó Remote caching disabled, using shared worktree cache
+
+@unlikeotherai/billing-statement-protocol:build: cache hit, replaying logs a5dbac39afa66378
+@unlikeotherai/billing-statement-protocol:build: 
+@unlikeotherai/billing-statement-protocol:build: > @unlikeotherai/billing-statement-protocol@5.8.0 build C:\Users\ondre\Projects\Nessie\.worktrees\perf-20261016-05-directory-boards\packages\billing-statement-protocol
+@unlikeotherai/billing-statement-protocol:build: > tsc -p tsconfig.build.json && node scripts/generate-artifacts.mjs --check
+@unlikeotherai/billing-statement-protocol:build: 
+@nessie/schemas:build: cache miss, executing cdd1fac34822c3af
+@nessie/schemas:build: 
+@nessie/schemas:build: > @nessie/schemas@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\schemas
+@nessie/schemas:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/schemas:build: 
+@nessie/config:build: cache hit, replaying logs 46b53bab8990e93e
+@nessie/config:build: 
+@nessie/config:build: > @nessie/config@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\perf-20261016-05-directory-boards\packages\config
+@nessie/config:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/config:build: 
+@nessie/push:build: cache hit, replaying logs 38a39a09b2fd3fa0
+@nessie/push:build: 
+@nessie/push:build: > @nessie/push@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\perf-20261016-05-directory-boards\packages\push
+@nessie/push:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/push:build: 
+@nessie/schemas:test:clients-lifecycle: cache bypass, force executing 660e50cfa6f19b3e
+@nessie/schemas:test:clients-lifecycle: 
+@nessie/schemas:test:clients-lifecycle: > @nessie/schemas@0.0.0 test:clients-lifecycle C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\schemas
+@nessie/schemas:test:clients-lifecycle: > node --import tsx --test src/__tests__/crm-option-style.test.ts
+@nessie/schemas:test:clients-lifecycle: 
+@nessie/schemas:test:clients-lifecycle: Ô£ö lifecycle presentation admits only supported icons and hex colours (1.7967ms)
+@nessie/schemas:test:clients-lifecycle: Ô£ö stage metadata has an explicit count-free contract and unavailable state (0.8238ms)
+@nessie/schemas:test:clients-lifecycle: Ôä╣ tests 2
+@nessie/schemas:test:clients-lifecycle: Ôä╣ suites 0
+@nessie/schemas:test:clients-lifecycle: Ôä╣ pass 2
+@nessie/schemas:test:clients-lifecycle: Ôä╣ fail 0
+@nessie/schemas:test:clients-lifecycle: Ôä╣ cancelled 0
+@nessie/schemas:test:clients-lifecycle: Ôä╣ skipped 0
+@nessie/schemas:test:clients-lifecycle: Ôä╣ todo 0
+@nessie/schemas:test:clients-lifecycle: Ôä╣ duration_ms 746.5703
+@nessie/connectors:build: cache hit, replaying logs 3a519b996b45eec3
+@nessie/connectors:build: 
+@nessie/connectors:build: > @nessie/connectors@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\perf-20261016-05-directory-boards\packages\connectors
+@nessie/connectors:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/connectors:build: 
+@nessie/local-inference-host:build: cache miss, executing 0ce25a7004bd2894
+@nessie/local-inference-host:build: 
+@nessie/local-inference-host:build: > @nessie/local-inference-host@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\local-inference-host
+@nessie/local-inference-host:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/local-inference-host:build: 
+@nessie/spreadsheet:build: cache miss, executing 8bcfb0f953792104
+@nessie/spreadsheet:build: 
+@nessie/spreadsheet:build: > @nessie/spreadsheet@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\spreadsheet
+@nessie/spreadsheet:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/spreadsheet:build: 
+@nessie/retrieval:build: cache miss, executing f519d2b463e04c0c
+@nessie/retrieval:build: 
+@nessie/retrieval:build: > @nessie/retrieval@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\retrieval
+@nessie/retrieval:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/retrieval:build: 
+@nessie/db:build: cache miss, executing 844484c21c754b37
+@nessie/db:build: 
+@nessie/db:build: > @nessie/db@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\db
+@nessie/db:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/db:build: 
+@nessie/runtime:test:menu-loading: cache bypass, force executing 31c5a54cc10e518d
+@nessie/runtime:test:menu-loading: 
+@nessie/runtime:test:menu-loading: > @nessie/runtime@0.0.0 test:menu-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\runtime
+@nessie/runtime:test:menu-loading: > node --test --test-concurrency=1 --import tsx test/uoa-org-me.test.ts test/uoa-live-entitlements.test.ts
+@nessie/runtime:test:menu-loading: 
+@nessie/runtime:test:menu-loading: Ô£ö maps only active /org/me teams to existing local references without writes (12.3909ms)
+@nessie/runtime:test:menu-loading: Ô£ö wrong UOA organization and absent local binding fail closed (1.1884ms)
+@nessie/runtime:test:menu-loading: Ô£ö a supplied mismatched session cannot fall back to a stored background identity (0.2092ms)
+@nessie/runtime:test:menu-loading: Ô£ö an intentional background recheck uses its exact stable link and fresh response (0.8893ms)
+@nessie/runtime:test:menu-loading: Ô£ö an unbound organization is local only when the deployment has no UOA mode (0.1376ms)
+@nessie/runtime:test:menu-loading: Ô£ö device disclosure keeps UOA unavailability distinct from an authoritative denial (1.7766ms)
+@nessie/runtime:test:menu-loading: Ô£ö prepared canonical reads bind subject, org, team and epoch and remap local references without HTTP (1.4357ms)
+@nessie/runtime:test:menu-loading: Ô£ö a delayed lock consumes no expired prepared allow and never falls back to network (1.0926ms)
+@nessie/runtime:test:menu-loading: Ô£ö concurrent reads for one session share the single read in flight (12.5414ms)
+@nessie/runtime:test:menu-loading: Ô£ö nothing outlives the read: one that starts after it settles asks UOA again (1.7369ms)
+@nessie/runtime:test:menu-loading: Ô£ö a different subject, team or credential epoch never shares a read (2.5433ms)
+@nessie/runtime:test:menu-loading: Ô£ö a refusal reaches every read that joined it and is not remembered (1.7629ms)
+@nessie/runtime:test:menu-loading: Ô£ö one request scope reuses settled authority and the next request observes revocation (1.5371ms)
+@nessie/runtime:test:menu-loading: Ô£ö a request proof refuses changed subject, organisation, team, epoch and transport (0.761ms)
+@nessie/runtime:test:menu-loading: Ô£ö a refused scoped read never becomes allowed and is not carried into a new scope (1.2217ms)
+@nessie/runtime:test:menu-loading: Ôä╣ tests 15
+@nessie/runtime:test:menu-loading: Ôä╣ suites 0
+@nessie/runtime:test:menu-loading: Ôä╣ pass 15
+@nessie/runtime:test:menu-loading: Ôä╣ fail 0
+@nessie/runtime:test:menu-loading: Ôä╣ cancelled 0
+@nessie/runtime:test:menu-loading: Ôä╣ skipped 0
+@nessie/runtime:test:menu-loading: Ôä╣ todo 0
+@nessie/runtime:test:menu-loading: Ôä╣ duration_ms 1559.6276
+@nessie/runtime:build: cache miss, executing eebc9afaab7809f1
+@nessie/runtime:build: 
+@nessie/runtime:build: > @nessie/runtime@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\runtime
+@nessie/runtime:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/runtime:build: 
+@nessie/board-sources:build: cache miss, executing 14879dbe615ed71b
+@nessie/board-sources:build: 
+@nessie/board-sources:build: > @nessie/board-sources@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-sources
+@nessie/board-sources:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-sources:build: 
+@nessie/executor-manage:build: cache miss, executing 5951ad558a21ae72
+@nessie/executor-manage:build: 
+@nessie/executor-manage:build: > @nessie/executor-manage@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\executor-manage
+@nessie/executor-manage:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/executor-manage:build: 
+@nessie/mcp-client:build: cache miss, executing f506bde6c425e038
+@nessie/mcp-client:build: 
+@nessie/mcp-client:build: > @nessie/mcp-client@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mcp-client
+@nessie/mcp-client:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mcp-client:build: 
+@nessie/agent-mail:build: cache miss, executing ee02f0cd6da02f12
+@nessie/agent-mail:build: 
+@nessie/agent-mail:build: > @nessie/agent-mail@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\agent-mail
+@nessie/agent-mail:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/agent-mail:build: 
+@nessie/comms-meta:build: cache miss, executing 4772771520518264
+@nessie/comms-meta:build: 
+@nessie/comms-meta:build: > @nessie/comms-meta@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-meta
+@nessie/comms-meta:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-meta:build: 
+@nessie/comms-connect:build: cache miss, executing bbe4b67003bb54a7
+@nessie/comms-connect:build: 
+@nessie/comms-connect:build: > @nessie/comms-connect@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-connect
+@nessie/comms-connect:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-connect:build: 
+@nessie/memory:build: cache miss, executing 315b47c7d0e8f771
+@nessie/memory:build: 
+@nessie/memory:build: > @nessie/memory@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\memory
+@nessie/memory:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/memory:build: 
+@nessie/xero-connect:build: cache miss, executing 30e02e3d21c4b8fc
+@nessie/xero-connect:build: 
+@nessie/xero-connect:build: > @nessie/xero-connect@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\xero-connect
+@nessie/xero-connect:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/xero-connect:build: 
+@nessie/mock-llm:build: cache miss, executing a09a4a26dac472cd
+@nessie/mock-llm:build: 
+@nessie/mock-llm:build: > @nessie/mock-llm@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mock-llm
+@nessie/mock-llm:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mock-llm:build: 
+@nessie/browser-cloud:build: cache miss, executing e76c32beec9579e7
+@nessie/browser-cloud:build: 
+@nessie/browser-cloud:build: > @nessie/browser-cloud@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\browser-cloud
+@nessie/browser-cloud:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/browser-cloud:build: 
+@nessie/model-subscriptions:build: cache miss, executing 452d06c07ba7ac93
+@nessie/model-subscriptions:build: 
+@nessie/model-subscriptions:build: > @nessie/model-subscriptions@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\model-subscriptions
+@nessie/model-subscriptions:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/model-subscriptions:build: 
+@nessie/board-source-github:build: cache miss, executing 1f277532f4348e80
+@nessie/board-source-github:build: 
+@nessie/board-source-github:build: > @nessie/board-source-github@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-github
+@nessie/board-source-github:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-github:build: 
+@nessie/board-source-jira:build: cache miss, executing 18fbf1df71dca3b8
+@nessie/board-source-jira:build: 
+@nessie/board-source-jira:build: > @nessie/board-source-jira@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-jira
+@nessie/board-source-jira:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-jira:build: 
+@nessie/board-source-linear:build: cache miss, executing 08f1162d4017b8bb
+@nessie/board-source-linear:build: 
+@nessie/board-source-linear:build: > @nessie/board-source-linear@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-linear
+@nessie/board-source-linear:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-linear:build: 
+@nessie/board-source-trello:build: cache miss, executing 23a6ee090f0def2a
+@nessie/board-source-trello:build: 
+@nessie/board-source-trello:build: > @nessie/board-source-trello@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-trello
+@nessie/board-source-trello:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-trello:build: 
+@nessie/comms-slack:build: cache miss, executing 512687a5556dd4d6
+@nessie/comms-slack:build: 
+@nessie/comms-slack:build: > @nessie/comms-slack@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-slack
+@nessie/comms-slack:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-slack:build: 
+@nessie/comms-microsoft:build: cache miss, executing 87acc586593be011
+@nessie/comms-microsoft:build: 
+@nessie/comms-microsoft:build: > @nessie/comms-microsoft@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-microsoft
+@nessie/comms-microsoft:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-microsoft:build: 
+@nessie/comms-google:build: cache miss, executing 79c9ea6183c8d83a
+@nessie/comms-google:build: 
+@nessie/comms-google:build: > @nessie/comms-google@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-google
+@nessie/comms-google:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-google:build: 
+@nessie/knowledge:build: cache miss, executing 43377e96d1393d53
+@nessie/knowledge:build: 
+@nessie/knowledge:build: > @nessie/knowledge@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\knowledge
+@nessie/knowledge:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/knowledge:build: 
+@nessie/knowledge:test:document-links: cache bypass, force executing 652f34d64d34db85
+@nessie/knowledge:test:document-links: 
+@nessie/knowledge:test:document-links: > @nessie/knowledge@0.0.0 test:document-links C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\knowledge
+@nessie/knowledge:test:document-links: > node --test --test-concurrency=1 --import tsx test/version-disclosure.test.ts test/version-disclosure-where.test.ts test/native-search.test.ts test/native-search-hybrid.test.ts
+@nessie/knowledge:test:document-links: 
+@nessie/knowledge:test:document-links: Ô£ö groupFusedChunksByPage keeps at most 3 passages per page, best-scoring first (0.9798ms)
+@nessie/knowledge:test:document-links: Ô£ö groupFusedChunksByPage orders pages by first (best) appearance and respects the limit (0.1272ms)
+@nessie/knowledge:test:document-links: Ô£ö truncateSnippet leaves short content untouched (0.0825ms)
+@nessie/knowledge:test:document-links: Ô£ö truncateSnippet truncates on a word boundary and appends an ellipsis (0.0888ms)
+@nessie/knowledge:test:document-links: Ô£ö snippetAroundMatch windows the snippet around a late match (0.1654ms)
+@nessie/knowledge:test:document-links: Ô£ö snippetAroundMatch falls back to head truncation without a literal match (0.0582ms)
+@nessie/knowledge:test:document-links: Ô£ö snippetAroundMatch keeps early matches on the head-truncation path (0.0683ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid issues only the lexical query when queryEmbedding is null (0.5024ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid issues both channels when the query has embedding model identity (0.1754ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid keeps only lexical retrieval when a vector has no model identity (0.1371ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid filters chunks to a ticket when taskId is supplied (0.1223ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid omits the taskId filter when not supplied (0.1044ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid excludes restricted/other-agent-private chunks for an agent viewer (0.1767ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid excludes agent-private chunks entirely for a user viewer (0.1254ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid adds no chunk-privacy predicate for a bypass viewer (0.0989ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePagesHybrid short-circuits on blank query without hitting the database (0.0927ms)
+@nessie/knowledge:test:document-links: Ô£ö hybrid passages from different immutable versions of one page never form one hit (0.1258ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePages adds the space read pre-filter when a non-bypass viewer is supplied (0.8857ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePages skips the space pre-filter for a bypass viewer (0.1339ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePages skips the space pre-filter when no viewer is supplied (0.0884ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePages filters to a ticket when taskId is supplied (0.0759ms)
+@nessie/knowledge:test:document-links: Ô£ö searchNativePages omits the taskId filter when not supplied (0.0854ms)
+@nessie/knowledge:test:document-links: Ô£ö query-time version gate withholds any page carrying an unreadable historical version (0.832ms)
+@nessie/knowledge:test:document-links: Ô£ö an autonomous reader receives only versions with no retained basis or private sources (0.1049ms)
+@nessie/knowledge:test:document-links: Ô£ö a denied viewer receives an impossible page predicate, including unrestricted versions (0.0563ms)
+@nessie/knowledge:test:document-links: Ô£ö version reader requires every retained basis and current source room, regardless of original author (0.5687ms)
+@nessie/knowledge:test:document-links: Ô£ö mergeVersionDisclosure keeps inherited lineage and deduplicates the unknown-author marker (0.4567ms)
+@nessie/knowledge:test:document-links: Ô£ö restore retains both the current private boundary and the restored version boundary (0.0978ms)
+@nessie/knowledge:test:document-links: Ô£ö persistVersionDisclosure rejects malformed private lineage before writing either table (0.4203ms)
+@nessie/knowledge:test:document-links: Ô£ö persistVersionDisclosure validates same-tenant channel and original author before idempotent writes (0.2317ms)
+@nessie/knowledge:test:document-links: Ôä╣ tests 30
+@nessie/knowledge:test:document-links: Ôä╣ suites 0
+@nessie/knowledge:test:document-links: Ôä╣ pass 30
+@nessie/knowledge:test:document-links: Ôä╣ fail 0
+@nessie/knowledge:test:document-links: Ôä╣ cancelled 0
+@nessie/knowledge:test:document-links: Ôä╣ skipped 0
+@nessie/knowledge:test:document-links: Ôä╣ todo 0
+@nessie/knowledge:test:document-links: Ôä╣ duration_ms 6350.7558
+@nessie/knowledge:test:menu-loading: cache bypass, force executing 0ca337c06b44b731
+@nessie/knowledge:test:menu-loading: 
+@nessie/knowledge:test:menu-loading: > @nessie/knowledge@0.0.0 test:menu-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\knowledge
+@nessie/knowledge:test:menu-loading: > node --test --test-concurrency=1 --import tsx test/native-root-db.test.ts test/page-summaries-db.test.ts
+@nessie/knowledge:test:menu-loading: 
+@nessie/knowledge:test:menu-loading: Ô£ö the root provisions every accessible projectÔÇÖs folder, once, and mirrors the project filters (799.6584ms)
+@nessie/knowledge:test:menu-loading: Ô£ö Finder summaries batch every historical source proof, preserve safe captions, and omit bodies (2344.2844ms)
+@nessie/knowledge:test:menu-loading: Ôä╣ {"pages":28,"revisions":197,"before":{"ms":269.1774999999998,"queries":123,"bytes":36065},"after":{"ms":45.831800000000385,"queries":16,"bytes":32907},"captionBodyRows":1,"captionBodyBytes":56}
+@nessie/knowledge:test:menu-loading: Ôä╣ {"largeSpacePages":284,"before":{"ms":355.71659999999974,"queries":1147},"after":{"ms":65.49039999999968,"queries":16},"captionBodyRows":0}
+@nessie/knowledge:test:menu-loading: Ôä╣ tests 2
+@nessie/knowledge:test:menu-loading: Ôä╣ suites 0
+@nessie/knowledge:test:menu-loading: Ôä╣ pass 2
+@nessie/knowledge:test:menu-loading: Ôä╣ fail 0
+@nessie/knowledge:test:menu-loading: Ôä╣ cancelled 0
+@nessie/knowledge:test:menu-loading: Ôä╣ skipped 0
+@nessie/knowledge:test:menu-loading: Ôä╣ todo 0
+@nessie/knowledge:test:menu-loading: Ôä╣ duration_ms 6522.7628
+@nessie/board-source-providers:build: cache miss, executing b8b5fa1cdddeb862
+@nessie/board-source-providers:build: 
+@nessie/board-source-providers:build: > @nessie/board-source-providers@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\board-source-providers
+@nessie/board-source-providers:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/board-source-providers:build: 
+@nessie/comms-providers:build: cache miss, executing c17d6e98a1466b83
+@nessie/comms-providers:build: 
+@nessie/comms-providers:build: > @nessie/comms-providers@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\comms-providers
+@nessie/comms-providers:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/comms-providers:build: 
+@nessie/team-admin:build: cache miss, executing 017ca28c55e3ef1b
+@nessie/team-admin:build: 
+@nessie/team-admin:build: > @nessie/team-admin@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\team-admin
+@nessie/team-admin:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/team-admin:build: 
+@nessie/team-admin:test:menu-loading: cache bypass, force executing 98dd294495da8add
+@nessie/team-admin:test:menu-loading: 
+@nessie/team-admin:test:menu-loading: > @nessie/team-admin@0.0.0 test:menu-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\team-admin
+@nessie/team-admin:test:menu-loading: > node --test --test-concurrency=1 --import tsx test/agent-conversations.test.ts test/agent-conversation-summary.test.ts
+@nessie/team-admin:test:menu-loading: 
+@nessie/team-admin:test:menu-loading: Ô£ö summary shares full reader ordering, cursor, unread and grouping without reading message/run content (9.8648ms)
+@nessie/team-admin:test:menu-loading: Ô£ö summary refuses an invisible ordinary agent before reading thread metadata or activity (0.2216ms)
+@nessie/team-admin:test:menu-loading: Ô£ö buildViewerThreadWhere inherits the room audience and excludes integrated conversations (1.4129ms)
+@nessie/team-admin:test:menu-loading: Ô£ö the agent list requires viewer access for owned, bound and updated conversations (0.3662ms)
+@nessie/team-admin:test:menu-loading: Ô£ö another person cannot be substituted into the presence clause (0.1771ms)
+@nessie/team-admin:test:menu-loading: Ô£ö a caller-supplied title wins, trimmed (0.0974ms)
+@nessie/team-admin:test:menu-loading: Ô£ö a title falls back to the first non-empty line of the opening message (0.1441ms)
+@nessie/team-admin:test:menu-loading: Ô£ö a derived title is bounded, with the elision visible (0.0638ms)
+@nessie/team-admin:test:menu-loading: Ô£ö a derived title keeps at most eight words, with the cut shown (0.0686ms)
+@nessie/team-admin:test:menu-loading: Ô£ö a typed title keeps every word the person chose (0.0526ms)
+@nessie/team-admin:test:menu-loading: Ô£ö the clip bounds a model title the same way, whitespace collapsed (0.1208ms)
+@nessie/team-admin:test:menu-loading: Ô£ö nothing to derive is null, and never the words a person may type (0.0994ms)
+@nessie/team-admin:test:menu-loading: Ôä╣ tests 12
+@nessie/team-admin:test:menu-loading: Ôä╣ suites 0
+@nessie/team-admin:test:menu-loading: Ôä╣ pass 12
+@nessie/team-admin:test:menu-loading: Ôä╣ fail 0
+@nessie/team-admin:test:menu-loading: Ôä╣ cancelled 0
+@nessie/team-admin:test:menu-loading: Ôä╣ skipped 0
+@nessie/team-admin:test:menu-loading: Ôä╣ todo 0
+@nessie/team-admin:test:menu-loading: Ôä╣ duration_ms 3935.5198
+@nessie/mcp-manage:build: cache miss, executing 6a63aaf1bc568c85
+@nessie/mcp-manage:build: 
+@nessie/mcp-manage:build: > @nessie/mcp-manage@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mcp-manage
+@nessie/mcp-manage:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mcp-manage:build: 
+@nessie/dashboard:build: cache miss, executing 55b1d6a8f3f90577
+@nessie/dashboard:build: 
+@nessie/dashboard:build: > @nessie/dashboard@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\dashboard
+@nessie/dashboard:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/dashboard:build: 
+@nessie/worker:build: cache miss, executing cdf584b2a70a0fba
+@nessie/worker:build: 
+@nessie/worker:build: > @nessie/worker@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\worker
+@nessie/worker:build: > node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/worker:build: 
+@nessie/worker:build: src/run/context-compaction.test.ts(42,37): error TS7006: Parameter 'tc' implicitly has an 'any' type.
+@nessie/worker:build: src/run/context-compaction.ts(11,8): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-assignment.ts(1,108): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-assignment.ts(51,31): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-assignment.ts(134,50): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-assignment.ts(135,53): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(1,32): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-controller.ts(12,8): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-controller.ts(63,11): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(63,60): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(89,66): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(126,42): error TS7006: Parameter 'message' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(181,52): error TS7006: Parameter 'existing' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(202,49): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(204,16): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(204,44): error TS7006: Parameter 'message' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(313,49): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(313,87): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(314,54): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(325,74): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(326,104): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(329,60): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(329,92): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(339,58): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(340,85): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(350,48): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(350,93): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(351,62): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(351,67): error TS7006: Parameter 'message' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(357,92): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-controller.ts(462,58): error TS7006: Parameter 'source' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-goal-archive.ts(1,31): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-policy-contract.ts(2,51): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-policy-evidence.ts(1,31): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-policy-experiment.ts(5,27): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-policy-store.ts(1,76): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-policy-training.ts(2,36): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-predecessor-admission.ts(2,35): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-source-authority.ts(2,31): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-source-dependencies.test.ts(3,58): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-source-dependencies.ts(1,50): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-source-receipt.ts(1,31): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-state-store.ts(6,53): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-state-store.ts(7,56): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-state-store.ts(82,60): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-state-store.ts(83,57): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-tool-evidence.ts(1,31): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-working-view.test.ts(3,77): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-working-view.test.ts(38,65): error TS7006: Parameter 'message' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-working-view.test.ts(41,42): error TS7006: Parameter 'item' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-working-view.ts(2,34): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/context-working-view.ts(46,69): error TS7006: Parameter 'message' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-working-view.ts(64,54): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-working-view.ts(65,14): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-working-view.ts(65,42): error TS7006: Parameter 'source' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/context-working-view.ts(90,43): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/inherited-context-evidence.ts(7,35): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/isolated-worker-context.ts(1,31): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/execute/isolated-worker-context.ts(32,60): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/isolated-worker-context.ts(39,46): error TS7006: Parameter 'block' implicitly has an 'any' type.
+@nessie/worker:build: src/run/execute/prompt-conversation.ts(3,31): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/pa-tools/knowledge-basis.ts(1,31): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: src/run/pa-tools/knowledge-email-reply-scope.ts(1,31): error TS2307: Cannot find module '@deep/agent' or its corresponding type declarations.
+@nessie/worker:build: ÔÇëELIFECYCLEÔÇë Command failed with exit code 2.
+ ERROR  @nessie/worker#build: command 
+(C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\worker) 
+C:\Users\ondre\AppData\Local\pnpm\.tools\pnpm\10.22.0\bin\pnpm.CMD run build exited (2)
+
+ Tasks:    39 successful, 40 total
+Cached:    4 cached, 40 total
+  Time:    7m6.833s 
+Failed:    @nessie/worker#build
+
+ ERROR  run failed: command  exited (2)

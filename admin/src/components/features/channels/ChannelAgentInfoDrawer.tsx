@@ -11,8 +11,8 @@ import type { PendingStreamMessage } from '../../../facades/threads/thinking'
 import { OversizePasteDialog } from '../../shared/OversizePasteDialog'
 import { Sheet } from '../../overlays/Sheet'
 import type { MentionEntity } from '../../shared/MentionInput'
-import { ChannelAgentGlyph } from './ChannelAgentGlyph'
-import { AgentAvailability } from '../agents/AgentAvailability'
+import { AgentAvatar } from '../../shared/AgentAvatar'
+import { AgentAvailability } from '../../shared/AgentAvailability'
 import { AgentModelChip } from '../model-tiers/AgentModelChip'
 import { ChannelComposer } from './ChannelComposer'
 import {
@@ -46,7 +46,8 @@ type ChannelAgentInfoDrawerProps = {
   meUserId: string
   mentionEntities: MentionEntity[]
   onClose: () => void
-  onOpenActivity: (agentId: string) => void
+  /** Absent where nothing opens an agent's activity (the family shell): no button. */
+  onOpenActivity?: (agentId: string) => void
   pendingMessages: PendingStreamMessage[]
   renderContent: (text: string) => ReactNode
   threadMessages: ThreadMessageRecord[]
@@ -136,6 +137,7 @@ export const ChannelAgentInfoDrawer = ({
     setOversizePaste,
     mentionRef,
     isSendPending,
+    hasUnresolvedAttempt,
     sendError,
     attachments,
     insertEmoji,
@@ -155,7 +157,6 @@ export const ChannelAgentInfoDrawer = ({
     activeThreadId: activeThreadId ?? undefined,
     currentUserId: meUserId,
     draftKey: channelComposerDraftKey(activeChannel?.id),
-    threadMessages,
   })
   const {
     addReaction,
@@ -252,7 +253,7 @@ export const ChannelAgentInfoDrawer = ({
         >
           <header className="flex items-start justify-between gap-3 border-b border-[color:var(--sep)] px-5 pb-4 pt-5">
             <div className="flex min-w-0 items-center gap-3">
-              <ChannelAgentGlyph agent={assistantAvatar} size="lg" token={token} />
+              <AgentAvatar agent={assistantAvatar} size="lg" token={token} />
               <div className="min-w-0">
                 <h2 className="truncate text-lg font-semibold text-[var(--tx)]">
                   {agent.displayName}
@@ -289,7 +290,7 @@ export const ChannelAgentInfoDrawer = ({
           <header className="flex-shrink-0 border-b border-[color:var(--sep)] px-5 pb-4 pt-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <ChannelAgentGlyph agent={agent} size="lg" token={token} />
+                <AgentAvatar agent={agent} size="lg" token={token} />
                 <div className="min-w-0">
                   <h2 className="truncate text-lg font-semibold text-[var(--tx)]">
                     {agent.name}
@@ -303,6 +304,8 @@ export const ChannelAgentInfoDrawer = ({
                       canRepair={agent.ownerUserId === meUserId && agent.systemManaged !== true}
                       localBindingId={agent.localInferenceBindingId}
                       provider={agent.provider}
+                      systemManaged={agent.systemManaged && activeChannel?.type === 'dm'
+                        && activeChannel.dmUserId === meUserId && !activeChannel.isGroupDm}
                     />
                   </div>
                   <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-semibold">
@@ -313,7 +316,10 @@ export const ChannelAgentInfoDrawer = ({
                     <span className="rounded bg-[var(--overlay-weak)] px-1.5 py-0.5 uppercase tracking-[0.16em] text-[color:var(--tx3)]">
                       {agent.status}
                     </span>
-                    <AgentModelChip agentId={agent.id} model={agent.model} provider={agent.provider} />
+                    <AgentModelChip agentId={agent.id} model={agent.model} modelTier={agent.modelTier}
+                      provider={agent.provider} thinking={agent.thinking}
+                      privateConversation={activeChannel?.type === 'dm' && activeChannel.dmUserId === meUserId
+                        && !activeChannel.isGroupDm} systemManaged={agent.systemManaged} />
                   </div>
                 </div>
               </div>
@@ -330,13 +336,15 @@ export const ChannelAgentInfoDrawer = ({
                 {agent.systemPrompt}
               </p>
             ) : null}
-            <button
-              className="admin-button admin-button-secondary admin-button-compact mt-4 h-8"
-              onClick={() => onOpenActivity(agent.id)}
-              type="button"
-            >
-              {t('agentInfo.openActivity')}
-            </button>
+            {onOpenActivity ? (
+              <button
+                className="admin-button admin-button-secondary admin-button-compact mt-4 h-8"
+                onClick={() => onOpenActivity(agent.id)}
+                type="button"
+              >
+                {t('agentInfo.openActivity')}
+              </button>
+            ) : null}
           </header>
 
           <div
@@ -345,7 +353,7 @@ export const ChannelAgentInfoDrawer = ({
             ref={drawerScroll.containerRef}
           >
             <div ref={drawerScroll.contentRef}>
-              <ChannelMessageFeed
+              <ChannelMessageFeed scopeKey={agent.id}
                 channelId={activeChannel.id}
                 agentById={agentMap}
                 agentMap={agentMap}
@@ -376,9 +384,10 @@ export const ChannelAgentInfoDrawer = ({
             </div>
           </div>
 
-          <ChannelComposer
+          <ChannelComposer canSetGoal
             attachments={attachments}
             isSendPending={isSendPending}
+            hasUnresolvedAttempt={hasUnresolvedAttempt}
             sendError={sendError}
             mentionEntities={mentionEntities}
             mentionRef={mentionRef}

@@ -8,20 +8,26 @@ export {
 } from './readiness.js'
 
 export {
-  MAX_LOCAL_PART_LENGTH,
-  MIN_LOCAL_PART_LENGTH,
-  RESERVED_LOCAL_PARTS,
   addressDomain,
-  buildAddress,
-  localPartRejectionMessage,
   normalizeAddress,
   normalizeOutboundAddress,
   normalizeMessageId,
   parseReferences,
-  suggestLocalParts,
-  validateLocalPart,
-  type LocalPartRejection,
 } from './address.js'
+
+export {
+  AGENT_MAIL_SUBDOMAIN,
+  INBOUND_MAILBOX_HOURLY_HARD_CAP,
+  INBOUND_MAILBOX_HOURLY_LIMIT,
+  INBOUND_SENDER_HOURLY_LIMIT,
+  READABLE_EMAIL_FOLDERS,
+  agentMailAddress,
+  agentMailDomain,
+  normalizeSenderRule,
+  senderMatchesAnyRule,
+  senderMatchesRule,
+  senderRuleCandidates,
+} from './agent-address.js'
 
 export {
   classifyInboundEmail,
@@ -34,8 +40,13 @@ export {
 
 export {
   buildSnippet,
+  decodeHtmlEntities,
+  emailPlainText,
   htmlToText,
+  looksLikeEmailHtml,
   sanitizeEmailHtml,
+  sanitizeComposedEmailHtml,
+  type SanitizeEmailHtmlOptions,
   type SanitizeResult,
 } from './sanitize-html.js'
 
@@ -58,11 +69,14 @@ export {
   type SesNotification,
 } from './ses-events.js'
 
+export { confirmAgentMailSubscription } from './subscription.js'
+
 export {
   buildOutboundMime,
   parseInboundEmail,
   replySubject,
   type OutboundAttachment,
+  type OutboundInlineImage,
   type OutboundEmail,
   type ParsedAttachment,
   type ParsedEmail,
@@ -91,29 +105,44 @@ export {
   type MailSecurity,
 } from './dial.js'
 
-export { MailWire, MailWireError, type MailWireOptions } from './wire.js'
+export { MailReadAbortedError, MailWire, MailWireError, type MailWireOptions } from './wire.js'
+export { watchMailboxChanges, readMailboxStatus, type MailboxStatus } from './mailbox-events.js'
 
 export { ImapError, ImapSession, parseThreadReferenceSets, type ImapPart } from './imap.js'
+export { readMailboxMessageParts, type MailboxMessagePart } from './mailbox-message-parts.js'
+export { parseMailboxThreadToken } from './mailbox-thread-token.js'
+export type { MailboxUidRange } from './mailbox-mail-window.js'
 
 export {
   SmtpError,
   closeSmtpSession,
+  deliverOverSmtp,
   openSmtpSession,
   runSmtpHandshake,
   sendOverSmtp,
+  type SmtpDelivery,
+  type SmtpDeliveryOptions,
   type SmtpSession,
+  type SmtpStage,
 } from './smtp.js'
+export { classifySmtpRefusal, statusNamesDeadAddress, type SmtpRefusal } from './smtp-refusal.js'
+export { parseDeliveryReport, type DeliveryReport } from './delivery-report.js'
 
 export {
   readMailboxMessage,
+  readSelectedMailboxMessage,
   readMailboxMailConversation,
   listMailboxMailThreads,
+  mailboxSendSessionOver,
   mailboxThreadToken,
+  openMailboxSendSession,
   searchMailbox,
   sendFromMailbox,
   testMailboxConnection,
   type MailboxClientOptions,
+  type MailboxDelivery,
   type MailboxEndpoints,
+  type MailboxSendSession,
   type MailboxMessage,
   type MailboxMailConversation,
   type MailboxMailThreadPage,
@@ -174,3 +203,22 @@ export {
   providerForMx,
   type MailboxProviderRegistryEntry,
 } from './provider-registry.js'
+
+export * from './mail-processing.js'
+export { readMailboxArrivalHeaders, readSelectedMailboxArrivalHeaders } from './mailbox-arrival-headers.js'
+export {
+  listMailboxFolders,
+  listNormalizedMailboxFolders,
+  normalizedMailboxFoldersFromSession,
+} from './mailbox-folders.js'
+export { isCalendarPart, MAX_CALENDAR_BYTES, parseCalendarInvite } from './ics.js'
+export {
+  MailboxOrganiseError,
+  organiseMailboxThreads,
+  organiseSelectedMailboxThreads,
+  type MailboxOrganiseAdmission,
+  type MailboxOrganiseInput,
+  type MailboxOrganiseResult,
+} from './mailbox-organise.js'
+export { markMailboxMessagesRead, markSelectedMailboxMessagesRead, validateMailboxMarkReadInput,
+  type MailboxMarkReadInput } from './mailbox-disposition.js'

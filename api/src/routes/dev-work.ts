@@ -1,0 +1,69 @@
+import { routeParams } from '../lib/request-input.js'
+import { selectedTeamIdOf } from '@nessie/db'
+import { createMcpSecretResolver, DevT3Error, devT3Connection, linkedThreadLog } from '@nessie/mcp-manage'
+import { DevWorkListQuerySchema, DevWorkListSchema, DevWorkDetailSchema, DevSessionLogQuerySchema,
+  DevSessionLogSchema } from '@nessie/schemas'
+import { isUuid } from '@nessie/team-admin'
+import type { FastifyInstance } from 'fastify'
+import { createApiResponse, sendApiError } from '../lib/api.js'
+import { readDevWork, readDevDetail } from '../services/dev-work.js'
+import { getTask } from '../services/tasks.js'
+import type { RouteDeps } from './types.js'
+
+export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
+  const { requireActorContext, requireUserActor, prisma, taskVisibilityFor } = deps
+  const resolver = createMcpSecretResolver(prisma, deps.encryptionKeyRing)
+  app.get('/api/v1/executors/dev/work', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const query = DevWorkListQuerySchema.safeParse(request.query)
+    if (!query.success) return sendApiError(reply, 400, 'INVALID_INPUT', 'Invalid work query.')
+    try {
+      return createApiResponse(DevWorkListSchema.parse(await readDevWork(prisma, resolver, actor,
+        await taskVisibilityFor(actor), query.data)))
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error
+      return sendApiError(reply, 400, 'INVALID_INPUT', 'Invalid work cursor.')
+    }
+  })
+  app.get('/api/v1/executors/dev/work/:taskId', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const { taskId } = routeParams(request.params, 'taskId')
+    const detail = isUuid(taskId) && await readDevDetail(prisma, resolver, actor,
+      await taskVisibilityFor(actor), taskId)
+    if (!detail) return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket work not found.')
+    return createApiResponse(DevWorkDetailSchema.parse(detail))
+  })
+  app.get('/api/v1/executors/dev/sessions/:sessionId/log', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const { sessionId } = routeParams(request.params, 'sessionId')
+    const query = DevSessionLogQuerySchema.safeParse(request.query)
+    if (!query.success) return sendApiError(reply, 400, 'INVALID_INPUT', 'Invalid log query.')
+    const organizationId = actor.tenant.organizationId
+    const teamId = selectedTeamIdOf(actor.tenant)
+    const link = isUuid(sessionId) ? await prisma.devThreadLink.findFirst({ where: { id: sessionId,
+      organizationId, teamId } }) : null
+    if (!link || !await getTask(prisma, link.taskId, organizationId, await taskVisibilityFor(actor),
+      actor.actor.actorId, actor.actionContext.uoaIdentity, deps.personDisplays)) {
+      return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket session not found.')
+    }
+    if (!link.threadId) return sendApiError(reply, 409, 'SESSION_STARTING',
+      'The thread launch is waiting for confirmation.')
+    const env = await prisma.devEnvironment.findFirstOrThrow({ where: { id: link.environmentId,
+      organizationId, teamId } })
+    if (!env.instanceId) return sendApiError(reply, 410, 'ENVIRONMENT_REMOVED', 'This environment was disconnected.')
+    try {
+      const machine = env.machineId ? await prisma.executor.findFirst({ where: { id: env.machineId, organizationId },
+        select: { id: true, label: true } }) : null
+      const { client } = await devT3Connection(prisma, resolver, organizationId, env.instanceId, null)
+      return createApiResponse(DevSessionLogSchema.parse(await linkedThreadLog(prisma, client, link,
+        query.data, machine)))
+    } catch (error) {
+      if (error instanceof RangeError) return sendApiError(reply, 400, 'INVALID_INPUT', 'Invalid log cursor.')
+      if (!(error instanceof DevT3Error)) throw error
+      return sendApiError(reply, 502, error.state, error.message)
+    }
+  })
+}

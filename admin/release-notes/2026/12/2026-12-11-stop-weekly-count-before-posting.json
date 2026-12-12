@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Stop a weekly calendar count before it posts",
+  "changes": ["Turning off a weekly calendar count can stop a count that Nessie is already preparing. If the change takes effect before posting, that count is skipped. Counts already in the channel stay there."]
+}

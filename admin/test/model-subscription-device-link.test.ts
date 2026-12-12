@@ -88,7 +88,7 @@ const mount = async ({ pollStatuses = [] }: { pollStatuses?: unknown[] } = {}) =
   globalThis.fetch = async (input, init) => {
     const path = typeof input === 'string' ? input : (input as Request).url
     calls.push(`${init?.method ?? 'GET'} ${path}`)
-    if (path === '/api/v1/inference/subscriptions/device/start') {
+    if (path === '/api/v1/inference/model-subscriptions/device/start') {
       return jsonResponse({
         expiresAt: '2026-09-05T12:15:00.000Z',
         // The dialog floors this at 2s, whatever the provider asks for.
@@ -98,13 +98,13 @@ const mount = async ({ pollStatuses = [] }: { pollStatuses?: unknown[] } = {}) =
         verificationUri: 'https://auth.openai.com/codex/device',
       })
     }
-    if (path === '/api/v1/inference/subscriptions/device/poll') {
+    if (path === '/api/v1/inference/model-subscriptions/device/poll') {
       return jsonResponse(remainingPolls.shift() ?? { intervalMs: 5_000, status: 'pending' })
     }
-    if (path === '/api/v1/inference/subscriptions/device/confirm') {
+    if (path === '/api/v1/inference/model-subscriptions/device/confirm') {
       return jsonResponse({ subscriptionId: 'sub-1' })
     }
-    if (path === '/api/v1/inference/subscriptions/device/cancel') return jsonResponse({ ok: true })
+    if (path === '/api/v1/inference/model-subscriptions/device/cancel') return jsonResponse({ ok: true })
     return new Response('unexpected request', { status: 500 })
   }
 
@@ -167,11 +167,11 @@ test('the sign-in code is shown, and the flow is not cancelled while the dialog 
   const view = await mount()
   try {
     assert.match(view.text(), /HJKL-9021/)
-    assert.equal(view.countOf('POST /api/v1/inference/subscriptions/device/start'), 1)
+    assert.equal(view.countOf('POST /api/v1/inference/model-subscriptions/device/start'), 1)
     // The abandon-on-unmount cleanup must not run while the dialog is open:
     // cancelling here tombstones the credential the person is still signing in
     // for, and re-running it every render is the crash.
-    assert.equal(view.countOf('POST /api/v1/inference/subscriptions/device/cancel'), 0)
+    assert.equal(view.countOf('POST /api/v1/inference/model-subscriptions/device/cancel'), 0)
   } finally {
     await view.dispose()
   }
@@ -209,7 +209,7 @@ test('a phone opens the provider page through the native authorization bridge', 
 test('abandoning the dialog cancels the parked flow exactly once', async () => {
   const view = await mount()
   await view.dispose()
-  assert.equal(view.countOf('POST /api/v1/inference/subscriptions/device/cancel'), 1)
+  assert.equal(view.countOf('POST /api/v1/inference/model-subscriptions/device/cancel'), 1)
 })
 
 test('polling carries the flow to the confirmation step, which links without cancelling', async () => {
@@ -222,17 +222,17 @@ test('polling carries the flow to the confirmation step, which links without can
   })
   try {
     await view.waitForPoll()
-    assert.equal(view.countOf('POST /api/v1/inference/subscriptions/device/poll'), 1)
+    assert.equal(view.countOf('POST /api/v1/inference/model-subscriptions/device/poll'), 1)
     // The account that arrived is named before anything is attached: the
     // defence against somebody else's account riding in on this code.
     assert.match(view.text(), /Signed in as/)
     assert.match(view.text(), /ondrej@example\.test/)
 
     await view.click('Yes, connect it')
-    assert.equal(view.countOf('POST /api/v1/inference/subscriptions/device/confirm'), 1)
+    assert.equal(view.countOf('POST /api/v1/inference/model-subscriptions/device/confirm'), 1)
   } finally {
     await view.dispose()
   }
   // A confirmed link is not an abandoned one.
-  assert.equal(view.countOf('POST /api/v1/inference/subscriptions/device/cancel'), 0)
+  assert.equal(view.countOf('POST /api/v1/inference/model-subscriptions/device/cancel'), 0)
 })

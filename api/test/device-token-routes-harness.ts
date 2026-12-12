@@ -4,7 +4,7 @@ import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerDeviceRoutes } from '../src/sections/messaging/routes/devices.js'
+import { registerDeviceRoutes } from '../src/routes/devices.js'
 
 export const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -135,11 +135,9 @@ export const makeApp = (
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerDeviceRoutes(scoped, {
-      prisma,
-      requireActorContext: () => actorContextFor(userId, activeOrganizationId, pushRegistrationVersion),
-    } as unknown as Parameters<typeof registerDeviceRoutes>[1])
-  }, { prefix: '/api/v1/messaging' })
+  registerDeviceRoutes(app, {
+    prisma,
+    requireActorContext: () => actorContextFor(userId, activeOrganizationId, pushRegistrationVersion),
+  } as unknown as Parameters<typeof registerDeviceRoutes>[1])
   return { app, rows }
 }

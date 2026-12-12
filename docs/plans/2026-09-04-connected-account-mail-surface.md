@@ -83,27 +83,59 @@ opaque account id; no route guesses a provider from the id.
 
 ### Account chooser
 
-Every entitled mail account is one row with provider, human label/address,
-personal/shared scope, health, and the actions it actually supports. Personal
+Every entitled mail account is one row with its service's mark, human
+label/address, personal/shared scope, health, and the actions it actually
+supports. Personal
 SMTP/IMAP accounts are visible only to their owner. A shared mailbox is visible
 to members of its team, with management remaining owner/admin-only on its
 settings home. Gmail is visible only to the connection owner. Capability and
 health failures are visible in place with a link back to the appropriate
 connection settings.
 
+**As built (2026-10-11).** The mark is `MailProviderMark`: Gmail's four-colour
+M (the drawing the Google permission list uses) for a Gmail connection or a
+gmail.com address, and Outlook, Yahoo or iCloud by the address's domain, with a
+plain envelope for anything else. A readable account's row is one link to its
+mail; one that cannot be read names why where the chevron would be — Signed
+out, Switched off, No permission to read — with **Reconnect** or **Check
+mailbox settings**. The page's **Connect a mailbox** — in its
+header, and as the first step of its first-time empty state — and the plus
+beside Clients › Mailboxes open one `ConnectMailboxDialog`: **Gmail** shows
+`GoogleConnect`, **Other email address** hands over to the address-first
+`MailboxConnectionForm`, which replaces the chooser rather than stacking on it.
+
 ### Thread list
 
-The fixed-height mail workspace owns its scrollers. The list has:
+The fixed-height mail workspace owns its scrollers. As in the Clients Inbox,
+the list and the reader run edge to edge with a rule between them, and the
+list's one header carries the mailbox's mark and name (the shared header does
+on a phone), Refresh and **New email**, then search and the `All` / `Unread`
+filter. The list header sits in a container query, so the narrow list a tablet
+leaves wraps its controls rather than clipping them. The list has:
 
-- account switcher and search;
+- search sent on Enter, cleared with Escape or its X; there is no account
+  switcher — Clients › Mailboxes lists each mailbox;
 - `All` / `Unread` filters through the shared `TabBar`;
-- sender, subject, provider snippet when available, latest timestamp, unread
-  emphasis, attachment marker, and message count;
-- one selected-row treatment and an explicit empty/error/loading state;
-- provider-backed cursor paging under one shared contract, with the standard
-  10/25/50/100 size choices, previous/next controls, and an estimate only when
-  the provider supplies one. Gmail never pretends its estimate is an exact
-  result count.
+- sender's name, latest timestamp, subject, provider snippet when available,
+  unread dot and weight (and the word for assistive tech), attachment marker,
+  and the message count in brackets beside the sender when there is more than
+  one; the reader shows each sender's name with the address beside it in a
+  quieter voice, and Reply as a button under each message;
+- one selected-row treatment and an explicit empty/error/loading state: an
+  empty list says whether the mailbox, the unread view or the search is empty;
+- provider-backed cursor paging at a fixed 25 threads, with previous/next
+  controls only while there is another page. Gmail's result estimate is not
+  shown: beside a working Next it read as a contradiction. A provider-paged
+  feed has no total to page against, so it carries no page-size picker and is
+  not a `PaginationFooter` list.
+
+The reader shows **Select an email to read it.** only beside a list that loaded
+with one to select. While the mailbox cannot be read — its account needs
+reconnecting, is switched off or lacks the read permission, or its thread list
+failed to load — the reader's lane (the list's, on a phone) states the reason
+with its fix, **Try again** beside **Check mailbox settings** for a failed load,
+and **New email** is not offered. A failed load re-reads the account, because
+the server marks an expired sign-in on that read; the page then says Reconnect.
 
 Gmail's provider thread id is the thread identity. SMTP/IMAP threading is
 structural: `Message-ID`, `In-Reply-To`, and `References` form a conversation;

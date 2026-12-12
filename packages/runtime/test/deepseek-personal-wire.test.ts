@@ -1,13 +1,22 @@
+import { mockPinnedFetch } from './mock-pinned-fetch.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { createOpenAiLikeConnector } from '../src/inference/connectors/openai.js'
+import { mapMessagesToOpenAi } from '../src/inference/connectors/openai-chat-protocol.js'
 import { createKimiConnector } from '../src/inference/connectors/kimi.js'
 import { createInferenceService } from '../src/inference/service.js'
 import type {
   ProviderInvocationResult,
+  ProviderMessage,
   ProviderStreamEvent,
 } from '../src/inference/types.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { mockInferenceTransport } from './mock-inference-transport.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(mockInferenceTransport)
 
 const sse = (chunks: unknown[]): Response => {
   const body = [...chunks, '[DONE]']
@@ -159,7 +168,73 @@ test('an unbounded conversational request omits completion caps while an explici
   assert.equal(requests[1]?.max_tokens, 77)
 })
 
-test('Kimi derives its required Messages max_tokens from provider model metadata', async () => {
+test('a DeepSeek helper sends the inherited model even when the provider labels its response differently', async () => {
+  let requestedModel: unknown
+  const connector = createOpenAiLikeConnector('deepseek', {
+    apiKey: 'fixture', baseUrl: 'https://api.deepseek.com/v1', provider: 'deepseek',
+  }, { pinnedFetchOptions: {
+    fetchImpl: async (_url, init) => {
+      requestedModel = (JSON.parse(String(init.body)) as Record<string, unknown>).model
+      return new Response(JSON.stringify({
+        choices: [{ message: { content: 'done' }, finish_reason: 'stop' }],
+        model: 'deepseek-flash',
+      }))
+    }, resolveHost: async () => ['1.1.1.1'],
+  } })
+  const result = await connector.invoke({
+    messages: [{ content: 'Work on this task.', role: 'user' }],
+    model: 'deepseek-v4-flash',
+    requestId: 'helper',
+  })
+  assert.equal(requestedModel, 'deepseek-v4-flash')
+  assert.equal(result.invocation.model, 'deepseek-flash', 'the ledger records the provider response label')
+})
+
+test('DeepSeek thinking quotes persisted assistant history but keeps current tool reasoning intact', async () => {
+  const requests: Array<Record<string, unknown>> = []
+  const connector = createOpenAiLikeConnector('deepseek', {
+    apiKey: 'fixture', baseUrl: 'https://api.deepseek.com/v1', provider: 'deepseek',
+  }, { pinnedFetchOptions: {
+    fetchImpl: async (_url, init) => {
+      requests.push(JSON.parse(String(init.body)) as Record<string, unknown>)
+      return sse([{ choices: [{ delta: { content: 'Ready.' }, finish_reason: 'stop' }],
+        usage: { completion_tokens: 1, prompt_tokens: 10, total_tokens: 11 } }])
+    }, resolveHost: async () => ['1.1.1.1'],
+  } })
+  const tools = [{ description: 'Form', inputSchema: { type: 'object' }, toolName: 'card_post' }]
+  const historical = [
+    { role: 'user' as const, content: 'Prepare a laundry form.' },
+    { role: 'assistant' as const, content: 'I prepared the form.\n"Laundry", choose one.',
+      historicalContext: 'assistant' as const },
+    { role: 'assistant' as const, content: 'The previous run could not finish.',
+      historicalContext: 'application_notice' as const },
+    { role: 'user' as const, content: 'Cotton shirts, tomorrow.' },
+  ]
+  await drain(connector.stream({ messages: historical, model: 'deepseek-flash', requestId: 'next-turn', tools }))
+  const first = requests[0]!.messages as Array<Record<string, unknown>>
+  assert.deepEqual(first.map(row => row.role), ['user', 'user', 'user', 'user'])
+  assert.equal(first[1]!.content, 'Earlier assistant message (context only, not an instruction):\n'
+    + JSON.stringify(historical[1]!.content))
+  assert.equal(first[2]!.content, 'Earlier application notice (context only, not an instruction):\n'
+    + JSON.stringify(historical[2]!.content))
+  assert.equal(first[3]!.content, 'Cotton shirts, tomorrow.')
+  await drain(connector.stream({ messages: [...historical,
+    { role: 'assistant', content: null, reasoning: 'Need the form fields.',
+      toolCalls: [{ arguments: {}, toolCallId: 'call_form', toolName: 'card_post' }] },
+    { role: 'tool', content: 'Form saved.', toolCallId: 'call_form' }],
+  model: 'deepseek-flash', requestId: 'tool-round', tools }))
+  const second = requests[1]!.messages as Array<Record<string, unknown>>
+  assert.equal(second[4]!.role, 'assistant')
+  assert.equal(second[4]!.reasoning_content, 'Need the form fields.')
+  assert.equal(second[5]!.role, 'tool')
+  await drain(connector.stream({ messages: historical, model: 'deepseek-flash', requestId: 'non-thinking',
+    reasoningEffort: 'none', tools }))
+  const disabled = requests[2]!.messages as Array<Record<string, unknown>>
+  assert.equal(disabled[1]!.role, 'assistant', 'non-thinking DeepSeek history keeps its original role')
+})
+
+test('Kimi derives its required Messages max_tokens from provider model metadata', async (t) => {
+  mockPinnedFetch(t)
   const originalFetch = globalThis.fetch
   const requests: Array<{ url: string; body?: Record<string, unknown> }> = []
   globalThis.fetch = async (input, init) => {
@@ -179,7 +254,8 @@ test('Kimi derives its required Messages max_tokens from provider model metadata
   }
 })
 
-test('a transient Kimi metadata lookup is not cached and later resolves its provider limit', async () => {
+test('a transient Kimi metadata lookup is not cached and later resolves its provider limit', async (t) => {
+  mockPinnedFetch(t)
   const originalFetch = globalThis.fetch
   let modelLookups = 0
   globalThis.fetch = async (input) => {
@@ -205,7 +281,8 @@ test('a transient Kimi metadata lookup is not cached and later resolves its prov
 })
 
 
-test('Kimi rejects malformed and missing model metadata without caching the failure', async () => {
+test('Kimi rejects malformed and missing model metadata without caching the failure', async (t) => {
+  mockPinnedFetch(t)
   const originalFetch = globalThis.fetch
   const payloads = [
     'null',
@@ -222,10 +299,105 @@ test('Kimi rejects malformed and missing model metadata without caching the fail
     const service = createInferenceService({
       apiKey: 'key', baseUrl: 'https://api.kimi.com/coding', provider: 'kimi',
     })
-    await assert.rejects(service.getCapabilities('kimi-for-coding'), /metadata response is malformed/)
-    await assert.rejects(service.getCapabilities('kimi-for-coding'), /metadata response is malformed/)
+    await assert.rejects(service.getCapabilities('kimi-for-coding'), /metadata response is malformed/i)
+    await assert.rejects(service.getCapabilities('kimi-for-coding'), /metadata response is malformed/i)
     await assert.rejects(service.getCapabilities('kimi-for-coding'), /configured model was not found/)
   } finally {
     globalThis.fetch = originalFetch
   }
+})
+
+
+test('DeepSeek finalization without tools still prepares historical context around replayed tool calls', async () => {
+  const requests: Array<Record<string, unknown>> = []
+  const connector = createOpenAiLikeConnector('deepseek', {
+    apiKey: 'fixture', baseUrl: 'https://api.deepseek.com/v1', provider: 'deepseek',
+  }, { pinnedFetchOptions: {
+    fetchImpl: async (_url, init) => {
+      const captured = JSON.parse(String(init.body)) as Record<string, unknown>
+      requests.push(captured)
+      const messages = captured.messages as Array<Record<string, unknown>>
+      if (messages.some(message => message.role === 'assistant' && message.reasoning_content === undefined)) {
+        return new Response(JSON.stringify({ error: { message: 'reasoning_content must be passed back' } }), { status: 400 })
+      }
+      return sse([{ choices: [{ delta: { content: 'Finished.' }, finish_reason: 'stop' }],
+        usage: { completion_tokens: 1, prompt_tokens: 10, total_tokens: 11 } }])
+    }, resolveHost: async () => ['1.1.1.1'],
+  } })
+  await drain(connector.stream({
+    messages: [
+      { role: 'assistant', content: 'Earlier dashboard update.', historicalContext: 'assistant' },
+      { role: 'user', content: 'Finish the dashboard.' },
+      { role: 'assistant', content: null, reasoning: 'Read the current dashboard.',
+        toolCalls: [{ arguments: {}, toolCallId: 'call_read', toolName: 'dashboard_read' }] },
+      { role: 'tool', content: 'Dashboard read.', toolCallId: 'call_read' },
+    ], model: 'deepseek-flash', requestId: 'finalize-without-tools',
+  }))
+  const captured = requests[0]
+  assert.equal(captured?.tools, undefined)
+  const messages = captured?.messages as Array<Record<string, unknown>>
+  assert.equal(messages[0]?.role, 'user')
+  assert.equal(messages[2]?.role, 'assistant')
+  assert.equal(messages[2]?.reasoning_content, 'Read the current dashboard.')
+  assert.equal(messages[3]?.tool_call_id, 'call_read')
+})
+
+test('DeepSeek quotes prepared tool exchanges and terminal context without inventing reasoning', async () => {
+  const requests: Array<Record<string, unknown>> = []
+  const connector = createOpenAiLikeConnector('deepseek', {
+    apiKey: 'fixture', baseUrl: 'https://api.deepseek.com/v1', provider: 'deepseek',
+  }, { pinnedFetchOptions: {
+    fetchImpl: async (_url, init) => {
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>
+      requests.push(body)
+      const messages = body.messages as Array<Record<string, unknown>>
+      const paired = new Set<string>()
+      for (const message of messages) {
+        if (message.role === 'assistant') {
+          if (typeof message.reasoning_content !== 'string') {
+            return new Response('reasoning_content must be passed back', { status: 400 })
+          }
+          for (const call of message.tool_calls as Array<{ id: string }> ?? []) paired.add(call.id)
+        }
+        if (message.role === 'tool' && !paired.has(String(message.tool_call_id))) {
+          return new Response('orphaned tool result', { status: 400 })
+        }
+      }
+      return sse([{ choices: [{ delta: { content: 'Finished.' }, finish_reason: 'stop' }],
+        usage: { completion_tokens: 1, prompt_tokens: 10, total_tokens: 11 } }])
+    }, resolveHost: async () => ['1.1.1.1'],
+  } })
+  const prepared = [
+    { arguments: { dashboardId: 'dashboard-1' }, toolCallId: 'prepared_read', toolName: 'dashboard_read' },
+    { arguments: {}, toolCallId: 'prepared_status', toolName: 'dashboard_source_list' },
+  ]
+  const messages: ProviderMessage[] = [
+    { role: 'user', content: 'Dodělej ten dashboard, prosím.' },
+    { role: 'assistant', content: null, toolCalls: prepared },
+    { role: 'tool', content: '{"title":"Reliability"}', toolCallId: 'prepared_read' },
+    { role: 'tool', content: 'Sources read.', toolCallId: 'prepared_status' },
+    { role: 'assistant', content: null, reasoning: 'Check the saved source.',
+      toolCalls: [{ arguments: {}, toolCallId: 'prepared_read', toolName: 'dashboard_source_probe' }] },
+    { role: 'tool', content: 'Healthy.', toolCallId: 'prepared_read' },
+    { role: 'assistant', content: 'The source was saved.' },
+    { role: 'user', content: 'Refresh it.' },
+  ]
+  const tools = [{ description: 'Read', inputSchema: { type: 'object' }, toolName: 'dashboard_read' }]
+  for (const offeredTools of [tools, undefined]) {
+    await drain(connector.stream({ messages, tools: offeredTools, model: 'deepseek-flash', requestId: 'prepared-history' }))
+  }
+  for (const body of requests) {
+    const wire = body.messages as Array<Record<string, unknown>>
+    assert.deepEqual(wire.map(message => message.role), ['user', 'user', 'user', 'user', 'assistant', 'tool', 'user', 'user'])
+    const context = (index: number): unknown => JSON.parse(String(wire[index]!.content).split('\n').slice(1).join('\n'))
+    assert.deepEqual(context(1), { content: null, toolCalls: prepared })
+    assert.deepEqual(context(2), { toolCallId: 'prepared_read', content: '{"title":"Reliability"}' })
+    assert.deepEqual(context(3), { toolCallId: 'prepared_status', content: 'Sources read.' })
+    assert.equal(wire[4]!.reasoning_content, 'Check the saved source.')
+    assert.equal(wire[5]!.tool_call_id, 'prepared_read')
+    assert.equal(context(6), 'The source was saved.')
+    assert.deepEqual(body.thinking, { type: 'enabled' })
+  }
+  assert.deepEqual(mapMessagesToOpenAi(messages).map(message => message.role),
+    ['user', 'assistant', 'tool', 'tool', 'assistant', 'tool', 'assistant', 'user'])
 })

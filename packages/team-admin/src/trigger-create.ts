@@ -1,7 +1,14 @@
+import { verifyTriggerLaunchOrigin } from './trigger-origin-authority.js'
+import { validateSentryWebhookSettings } from './sentry-webhook-settings.js'
+import { captureBoardResearchAuthorization } from './board-research-authority.js'
+import { enqueueBoardResearchDispatch } from './board-research-dispatch-job.js'
+import { preparePrivateTicketOwnerGrantFromActor, type PrivateTicketOwnerGrant } from '@nessie/runtime'
+import { agentTodoScopeWhere, hasPersonalAgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   isInternalEventTriggerConfig,
   ScheduledTriggerLaunchOriginSchema,
+  type AuthorizedActionContext,
   type AgentTriggerRecord,
   type AgentTriggerType,
   type ScheduledTriggerLaunchOrigin,
@@ -17,6 +24,7 @@ import {
   TRIGGER_ADMIN_AUDIENCE,
 } from './trigger-core.js'
 import { stripServerOwnedTriggerConfig } from './trigger-config-identity.js'
+import { approvesAsCarriedPerson, stampCarriedAuthority } from './trigger-carried-authority.js'
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 import { DOCUMENT_TRIGGER_NEEDS_A_PERSON, resolveDocumentChangedTrigger } from './trigger-document-config.js'
 import { createInternalEventTrigger } from './trigger-internal-event-write.js'
@@ -24,6 +32,7 @@ import { resolveTicketChangedTrigger } from './trigger-ticket-config.js'
 import { unreleasedTriggerTypeRefusal } from './trigger-type-availability.js'
 import { acquireAgentTodoAgentLock } from './agent-todo-lock.js'
 import { isOwnPersonalAssistantChannel, personalAssistantTriggerTypeRefusal } from './personal-assistant-triggers.js'
+import { resolveTriggerVisibility, type TriggerVisibility } from './trigger-visibility.js'
 
 /**
  * The config JSON is otherwise open-ended. This named check is the one place
@@ -38,15 +47,24 @@ export const validateTodoTemplateTriggerConfig = async (
   if (todoTemplateId === undefined) return true
   if (typeof todoTemplateId !== 'string') return false
   const agent = await prisma.agent.findUnique({
-    select: { organizationId: true, todosEnabled: true },
+    select: { organizationId: true, todosEnabled: true, agentKind: true, systemSlug: true, teamId: true },
     where: { id: agentId },
   })
   if (!agent?.todosEnabled || !agent.organizationId) return false
+  // Config identity was normalized by the write boundary, never by the model.
+  const origin = ScheduledTriggerLaunchOriginSchema.safeParse(config['launchOrigin'])
+  const principalUserId = hasPersonalAgentTodoScope(agent)
+    ? origin.success ? origin.data.userId : null : null
+  if (hasPersonalAgentTodoScope(agent) && !principalUserId) return false
+  // The template is the trigger's team's: the team it was set up in, else the agent's.
+  const teamId = origin.success ? origin.data.teamId : agent.teamId
+  if (!teamId) return false
   return Boolean(await prisma.agentTodoTemplate.findFirst({
     select: { id: true },
     where: {
       agentId,
       id: todoTemplateId,
+      ...agentTodoScopeWhere({ principalUserId, teamId }),
       organizationId: agent.organizationId,
       status: 'active',
     },
@@ -58,6 +76,7 @@ export const PERSONAL_ASSISTANT_INTERNAL_EVENT_REFUSAL =
   'the Personal Assistant\'s triggers act for its person; an internal event wakes an ordinary agent as itself'
 
 type CreateAgentTriggerInput = {
+  webhookSigningSecret?: string
   config?: Record<string, unknown>
   description?: string
   enabled?: boolean
@@ -66,10 +85,12 @@ type CreateAgentTriggerInput = {
   targetChannelId?: string
   targetThreadId?: string
   type: AgentTriggerType
+  /** Private or team-wide, where the person chooses (`resolveTriggerVisibility`). */
+  visibility?: TriggerVisibility
 }
 
 /**
- * Create a trigger on an agent. Shared by `POST /api/agents/:agentId/triggers`
+ * Create a trigger on an agent. Shared by `POST /api/v1/workflows/agents/:agentId/triggers`
  * and the personal assistant's `agent_trigger_create` tool: `launchOrigin` is a
  * trusted, caller-supplied argument in both, because only the surface holding a
  * live session can say which user and UOA team a future fire inherits.
@@ -77,8 +98,11 @@ type CreateAgentTriggerInput = {
  * `authorUserId` is who set the trigger up, recorded for every type. It is
  * authorship only and grants nothing: no fire path reads it as the identity a
  * run acts as (docs/standards/ticket-work.md). The identity a fire acts as is
- * `launchOrigin`, stamped as `createdByUserId` with it: on a schedule, and on
- * every type of Personal Assistant trigger, which is its author's own.
+ * `launchOrigin`, stamped as `createdByUserId` with it: on every private
+ * trigger, whatever wakes it, and on Sentry webhook triage. A team-wide
+ * trigger gets the same capture as its `authorizerOrigin` instead: who armed
+ * it and pays for it, never who its runs act as
+ * (docs/standards/trigger-visibility.md).
  *
  * A `ticket_changed` or `document_changed` config is resolved and checked
  * field by field (`resolveTicketChangedTrigger`, `resolveDocumentChangedTrigger`),
@@ -90,10 +114,12 @@ export const createAgentTrigger = async (
   agentId: string,
   input: CreateAgentTriggerInput,
   trusted: {
+    actorContext?: AuthorizedActionContext
     authorUserId?: string
     /** The author's live UOA identity, for the checks that ask what the author may read. */
     authorUoaIdentity?: UoaSessionIdentity
     launchOrigin?: ScheduledTriggerLaunchOrigin
+    privateVisibilityRefusal?: string
   } = {},
 ): Promise<AgentTriggerRecord | null> => {
   // The surfaces refuse an unreleased type with its own sentence first; this
@@ -107,6 +133,7 @@ export const createAgentTrigger = async (
       name: true,
       organizationId: true,
       systemSlug: true,
+      visibility: true,
     },
   })
 
@@ -128,7 +155,16 @@ export const createAgentTrigger = async (
   }
   const clientConfig = stripServerOwnedTriggerConfig(input.config)
   const isScheduled = SCHEDULER_TRIGGER_TYPES.includes(input.type)
-  const carriesLaunchOrigin = isScheduled || isPersonalAssistant
+  // Whose the trigger is decides whose identity its fires carry: a private
+  // one its owner's, on every type; a team-wide one nobody's.
+  const visibility = resolveTriggerVisibility({
+    agent, config: clientConfig, requested: input.visibility, type: input.type,
+  })
+  if (visibility === 'private' && trusted.privateVisibilityRefusal) {
+    throw new TriggerConfigRefusalError([{ path: 'visibility', reason: trusted.privateVisibilityRefusal }])
+  }
+  const carriesLaunchOrigin = visibility === 'private'
+    || input.type === 'webhook' && Object.hasOwn(clientConfig, 'sentry')
   const parsedLaunchOrigin = carriesLaunchOrigin
     ? ScheduledTriggerLaunchOriginSchema.safeParse(trusted.launchOrigin)
     : null
@@ -138,12 +174,26 @@ export const createAgentTrigger = async (
   const launchOrigin = parsedLaunchOrigin?.success
     ? parsedLaunchOrigin.data
     : undefined
-  const authorUserId = launchOrigin?.userId ?? trusted.authorUserId
+  const authorization = !carriesLaunchOrigin && trusted.launchOrigin
+    ? ScheduledTriggerLaunchOriginSchema.safeParse(trusted.launchOrigin) : null
+  if (authorization && !authorization.success) return null
+  const authorizerOrigin = authorization?.success ? authorization.data : undefined
+  const organization = agent.organizationId ? await prisma.organization.findUnique({
+    where: { id: agent.organizationId }, select: { externalOrgId: true },
+  }) : null
+  if (organization?.externalOrgId && !launchOrigin && !authorizerOrigin) return null
+
+  const authorUserId = launchOrigin?.userId ?? authorizerOrigin?.userId ?? trusted.authorUserId
   const authorship = authorUserId ? { authorUserId } : {}
-  const launchIdentity = launchOrigin ? { createdByUserId: launchOrigin.userId, launchOrigin } : {}
+  const launchIdentity = launchOrigin ? { createdByUserId: launchOrigin.userId, launchOrigin }
+    : authorizerOrigin ? { authorizerOrigin } : {}
   const normalizedConfig = input.type === 'webhook'
     ? { ...ensureWebhookConfig(clientConfig), ...authorship, ...launchIdentity }
     : { ...clientConfig, ...authorship, ...launchIdentity }
+
+  if (input.type === 'webhook') await validateSentryWebhookSettings(prisma, {
+    config: normalizedConfig, actorContext: trusted.actorContext, signingSecret: input.webhookSigningSecret,
+  })
 
   const normalizedNextRunAt = normalizeNextRunAt({
     config: normalizedConfig,
@@ -168,7 +218,7 @@ export const createAgentTrigger = async (
       author: authorUserId
         ? { userId: authorUserId, ...(trusted.authorUoaIdentity ? { uoaIdentity: trusted.authorUoaIdentity } : {}) }
         : null,
-      authorship,
+      authorship: { ...authorship, ...launchIdentity },
       clientConfig,
       input,
     })
@@ -177,9 +227,13 @@ export const createAgentTrigger = async (
     if (!agent.organizationId) return null
     return createTicketChangedTrigger(prisma, {
       agent: { id: agent.id, name: agent.name, organizationId: agent.organizationId },
-      authorship,
+      authorship: { ...authorship, ...launchIdentity },
       clientConfig,
       input,
+      launchOrigin: authorizerOrigin,
+      actorContext: trusted.actorContext,
+      ownerGrant: (await preparePrivateTicketOwnerGrantFromActor(trusted.actorContext,
+        { origin: authorizerOrigin, ownerUserId: authorUserId ?? '' })).grant,
     })
   }
   if (input.type === 'document_changed') {
@@ -189,7 +243,7 @@ export const createAgentTrigger = async (
       author: authorUserId
         ? { userId: authorUserId, ...(trusted.authorUoaIdentity ? { uoaIdentity: trusted.authorUoaIdentity } : {}) }
         : null,
-      authorship,
+      authorship: { ...authorship, ...launchIdentity },
       clientConfig,
       input,
     })
@@ -201,23 +255,12 @@ export const createAgentTrigger = async (
     if (agent.organizationId !== launchOrigin.organizationId) {
       return null
     }
-    const launchTeam = await prisma.team.findFirst({
-      where: {
-        id: launchOrigin.teamId,
-        ...(launchOrigin.projectId
-          ? { projectId: launchOrigin.projectId }
-          : {}),
-        members: { some: { userId: launchOrigin.userId } },
-        project: { organizationId: launchOrigin.organizationId },
-      },
-      select: { id: true },
-    })
-    if (!launchTeam) {
-      return null
-    }
+    if (!await verifyTriggerLaunchOrigin(prisma, launchOrigin, trusted.actorContext)) return null
+
   }
 
   const create = async (tx: Prisma.TransactionClient | PrismaClient) => {
+    if (launchOrigin && !await verifyTriggerLaunchOrigin(tx, launchOrigin, trusted.actorContext)) return null
     if (!await validateTodoTemplateTriggerConfig(tx, agentId, normalizedConfig)) {
       return null
     }
@@ -229,8 +272,14 @@ export const createAgentTrigger = async (
     if (isPersonalAssistant && !(launchOrigin && await isOwnPersonalAssistantChannel(tx, {
       channelId: target.channelId,
       organizationId: launchOrigin.organizationId,
+      teamId: launchOrigin.teamId,
       userId: launchOrigin.userId,
     }))) return null
+    // A schedule its creator sets up themself carries them over exactly this work (`trigger-carried-authority.ts`).
+    const config = isScheduled && launchOrigin && approvesAsCarriedPerson(trusted.actorContext, launchOrigin.userId)
+      ? stampCarriedAuthority(normalizedConfig, launchOrigin.userId,
+        { targetChannelId: target.channelId, targetThreadId: target.threadId })
+      : normalizedConfig
     const trigger = await tx.agentTrigger.create({
       data: {
         agentId,
@@ -239,7 +288,8 @@ export const createAgentTrigger = async (
         status: input.enabled === false ? 'paused' : 'active',
         name: input.name,
         description: input.description,
-        config: normalizedConfig as Prisma.InputJsonValue,
+        config: config as Prisma.InputJsonValue,
+        signingSecret: input.webhookSigningSecret,
         nextRunAt: normalizedNextRunAt ?? undefined,
         targetChannelId: target.channelId,
         targetThreadId: target.threadId,
@@ -271,10 +321,15 @@ const createTicketChangedTrigger = async (
     authorship: Record<string, unknown>
     clientConfig: Record<string, unknown>
     input: CreateAgentTriggerInput
+    launchOrigin?: ScheduledTriggerLaunchOrigin
+    actorContext?: AuthorizedActionContext
+    ownerGrant?: PrivateTicketOwnerGrant
   },
 ): Promise<AgentTriggerRecord | null> => prisma.$transaction(async (tx) => {
+  if (input.launchOrigin && !await verifyTriggerLaunchOrigin(tx, input.launchOrigin, input.actorContext)) return null
   const resolved = await resolveTicketChangedTrigger(tx, {
     agent: input.agent,
+    ownerGrant: input.ownerGrant,
     config: input.clientConfig,
     enabled: input.input.enabled ?? true,
     nextRunAt: input.input.nextRunAt,
@@ -301,6 +356,20 @@ const createTicketChangedTrigger = async (
       targetThreadId: null,
     },
   })
+  if (resolved.config.boardResearch) {
+    const authorization = await captureBoardResearchAuthorization(tx, {
+      actor: input.actorContext, organizationId: input.agent.organizationId,
+      projectId: resolved.scopeProjectId, boardId: resolved.scopeBoardId,
+      researcherAgentId: input.agent.id, policy: resolved.config.boardResearch,
+      ruleConfig: resolved.config, targetChannelId: target.channelId,
+    })
+    await tx.agentTrigger.update({ where: { id: trigger.id }, data: { config: {
+      ...resolved.config, ...input.authorship, boardResearchAuthorization: authorization,
+    } as unknown as Prisma.InputJsonValue } })
+    if (input.input.enabled !== false) await enqueueBoardResearchDispatch(tx, {
+      organizationId: input.agent.organizationId, triggerId: trigger.id, causeId: authorization.id,
+    })
+  }
   return mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE)
 })
 

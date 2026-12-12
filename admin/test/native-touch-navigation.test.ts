@@ -109,7 +109,7 @@ test('avatar tiles are rounded squares and touch navigation uses sidebar-coloure
   const personRow = readSource('../src/layouts/admin-shell/channels-menu/rows.tsx')
   const avatar = readSource('../src/components/shared/UserAvatar.tsx')
   const agentAvatar = readSource('../src/components/shared/AgentAvatar.tsx')
-  const teamAvatar = readSource('../src/components/primitives/TeamAvatar.tsx')
+  const teamAvatar = readSource('../src/components/shared/TeamAvatar.tsx')
   const badge = readSource('../src/components/primitives/PresenceBadge.tsx')
 
   // Direct messages and Starred build a person's row through one function.
@@ -182,15 +182,17 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(creation, /onCreateAgent\(\)/)
   // Both phone platforms keep one band; the descriptor owns its controls.
   assert.match(nativeDisplay, /supportsLargeDisplayRotation\(/)
-  assert.match(nativeDisplay, /displayCanRotate && isLandscape\(/)
+  assert.match(nativeDisplay, /Platform\.OS === 'ios' && !IS_IPAD && isLargeLandscapeWindow\(/)
+  assert.match(nativeDisplay, /isLargeLandscapeWindow\(\{\s+height: windowHeight,\s+width: windowWidth,/)
   assert.match(nativeDisplay, /large-phone-landscape/)
   assert.match(
     nativeFrame,
-    /showNativePhoneCreationActions = shouldShowNativePhoneCreationControl\(/,
+    /showNativePhoneCreationActions = !tablet && channelsTabSelected && shouldShowNativePhoneCreationControl\(/,
   )
   assert.match(nativeFrame, /landscape=\{largePhoneLandscape\}/)
   assert.match(phoneNavigationProvider, /useNativeLargePhoneLandscapeApp/)
-  assert.match(phoneNavigationProvider, /returnedToPortrait/)
+  assert.match(phoneNavigationProvider,
+    /if \(!returnedToPortrait \|\| isNativeClientsRoute\(location\.pathname\)\) return/)
   assert.match(phoneNavigationProvider, /getPhoneTabRootPath\(location\.pathname\)/)
   assert.match(creationMenu, /const AnimatedPressable = Animated\.createAnimatedComponent\(Pressable\)/)
   assert.match(creationMenu, /Animated\.timing\(progress,/)
@@ -216,7 +218,9 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(phoneCreationOptions, /action: 'ticket'/)
   assert.match(creation, /onCreateTicket\?\.\(\)/)
   // Team identity and revisions travel through one canonical message.
-  assert.match(teamSwitcher, /const avatarImageUrl = active\?\.avatarImageUrl \?\? null/)
+  assert.match(teamSwitcher,
+    /const avatarImageUrl = nativeAvatarUrl\?\.startsWith\('data:image\/png;base64,'\)\s*\? nativeAvatarUrl/)
+  assert.match(teamSwitcher, /\? nativeAvatarUrl : teamDirectoryImageUrl\(active\?\.avatarImageUrl, avatarRevision\)/)
   assert.match(
     teamSwitcher,
     /type: 'nessie:team',\s+teamAvatarUrl: avatarImageUrl,\s+teamAvatarRevision: avatarRevision,/,
@@ -248,11 +252,14 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(phoneHeader, /<IpadNativeAccountButton/)
   assert.match(phoneBand, /getNativePhoneHeaderHeight\(landscape\)/)
   assert.match(shell, /useScreenBar\(shellBar,/)
-  assert.match(shell, /active: navigationLayout === 'split' && nativeShell, layerKey: SHELL_LAYER_KEY/)
+  assert.match(
+    shell, /active: tabletToolbar \|\| \(navigationLayout === 'split' && nativeShell && !tabletSidebar\)/,
+  )
   assert.doesNotMatch(shell, /NativeIPadToolbarBridge/)
   assert.match(ipadTeam, /<NativeTeamAvatar/)
   assert.match(nativeTeamAvatar, /const useAvatarImageSource/)
   assert.match(nativeTeamAvatar, /<SvgXml height=\{size\} width=\{size\} xml=\{source\.xml\} \/>/)
+  assert.match(nativeTeamAvatar, /resizeMode=\{source\.fit\}/)
   assert.match(nativeTeamAvatar, /source=\{\{ uri: source\.uri \}\}/)
   assert.match(nativeTeamAvatar, /onError=\{\(\) => setFailedRasterUrl\(source\.uri\)\}/)
 })
@@ -285,8 +292,8 @@ test('the account menu restores Debug after feedback on every shell', () => {
   )
   assert.match(popover, /<Settings aria-hidden="true" strokeWidth=\{2\} \/>/)
   assert.match(popover, /<CircleHelp aria-hidden="true" strokeWidth=\{2\} \/>/)
-  assert.match(trigger, /<SessionDebugDialog/)
-  assert.match(trigger, /buildSessionDebugDump\(me\)/)
+  assert.match(trigger, /<SessionDebugCode/)
+  assert.match(trigger, /<SessionDebugCode/)
   assert.match(popover, /<LogOut aria-hidden="true" strokeWidth=\{2\} \/>/)
   // The computers a person paired remain under Your settings.
   assert.doesNotMatch(popover, /ExecutorSection|DebugTokenButton/)
@@ -372,7 +379,7 @@ test('an open row menu dismisses when the person taps outside it', () => {
   assert.match(menu, /useEffect\(\(\) => \{ setOpenMenuRowId\(null\) \}, \[pathname\]\)/)
 })
 
-test('the iPad reports its pinned list column so the shell can float the creation control over it', () => {
+test('native creation follows the pinned column on phones while sidebar tablets use the web rail', () => {
   const shell = readSource('../src/layouts/AdminShellLayout.tsx')
   const column = readSource('../src/layouts/admin-shell/native-list-column.ts')
   const resizable = readSource('../src/layouts/admin-shell/ResizableSidebar.tsx')
@@ -381,9 +388,9 @@ test('the iPad reports its pinned list column so the shell can float the creatio
   const nativePresentation = readSource('../../mobile/src/components/native-shell-presentation.ts')
   const nativeShell = readSource('../../mobile/src/lib/native-shell.ts')
 
-  // One bridge for both native shells: the phone's floating action and the
-  // iPad's column control call the same create handlers.
-  assert.match(shell, /nativeIPadApp \|\| nativePhoneApp \? \(\s*<NativeCreationBridge/)
+  // Phones and older iPad builds share the native creation bridge. Sidebar
+  // tablets reach the same creation actions through the shared web rail.
+  assert.match(shell, /!tabletSidebar && \(nativeIPadApp \|\| nativePhoneApp\) \? \(\s*<NativeCreationBridge/)
   // The column is resizable and its width is a per-section preference, so the
   // shell is told where it stands rather than deriving it.
   assert.match(resizable, /useNativeListColumnBridge\(sidebarRef, section\)/)
@@ -396,7 +403,11 @@ test('the iPad reports its pinned list column so the shell can float the creatio
   assert.match(nativePresentation, /listColumn: message\.section === null/)
   // The control belongs to the channels column, whatever screen is beside it.
   const nativeFrame = readSource('../../mobile/src/components/NativeShellFrame.tsx')
-  assert.match(nativeFrame, /listColumn\?\.section === 'channels'/)
+  const activeNativeLane = /nativeCreationColumn = !nativeHome && !tablet && !creationSuspended/
+  const channelsColumn = /&& splitBar && showBar && listColumn\?\.section === 'channels'/
+  assert.match(nativeFrame, new RegExp(activeNativeLane.source + '\\s+' + channelsColumn.source))
+  // An iPad that draws its own columns has no floating toolbar either.
+  assert.match(nativeFrame, /showBar && IS_IPAD && !nativeStack \? \(\s*<IpadNativeChrome/)
   assert.match(nativeFrame, /nativeListColumnClearanceScript\(/)
   assert.match(nativeShell, /--nessie-native-list-column-clearance/)
   assert.match(styles, /--nessie-native-list-column-clearance, 0px/)

@@ -1,64 +1,93 @@
-import type { AgentDelegation, PrismaClient } from '@prisma/client'
+import { prepareCheckpointEvidence } from '../../checkpoint-admission.js'
+import { specialistAuthorityUnavailable, type DelegationAuthorityDeps } from './specialist-authority.js'
+import { Prisma, type AgentDelegation, type PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/schemas'
+import { claimCheckpointForRun, admitGoalResume, inheritRunContextFields } from '@nessie/team-admin'
+import { channelRoomTeamId } from '@nessie/db'
 import { enqueueRunExecution } from '../../queue.js'
 import { isThreadRunSlotBusy } from '../thread-serialization.js'
-import { delegationBudgetState, MAX_COORDINATOR_RETURNS } from './budget.js'
+import { delegationBudgetState } from './budget.js'
 import {
   assertDelegationLineageReadable, createDelegationMessage, delegationActor,
-  delegationLineage, lockDelegationJob, TERMINAL_DELEGATION_STATES,
+  delegationLineage, lockDelegationJob, prepareDelegationViewer, TERMINAL_DELEGATION_STATES,
 } from './records.js'
 import { revalidateCompletedDelegationResult } from './dispatch.js'
+import { workerReceiptPlatformDetails } from '../worker-receipt-platform.js'
+
+const needsCapabilityResponse = (item: AgentDelegation): boolean => Boolean(item.workerAssignment
+  && item.status === 'awaiting_input' && (item.workerResult as { state?: string } | null)?.state === 'needs_capability')
+const readyForParent = (item: AgentDelegation): boolean =>
+  TERMINAL_DELEGATION_STATES.includes(item.status) || needsCapabilityResponse(item)
 
 /** A root lock and keyed queue write make the whole fan-in one durable claim. */
 export const returnDelegationResults = async (
   prisma: PrismaClient,
-  source: AgentDelegation,
+  source: AgentDelegation, deps: DelegationAuthorityDeps = {},
 ): Promise<void> => {
   const candidates = await prisma.agentDelegation.findMany({
     where: { parentRunId: source.parentRunId, deliveredAt: null }, orderBy: { createdAt: 'asc' },
   })
-  if (!candidates.length || candidates.some((item) => !TERMINAL_DELEGATION_STATES.includes(item.status))) return
+  if (!candidates.length || candidates.some((item) => !readyForParent(item))) return
   const available = new Set<string>()
+  const preparedResults = new Map<string, DelegationAuthorityDeps>()
   const destination = await prisma.thread.findUniqueOrThrow({
     where: { id: source.returnThreadId }, select: { channelId: true },
   })
   await assertDelegationLineageReadable(prisma, source, {
     basis: [{ scopeType: 'channel', scopeId: destination.channelId }], privateSources: [],
-  })
+  }, deps)
   const parentNotes = await prisma.message.findUnique({ where: { threadId_clientMessageId: {
     threadId: source.returnThreadId, clientMessageId: `delegation-result:${source.parentRunId}`,
   } }, include: { basisScopes: true, disclosureSources: true } })
   if (parentNotes) await assertDelegationLineageReadable(prisma, source, {
     basis: parentNotes.basisScopes, privateSources: parentNotes.disclosureSources,
-  })
+  }, deps)
   const original = await prisma.run.findUniqueOrThrow({ where: { id: source.parentRunId }, select: {
+    goalOwnerKind: true, goalOwnerId: true, goalRevision: true, goalBudgetRootRunId: true,
     triggerMessage: { include: { basisScopes: true, disclosureSources: true } },
   } })
   if (original.triggerMessage) await assertDelegationLineageReadable(prisma, source, {
     basis: original.triggerMessage.basisScopes, privateSources: original.triggerMessage.disclosureSources,
-  })
+  }, deps)
   for (const item of candidates) {
-    if (item.status !== 'completed') continue
+    if (item.status !== 'completed' && !needsCapabilityResponse(item)) continue
     try {
-      await revalidateCompletedDelegationResult(prisma, item)
-      await assertDelegationLineageReadable(prisma, item, delegationLineage(item, true))
+      const prepared = await revalidateCompletedDelegationResult(prisma, item, deps)
+      const sourceActor = item.requestingUserId ? await prepareDelegationViewer({
+        actorContext: AuthorizedActionContextSchema.parse(item.actorContext),
+        humanAuthorityAdmission: deps.humanAuthority }) : undefined
+      preparedResults.set(item.id, { prepared, sourceActor })
+      await assertDelegationLineageReadable(prisma, item, delegationLineage(item, true), deps)
       available.add(item.id)
-    } catch {
+    } catch (error) {
+      if (specialistAuthorityUnavailable(error)) throw error
       // A terminal outcome still returns, but neither target labels nor revoked
       // result bytes are put back into the coordinator's context.
     }
   }
+  const verify = await prepareCheckpointEvidence(prisma, deps.humanAuthority)(source.parentRunId,
+    AuthorizedActionContextSchema.parse(source.actorContext))
   await prisma.$transaction(async (tx) => {
+    const goalBinding = await admitGoalResume(tx, original, source.id)
     await lockDelegationJob(tx, source.rootRunId)
     const items = await tx.agentDelegation.findMany({ where: { parentRunId: source.parentRunId, deliveredAt: null } })
-    if (!items.length || items.some((item) => !TERMINAL_DELEGATION_STATES.includes(item.status))) return
+    if (!items.length || items.some((item) => !readyForParent(item))) return
     const parent = await tx.run.findUniqueOrThrow({
       where: { id: source.parentRunId }, include: {
-        thread: { include: { channel: true } },
+        thread: { include: { channel: { include: { project: { select: { teamId: true } } } } } },
         triggerMessage: { include: { basisScopes: true, disclosureSources: true } },
       },
     })
     if (parent.status !== 'completed' && parent.status !== 'failed' && parent.status !== 'cancelled') return
+    if (parent.agentId !== source.coordinatorAgentId || parent.threadId !== source.returnThreadId
+      || (parent.delegationRootRunId ?? parent.id) !== source.rootRunId
+      || (parent.principalUserId && parent.principalUserId !== source.requestingUserId)) return
+    // Goal lock -> delegation root -> existing checkpoint. The same durable
+    // checkpoint fences every resumer, including a stale Goal dispatch job.
+    await tx.$queryRaw(Prisma.sql`SELECT id FROM run_checkpoints WHERE run_id = ${parent.id}::uuid FOR UPDATE`)
+    const checkpoint = await tx.runCheckpoint.findUnique({ where: { runId: parent.id } })
+    if (checkpoint?.consumedByRunId) return
+    if (await tx.run.findFirst({ where: { continuationOfRunId: parent.id }, select: { id: true } })) return
     const { reason } = await delegationBudgetState(tx, source.rootRunId, { returningResults: true })
     if (reason || parent.cancelRequestedAt || parent.status === 'cancelled') {
       await tx.agentDelegation.updateMany({
@@ -69,13 +98,6 @@ export const returnDelegationResults = async (
     if (await isThreadRunSlotBusy(tx, {
       agentId: parent.agentId, threadId: parent.threadId, principalUserId: parent.principalUserId ?? undefined,
     })) return
-    const returns = await tx.run.count({
-      where: { delegationRootRunId: source.rootRunId, continuationOfRunId: { not: null } },
-    })
-    if (returns >= MAX_COORDINATOR_RETURNS) {
-      await tx.run.update({ where: { id: source.rootRunId }, data: { cancelRequestedAt: new Date() } })
-      return
-    }
     const notes = await tx.message.findUnique({ where: { threadId_clientMessageId: {
       threadId: parent.threadId, clientMessageId: `delegation-result:${parent.id}`,
     } }, include: { basisScopes: true, disclosureSources: true } })
@@ -85,12 +107,53 @@ export const returnDelegationResults = async (
     })) ?? []
     basis.push(...parent.triggerMessage?.basisScopes ?? [])
     privateSources.push(...parent.triggerMessage?.disclosureSources ?? [])
+    for (const item of items) {
+      if (!available.has(item.id) || !item.workerAssignment || !item.workerResult || !item.targetRunId) continue
+      const updated = { ...(item.workerResult as object),
+        ...await workerReceiptPlatformDetails(tx, item.targetRunId, item.id,
+          AuthorizedActionContextSchema.parse(item.actorContext).tenant.teamId) }
+      await tx.agentDelegation.update({ where: { id: item.id }, data: {
+        workerResult: updated as Prisma.InputJsonValue } })
+      item.workerResult = updated as Prisma.JsonValue
+    }
+    for (const item of items) {
+      if (!available.has(item.id)) continue
+      const prepared = preparedResults.get(item.id)
+      await revalidateCompletedDelegationResult(tx as PrismaClient, item, prepared)
+      await assertDelegationLineageReadable(tx as PrismaClient, item, delegationLineage(item, true), prepared)
+    }
     const results = items.map((item) => {
-      if (item.status !== 'completed') return `Assignment ${item.id}: ${item.status}. ${item.error ?? 'No completed result.'}`
+      if (item.status !== 'completed' && !needsCapabilityResponse(item)) return `Assignment ${item.id}: ${item.status}. ${item.error ?? 'No completed result.'}`
       if (!available.has(item.id)) return `Assignment ${item.id}: result unavailable because access changed. Do not infer its contents.`
       const lineage = delegationLineage(item, true)
       basis.push(...lineage.basis)
       privateSources.push(...lineage.privateSources)
+      if (item.workerAssignment) {
+        const receipt = item.workerResult as { state?: string; summary?: string;
+          evidence?: Array<{ kind: string; id: string }>; missingCapabilityIds?: string[];
+          usage?: Array<{ invocationCount: number; inputTokens?: number | null;
+            outputTokens?: number | null; totalTokens?: number | null }>;
+          retainedEvidence?: Array<{ evidenceId: string; runId: string; contextKey: string }>;
+          retainedEvidenceCount?: number;
+          provenance?: { runId?: string; rootRunId?: string; model?: unknown } } | null
+        const usage = receipt?.usage ?? []
+        return JSON.stringify({ assignmentId: item.id, state: receipt?.state ?? 'partial',
+          summary: (receipt?.summary ?? item.resultText ?? '(No result text.)').slice(0, 2_000),
+          evidence: receipt?.evidence?.slice(0, 16) ?? [],
+          evidenceCount: receipt?.evidence?.length ?? 0,
+          retainedEvidence: receipt?.retainedEvidence?.slice(0, 16) ?? [],
+          retainedEvidenceCount: receipt?.retainedEvidenceCount ?? 0,
+          missingCapabilityIds: receipt?.missingCapabilityIds ?? [], provenance: receipt?.provenance ?? null,
+          usage: { routes: receipt?.usage ?? [],
+            invocationCount: usage.reduce((count, row) => count + row.invocationCount, 0),
+            totalTokens: usage.every(row => row.totalTokens !== null && row.totalTokens !== undefined)
+              ? usage.reduce((sum, row) => sum + (row.totalTokens ?? 0), 0) : null,
+            inputTokens: usage.every((row) => row.inputTokens !== null && row.inputTokens !== undefined)
+              ? usage.reduce((sum, row) => sum + (row.inputTokens ?? 0), 0) : null,
+            outputTokens: usage.every((row) => row.outputTokens !== null && row.outputTokens !== undefined)
+              ? usage.reduce((sum, row) => sum + (row.outputTokens ?? 0), 0) : null },
+        })
+      }
       return `Assignment ${item.id}: completed.\n${item.resultText ?? '(No result text.)'}`
     })
     const leadJob = source.outcomeJobId && items.some((item) => item.kind === 'lead')
@@ -116,6 +179,10 @@ export const returnDelegationResults = async (
       where: { runId: parent.id }, select: { role: true, versionId: true },
     })
     const run = await tx.run.create({ data: {
+      ...inheritRunContextFields(parent, parent.id),
+      ...goalBinding,
+      goalBudgetRootRunId: goalBinding.goalBudgetRootRunId
+        ?? parent.goalBudgetRootRunId ?? parent.delegationRootRunId ?? parent.id,
       agentId: parent.agentId, continuationOfRunId: parent.id,
       delegationRootRunId: source.rootRunId, delegationDepth: parent.delegationDepth,
       outcomeJobId: source.outcomeJobId,
@@ -134,6 +201,16 @@ export const returnDelegationResults = async (
     const task = await tx.task.create({ data: {
       agentId: parent.agentId, organizationId: source.organizationId, purpose: 'Review delegated results', runId: run.id, status: 'inbox',
     } })
+    const channel = parent.thread.channel
+    const actorContext = delegationActor(AuthorizedActionContextSchema.parse(source.actorContext), {
+      agentId: parent.agentId, channelId: channel.id, organizationId: source.organizationId,
+      projectId: channel.projectId, teamId: channelRoomTeamId(channel), taskId: task.id,
+      threadId: parent.threadId,
+    })
+    if (checkpoint && !await claimCheckpointForRun(tx, checkpoint, run.id,
+      receipts => verify(tx, receipts, actorContext))) {
+      throw new Error('CHECKPOINT_ALREADY_CONSUMED')
+    }
     await tx.agentDelegation.updateMany({ where: { id: { in: items.map((item) => item.id) } }, data: {
       continuationRunId: run.id, deliveredAt: new Date(),
     } })
@@ -141,12 +218,8 @@ export const returnDelegationResults = async (
       where: { id: parent.delegationInvocationId }, data: {
       targetRunId: run.id, status: 'working', resultText: null,
     } })
-    const channel = parent.thread.channel
     await enqueueRunExecution(tx, {
-      actorContext: delegationActor(AuthorizedActionContextSchema.parse(source.actorContext), {
-        agentId: parent.agentId, channelId: channel.id, organizationId: source.organizationId,
-        projectId: channel.projectId, teamId: channel.teamId, taskId: task.id, threadId: parent.threadId,
-      }),
+      actorContext,
       agentId: parseAgentId(parent.agentId), interactive: false, messageId: message.id,
       ...(parent.principalUserId ? { principalUserId: parent.principalUserId } : {}),
       runId: parseRunId(run.id), taskId: parseTaskId(task.id), threadId: parseThreadId(parent.threadId),

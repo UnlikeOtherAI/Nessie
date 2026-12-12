@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { answerHijackedFailure } from '../src/sections/integrations/routes/mcp-endpoint.js'
+import { answerHijackedFailure } from '../src/routes/mcp-endpoint.js'
 
 // `POST /mcp` hijacks the reply so the MCP transport can own the socket, which
 // also means Fastify's error handler no longer runs for it. Anything thrown

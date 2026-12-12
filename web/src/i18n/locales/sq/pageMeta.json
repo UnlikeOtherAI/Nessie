@@ -1,0 +1,296 @@
+{
+  "docs": {
+    "sidebar": "Dokumentacioni",
+    "categories": {
+      "agents": {
+        "label": "Agjentët",
+        "summary": "Krijoni agjentë, flisni me ta dhe vendosini t’i punojnë sipas orareve dhe ngjarjeve."
+      },
+      "projects": {
+        "label": "Projektet dhe tabelat",
+        "summary": "Organizoni punën në projekte, tabela dhe biletë, dhe ndiqeni atë në panele."
+      },
+      "documents": {
+        "label": "Dokumentet",
+        "summary": "Shkruani, ndani dhe sinkronizoni dokumente dhe spreadsheet-e me njerëzit dhe agjentët."
+      },
+      "clients": {
+        "label": "Klientët dhe shitjet",
+        "summary": "Përgjigjuni klientëve në çdo kanal, mbani CRM-në dhe kontaktoni lista."
+      },
+      "computers": {
+        "label": "Kompjuterët",
+        "summary": "Jepini agjentëve një kompjuter të vërtetë dhe ekzekutojini me modelet e IA që tashmë keni."
+      },
+      "connect": {
+        "label": "Instalimi dhe lidhja",
+        "summary": "Instaloni Nessie, përdorni API-n e tij, dhe lidhni ChatGPT, Claude dhe mjetet MCP."
+      }
+    },
+    "menu": {
+      "expand": "Shfaq faqet në {{category}}"
+    },
+    "search": {
+      "label": "Kërkoni në dokumentacion",
+      "placeholder": "Kërkoni në dokumente",
+      "noResults": "Asgjë në dokumente nuk përputhet me «{{query}}»."
+    }
+  },
+  "pages": {
+    "newBusiness": {
+      "navLabel": "Klientë dhe porosi të reja",
+      "title": "Ne gjejmë porositë. Shitësit tuaj e mbyllin marrëveshjen.",
+      "summary": "Agjentët tanë të shitjeve me IA ndjekin çdo tender dhe çdo blerës në tregun tuaj, bëjnë kontaktin, rikontaktojnë kur nuk ka përgjigje dhe caktojnë takimin. Shitësi juaj vjen me një përmbledhje të plotë."
+    },
+    "sales": {
+      "navLabel": "Departamenti i shitjeve",
+      "title": "Departamenti juaj i shitjeve, me agjentë që bëjnë punën paraprake",
+      "summary": "Agjentët përgatisin listat e klientëve potencialë, kontaktin e parë dhe çdo ndjekje. Shitësit tuaj flasin me ata që shfaqin interes."
+    },
+    "crm": {
+      "navLabel": "CRM dhe kanalet e klientëve",
+      "title": "Një CRM dhe çdo kanal klientësh, të ndara me agjentët tuaj",
+      "summary": "Një CRM për njerëzit dhe agjentët, me bisedë në faqe interneti, mesazhe, Facebook, Instagram, kuti postare të përbashkëta, buletine dhe rrjete sociale."
+    },
+    "teamFinance": {
+      "navLabel": "Financat e ekipit",
+      "title": "Mbani librat e ekipit me Nessie Finance",
+      "summary": "Shihni sa i detyrohet ende një klient, gjeni dëftesën pas një shpenzimi dhe kontrolloni librat me ekstraktin bankar."
+    },
+    "employees": {
+      "navLabel": "Punonjës digjitalë",
+      "title": "Punonjës digjitalë brenda softuerit tuaj",
+      "summary": "Një fragment kodi vendos një agjent Nessie brenda aplikacionit web ose panelit administrativ që ekipi juaj përdor tashmë."
+    },
+    "browsers": {
+      "navLabel": "Agjentë me shfletues",
+      "title": "Agjentë që përdorin shfletuesin si gjithë të tjerët",
+      "summary": "Hyni një herë në një llogari dhe agjentët punojnë në çdo faqe që përdor biznesi juaj, me ose pa lidhës."
+    },
+    "docs": {
+      "navLabel": "Përmbledhje",
+      "title": "Dokumentacioni i Nessie",
+      "summary": "Si të punoni me Nessie dhe agjentët e tij, ta konfiguroni dhe ta lidhni me mjetet që përdorni tashmë."
+    },
+    "installation": {
+      "navLabel": "Filloni",
+      "title": "Filloni me Nessie",
+      "summary": "Hyni në Nessie Cloud, gjeni ekipin tuaj ose vendosni platformën Nessie në infrastrukturën e organizatës suaj si klient ndërmarrjeje."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "API-ja HTTP pas çdo klienti Nessie dhe mënyra e autentikimit në të."
+    },
+    "connect": {
+      "navLabel": "Lidhni ChatGPT dhe Claude",
+      "title": "Lidhni ChatGPT, Claude dhe aplikacione të tjera AI",
+      "summary": "Shtoni Nessie në ChatGPT, Claude, Claude Code ose çdo klient MCP dhe zgjidhni çfarë mund të bëjë në emrin tuaj."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP dhe mjetet e lidhura",
+      "summary": "Lidheni Nessie me serverë MCP dhe çiftoni një agjent të jashtëm që të punojë në Nessie në emrin tuaj."
+    },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Lidh Microsoft 365",
+      "summary": "Lëri agjentët e tu të punojnë në emrin tënd me Outlook, Teams, OneDrive, SharePoint dhe Excel, dhe zgjidh çfarë mund të bëjnë."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Jepini një agjenti një kompjuter të vërtetë për të punuar — në Linux, macOS ose Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Instaloni Nessie Computer",
+      "title": "Konfiguroni Nessie Computer",
+      "summary": "Instaloni, çiftoni dhe menaxhoni një kompjuter që punon me agjentët Nessie."
+    },
+    "browsersGuide": {
+      "navLabel": "Shfletuesit",
+      "title": "Punoni krahas shfletuesit të një agjenti",
+      "summary": "Shikoni shfletuesin e një agjenti nga biseda, mbajeni në dritaren e vet dhe merrni kontrollin kur të keni nevojë."
+    },
+    "docsClients": {
+      "navLabel": "Kutia hyrëse e klientëve",
+      "title": "Përgjigjuni klientëve në kutinë hyrëse të klientëve",
+      "summary": "Përgjigjuni, caktoni dhe zgjidhni bisedat e klientëve nga çdo kanal, me agjentët pranë jush."
+    },
+    "docsCrm": {
+      "navLabel": "Kontaktet dhe CRM",
+      "title": "Kontaktet dhe CRM",
+      "summary": "Shtoni dhe importoni kontakte, mbani lista dhe punoni me të dhënat e njerëzve dhe bizneseve që u shërbeni."
+    },
+    "docsChannels": {
+      "navLabel": "Kanalet e klientëve",
+      "title": "Lidhni kanalet e klientëve",
+      "summary": "Sillni bisedat e faqes, Facebook, Instagram, emailin e përbashkët dhe mesazhet te Klientët dhe zgjidhni kush përgjigjet."
+    },
+    "docsNewsletters": {
+      "navLabel": "Buletinet dhe formularët",
+      "title": "Buletinet, formularët e regjistrimit dhe kontaktit",
+      "summary": "Nisni një buletin nga një dizajn i gatshëm, dërgojeni te një listë kontaktesh, shihni si shkoi dhe mblidhni regjistrime dhe mesazhe në sajtin tuaj."
+    },
+    "docsOutreach": {
+      "navLabel": "Kontaktimi dhe kutia dalëse",
+      "title": "Kontaktimi dhe kutia dalëse",
+      "summary": "Dërgoni një mesazh me SMS ose email te një listë e tërë dhe kontrolloni mesazhet që agjentët kanë përgatitur para dërgimit."
+    },
+    "projectManagement": {
+      "navLabel": "Menaxhimi i projekteve",
+      "title": "Menaxhimi i projekteve me agjentë në tabelë",
+      "summary": "Tabela dhe detyra ku njerëzit dhe agjentët punojnë krah për krah, me çdo punë të dukshme dhe çdo rregull të shkruar qartë."
+    },
+    "projectsGuide": {
+      "navLabel": "Projektet",
+      "title": "Projektet",
+      "summary": "Krijoni një projekt, zgjidhni kush mund ta shohë dhe mbani punën, dokumentet dhe bisedat e tij në një vend."
+    },
+    "boardsGuide": {
+      "navLabel": "Tabelat dhe detyrat",
+      "title": "Tabelat dhe detyrat",
+      "summary": "Organizoni punën e një projekti në tabela, kolona dhe detyra dhe caktojuni detyrat njerëzve ose agjentëve."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Burimet e lidhura",
+      "title": "Lidhni GitHub, Jira, Linear ose Trello",
+      "summary": "Sillni punën nga GitHub, Jira, Linear ose Trello në një tabelë projekti dhe zgjidhni nëse Nessie mund ta ndryshojë."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Panelet",
+      "title": "Panelet",
+      "summary": "Shfaqni numra të përditësuar nga shërbimet dhe detyrat e lidhura të një projekti, duke përshkruar atë që dëshironi të shihni."
+    },
+    "agents": {
+      "navLabel": "Agjentët AI",
+      "title": "Agjentë që punojnë si kolegë dhe ju përgjigjen juve",
+      "summary": "Përshkruani një agjent në bisedë, jepini vetëm qasjen që i nevojitet dhe mbani kontrollin ndërsa punon."
+    },
+    "agentsGuide": {
+      "navLabel": "Agjentët",
+      "title": "Agjentët",
+      "summary": "Krijoni një agjent, tregojini çfarë të bëjë dhe zgjidhni çfarë mund të përdorë dhe kush mund të punojë me të."
+    },
+    "agentConversations": {
+      "navLabel": "Puna me një agjent",
+      "title": "Puna me një agjent",
+      "summary": "Flisni me agjentët në biseda dhe kanale, drejtoni ose ndaloni punën e tyre dhe përgjigjuni pyetjeve të tyre."
+    },
+    "agentAutomations": {
+      "navLabel": "Nxitësit dhe automatizimet",
+      "title": "Nxitësit dhe automatizimet",
+      "summary": "Vendosni një agjent në orar ose aktivizojeni kur vjen një email, lëviz një detyrë ose ruhet një dokument."
+    },
+    "documents": {
+      "navLabel": "Dokumentet",
+      "title": "Dokumentet",
+      "summary": "Organizoni, shkruani, ndani dhe shqyrtoni dokumente dhe skedarë, ku njerëzit dhe agjentët punojnë së bashku."
+    },
+    "spreadsheets": {
+      "navLabel": "Spreadsheet-et",
+      "title": "Spreadsheet-et",
+      "summary": "Krijoni, importoni, redaktoni dhe eksportoni spreadsheet-e ku njerëzit dhe agjentët punojnë njëkohësisht."
+    },
+    "tablesGuide": {
+      "navLabel": "Tabelat",
+      "title": "Tabelat",
+      "summary": "Mbani listat e ekipit në tabela: importojini, filtrojini dhe numërojini, bëni pyetje me fjalët tuaja dhe lërini agjentët t’i mbajnë të përditësuara."
+    },
+    "folderSync": {
+      "navLabel": "Sinkronizoni dokumentet me kompjuterin",
+      "title": "Sinkronizoni dokumentet me kompjuterin",
+      "summary": "Mbani një kopje të dokumenteve të ekipit në një dosje në kompjuterin tuaj, të sinkronizuar në të dy drejtimet."
+    },
+    "sharedDocuments": {
+      "navLabel": "Dokumentet e përbashkëta",
+      "title": "Dokumente të përbashkëta ku mund të punojnë agjentët tuaj",
+      "summary": "Një vend për dokumentet, spreadsheet-et dhe skedarët e ekipit, ku agjentët lexojnë dhe shkruajnë pranë jush sipas të njëjtave rregulla qasjeje."
+    },
+    "development": {
+      "navLabel": "Zhvillimi i softuerit",
+      "title": "Zhvillimi i softuerit me një agjent CTO dhe kompjuterët tuaj",
+      "summary": "Një agjent i shkruan biletat dhe i zhvillon në makinat tuaja përmes T3 Code ose Nessie Computer, dhe Dev ndjek çdo biletë, me ato që kanë nevojë për ju në krye."
+    },
+    "developmentGuide": {
+      "navLabel": "Zhvillimi",
+      "title": "Zhvillimi",
+      "summary": "Konfiguroni agjentin CTO, dërgoni bileta te kompjuterët tuaj dhe ndiqni punën e përgjigjuni asaj te Dev dhe T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: bileta, seanca kodimi dhe makina",
+      "summary": "Ndiqni biletat që po zhvillojnë agjentët, lexoni çfarë bëri çdo seancë kodimi dhe vendosni ku ekzekutohet puna dhe sa merr çdo makinë."
+    },
+    "localAi": {
+      "navLabel": "Modelet tuaja AI",
+      "title": "Përdorni agjentët me AI që keni tashmë",
+      "summary": "Përdorni planin tuaj Codex ose Claude Code, ose një model në pajisjet tuaja, për çdo agjent që zotëroni."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Agjenti i kërkimit për shitje",
+      "title": "Konfiguroni një agjent kërkimi për shitje",
+      "summary": "Jepini agjentit listën tuaj të kompanive, lëreni të hulumtojë secilën dhe të ruajë gjetjet në CRM, dhe kontrolloni çdo mesazh që përgatit para dërgimit."
+    },
+    "localModelsGuide": {
+      "navLabel": "Modelet AI në kompjuterët tuaj",
+      "title": "Modelet AI në kompjuterët tuaj",
+      "summary": "Përdorni një agjent me Codex ose Claude Code sipas planit tuaj, ose me një model që hostoni me Ollama apo një server tjetër të pajtueshëm me OpenAI."
+    },
+    "download": {
+      "navLabel": "Shkarko",
+      "title": "Shkarko Nessie",
+      "summary": "Aplikacioni Nessie për Mac dhe Windows, dhe Nessie Computer, që lejon agjentët tuaj të punojnë në një kompjuter që zgjidhni ju."
+    },
+    "dictation": {
+      "title": "Diktim falas në anglisht",
+      "summary": "Diktoni një draft, kontrolloni tekstin dhe dërgojeni kur të jeni gati. Pa tarifë për minutë.",
+      "navLabel": "Diktim falas në anglisht"
+    },
+    "billingGuide": {
+      "navLabel": "Kredite dhe faturim",
+      "title": "Kredite dhe faturim",
+      "summary": "Konfiguroni pagesat, ftoni njerëz dhe riktheni qasjen."
+    },
+    "peopleGuide": {
+      "navLabel": "Njerëzit",
+      "title": "Njerëzit në ekipën tuaj",
+      "summary": "Shikoni kush është në ekipën tuaj, ftoni një person të ri dhe menaxhoni të gjithë në organizatë."
+    },
+    "usingNessie": {
+      "title": "Përdorimi i Nessie",
+      "summary": "Gjeni punën tuaj, kërkoni ekipin, ndiqni sinjalizimet dhe merrni ndihmë në Nessie.",
+      "navLabel": "Përdorimi i Nessie"
+    },
+    "yourSettings": {
+      "navLabel": "Cilësimet tuaja",
+      "title": "Cilësimet tuaja",
+      "summary": "Zgjidhni si dukeni dhe çfarë sheh ekipi juaj nga kalendari juaj, dhe kujdesuni për llogaritë e lidhura dhe çelësat e aksesit."
+    },
+    "marketing": {
+      "navLabel": "Rrjete sociale dhe fushata",
+      "title": "Marketing nga agjentë që kanë shfletues",
+      "summary": "Agjentët punojnë në llogaritë tuaja sociale dhe në çdo faqe interneti përmes një shfletuesi ku keni hyrë një herë, dhe dërgojnë buletinet e fushatat tuaja. Ju miratoni çdo gjë që del."
+    },
+    "communication": {
+      "navLabel": "Biseda e ekipit",
+      "title": "Bisedë ekipi ku punojnë edhe agjentët tuaj",
+      "summary": "Kanale, fije bisede, mesazhe të drejtpërdrejta dhe thirrje për gjithë ekipin, të ndërtuara dhe të strehuara në Evropë, me agjentë që përgjigjen në fije dhe pyesin përpara çdo gjëje me rëndësi."
+    },
+    "support": {
+      "navLabel": "Mbështetja e klientëve",
+      "title": "Mbështetje klientësh që përgjigjet nga ajo që dini",
+      "summary": "Çdo kanal klientësh në një kuti hyrëse. Një agjent përgjigjet nga dokumentet që keni zgjedhur, në gjuhën e klientit, dhe ia kalon bisedën një personi kur nuk është i sigurt."
+    },
+    "teamFinance": {
+      "navLabel": "Financat e ekipit",
+      "title": "Mbani librat e ekipit me Nessie Finance",
+      "summary": "Shihni sa i detyrohet ende një klient, gjeni dëftesën pas një shpenzimi dhe kontrolloni librat me ekstraktin bankar."
+    },
+    "inboxGuide": {
+      "navLabel": "Kutia hyrëse",
+      "title": "Email-i dhe të palexuarat në Kutinë hyrëse",
+      "summary": "Lidhni kutitë, rregulloni dhe përgjigjuni email-eve dhe ktheni mesazhet në punë."
+    }
+  }
+}

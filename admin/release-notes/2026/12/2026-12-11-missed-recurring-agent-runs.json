@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Skip missed recurring agent runs",
+  "changes": ["For agents scheduled at fixed times, Nessie skips a wholly missed run once the next one is due. Already queued work can still run when its access is valid."]
+}

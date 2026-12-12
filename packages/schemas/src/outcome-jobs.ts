@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { GoalViewSchema } from './goals.js'
 import { AgentCardDiagramSchema } from './agent-card-diagram.js'
 
 const Id = z.string().uuid()
@@ -18,16 +19,13 @@ export const OutcomeJobScopeSchema = z.object({
 }).strict()
 export type OutcomeJobScope = z.infer<typeof OutcomeJobScopeSchema>
 
+/** Suggested effort for a job. Every figure is optional advice; none stops the work. */
 export const OutcomeJobBudgetSchema = z.object({
   maxCostCents: z.number().int().nonnegative().optional(),
   currency: z.literal('USD'),
   maxTokens: z.number().int().positive().optional(),
   maxToolCalls: z.number().int().positive().optional(),
-}).strict().refine(
-  (budget) => budget.maxCostCents !== undefined || budget.maxTokens !== undefined
-    || budget.maxToolCalls !== undefined,
-  'At least one explicit budget limit is required',
-)
+}).strict()
 export type OutcomeJobBudget = z.infer<typeof OutcomeJobBudgetSchema>
 
 export const OutcomeJobEstimateSchema = z.object({
@@ -68,7 +66,7 @@ export type OutcomeJobProposedAgent = z.infer<typeof OutcomeJobProposedAgentSche
 
 export const OutcomeJobSetupProposalSchema = z.object({
   scope: OutcomeJobScopeSchema,
-  budget: OutcomeJobBudgetSchema,
+  budget: OutcomeJobBudgetSchema.default({ currency: 'USD' }),
   estimate: OutcomeJobEstimateSchema.optional(),
   members: OutcomeJobMemberSchema.array().max(32),
   proposedAgents: OutcomeJobProposedAgentSchema.array().max(32),
@@ -152,6 +150,7 @@ export const OutcomeJobRecordSchema = z.object({
   artifacts: OutcomeJobArtifactSchema.array(),
   profileDetails: OutcomeJobProfileDetailSchema.array(),
   teamHref: NonEmpty.optional(),
+  goal: GoalViewSchema.optional(),
   canFinish: z.boolean(),
   canSaveTeam: z.boolean(),
   canStop: z.boolean(),
@@ -159,6 +158,35 @@ export const OutcomeJobRecordSchema = z.object({
   updatedAt: z.string().datetime(),
 }).strict()
 export type OutcomeJobRecord = z.infer<typeof OutcomeJobRecordSchema>
+
+/** Customer projection: internal planning rates and token targets stay private. */
+export const CustomerOutcomeJobRecordSchema = OutcomeJobRecordSchema.extend({
+  setup: OutcomeJobSetupRevisionSchema.extend({
+    proposal: OutcomeJobSetupProposalSchema.omit({ budget: true, estimate: true }),
+  }).optional(),
+  profileDetails: OutcomeJobProfileDetailSchema.omit({ costSource: true, costUnit: true,
+    estimatedUnitCost: true, pricingCurrency: true, pricingAsOf: true }).array(),
+})
+export type CustomerOutcomeJobRecord = z.infer<typeof CustomerOutcomeJobRecordSchema>
+
+export const customerOutcomeJobRecord = (record: OutcomeJobRecord): CustomerOutcomeJobRecord => {
+  const setup = record.setup ? (() => {
+    const proposal = { ...record.setup.proposal }
+    delete (proposal as Partial<typeof proposal>).budget
+    delete proposal.estimate
+    return { ...record.setup, proposal }
+  })() : undefined
+  const profileDetails = record.profileDetails.map((profile) => {
+    const safe = { ...profile }
+    delete safe.costSource
+    delete safe.costUnit
+    delete safe.estimatedUnitCost
+    delete safe.pricingCurrency
+    delete safe.pricingAsOf
+    return safe
+  })
+  return CustomerOutcomeJobRecordSchema.parse({ ...record, setup, profileDetails })
+}
 
 export const CreateOutcomeJobBodySchema = z.object({
   rootRunId: Id.optional(),

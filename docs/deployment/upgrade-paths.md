@@ -4,6 +4,13 @@ Chapter of [deployment.md](../deployment.md). What `prisma migrate deploy` is pr
 
 ## Supported upgrade paths
 
+Server Codex grants require the non-rolling
+[credential-authority cutover](server-codex-retirement.md), including separately
+launched holders, durable vault cleanup and the permanent external rollback
+floor. Offline backup restore never authorizes restarting a pre-retirement
+binary. The upgrade smoke gate verifies that migration left no active Codex
+rows, credential pointers or pending device authority.
+
 Upgrades are applied by `prisma migrate deploy` against the existing database
 (see `redeploy.sh`), followed by the seeds and then
 `pnpm --filter @nessie/api reconcile`. That last step is not optional: default
@@ -19,27 +26,70 @@ CI proves the migration path works for the route self-hosters actually take — 
 database sitting on an older schema, not a fresh dev database:
 
 - The `upgrade-path` job in `.github/workflows/ci.yml` restores
-  `api/prisma/upgrade-fixtures/baseline.sql.gz` — a snapshot taken 20
-  migrations behind the HEAD it was generated from (exact cut point in
-  `baseline.json` next to it) — into a fresh Postgres, runs
-  `prisma migrate deploy` from HEAD, validates the schema, and runs
-  `api/scripts/upgrade-smoke.mjs` (all migrations recorded as applied, plus
-  core queries over `users`, `organizations`, `messages`, `runs`,
-  `task_events`, `audit_logs`). Any release within that trailing window is
-  therefore a proven upgrade source.
-- The fixture is reproducible: `node scripts/generate-upgrade-fixture.mjs`
+  `api/prisma/upgrade-fixtures/baseline.sql.gz` — the pre-squash snapshot with
+  all 999 historical rows recorded in `_prisma_migrations` (cut point in
+  `baseline.json` beside it) — into a fresh Postgres, runs
+  `pnpm --filter @nessie/api prisma:migrate:deploy` (`api/scripts/migrate-deploy.mjs`),
+  validates the schema, and runs `api/scripts/upgrade-smoke.mjs` (`1/1` squashed
+  baseline recorded in `_prisma_migrations`, plus core queries over `users`,
+  `organizations`, `messages`, `runs`, `task_events`, `audit_logs`). Existing
+  single-server databases that cleanly applied all 999 pre-squash migrations
+  collapse `_prisma_migrations` atomically to the single `20261208140000_squashed_baseline`
+  row before Prisma runs, while refusing incomplete or out-of-order histories.
+  A fresh install also loads the fixed reference rows from the original
+  migrations, including the integrated product catalog and platform skill
+  categories. Existing databases retain their data during reconciliation.
+  The 76 historical `migration.sql` files referenced by existing tests stay archived
+  under `api/prisma/historical-test-fixtures/` outside `prisma/migrations/`.
+- The fixture is reproducible: `node scripts/generate-upgrade-fixture.mjs --keep-last N`
   replays the migration history up to the cut point into a scratch database
-  (never the real one) and re-dumps it. Regenerate it when the trailing
-  window should move forward; use `--keep-last N` to widen or narrow it and
-  `--docker <container>` on machines without local Postgres client binaries.
-- Migration folders are immutable once committed. `pnpm lint:migrations`
-  (part of the root `pnpm lint`) fails the build if a folder present at the
-  merge-base is renamed, renumbered, deleted, or modified — all of which
-  break `migrate deploy` for databases that already recorded the old row.
-  It also prints a warning list (not a failure) when a new migration creates
-  an index without `CONCURRENTLY` on the known-large tables `messages`,
-  `task_events`, `runs`, `audit_logs`; on a large install those lock the
-  table for the duration of the build, so review them before release.
+  (never the real one) and re-dumps it (use `--docker <container>` on machines
+  without local Postgres client binaries).
+- Post-squash migration folders (`api/prisma/baseline-squash.json`) are immutable
+  once committed. `pnpm lint:migrations` (part of the root `pnpm lint`) fails
+  the build if a committed migration folder above `squashedThrough` is renamed,
+  renumbered, deleted, or modified — or if any retired pre-squash folder remains
+  under `api/prisma/migrations/`. It also prints a warning list (not a failure)
+  when a new migration creates an index without `CONCURRENTLY` on `messages`,
+  `task_events`, `runs`, or `audit_logs`.
+
+### Sealed crash checkpoints
+
+The checkpoint format changes on the first save by an upgraded worker or
+the first rewrite by the upgraded at-rest rotation command. Older workers
+can read inline JSON and gzip, but cannot resume a sealed checkpoint. This
+cutover applies to standalone workers and API processes with embedded workers.
+The hosted deploy drains the old API and worker replicas before applying
+`20261120170000_installation_step_samples`, the first migration in this
+release. For a manual deployment, use the same order.
+
+1. Stop new run claims and drain or stop every old worker, including embedded
+   workers. Keep their persisted checkpoints so an upgraded worker can resume
+   each run in place.
+2. Start only checkpoint-aware workers with the same active at-rest root and
+   retained keys. They can resume legacy JSON, legacy gzip and sealed state.
+3. Run the release's [at-rest rotation command](configuration.md#at-rest-encryption-rotation).
+   Before retiring a root, require a successful full pass reporting both
+   `run_checkpoints` and `run_worker_contexts` with zero conflicts, alongside
+   the other stores. A missing key or unreadable archive requires recovery
+   before retirement.
+
+For a binary rollback across this boundary, stop all checkpoint writers,
+including any rotation job. Check the database while they remain stopped:
+
+```sql
+SELECT
+  (SELECT count(*) FROM run_checkpoints
+   WHERE substring(crash_state_archive FROM 1 FOR 18) = convert_to(E'NessieCheckpoint1\n', 'UTF8')) AS sealed_runs,
+  (SELECT count(*) FROM run_worker_contexts
+   WHERE substring(crash_archive FROM 1 FOR 18) = convert_to(E'NessieCheckpoint1\n', 'UTF8')) AS sealed_workers;
+```
+
+Both counts must be zero to start a worker that predates sealing. If either
+count is positive, recover with a checkpoint-aware binary and its retained
+keys. Let runs resume and finish through their normal lifecycle. Deleting
+state to make the counts zero can replay completed tool calls. Other rollback
+constraints, including credential-authority retirement, still apply.
 
 ### A failed migration parks every deploy after it
 

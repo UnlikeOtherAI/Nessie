@@ -1,4 +1,41 @@
 {
+  "sectionAccess": {
+    "defaults": "Standardzugriff des Teams",
+    "personal": "Zugriff auf Bereiche",
+    "always": "Immer erlaubt",
+    "inheritAllow": "Teamstandard (erlaubt)",
+    "inheritDeny": "Teamstandard (verweigert)",
+    "allow": "Erlauben",
+    "deny": "Verweigern",
+    "denied": "Du hast in diesem Team keinen Zugriff auf diesen Bereich. Wende dich an einen Teamadministrator."
+  },
+  "danger": {
+    "title": "Gefahrenbereich",
+    "deleteTeam": "Team löschen",
+    "description": "Wenn Sie {{team}} löschen, wird die Abrechnung gestoppt und das Team archiviert. Alle verlieren den Zugriff, einschließlich verbundener Computer und MCP-Agenten.",
+    "retention": "Das Team wird zur endgültigen Löschung vorgemerkt. Solange die Löschung ausgesetzt ist, wird nichts gelöscht.",
+    "firstTitle": "Sind Sie sicher?",
+    "firstBody": "Sie sind dabei, {{team}} zu löschen. Alle im Team verlieren den Zugriff.",
+    "firstConfirm": "Ja, weiter",
+    "finalTitle": "Sind Sie wirklich ganz sicher?!",
+    "finalBody": "{{team}} wird archiviert, die gesamte Abrechnung gestoppt und der Zugriff für alle Personen, Computer und MCP-Agenten beendet. Die endgültige Löschung bleibt ausgesetzt.",
+    "finalConfirm": "Ja, Team löschen",
+    "keepTeam": "Team behalten",
+    "stopping": "Abrechnung und Zugriff werden gestoppt…",
+    "failed": "Die Archivierung von {{team}} konnte nicht bestätigt werden. Abrechnung und Zugriff sind möglicherweise weiterhin aktiv. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "doneTitle": "{{team}} ist archiviert",
+    "billingStopped": "Die gesamte Abrechnung für dieses Team wurde gestoppt.",
+    "accessStopped": "Alle wurden abgemeldet. Personen, verbundene Computer und MCP-Agenten haben keinen Zugriff mehr auf dieses Team. Es erscheint nicht mehr in der Teamauswahl.",
+    "deletionHeld": "Das Team ist zur endgültigen Löschung vorgemerkt. Die Löschung ist ausgesetzt; es wurden keine Daten gelöscht.",
+    "continue": "Weiter zur Anmeldung",
+    "sharedScope": "Das gemeinsame Team wird in UnlikeOtherAI und allen verbundenen Produkten archiviert.",
+    "pendingTitle": "{{team}} wird archiviert",
+    "pendingBody": "Das gemeinsame Team wird archiviert und seine Abrechnung in allen verbundenen Produkten beendet. Das kann einige Minuten dauern.",
+    "retry": "Erneut versuchen",
+    "unavailable": "Melden Sie sich über UnlikeOtherAI als Organisationsinhaber oder Administrator bei diesem Team an, um es zu archivieren.",
+    "failedTitle": "Archivierung nicht bestätigt",
+    "leaveUnconfirmed": "Ohne Bestätigung verlassen"
+  },
   "common": {
     "user": "Nutzer",
     "saving": "Wird gespeichert…",
@@ -20,7 +57,33 @@
     "session": "Sitzung",
     "sessionId": "Sitzungs-ID",
     "issued": "Ausgestellt",
-    "autoRedirect": "Automatische Weiterleitung"
+    "autoRedirect": "Automatische Weiterleitung",
+    "detailsGroup": "Kontodetails"
+  },
+  "telephone": {
+    "title": "Telefonnummer",
+    "number": "Nummer",
+    "numberRequired": "Geben Sie eine Telefonnummer ein.",
+    "numberInvalid": "Geben Sie eine gültige internationale Nummer mit Vorwahl ein.",
+    "verified": "Verifiziert",
+    "pending": "Verifizierung ausstehend",
+    "pendingHint": "Ihre bisherige verifizierte Nummer bleibt aktiv, bis Sie diese Nummer verifizieren.",
+    "change": "Nummer ändern",
+    "add": "Nummer hinzufügen",
+    "save": "Nummer speichern",
+    "colleagueVisibility": "Für Kollegen sichtbar",
+    "verification": "Verifizierung",
+    "verifyButton": "Meine Nummer verifizieren",
+    "noSender": "Zur Verifizierung braucht dieses Team eine SMS-Nummer im selben Land.",
+    "code": "Sechsstelliger Code",
+    "codeInvalid": "Geben Sie den sechsstelligen Bestätigungscode ein.",
+    "confirm": "Code bestätigen",
+    "loadFailed": "Ihre Telefonnummer konnte nicht geladen werden.",
+    "saveFailed": "Nummer konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "sendFailed": "Code konnte nicht per SMS gesendet werden. Versuchen Sie es erneut.",
+    "visibilityFailed": "Sichtbarkeit der Nummer konnte nicht geändert werden. Versuchen Sie es erneut.",
+    "removeFailed": "Nummer konnte nicht entfernt werden. Versuchen Sie es erneut.",
+    "codeRejected": "Der Code konnte nicht verifiziert werden. Prüfen Sie ihn oder fordern Sie einen neuen an."
   },
   "avatar": {
     "saveFailed": "Foto konnte nicht gespeichert werden",
@@ -40,9 +103,37 @@
     "removeConfirmation": "Dadurch wird {{title}} entfernt.",
     "removeConfirmationTitle": "Foto entfernen?"
   },
+  "personSettings": {
+    "title": "Wie Sie erscheinen",
+    "description": "Ihre Farbe, wie Agenten Sie ansprechen und Ihre Zeitzone, in dieser Organisation.",
+    "colour": "Ihre Farbe",
+    "colourHint": "Steht für Sie überall, wo Ihr Team nebeneinander gezeigt wird.",
+    "colourFailed": "Ihre Farbe wurde nicht gespeichert. Versuchen Sie es erneut.",
+    "formOfAddress": "Wie Agenten Sie ansprechen",
+    "formOfAddressLabel": "Name oder Anrede",
+    "formOfAddressHint": "Jeder Agent, der für Sie arbeitet, verwendet sie, zum Beispiel Tom oder Frau Carter.",
+    "formOfAddressPlaceholder": "z. B. Tom",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "formOfAddressFailed": "Nicht gespeichert. Verwenden Sie eine Zeile mit höchstens 60 Zeichen.",
+    "colours": {
+      "orange": "Orange",
+      "blue": "Blau",
+      "green": "Grün",
+      "violet": "Violett",
+      "pink": "Pink",
+      "sun": "Gelb"
+    },
+    "timeZone": "Ihre Zeitzone",
+    "timeZoneLabel": "Zeitzone",
+    "timeZoneHint": "Agenten lesen Uhrzeiten in dieser Zeitzone, und Ihre Arbeitszeiten gelten in ihr.",
+    "timeZoneAutomatic": "Automatisch ({{zone}})",
+    "timeZoneFollows": "Sie folgt diesem Gerät.",
+    "timeZoneDeviceElsewhere": "Dieses Gerät ist auf {{zone}} eingestellt.",
+    "timeZoneFailed": "Ihre Zeitzone wurde nicht gespeichert. Versuchen Sie es erneut."
+  },
   "notifications": {
     "title": "Benachrichtigungen",
-    "savePreferences": "Einstellungen speichern",
     "focusMode": "Fokusmodus",
     "pauseDistractions": "Ablenkungen pausieren",
     "focusEnabledDescription": "Push-Benachrichtigungen, App-Abzeichen und Hervorhebungen ungelesener Nachrichten sind auf allen Nessie-Geräten pausiert.",
@@ -57,7 +148,6 @@
     "savingChannel": "Kanaleinstellung wird gespeichert",
     "channelSaved": "Kanaleinstellung für Benachrichtigungen gespeichert.",
     "channelSaveFailed": "Kanaleinstellung konnte nicht gespeichert werden.",
-    "preferencesSaved": "Benachrichtigungseinstellungen gespeichert.",
     "preferencesSaveFailed": "Benachrichtigungseinstellungen konnten nicht gespeichert werden.",
     "quietHours": "Ruhezeiten",
     "toggleQuietHours": "Ruhezeiten umschalten",
@@ -74,11 +164,13 @@
     "mentions": "Erwähnungen",
     "mentionsDescription": "Nachrichten, die dich ausdrücklich mit @ erwähnen.",
     "budgetAlerts": "Budgetwarnungen",
-    "budgetAlertsDescription": "Operative Budgetwarnungen und Sperren für Organisationsinhaber.",
+    "budgetAlertsDescription": "Operative Budgetwarnungen und Sperren für Organisationsinhaber oder Administratoren.",
     "scheduledFailures": "Fehler geplanter Aufgaben",
     "scheduledFailuresDescription": "Eine geplante Aufgabe wurde angehalten und benötigt Aufmerksamkeit.",
     "clientsAttention": "Klienten, die Aufmerksamkeit brauchen",
     "clientsAttentionDescription": "Ein Kanal in Klienten muss neu verbunden werden, ein Agent braucht Hilfe bei einer Kundenanfrage oder automatische Antworten sind pausiert.",
+    "codingSessions": "Programmiersitzungen",
+    "codingSessionsDescription": "Eine Programmiersitzung auf Ihrem Computer wartet auf Ihre Antwort, beendet ihren Zug, schlägt fehl oder wird beendet.",
     "assignedWork": "Zugewiesene Arbeit",
     "assignedWorkDescription": "Projektarbeit, die dir von einer anderen Person zugewiesen wurde.",
     "publishedKnowledge": "Veröffentlichtes Wissen",
@@ -107,7 +199,31 @@
     "unmuteFailed": "Die Stummschaltung für {{name}} konnte nicht aufgehoben werden.",
     "budgetPushDescription": "Ein Budget erreicht die Warnstufe oder stoppt die Arbeit in diesem Zeitraum.",
     "mutedLoadFailed": "Stummgeschaltete Unterhaltungen konnten nicht geladen werden.",
-    "mutedLoading": "Stummgeschaltete Unterhaltungen werden geladen…"
+    "mutedLoading": "Stummgeschaltete Unterhaltungen werden geladen…",
+    "schedule": "Zeitplan",
+    "supervision": {
+      "title": "Beaufsichtigte Mitglieder",
+      "description": "Wenn ein Gespräch einer Person, die Sie beaufsichtigen, etwas berührt, das Sie wissen sollten, erhalten Sie eine Benachrichtigung. Wählen Sie, welche Arten. Sicherheitsbenachrichtigungen sind immer an.",
+      "saveFailed": "Ihre Auswahl der Hinweise konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "kinds": {
+        "safety": {
+          "label": "Sicherheit",
+          "description": "Jemand ist vielleicht in Gefahr, verletzt oder wird schlecht behandelt, oder es wird etwas von ihm verlangt, das man nicht verlangen sollte. Immer an."
+        },
+        "distress": {
+          "label": "Kummer",
+          "description": "Die Person ist sehr unglücklich oder verängstigt, und es geht nicht vorbei."
+        },
+        "guidance": {
+          "label": "Ihre Vorgaben",
+          "description": "Etwas, das laut den Vorgaben, die Sie für Agenten geschrieben haben, zu Ihnen kommen soll."
+        },
+        "rule_workaround": {
+          "label": "Eine Regel umgehen",
+          "description": "Die Person versucht immer wieder, eine Regel zu umgehen, die Sie gesetzt haben, obwohl sie weiß, dass sie gilt."
+        }
+      }
+    }
   },
   "appearance": {
     "title": "Darstellung",
@@ -122,14 +238,19 @@
       "classicHint": "Unterhaltungen mit einem Agenten stehen in einer Spalte neben dem Chat, Dokumente öffnen sich in Spalten oder als Liste.",
       "treeHint": "Unterhaltungen stehen unter jedem Agenten im Menü links, Dokumente öffnen sich als Baum. Der Chat hat keine Unterhaltungsspalte.",
       "saved": "Gespeichert.",
-      "saveFailed": "Diese Auswahl konnte nicht gespeichert werden. Versuche es erneut."
+      "saveFailed": "Diese Auswahl konnte nicht gespeichert werden. Versuche es erneut.",
+      "group": "Navigation"
     },
     "theme": {
       "title": "Design",
       "description": "Wähle die Farbpalette der Verwaltung für dein Konto.",
       "legend": "Verwaltungsdesign",
       "organisation": "Organisation",
-      "organisationDescription": "Die Farben deiner Organisation."
+      "organisationDescription": "Die Farben deiner Organisation.",
+      "group": "Darstellung",
+      "choose": "Design",
+      "chooseDescription": "Wähle die Farben der App aus.",
+      "defaultTheme": "Standarddesign"
     },
     "themes": {
       "nessie": {
@@ -179,11 +300,16 @@
       "system": {
         "label": "System",
         "description": "Hell- oder Dunkelmodus des Betriebssystems verwenden."
+      },
+      "blckwhte": {
+        "label": "Schwarz-Weiß",
+        "description": "Weiße Flächen mit schwarzen und grauen Bedienelementen."
       }
     },
     "textSize": {
       "title": "Textgrösse",
-      "description": "Legt die Textgrösse auf allen Seiten fest. Wird in deinem Konto gespeichert."
+      "description": "Legt die Textgrösse auf allen Seiten fest. Wird in deinem Konto gespeichert.",
+      "group": "Text"
     },
     "textSizes": {
       "small": {
@@ -203,7 +329,63 @@
       "title": "App-Symbol",
       "description": "Legt das Nessie-Symbol auf dem Home-Bildschirm dieses Telefons fest.",
       "dark": "Dunkel",
-      "light": "Hell"
+      "light": "Hell",
+      "group": "Startbildschirm",
+      "availableInApp": "Ändern Sie das Home-Bildschirmsymbol in einer unterstützten Nessie-App auf dem iPhone oder iPad."
+    },
+    "custom": {
+      "upload": "Eigenes Design hochladen",
+      "zip": "ZIP-Datei",
+      "example": "Beispiel herunterladen",
+      "scope": "Verfügbar für",
+      "thisTeam": "Dieses Team",
+      "organization": "Organisation",
+      "makeDefault": "Als Standard festlegen",
+      "cancel": "Abbrechen",
+      "submit": "Hochladen",
+      "delete": "Löschen",
+      "deleteLabel": "{{name}} löschen",
+      "deleteTitle": "{{name}} löschen?",
+      "deleteConsequence": "Wer dieses Design verwendet, erhält den Teamstandard.",
+      "defaultFor": "Standard für",
+      "teamDefault": "Teamstandard",
+      "inherit": "Organisationsstandard",
+      "builtInDefault": "Nessie-Standard",
+      "useDefault": "Teamstandard verwenden",
+      "tooLarge": "Die ZIP-Datei muss kleiner als 128 KiB sein.",
+      "failed": "Das Design konnte nicht gespeichert werden.",
+      "reading": "Wird gelesen…",
+      "uploading": "Wird hochgeladen…"
+    },
+    "tabs": {
+      "colours": "Farben",
+      "sections": "Bereiche",
+      "styles": "Stile",
+      "portraits": "Agentenporträts"
+    },
+    "sections": {
+      "description": "Ordnen Sie Ihre Navigation für dieses Team. Ihre Reihenfolge und Projektverknüpfungen gelten auf allen Ihren Geräten.",
+      "addProject": "Projekt hinzufügen",
+      "addShortcut": "Verknüpfung hinzufügen",
+      "chooseProject": "Projekt auswählen",
+      "searchProjects": "Projekte suchen",
+      "noProjects": "Keine Projekte verfügbar.",
+      "loadFailed": "Projekte konnten nicht geladen werden.",
+      "nativeUpdate": "Aktualisieren Sie die Nessie-App, um diese Reihenfolge auf die nativen Tabs anzuwenden.",
+      "section": "Bereich",
+      "order": "Reihenfolge",
+      "table": "Navigationsbereiche",
+      "moveUp": "{{name}} nach oben verschieben",
+      "moveDown": "{{name}} nach unten verschieben",
+      "reorder": "{{name}} neu anordnen",
+      "remove": "Verknüpfung {{name}} entfernen",
+      "dragInstructions": "Drücken Sie die Leertaste, um einen Bereich aufzunehmen, die Pfeiltasten zum Verschieben und erneut die Leertaste zum Ablegen. Mit Escape brechen Sie ab.",
+      "dragging": "{{name}} wird verschoben.",
+      "position": "Position {{position}}.",
+      "orderUpdated": "Reihenfolge der Bereiche aktualisiert.",
+      "cancelled": "Neuordnung abgebrochen.",
+      "saveFailed": "Ihre Reihenfolge konnte nicht gespeichert werden. Die vorherige Reihenfolge wurde wiederhergestellt.",
+      "allProjectsAdded": "Alle Ihre Projekte sind bereits in Ihrer Navigation."
     }
   },
   "statuses": {
@@ -228,6 +410,7 @@
     "planDescription": "Dein Status wird zur geplanten Zeit automatisch aktiviert.",
     "timezone": "Zeitzone",
     "chooseDays": "Wähle mindestens einen Tag aus.",
+    "dateRequired": "Geben Sie dieses Datum ein.",
     "partialScheduleFailure": "{{created}} von {{total}} Tagen hinzugefügt. Die übrigen Tage konnten nicht gespeichert werden: {{error}}",
     "removePlan": "Zeitplan entfernen",
     "removeScheduleFailed": "Zeitplan konnte nicht entfernt werden.",
@@ -250,6 +433,7 @@
     "icon": "Symbol",
     "newStatusIcon": "Symbol für neuen Status",
     "label": "Bezeichnung",
+    "labelRequired": "Geben Sie einen Statusnamen ein.",
     "labelPlaceholder": "z. B. Konzentriert",
     "adding": "Wird hinzugefügt…",
     "addStatus": "Status hinzufügen",
@@ -293,9 +477,9 @@
     "saveFailed": "Status konnte nicht gespeichert werden.",
     "deleting": "Wird gelöscht…",
     "deleteStatus": "Status löschen",
-    "setActive": "Aktivieren",
-    "currentlyVisible": "Derzeit sichtbar",
-    "notCurrentlyVisible": "Derzeit nicht sichtbar",
+    "setActive": "Aktiv",
+    "currentlyVisible": "Jetzt aktiv",
+    "notCurrentlyVisible": "Nicht aktiv",
     "scheduleCount": "Zeitpläne: {{count}}",
     "contactRuleCount": "Kontaktregeln: {{count}}",
     "statusDetail": "Statusdetails",
@@ -305,7 +489,6 @@
     "responseAgentDescription": "Verwende diese Anweisungen, wenn dich während dieses Status jemand kontaktiert.",
     "agentInstructions": "Agentenanweisungen",
     "agentInstructionsPlaceholder": "Agentenanweisungen",
-    "saveStatus": "Status speichern",
     "deleteConfirmation": "Dadurch werden auch Zeitpläne und Kontaktregeln entfernt.",
     "deleteConfirmationTitle": "„{{label}}“ löschen?",
     "deleteSchedulesConfirmation": "Dadurch werden auch die Zeitpläne entfernt."
@@ -317,14 +500,12 @@
     "teams": "Teams",
     "name": "Name",
     "teamName": "Teamname",
-    "renameHelp": "Dieser Name gehört zu deinem Team in UnlikeOtherAI. Beim Speichern wird er dort umbenannt und in allen anderen UnlikeOtherAI-Produkten aktualisiert.",
+    "renameHelp": "Dieser Name gehört zu deinem Team in UnlikeOtherAI. Wenn du ihn hier änderst, wird er dort umbenannt und in allen anderen UnlikeOtherAI-Produkten aktualisiert.",
     "renameInactiveHelp": "Dieser Name gehört zu deinem Team in UnlikeOtherAI. Änderungen sind nur direkt im Team möglich. Wechsle zu diesem Team, um es umzubenennen.",
-    "addressHelp": "Dies ist die Adresse deines Teams. Wenn du sie änderst, ändert sich die Webadresse; die alte funktioniert danach nicht mehr — {{slug}}.{{domain}}.",
+    "addressHelp": "Dies ist die Adresse deines Teams. Wenn du sie änderst, ändert sich die Webadresse; die alte funktioniert danach nicht mehr — {{domain}}/{{slug}}.",
     "address": "Teamadresse",
     "addressPlaceholder": "team-adresse",
     "saveFailed": "Team konnte nicht gespeichert werden.",
-    "saved": "Team gespeichert.",
-    "save": "Speichern",
     "avatarTypeError": "Wähle ein PNG-, JPEG- oder WebP-Bild aus.",
     "avatarSizeError": "Das Bild muss kleiner als 1 MB sein.",
     "avatarUpdated": "Team-Avatar aktualisiert.",
@@ -339,6 +520,7 @@
     "avatarFileHint": "PNG, JPEG oder WebP, bis zu 1 MB. Quadratische Bilder eignen sich am besten. Nach dem Entfernen wird das Teamsymbol oder ein generiertes Bild angezeigt.",
     "avatarOwnerOnly": "Nur Organisationsinhaber und -admins können den Team-Avatar ändern.",
     "avatarActiveTeamOnly": "UnlikeOtherAI akzeptiert diese Änderung nur direkt im Team. Wechsle dorthin, um das Bild zu ändern.",
+    "organizationWidePeople": "Alle in der Organisation sind in diesem Team, auch wer später dazukommt. Seine Inhaber und Admins sind die Inhaber und Admins der Organisation.",
     "peopleDescription": "Personen in diesem Team.",
     "openPeople": "Personen verwalten",
     "overrides": {
@@ -349,8 +531,6 @@
       "description": "Einstellungen, die dieses Team übernimmt oder selbst festlegt.",
       "title": "Teameinstellungen",
       "modelsGroup": "Modelle",
-      "modelsTitle": "Verfügbare Modelle",
-      "modelsValue": "Laut Richtlinie erlaubte Modelle",
       "localComputersTitle": "Lokale Computer",
       "localComputersAllowed": "Erlaubt",
       "localComputersDisabled": "Nicht erlaubt",
@@ -374,8 +554,32 @@
       "lockedKeys_few": "{{count}} Schlüssel auf höherer Ebene gesperrt",
       "lockedKeys_many": "{{count}} Schlüssel auf höherer Ebene gesperrt",
       "ownKeys_few": "{{count}} Schlüssel für dieses Team verfügbar",
-      "ownKeys_many": "{{count}} Schlüssel für dieses Team verfügbar"
-    }
+      "ownKeys_many": "{{count}} Schlüssel für dieses Team verfügbar",
+      "residencyTitle": "Wo Modelle laufen",
+      "homepageConfigured": "{{homepage}}",
+      "homepageDefault": "{{homepage}} (Standard)",
+      "switchTeam": "Das sind die Einstellungen von {{team}}. Wechseln Sie zu {{team}}, um sie zu sehen und zu ändern.",
+      "onlyOrgAdminPolicy": "Nur Administratoren der Organisation können diese Richtlinie einsehen oder ändern.",
+      "accessCheckFailed": "Ihre Berechtigung in der Organisation konnte nicht geprüft werden. Versuchen Sie es gleich noch einmal.",
+      "checkingPolicy": "Es wird geprüft, wer diese Richtlinie einsehen darf…",
+      "ownerModels": "Nur der Eigentümer oder Administrator der Organisation wählt ihre Modelle aus.",
+      "ownerKeys": "Nur der Eigentümer oder Administrator der Organisation verwaltet Schlüssel.",
+      "adminsConnections": "Nur Eigentümer und Administratoren der Organisation verwalten Firmenverbindungen.",
+      "residency": {
+        "follows": "{{residency}} · Folgt der Organisation",
+        "chosen": "{{residency}} · Für dieses Team gewählt",
+        "required": "{{residency}} · Von der Organisation vorgeschrieben"
+      },
+      "agentsGroup": "Agenten",
+      "portraitTitle": "Stil der Agentenporträts",
+      "portraitCustom": "Eigener Stil: {{description}}",
+      "timeZoneTitle": "Zeitzone",
+      "ownerTimeZone": "Nur Eigentümer und Administratoren der Organisation legen die Standardzeitzone fest."
+    },
+    "inOrganization": "einem Team in {{organization}}",
+    "inOrganizationTitle": "Ein Team in {{organization}}",
+    "addressChange": "{{current}} funktioniert dann nicht mehr; das Team ist unter {{next}} erreichbar.",
+    "changeAddress": "Adresse ändern"
   },
   "organization": {
     "settingsSections": "Einstellungsbereiche der Organisation",
@@ -383,10 +587,8 @@
     "organisation": "Organisation",
     "name": "Name",
     "organisationName": "Organisationsname",
-    "managedNameHelp": "Dieser Name gehört zu deiner UnlikeOtherAI-Organisation. Beim Speichern wird er dort umbenannt und auf dem Anmeldebildschirm sowie in allen anderen UnlikeOtherAI-Produkten aktualisiert.",
+    "managedNameHelp": "Dieser Name gehört zu deiner UnlikeOtherAI-Organisation. Wenn du ihn hier änderst, wird er dort umbenannt und auf dem Anmeldebildschirm sowie in allen anderen UnlikeOtherAI-Produkten aktualisiert.",
     "nameSaveFailed": "Organisationsname konnte nicht gespeichert werden.",
-    "nameSaved": "Organisationsname gespeichert.",
-    "saveName": "Name speichern",
     "logo": "Logo",
     "logoSaved": "Logo gespeichert.",
     "logoSaveFailed": "Logo konnte nicht gespeichert werden",
@@ -400,14 +602,11 @@
     "logoCropDescription": "Zum Neupositionieren ziehen, zum Zoomen scrollen oder den Regler verwenden. Der Rahmen wird zum Logo.",
     "saveLogo": "Logo speichern",
     "editLogo": "Logo bearbeiten",
-    "themeSaved": "Design gespeichert. Es ist jetzt die Vorgabe für alle in {{organization}}, die kein eigenes gewählt haben.",
     "themeSaveFailed": "Design konnte nicht gespeichert werden.",
-    "themeRemoved": "Design entfernt.",
     "themeRemoveFailed": "Design konnte nicht entfernt werden.",
-    "saveTheme": "Design speichern",
     "removeTheme": "Design entfernen",
     "themeDescription": "Die eigenen Farben der Organisation {{organization}} stehen allen als Design zur Verfügung und werden verwendet, wenn keine eigene Wahl getroffen wurde. Alle Designs, einschliesslich hoher Kontrast, bleiben verfügbar.",
-    "noTheme": "Noch kein Design. Beginne mit den Farben unten und ersetze den Akzent durch deine Markenfarbe.",
+    "noTheme": "Noch kein Design. Wenn du unten eine Farbe änderst, entsteht eines – ersetze zuerst den Akzent durch deine Markenfarbe.",
     "appearanceHelp": "Legt fest, ob Text dunkel auf hell oder hell auf dunkel erscheint. Hintergrund und Seitenleiste müssen dazu passen.",
     "light": "Hell",
     "dark": "Dunkel",
@@ -418,8 +617,7 @@
     "sidebar": "Seitenleiste",
     "sidebarHelp": "Die Navigationsspalte. Wird aus dem Akzent abgeleitet, sofern du nichts festlegst.",
     "deriveSidebar": "Aus Akzent ableiten",
-    "resetToSaved": "Gespeichertes zurücksetzen",
-    "previewNotice": "Du siehst den Entwurf. Beim Verlassen der Seite wird dein eigenes Design wiederhergestellt. Wähle {{organization}} unter Konto → Darstellung, um es beizubehalten.",
+    "previewNotice": "Du siehst das Design von {{organization}}. Beim Verlassen der Seite wird dein eigenes wiederhergestellt. Wähle {{organization}} unter Konto → Darstellung, um es beizubehalten.",
     "removeThemeConfirmation": "Für alle ohne eigenes Design gilt wieder Sandstein. Personen mit dem Design {{organization}} sehen Sandstein, bis erneut ein Design gespeichert wurde.",
     "removeThemeTitle": "Organisationsdesign entfernen?",
     "calls": "Anrufe",
@@ -478,10 +676,18 @@
     "adminOnlyPage": "Nur Organisationsadministratoren können diese Seite sehen.",
     "removeLogo": "Entfernen",
     "logoPermission": "Nur Inhaber und Administratoren der Organisation können das Logo ändern.",
-    "chooseAnotherScope": "Dieser Bereich ist nicht verfügbar. Wähle einen anderen.",
-    "teamScopeUnavailable": "Dieses Team wurde nicht gefunden. Wähle ein anderes Team."
+    "timeZone": {
+      "title": "Zeitzone",
+      "description": "Für Personen, die keine eigene festgelegt haben, und für Agentenarbeit, die niemand gestartet hat, etwa Zeitpläne. Die eigene Zeitzone einer Person ändert sie nie.",
+      "organisation": "Organisation",
+      "team": "Dieses Team ({{team}})",
+      "none": "Nicht festgelegt (UTC)",
+      "sameAsOrganisation": "Wie die Organisation",
+      "saveFailed": "Das wurde nicht gespeichert. Versuchen Sie es erneut."
+    }
   },
   "security": {
+    "nessieMcp": "Nessie MCP",
     "title": "Sicherheit",
     "password": "Passwort",
     "activeSessions": "Aktive Sitzungen",
@@ -509,47 +715,43 @@
     "revokeSessionBody": "„{{name}}“ wird sofort abgemeldet.",
     "signOutDeviceTitle": "Dieses Gerät abmelden?",
     "reenterNewPassword": "Gib dein neues Passwort noch einmal ein",
-    "yourSettings": "Deine Einstellungen"
+    "passwordRequired": "Geben Sie Ihr aktuelles Passwort ein.",
+    "yourSettings": "Deine Einstellungen",
+    "sections": "Sicherheitsbereiche",
+    "programs": "Als Personen angemeldete Programme"
   },
   "secrets": {
     "saveFailed": "Das Geheimnis konnte nicht gespeichert werden.",
-    "dialogDescription": "Speichern Sie einen Wert im Geheimnistresor. Nach dem Speichern wird er nicht erneut angezeigt.",
+    "dialogDescription": "Speichern Sie einen Wert im Tresor. Um ihn wieder zu sehen, müssen Sie sich erneut anmelden.",
     "newSecret": "Neues Geheimnis",
     "keyHelp": "Großbuchstaben, Zahlen und Unterstriche. Integrationen verwenden den Schlüssel zum Abrufen des Werts.",
     "keyPlaceholder": "API_KEY",
     "secretKey": "Geheimnisschlüssel",
+    "keyRequired": "Geben Sie einen Schlüsselnamen ein.",
+    "keyInvalid": "Verwenden Sie Großbuchstaben, Zahlen und Unterstriche; der Name muss mit einem Buchstaben beginnen.",
     "value": "Wert",
+    "valueRequired": "Geben Sie einen Wert ein.",
     "chooseProject": "Projekt auswählen…",
-    "lockCopy": "Überschreibt alle darunterliegenden Werte im Bereich {{scope}}.",
+    "projectRequired": "Wählen Sie ein Projekt aus.",
+    "lockLabel": "Überschreiben verhindern",
+    "lockCopy": "Wenn aktiviert, können gleichnamige Schlüssel auf spezifischeren Ebenen diesen Schlüssel nicht überschreiben.",
     "scopes": {
       "personal": "Persönlich",
       "project": "Projekt",
       "team": "Team",
       "organization": "Organisation"
     },
-    "tabs": {
-      "active": "Aktiv",
-      "revoked": "Widerrufen"
-    },
-    "intro": {
-      "personal": "Geheimnisse, die Ihnen zur Verfügung stehen.",
-      "team": "Geheimnisse, die diesem Team zur Verfügung stehen.",
-      "organization": "Geheimnisse, die in dieser Organisation verfügbar sind."
-    },
-    "cascade": {
-      "personal": "Geheimnisse höherer Ebenen können diese Werte überschreiben.",
-      "team": "Auch Organisationsgeheimnisse gelten hier; Teamwerte können sie überschreiben.",
-      "organization": "Teams und Personen übernehmen diese Werte, sofern sie nicht überschrieben werden."
-    },
+    "intro": "Geheimnisse, die Ihnen zur Verfügung stehen.",
+    "cascade": "Geheimnisse höherer Ebenen können diese Werte überschreiben.",
     "revoked": "Geheimnis widerrufen.",
     "revokeFailed": "Das Geheimnis konnte nicht widerrufen werden.",
     "noSecrets": "Keine Geheimnisse",
     "pageRange": "{{start}}–{{end}} von {{count}}",
-    "metadataNotice": "Werte werden nur beim Erstellen angezeigt. Diese Tabelle enthält ausschließlich Metadaten.",
+    "metadataNotice": "Werte bleiben im Tresor. Wer einen Schlüssel ändern darf, kann seinen Wert nach erneuter Anmeldung anzeigen oder kopieren.",
     "status": "Status",
     "saved": "Geheimnis gespeichert.",
     "saveSecurely": "Sicher speichern",
-    "title": "Geheimnis",
+    "title": "Zugriffsschlüssel",
     "reference": "Referenz",
     "secretReference": "Geheimnisreferenz",
     "scope": "Bereich",
@@ -574,35 +776,107 @@
     "copyFailed": "{{label}} konnte nicht kopiert werden",
     "copiedMessage": "{{label}} in die Zwischenablage kopiert.",
     "useEverywhere": "Überall verwenden",
-    "withheldScope": "Als eigenes Geheimnis gespeichert. Nur Organisationsinhaber können ein Geheimnis für {{scopes}} speichern.",
+    "withheldScope": "Als eigenes Geheimnis gespeichert. Nur Organisationsinhaber oder Administratoren können ein Geheimnis für {{scopes}} speichern.",
     "statuses": {
       "active": "Aktiv",
       "expired": "Abgelaufen",
       "revoked": "Widerrufen"
     },
     "empty": {
-      "organization": {
-        "active": "Es gibt noch keine Organisationsgeheimnisse. Fügen Sie ein neues hinzu, damit es alle erben.",
-        "revoked": "Es wurde noch kein Organisationsgeheimnis widerrufen."
-      },
-      "personal": {
-        "active": "Es sind noch keine Geheimnisse für Sie verfügbar. Speichern Sie ein eigenes.",
-        "revoked": "Hier wurde noch nichts widerrufen."
-      },
-      "team": {
-        "active": "Für dieses Team sind noch keine Geheimnisse verfügbar. Fügen Sie eines hinzu.",
-        "revoked": "In diesem Team wurde noch kein Geheimnis widerrufen."
-      }
+      "active": "Es sind noch keine Geheimnisse für Sie verfügbar. Speichern Sie ein eigenes.",
+      "revoked": "Hier wurde noch nichts widerrufen."
     },
     "copyLabel": "Copy {{label}}",
     "project": "Projekt",
     "revokeSecret": "Geheimnis widerrufen",
-    "createDescription": "Erstelle ein Geheimnis für eine Integration. Der Wert wird nur einmal angezeigt und kann später nicht abgerufen werden.",
+    "createDescription": "Erstellen Sie ein Geheimnis für eine Integration. Sein Wert kommt in den Tresor; nach erneuter Anmeldung können Sie ihn später anzeigen.",
     "addKey": "Schlüssel hinzufügen",
     "whereFrom": "Herkunft",
-    "revokeKeyTitle": "Diesen Schlüssel widerrufen?"
+    "revokeKeyTitle": "Diesen Schlüssel widerrufen?",
+    "availableTo": "Verfügbar für",
+    "audience": {
+      "personal": "Nur ich",
+      "project": "Ein Projekt",
+      "team": "Dieses Team",
+      "organization": "Die ganze Organisation"
+    },
+    "showRevoked": "Widerrufene anzeigen",
+    "userName": "Benutzername",
+    "webAddress": "Webadresse",
+    "note": "Notiz",
+    "description": "Beschreibung",
+    "webAddressInvalid": "Geben Sie eine Webadresse ein, zum Beispiel example.com.",
+    "edit": "Bearbeiten",
+    "editTitle": "{{name}} bearbeiten",
+    "editDescription": "Ändern Sie Namen und Angaben. Lassen Sie den neuen Wert leer, bleibt der aktuelle.",
+    "newValue": "Neuer Wert",
+    "newValueHelp": "Leer lassen, um den aktuellen Wert zu behalten.",
+    "saveChanges": "Änderungen speichern",
+    "updated": "Schlüssel aktualisiert.",
+    "updateFailed": "Dieser Schlüssel konnte nicht aktualisiert werden.",
+    "nameTaken": "Ein anderer Schlüssel hier hat bereits diesen Namen.",
+    "reveal": {
+      "show": "Anzeigen",
+      "hide": "Ausblenden",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "showLabel": "Wert von {{name}} anzeigen",
+      "hideLabel": "Wert von {{name}} ausblenden",
+      "copyLabel": "Wert von {{name}} kopieren",
+      "hiddenValue": "Wert verborgen",
+      "hidesItself": "Wird in {{seconds}} Sekunden wieder ausgeblendet.",
+      "copyFailed": "Der Wert konnte nicht kopiert werden.",
+      "denied": "Diesen Wert können Sie nicht sehen.",
+      "rateLimited": "Sie haben gerade viele Werte angezeigt. Versuchen Sie es in ein paar Minuten erneut.",
+      "failed": "Der Wert konnte nicht angezeigt werden. Versuchen Sie es erneut.",
+      "verify": {
+        "title": "Erneut anmelden",
+        "intro": "Melden Sie sich erneut an, um diesen Wert anzuzeigen.",
+        "password": "Ihr Passwort",
+        "confirm": "Weiter",
+        "failed": "Das konnte nicht geprüft werden. Versuchen Sie es erneut.",
+        "unavailable": "Dieses Konto kann hier nicht bestätigen, dass Sie es sind, daher können keine Werte angezeigt werden.",
+        "wrongCode": "Dieser Code hat nicht funktioniert. Prüfen Sie ihn oder senden Sie einen neuen.",
+        "wrongPassword": "Dieses Passwort ist nicht richtig.",
+        "authenticator": "Code aus der Authenticator-App",
+        "code": "Code aus der E-Mail",
+        "codeDescribe": "Wir senden Ihnen einen Code per E-Mail…",
+        "codeSent": "Geben Sie den Code ein, den wir Ihnen per E-Mail gesendet haben.",
+        "resend": "Neuen Code senden"
+      }
+    }
   },
   "pairedAgents": {
+    "t3Launch": {
+      "title": "Programmiersitzungen starten",
+      "description": "Wähle die T3-Umgebung für dieses Programm und den Nessie-Agenten, dessen Berechtigungen es zum Starten von Sitzungen in diesem Team nutzen darf.",
+      "empty": "Es ist keine geeignete T3-Umgebung oder kein geeigneter Nessie-Agent verfügbar.",
+      "failed": "Die T3-Startberechtigung konnte nicht geladen oder geändert werden.",
+      "unavailable": "Nicht verfügbar",
+      "revoke": "Widerrufen",
+      "environment": "T3-Umgebung",
+      "chooseEnvironment": "Umgebung auswählen",
+      "sponsor": "Nessie-Agent",
+      "chooseSponsor": "Agent auswählen",
+      "approve": "Starts erlauben",
+      "doorway": "Damit eine verbundene App hier Programmiersitzungen starten kann, öffne ihre Einstellungen und wähle diese Umgebung und einen Nessie-Agenten aus."
+    },
+    "allRequested": "Alle angeforderten Berechtigungen",
+    "chooseIndividually": "Entfernen Sie das Häkchen, um Berechtigungen einzeln auszuwählen.",
+    "tickAll": "Alle auswählen",
+    "clearAll": "Auswahl aufheben",
+    "openingApp": "Nessie wird geöffnet…",
+    "reviewInApp": "Prüfen Sie die Verbindung in der Nessie-App oder fahren Sie im Browser fort.",
+    "openApp": "Nessie öffnen",
+    "useBrowser": "Im Browser fortfahren",
+    "chooseTeam": "Welches Team möchten Sie verbinden?",
+    "returnFailed": "Nessie hat Ihre Entscheidung gespeichert, konnte {{host}} aber nicht öffnen.",
+    "returnSent": "Ihre Entscheidung wurde gespeichert. Kehren Sie zum Programm zurück, um den Vorgang abzuschließen.",
+    "openCallback": "{{host}} öffnen",
+    "teamAvatar": {
+      "label": "Team-Avatar ersetzen",
+      "detail": "Erlauben Sie {{program}}, den Avatar von {{team}} in {{organization}} zu ersetzen, solange diese Verbindung aktiv ist."
+    },
     "lifecycle": {
       "active": "Aktiv",
       "expired": "Abgelaufen",
@@ -615,10 +889,27 @@
     "scopeSummary": {
       "none": "Keine Berechtigungen",
       "boardsRead": "Boards lesen",
-      "boardsWrite": "Boards lesen und ändern",
       "documentsRead": "Dokumente lesen",
+      "clientsRead": "Klienten lesen",
+      "clientsWrite": "In Klienten arbeiten",
+      "clientsSend": "Kunden schreiben",
+      "mailRead": "Ausgewählte Postfächer lesen",
+      "separator": ", ",
+      "websiteTools": "Website-Werkzeuge",
+      "codingSessionsRead": "Programmiergespräche lesen",
+      "codingSessionsExecute": "Programmierarbeiten steuern",
+      "agentsRead": "Agenten lesen",
+      "agentsWrite": "Agenten erstellen und ändern",
+      "calendarRead": "Kalender lesen",
+      "calendarWrite": "Ihren Kalender ändern",
+      "financeRead": "Finanzen lesen",
+      "financeWrite": "Finanzdaten vorbereiten",
+      "boardsWrite": "Boards lesen und ändern",
       "documentsWrite": "Dokumententwürfe erstellen",
-      "separator": ", "
+      "mailWrite": "Post ordnen und entwerfen",
+      "mailSend": "Post senden",
+      "channelsRead": "Kanäle · Posteingang lesen",
+      "channelsWrite": "In Kanäle · Posteingang antworten"
     },
     "pair": "Agent koppeln",
     "title": "Gekoppelte Agenten",
@@ -649,8 +940,16 @@
     "refused": "Abgelehnt. Der Agent wurde angewiesen, nicht erneut zu fragen.",
     "invalidCode": "Der Code ist ungültig. Er ist möglicherweise abgelaufen oder wurde bereits verwendet. Bitten Sie den Agenten um einen neuen.",
     "wantsToWorkUntil": " möchte bis {{date}} für Sie arbeiten.",
+    "wantsToWorkWhileUsed": " möchte für Sie arbeiten, bis Sie den Zugriff widerrufen oder bis es 90 Tage lang nicht genutzt wird.",
     "ableTo": "Folgendes kann er",
     "verifyClient": "Erlauben Sie dies nur, wenn Sie gerade ein Tool ausgeführt haben, das diesen Code ausgegeben hat. Der Name oben stammt vom Tool und wird nicht überprüft.",
+    "authorizeTitle": "Programm verbinden",
+    "authorizeDescription": "Ein Programm möchte in Nessie in Ihrem Namen arbeiten. Es erreicht nur, was Sie erreichen, und Sie können es hier jederzeit trennen.",
+    "verifyRedirect": "Erlauben Sie dies nur, wenn Sie Nessie gerade auf {{host}} verbunden haben. Danach kehren Sie dorthin zurück.",
+    "worksInTeam": "Konto: {{name}} · Team: {{team}}",
+    "invalidAuthorization": "Diese Verbindungsanfrage ist abgelaufen oder wurde bereits beantwortet. Kehren Sie zum Programm zurück und verbinden Sie Nessie erneut.",
+    "returning": "Sie werden zu {{host}} zurückgeleitet…",
+    "connecting": "Wird verbunden…",
     "done": "Fertig",
     "dontAllow": "Nicht erlauben",
     "pairing": "Wird gekoppelt…",
@@ -669,7 +968,7 @@
       },
       "boards_write": {
         "label": "Boards ändern",
-        "detail": "Aufgaben erstellen und bearbeiten sowie zwischen Spalten verschieben."
+        "detail": "Aufgaben erstellen und bearbeiten sowie zwischen Spalten verschieben. Sie können ein Nessie-Ticket auch dauerhaft löschen."
       },
       "documents_read": {
         "label": "Dokumente lesen",
@@ -678,18 +977,135 @@
       "documents_write": {
         "label": "Dokumententwürfe erstellen",
         "detail": "Dokumente als Entwurf erstellen und bearbeiten. Zum Veröffentlichen ist weiterhin Ihre Freigabe erforderlich. Der Agent kann sie anfragen, aber nicht selbst veröffentlichen."
+      },
+      "clients_read": {
+        "label": "Klienten lesen",
+        "detail": "Zugängliche Kundengespräche, Kontakte, Listen, Newsletter und Formulare sowie Nachrichtenserien, Nachrichtenvorlagen und Kanaldienste lesen."
+      },
+      "clients_write": {
+        "label": "In Klienten arbeiten",
+        "detail": "Gespräche und Kontaktlisten verwalten, Newsletter und Nachrichtenserien vorbereiten sowie Nachrichtenvorlagen und Kanaldienste verwalten. Jeden Newsletter sendet weiterhin eine Person."
+      },
+      "clients_send": {
+        "label": "Kunden schreiben",
+        "detail": "In deinem Namen antworten, E-Mail-/SMS-Gespräche beginnen und geprüfte Nachrichtenserien senden oder fortsetzen. Kunden erhalten diese Nachrichten."
+      },
+      "mail_read": {
+        "label": "Ausgewählte Postfächer lesen",
+        "detail": "Threads, Anhänge und Ordner in den unten angekreuzten Postfächern live in Gmail, Microsoft 365 und auf deinem Mailserver durchsuchen und lesen sowie Anhänge in Dokumente oder Finanzen übernehmen. Ohne Schreibrechte werden keine E-Mails geändert oder gesendet."
+      },
+      "website_tools": {
+        "label": "Website-Werkzeuge verwenden",
+        "detail": "Registrierte Websites über gehostete Browser lesen und bedienen, die Sie steuern dürfen. Seitenaktionen können Website-Daten ändern oder löschen. Dies gewährt weder einen Browser noch eine Anmeldung."
+      },
+      "coding_sessions_read": {
+        "label": "Programmiergespräche lesen",
+        "detail": "Programmiergespräche und freigegebene Dateien auf verbundenen Computern lesen. Der Zugriff auf jedes Gespräch wird separat geprüft."
+      },
+      "coding_sessions_execute": {
+        "label": "Programmierarbeiten steuern",
+        "detail": "Programmiergespräche erstellen, Anweisungen senden und Arbeiten steuern, für die Sie berechtigt sind. Dabei können Dateien geändert oder Befehle ausgeführt werden. Zum Lesen des Verlaufs ist eine eigene Berechtigung erforderlich."
+      },
+      "agents_read": {
+        "label": "Agenten lesen",
+        "detail": "Die Agenten ansehen, die Sie sehen können, wie jeder eingerichtet ist und welchen Unteragenten er Arbeit übergibt."
+      },
+      "agents_write": {
+        "label": "Agenten erstellen und ändern",
+        "detail": "Agenten erstellen, die Ihnen gehören. Bei Agenten, die Sie bearbeiten dürfen, Einstellungen, AGENTS.md und personality.md, Skills, Unteragenten, Erinnerungen, Kanäle, Auslöser, Tools, Cloud-Browser und Computer ändern, im Rahmen Ihrer eigenen Berechtigungen."
+      },
+      "calendar_read": {
+        "label": "Teamkalender lesen",
+        "detail": "Den Kalender Ihres Teams sehen, soweit jede Person ihn zeigt, wann Personen gemeinsam frei sind, sowie Ihre eigenen Arbeitszeiten und Abwesenheiten."
+      },
+      "calendar_write": {
+        "label": "Ihren Kalender ändern",
+        "detail": "Ihre Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht ändern und Termine in Ihrem Kalender planen. Gäste erhalten Einladungen."
+      },
+      "finance_read": {
+        "label": "Finanzen lesen",
+        "detail": "Kassenbuch, Belege, Kontoauszüge, Berichte, Rechnungsentwürfe, Rechnungen, Gutschriften und Zahlungen des ausgewählten Teams im Rahmen Ihrer Finanzberechtigungen ansehen. Kundendaten brauchen zusätzlich „Klienten lesen“."
+      },
+      "finance_write": {
+        "label": "Finanzdaten vorbereiten",
+        "detail": "In Ihrem Namen Belege, Lieferanten, Kategorien, geplante Buchungen, Zuordnungen, Berichtseinstellungen und -exporte sowie Rechnungsentwürfe speichern. Geld buchen, Kontoauszüge abschließen, Rechnungen und Gutschriften ausstellen und versenden bleibt bei Ihnen."
+      },
+      "mail_write": {
+        "label": "Postfächer ordnen und Entwürfe verfassen",
+        "detail": "Threads als gelesen oder ungelesen markieren, kennzeichnen, archivieren, verschieben, in den Papierkorb legen und Entwürfe in Gmail oder Microsoft 365 vorbereiten. Sendet keine E-Mails."
+      },
+      "mail_send": {
+        "label": "E-Mails mit Widerrufsfrist senden",
+        "detail": "Ausgehende E-Mails aus den unten angekreuzten Postfächern über Nessies 15-Sekunden-Widerrufsfrist über Gmail, Microsoft 365 und SMTP in die Warteschlange stellen."
+      },
+      "channels_read": {
+        "label": "Kanäle › Posteingang lesen",
+        "detail": "Ungelesene Nachrichten, verfolgte Threads, Teamkanäle und Direktnachrichten im ausgewählten Team lesen, auf die du Zugriff hast."
+      },
+      "channels_write": {
+        "label": "In Kanäle › Posteingang schreiben",
+        "detail": "Antworten in freigegebenen Kanälen, Threads und Direktnachrichten senden sowie Einträge in Kanäle › Posteingang als gelesen markieren."
       }
     },
     "revokedAt": "widerrufen {{date}}",
     "allowPairing": "Agenten koppeln erlauben",
     "saveFailed": "Die Kopplungseinstellung konnte nicht gespeichert werden.",
+    "discoveryIncomplete": "Einige Programme konnten nicht geprüft werden. Laden Sie die Seite erneut.",
     "organizationIntro": "Ein gekoppeltes Programm erhält Zugriff im Namen der Person, die es erstellt hat.",
     "organizationPairingAllowed": "Personen in dieser Organisation können Agenten koppeln.",
     "organizationPairingUnavailable": "Die Agentenkopplung ist in dieser Organisation nicht verfügbar.",
     "orgListTitle": "Für die Organisation gekoppelte Agenten",
     "userListTitle": "Deine gekoppelten Agenten",
     "emptyOrganization": "In dieser Organisation sind keine Agenten gekoppelt.",
-    "program": "Gekoppelter Agent"
+    "program": "Gekoppelter Agent",
+    "allTeams": "Alle meine Teams",
+    "allTeamsWarning": "Dieses Programm kann die erteilten Berechtigungen in allen Teams nutzen, auf die Sie Zugriff haben, auch in Teams, denen Sie später beitreten. Es gelten die Regeln des jeweiligen Teams. Den Zugriff auf Postfächer genehmigst du separat.",
+    "singleTeam": "Nur {{team}}",
+    "manageTeams": "Um ein Team hinzuzufügen, wechseln Sie dorthin und öffnen Sie dieses Programm erneut. Alle Teams können Sie in dem Team freigeben, in dem Sie das Programm verbunden haben.",
+    "enableAllTeams": "Alle Teams freigeben",
+    "addTeam": "{{team}} hinzufügen",
+    "teamsTitle": "Teams",
+    "currentTeam": "Das Team, in dem Sie gerade sind",
+    "teamsDetail": "Es arbeitet jeweils in einem Team und überträgt nie etwas zwischen ihnen. Beim Hinzufügen eines Teams wechseln Sie kurz hinein.",
+    "addingTeams": "{{client}} wird zu Ihren weiteren Teams hinzugefügt",
+    "teamAdded": "hinzugefügt",
+    "teamWaiting": "ausstehend",
+    "openingTeam": "{{team}} wird geöffnet…",
+    "teamBlocked": "{{team}} ließ sich nicht öffnen, ohne sich dort erneut anzumelden.",
+    "approveTeamSeparately": "{{team}} separat genehmigen",
+    "skipTeamMail": "Postfachzugriff in {{team}} überspringen. Andere Berechtigungen gelten weiterhin.",
+    "continueWithout": "Ohne {{team}} fortfahren",
+    "cancelConnecting": "Abbrechen",
+    "superUserTemplates": "Als Super-User der Plattform lassen Sie ihn außerdem Arbeitskopien der Agentenvorlagen von Nessie speichern. Das Veröffentlichen bleibt bei Ihnen, im Admin-Bereich.",
+    "mail": {
+      "chooseTitle": "Postfächer, die es in {{team}} lesen darf",
+      "automatic": "Es kann diese Postfächer jederzeit durchsuchen und lesen, ohne dich jedes Mal zu fragen.",
+      "retention": "Bereits gelesene E-Mails bleiben bei dieser App, nach ihren eigenen Datenschutz- und Aufbewahrungsregeln. Ein Widerruf beendet weiteres Lesen, löscht aber nicht, was die App behalten hat.",
+      "noneToChoose": "Du hast in {{team}} kein Postfach, das eine App lesen kann.",
+      "loadFailed": "Deine Postfächer konnten nicht geladen werden.",
+      "loading": "Postfächer werden geladen…",
+      "personal": "Deins",
+      "shared": "Mit dem Team geteilt",
+      "later": "Lass ein Postfach unangekreuzt, damit es privat bleibt. Später verbundene Postfächer kommen nie hinzu.",
+      "clientsHistory": "E-Mail-Kanäle in Klienten stehen hier nicht. Ihre Gespräche liest die App mit „Klienten lesen“, und nur das, was Klienten empfangen hat.",
+      "addTeamWithMail": "Team mit diesen Postfächern hinzufügen",
+      "addTeamWithoutMail": "Team ohne E-Mail hinzufügen",
+      "credentialTitle": "Postfächer, die es in {{team}} lesen darf",
+      "credentialNone": "Es kann in {{team}} kein Postfach lesen.",
+      "credentialEnded": "Diese Verbindung ist beendet, daher kann es kein Postfach lesen.",
+      "credentialChange": "Um diese Postfächer zu ändern, widerrufe die Verbindung unten und verbinde die App erneut. Später verbundene Postfächer kommen nie hinzu.",
+      "providers": {
+        "gmail": "Gmail",
+        "microsoft": "Microsoft 365",
+        "mailbox": "IMAP / SMTP"
+      }
+    },
+    "mailDoorway": {
+      "title": "Frag eine KI-App nach deinen E-Mails",
+      "mailbox": "Claude, ChatGPT oder Codex können die Postfächer durchsuchen, die du beim Verbinden mit Nessie auswählst. Ein hier hinzugefügtes Postfach gibt keiner App Zugriff.",
+      "channel": "Eine mit Nessie verbundene KI-App liest die Gespräche dieses Kanals mit der Berechtigung „Klienten lesen“, und nur das, was Klienten empfangen hat. Das Postfach selbst kann sie nicht lesen.",
+      "inbox": "Claude, ChatGPT oder Codex können deine ausgewählten Gmail-, Microsoft-365- und IMAP-Postfächer durchsuchen und Kanäle › Posteingang gemäß deinen Freigaben bei der Verbindung mit Nessie lesen oder beantworten. Ein hier verbundenes Konto gewährt noch keinen App-Zugriff."
+    }
   },
   "settingsGate": {
     "lockedAt": "Diese Einstellung wurde auf der Ebene {{scope}} festgelegt und kann hier nicht geändert werden.",
@@ -719,16 +1135,19 @@
     "clientEmail": "Client-E-Mail",
     "updated": "Aktualisiert",
     "serviceAccount": "Dienstkonto-JSON",
+    "fileRequired": "Wählen Sie die Datei mit den Anmeldedaten aus.",
     "save": "Speichern",
     "validate": "Konto prüfen",
     "removeFcmBody": "Push-Benachrichtigungen über Google werden bis zum Upload eines neuen Dienstkontos angehalten.",
     "removeFcmTitle": "FCM-Anmeldedaten entfernen?",
     "keyId": "Key-ID",
     "teamId": "Team-ID",
+    "teamIdRequired": "Geben Sie die Team-ID ein.",
     "topic": "Topic",
     "environment": "Umgebung",
     "signingKey": "Signaturschlüssel (.p8)",
     "bundleId": "Bundle-ID (Topic)",
+    "bundleIdRequired": "Geben Sie die Bundle-ID ein.",
     "environments": {
       "production": "Produktion",
       "sandbox": "Sandbox"
@@ -747,12 +1166,10 @@
     "advanced": "Erweiterte Einstellungen"
   },
   "members": {
-    "active": "Aktiv",
     "activeMembers": "Aktive Mitglieder",
     "pendingInvitations": "Ausstehende Einladungen",
     "pending": "Ausstehend",
     "deactivatedMembers": "Deaktivierte Mitglieder",
-    "inactive": "Inaktiv",
     "automaticLogins": "Automatische Anmeldungen",
     "access": "Zugriff",
     "invitePeople": "Personen einladen",
@@ -789,10 +1206,21 @@
       }
     },
     "invite": {
-      "chooseTeam": "Wählen Sie mindestens ein Team aus.",
-      "partialFailure": "Eingeladen zu {{invited}}, aber nicht zu {{failed}}. Senden Sie erneut, um es nochmals zu versuchen.",
       "teamDescription": "Fügen Sie jemanden aus Ihrer Organisation hinzu oder laden Sie eine neue Person per E-Mail ein.",
-      "organizationDescription": "Laden Sie jemanden per E-Mail ein und wählen Sie die Teams aus, denen die Person beitritt.",
+      "organizationDescription": "Lade jemanden per E-Mail in das Team {{team}} ein.",
+      "teamFailure": "Die Einladung in dieses Team konnte nicht gesendet werden. Versuche es erneut.",
+      "accessProblem": "Diese Einladung wurde nicht gesendet",
+      "contactAdministrator": "Bitten Sie die Administration Ihrer Organisation um Hilfe und versuchen Sie es dann erneut.",
+      "billingReviewRequired": "Abrechnung prüfen",
+      "billingReviewRecovery": "Öffnen Sie Guthaben und Abrechnung und prüfen Sie, was zu erledigen ist. Kehren Sie anschließend zurück und senden Sie die Einladung erneut.",
+      "paymentRequired": "Zahlung für die Plätze abschließen",
+      "setupRequired": "Zahlungsmethode erforderlich",
+      "setupRecovery": "Füge unter Abrechnung eine Zahlungsmethode hinzu oder aktualisiere sie. Kehre dann zu dieser Einladung zurück und versuche es erneut.",
+      "paymentRecovery": "Schließen Sie die Zahlung für die Plätze unter Guthaben und Abrechnung ab und senden Sie die Einladung erneut. Während der Testphase deckt die Zahlung alle bestehenden Plätze und den neuen Platz ab.",
+      "seatsFull": "Alle Plätze sind belegt",
+      "seatRecovery": "Stornieren Sie eine ungenutzte Einladung, um einen Platz freizugeben, oder wenden Sie sich für weitere Plätze an den Support.",
+      "supportRecovery": "Wenden Sie sich an den Support, um den Zugriff wiederherzustellen, und versuchen Sie die Einladung dann erneut.",
+      "reviewBilling": "Guthaben und Abrechnung öffnen",
       "title": "Personen einladen",
       "manyPeople": "Sie möchten viele Personen aus einem Unternehmen hinzufügen?",
       "setupAutomatic": "Automatischen Teamzugriff einrichten",
@@ -808,17 +1236,14 @@
       "searchFailed": "Mitglieder konnten nicht gesucht werden.",
       "searching": "Mitglieder werden gesucht…",
       "newMember": "Das neue Mitglied",
-      "teams": "Teams",
-      "selected": "{{count}} ausgewählt",
-      "deselectAll": "Alle abwählen",
-      "selectAll": "Alle auswählen",
-      "noTeams": "Es gibt keine Teams, zu denen Sie Personen einladen können.",
-      "teamsLoadFailed": "Teams konnten nicht geladen werden.",
-      "loadingTeams": "Teams werden geladen…",
       "email": "E-Mail",
+      "emailRequired": "Geben Sie eine E-Mail-Adresse ein.",
+      "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
       "nameOptional": "Name (optional)",
       "sending": "Wird gesendet…",
-      "send": "Einladung senden"
+      "send": "Einladung senden",
+      "supervised": "Als beaufsichtigtes Mitglied einladen",
+      "supervisedHint": "Ab dem Beitritt können die Admins dieses Teams die Unterhaltungen mit Agenten lesen, und die Person sieht in jeder einen Hinweis darauf."
     },
     "invitationDetails": {
       "thisPerson": "diese Person",
@@ -860,10 +1285,10 @@
       "localOllamaHint": "Die Local-Ollama-Richtlinie kann erst nach der ersten Nessie-Anmeldung festgelegt werden. Bis dahin gilt die Richtlinie des Teams.",
       "reactivateInOrganization": "In der Organisation reaktivieren",
       "deactivateInOrganization": "In der Organisation deaktivieren",
-      "saveChanges": "Änderungen speichern",
       "removeBody": "Die Person verliert den Zugriff auf dieses Team. Andere Teams sind nicht betroffen.",
       "deactivateBody": "Die Person kann kein Team Ihrer Organisation nutzen, bis Sie sie reaktivieren.",
-      "reactivateBody": "Die Person kann Ihre Organisation wieder nutzen."
+      "reactivateBody": "Die Person kann Ihre Organisation wieder nutzen.",
+      "close": "Schließen"
     },
     "roles": {
       "admin": "Admin",
@@ -939,7 +1364,10 @@
       "cancelled": "Storniert",
       "revoked": "Widerrufen"
     },
-    "teamNotLinked": "{{team}} ist nicht mit UnlikeOtherAI verbunden. Stelle die Verbindung wieder her, um die Mitglieder zu sehen."
+    "teamNotLinked": "{{team}} ist nicht mit UnlikeOtherAI verbunden. Stelle die Verbindung wieder her, um die Mitglieder zu sehen.",
+    "everyone": "Alle in der Organisation",
+    "everyoneCompact": "Alle",
+    "showInactive": "Inaktive anzeigen"
   },
   "automaticMembership": {
     "copied": "Kopiert",
@@ -954,8 +1382,6 @@
     "noTeamsYet": "Noch keine Teams",
     "createTeamFirst": "Erstellen Sie ein Team, bevor Sie den automatischen Zugriff einrichten.",
     "teamsToAddPeople": "Teams, denen Personen hinzugefügt werden",
-    "saveTeams": "Teams speichern",
-    "discard": "Verwerfen",
     "runStatuses": {
       "cancelled": "Gestoppt",
       "completed": "Abgeschlossen",
@@ -998,6 +1424,7 @@
     "domainHelp": "Nur eine Domain, die Ihre Organisation kontrolliert. Private E-Mail-Anbieter sind nicht zulässig, und jede Subdomain wird einzeln bestätigt.",
     "addDomainTitle": "Domain hinzufügen",
     "emailDomain": "E-Mail-Domain",
+    "domainRequired": "Geben Sie eine E-Mail-Domain ein.",
     "adding": "Wird hinzugefügt…",
     "domains": "Domains",
     "noDomains": "Noch keine Domains",
@@ -1018,6 +1445,8 @@
     "addMember": "Mitglied hinzufügen",
     "displayName": "Anzeigename",
     "email": "E-Mail",
+    "emailRequired": "Geben Sie eine E-Mail-Adresse ein.",
+    "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
     "password": "Passwort",
     "role": "Rolle",
     "cancel": "Abbrechen",
@@ -1032,6 +1461,7 @@
     "you": "(Du)",
     "deactivated": "Deaktiviert",
     "roleFor": "Rolle für {{value}}",
+    "moreActionsFor": "Weitere Aktionen für {{value}}",
     "reactivate": "Reaktivieren",
     "deactivate": "Deaktivieren",
     "noTeam": "Kein Team",
@@ -1051,16 +1481,269 @@
   "overhaul": {
     "addToTeamFailed": "Die Person konnte nicht zum Team hinzugefügt werden. Bitte erneut versuchen."
   },
-  "adminScope": {
-    "organisation": "Organisation",
-    "onlyOrgAdminPolicy": "Nur Administratoren der Organisation können diese Richtlinie einsehen oder ändern.",
-    "accessCheckFailed": "Ihre Berechtigung in der Organisation konnte nicht geprüft werden. Versuchen Sie es gleich noch einmal.",
-    "checkingPolicy": "Es wird geprüft, wer diese Richtlinie einsehen darf…",
-    "ownerModels": "Nur der Eigentümer der Organisation wählt ihre Modelle aus.",
-    "adminsTeamModels": "Nur Eigentümer und Administratoren der Organisation können die Modellauswahl eines Teams einschränken.",
-    "ownerKeys": "Nur der Eigentümer der Organisation verwaltet Schlüssel.",
-    "adminsConnections": "Nur Eigentümer und Administratoren der Organisation verwalten Firmenverbindungen.",
-    "ownerLocalPeople": "Nur der Eigentümer der Organisation verwaltet die Personen dieser Installation.",
-    "adminsPeople": "Nur Administratoren der Organisation können alle ihre Mitglieder sehen."
+  "ownership": {
+    "action": "Eigentum übertragen",
+    "title": "{{name}} zum Eigentümer machen?",
+    "body": "{{name}} wird Eigentümer der Organisation. Sie werden Administrator und behalten dieselben Verwaltungsrechte.",
+    "confirm": "Eigentum übertragen",
+    "failed": "Das Eigentum konnte nicht übertragen werden. Laden Sie die Seite neu und versuchen Sie es erneut."
+  },
+  "sso": {
+    "title": "Einmalanmeldung",
+    "organization": "Für {{name}}",
+    "loading": "Einmalanmeldung wird geprüft…",
+    "unavailable": "Der Status der Einmalanmeldung ist nicht verfügbar. Versuche es gleich erneut.",
+    "local": "Diese Installation verwendet UnlikeOtherAI nicht. Die Einmalanmeldung für Organisationen ist hier nicht verfügbar.",
+    "connectionTitle": "Identitätsanbieter",
+    "uoaHome": "UnlikeOtherAI verwaltet Anmeldeverbindungen und legt fest, wer sie verwenden muss.",
+    "manage": "In UnlikeOtherAI verwalten",
+    "opening": "UnlikeOtherAI wird geöffnet…",
+    "ownerManages": "Nur der Eigentümer deiner Organisation in UnlikeOtherAI kann die Einmalanmeldung ändern.",
+    "empty": "Deine Organisation hat noch keinen Identitätsanbieter verbunden.",
+    "requiredTitle": "Erforderliche Anmeldung",
+    "doorway": "Sieh den Anmeldestatus deiner Organisation und öffne ihre Einstellungen in UnlikeOtherAI.",
+    "openFailed": "Die Einstellungen in UnlikeOtherAI konnten nicht geöffnet werden. Deine Zugriffseinstellungen wurden nicht geändert. Versuche es erneut.",
+    "states": {
+      "draft": "Die Einrichtung ist noch nicht abgeschlossen.",
+      "testing": "Ein Anmeldetest läuft.",
+      "active": "Personen können sich über diese Verbindung anmelden.",
+      "disabled": "Diese Verbindung ist ausgeschaltet.",
+      "suspended": "Diese Verbindung ist ausgesetzt. Prüfe ihre Einstellungen in UnlikeOtherAI."
+    },
+    "enforcement": {
+      "off": "Andere erlaubte Anmeldemethoden können weiterhin verwendet werden.",
+      "required_for_verified_domains": "Personen mit einer bestätigten E-Mail-Domain der Organisation müssen die Einmalanmeldung verwenden.",
+      "required_for_all_members": "Alle Personen in dieser Organisation müssen die Einmalanmeldung verwenden."
+    },
+    "reauthRequired": "UnlikeOtherAI benötigt eine neue Anmeldung mit Ihrer unabhängigen Authentifizierungsmethode. Dieser Prüfschritt ist hier noch nicht verfügbar."
+  },
+  "productUsage": {
+    "title": "Nessie verbessern helfen",
+    "intro": "Standardmäßig aktiviert. Diese Zählwerte zeigen, welche Funktionen gut funktionieren und wo Aktionen fehlschlagen. Sie können sie hier ausschalten.",
+    "choice": "Nutzungszahlen teilen",
+    "on": "Für diesen Browser oder diese App aktiviert. Änderungen werden sofort gespeichert.",
+    "off": "Aus. Erst nach dem Einschalten wird etwas gesendet.",
+    "saveError": "Die Auswahl konnte nicht gespeichert werden. Die Zählung ist jetzt aus, nach einem Neustart kann jedoch die vorherige Auswahl gelten. Speichern Sie Aus vor dem Schließen.",
+    "saveOff": "Aus erneut speichern",
+    "detailsTitle": "Was gezählt wird",
+    "details": "Geöffnete Bereiche, aktive Zeit, erfolgreiche oder fehlgeschlagene Nachrichten, Aufgaben- und Dokumenterstellung, Plattform und ungefähres Land. Ein nur hier gespeichertes Datum ermöglicht grobe Rückkehrzahlen.",
+    "privacyTitle": "Was privat bleibt",
+    "privacy": "Keine Namen, Konto- oder Gerätekennungen, Nachrichtentexte, Dokumenttitel, URLs oder genauen Standorte. UnlikeOtherAI nutzt die Verbindungs-IP kurz zur Länderbestimmung und verwirft sie dann. Google erhält nur Tagessummen.",
+    "retentionTitle": "Speicherung und Ausschalten",
+    "retention": "Ungesendete Zählwerte bleiben höchstens zehn Minuten im Arbeitsspeicher. Ausschalten löscht sie und das lokale Datum. UnlikeOtherAI speichert Tagessummen 395 Tage, Google Ereignisdaten zwei Monate. Zusammengefasste Google-Berichte können länger bestehen bleiben. Bereits zusammengefasste Summen lassen sich nicht für einzelne Personen entfernen."
+  },
+  "adminContact": {
+    "askNamed": "Fragen Sie {{names}}.",
+    "askAnyone": "Fragen Sie einen Eigentümer oder Admin Ihrer Organisation."
+  },
+  "portraits": {
+    "title": "Agentenporträts",
+    "description": "Porträts werden in dem hier gewählten Stil gezeichnet, sofern niemand für ein einzelnes Porträt einen anderen wählt. Jeder Agent behält seine eigene Hintergrundfarbe und hält ein kleines Requisit, das auf seine Aufgabe hinweist.",
+    "teamTitle": "Stil für {{team}}",
+    "teamDescription": "Porträts für die Agenten von {{team}} werden in diesem Stil gezeichnet.",
+    "teamInherits": "{{team}} verwendet den Stil der Organisation, bis es einen eigenen wählt.",
+    "organisationOnlyTitle": "Stil für die Organisation",
+    "organisationDescription": "Porträts für die Agenten der Organisation werden in diesem Stil gezeichnet.",
+    "choose": "Porträtstil",
+    "styles": {
+      "friendly-professionals": {
+        "name": "Freundliche Profis",
+        "hint": "Illustrierte menschliche Kollegen"
+      },
+      "photo-professionals": {
+        "name": "Fotorealistische Profis",
+        "hint": "Kollegen, die wie echte Menschen aussehen"
+      },
+      "woodland-guides": {
+        "name": "Waldbegleiter",
+        "hint": "Waldtiere im Scherenschnitt-Look"
+      },
+      "retro-helpers": {
+        "name": "Retro-Helfer",
+        "hint": "Roboter im Siebdruck-Look"
+      },
+      "enchanted-desk": {
+        "name": "Verzauberter Schreibtisch",
+        "hint": "Zum Leben erwachte Schreibtischdinge"
+      },
+      "little-nessies": {
+        "name": "Kleine Nessies",
+        "hint": "Kleine Seewesen"
+      },
+      "custom": {
+        "name": "Ganz eigener Stil",
+        "hint": "Jeder Stil, den Sie beschreiben"
+      }
+    },
+    "customLabel": "Beschreiben Sie Ihren Stil",
+    "customPlaceholder": "Meerestiere in Aquarell mit Strickpullovern",
+    "customHelp": "Höchstens 200 Zeichen. Die Porträts bleiben freundlich, und jeder Agent hält weiterhin sein Requisit.",
+    "customHeld": "Beschreiben Sie einen Stil, um zu ihm zu wechseln. Bis dahin bleiben die Porträts im Stil „{{style}}“.",
+    "followOrganisation": "Stattdessen den Stil der Organisation verwenden ({{style}})",
+    "readerOnly": "Nur Inhaber und Administratoren der Organisation wählen den Porträtstil.",
+    "loadFailed": "Der Porträtstil konnte nicht geladen werden.",
+    "saveFailed": "Der Porträtstil konnte nicht gespeichert werden.",
+    "organisation": {
+      "title": "Für die ganze Organisation",
+      "description": "Der Stil, mit dem jedes Team beginnt. Die eigene Wahl eines Teams hat Vorrang, solange „Derselbe Stil für alle Teams“ ausgeschaltet ist.",
+      "style": "Stil der Organisation",
+      "none": "Keiner gewählt",
+      "lock": "Derselbe Stil für alle Teams",
+      "lockDescription": "Solange dies eingeschaltet ist, können Teams keinen eigenen Stil wählen."
+    },
+    "redraw": {
+      "title": "Vorhandene Porträts",
+      "outdated": "{{count}} Porträts sind noch nicht in diesem Stil.",
+      "outdated_one": "{{count}} Porträt ist noch nicht in diesem Stil.",
+      "outdated_few": "{{count}} Porträts sind noch nicht in diesem Stil.",
+      "outdated_many": "{{count}} Porträts sind noch nicht in diesem Stil.",
+      "outdated_other": "{{count}} Porträts sind noch nicht in diesem Stil.",
+      "free": "{{count}} Agenten haben ein fertiges Porträt in diesem Stil. Der Wechsel ist kostenlos.",
+      "free_one": "{{count}} Agent hat ein fertiges Porträt in diesem Stil. Der Wechsel ist kostenlos.",
+      "free_few": "{{count}} Agenten haben ein fertiges Porträt in diesem Stil. Der Wechsel ist kostenlos.",
+      "free_many": "{{count}} Agenten haben ein fertiges Porträt in diesem Stil. Der Wechsel ist kostenlos.",
+      "free_other": "{{count}} Agenten haben ein fertiges Porträt in diesem Stil. Der Wechsel ist kostenlos.",
+      "billed": "{{count}} Porträts werden neu gezeichnet, und jede Zeichnung wird Ihrem Team berechnet.",
+      "billed_one": "{{count}} Porträt wird neu gezeichnet und Ihrem Team berechnet.",
+      "billed_few": "{{count}} Porträts werden neu gezeichnet, und jede Zeichnung wird Ihrem Team berechnet.",
+      "billed_many": "{{count}} Porträts werden neu gezeichnet, und jede Zeichnung wird Ihrem Team berechnet.",
+      "billed_other": "{{count}} Porträts werden neu gezeichnet, und jede Zeichnung wird Ihrem Team berechnet.",
+      "uploaded": "{{count}} hochgeladene Bilder bleiben unverändert.",
+      "uploaded_one": "{{count}} hochgeladenes Bild bleibt unverändert.",
+      "uploaded_few": "{{count}} hochgeladene Bilder bleiben unverändert.",
+      "uploaded_many": "{{count}} hochgeladene Bilder bleiben unverändert.",
+      "uploaded_other": "{{count}} hochgeladene Bilder bleiben unverändert.",
+      "action": "{{count}} Porträts neu zeichnen",
+      "action_one": "{{count}} Porträt neu zeichnen",
+      "action_few": "{{count}} Porträts neu zeichnen",
+      "action_many": "{{count}} Porträts neu zeichnen",
+      "action_other": "{{count}} Porträts neu zeichnen",
+      "started": "Wird neu gezeichnet. Noch {{count}} Porträts; jedes ändert sich, sobald seine Zeichnung fertig ist.",
+      "started_one": "Wird neu gezeichnet. Noch {{count}} Porträt; es ändert sich, sobald seine Zeichnung fertig ist.",
+      "started_few": "Wird neu gezeichnet. Noch {{count}} Porträts; jedes ändert sich, sobald seine Zeichnung fertig ist.",
+      "started_many": "Wird neu gezeichnet. Noch {{count}} Porträts; jedes ändert sich, sobald seine Zeichnung fertig ist.",
+      "started_other": "Wird neu gezeichnet. Noch {{count}} Porträts; jedes ändert sich, sobald seine Zeichnung fertig ist.",
+      "starting": "Wird gestartet…",
+      "failed": "Das Neuzeichnen konnte nicht gestartet werden. Versuchen Sie es erneut."
+    },
+    "teamLocked": "Alle Teams verwenden den Stil der Organisation.",
+    "lockedAbove": "Der Stil der Organisation gilt für alle Teams. Schalten Sie unten „Derselbe Stil für alle Teams“ aus, damit {{team}} wählen kann."
+  },
+  "supervision": {
+    "title": "Aufsicht",
+    "switch": "Unter Aufsicht",
+    "description": "Wenn aktiviert, können die Admins dieses Teams jede Unterhaltung von {{name}} mit einem Agenten lesen, ohne daran teilzunehmen, und {{name}} sieht in jeder davon einen Hinweis darauf.",
+    "ageBand": "Alter",
+    "ageBandNone": "Nicht festgelegt",
+    "ageBandHint": "Agenten passen ihre Antworten daran an.",
+    "ageBands": {
+      "under-6": "Unter 6",
+      "6-7": "6–7",
+      "8-9": "8–9",
+      "10-12": "10–12",
+      "13-15": "13–15",
+      "16-17": "16–17"
+    },
+    "read": "Unterhaltungen lesen",
+    "refusal": {
+      "self": "Sie können sich nicht selbst unter Aufsicht stellen.",
+      "administrator": "Inhaber und Admins können nicht unter Aufsicht stehen.",
+      "not_signed_in": "{{name}} kann unter Aufsicht gestellt werden, sobald die Person sich angemeldet hat.",
+      "not_in_team": "{{name}} ist nicht in diesem Team."
+    },
+    "loadFailed": "Die Aufsicht konnte nicht geladen werden. Versuchen Sie es erneut.",
+    "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut.",
+    "notice": "Die Admins dieses Teams können diese Unterhaltung lesen.",
+    "reader": {
+      "title": "Unterhaltungen von {{name}}",
+      "readOnly": "Sie lesen nur: Nichts, was Sie hier tun, erscheint in diesen Unterhaltungen. {{name}} sieht einen Hinweis, dass die Admins dieses Teams sie lesen können.",
+      "readOnlyBadge": "Nur lesen",
+      "conversations": "Unterhaltungen mit Agenten",
+      "empty": "{{name}} hat noch keine Unterhaltungen mit Agenten.",
+      "loading": "Wird geladen…",
+      "loadFailed": "Laden fehlgeschlagen. Versuchen Sie es erneut.",
+      "choose": "Wählen Sie eine Unterhaltung, um sie zu lesen.",
+      "withAgents": "Mit {{agents}}",
+      "group": "Gruppe mit {{agents}}",
+      "earlier": "Frühere Nachrichten anzeigen",
+      "noMessages": "Hier gibt es noch nichts zu lesen.",
+      "memories": "Was sich Agenten gemerkt haben",
+      "memoriesHint": "Aus den Unterhaltungen von {{name}}",
+      "memoriesEmpty": "Agenten haben sich aus den Unterhaltungen von {{name}} noch nichts gemerkt.",
+      "truncated": "Die 100 neuesten Unterhaltungen werden angezeigt.",
+      "back": "Unterhaltungen",
+      "unchecked": "Nicht geprüft",
+      "uncheckedHint": "Nessie konnte die letzten Antworten hier nicht darauf prüfen, ob Sie etwas wissen sollten. Lesen Sie dieses Gespräch selbst.",
+      "alertSettings": "Wählen Sie, welche Benachrichtigungen Sie erhalten.",
+      "memoryServiceUnavailable": "Der Gedächtnisdienst hat nicht geantwortet. Gezeigt wird nur, was Nessie selbst speichert."
+    }
+  },
+  "memberRules": {
+    "guidance": {
+      "title": "Vorgaben",
+      "description": "Anweisungen, denen jeder Agent folgt, wenn er für {{name}} arbeitet. {{name}} sieht, dass es Vorgaben gibt, aber nicht, was darin steht.",
+      "supervisedTitle": "Für alle Mitglieder unter Aufsicht",
+      "supervisedDescription": "Diese gelten für {{name}} und für alle anderen Mitglieder dieses Teams unter Aufsicht.",
+      "forLabel": "Für",
+      "allAgents": "Alle Agenten",
+      "forWhom": "Für: {{agent}}",
+      "formerAgent": "Ein Agent, den es nicht mehr gibt",
+      "empty": "Noch keine Vorgaben.",
+      "placeholder": "Zum Beispiel: Gib Hinweise, keine Antworten.",
+      "textLabel": "Vorgabe",
+      "add": "Hinzufügen",
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "remove": "Entfernen",
+      "loadFailed": "Vorgaben konnten nicht geladen werden. Versuchen Sie es erneut.",
+      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut."
+    },
+    "hours": {
+      "title": "Zeiten",
+      "switch": "Nur zu festen Zeiten antworten",
+      "description": "Außerhalb dieser Zeiten antworten die Agenten von {{name}} nicht. Sie sagen einmal, wann sie wieder da sind, und es wird nichts berechnet.",
+      "days": "Tage",
+      "from": "Von",
+      "to": "Bis",
+      "overnight": "Geht über Mitternacht in den nächsten Tag.",
+      "timeZone": "Zeitzone",
+      "loadFailed": "Zeiten konnten nicht geladen werden. Versuchen Sie es erneut.",
+      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut."
+    },
+    "allowed": {
+      "title": "Agenten, die sie nutzen dürfen",
+      "description": "Wählen Sie die Agenten, mit denen {{name}} sprechen darf. Der eigene persönliche Assistent ist immer verfügbar.",
+      "empty": "Dieses Team hat noch keine Agenten zur Auswahl.",
+      "all": "Keiner ausgewählt, also stehen alle Agenten zur Verfügung.",
+      "some_one": "Verfügbar sind 1 Agent und der eigene persönliche Assistent.",
+      "some_other": "Verfügbar sind {{count}} Agenten und der eigene persönliche Assistent.",
+      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut."
+    },
+    "refusal": {
+      "not_signed_in": "{{name}} kann Vorgaben und Zeiten bekommen, sobald er oder sie sich angemeldet hat.",
+      "self": "Diese legt ein anderer Admin dieses Teams für Sie fest.",
+      "administrator": "Inhaber und Admins bekommen keine Vorgaben oder Zeiten.",
+      "not_in_team": "{{name}} ist nicht in diesem Team."
+    },
+    "notice": "Die Admins dieses Teams haben Vorgaben geschrieben, denen die Agenten hier folgen, wenn sie für Sie arbeiten."
+  },
+  "enterprise": {
+    "title": "Enterprise",
+    "domain": "Eigene Domain für dieses Team",
+    "save": "Domain speichern",
+    "records": "Lege diese DNS-Einträge bei deinem Domainanbieter an. Verwende den Modus „Nur DNS“. Nutze für die Stammdomain CNAME-Flattening oder ALIAS.",
+    "propagation": "Es kann dauern, bis alle DNS-Resolver die Änderungen sehen.",
+    "test": "DNS testen",
+    "testing": "DNS wird geprüft…",
+    "remove": "Domain trennen",
+    "ok": "Beide DNS-Einträge sind korrekt.",
+    "fixRoute": "Verweise mit der Domain auf das oben angegebene CNAME-Ziel.",
+    "fixProof": "Lege den TXT-Eintrag mit genau dem angegebenen Namen und Wert an.",
+    "connected": "Verbundene Adresse: {{hostname}}",
+    "original": "Anmeldung und Team öffnen sich unter {{url}}. Diese Adresse funktioniert auch direkt.",
+    "invalid": "Gib einen öffentlichen Domainnamen ohne Protokoll, Port oder Pfad ein.",
+    "inUse": "Diese Domain ist bereits mit einem Team verbunden.",
+    "retry": "Die Anfrage ist fehlgeschlagen. Bitte erneut versuchen."
   }
 }

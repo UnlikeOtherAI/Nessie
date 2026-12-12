@@ -131,7 +131,8 @@ const framed = (body: ReactNode) => (
 
 const entry = (() => {
   switch (scenario) {
-    case 'app': return `/admin/apps/deep-crm?tab=${params.get('tab') ?? 'about'}`
+    case 'app': return `/admin/apps/deep-crm?tab=${params.get('tab') ?? 'about'}${
+      params.get('connect') === 'true' ? '&connect=true' : ''}`
     case 'crm-settings': return '/comms/crm-settings'
     case 'approvals': return '/channels/sales'
     case 'thought': return '/channels/sales/thought'

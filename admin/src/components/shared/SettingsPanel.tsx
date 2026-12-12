@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
+import { PageFooter } from './PageBody'
 import { ScreenHeader } from './ScreenHeader'
 import type { PageHeaderAction } from './ResponsivePageHeader'
+import { useAdminContentFrame } from './AdminContentFrame'
+import { PageArrival } from './PageArrival'
 
 /**
  * A settings page that is one tab of a larger screen. The host owns the
@@ -40,6 +44,12 @@ interface SettingsPanelProps {
    */
   host?: SettingsTabHostProps
   onBack?: () => void
+  /**
+   * The page is still deciding what its body is (a scope not yet resolved),
+   * so the body is held like a first read (`PageArrival`) rather than shown
+   * and then replaced.
+   */
+  pending?: boolean
   /** The header's own description line, not a paragraph inside the body. */
   subtitle?: ReactNode
   /** The page's `TabBar`, as the header's tabs slot rather than a second bar. */
@@ -61,14 +71,19 @@ export const SettingsPanel = ({
   footer,
   host,
   onBack,
+  pending = false,
   subtitle,
   tabs,
   title,
 }: SettingsPanelProps) => {
+  const { pathname } = useLocation()
+  const { isHome, owns, SectionLinks } = useAdminContentFrame()
+  const isRegisteredAdminRoute = isHome(pathname)
+  const isAdminOwnedRoute = owns(pathname)
   const back = host?.onBack ?? onBack
   const label = host?.onBack ? host.backLabel : backLabel
   return (
-    <section className="flex h-full min-h-0 flex-col">
+    <section className={`settings-page flex h-full min-h-0 flex-col${isAdminOwnedRoute ? ' admin-content-settings' : ''}`}>
       <ScreenHeader
         actions={actions}
         {...(label ? { backLabel: label } : {})}
@@ -79,8 +94,15 @@ export const SettingsPanel = ({
         tabs={host?.tabs ?? tabs}
         title={host?.title ?? title}
       />
-      <div className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">{children}</div>
-      {footer ? <div className="px-[var(--page-gutter)]">{footer}</div> : null}
+      <div className={`admin-page-body min-h-0 flex-1 overflow-y-auto ${isAdminOwnedRoute ? 'admin-content-page-body px-0' : 'px-[var(--page-gutter)]'} py-5`}>
+        <PageArrival pending={pending}>
+          <div className="settings-panel-content">
+            {children}
+            {isRegisteredAdminRoute ? <SectionLinks pathname={pathname} /> : null}
+          </div>
+        </PageArrival>
+      </div>
+      {footer ? <PageFooter>{footer}</PageFooter> : null}
     </section>
   )
 }

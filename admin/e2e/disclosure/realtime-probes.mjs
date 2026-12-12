@@ -1,7 +1,7 @@
 export const installEventProbe = (page, token) => page.evaluate(async (bearer) => {
   const controller = new AbortController()
   window.__disclosureEventProbe = { controller, events: [] }
-  const response = await fetch('/api/v1/workflows/events/stream', {
+  const response = await fetch('/api/v1/messaging/events/stream', {
     headers: { authorization: `Bearer ${bearer}` },
     signal: controller.signal,
   })

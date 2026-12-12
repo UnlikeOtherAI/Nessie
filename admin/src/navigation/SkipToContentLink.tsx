@@ -3,7 +3,7 @@
 // non-heading element can still receive programmatic focus). Visually
 // hidden until focused: Tailwind's `sr-only` clips it off-screen, and
 // `focus:not-sr-only` restores it the moment keyboard focus lands, using
-// theme tokens rather than a raw colour per CLAUDE.md → Theming.
+// theme tokens rather than a raw colour per AGENTS.md → Theming.
 import { useTranslation } from 'react-i18next'
 
 export const SHELL_MAIN_ID = 'admin-shell-main'

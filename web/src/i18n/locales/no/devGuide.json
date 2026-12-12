@@ -1,0 +1,251 @@
+{
+  "purpose": {
+    "title": "Hva det er til",
+    "text": "Dev viser teamets programvareutvikling på ett sted: hvilke saker agentene utvikler, hvilke som venter på deg, hva hver kodeøkt gjorde, og hvilke maskiner som kan ta mer arbeid. Du bestemmer hvor en sak får kjøre, når hver maskin er tilgjengelig og hvor mange økter den tar samtidig, og du kan når som helst stoppe alt arbeid på en maskin."
+  },
+  "where": {
+    "title": "Hvor du finner det",
+    "items": [
+      "Åpne <strong>Dev</strong> i hovedsidemenyen, under <strong>Prosjekter</strong>. Den åpnes på <strong>Arbeid</strong>.",
+      "Devs meny har tre sider, <strong>Arbeid</strong>, <strong>Maskiner</strong> og <strong>Feilende CI</strong>, deretter <strong>Venter på deg</strong> og <strong>Saker som pågår</strong> med én rad per sak. Kodeøktene på datamaskinene dine står etter dem.",
+      "På en telefon åpnes Dev på menyen. Velg <strong>Arbeid</strong> eller en sak derfra.",
+      "En maskins egen side åpnes fra raden i <strong>Maskiner</strong>. Den har fanene <strong>Overvåking</strong>, <strong>Datamaskinøkter</strong> og <strong>Tilgjengelighet</strong>, og <strong>Sett alt arbeid på pause</strong> øverst."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "Minst én datamaskin kjører <strong>Nessie Computer</strong> og er koblet til teamet ditt. <setup>Oppsettsveiledningen</setup> går gjennom det. Fram til da viser Arbeid og Maskiner hvordan du kobler til en.",
+      "En agent jobber med saker, for eksempel en CTO-agent med en arbeidsflyt for saker. <development>Utvikling</development> forklarer hvordan du setter opp en.",
+      "For at agenter skal jobbe gjennom T3 Code, kobler hver utvikler til sin egen T3 Code. Se <connect>Koble til T3 Code</connect> nedenfor."
+    ]
+  },
+  "t3": {
+    "title": "Hva T3 Code er",
+    "intro": "T3 Code er en app med åpen kildekode som kjører kodeagenter som Claude Code og Codex på utviklerens egen maskin. Hvert arbeid kjører som en tråd: en samtale med en kodeagent i én prosjektmappe. T3 Code har apper for datamaskin, nett og telefon, så en utvikler kan følge og svare på trådene sine hvor som helst fra.",
+    "items": [
+      "<strong>Hver utvikler installerer den og logger inn selv.</strong> Nessie installerer ikke T3 Code, inneholder ingenting av den og erstatter den ikke.",
+      "<strong>Nessie kobler seg til den utenfra, som en app</strong>, og bare når utvikleren velger det. Utvikleren godkjenner tilkoblingen i T3 Code og kan trekke den tilbake der.",
+      "<strong>En tråd Nessie starter for en sak, er en vanlig T3 Code-tråd.</strong> Den vises i T3 Codes egne apper ved siden av utviklerens andre tråder.",
+      "<strong>Du svarer på og styrer tråder i T3 Code.</strong> Dev viser hva en tråd gjorde, skrivebeskyttet, og åpner den i T3 Code med <strong>Åpne i T3 Code</strong>.",
+      "<strong>Nessie leser bare trådene den selv har startet for saker.</strong> En utviklers andre T3 Code-tråder blir aldri listet opp eller lest i Nessie."
+    ],
+    "native": "Kodeøkter som Nessie Computer kjører selv, virker som før: de vises i de samme listene, og eieren svarer på dem på øktens egen side i Dev."
+  },
+  "work": {
+    "title": "Se hvilke saker som utvikles",
+    "intro": "<strong>Arbeid</strong> lister sakene agenter utvikler, med dem som venter på deg øverst.",
+    "steps": [
+      "Åpne <strong>Dev → Arbeid</strong>. <strong>Pågår</strong> er valgt. Velg <strong>Ferdig</strong> for å se saker der utviklingen er avsluttet.",
+      "Les hver rad: sakens nøkkel, prosjekt og tittel; <strong>Stadium</strong> og under det hvorfor den er der; hvem som <strong>Jobber med den</strong>, med antall økter og maskinen; og <strong>Pull request</strong> med status for sjekkene.",
+      "Se på <strong>Venter på deg</strong> i menyen, eller stadiet <strong>Venter på deg</strong> i listen. Disse sakene venter på et svar bare du kan gi.",
+      "Åpne en rad for å se utviklingen av den saken."
+    ],
+    "allSessions": "Under listen viser <strong>Alle kodeøkter</strong> hver kodeøkt på datamaskinene du har tilgang til, også dem som er startet uten en sak.",
+    "figure": {
+      "alt": "Devs side Arbeid: en liste over saker med stadium, agenten og øktene som jobber med dem, og pull requesten. To saker øverst er merket Venter på deg.",
+      "caption": "Arbeid lister sakene som utvikles. Saker som venter på deg, kommer først."
+    }
+  },
+  "ticket": {
+    "title": "Åpne en sak og les hva en økt gjorde",
+    "steps": [
+      "Åpne saken fra <strong>Arbeid</strong> eller fra Dev-menyen.",
+      "Hvis en økt venter på deg, står det i et varsel øverst. For en T3 Code-økt trykker du på <strong>Svar i T3 Code</strong> og svarer der. For en Nessie Computer-økt trykker du på <strong>Svar på den</strong> for å svare på siden i Dev.",
+      "Under <strong>Jobber med den</strong> er hver rad én kodeøkt: en <strong>Hovedøkt</strong>, en <strong>Gjennomgangsøkt</strong> eller en <strong>Hjelpeøkt</strong>, med tilstand, maskin og modell.",
+      "Åpne en T3 Code-økt for å lese hva den gjorde: instruksjonene dine, agentens meldinger og hvert verktøy den kjørte, med <strong>Vis utdata</strong> for resultatet. Trykk på <strong>Vis tidligere</strong> for eldre trinn.",
+      "Vil du svare økten eller endre kursen, trykker du på <strong>Åpne i T3 Code</strong>.",
+      "<strong>Hva som har skjedd</strong> nederst lister sakens hendelser, nyeste først. <strong>Åpne saken</strong> og <strong>Åpne arbeidssamtalen</strong> øverst tar deg til saken på tavlen og til agentens samtale om den."
+    ],
+    "readOnly": "Øktsiden i Dev er en logg. Ingenting du gjør der, når økten; du svarer den i T3 Code.",
+    "figure": {
+      "alt": "En saks side i Dev: et varsel om at en økt venter på godkjenning med knappen Svar i T3 Code, økten som jobber med saken, og listen over maskiner som kunne kjørt den.",
+      "caption": "En sak som venter på godkjenning. Svaret gis i T3 Code."
+    },
+    "log": {
+      "alt": "Loggen til en T3 Code-økt i Dev: instruksjoner, agentens meldinger og kommandoer med Ferdig, Mislyktes og Kjører, og knappen Åpne i T3 Code.",
+      "caption": "Loggen til en økt er skrivebeskyttet. Åpne den i T3 Code for å svare."
+    }
+  },
+  "placement": {
+    "title": "Velg hvor en sak kjører",
+    "intro": "Som standard velger en agent en hvilken som helst maskin som kan ta arbeidet. Du kan avgrense det på sakens side under <strong>Hvor den kjører</strong>.",
+    "steps": [
+      "Åpne saken i Dev og rull til <strong>Hvor den kjører</strong>.",
+      "Vil du kreve en plattform, velger du den under <strong>Plattform den trenger</strong>: macOS, Windows eller Linux.",
+      "Vil du bare bruke én maskin, velger du den under <strong>Kjør bare på</strong>. En valgt maskin går foran plattformen. Velg <strong>Enhver maskin som kan ta den</strong> for å la agenten velge igjen.",
+      "Les tabellen nedenfor: for hver maskin <strong>Kodeøkter</strong> i bruk og om den <strong>Kan ta den nå</strong>. Kan den ikke, står årsaken ved siden av, med tidspunktet det endres når det er kjent."
+    ],
+    "rules": "Agenter starter arbeid bare på en maskin som kan ta det. Hvis maskinen du valgte er frakoblet eller full, venter saken på den; den flyttes ikke til en annen maskin. Bare personer som kan redigere sakens tavle, kan endre hvor den kjører."
+  },
+  "machines": {
+    "title": "Les siden Maskiner",
+    "intro": "<strong>Maskiner</strong> svarer på hvor det er plass til arbeid nå. <strong>Kapasitet</strong> grupperer maskinene:",
+    "groups": [
+      "<strong>Teammaskiner:</strong> maskiner satt av til teamets arbeid. Saker går hit først.",
+      "<strong>Datamaskinene dine:</strong> ditt eget arbeid kommer først. De tar teamets saker bare når du låner dem ut.",
+      "<strong>Delt med deg:</strong> andres datamaskiner du får bruke."
+    ],
+    "columns": "Hver rad viser hvor mange <strong>Kodeøkter</strong> som kjører av hvor mange maskinen tillater (<strong>4 av 6 i bruk</strong>), og under det <strong>Tar arbeid</strong> eller hvorfor ikke; om <strong>Bygg</strong> får kjøre; og <strong>Belastning</strong>, CPU og minne. Belastningen leses mens siden er åpen; <strong>Ingen avlesning</strong> betyr at maskinen ikke har rapportert de siste 30 sekundene, ofte fordi den er frakoblet. Velg <strong>Belastning direkte</strong> for direkte avlesninger av alle maskiner.",
+    "t3": "Delen <strong>T3 Code</strong> nederst lister T3 Code-tilkoblingene Dev bruker, om hver er <strong>Tilkoblet</strong>, og datamaskinen den <strong>Kjører på</strong>.",
+    "figure": {
+      "alt": "Devs side Maskiner: teammaskiner, datamaskinene dine og datamaskiner delt med deg, hver med kodeøkter i bruk, bygg og belastning, og deretter T3 Code-tilkoblingene.",
+      "caption": "Kapasitet viser hvor mye hver maskin kjører, og hvorfor en ikke tar arbeid."
+    }
+  },
+  "availability": {
+    "title": "Angi når en maskin jobber og hvor mye",
+    "intro": "Åpne maskinen fra <strong>Maskiner</strong> og velg fanen <strong>Tilgjengelighet</strong>. Endringer lagres etter hvert som du gjør dem.",
+    "steps": [
+      "Under <strong>Hva denne maskinen er</strong> velger du <strong>En personlig datamaskin</strong> (eierens arbeid kommer først) eller <strong>En teammaskin</strong> (satt av til teamets arbeid; saker går hit først).",
+      "Under <strong>Kodeøkter</strong> slår <strong>Agenter får jobbe med saker her</strong> saksarbeidet på eller av.",
+      "Under <strong>Når</strong> velger du <strong>Når som helst</strong>, <strong>Bare i disse timene</strong> eller <strong>Ikke i disse timene</strong>, huker deretter av dagene og angir hver dags tider og <strong>Tidssone</strong>. Vil du bruke en jobbmaskin om natten og i helgene, velger du <strong>Ikke i disse timene</strong> og legger inn arbeidstiden din.",
+      "Under <strong>Hvor mange samtidig</strong> angir du <strong>Økter samtidig</strong>: det høyeste antallet kodeøkter som får kjøre samtidig på maskinen, hjelpeøkter medregnet.",
+      "På en personlig datamaskin slår du på <strong>Lån ut til teamet</strong> for å la teamets saker kjøre på den i timene ovenfor.",
+      "Under <strong>Bygg</strong> avgjør <strong>Bygg får kjøre på denne maskinen</strong> og dens egne timer om teamets bygg og tester får kjøre der."
+    ],
+    "rules": "Når timene er over, starter ingenting nytt; arbeid som allerede kjører, fullføres. En start utover <strong>Økter samtidig</strong> avvises, så maskinen kan ikke overbelastes. Utlån blokkerer aldri ditt eget arbeid. Bare personen som koblet til datamaskinen, noen med Admin-tilgang til den eller, for en teammaskin, en teamadministrator kan endre disse innstillingene.",
+    "figure": {
+      "alt": "Fanen Tilgjengelighet for en datamaskin: personlig datamaskin valgt, kodeøkter på utenfor mandag til fredag 08.00 til 18.00 i Europe/Prague, to økter samtidig, Lån ut til teamet av, bygg av.",
+      "caption": "En personlig datamaskin som tar kodeøkter utenfor arbeidstid, to om gangen."
+    }
+  },
+  "pause": {
+    "title": "Sett alt arbeid på en maskin på pause",
+    "intro": "Bruk dette når en maskin må stoppe nå: du trenger den tilbake, noe går galt, eller den skal flyttes.",
+    "steps": [
+      "Åpne maskinen fra <strong>Maskiner</strong>.",
+      "Trykk på <strong>Sett alt arbeid på pause</strong> øverst og velg <strong>I 1 time</strong>, <strong>Til i morgen kl. 08.00</strong> eller <strong>Til jeg gjenopptar det</strong>.",
+      "Trinn som kjører, stoppes. Øktene og mappene deres beholdes. Siden sier hvem som satte maskinen på pause og hvor lenge, for eksempel «Marta har satt alt arbeid på denne maskinen på pause til 7. des. 2026, 11.00.», maskinen vises som <strong>Pauset</strong> i Maskiner, og sakene vises som <strong>Pauset</strong> i Arbeid.",
+      "Trykk på <strong>Gjenoppta arbeidet</strong> for å starte igjen. En tidsbegrenset pause tar også slutt av seg selv."
+    ],
+    "rules": "Alle som kan endre maskinens tilgjengelighet, kan sette den på pause. Pausen her er atskilt fra <strong>Pause</strong> i Nessie Computers egen meny på datamaskinen, som Dev viser som <strong>Pauset på maskinen</strong>, og fra <strong>Slå av inntil videre</strong> i Admin › Maskiner, vist som <strong>Slått av</strong>.",
+    "figure": {
+      "alt": "En maskins side med et varsel om at Marta har satt alt arbeid på den på pause til 7. des. 2026, 11.00, at trinn som kjørte ble stoppet og øktene beholdt, og knappen Gjenoppta arbeidet.",
+      "caption": "En maskin på pause sier hvem som satte den på pause og hvor lenge."
+    },
+    "agents": "En agent kan alltid sette en kodeøkt den selv har startet, på pause. For å la en agent sette alt arbeid på en maskin på pause og gjenoppta det, åpner du datamaskinen i <strong>Admin › Maskiner</strong>, velger fanen <strong>Agenter</strong> og slår på <strong>Får sette alt arbeid på pause</strong> ved siden av agenten. Bryteren vises når agenten får bruke datamaskinen."
+  },
+  "connect": {
+    "title": "Koble til T3 Code",
+    "intro": "Hver utvikler gjør dette én gang for sin egen T3 Code. Du må ha T3 Code installert og være innlogget på maskinen din, og maskinen må være koblet til Nessie med Nessie Computer.",
+    "steps": [
+      "I T3 Code på den maskinen åpner du <strong>Innstillinger → Deling og tilgang</strong> og slår på <strong>T3 Connect</strong>, slik at Nessie kan nå den over internett. På en vert med bare kommandolinje kjører du <code>t3 up</code> og velger T3 Connect.",
+      "Kopier adressen til miljøet: i T3 Code, under <strong>Innstillinger → Miljøer</strong>, åpner du miljøets meny og velger <strong>Kopier MCP-URL</strong>. Nessie trenger vertsdelen, uten <code>https://</code> og <code>/mcp</code>.",
+      "I Nessie åpner du <strong>Dev → Maskiner</strong> og trykker på <strong>Koble til T3 Code</strong> i delen <strong>T3 Code</strong>. Det åpner T3 Code i <strong>Admin › Apper og tilkoblinger</strong>. Skriv inn verten og koble til.",
+      "T3 Code åpner en innloggingsside som nevner Nessie. Godkjenn den med en paringskode fra <strong>Innstillinger → Deling og tilgang</strong>, eller fra en nettleser som allerede er innlogget i T3 Code. Velg <strong>Overvåket</strong> eller en modus med mer tilgang: <strong>Kun lesing</strong> lar ikke Nessie starte tråder.",
+      "Tilbake i <strong>Dev → Maskiner</strong> sier delen T3 Code at T3 Code er tilkoblet, men at Dev ikke bruker den ennå. Trykk på <strong>Bruk for Dev</strong>.",
+      "Under <strong>Kjører på</strong> velger du datamaskinen T3 Code kjører på. Den datamaskinens timer, øktgrense og pause gjelder deretter for trådene agenter starter der.",
+      "Velg hvilke agenter som får bruke den: i <strong>Admin › Apper og tilkoblinger</strong> åpner du T3 Code og slår på agentene under <strong>Agenter med tilgang</strong>. Delen T3 Code i Maskiner lister dem deretter."
+    ],
+    "states": "Kolonnen <strong>Tilkobling</strong> viser <strong>Tilkoblet</strong>, <strong>Svarer ikke</strong> (sjekk at T3 Code kjører på maskinen) eller <strong>Logget ut</strong> (koble den til på nytt). T3 Codes innlogging for Nessie varer i 30 dager; deretter kobler du til på nytt. Du kan trekke tilbake Nessies tilgang i T3 Code under <strong>Innstillinger → Deling og tilgang</strong>.",
+    "who": "Bare du ser prosjektene i din T3 Code og kan endre hvor den kjører. Andre i teamet ser om den er tilkoblet og hvilke agenter som får bruke den.",
+    "agentPicks": "Mer trenger ikke en agent. Den ser hvilke datamaskiner T3 Code kjører på og prosjektene i den, og velger selv prosjekt for hver sak; du skriver ikke inn prosjekt eller adresse for den."
+  },
+  "apps": {
+    "title": "Dev i iPhone- og iPad-appene",
+    "intro": "I iPhone- og iPad-appene åpner du fanen <strong>Mer</strong> og velger <strong>Dev</strong>. Den åpner på menyen sin (<strong>Arbeid</strong>, <strong>Maskiner</strong> og <strong>Feilende CI</strong>, så saker som venter på deg og saker som pågår), og du kan trekke ned på en hvilken som helst skjerm for å lese den på nytt.",
+    "items": [
+      "<strong>Arbeid</strong>: bytt mellom <strong>Pågår</strong> og <strong>Ferdig</strong>, og åpne en sak.",
+      "En sak: les stadiet, kodeøktene og <strong>Hva som har skjedd</strong>, og velg plattform eller maskin under <strong>Hvor den kjører</strong>. Når en økt venter på deg, trykker du på <strong>Svar i T3 Code</strong>.",
+      "Loggen til en økt: les hva en T3 Code-økt har gjort. For å svare på den trykker du på <strong>Åpne i T3 Code</strong>.",
+      "<strong>Maskiner</strong>: les <strong>Kapasitet</strong> for teamets maskiner, datamaskinene dine og datamaskiner som er delt med deg, og se T3 Code-tilkoblingene.",
+      "En maskin: under <strong>Tilgjengelighet</strong> setter du hva maskinen er, timene for kodeøkter og bygg, <strong>Økter samtidig</strong> og <strong>Lån ut til teamet</strong>, eller du trykker på <strong>Sett alt arbeid på pause</strong> eller <strong>Gjenoppta arbeidet</strong>. Hvert valg lagres når du gjør det. Timene bruker tidssonen som vises under dagene."
+    ],
+    "pages": "Fanene <strong>Overvåking</strong> og <strong>Økter</strong> på en maskin, <strong>Belastning direkte</strong> under <strong>Maskiner</strong>, <strong>Feilende CI</strong> og en økt som Nessie Computer kjører selv, åpnes i appen som de samme sidene nettleseren viser. Tilbake tar deg tilbake dit du var. En telefon som holdes på tvers, viser hele Dev som sider. Sakene, maskinene og hvem som kan endre dem er de samme som i nettleseren.",
+    "android": "På Android viser appen Dev som de samme sidene som nettleseren."
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "headers": {
+      "word": "På skjermen",
+      "meaning": "Hva det betyr"
+    },
+    "rows": [
+      {
+        "word": "Venter på å starte",
+        "meaning": "Ingen økt jobber med saken ennå. Linjen under sier hvorfor: <strong>I kø</strong>, <strong>Venter på en maskin</strong>, <strong>Venter på noens svar</strong>, eller hva som hindrer maskinen i å ta den, for eksempel <strong>Ingen ledig plass på maskinen</strong>."
+      },
+      {
+        "word": "Pågår",
+        "meaning": "En økt jobber med saken."
+      },
+      {
+        "word": "Venter på deg",
+        "meaning": "En økt venter på et svar bare du kan gi: <strong>Trenger godkjenning</strong>, <strong>Har et spørsmål</strong> eller <strong>Ber om en hemmelighet</strong>."
+      },
+      {
+        "word": "Til gjennomgang",
+        "meaning": "En gjennomgangsøkt sjekker arbeidet, eller saken er til gjennomgang på tavlen."
+      },
+      {
+        "word": "Sjekker før fletting",
+        "meaning": "En pull request er åpen, eller <strong>Flettet; venter på å bli merket ferdig</strong>."
+      },
+      {
+        "word": "Pauset",
+        "meaning": "Alt arbeid på sakens maskin er satt på pause."
+      },
+      {
+        "word": "Blokkert",
+        "meaning": "Noe stoppet arbeidet: <strong>En økt mislyktes</strong>, <strong>Arbeidet mislyktes</strong>, <strong>Sjekkene til pull requesten feiler</strong> eller <strong>Flettingen er satt på vent</strong>."
+      },
+      {
+        "word": "Ferdig",
+        "meaning": "Utviklingen av saken er avsluttet, eller saken ble <strong>Avbrutt</strong>."
+      },
+      {
+        "word": "Ingen ledig plass",
+        "meaning": "Maskinen kjører allerede så mange økter som <strong>Økter samtidig</strong> tillater."
+      },
+      {
+        "word": "Utenfor timene",
+        "meaning": "Maskinens tilgjengelighetstimer tillater ikke nytt arbeid nå. Tidspunktet ved siden av sier når det endres."
+      },
+      {
+        "word": "Ikke utlånt til teamet",
+        "meaning": "En personlig datamaskin der eieren ikke har slått på <strong>Lån ut til teamet</strong>."
+      },
+      {
+        "word": "Feil plattform",
+        "meaning": "Saken trenger en annen plattform enn denne maskinens."
+      },
+      {
+        "word": "Alt arbeid pauset",
+        "meaning": "Noen har trykket på <strong>Sett alt arbeid på pause</strong> på maskinen."
+      },
+      {
+        "word": "Pauset på maskinen",
+        "meaning": "Eieren har satt Nessie Computer på pause på selve maskinen."
+      },
+      {
+        "word": "Slått av",
+        "meaning": "Datamaskinen er slått av i Admin › Maskiner."
+      },
+      {
+        "word": "Frakoblet",
+        "meaning": "Datamaskinen sover, eller Nessie Computer kjører ikke."
+      },
+      {
+        "word": "Agenten kan ikke bruke den",
+        "meaning": "Agenten har ikke fått denne maskinen. Slå den på i datamaskinens fane <strong>Agenter</strong> i Admin › Maskiner."
+      },
+      {
+        "word": "En annen maskin er valgt",
+        "meaning": "Saken er satt til å kjøre bare på en annen maskin under <strong>Hvor den kjører</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "<strong>Hvert team står for seg selv.</strong> Dev viser bare det valgte teamets saker, maskiner og T3 Code-tilkoblinger.",
+      "<strong>Hvem som ser loggen til en økt.</strong> Alle som kan lese en sak, kan lese loggene til T3 Code-øktene som jobber med den.",
+      "<strong>Personlige datamaskiner forblir private.</strong> Andre ser kapasiteten til en personlig datamaskin, men ikke hva som kjører på den.",
+      "<strong>Grensen er en hard grense.</strong> Agenter kan ikke starte flere økter på en maskin enn <strong>Økter samtidig</strong> tillater, uansett hva de bestemmer.",
+      "<strong>Arbeid flytter seg ikke av seg selv.</strong> Når en maskin får ledig plass, gir Nessie den ennå ikke neste ventende sak automatisk; agenten starter arbeidet neste gang den ser på saken.",
+      "<strong>Bruk og kostnader</strong> fra T3 Code vises ikke i Nessie. Kvoten Nessie Computer leser fra kodeappene dine, finnes under <strong>Belastning direkte</strong>."
+    ],
+    "more": "Om å sette opp agenter og arbeidsflyter for saker, se <development>Utvikling</development>. Om selve datamaskinene, se <computers>Nessie Computer</computers>."
+  }
+}

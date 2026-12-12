@@ -1,0 +1,54 @@
+
+> @nessie/admin@0.0.0 test:e2e:clients-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\admin
+> node e2e/comms/menu-loading.mjs
+
+[admin] 22:06:15 [vite] (client) Re-optimizing dependencies because lockfile has changed
+[admin] 
+  VITE v7.3.2  ready in 1112 ms
+
+[admin]   ➜  Local:   http://localhost:5885/
+[admin]   ➜  Network: http://192.168.1.165:5885/
+  ➜  Network: http://192.168.56.1:5885/
+  ➜  Network: http://172.28.0.1:5885/
+[admin] The request id "C:\Users\ondre\Projects\Nessie\package.json" is outside of Vite serving allow list.
+[admin] 
+- C:/Users/ondre/Projects/Nessie/.worktrees/menu-b-clients
+
+Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+
+[admin] 22:06:59 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:06:59 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:07:07 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:07:07 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:07:17 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:07:17 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:07:50 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 22:07:50 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5884
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+file:///C:/Users/ondre/Projects/Nessie/.worktrees/menu-b-clients/admin/e2e/comms/menu-loading.mjs:33
+    const original = response.data[field]
+                                  ^
+
+TypeError: Cannot read properties of undefined (reading 'rows')
+    at Object.fulfill (file:///C:/Users/ondre/Projects/Nessie/.worktrees/menu-b-clients/admin/e2e/comms/menu-loading.mjs:33:35)
+    at fixture.respond (file:///C:/Users/ondre/Projects/Nessie/.worktrees/menu-b-clients/admin/e2e/comms/clients-proof.mjs:10:20)
+
+Node.js v24.17.0
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-b-clients\admin:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nessie/admin@0.0.0 test:e2e:clients-loading: `node e2e/comms/menu-loading.mjs`
+Exit status 1

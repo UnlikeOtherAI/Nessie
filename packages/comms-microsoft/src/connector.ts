@@ -12,7 +12,7 @@ import type {
   WebhookRequest,
 } from '@nessie/comms-connect'
 
-import { MicrosoftGraphClient, type MicrosoftMailFolder } from './client.js'
+import { MicrosoftGraphClient } from './client.js'
 import { nowMs, type MicrosoftConnectorDeps } from './config.js'
 import {
   MicrosoftIdentityError,
@@ -21,11 +21,13 @@ import {
 } from './identity.js'
 import { MicrosoftReauthorizationRequiredError } from './errors.js'
 import { MICROSOFT_MAIL_VISIBILITY } from './normalize.js'
+import { decodeMicrosoftMailNotifications, renewMicrosoftMailSubscriptions, stopMicrosoftMailSubscriptions }
+  from './subscriptions.js'
 import { runMicrosoftIncrementalSync, runMicrosoftInitialSync } from './sync.js'
 
 const MAIL_FOLDER_RESOURCE = 'mail_folder'
-const DEFAULT_OFF_FOLDERS = new Set(['junkemail', 'deleteditems'])
-const INCREMENTAL_POLL_INTERVAL_MS = 5 * 60 * 1000
+const DEFAULT_OFF_FOLDERS = new Set(['junkemail', 'deleteditems', 'sentitems'])
+const INCREMENTAL_POLL_INTERVAL_MS = 10 * 60 * 1000
 
 const splitScopes = (value: string | undefined): string[] =>
   (value ?? '').split(/\s+/).filter((scope) => scope.length > 0)
@@ -125,27 +127,23 @@ export const createMicrosoftConnector = (
   const discoverResources = async (
     connection: ConnectorConnectionContext,
   ): Promise<Resource[]> => {
-    const folders: MicrosoftMailFolder[] = []
-    let pageUrl: string | undefined
-    for (let pageCount = 0; pageCount < 20; pageCount += 1) {
-      const page = await client.listMailFolders(connection.credential.accessToken, pageUrl)
-      folders.push(...(page.value ?? []))
-      pageUrl = page['@odata.nextLink']
-      if (!pageUrl) break
-    }
-    if (pageUrl) {
-      throw new Error('[comms-microsoft] Graph returned too many mail-folder pages')
-    }
+    const token = connection.credential.accessToken
+    const folders = await client.listAllMailFolders(token)
+    const [excluded, inboxFolderId] = await Promise.all([
+      client.excludedMailFolderIds(token), client.wellKnownFolderId(token, 'inbox'),
+    ])
+    const excludedIds = new Set(excluded)
     return folders.flatMap((folder) => {
       if (typeof folder.id !== 'string' || folder.id.length === 0) return []
       const known = folder.wellKnownName?.toLowerCase()
       return [{
         resourceType: MAIL_FOLDER_RESOURCE,
         externalId: folder.id,
-        name: folder.displayName ?? folder.id,
+        name: folder.displayName,
         visibility: MICROSOFT_MAIL_VISIBILITY,
         userHasAccess: true,
-        syncEnabled: !DEFAULT_OFF_FOLDERS.has(known ?? ''),
+        inbox: folder.id === inboxFolderId,
+        syncEnabled: !excludedIds.has(folder.id) && !DEFAULT_OFF_FOLDERS.has(known ?? ''),
       }]
     })
   }
@@ -164,12 +162,18 @@ export const createMicrosoftConnector = (
       connection: ConnectorConnectionContext,
       checkpoint: SyncCheckpoint,
     ): Promise<SyncResult> => runMicrosoftIncrementalSync(client, deps, connection, checkpoint),
-    // Graph webhook subscriptions are intentionally not created in this slice.
-    processWebhook: (_request: WebhookRequest): Promise<NormalizedEvent[]> => Promise.resolve([]),
-    renewSubscriptions: (): Promise<SubscriptionDescriptor[]> => Promise.resolve([]),
+    processWebhook: (request: WebhookRequest): Promise<NormalizedEvent[]> => {
+      decodeMicrosoftMailNotifications(request)
+      return Promise.resolve([])
+    },
+    readMailAutomationPlacement: (connection, messageId) =>
+      client.readMailAutomationPlacement(connection.credential.accessToken, messageId),
+    renewSubscriptions: (connection: ConnectorConnectionContext): Promise<SubscriptionDescriptor[]> =>
+      renewMicrosoftMailSubscriptions(deps.fetch, connection, deps.notificationUrl, nowMs(deps)),
     // Microsoft v2 does not expose a delegated OAuth revocation endpoint. The
     // caller deletes local credentials; the person can revoke app consent from
     // Microsoft. Claiming a remote revoke here would be misleading.
-    disconnect: (_connection: ConnectorConnectionContext): Promise<void> => Promise.resolve(),
+    disconnect: (connection: ConnectorConnectionContext): Promise<void> =>
+      stopMicrosoftMailSubscriptions(deps.fetch, connection),
   }
 }

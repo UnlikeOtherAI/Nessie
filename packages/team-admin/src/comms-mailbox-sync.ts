@@ -1,7 +1,11 @@
-import { randomUUID } from 'node:crypto'
+import { prepareCommsEndpointMonitor, sharedMailboxIsActive } from './comms-endpoint-monitor.js'
+import {
+  claimCommsMailboxSync, CommsMailboxSyncClaimLostError, type CommsMailboxSyncBinding,
+} from './comms-mailbox-sync-claim.js'
+import { CommsSourceAuthorityError, type CommsSourceAuthorityDeps } from './comms-source-authority.js'
 
-import type { PrismaClient } from '@prisma/client'
-import type { CommsContactJobOrigin } from '@nessie/schemas'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { commsAttachmentKindOfMime, pendingCommsAttachments, type CommsContactJobOrigin } from '@nessie/schemas'
 import {
   evaluateLocalContactEvidence,
   resolveContactIdentity,
@@ -11,7 +15,16 @@ import {
   readConnectedMailConversation,
   ConnectedMailError,
 } from './connected-mail.js'
+import { isCommsMailboxForwardedCopy } from './comms-mailbox-routing.js'
+import type { CommsAgentArrival } from './comms-meta-intake.js'
+import { inboundEmailWatchSentAt } from './inbound-email-send-claim.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
+import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
+import { readCommsMailboxPages, type CommsMailboxSyncWindow } from './comms-mailbox-sync-window.js'
+import { recordOutboxDeliveryReport } from './outbox/delivery-report.js'
+import { recordNewsletterDeliveryReport } from './newsletter-send-bounce.js'
+import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
+import { queueCommsMessageScreening } from './comms-records.js'
 
 export class CommsMailboxReadAuthorizationError extends Error {
   constructor() {
@@ -25,25 +38,13 @@ export class CommsMailboxReadUnavailableError extends Error {
   }
 }
 
-export class CommsMailboxSyncInProgressError extends Error {
-  constructor() {
-    super('COMMS_ENDPOINT_SYNC_IN_PROGRESS')
-  }
-}
-
-export class CommsMailboxSyncClaimLostError extends Error {
-  constructor() {
-    super('COMMS_ENDPOINT_SYNC_CLAIM_LOST')
-  }
-}
-
-const SYNC_LEASE_MS = 10 * 60 * 1000
-
 type MailDeps = {
+  sourceAuthority?: CommsSourceAuthorityDeps
   encryptionSecret: Parameters<typeof listConnectedMailThreads>[3]['encryptionSecret']
   threadTokenSecret?: string
   listThreads?: typeof listConnectedMailThreads
   readThread?: typeof readConnectedMailConversation
+  onEligibleInbound?: (tx: Prisma.TransactionClient, arrival: CommsAgentArrival) => Promise<void>
   authorizeRead: () => Promise<'allowed' | 'denied' | 'unavailable'>
   /**
    * What a new sender name's projection needs (contact-identities/
@@ -73,108 +74,66 @@ export const syncCommsMailboxEndpoint = async (
     actorUserId: string
     history: boolean
     monitorOnly: boolean
-  },
+    reconcile?: boolean
+  } & CommsMailboxSyncWindow,
   deps: MailDeps,
 ) => {
+  const include = {
+    mailboxConnection: true,
+    gmailConnection: { select: { id: true, teamId: true, ownerUserId: true, providerAccountId: true, status: true } },
+  } as const
   const enrolled = await prisma.commsEndpoint.findFirst({
     where: { id: input.endpointId, organizationId: input.organizationId, provider: 'email' },
-    include: { mailboxConnection: true },
+    include,
   })
-  if (!enrolled?.mailboxConnection || !enrolled.mailboxConnection.teamId) {
-    throw new Error('COMMS_ENDPOINT_NOT_AVAILABLE')
+  if (!enrolled) throw new Error('COMMS_ENDPOINT_NOT_AVAILABLE')
+  const google = enrolled.gmailConnection
+  const accountId = google?.id ?? enrolled.mailboxConnectionId
+  if (!accountId || (!google && !enrolled.mailboxConnection?.teamId)) throw new Error('COMMS_ENDPOINT_NOT_AVAILABLE')
+  if (google && input.folder) throw new Error('COMMS_ENDPOINT_NOT_AVAILABLE')
+  const source = google ? 'gmail' : 'mailbox'
+  const binding: CommsMailboxSyncBinding = google
+    ? { gmailConnectionId: accountId, gmailProviderAccountId: google.providerAccountId }
+    : { mailboxConnectionId: accountId }
+  let endpoint = enrolled
+  const actor = {
+    organizationId: input.organizationId, teamId: enrolled.teamId, userId: google?.ownerUserId ?? input.actorUserId,
   }
-  let endpoint = { ...enrolled, mailboxConnection: enrolled.mailboxConnection }
-  const accountId = endpoint.mailboxConnection.id
-  const actor = { organizationId: input.organizationId, userId: input.actorUserId }
-  const claimId = randomUUID()
-  const claimTime = new Date()
-  const claim = await prisma.commsEndpoint.updateMany({
-    where: {
-      id: endpoint.id,
-      status: { in: ['read_only', 'active'] },
-      mailboxConnectionId: accountId,
-      OR: [{ syncClaimId: null }, { syncLeaseUntil: { lt: claimTime } }],
-    },
-    data: {
-      syncClaimId: claimId,
-      syncLeaseUntil: new Date(claimTime.getTime() + SYNC_LEASE_MS),
-      ...(input.monitorOnly || endpoint.monitorUserId === input.actorUserId
-        ? { lastSyncAttemptAt: claimTime } : {}),
-    },
+  const { claimId, renew: renewClaim } = await claimCommsMailboxSync(prisma, {
+    endpointId: endpoint.id, binding, actorUserId: input.actorUserId, monitorOnly: input.monitorOnly,
+    reconcile: input.reconcile,
+    recordAttempt: input.monitorOnly || endpoint.monitorUserId === input.actorUserId,
   })
-  if (claim.count !== 1) throw new CommsMailboxSyncInProgressError()
-  const renewClaim = async (): Promise<void> => {
-    const now = new Date()
-    const renewed = await prisma.commsEndpoint.updateMany({
-      where: {
-        id: endpoint.id,
-        syncClaimId: claimId,
-        syncLeaseUntil: { gt: now },
-        status: { in: ['read_only', 'active'] },
-        mailboxConnectionId: accountId,
-        grants: { some: { userId: input.actorUserId, role: 'manager' } },
-        ...(input.monitorOnly ? { monitorUserId: input.actorUserId } : {}),
-      },
-      data: { syncLeaseUntil: new Date(now.getTime() + SYNC_LEASE_MS) },
-    })
-    if (renewed.count !== 1) throw new CommsMailboxSyncClaimLostError()
+  let consumeGoogleMonitor: Awaited<ReturnType<typeof prepareCommsEndpointMonitor>> | undefined
+  const assertGoogleMonitor = async (tx: Prisma.TransactionClient) => {
+    if (!consumeGoogleMonitor) return
+    const decision = await consumeGoogleMonitor(tx)
+    if (decision === 'denied') throw new CommsMailboxReadAuthorizationError()
+    if (decision === 'unavailable') throw new CommsMailboxReadUnavailableError()
   }
   const assertAuthorized = async (): Promise<void> => {
     await assertReadAuthorized(deps)
+    await assertGoogleMonitor(prisma)
     await renewClaim()
   }
   const mailDeps = {
     ...deps,
+    sharedGmailHistory: Boolean(google),
     authorizeSharedMailboxRead: async () => {
       await assertAuthorized()
       return true
     },
   }
   try {
-    const claimedEndpoint = await prisma.commsEndpoint.findUnique({
-      where: { id: endpoint.id },
-      include: { mailboxConnection: true },
-    })
-    if (!claimedEndpoint?.mailboxConnection
-      || claimedEndpoint.mailboxConnectionId !== accountId) {
-      throw new CommsMailboxSyncClaimLostError()
-    }
-    endpoint = { ...claimedEndpoint, mailboxConnection: claimedEndpoint.mailboxConnection }
-    if (endpoint.mailboxConnection.status !== 'active') {
-      throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
-    }
+    if (google) consumeGoogleMonitor = await prepareCommsEndpointMonitor(prisma, endpoint.id,
+      deps.sourceAuthority ?? {})
+    const claimedEndpoint = await prisma.commsEndpoint.findFirst({ where: { id: endpoint.id, ...binding }, include })
+    if (!claimedEndpoint) throw new CommsMailboxSyncClaimLostError()
+    endpoint = claimedEndpoint
+    if (!sharedMailboxIsActive(endpoint)) throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     await assertAuthorized()
-    const listThreads = deps.listThreads ?? listConnectedMailThreads
-    const page = await listThreads(prisma, actor, {
-      source: 'mailbox',
-      accountId,
-      pageSize: 25,
-      ...(input.history && endpoint.historyCursor ? { cursor: endpoint.historyCursor } : {}),
-    }, mailDeps)
-    const pages = [page]
-    let liveCursor: string | undefined
-    if (!input.history) {
-      let continuation = endpoint.liveCursor ?? page.nextCursor
-      if (continuation) {
-        await assertAuthorized()
-        try {
-          pages.push(await listThreads(prisma, actor, {
-            source: 'mailbox', accountId, pageSize: 25, cursor: continuation,
-          }, mailDeps))
-        } catch (error) {
-          if (!(error instanceof ConnectedMailError) || error.code !== 'STALE_CURSOR') throw error
-          // UIDVALIDITY changed. Start a new bounded cycle from today's head.
-          continuation = page.nextCursor
-          if (continuation) {
-            await assertAuthorized()
-            pages.push(await listThreads(prisma, actor, {
-              source: 'mailbox', accountId, pageSize: 25, cursor: continuation,
-            }, mailDeps))
-          }
-        }
-      }
-      liveCursor = pages.at(-1)?.nextCursor
-    }
+    const { page, pages, liveCursor } = await readCommsMailboxPages(prisma, actor,
+      { ...input, accountId, source }, endpoint, mailDeps, assertAuthorized)
     let importedMessages = 0
     let historyTruncated = endpoint.historyTruncated
     // Identities this sync created, for the provider evidence a caller with a
@@ -183,10 +142,12 @@ export const syncCommsMailboxEndpoint = async (
     for (const summary of pages.flatMap((current) => current.items)) {
       await assertAuthorized()
       const remote = await (deps.readThread ?? readConnectedMailConversation)(prisma, actor, {
-        source: 'mailbox',
+        source,
         accountId,
         threadId: summary.id,
+        ...(input.folder ? { folder: input.folder, uidRange: input.uidRange } : {}),
       }, mailDeps)
+      if (remote.messages.length === 0) continue
       if (remote.earlierMessagesMayExist) historyTruncated = true
       await assertAuthorized()
       let heardIdentity: { id: string; created: boolean; relabelled: boolean } | null = null
@@ -204,12 +165,13 @@ export const syncCommsMailboxEndpoint = async (
             id: endpoint.id,
             ...(input.monitorOnly ? { monitorUserId: input.actorUserId } : {}),
             status: { in: ['read_only', 'active'] },
-            mailboxConnectionId: accountId,
+            ...binding,
             grants: { some: { userId: input.actorUserId, role: 'manager' } },
           },
           select: { id: true },
         })
         if (!current) throw new CommsMailboxReadAuthorizationError()
+        await assertGoogleMonitor(tx)
         let stream = await tx.commsStream.findUnique({
           where: { endpointId_externalStreamId: {
             endpointId: endpoint.id, externalStreamId: remote.id,
@@ -217,8 +179,33 @@ export const syncCommsMailboxEndpoint = async (
           include: { conversations: true },
         })
         if (!stream) {
-          const firstInbound = remote.messages.find((message) =>
-            message.from?.toLowerCase() !== endpoint.address.toLowerCase(),
+          // A first outgoing email has no IMAP thread token yet. Its customer's
+          // reply supplies the RFC parent; bind that exact original stream once.
+          const proofs = remote.messages.filter(message => message.from && message.from.toLowerCase() !==
+            endpoint.address.toLowerCase()).flatMap(message =>
+            message.deliveryReport?.originalMessageId && message.deliveryReport.finalRecipient
+              ? [{ reference: message.deliveryReport.originalMessageId,
+                sender: message.deliveryReport.finalRecipient.trim().toLowerCase() }]
+              : (message.inReplyTo ? [message.inReplyTo] : message.references ?? [])
+                .map(reference => ({ reference, sender: message.from!.trim().toLowerCase() })))
+          const started = proofs.length ? await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+            SELECT DISTINCT s.id FROM jsonb_to_recordset(${JSON.stringify(proofs)}::jsonb)
+              AS proof(reference text, sender text)
+            JOIN comms_messages m ON m.rfc_message_id = proof.reference AND m.kind = 'outbound'
+            JOIN comms_streams s ON s.id = m.stream_id
+            WHERE s.endpoint_id = ${endpoint.id}::uuid AND s.external_stream_id LIKE 'outbound:%'
+              AND sales_addressed(m, proof.sender)
+            LIMIT 2`) : []
+          if (started.length === 1) stream = await tx.commsStream.update({ where: { id: started[0]!.id },
+            data: { externalStreamId: remote.id, providerFolderId: input.folder ?? 'INBOX',
+              mailAutomationExcluded: input.automationExcluded ?? false }, include: { conversations: true } })
+        }
+        if (!stream) {
+          const awaitingReply = !remote.messages.some((message) => (google ? message.providerSent === false
+            : message.from?.toLowerCase() !== endpoint.address.toLowerCase())
+            && !message.automated && !message.deliveryReport)
+          const firstInbound = remote.messages.find((message) => google ? message.providerSent === false
+            : message.from?.toLowerCase() !== endpoint.address.toLowerCase(),
           )
           const customerAddress = firstInbound?.from
             ?? remote.messages[0]?.to.find((address) =>
@@ -227,7 +214,7 @@ export const syncCommsMailboxEndpoint = async (
           // The channel identity the customer wrote from, created with its
           // contact on first sight (contact-identities/identity-model.md §2).
           // 'Unknown sender' has no address and so no identity.
-          const identity = await resolveContactIdentity(tx, {
+          const identity = endpoint.grantRequired ? null : await resolveContactIdentity(tx, {
             id: endpoint.id,
             organizationId: input.organizationId,
             teamId: endpoint.teamId,
@@ -239,6 +226,8 @@ export const syncCommsMailboxEndpoint = async (
             data: {
               endpointId: endpoint.id,
               externalStreamId: remote.id,
+              providerFolderId: input.folder ?? 'INBOX',
+              mailAutomationExcluded: input.automationExcluded ?? false,
               customerAddress,
               identityId: identity?.id ?? null,
               subject: remote.messages[0]?.subject ?? summary.subject,
@@ -246,7 +235,7 @@ export const syncCommsMailboxEndpoint = async (
                 conversation: { create: {
                   organizationId: input.organizationId,
                   topic: remote.messages[0]?.subject || summary.subject || 'Email conversation',
-                  state: 'resolved',
+                  state: 'resolved', awaitingFirstReply: awaitingReply,
                 } },
               } },
             },
@@ -258,24 +247,30 @@ export const syncCommsMailboxEndpoint = async (
         await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${conversationId}::uuid FOR UPDATE`
         let added = 0
         let addedEligibleInbound = 0
+        let latestEligibleId: string | null = null
         let reconciled = false
         for (const message of remote.messages) {
-          const occurredAt = message.receivedAt ? new Date(message.receivedAt) : new Date()
-          const kind = message.from?.toLowerCase() === endpoint.address.toLowerCase()
-            ? 'outbound' : 'inbound'
-          const imported = !message.receivedAt || occurredAt < endpoint.createdAt
+          const occurredAt = message.arrivedAt ? new Date(message.arrivedAt)
+            : message.receivedAt ? new Date(message.receivedAt) : new Date()
+          const sentByMailbox = google ? message.providerSent === true
+            : message.from?.toLowerCase() === endpoint.address.toLowerCase()
+          const kind = sentByMailbox ? 'outbound' : 'inbound'
+          const suppressed = kind === 'inbound' && (message.automated || Boolean(message.deliveryReport)
+            || await isCommsMailboxForwardedCopy(tx, endpoint, message))
+          const imported = input.history || !message.arrivedAt
+            || occurredAt < (endpoint.senderActivatedAt ?? endpoint.createdAt)
           const knownOutbound = kind === 'outbound' && message.messageId
             ? await tx.commsMessage.findFirst({
               where: {
-                conversationId,
-                rfcMessageId: message.messageId,
+                conversationId, streamId: stream.id,
+                rfcMessageId: google ? { in: [message.messageId, `<${message.messageId}>`] } : message.messageId,
                 kind: 'outbound',
               },
             }) : null
-          const action = kind === 'outbound' && message.messageId
+          const action = !google && kind === 'outbound' && message.messageId
             ? await tx.mailboxSendAction.findFirst({
               where: { connectionId: accountId, messageId: message.messageId },
-              select: { id: true, clientRequestId: true },
+              select: { id: true, clientRequestId: true, state: true },
             }) : null
           const pendingOutbound = !knownOutbound && action
             ? await tx.commsMessage.findUnique({
@@ -285,9 +280,12 @@ export const syncCommsMailboxEndpoint = async (
             ?? (pendingOutbound?.conversationId === conversationId
               && pendingOutbound.streamId === stream.id ? pendingOutbound : null)
           if (matchingOutbound) {
-            if (matchingOutbound.deliveryState !== 'sent' && matchingOutbound.clientRequestId) {
+            const key = matchingOutbound.clientRequestId
+            // From and Message-ID on a received copy cannot establish provider acceptance.
+            if (key && matchingOutbound.deliveryState !== 'sent' && (message.providerSent === true
+              || (action?.state === 'sent' && action.clientRequestId === key))) {
               await settleCommsReply(tx, {
-                clientRequestId: matchingOutbound.clientRequestId,
+                clientRequestId: key,
                 deliveryState: 'sent',
                 sendActionId: action?.id ?? matchingOutbound.sendActionId,
                 rfcMessageId: message.messageId,
@@ -301,8 +299,30 @@ export const syncCommsMailboxEndpoint = async (
               }
               reconciled = true
             }
+            if (!matchingOutbound.clientRequestId
+              && JSON.stringify(matchingOutbound.ccAddresses) !== JSON.stringify(message.cc)) {
+              await tx.commsMessage.update({ where: { id: matchingOutbound.id },
+                data: { ccAddresses: message.cc } })
+              if (!endpoint.grantRequired && !imported && !suppressed) await queueCommsCrmSuggestionReview(tx,
+                matchingOutbound.id, `cc:${message.id}`)
+            }
             continue
           }
+          // Every MIME part that is not the text, inline images included; the
+          // sync job reads their bytes from the mailbox by the message's UID.
+          const attachments = pendingCommsAttachments(message.attachments.map((attachment) =>
+            commsAttachmentKindOfMime(attachment.contentType)))
+          const inboundFacts = kind === 'inbound' ? {
+            salesInboundKind: suppressed ? 'system' : 'customer',
+            salesParticipant: message.from?.trim().toLowerCase() ?? null,
+            salesTransportAt: message.arrivedAt ? new Date(message.arrivedAt) : null,
+            salesInReplyTo: message.inReplyTo,
+            salesReferences: message.references ?? [],
+          } : null
+          const reconciledWatch = inboundFacts && !suppressed && message.messageId
+            && inboundFacts.salesParticipant === stream.customerAddress.toLowerCase()
+            ? await inboundEmailWatchSentAt(tx, { organizationId: endpoint.organizationId, teamId: endpoint.teamId,
+              mailbox: endpoint.address, sender: stream.customerAddress, messageId: message.messageId }) : null
           const result = await tx.commsMessage.createMany({
             data: [{
               conversationId,
@@ -310,17 +330,69 @@ export const syncCommsMailboxEndpoint = async (
               providerMessageId: message.id,
               rfcMessageId: message.messageId,
               kind,
+              ...inboundFacts,
               body: message.body,
+              ccAddresses: message.cc,
               authorLabel: message.from,
               occurredAt,
               importedAt: imported ? new Date() : null,
+              noReplyNeededAt: suppressed ? new Date() : null,
+              repliedAt: reconciledWatch,
               deliveryState: kind === 'outbound' ? 'sent' : null,
+              ...(attachments.length > 0 ? { attachmentSummary: attachments } : {}),
             }],
             skipDuplicates: true,
           })
-          if (result.count === 0) continue
+          if (result.count === 0) {
+            if (reconciledWatch) {
+              const settled = await tx.commsMessage.updateMany({
+                where: { conversationId, streamId: stream.id, kind: 'inbound', providerMessageId: message.id,
+                  rfcMessageId: message.messageId, repliedAt: null, replyClaimId: null, noReplyNeededAt: null },
+                data: { repliedAt: reconciledWatch },
+              })
+              if (settled.count) reconciled = true
+            }
+            // A verified re-read can qualify a pre-migration message. Never infer
+            // its original type from a later human disposition in the database.
+            if (inboundFacts) await tx.commsMessage.updateMany({
+              where: { conversationId, streamId: stream.id, kind: 'inbound', providerMessageId: message.id,
+                rfcMessageId: message.messageId, salesInboundKind: null, providerDeletedAt: null },
+              data: inboundFacts,
+            })
+            continue
+          }
           added += 1
-          if (kind === 'inbound' && !imported) addedEligibleInbound += 1
+          const newMessage = await tx.commsMessage.findUniqueOrThrow({
+            where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: message.id } },
+            select: { id: true },
+          })
+          if (!endpoint.grantRequired && !imported && !suppressed) {
+            await queueCommsCrmSuggestionReview(tx, newMessage.id)
+          }
+          if (kind === 'inbound' && !imported && !suppressed) await queueCommsMessageScreening(tx, newMessage.id)
+          // A newsletter that came back is settled on its recipient, once: here,
+          // where the notification is first stored (docs/standards/newsletter.md).
+          if (kind === 'inbound' && message.deliveryReport) {
+            await recordOutboxDeliveryReport(tx, { connectionId: accountId, endpointId: endpoint.id,
+              teamId: endpoint.teamId, report: message.deliveryReport })
+            if (!endpoint.grantRequired) await recordNewsletterDeliveryReport(tx, {
+              organizationId: input.organizationId, report: message.deliveryReport, teamId: endpoint.teamId,
+            })
+          }
+          if (hasPendingCommsAttachment(attachments)) {
+            const storedMessage = await tx.commsMessage.findUniqueOrThrow({
+              where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: message.id } },
+              select: { id: true },
+            })
+            await queueCommsAttachmentSync(tx, { messageId: storedMessage.id, reason: 'arrival' })
+          }
+          if (kind === 'inbound' && !imported && !suppressed && !reconciledWatch) addedEligibleInbound += 1
+          if (kind === 'inbound' && !imported && !suppressed && !reconciledWatch && message.messageId) {
+            latestEligibleId = (await tx.commsMessage.findUniqueOrThrow({
+              where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: message.id } },
+              select: { id: true },
+            })).id
+          }
         }
         if (added > 0 || reconciled) {
           const [oldest, newest, current] = await Promise.all([
@@ -353,10 +425,15 @@ export const syncCommsMailboxEndpoint = async (
               latestMessageAt: newest?.occurredAt ?? null,
               oldestNeedsReplyAt: oldest?.occurredAt ?? null,
               ...(current.state !== 'needs_routing' && addedEligibleInbound > 0
-                ? { state: 'needs_reply', resolutionOutcome: null } : {}),
+                ? { state: 'needs_reply', resolutionOutcome: null }
+                : reconciled && !oldest && current.state === 'needs_reply' ? { state: 'waiting_on_customer' } : {}),
             },
           })
         }
+        if (latestEligibleId) await deps.onEligibleInbound?.(tx, {
+          organizationId: input.organizationId, endpointId: endpoint.id, conversationId,
+          streamId: stream.id, messageId: latestEligibleId,
+        })
         return added
       })
       // Assigned inside the transaction callback, which control flow cannot see.
@@ -371,6 +448,7 @@ export const syncCommsMailboxEndpoint = async (
       }
     }
     await assertAuthorized()
+    const complete = !historyTruncated && (input.history ? !page.nextCursor : !liveCursor)
     const healthOwner = endpoint.monitorUserId === input.actorUserId
     const saved = await prisma.commsEndpoint.updateMany({
       where: {
@@ -378,22 +456,23 @@ export const syncCommsMailboxEndpoint = async (
         syncClaimId: claimId,
         syncLeaseUntil: { gt: new Date() },
         status: { in: ['read_only', 'active'] },
-        mailboxConnectionId: accountId,
+        ...binding,
         grants: { some: { userId: input.actorUserId, role: 'manager' } },
         ...(healthOwner ? { monitorUserId: input.actorUserId } : {}),
       },
       data: {
         syncClaimId: null,
         syncLeaseUntil: null,
-        ...(!input.history && !liveCursor ? { lastSyncedAt: new Date() } : {}),
+        ...(!input.folder && !input.history && !liveCursor ? { lastSyncedAt: new Date() } : {}),
         ...(healthOwner ? {
           lastSyncError: null,
           syncHealthCode: input.history ? endpoint.syncHealthCode
             : liveCursor ? 'catching_up' as const : 'healthy' as const,
         } : {}),
-        ...(!input.history ? { liveCursor: liveCursor ?? null } : {}),
-        historyTruncated,
-        ...(historyTruncated ? { historyCompleteAt: null } : {}),
+        ...(!input.folder && !input.history ? { liveCursor: liveCursor ?? null } : {}),
+        ...(!input.folder ? { historyTruncated,
+          ...(historyTruncated ? { historyCompleteAt: null } : complete ? { historyCompleteAt: new Date() } : {}),
+        } : {}),
         ...(input.history ? {
           historyCursor: page.nextCursor ?? null,
           historyCompleteAt: page.nextCursor || historyTruncated ? null : new Date(),
@@ -404,16 +483,16 @@ export const syncCommsMailboxEndpoint = async (
     return {
       importedThreads: pages.reduce((total, current) => total + current.items.length, 0),
       importedMessages,
-      historyComplete: input.history ? !page.nextCursor && !historyTruncated
-        : endpoint.historyCompleteAt !== null,
+      historyComplete: !historyTruncated && (complete || endpoint.historyCompleteAt !== null),
       historyTruncated,
       nextCursor: input.history ? page.nextCursor : liveCursor,
       continuationNeeded: !input.history && Boolean(liveCursor),
       createdIdentityIds,
     }
   } catch (error) {
+    // A shared Gmail's owner who lost the team is refused before any read: the same state as a refused monitor.
     const health = error instanceof CommsMailboxReadAuthorizationError
-      ? 'monitor_needs_reauthorization'
+      || (error instanceof CommsSourceAuthorityError && error.status === 'denied') ? 'monitor_needs_reauthorization'
       : error instanceof ConnectedMailError && error.code === 'NEEDS_REAUTHORIZATION'
         ? 'provider_needs_reauthorization' : 'temporarily_unavailable'
     const healthOwner = endpoint.monitorUserId === input.actorUserId

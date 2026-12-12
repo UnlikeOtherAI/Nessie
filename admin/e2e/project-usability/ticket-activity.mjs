@@ -34,6 +34,9 @@ const createLabelThroughField = async (page, dialog, name) => {
   await combobox.fill(name)
   await page.getByRole('option', { name: `Create label “${name}”` }).click()
   await dialog.locator('.admin-token-input-token').filter({ hasText: name }).waitFor()
+  // The multiselect stays open for another label after a successful creation.
+  await combobox.press('Escape')
+  await page.getByRole('listbox', { name: 'Labels' }).waitFor({ state: 'hidden' })
 }
 
 // The token field's footer is the doorway to the ticket's board's Labels tab.
@@ -93,22 +96,28 @@ export const exerciseTicketActivity = async ({
   assert.match(task.detail ?? '', /^## Acceptance criteria/mu, 'the description is stored as Markdown with its heading')
   assert.match(task.detail ?? '', /^[-*] First criterion/mu, 'the description is stored as Markdown with its list')
 
-  // Reopened, the read view renders the Markdown rather than echoing it.
+  // An existing description shows in full. Edit description opens the same
+  // Markdown heading and list in the shared editor.
   let dialog = await openTaskDetails(page, title)
-  const readView = dialog.getByTestId('task-description-read')
-  await readView.getByRole('heading', { name: 'Acceptance criteria' }).waitFor()
-  assert.equal(await readView.getByRole('listitem').count(), 2, 'the description list renders as two list items')
-  await readView.getByRole('listitem').filter({ hasText: 'Second criterion' }).waitFor()
-  assert.equal(await readView.getByText('## Acceptance criteria').count(), 0, 'no raw Markdown in the read view')
-  await dialog.getByRole('button', { name: 'Edit description' }).waitFor()
+  const excerpt = dialog.getByTestId('task-description-read')
+  await excerpt.getByRole('heading', { name: 'Acceptance criteria' }).waitFor()
+  assert.equal(await excerpt.getByRole('listitem').count(), 2, 'the read view shows both list items')
+  await dialog.getByRole('button', { name: 'Edit description', exact: true }).click()
+  const editor = dialog.getByRole('textbox', { name: 'Description' })
+  await editor.getByRole('heading', { name: 'Acceptance criteria' }).waitFor()
+  assert.equal(await editor.getByRole('listitem').count(), 2, 'the description retains both list items')
+  await editor.getByRole('listitem').filter({ hasText: 'Second criterion' }).waitFor()
+  await dialog.getByRole('button', { name: 'Done', exact: true }).click()
+  await excerpt.waitFor()
 
   await createLabelThroughField(page, dialog, labelName)
-  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  // The label saves as it is added; the dialog only closes.
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
   await dialog.waitFor({ state: 'hidden' })
   await cardShowsLabel(page, title, labelName)
   await shot(page, 'desktop-ticket-activity-card-label')
 
-  // Comments and attachments save on their own, without Save changes.
+  // Comments and attachments save on their own, as every field does.
   dialog = await openTaskDetails(page, title)
   // Reopened straight after the save, the dialog shows the label it saved —
   // not the record it cached on the first open.
@@ -224,7 +233,7 @@ export const exerciseTicketActivityPhone = async ({ adminUrl, board, page, proje
   await dialog.locator('.admin-token-input-token').filter({ hasText: task.labelName }).waitFor()
   await createLabelThroughField(page, dialog, phoneLabel)
   await shot(page, 'phone-ticket-activity-labels')
-  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
   await dialog.waitFor({ state: 'hidden' })
   await cardShowsLabel(page, task.title, phoneLabel)
   await cardShowsLabel(page, task.title, task.labelName)

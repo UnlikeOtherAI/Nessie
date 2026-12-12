@@ -1,6 +1,7 @@
 import { z } from 'zod'
-import { PaginationParamsSchema } from './api.js'
-import { ImplementedExecutorOperationKeySchema } from './executor.js'
+import { PaginationParamsSchema } from '@nessie/executor-protocol/api'
+import { ExecutorAccessViewResponseSchema as ProtocolAccessView, ExecutorPrivateAssignmentResponseSchema,
+  ImplementedExecutorOperationKeySchema } from '@nessie/executor-protocol/executor'
 import { AgentVisibilitySchema } from './team-records.js'
 
 export const ExecutorAgentAccessListQuerySchema = PaginationParamsSchema.extend({
@@ -14,6 +15,7 @@ export const ExecutorAgentAccessRecordSchema = z.object({
   visibility: AgentVisibilitySchema,
   /** Explicit private roster membership; false for project/organisation scopes. */
   assigned: z.boolean(),
+  manageDevWork: z.boolean(),
   /** Stored grants, not a claim that the machine or all runtime gates are ready. */
   allowedOperationKeys: z.array(ImplementedExecutorOperationKeySchema),
 }).strict()
@@ -27,3 +29,11 @@ export const ExecutorAttentionSummarySchema = z.object({
   }).strict()),
 }).strict()
 export type ExecutorAttentionSummary = z.infer<typeof ExecutorAttentionSummarySchema>
+
+const [personAssignment, agentAssignment] = ExecutorPrivateAssignmentResponseSchema.options
+export const ExecutorAccessViewResponseSchema = ProtocolAccessView.extend({
+  privateAssignments: z.array(z.discriminatedUnion('principalKind', [
+    personAssignment, agentAssignment.extend({ manageDevWork: z.boolean() }),
+  ])).optional(),
+})
+export type ExecutorAccessViewResponse = z.infer<typeof ExecutorAccessViewResponseSchema>

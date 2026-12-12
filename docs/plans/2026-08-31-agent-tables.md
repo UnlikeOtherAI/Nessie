@@ -1,5 +1,7 @@
 # Agent Tables — agent-owned, shareable simple databases at SaaS scale
 
+> Superseded by [Team databases: Tables](2026-11-17-team-databases/overview.md); nothing in this plan was built.
+
 **Status:** design proposal — research + design only, no code.
 **Date:** 2026-08-31
 **Related:**

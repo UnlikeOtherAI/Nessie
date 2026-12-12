@@ -1,0 +1,178 @@
+[
+  {
+    "state": "root",
+    "width": 1280,
+    "visibleRows": 1,
+    "pending": [
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/storage-usage",
+      "/api/knowledge-base/root"
+    ],
+    "errors": []
+  },
+  {
+    "state": "space",
+    "width": 1280,
+    "visibleRows": 1,
+    "pending": [
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries",
+      "/api/knowledge-base/storage-usage",
+      "/api/knowledge-base/root"
+    ],
+    "errors": []
+  },
+  {
+    "state": "project",
+    "width": 1280,
+    "visibleRows": 1,
+    "pending": [
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/projects/33333333-3333-4333-8333-333333333333/documents",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries"
+    ],
+    "errors": []
+  },
+  {
+    "state": "latest",
+    "width": 1280,
+    "visibleRows": 1,
+    "pending": [
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/storage-usage",
+      "/api/knowledge-base/root",
+      "/api/knowledge-base/latest"
+    ],
+    "errors": []
+  },
+  {
+    "state": "shared",
+    "width": 1280,
+    "visibleRows": 1,
+    "pending": [
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/storage-usage",
+      "/api/knowledge-base/root",
+      "/api/knowledge-base/shared-with-me"
+    ],
+    "errors": []
+  },
+  {
+    "state": "agent",
+    "width": 1280,
+    "visibleRows": 1,
+    "pending": [
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000098/document-triggers",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000098",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000098/page-summaries"
+    ],
+    "errors": []
+  },
+  {
+    "state": "root",
+    "width": 390,
+    "visibleRows": 1,
+    "pending": [
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/root"
+    ],
+    "errors": []
+  },
+  {
+    "state": "space",
+    "width": 390,
+    "visibleRows": 1,
+    "pending": [
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries",
+      "/api/knowledge-base/root"
+    ],
+    "errors": []
+  },
+  {
+    "state": "project",
+    "width": 390,
+    "visibleRows": 1,
+    "pending": [
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/projects/33333333-3333-4333-8333-333333333333/documents",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries"
+    ],
+    "errors": []
+  },
+  {
+    "state": "latest",
+    "width": 390,
+    "visibleRows": 1,
+    "pending": [
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/root",
+      "/api/knowledge-base/latest"
+    ],
+    "errors": []
+  },
+  {
+    "state": "shared",
+    "width": 390,
+    "visibleRows": 1,
+    "pending": [
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/spaces",
+      "/api/knowledge-base/my-docs",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000090",
+      "/api/knowledge-base/root",
+      "/api/knowledge-base/shared-with-me"
+    ],
+    "errors": []
+  },
+  {
+    "state": "agent",
+    "width": 390,
+    "visibleRows": 1,
+    "pending": [
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000098/document-triggers",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000098",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000098/page-summaries"
+    ],
+    "errors": []
+  }
+]

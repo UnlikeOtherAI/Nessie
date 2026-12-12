@@ -8,7 +8,7 @@ import { DeepWaterResearchEventSchema, deepWaterProgressFromEvent } from '@nessi
 import {
   authenticateDeepWaterEvent,
   readDeepWaterEventsSecret,
-} from '../src/sections/integrations/services/deepwater-research-events.js'
+} from '../src/services/deepwater-research-events.js'
 
 /**
  * DeepWater's research events, checked against DeepWater's own published

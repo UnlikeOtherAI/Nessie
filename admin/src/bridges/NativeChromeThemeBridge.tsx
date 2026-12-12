@@ -8,13 +8,14 @@ import {
   NATIVE_LIST_SURFACE_EVENT,
   NATIVE_LIST_SURFACE_SELECTOR,
   readNativeBackdrop,
+  readNativeChatColors,
   readNativeChromeTheme,
   readNativeListPalette,
   type NativeChromeThemeMessage,
 } from '../lib/native-chrome-theme'
 import { isDesktopApp } from '../lib/desktop'
 import { publishDesktopChrome } from '../lib/desktop-chrome'
-import { isReactNativeWebView, readNativeShellInfo } from '../lib/native-shell'
+import { isReactNativeWebView, readNativeShellInfo, supportsNativeChat } from '../lib/native-shell'
 import { ORGANIZATION_THEME_STYLE_ID } from '../lib/theme-storage'
 
 type NativeChromeWindow = Window & {
@@ -77,24 +78,31 @@ export const NativeChromeThemeBridge = () => {
       if (!probe) return
       const palette = getComputedStyle(probe)
       const chrome = readNativeChromeTheme(palette)
-      // The desktop window takes the chrome itself: it is what a reload paints
-      // while there is no document, and what macOS draws its titlebar in.
-      publishDesktopChrome(chrome)
-      const bridge = target.ReactNativeWebView
-      if (!bridge) return
       const frame = probe.parentElement
       const shell = frame?.classList.contains('focus-mode')
         ? frame.querySelector(':scope > .admin-shell')
         : null
-      const shellBackground = shell ? getComputedStyle(shell).backgroundColor : ''
+      const shellStyle = shell ? getComputedStyle(shell) : null
+      const content = shellStyle ?? getComputedStyle(document.documentElement)
+      publishDesktopChrome(chrome, palette, content, shellStyle ? 'light' : content.colorScheme)
+      const bridge = target.ReactNativeWebView
+      if (!bridge) return
+      const shellBackground = shellStyle?.backgroundColor ?? ''
       const focusSurface = shell && !isTransparentColour(shellBackground) ? shellBackground : null
       // Only the React Native shell floats a creation sheet over the list; a
       // palette posted while no list is mounted leaves the last one in place.
       const list = document.querySelector(NATIVE_LIST_SURFACE_SELECTOR)
-      const listPalette = list ? readNativeListPalette(getComputedStyle(list)) : null
+      const listPalette = list ? readNativeListPalette(getComputedStyle(list))
+        : (iosPhone || ipad || shellInfo?.platform === 'android') && supportsNativeChat(shellInfo) ? {
+          listSurface: palette.getPropertyValue('--sb').trim(),
+          listText: chrome.text,
+          listTextMuted: chrome.textMuted,
+          ...(shellStyle ? readNativeListPalette(shellStyle) : null),
+        } : null
       postPalette(
         bridge,
-        listPalette ? { ...chrome, ...listPalette } : chrome,
+        { ...chrome, ...listPalette, chatColors: readNativeChatColors(
+          content, list ? getComputedStyle(list) : palette) },
         readNativeBackdrop({ focusSurface, ipad, iosPhone, palette }),
       )
     }
@@ -106,10 +114,11 @@ export const NativeChromeThemeBridge = () => {
     // bridge that remounts in the same commit keeps ownership without a flash.
     const handBack = (): void => {
       if (target.__nessieChromeThemePublisher) return
-      const documentPalette = readNativeChromeTheme(getComputedStyle(document.documentElement), { fromPage: false })
+      const content = getComputedStyle(document.documentElement)
+      const documentPalette = readNativeChromeTheme(content, { fromPage: false })
       // The sign-in doorway has colours of its own; the window follows it out
       // of the shell rather than keeping the chrome of a session that ended.
-      publishDesktopChrome(documentPalette)
+      publishDesktopChrome(documentPalette, content, content)
       const bridge = target.ReactNativeWebView
       if (!bridge) return
       const bodyBackground = document.body ? getComputedStyle(document.body).backgroundColor : ''
@@ -126,7 +135,7 @@ export const NativeChromeThemeBridge = () => {
     // A theme switch writes `data-theme`; the organisation palette is a
     // <style> in <head>; focus mode is a class on the frame.
     const rootObserver = new MutationObserver(schedule)
-    rootObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
+    rootObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-appearance', 'class'] })
     const headObserver = new MutationObserver((records) => {
       if (touchesOrganizationTheme(records)) schedule()
     })
@@ -134,6 +143,16 @@ export const NativeChromeThemeBridge = () => {
     const frameObserver = new MutationObserver(schedule)
     const frame = document.querySelector(NATIVE_CHROME_PALETTE_SELECTOR)?.parentElement
     if (frame) frameObserver.observe(frame, { attributes: true, attributeFilter: ['class'] })
+    // WebKit can suspend a covered WebView mid-transition while a native sheet is open.
+    // Publish the settled list colour when its CSS transition actually finishes.
+    let settled: number | undefined
+    const onPaletteSettled = (event: TransitionEvent) => {
+      if (!(event.target instanceof Element) || !['--sb', '--tx', '--main', 'background-color'].includes(event.propertyName)
+        || !event.target.matches('.admin-shell, .admin-topbar, .phone-contextual-root, .resizable-sidebar, aside, ' + NATIVE_LIST_SURFACE_SELECTOR)) return
+      window.clearTimeout(settled)
+      settled = window.setTimeout(post, 0)
+    }
+    frame?.addEventListener('transitionend', onPaletteSettled)
     window.addEventListener('load', schedule)
     window.addEventListener(NATIVE_LIST_SURFACE_EVENT, schedule)
     schedule()
@@ -142,6 +161,8 @@ export const NativeChromeThemeBridge = () => {
       rootObserver.disconnect()
       headObserver.disconnect()
       frameObserver.disconnect()
+      frame?.removeEventListener('transitionend', onPaletteSettled)
+      window.clearTimeout(settled)
       window.removeEventListener('load', schedule)
       window.removeEventListener(NATIVE_LIST_SURFACE_EVENT, schedule)
       window.clearTimeout(repost)

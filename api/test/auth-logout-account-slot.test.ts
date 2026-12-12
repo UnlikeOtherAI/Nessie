@@ -8,8 +8,8 @@ import Fastify from 'fastify'
 
 import { issueSessionToken } from '../src/auth/session.js'
 import { registerAccountSlotGuard } from '../src/lib/refresh-cookie.js'
-import { registerAuthLogoutRoute } from '../src/sections/identity/routes/auth-logout.js'
-import { hashRefreshToken } from '../src/sections/identity/services/refresh-token-crypto.js'
+import { registerAuthLogoutRoute } from '../src/routes/auth-logout.js'
+import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
 
 // Signing out of one of a browser's several accounts (lib/refresh-cookie.ts):
 // a named slot holds exactly one sign-in, so once it is revoked the browser is
@@ -23,7 +23,7 @@ const SESSION_B = randomUUID()
 const SLOT = '0123456789abcdef'
 const SLOT_TOKEN = 'raw-slot-token'
 
-const bearerFor = (sessionId: string): string => issueSessionToken({
+const bearerFor = async (sessionId: string): Promise<string> => (await issueSessionToken({
   org: randomUUID(),
   proj: randomUUID(),
   providerId: 'uoa',
@@ -32,15 +32,14 @@ const bearerFor = (sessionId: string): string => issueSessionToken({
   sub: USER_ID,
   team: randomUUID(),
   tv: 1,
-}, AUTH_SECRET, 3600, sessionId).token
+}, AUTH_SECRET, 3600, sessionId)).token
 
 const buildApp = async (tokenSessions: Record<string, string>) => {
   const revokedRawTokens: string[] = []
   const app = Fastify({ logger: false })
   await app.register(cookie)
   registerAccountSlotGuard(app)
-  void app.register(async (scoped) => {
-    registerAuthLogoutRoute(scoped, {
+  registerAuthLogoutRoute(app, {
     authSecret: AUTH_SECRET,
     cookieMode: 'selfHosted',
     getAuthorizationToken: (request) => {
@@ -64,7 +63,6 @@ const buildApp = async (tokenSessions: Record<string, string>) => {
     },
     revokeSession: async () => 1,
   } as never)
-  }, { prefix: '/api/v1/identity' })
   await app.ready()
   return { app, revokedRawTokens }
 }
@@ -80,9 +78,9 @@ test('signing out of a named slot forgets that slot once its own session is revo
   const { app } = await buildApp({ [SLOT_TOKEN]: SESSION_A })
   const response = await app.inject({
     method: 'DELETE',
-    url: '/api/v1/identity/auth/session',
+    url: '/api/auth/session',
     headers: {
-      authorization: `Bearer ${bearerFor(SESSION_A)}`,
+      authorization: `Bearer ${(await bearerFor(SESSION_A))}`,
       cookie: `nessie_refresh=other; nessie_refresh_${SLOT}=${SLOT_TOKEN}`,
       'x-nessie-account-slot': SLOT,
     },
@@ -101,9 +99,9 @@ test('a bearer for a different session never clears the named slot it did not en
   const { app } = await buildApp({ [SLOT_TOKEN]: SESSION_B })
   const response = await app.inject({
     method: 'DELETE',
-    url: '/api/v1/identity/auth/session',
+    url: '/api/auth/session',
     headers: {
-      authorization: `Bearer ${bearerFor(SESSION_A)}`,
+      authorization: `Bearer ${(await bearerFor(SESSION_A))}`,
       cookie: `nessie_refresh_${SLOT}=${SLOT_TOKEN}`,
       'x-nessie-account-slot': SLOT,
     },
@@ -117,7 +115,7 @@ test('without a usable bearer the named slot family is revoked and its cookie fo
   const { app, revokedRawTokens } = await buildApp({ [SLOT_TOKEN]: SESSION_A })
   const response = await app.inject({
     method: 'DELETE',
-    url: '/api/v1/identity/auth/session',
+    url: '/api/auth/session',
     headers: {
       cookie: `nessie_refresh=original; nessie_refresh_${SLOT}=${SLOT_TOKEN}`,
       'x-nessie-account-slot': SLOT,
@@ -135,7 +133,7 @@ test('a malformed slot header is refused before anything is revoked', async () =
     const { app, revokedRawTokens } = await buildApp({ [SLOT_TOKEN]: SESSION_A })
     const response = await app.inject({
       method: 'DELETE',
-      url: '/api/v1/identity/auth/session',
+      url: '/api/auth/session',
       headers: { cookie: `nessie_refresh=${SLOT_TOKEN}`, 'x-nessie-account-slot': slot },
     })
     assert.equal(response.statusCode, 400, slot)

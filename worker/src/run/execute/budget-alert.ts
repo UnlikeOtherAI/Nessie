@@ -1,20 +1,17 @@
 import { enqueueQueueJob } from '@nessie/db'
-import type { BudgetAlertSnapshot, BudgetEvaluation } from '@nessie/runtime'
+import { observeBudget, type BudgetAlertSnapshot } from '@nessie/runtime'
 import { BUDGET_ALERT_DISPATCH_TOPIC } from '@nessie/schemas'
-import type { BudgetAlertDispatchJobPayload } from '@nessie/schemas'
+import type { BudgetAlertDispatchJobPayload, RunExecuteJobPayload } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /**
- * Budget threshold alerting — a pure observation layer wrapped around the
- * existing budget gate. It NEVER changes the gate verdict: `applyBudgetGate`
- * decides allow/degrade/block exactly as before, then hands the evaluation here
- * so a threshold crossing can be surfaced. Everything below is best-effort and
- * swallows its own errors, so an alerting failure can never fail (or unblock) a
- * run.
+ * Budget threshold alerting. A scope's budget is a usage target: this observes
+ * it before a run and tells the people who manage it when it is crossed. It
+ * never refuses, delays or changes a run, and everything below is best-effort
+ * and swallows its own errors.
  *
- * Two alert kinds, each fired at most once per budget scope per period:
- *   - 'threshold': cumulative spend first reached the warn threshold (level != ok).
- *   - 'blocked':   the gate actually blocked a run (decision.action === 'block').
+ * One 'threshold' alert per budget scope per period, fired when cumulative usage
+ * first reaches the warning level.
  *
  * Durable, crash-safe dedupe is a `budget_alerts` marker row with a unique
  * (scopeType, scopeId, periodStart, kind) constraint: the insert uses
@@ -23,8 +20,6 @@ import type { ExecutionDependencies, RunContext } from './types.js'
  * This is Nessie-local operational telemetry only — it never reads or emits any
  * UOA customer credit/statement data.
  */
-
-type AlertKind = 'threshold' | 'blocked'
 
 const formatUsd = (value: number): string => `$${value.toFixed(2)}`
 
@@ -77,11 +72,11 @@ const emitAlert = async (
   deps: ExecutionDependencies,
   context: RunContext,
   alert: BudgetAlertSnapshot,
-  kind: AlertKind,
   scopeLabel: string,
   scopeName: string,
   reason: string,
 ): Promise<void> => {
+  const kind = 'threshold'
   // Durable once-per-period dedupe: only the first inserter proceeds.
   const inserted = await deps.prisma.budgetAlert.createMany({
     data: [
@@ -151,42 +146,44 @@ const emitAlert = async (
 }
 
 /**
- * Fire budget threshold/blocked alerts for a completed gate evaluation. Safe to
- * call unconditionally: it no-ops when there is no governing budget with a
- * limit, when the threshold has not been crossed, and on any internal error.
+ * Alert on a crossed threshold. Safe to call unconditionally: it no-ops without
+ * an observed target, below the warning level, and on any internal error.
  */
 export const maybeEmitBudgetAlerts = async (
   deps: ExecutionDependencies,
   context: RunContext,
-  evaluation: BudgetEvaluation,
+  alert: BudgetAlertSnapshot | null,
 ): Promise<void> => {
-  const { alert, decision } = evaluation
-  if (!alert) {
-    return
-  }
-  const wantsThreshold = alert.level !== 'ok'
-  const wantsBlocked = decision.action === 'block'
-  if (!wantsThreshold && !wantsBlocked) {
+  if (!alert || alert.level === 'ok') {
     return
   }
 
   try {
     const scope = await resolveScopeLabel(deps.prisma, alert)
-    if (wantsThreshold) {
-      await emitAlert(deps, context, alert, 'threshold', scope.label, scope.name, thresholdReason(alert, scope.label))
-    }
-    if (wantsBlocked) {
-      const reason =
-        decision.action === 'block'
-          ? decision.reason
-          : thresholdReason(alert, scope.label)
-      await emitAlert(deps, context, alert, 'blocked', scope.label, scope.name, reason)
-    }
+    await emitAlert(deps, context, alert, scope.label, scope.name, thresholdReason(alert, scope.label))
   } catch (error) {
     console.error(
       '[worker] budget alert emission failed for run',
       context.run.id,
       error,
     )
+  }
+}
+
+/**
+ * Observe the organisation's usage target for a run it is paying for. A failed
+ * read is logged and the run carries on.
+ */
+export const observeRunBudget = async (
+  deps: ExecutionDependencies,
+  context: RunContext,
+  payload: RunExecuteJobPayload,
+): Promise<void> => {
+  try {
+    const { organizationId, projectId, teamId } = payload.actorContext.tenant
+    await maybeEmitBudgetAlerts(deps, context,
+      await observeBudget(deps.prisma, { organizationId, projectId, teamId }))
+  } catch (error) {
+    console.error('[worker] budget observation failed for run', context.run.id, error)
   }
 }

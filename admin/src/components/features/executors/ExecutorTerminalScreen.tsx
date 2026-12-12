@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef } from 'react'
 import { Terminal } from '@xterm/xterm'
 import type { ExecutorSessionScreen } from '@nessie/schemas'
@@ -5,6 +6,7 @@ import '@xterm/xterm/css/xterm.css'
 
 /** One viewer for session links and the machine's session list. No input path. */
 const TerminalView = ({ screen }: { screen: ExecutorSessionScreen }) => {
+  const { t } = useTranslation('executors')
   const element = useRef<HTMLDivElement>(null)
   const terminal = useRef<Terminal | null>(null)
   const last = useRef<string | null>(null)
@@ -43,7 +45,7 @@ const TerminalView = ({ screen }: { screen: ExecutorSessionScreen }) => {
   }, [screen])
   return (
     <div className="executor-terminal-screen min-h-0 overflow-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--terminal-bg)] p-3"
-      data-testid="executor-terminal-screen" aria-label="Read-only session terminal" role="region">
+      data-testid="executor-terminal-screen" aria-label={t('session.terminal')} role="region">
       <div className="w-max" ref={element} />
     </div>
   )
@@ -53,9 +55,12 @@ const TerminalView = ({ screen }: { screen: ExecutorSessionScreen }) => {
 export const ExecutorTerminalScreen = ({ screen, plainText = false }: {
   screen: ExecutorSessionScreen
   plainText?: boolean
-}) => plainText ? (
+}) => {
+  const { t } = useTranslation('executors')
+  return plainText ? (
   <pre className="whitespace-pre-wrap break-words rounded-lg border border-[color:var(--sep)] p-4 text-sm text-[color:var(--tx)]"
-    data-testid="executor-terminal-screen" aria-label="Native session overview" role="region">
+    data-testid="executor-terminal-screen" aria-label={t('session.overview')} role="region">
     {screen.ansi.trim()}
   </pre>
 ) : <TerminalView screen={screen} />
+}

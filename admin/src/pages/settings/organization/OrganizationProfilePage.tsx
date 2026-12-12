@@ -1,13 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCurrentOrganization, useUpdateOrganization } from '../../../facades/organization/hooks'
-import { Card } from '../../../components/shared/Card'
-import { FormActions, FormSuccess } from '../../../components/shared/FormActions'
 import { FormField } from '../../../components/shared/FormField'
 import { Input } from '../../../components/shared/FormControls'
+import { SaveStatus } from '../../../components/shared/SaveStatus'
+import { useAutosave } from '../../../hooks/useAutosave'
 import { LogoPanel } from './LogoPanel'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
+import { TimeZoneDefaults } from '../../../components/features/person-settings/TimeZoneDefaults'
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
+import { SettingsGroup, SettingsLinkRow } from '../../../components/shared/SettingsRows'
 import { toFormErrors } from '../../../facades/forms/form-errors'
 
 /**
@@ -25,12 +26,13 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
   const updateOrganization = useUpdateOrganization()
 
   const [name, setName] = useState('')
+  // A refusal about the name itself, said under the field; any other is the status line's.
   const [nameError, setNameError] = useState<string | undefined>(undefined)
-  const [saved, setSaved] = useState(false)
+  const [refusal, setRefusal] = useState<string | null>(null)
 
   // Seed the input from the loaded org once per org id. Keying on id (not the
   // whole object) avoids a background refetch — e.g. after a logo save, which
-  // shares this query — clobbering an unsaved name edit.
+  // shares this query — clobbering a name being typed.
   const organizationId = organization?.id
   useEffect(() => {
     if (organization) {
@@ -40,61 +42,68 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [organizationId])
 
-  const saveName = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setNameError(undefined)
-    setSaved(false)
-    try {
-      await updateOrganization.mutateAsync({ name: name.trim() })
-      setSaved(true)
-    } catch (error) {
+  // The name saves when it is left or on Enter — once per commit, never per
+  // key, because a managed name is relayed to UnlikeOtherAI.
+  const autosave = useAutosave<{ name: string }>(
+    (patch) => updateOrganization.mutateAsync(patch),
+    (_patch, error) => {
       const { fieldErrors, formError } = toFormErrors(error)
-      setNameError(fieldErrors.name ?? formError ?? t('organization.nameSaveFailed'))
+      setNameError(fieldErrors.name)
+      setRefusal(fieldErrors.name ? null : formError ?? t('organization.nameSaveFailed'))
+    },
+  )
+  const commit = () => {
+    if (!organization) return
+    const next = name.trim()
+    // An organisation always has a name: an emptied field goes back to the one it has.
+    if (!next || next === organization.name) {
+      if (!next) setName(organization.name)
+      return
     }
+    setName(next)
+    setNameError(undefined)
+    setRefusal(null)
+    autosave.save({ name: next })
   }
-
-  const dirty = organization ? name.trim() !== organization.name : false
-  const canSave = dirty && name.trim().length > 0 && !updateOrganization.isPending
 
   return (
     <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={t('profile.title')}>
-      <div className="grid gap-4">
-        <Card as="section">
-          <SectionLabel>{t('organization.name')}</SectionLabel>
-          <form className="mt-4 grid gap-3" onSubmit={saveName}>
+      <div className="settings-content-stack">
+        <SettingsGroup title={t('organization.name')}>
+          <div className="settings-group-inset grid min-w-0 gap-3">
             <FormField
+              className="min-w-0"
               error={nameError}
-              help={
-                organization?.nameManagedExternally
-                  ? t('organization.managedNameHelp')
-                  : undefined
-              }
+              help={organization?.nameManagedExternally ? t('organization.managedNameHelp') : undefined}
               label={t('organization.organisationName')}
             >
               <Input
-                disabled={isLoading || updateOrganization.isPending}
+                disabled={isLoading}
+                onBlur={commit}
                 onChange={(event) => {
                   setName(event.target.value)
-                  setSaved(false)
+                  setNameError(undefined)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') commit()
                 }}
                 placeholder={t('organization.organisationName')}
                 value={name}
               />
             </FormField>
-            <FormSuccess>{saved ? t('organization.nameSaved') : undefined}</FormSuccess>
-            <FormActions>
-              <button
-                className="admin-button admin-button-primary disabled:cursor-not-allowed disabled:opacity-60"
-                disabled={!canSave}
-                type="submit"
-              >
-                {updateOrganization.isPending ? t('common.saving') : t('organization.saveName')}
-              </button>
-            </FormActions>
-          </form>
-        </Card>
+            <SaveStatus error={refusal} onRetry={nameError ? undefined : autosave.retry} state={autosave.state} />
+          </div>
+        </SettingsGroup>
 
         <LogoPanel />
+        <TimeZoneDefaults />
+        {organization?.nameManagedExternally && <SettingsGroup title={t('enterprise.title')}>
+          <SettingsLinkRow title={t('enterprise.domain')} to="/admin/enterprise" />
+        </SettingsGroup>}
+        <SettingsGroup title={t('sso.title')}>
+          <SettingsLinkRow title={t('sso.title')} description={t('sso.doorway')}
+            to="/admin/security?tab=sso" />
+        </SettingsGroup>
       </div>
     </SettingsPanel>
   )

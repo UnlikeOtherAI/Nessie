@@ -1,5 +1,7 @@
+import { prepareMailPresentation, recordPrivateMailRead } from './mail-presentation-access.js'
 import { createHash } from 'node:crypto'
-import { getGoogleCapability } from '@nessie/schemas'
+import { EmailAttachmentIdsSchema } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import {
   getGmailMessage,
   getGmailThread,
@@ -8,6 +10,7 @@ import {
 import {
   attachDraftMessage,
   composeDraftForUser,
+  listConnectedMailAccounts,
   loadUserGoogleCommsCredential,
   updateDraftForUser,
   type GmailDraftActionRecord,
@@ -22,9 +25,15 @@ import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
 import {
   explainGoogleFailure,
-  recordGoogleRead,
   resolveGoogleActingUserId,
 } from './google-access.js'
+import { resolveRunTeamId } from './access.js'
+import {
+  DocumentIdsInputSchema,
+  ForwardedAttachmentsInputSchema,
+  loadRunMailSendFiles,
+  renderRichAgentMailBody,
+} from './email-attachments.js'
 import { serializeMailboxResult } from './mailbox-overflow.js'
 import {
   appendMailPresentationReferences,
@@ -81,11 +90,16 @@ const ThreadSchema = z.object({ threadId: z.string().min(1) }).strict()
 const MessageSchema = z.object({ messageId: z.string().min(1) }).strict()
 
 const GmailDraftCreateBaseSchema = z.object({
+  accountId: z.string().uuid().optional(),
+  attachmentIds: EmailAttachmentIdsSchema.optional(),
+  documentIds: DocumentIdsInputSchema.optional(),
+  forwardedAttachments: ForwardedAttachmentsInputSchema.optional(),
   to: z.array(z.string()).min(1).max(50),
   cc: z.array(z.string()).max(50).optional(),
   bcc: z.array(z.string()).max(50).optional(),
   subject: z.string().max(500),
   body: z.string().max(100_000),
+  format: z.enum(['plain', 'rich']).optional(),
   replyToThreadId: z.string().optional(),
   replyToMessageId: z.string().min(1).max(1_000).optional(),
 }).strict()
@@ -99,16 +113,20 @@ const DraftUpdateSchema = GmailDraftCreateBaseSchema.omit({ replyToMessageId: tr
   draftId: z.string().uuid(),
 }).strict()
 
-export const gmailReplyMessage = (args: z.infer<typeof GmailDraftCreateSchema>) => ({
-  to: args.to,
-  ...(args.cc ? { cc: args.cc } : {}),
-  ...(args.bcc ? { bcc: args.bcc } : {}),
-  subject: args.subject,
-  body: args.body,
-  ...(args.replyToMessageId
-    ? { inReplyTo: args.replyToMessageId, references: [args.replyToMessageId] }
-    : {}),
-})
+export const gmailReplyMessage = (args: z.infer<typeof GmailDraftCreateSchema>) => {
+  const rendered = renderRichAgentMailBody(args.body, args.format ?? 'plain')
+  return {
+    to: args.to,
+    ...(args.cc ? { cc: args.cc } : {}),
+    ...(args.bcc ? { bcc: args.bcc } : {}),
+    subject: args.subject,
+    body: rendered.text,
+    ...(rendered.html ? { format: 'rich' as const, html: rendered.html } : {}),
+    ...(args.replyToMessageId
+      ? { inReplyTo: args.replyToMessageId, references: [args.replyToMessageId] }
+      : {}),
+  }
+}
 
 /**
  * A provider draft is an external side effect. Replaying a durable run must
@@ -130,17 +148,41 @@ const credentialFor = async (
   context: BuiltinToolRuntimeContext,
   capabilityId: Parameters<typeof getGoogleCapability>[0],
   userId: string,
+  connectionId?: string,
 ) => {
   try {
     return await loadUserGoogleCommsCredential(context.prisma, {
+      gmailAgentId: context.agentId,
       organizationId: context.channel.organizationId,
+      teamId: resolveRunTeamId(context),
       userId,
+      ...(connectionId ? { connectionId } : {}),
       requiredScopes: getGoogleCapability(capabilityId).scopes,
       capabilityId,
       encryptionSecret: encryptionSecret(),
     })
   } catch (error) {
     return explainGoogleFailure(context, capabilityId, userId, error)
+  }
+}
+
+export const runGmailAccountsListTool = async (
+  context: BuiltinToolRuntimeContext,
+): Promise<ToolExecutionResult> => {
+  const userId = resolveGoogleActingUserId(context)
+  recordPrivateMailRead(context, userId)
+  const accounts = await listConnectedMailAccounts(context.prisma, {
+    gmailAgentId: context.agentId,
+    organizationId: context.channel.organizationId,
+    teamId: resolveRunTeamId(context),
+    userId,
+  })
+  return {
+    inputSummary: '',
+    outputPreview: JSON.stringify({
+      accounts: accounts.filter((account) => account.source === 'gmail'),
+    }),
+    toolName: 'gmail_accounts_list',
   }
 }
 
@@ -153,7 +195,7 @@ export const runGmailSearchTool = async (
   const credential = await credentialFor(context, 'gmail.read', userId)
   // Stamp the basis BEFORE the read returns: the obligation is on the read, and
   // a throw after a successful fetch would otherwise leave the run unrestricted.
-  recordGoogleRead(context, credential.ownerUserId)
+  recordPrivateMailRead(context, credential.ownerUserId)
 
   const threads = await searchGmailThreads(
     gmailFetch,
@@ -163,6 +205,7 @@ export const runGmailSearchTool = async (
       ...(args.maxResults ? { maxResults: args.maxResults } : {}),
     },
   )
+  await prepareMailPresentation(context, { accountId: credential.id, mode: 'account', source: 'gmail' })
   const outputPreview = serializeMailboxResult(threads, {
     what: 'search result',
     delegateTask: `Search the mailbox for ${args.query ?? 'recent mail'} and `
@@ -185,16 +228,18 @@ export const runGmailSearchTool = async (
 export const runGmailThreadReadTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  fetchThread: Parameters<typeof getGmailThread>[0] = gmailFetch,
 ): Promise<ToolExecutionResult> => {
   const args = ThreadSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
   const credential = await credentialFor(context, 'gmail.read', userId)
-  recordGoogleRead(context, credential.ownerUserId)
+  recordPrivateMailRead(context, credential.ownerUserId)
   const messages = await getGmailThread(
-    gmailFetch,
+    fetchThread,
     credential.credential.accessToken,
     args.threadId,
   )
+  await prepareMailPresentation(context, { accountId: credential.id, mode: 'account', source: 'gmail' })
   const outputPreview = serializeMailboxResult(messages, {
     what: 'thread',
     delegateTask: `Read Gmail thread ${args.threadId} with gmail_thread_read `
@@ -222,12 +267,13 @@ export const runGmailMessageReadTool = async (
   const args = MessageSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
   const credential = await credentialFor(context, 'gmail.read', userId)
-  recordGoogleRead(context, credential.ownerUserId)
+  recordPrivateMailRead(context, credential.ownerUserId)
   const message = await getGmailMessage(
     gmailFetch,
     credential.credential.accessToken,
     args.messageId,
   )
+  await prepareMailPresentation(context, { accountId: credential.id, mode: 'account', source: 'gmail' })
   const outputPreview = serializeMailboxResult(message, {
     what: 'message',
     delegateTask: `Read Gmail message ${args.messageId} with `
@@ -258,25 +304,30 @@ export const postGmailDraftDoorway = async (
   context: BuiltinToolRuntimeContext,
   action: GmailDraftActionRecord,
 ): Promise<string | null> => {
-  recordGoogleRead(context, action.ownerUserId)
+  recordPrivateMailRead(context, action.ownerUserId)
   const runContext = context.runContext
   if (!runContext) return null
-  const message = await createAgentMessage(context.prisma, runContext, {
-    agentId: context.agentId,
-    content: 'Draft ready. Open Mail to review and send it.',
-    metadata: {
-      mailSurfaceDoorway: {
-        accountId: action.connectionId,
-        draftId: action.id,
-        mode: 'compose',
-        source: 'gmail',
-      },
-    },
-    role: 'assistant',
-    threadId: context.run.threadId,
-    ...(runContext.replyRootMessageId ? { rootMessageId: runContext.replyRootMessageId } : {}),
+  const pointer = { accountId: action.connectionId, draftId: action.id, mode: 'compose', source: 'gmail' } as const
+  const prepare = () => prepareMailPresentation(context, pointer)
+  const access = await prepare()
+  if (runContext.mailAutomation) {
+    runContext.mailAutomationNeedsAttention = true
+    runContext.deferredMailDoorway = { pointer, prepare }
+    return null
+  }
+  const message = await context.prisma.$transaction(async tx => {
+    await access.authorizePost(tx)
+    const created = await createAgentMessage(tx, runContext, {
+      agentId: context.agentId,
+      content: 'Draft ready. Open Mail to review and send it.',
+      metadata: { mailSurfaceDoorway: pointer },
+      role: 'assistant',
+      threadId: context.run.threadId,
+      ...(runContext.replyRootMessageId ? { rootMessageId: runContext.replyRootMessageId } : {}),
+    })
+    await attachDraftMessage(tx, action.id, created.id)
+    return created
   })
-  await attachDraftMessage(context.prisma, action.id, message.id)
   const reply = runContext.replyRootMessageId
     ? await applyRunReplyBookkeeping(context.prisma, runContext, message.createdAt)
     : undefined
@@ -297,13 +348,22 @@ export const runGmailDraftCreateTool = async (
   const args = GmailDraftCreateSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
   try {
+    const attachments = (await loadRunMailSendFiles(context, {
+      attachmentIds: args.attachmentIds,
+      documentIds: args.documentIds,
+      forwardedAttachments: args.forwardedAttachments,
+    })).map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes }))
     const action = await composeDraftForUser(
       context.prisma,
       {
+        ...(args.accountId ? { connectionId: args.accountId } : {}),
+        gmailAgentId: context.agentId,
         organizationId: context.channel.organizationId,
         idempotencyKey: gmailDraftCreateIdempotencyKey(context, args),
+        teamId: resolveRunTeamId(context),
         userId,
-        message: gmailReplyMessage(args),
+        signatureAuthor: { kind: 'agent', agentId: context.agentId },
+        message: { ...gmailReplyMessage(args), attachments },
         ...(args.replyToThreadId ? { providerThreadId: args.replyToThreadId } : {}),
       },
       { encryptionSecret: encryptionSecret() },
@@ -338,18 +398,29 @@ export const runGmailDraftUpdateTool = async (
   const args = DraftUpdateSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
   try {
+    const attachments = (await loadRunMailSendFiles(context, {
+      attachmentIds: args.attachmentIds,
+      documentIds: args.documentIds,
+      forwardedAttachments: args.forwardedAttachments,
+    })).map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes }))
+    const rendered = renderRichAgentMailBody(args.body, args.format ?? 'plain')
     const action = await updateDraftForUser(
       context.prisma,
       {
+        ...(args.accountId ? { connectionId: args.accountId } : {}),
+        gmailAgentId: context.agentId,
         organizationId: context.channel.organizationId,
+        teamId: resolveRunTeamId(context),
         userId,
         draftActionId: args.draftId,
         message: {
+          attachments,
           to: args.to,
           ...(args.cc ? { cc: args.cc } : {}),
           ...(args.bcc ? { bcc: args.bcc } : {}),
           subject: args.subject,
-          body: args.body,
+          body: rendered.text,
+          ...(rendered.html ? { format: 'rich' as const, html: rendered.html } : {}),
         },
       },
       { encryptionSecret: encryptionSecret() },

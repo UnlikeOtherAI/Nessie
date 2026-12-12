@@ -1,0 +1,251 @@
+{
+  "purpose": {
+    "title": "它的用途",
+    "text": "Dev 在一处展示你团队的软件开发：智能体正在开发哪些工单、哪些需要你处理、每个编程会话做了什么，以及哪些机器还能接更多工作。工单可以在哪里运行、每台机器何时可用、同时接多少会话，都由你决定，你也可以随时停止某台机器上的全部工作。"
+  },
+  "where": {
+    "title": "在哪里找到",
+    "items": [
+      "在主侧边栏中打开 <strong>Projects</strong>（项目）下方的 <strong>Dev</strong>。它默认打开 <strong>Work</strong>（工作）。",
+      "Dev 的菜单有三个页面：<strong>Work</strong>、<strong>Machines</strong>（机器）和 <strong>Failing CI</strong>（失败的 CI），之后是 <strong>Needs you</strong>（需要你处理）和 <strong>Tickets in progress</strong>（进行中的工单），每个工单一行。再往后是你电脑上的编程会话。",
+      "在手机上，Dev 打开的是它的菜单。从中选择 <strong>Work</strong> 或某个工单。",
+      "机器自己的页面从 <strong>Machines</strong> 中它所在的行打开。页面上有 <strong>Monitor</strong>（监控）、<strong>Computer sessions</strong>（电脑会话）和 <strong>Availability</strong>（可用时间）标签页，顶部有 <strong>Pause all work</strong>（暂停全部工作）。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "至少有一台电脑运行 <strong>Nessie Computer</strong> 并已连接到你的团队。<setup>设置指南</setup>会带你完成。在此之前，Work 和 Machines 会告诉你如何连接一台。",
+      "有一个处理工单的智能体，例如带有工单工作流的 CTO 智能体。<development>开发</development>说明了如何设置。",
+      "要让智能体通过 T3 Code 工作，每位开发者需连接自己的 T3 Code。见下方<connect>连接 T3 Code</connect>。"
+    ]
+  },
+  "t3": {
+    "title": "T3 Code 是什么",
+    "intro": "T3 Code 是一款开源应用，在开发者自己的机器上运行 Claude Code、Codex 等编程智能体。每项工作作为一个线程运行：在某个项目文件夹中与编程智能体的一段对话。T3 Code 有桌面、网页和手机应用，开发者可以随时随地查看并回复自己的线程。",
+    "items": [
+      "<strong>每位开发者自行安装并登录。</strong>Nessie 不会安装 T3 Code，不包含其任何部分，也不取代它。",
+      "<strong>Nessie 作为一个应用从外部连接它</strong>，且只在开发者选择时才连接。开发者在 T3 Code 中批准连接，也可以在那里撤销。",
+      "<strong>Nessie 为工单启动的线程就是普通的 T3 Code 线程。</strong>它会出现在 T3 Code 自己的应用中，与开发者的其他线程并列。",
+      "<strong>回复和引导线程在 T3 Code 中进行。</strong>Dev 以只读方式展示线程做了什么，并通过 <strong>Open in T3 Code</strong>（在 T3 Code 中打开）在 T3 Code 中打开它。",
+      "<strong>Nessie 只读取它为工单启动的线程。</strong>开发者的其他 T3 Code 线程永远不会在 Nessie 中列出或被读取。"
+    ],
+    "native": "Nessie Computer 自己运行的编程会话仍像以前一样工作：它们出现在同样的列表中，由所有者在 Dev 中各自的页面上回复。"
+  },
+  "work": {
+    "title": "查看正在开发的工单",
+    "intro": "<strong>Work</strong> 列出智能体正在开发的工单，需要你处理的排在前面。",
+    "steps": [
+      "打开 <strong>Dev → Work</strong>。已选中 <strong>In progress</strong>（进行中）。选择 <strong>Done</strong>（已完成）查看开发已结束的工单。",
+      "阅读每一行：工单的编号、项目和标题；它的 <strong>Stage</strong>（阶段）及下方的原因；谁 <strong>Working on it</strong>（正在处理），以及会话数和机器；还有它的 <strong>Pull request</strong> 及检查状态。",
+      "查看菜单中的 <strong>Needs you</strong>，或列表中的 <strong>Needs you</strong> 阶段。这些工单在等只有你能给出的答复。",
+      "打开某一行即可查看该工单的开发情况。"
+    ],
+    "allSessions": "列表下方的 <strong>All coding sessions</strong>（全部编程会话）显示你能访问的电脑上的每个编程会话，包括没有工单就启动的会话。",
+    "figure": {
+      "alt": "Dev 的 Work 页面：工单列表，显示阶段、正在处理的智能体和会话以及 pull request。顶部两个工单标记为 Needs you。",
+      "caption": "Work 列出正在开发的工单。需要你处理的排在最前。"
+    }
+  },
+  "ticket": {
+    "title": "打开工单，阅读会话做了什么",
+    "steps": [
+      "从 <strong>Work</strong> 或 Dev 菜单中打开工单。",
+      "如果有会话在等你，顶部会有提示。对于 T3 Code 会话，按 <strong>Answer in T3 Code</strong>（在 T3 Code 中回复）并在那里回复。对于 Nessie Computer 会话，按 <strong>Answer it</strong>（回复）在 Dev 中它的页面上回复。",
+      "在 <strong>Working on it</strong> 下，每一行是一个编程会话：<strong>Main session</strong>（主会话）、<strong>Review session</strong>（评审会话）或 <strong>Helper session</strong>（辅助会话），并显示状态、机器和模型。",
+      "打开 T3 Code 会话阅读它做了什么：你的指示、智能体的消息以及它运行的每个工具，结果用 <strong>Show output</strong>（显示输出）查看。按 <strong>Show earlier</strong>（显示更早内容）查看更早的步骤。",
+      "要回复会话或改变它的方向，按 <strong>Open in T3 Code</strong>。",
+      "底部的 <strong>What happened</strong>（发生了什么）按从新到旧列出工单的事件。顶部的 <strong>Open ticket</strong>（打开工单）和 <strong>Open work conversation</strong>（打开工作对话）带你前往看板上的工单，以及智能体关于它的对话。"
+    ],
+    "readOnly": "Dev 中的会话页面只是记录。你在那里做的任何操作都不会传到会话；请在 T3 Code 中回复它。",
+    "figure": {
+      "alt": "Dev 中的工单页面：提示某个会话正在等待批准，带有 Answer in T3 Code 按钮，还有正在处理它的会话和可以运行它的机器列表。",
+      "caption": "一个等待批准的工单。答复在 T3 Code 中给出。"
+    },
+    "log": {
+      "alt": "Dev 中的 T3 Code 会话日志：指示、智能体消息，以及状态为 Done、Failed、Running 的命令，和 Open in T3 Code 按钮。",
+      "caption": "会话日志为只读。要回复请在 T3 Code 中打开。"
+    }
+  },
+  "placement": {
+    "title": "选择工单在哪里运行",
+    "intro": "默认情况下，智能体会挑选任何能接这项工作的机器。你可以在工单页面的 <strong>Where it runs</strong>（运行位置）下缩小范围。",
+    "steps": [
+      "在 Dev 中打开工单，滚动到 <strong>Where it runs</strong>。",
+      "要指定平台，在 <strong>Platform it needs</strong>（所需平台）下选择：macOS、Windows 或 Linux。",
+      "要只用一台机器，在 <strong>Run only on</strong>（仅在此运行）下选择。选定的机器优先于平台。选择 <strong>Any machine that can take it</strong>（任何能接的机器）可交回给智能体决定。",
+      "阅读下方表格：每台机器已用的 <strong>Coding sessions</strong>（编程会话），以及它是否 <strong>Can take it now</strong>（现在能接）。如果不能，旁边会写明原因，已知时还会给出状态改变的时间。"
+    ],
+    "rules": "智能体只在能接工作的机器上开始工作。如果你选的机器离线或已满，工单会等它，不会移到别的机器。只有能编辑该工单看板的人才能更改运行位置。"
+  },
+  "machines": {
+    "title": "阅读 Machines 页面",
+    "intro": "<strong>Machines</strong> 回答现在工作可以去哪里。<strong>Capacity</strong>（容量）对机器分组：",
+    "groups": [
+      "<strong>Team machines</strong>（团队机器）：专供团队工作的机器。工单优先分到这里。",
+      "<strong>Your computers</strong>（你的电脑）：你自己的工作优先。只有你借出时它们才接团队工单。",
+      "<strong>Shared with you</strong>（与你共享）：你可以使用的他人电脑。"
+    ],
+    "columns": "每一行显示机器允许的上限中有多少 <strong>Coding sessions</strong> 在运行（<strong>4 of 6 in use</strong>，即 6 个中用了 4 个），下方是 <strong>Taking work</strong>（正在接工作）或不接的原因；<strong>Builds</strong>（构建）能否运行；以及 <strong>Load</strong>（负载）：CPU 和内存。负载在页面打开时读取；<strong>No reading</strong>（无读数）表示机器过去 30 秒内没有上报，通常是因为离线。选择 <strong>Live load</strong>（实时负载）查看所有机器的实时读数。",
+    "t3": "底部的 <strong>T3 Code</strong> 部分列出 Dev 使用的 T3 Code 连接、各自是否 <strong>Connected</strong>（已连接），以及它 <strong>Runs on</strong>（运行于）哪台电脑。",
+    "figure": {
+      "alt": "Dev 的 Machines 页面：团队机器、你的电脑和与你共享的电脑，各显示已用编程会话、构建和负载，之后是 T3 Code 连接。",
+      "caption": "Capacity 显示每台机器运行了多少，以及某台为何不接工作。"
+    }
+  },
+  "availability": {
+    "title": "设置机器何时工作、承担多少",
+    "intro": "从 <strong>Machines</strong> 打开机器并选择 <strong>Availability</strong> 标签页。更改即时保存。",
+    "steps": [
+      "在 <strong>What this machine is</strong>（这台机器是什么）下，选择 <strong>A personal computer</strong>（个人电脑：所有者的工作优先）或 <strong>A team machine</strong>（团队机器：专供团队工作，工单优先分到这里）。",
+      "在 <strong>Coding sessions</strong> 下，<strong>Agents may work on tickets here</strong>（智能体可在此处理工单）用于开启或关闭工单工作。",
+      "在 <strong>When</strong>（时间）下，选择 <strong>Any time</strong>（任何时间）、<strong>Only during these hours</strong>（仅在这些时段）或 <strong>Not during these hours</strong>（这些时段之外），然后勾选日期，设置每天的时间和 <strong>Time zone</strong>（时区）。要在夜间和周末使用工作电脑，选择 <strong>Not during these hours</strong> 并填写你的工作时间。",
+      "在 <strong>How many at once</strong>（同时多少个）下设置 <strong>Sessions at once</strong>（同时会话数）：这台机器上可同时运行的编程会话上限，含辅助会话。",
+      "在个人电脑上，开启 <strong>Lend to the team</strong>（借给团队），让团队工单在上述时段在它上面运行。",
+      "在 <strong>Builds</strong> 下，<strong>Builds may run on this machine</strong>（允许在此机器构建）及其单独的时段决定团队的构建和测试能否在那里运行。"
+    ],
+    "rules": "时段结束后不会开始新工作；已在运行的工作会完成。超过 <strong>Sessions at once</strong> 的启动会被拒绝，因此机器不会过载。借出永远不会阻碍你自己的工作。只有连接电脑的人、对它有 Admin 权限的人，或（团队机器的情况下）团队管理员，才能更改这些设置。",
+    "figure": {
+      "alt": "电脑的 Availability 标签页：已选个人电脑，编程会话在 Europe/Prague 时区周一至周五 08:00 到 18:00 之外开启，同时两个会话，Lend to the team 关闭，构建关闭。",
+      "caption": "一台在工作时间之外接编程会话、一次两个的个人电脑。"
+    }
+  },
+  "pause": {
+    "title": "暂停机器上的全部工作",
+    "intro": "当机器必须立刻停下时使用：你需要用它、出了问题，或它即将被搬走。",
+    "steps": [
+      "从 <strong>Machines</strong> 打开机器。",
+      "按顶部的 <strong>Pause all work</strong>，选择 <strong>For 1 hour</strong>（1 小时）、<strong>Until tomorrow at 08:00</strong>（到明天 08:00）或 <strong>Until I resume it</strong>（直到我恢复）。",
+      "正在运行的步骤停止。会话及其文件夹保留。页面会写明谁暂停了机器、到何时，例如“Marta paused all work on this machine until 7 Dec 2026, 11:00.”（Marta 已暂停这台机器上的全部工作，直到 2026 年 12 月 7 日 11:00）；Machines 上该机器显示 <strong>Paused</strong>（已暂停），Work 上它的工单也显示 <strong>Paused</strong>。",
+      "要重新开始，按 <strong>Resume work</strong>（恢复工作）。限时暂停也会自行结束。"
+    ],
+    "rules": "任何能更改机器可用时间的人都可以暂停它。这里的暂停有别于电脑上 Nessie Computer 自己菜单里的 <strong>Pause</strong>（暂停，Dev 显示为 <strong>Paused on the computer</strong>，即在电脑上已暂停），也有别于 Admin › Computers 中的 <strong>Turn off for now</strong>（暂时关闭，显示为 <strong>Turned off</strong>，即已关闭）。",
+    "figure": {
+      "alt": "机器页面，提示 Marta 已暂停其上的全部工作直到 2026 年 12 月 7 日 11:00，运行中的步骤已停止、会话已保留，并有 Resume work 按钮。",
+      "caption": "已暂停的机器会写明谁暂停了它、到何时。"
+    },
+    "agents": "智能体始终可以暂停它自己启动的编程会话。要让某个智能体暂停和恢复机器上的全部工作，请在 <strong>Admin › Computers</strong>（管理后台 › 电脑）中打开该电脑，选择 <strong>Agents</strong>（智能体）标签页，打开该智能体旁的 <strong>May pause all work</strong>（可暂停全部工作）。智能体获准使用该电脑后，开关才会出现。"
+  },
+  "connect": {
+    "title": "连接 T3 Code",
+    "intro": "每位开发者为自己的 T3 Code 做一次即可。你需要在自己的机器上安装并登录 T3 Code，且该机器通过 Nessie Computer 连接到 Nessie。",
+    "steps": [
+      "在该机器的 T3 Code 中打开 <strong>Settings → Sharing & access</strong>（设置 → 共享与访问）并开启 <strong>T3 Connect</strong>，让 Nessie 能通过互联网访问它。在命令行主机上运行 <code>t3 up</code> 并选择 T3 Connect。",
+      "复制环境地址：在 T3 Code 的 <strong>Settings → Environments</strong>（设置 → 环境）中打开该环境的菜单，选择 <strong>Copy MCP URL</strong>（复制 MCP 地址）。Nessie 需要的是主机部分，不带 <code>https://</code> 和 <code>/mcp</code>。",
+      "在 Nessie 中打开 <strong>Dev → Machines</strong>，在 <strong>T3 Code</strong> 部分按 <strong>Connect T3 Code</strong>（连接 T3 Code）。它会在 <strong>Admin › Apps and connections</strong>（管理后台 › 应用与连接）中打开 T3 Code。输入主机并连接。",
+      "T3 Code 会打开一个写有 Nessie 的登录页面。用 <strong>Settings → Sharing & access</strong> 中的配对码，或在已登录 T3 Code 的浏览器中批准。选择 <strong>Supervised</strong>（受监督）或访问权限更高的模式：<strong>Read only</strong>（只读）不允许 Nessie 启动线程。",
+      "回到 <strong>Dev → Machines</strong>，T3 Code 部分会显示你的 T3 Code 已连接但 Dev 尚未使用它。按 <strong>Use for Dev</strong>（用于 Dev）。",
+      "在 <strong>Runs on</strong> 下选择运行 T3 Code 的电脑。此后该电脑的时段、会话上限和暂停就适用于智能体在那里启动的线程。",
+      "选择哪些智能体可以使用它：在 <strong>Admin › Apps and connections</strong> 中打开你的 T3 Code，在 <strong>Agents with access</strong>（有访问权限的智能体）下开启智能体。之后 Machines 上的 T3 Code 部分会列出它们。"
+    ],
+    "states": "<strong>Connection</strong>（连接）列显示 <strong>Connected</strong>、<strong>Not answering</strong>（无响应：请检查该机器上 T3 Code 是否在运行）或 <strong>Signed out</strong>（已登出：请重新连接）。T3 Code 为 Nessie 保留的登录有效期为 30 天，之后需重新连接。你可以在 T3 Code 的 <strong>Settings → Sharing & access</strong> 中撤销 Nessie 的访问权限。",
+    "who": "只有你能看到自己 T3 Code 的项目并更改它在哪里运行。团队中的其他人能看到它是否已连接，以及哪些智能体可以使用它。",
+    "agentPicks": "智能体需要的就是这些。它能看到你的 T3 Code 在哪些电脑上运行、里面有哪些项目，并为每个工单自行挑选项目；你不用为它填写项目或地址。"
+  },
+  "apps": {
+    "title": "iPhone 和 iPad 应用中的 Dev",
+    "intro": "在 iPhone 和 iPad 应用中，打开 <strong>More</strong>（更多）标签页并选择 <strong>Dev</strong>。它先打开自己的菜单（<strong>Work</strong>、<strong>Machines</strong> 和 <strong>Failing CI</strong>，然后是需要你处理的工单和进行中的工单），在任何屏幕上下拉都可以重新读取。",
+    "items": [
+      "<strong>Work</strong>：在 <strong>In progress</strong>（进行中）和 <strong>Done</strong>（已完成）之间切换，并打开工单。",
+      "工单：查看它的阶段、编程会话和 <strong>What happened</strong>（发生了什么），并在 <strong>Where it runs</strong>（在哪里运行）下选择平台或机器。会话在等你时，按 <strong>Answer in T3 Code</strong>（在 T3 Code 中回复）。",
+      "会话日志：查看 T3 Code 会话做了什么。要回复它，按 <strong>Open in T3 Code</strong>（在 T3 Code 中打开）。",
+      "<strong>Machines</strong>：查看团队机器、你的电脑和与你共享的电脑的 <strong>Capacity</strong>（容量），并查看 T3 Code 连接。",
+      "机器：在 <strong>Availability</strong>（可用时间）下设置机器是什么、编程会话和构建的时段、<strong>Sessions at once</strong>（同时会话数）和 <strong>Lend to the team</strong>（借给团队），或按 <strong>Pause all work</strong>（暂停全部工作）或 <strong>Resume work</strong>（恢复工作）。每个选择在你操作时即保存。时段使用日期下方显示的时区。"
+    ],
+    "pages": "机器的 <strong>Monitor</strong>（监控）和 <strong>Sessions</strong>（会话）标签页、<strong>Machines</strong> 中的 <strong>Live load</strong>（实时负载）、<strong>Failing CI</strong>（失败的 CI），以及由 Nessie Computer 自己运行的会话，在应用内打开，页面与浏览器显示的相同。返回会带你回到原来的位置。横持手机时，整个 Dev 以页面形式显示。工单、机器以及谁可以更改它们，都与浏览器中相同。",
+    "android": "在 Android 上，应用以与浏览器相同的页面显示 Dev。"
+  },
+  "words": {
+    "title": "这些词的含义",
+    "headers": {
+      "word": "屏幕显示",
+      "meaning": "含义"
+    },
+    "rows": [
+      {
+        "word": "Waiting to start（等待开始）",
+        "meaning": "还没有会话在处理该工单。下面一行说明原因：<strong>Queued</strong>（排队中）、<strong>Waiting for a machine</strong>（等待机器）、<strong>Waiting for someone’s answer</strong>（等待某人答复），或是什么让它的机器无法接手，例如 <strong>No free slot on its machine</strong>（机器上没有空位）。"
+      },
+      {
+        "word": "In progress（进行中）",
+        "meaning": "有会话正在处理该工单。"
+      },
+      {
+        "word": "Needs you（需要你处理）",
+        "meaning": "某个会话在等只有你能给出的答复：<strong>Needs approval</strong>（需要批准）、<strong>Has a question</strong>（有问题）或 <strong>Asks for a secret</strong>（索要密钥）。"
+      },
+      {
+        "word": "In review（评审中）",
+        "meaning": "评审会话正在检查工作，或工单在看板上处于评审状态。"
+      },
+      {
+        "word": "Checks before merge（合并前检查）",
+        "meaning": "有打开的 pull request，或 <strong>Merged; waiting to be marked done</strong>（已合并；等待标记为完成）。"
+      },
+      {
+        "word": "Paused（已暂停）",
+        "meaning": "工单所在机器上的全部工作已暂停。"
+      },
+      {
+        "word": "Blocked（受阻）",
+        "meaning": "有东西让工作停下了：<strong>A session failed</strong>（会话失败）、<strong>The work failed</strong>（工作失败）、<strong>Pull request checks fail</strong>（pull request 检查未通过）或 <strong>Merge is on hold</strong>（合并被暂缓）。"
+      },
+      {
+        "word": "Done（已完成）",
+        "meaning": "工单的开发已结束，或工单已 <strong>Cancelled</strong>（取消）。"
+      },
+      {
+        "word": "No free slot（没有空位）",
+        "meaning": "机器运行的会话数已达 <strong>Sessions at once</strong> 的上限。"
+      },
+      {
+        "word": "Outside its hours（时段之外）",
+        "meaning": "机器的可用时段目前不允许新工作。旁边的时间说明何时会改变。"
+      },
+      {
+        "word": "Not lent to the team（未借给团队）",
+        "meaning": "所有者未开启 <strong>Lend to the team</strong> 的个人电脑。"
+      },
+      {
+        "word": "Wrong platform（平台不符）",
+        "meaning": "工单需要的平台与这台机器的不同。"
+      },
+      {
+        "word": "All work paused（全部工作已暂停）",
+        "meaning": "有人在该机器上按了 <strong>Pause all work</strong>。"
+      },
+      {
+        "word": "Paused on the computer（在电脑上已暂停）",
+        "meaning": "所有者在机器本身暂停了 Nessie Computer。"
+      },
+      {
+        "word": "Turned off（已关闭）",
+        "meaning": "该电脑在 Admin › Computers 中已关闭。"
+      },
+      {
+        "word": "Offline（离线）",
+        "meaning": "电脑处于睡眠状态，或 Nessie Computer 未运行。"
+      },
+      {
+        "word": "The agent cannot use it（智能体无法使用）",
+        "meaning": "智能体尚未获得这台机器。在 Admin › Computers 中该电脑的 <strong>Agents</strong> 标签页里开启。"
+      },
+      {
+        "word": "Another machine is chosen（已选其他机器）",
+        "meaning": "工单在 <strong>Where it runs</strong> 下被设为只在另一台机器上运行。"
+      }
+    ]
+  },
+  "good": {
+    "title": "须知",
+    "items": [
+      "<strong>每个团队彼此独立。</strong>Dev 只显示所选团队的工单、机器和 T3 Code 连接。",
+      "<strong>谁能看到会话日志。</strong>能阅读工单的人，都能阅读处理它的 T3 Code 会话日志。",
+      "<strong>个人电脑保持私密。</strong>他人能看到个人电脑的容量，但看不到上面在运行什么。",
+      "<strong>上限是硬性的。</strong>无论智能体如何决定，都无法在一台机器上启动超过 <strong>Sessions at once</strong> 允许数量的会话。",
+      "<strong>工作不会自行转移。</strong>机器空出来时，Nessie 目前还不会自动把下一个等待中的工单交给它；智能体下次查看该工单时才开始工作。",
+      "<strong>用量和费用</strong>：Nessie 不显示 T3 Code 的这些数据。Nessie Computer 从你的编程应用读取的额度在 <strong>Live load</strong> 上。"
+    ],
+    "more": "关于设置智能体和工单工作流，见<development>开发</development>。关于电脑本身，见 <computers>Nessie Computer</computers>。"
+  }
+}

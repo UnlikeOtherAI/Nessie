@@ -15,29 +15,30 @@
  * there is exactly one of those per WebView.
  */
 
-let openLayers = 0
+const openLayers = new Set<symbol>()
 const listeners = new Set<(suspended: boolean) => void>()
 
 const publish = (): void => {
-  const suspended = openLayers > 0
+  const suspended = openLayers.size > 0
   for (const listener of listeners) listener(suspended)
 }
 
 /** True while at least one full-bleed layer is up. */
-export const nativeChromeSuspended = (): boolean => openLayers > 0
+export const nativeChromeSuspended = (): boolean => openLayers.size > 0
+
+/** Opaque lifetime of the newest covering overlay; presentation only, never authority. */
+export const nativeChromeOverlayOwner = (): symbol | null => [...openLayers].at(-1) ?? null
 
 /**
  * Register a layer for as long as it is open. Returns the retraction, so the
  * caller can hand it straight back from a `useEffect`.
  */
 export const holdNativeChromeSuspended = (): (() => void) => {
-  openLayers += 1
+  const owner = Symbol()
+  openLayers.add(owner)
   publish()
-  let released = false
   return () => {
-    if (released) return
-    released = true
-    openLayers -= 1
+    if (!openLayers.delete(owner)) return
     publish()
   }
 }

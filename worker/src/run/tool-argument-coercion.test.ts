@@ -82,18 +82,35 @@ describe('coerceToolArgumentsToSchema', () => {
 })
 
 describe('nested declared objects', () => {
-  it('coerces "20" inside executor_standing_policy_prepare limits, and a limits object sent as a string', () => {
-    const out = coerceJsonEncodedToolArguments('executor_standing_policy_prepare', {
-      triggerId: 't',
-      executorIds: ['e'],
-      limits: { ticketUsd: '20', ticketHours: '4', dailyUsd: '60' },
-    })
-    assert.deepEqual(out.limits, { ticketUsd: 20, ticketHours: 4, dailyUsd: 60 })
-    const encoded = coerceJsonEncodedToolArguments('executor_standing_policy_prepare', {
-      triggerId: 't',
-      executorIds: ['e'],
-      limits: '{"ticketUsd":"20"}',
-    })
-    assert.deepEqual(encoded.limits, { ticketUsd: 20 })
+  it('coerces scalars inside declared nested objects, including JSON-encoded objects', () => {
+    const schema = { type: 'object', properties: {
+      options: { type: 'object', properties: { count: { type: 'number' } } },
+    } }
+    for (const options of [{ count: '20' }, '{"count":"20"}']) {
+      assert.deepEqual(coerceToolArgumentsToSchema(schema, { options }), { options: { count: 20 } })
+    }
+  })
+})
+
+describe('nullable schema parameters', () => {
+  const schema = {
+    type: 'object',
+    properties: {
+      cursor: { type: ['string', 'null'] },
+      label: { type: 'string' },
+      limit: { type: ['integer', 'null'] },
+      note: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+    },
+  }
+
+  it('coerces stringified "None" and "null" to null only when the schema allows null', () => {
+    assert.deepEqual(
+      coerceToolArgumentsToSchema(schema, { cursor: 'None', label: 'None', limit: '2', note: 'null' }),
+      { cursor: null, label: 'None', limit: 2, note: null },
+    )
+    assert.deepEqual(
+      coerceToolArgumentsToSchema(schema, { cursor: 'c2', limit: 'None' }),
+      { cursor: 'c2', limit: null },
+    )
   })
 })

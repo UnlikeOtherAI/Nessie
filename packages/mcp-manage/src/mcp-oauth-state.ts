@@ -1,6 +1,8 @@
 import crypto from 'node:crypto'
 
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+
+import { Prisma, type PrismaClient } from '@prisma/client'
 
 /**
  * One-shot authorization state for the MCP OAuth handshake.
@@ -20,9 +22,13 @@ export type OAuthStateRecord = {
   instanceId: string
   organizationId: string
   actorId: string
+  teamId?: string
+  /** Stable original source only; no role/profile snapshot or bearer credential. */
+  authorizerOrigin?: AuthorizedActionContext
   /** epoch ms when this state token expires */
   expiresAt: number
   mode: 'static' | 'dynamic'
+  requestedAnalyticsScopes?: string[]
   redirectUri: string
   /**
    * PKCE verifier. Written in BOTH modes — an authorization-code flow without
@@ -38,10 +44,18 @@ export type OAuthStateRecord = {
   resource?: string
   /** Endpoint selected at start; a catalog change invalidates this callback. */
   transportUrl?: string
+  /** Present only for a person-approved App setup card attempt. */
+  requestBinding?: { requestId: string; attemptRevision: number }
+  /**
+   * The connection fields this sign-in's addresses were filled from (an app at
+   * the customer's own address); sealed with the token at the callback.
+   */
+  connectionFields?: Record<string, string>
 }
 
 export type OAuthStateStore = {
   put: (token: string, record: OAuthStateRecord) => Promise<void>
+  peek: (token: string) => Promise<OAuthStateRecord | null>
   take: (token: string) => Promise<OAuthStateRecord | null>
 }
 
@@ -60,7 +74,12 @@ export const createInMemoryStateStore = (): OAuthStateStore => {
   return {
     put: async (token, record) => {
       purgeExpired(Date.now())
-      map.set(token, record)
+      map.set(token, structuredClone(record))
+    },
+    peek: async (token) => {
+      purgeExpired(Date.now())
+      const value = map.get(token)
+      return value ? structuredClone(value) : null
     },
     take: async (token) => {
       const now = Date.now()
@@ -95,12 +114,18 @@ export const createPgOAuthStateStore = (prisma: PrismaClient): OAuthStateStore =
       },
     })
   },
+  peek: async (token) => {
+    const row = await prisma.mcpOAuthState.findUnique({ where: { token } })
+    if (!row || row.expiresAt.getTime() <= Date.now()) return null
+    return { ...(row.payload as Omit<OAuthStateRecord, 'expiresAt'>), expiresAt: row.expiresAt.getTime() }
+  },
   take: async (token) => {
     let row: { payload: unknown; expiresAt: Date }
     try {
       row = await prisma.mcpOAuthState.delete({ where: { token } })
-    } catch {
-      return null
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') return null
+      throw error
     }
     if (row.expiresAt.getTime() <= Date.now()) return null
     const payload = row.payload as Omit<OAuthStateRecord, 'expiresAt'>

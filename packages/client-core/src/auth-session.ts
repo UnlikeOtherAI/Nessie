@@ -42,7 +42,19 @@ export type ExternalLoginInput = {
   locale?: string
   providerId: string
   redirectUri: string
+  organizationId?: string
   theme?: string
+  /**
+   * Where the browser goes once signed in. A UOA exchange whose directory holds
+   * the team this address names answers `tenantHandoff`; otherwise the field is
+   * absent and the caller takes its existing path.
+   */
+  browserHandoff?: { targetUrl: string }
+  /**
+   * For a browser that names no address: answer the address of the team this
+   * exchange signs into as `tenantHandoff`, when that team has one.
+   */
+  activeTeamHandoff?: true
 }
 
 export type LoginInput =
@@ -59,19 +71,21 @@ export type ExpectedTeamTarget = {
 }
 
 // An authenticated team-switch reauthorization: the external-auth code
-// exchange plus the exact external team the renewed session must land
-// on. The API rejects the exchange before any local mutation or Set-Cookie
-// when the provider's active org/team differ.
+// exchange, or (`teamSession`) UOA issuing the target's session from the
+// sign-in this session already holds, plus the exact external team the
+// renewed session must land on. The API rejects the exchange before any local
+// mutation or Set-Cookie when the provider's active org/team differ.
 export type RecoverTeamSessionInput = {
-  code: string
-  codeVerifier: string
   expectedTeam: ExpectedTeamTarget
   // Team recovery is UOA-only: the expectedTeam discriminant is
   // defined against the identity provider's own active selection.
   providerId: 'uoa'
-  redirectUri: string
-  theme?: string
-}
+  browserHandoff?: { targetUrl: string }
+  activeTeamHandoff?: true
+} & (
+  | { code: string; codeVerifier: string; redirectUri: string; organizationId?: string; theme?: string }
+  | { teamSession: true }
+)
 
 // Persists the bearer token across reloads. On web this is backed by
 // `localStorage`; on React Native the host injects an equivalent.
@@ -89,9 +103,21 @@ export type SessionPayload = {
    * payloads are exactly what the server sent.
    */
   accountSlot?: string | null
+  /**
+   * A UOA code exchange that created this person's Nessie account: their
+   * first sign-in here. Absent on every other answer, so an older server's
+   * payload reads as a returning person.
+   */
+  firstSignIn?: boolean
   localeWriteFailed?: boolean
   me: MeResponse
   token: string
+  /** Where the browser goes next, when the server already verified the team address (team-hosts.md). */
+  tenantHandoff?: { url: string }
+  /** The team a redeemed handoff or landing entry was verified for; seeds the tenant team read. */
+  tenantTeam?: { externalOrgId: string; externalTeamId: string }
+  /** Signed organisation-path prefix, or null for a team-specific hostname. */
+  tenantTeamPath?: string | null
 }
 
 /**
@@ -263,4 +289,6 @@ export type SwitchContextInput = {
 export type SwitchUoaTeamInput = {
   organizationId: string
   teamId: string
+  /** Answer the switched team's address with its handoff (`tenantHandoff`) when it has one. */
+  browserHandoff?: boolean
 }

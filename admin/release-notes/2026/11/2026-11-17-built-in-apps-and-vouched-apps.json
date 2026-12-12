@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Built into Nessie, and every app Nessie made on Verified by Nessie",
+  "changes": [
+    "Gmail and the other apps Nessie connects with its own connector now say Built into Nessie on Apps, on their page and in a conversation's connection card.",
+    "Verified by Nessie now lists every app Nessie made or reviewed under More apps Nessie made or reviewed, such as Brave Search and Discord.",
+    "When an agent offers a connection, the card no longer repeats who it is for under the agent's own message.",
+    "A call you have already approved is no longer sent for a second automated review, so it runs instead of asking you again."
+  ]
+}

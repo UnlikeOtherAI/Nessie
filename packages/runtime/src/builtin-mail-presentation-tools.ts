@@ -12,7 +12,9 @@ export const MAIL_PRESENT_TOOL_DEFINITION: BuiltinToolDefinition = {
     'Show connected emails as persistent expandable cards in this chat. Use mode thread for one email, '
     + 'or mode account with threadIds for a fixed mailbox-style list of up to ten selected conversations. '
     + 'Use this when presenting email search results instead of writing a prose list. '
-    + 'Without threadIds, account opens Mail; compose opens its editor. No email is sent or copied into chat.',
+    + 'Without threadIds, account opens Mail; compose opens its editor. No email is sent or copied into chat. '
+    + 'In unattended mail automation, delivery deferred means no message was posted: '
+    + 'the doorway is held until a useful notification is chosen at completion.',
   id: MAIL_PRESENT_TOOL_ID,
   label: 'Show emails',
   parameters: {

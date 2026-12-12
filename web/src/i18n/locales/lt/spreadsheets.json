@@ -1,0 +1,97 @@
+{
+  "intro": "„Nessie“ spreadsheets gyvena Dokumentuose, greta visko, ką jūsų komanda rašo. Keli žmonės ir agentai gali dirbti toje pačioje spreadsheet vienu metu, kiekvienas pakeitimas vyksta gyvai, o versijos išsaugomos už jus, todėl klaida niekada nėra galutinė.",
+  "sections": {
+    "find": {
+      "title": "Kur tai rasti",
+      "items": [
+        "Atidarykite <strong>Docs</strong> kairiajame šone, eikite į aplanką ir atidarykite spreadsheet. Spreadsheets turi tinklelio piktogramą.",
+        "Projekte atidarykite <strong>Docs</strong> projekto meniu.",
+        "Juosta atidarytos spreadsheet apačioje turi jos veiksmus: rikiuoti, filtruoti, ieškoti, <strong>Išsaugoti versiją</strong>, <strong>Istorija</strong>, <strong>Eksportuoti</strong> ir <strong>Visas ekranas</strong>."
+      ]
+    },
+    "create": {
+      "title": "Sukurkite spreadsheet",
+      "steps": [
+        "Atidarykite aplanką, kuriame ji turi būti.",
+        "Paspauskite <strong>Naujas</strong> → <strong>Spreadsheet</strong>.",
+        "Įveskite <strong>Pavadinimą</strong> ir paspauskite <strong>Kurti</strong>. Atsidaro tuščias tinklelis."
+      ]
+    },
+    "import": {
+      "title": "Įkelkite „Excel“ ar CSV failą",
+      "steps": [
+        "Atidarykite aplanką ir pasirinkite <strong>Naujas</strong> → <strong>Įkelti…</strong>, arba nutempkite failą į aplanką.",
+        "Pasirinkite .xlsx, .csv ar .tsv failą. Jis tampa spreadsheet, kurį galite redaguoti čia.",
+        "Perskaitykite pastabą, kai importas baigiasi: <strong>Importuota nieko neprarandant.</strong>, arba sąrašą to, ko ši versija negali perkelti."
+      ],
+      "after": [
+        "Senų .xls failų importuoti negalima. Atidarykite juos „Excel“, išsaugokite kaip .xlsx ir įkelkite tą failą.",
+        "Norėdami naudoti spreadsheet kaip sąrašą su tipizuotais stulpeliais, pasirinkite <strong>Sukurti iš jo lentelę</strong>. <tables>Importuoti į Lenteles</tables>, kad dirbtumėte su atskira paskutinės išsaugotos versijos kopija."
+      ]
+    },
+    "edit": {
+      "title": "Dirbkite tinklelyje",
+      "items": [
+        "<strong>Formulės ir formatavimas.</strong> Veikia formulės, skaičių formatai, šriftai, spalvos, rėmeliai, užšaldytos eilutės ir stulpeliai bei keli lapai vienoje spreadsheet. <strong>Formatas</strong> rodo ar slepia formatavimo įrankių juostą.",
+        "<strong>Rikiavimas.</strong> Pažymėkite intervalą ir paspauskite <strong>Rikiuoti…</strong>. Rikiuokite pagal vieną ar kelis stulpelius ir pažymėkite <strong>Duomenys turi antraštės eilutę</strong>, kad antraštės liktų viršuje.",
+        "<strong>Filtras.</strong> <strong>Filtras</strong> prideda filtrą kiekvienam stulpeliui. Filtruokite pagal pažymėtas reikšmes arba pagal sąlygą, pavyzdžiui <strong>Didesnis nei</strong> ar <strong>Tekstas apima</strong>. Juosta virš tinklelio išvardija naudojamus filtrus; <strong>Išvalyti viską</strong> juos pašalina.",
+        "<strong>Ieškoti ir pakeisti.</strong> Ieškokite šiame lape, visuose lapuose ar intervale, su parinktimis atitikti didžiąsias ir mažąsias raides, atitikti visas langelių reikšmes, ieškoti formulių viduje ar naudoti reguliariuosius reiškinius.",
+        "<strong>Visas ekranas.</strong> Užpildo langą tinkleliu."
+      ]
+    },
+    "together": {
+      "title": "Dirbkite kartu",
+      "text": [
+        "Visi, kurie atidarę spreadsheet, mato vieni kitų pakeitimus jiems vykstant ir viršuje mato, kas joje yra. Jei ryšys nutrūksta, galite toliau rašyti. Vėl prisijungusi Nessie išsiunčia eilėje esančius pakeitimus.",
+        "Jei kas nors perkelia ar ištrina eilutes, kol pakeitimas laukia, Nessie bando jį pritaikyti tinkamoje vietoje. Jei pranešama, kad pakeitimo pritaikyti iš naujo nepavyko, prieš įvesdami dar kartą patikrinkite paveiktas eilutes."
+      ]
+    },
+    "versions": {
+      "title": "Versijos ir grįžimas atgal",
+      "text": [
+        "Spreadsheet neturi juodraščio ir Skelbti nėra: tai, ką įrašote, išsaugoma iš karto. Versijos yra jūsų saugos tinklas."
+      ],
+      "items": [
+        "<strong>Išsaugoti versiją</strong> išsaugo pavadintą versiją, prie kurios galite grįžti.",
+        "„Nessie“ taip pat pati išsaugo versiją prieš bet ką griaunamą, pavyzdžiui eilučių trynimą, po kelių ramių minučių ir kas 200 redagavimų. Juosta nurodo, kas įvyko ir kas tai padarė, o šalia — <strong>Atkurti</strong>.",
+        "<strong>Istorija</strong> išvardija versijas. Bet kurią iš jų atsisiųskite kaip .xlsx arba atkurkite; dabartinė būsena pirmiausia išsaugoma kaip versija, todėl atkūrimas niekada nieko nepraranda."
+      ]
+    },
+    "export": {
+      "title": "Atsisiųskite ją",
+      "steps": [
+        "Paspauskite <strong>Eksportuoti</strong>.",
+        "Pasirinkite <strong>„Excel“ darbaknygė (.xlsx) — visi lapai</strong> arba <strong>CSV (.csv) — vienas lapas, reikšmės kaip rodomos</strong> ir lapą.",
+        "Paspauskite <strong>Atsisiųsti</strong>."
+      ],
+      "after": [
+        "Excel darbaknygėje filtru paslėptos eilutės lieka paslėptos. Darbaknygėje filtro taisyklės neišsaugomos.",
+        "Įdiegtoje telefono programoje vykdykite <downloads>tuos pačius išsaugojimo veiksmus kaip kitiems Docs atsisiuntimams</downloads>."
+      ]
+    },
+    "agents": {
+      "title": "Agentai spreadsheets",
+      "text": [
+        "Pokalbyje paprašykite agento užpildyti, sutvarkyti ar patikrinti spreadsheet. Jis dirba toje pačioje gyvoje spreadsheet, kurią turite atvirą, todėl matote, kaip keičiasi langeliai. Agento redagavimai nelaukia patvirtinimo: automatinės versijos leidžia juos atšaukti, o juosta praneša, kuris agentas ką padarė."
+      ]
+    },
+    "good": {
+      "title": "Verta žinoti",
+      "items": [
+        "Importuoto failo sujungtos langeliai išlieka faile, bet nerodomi kaip sujungti. Duomenų tikrinimas, langelių komentarai, diagramos, paveikslėliai ir suvestinės lentelės kol kas nepalaikomi.",
+        "Spreadsheet seka aplanko, kuriame ji yra, prieigą, kaip ir bet kuris kitas dokumentas. Žr. <documents>Kas ką gali matyti</documents>.",
+        "Pakeitimas spreadsheet nepažadina agento, kuris stebi aplanką dėl pakeitimų."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Spreadsheet su filtru Savininko stulpelyje, automatinės versijos juosta, formatavimo įrankių juosta ir veiksmų juosta.",
+      "caption": "Naudojamas filtras ir juosta versijai, kurią „Nessie“ išsaugojo prieš tai, kai agentas ištrynė eilutes."
+    },
+    "phone": {
+      "alt": "Ta pati spreadsheet telefone.",
+      "caption": "Spreadsheets galima naudoti ir telefonuose."
+    }
+  }
+}

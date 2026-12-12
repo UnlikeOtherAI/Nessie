@@ -22,6 +22,7 @@ export type ReviewableToolSurface = 'builtin' | 'mcp' | 'executor'
 export type AutoReviewVerdict = 'allow' | 'deny' | 'require_approval'
 
 export type AutoReviewResult = {
+  reasonKey?: 'unavailable' | 'unreliable'
   reason: string
   reviewerModel: string | null
   verdict: AutoReviewVerdict
@@ -33,12 +34,14 @@ const reviewerResponseSchema = z.object({
 }).strict()
 
 const unavailable = (): AutoReviewResult => ({
+  reasonKey: 'unavailable',
   reason: 'The automated reviewer was unavailable, so a human must decide.',
   reviewerModel: null,
   verdict: 'require_approval',
 })
 
 const unreliable = (): AutoReviewResult => ({
+  reasonKey: 'unreliable',
   reason: 'The automated reviewer could not produce a reliable decision.',
   reviewerModel: null,
   verdict: 'require_approval',

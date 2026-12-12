@@ -6,6 +6,8 @@ import { openOverlayIn } from './support/overlay-host'
 import * as ReactNamespace from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { createInstance } from 'i18next'
+import { I18nextProvider } from 'react-i18next'
 
 import { Dialog } from '../src/components/shared/Dialog.js'
 
@@ -22,15 +24,19 @@ import { Dialog } from '../src/components/shared/Dialog.js'
 // tsx loader uses the classic transform for imported TSX modules.
 ;(globalThis as typeof globalThis & { React: typeof ReactNamespace }).React = ReactNamespace
 
+// This focused suite must not depend on another test having initialised the app's translations.
+const i18n = createInstance()
+await i18n.init({ lng: 'en', resources: { en: { common: { close: 'Close', closeNamed: 'Close {{name}}' } } } })
+
 const render = (props: Partial<Parameters<typeof Dialog>[0]> = {}): string =>
   renderToStaticMarkup(
-    createElement(Dialog, {
+    createElement(I18nextProvider, { i18n }, createElement(Dialog, {
       children: createElement('p', null, 'body'),
       onClose: () => undefined,
       open: true,
       title: 'Create a channel',
       ...props,
-    }),
+    })),
   )
 
 const assertSafeViewportPanel = (html: string): void => {
@@ -118,7 +124,7 @@ const domGlobals = {
   window: dom.window,
 }
 
-const mount = async (dismissDisabled: boolean) => {
+const mount = async (dismissDisabled: boolean, initialFooter?: ReactNamespace.ReactNode) => {
   const previousGlobals = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries(domGlobals)) {
     previousGlobals.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
@@ -129,12 +135,13 @@ const mount = async (dismissDisabled: boolean) => {
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
-  await act(async () => {
+  const draw = (footer?: ReactNamespace.ReactNode) => act(async () => {
     root.render(
-      h(
+      h(I18nextProvider, { i18n }, h(
         Dialog,
         {
           dismissDisabled,
+          footer,
           onClose: () => {
             closes += 1
           },
@@ -142,9 +149,10 @@ const mount = async (dismissDisabled: boolean) => {
           title: 'Task details',
         },
         h('button', { type: 'button' }, 'Save'),
-      ),
+      )),
     )
   })
+  await draw(initialFooter)
 
   // Not `container`: the overlay portals out of the tree it was rendered in.
   const scrim = openOverlayIn(dom.window.document)
@@ -158,6 +166,9 @@ const mount = async (dismissDisabled: boolean) => {
   }
 
   return {
+    /** The same dialog drawn again, with this footer or none. */
+    draw,
+    panel,
     clickClose: () =>
       fire(closeButton, new dom.window.MouseEvent('click', { bubbles: true, cancelable: true })),
     closes: () => closes,
@@ -202,10 +213,26 @@ test('every close path the shell owns reaches onClose', async () => {
 test('dismissDisabled refuses every one of them', async () => {
   const view = await mount(true)
   try {
+    assert.equal(view.panel.querySelector<HTMLButtonElement>('button[aria-label="Close"]')?.disabled, true)
     await view.clickClose()
     await view.pressEscape()
     await view.scrimClick()
     assert.equal(view.closes(), 0)
+  } finally {
+    await view.unmount()
+  }
+})
+
+// A step with a footer scrolls its body; a step without one scrolls the panel.
+// React used to clear the footer's `overflow` shorthand on the way back and
+// take the panel's own `overflow-y: auto` with it, so a footer-less step taller
+// than a phone left its buttons below the screen with nothing to scroll.
+test('a panel whose footer goes away scrolls again', async () => {
+  const view = await mount(false, h('button', { type: 'button' }, 'Add'))
+  try {
+    assert.equal(view.panel.style.overflowY, 'hidden', 'with a footer the body scrolls, not the panel')
+    await view.draw()
+    assert.equal(view.panel.style.overflowY, 'auto', 'without a footer the panel no longer scrolls')
   } finally {
     await view.unmount()
   }

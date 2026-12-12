@@ -1,0 +1,164 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "Két mód arra, hogy sok ügyfélnek írjon anélkül, hogy valakinek negyvenszer kellene ugyanazt az üzenetet begépelnie. Egy <strong>megkeresési köteg</strong> egy rövid üzenet egy kapcsolattartási lista minden tagjának, egy SMS- vagy e-mail-csatornán, egyszer ellenőrizve és elküldve. A <strong>Kimenő üzenetek</strong> azokat az üzeneteket tartalmazza, amelyeket egy ügynök személyenként egyet-egyet írt — például bemutatkozó üzenetet minden talált kávézónak —, és ezeket egyenként ellenőrizheti.",
+      "Egy személy áttekinti és elküldi vagy ütemezi minden kötegelt üzenetet vagy Beérkező üzenetekben lévő üzenetet. Teljes listának szánt, megtervezett e-mailhez használj <newsletters>hírlevelet</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "A <strong>Clients</strong> › <strong>Megkeresés</strong> › <strong>Kötegek</strong> listázza az összes köteget, a tetején az <strong>Új köteg</strong> gombbal.",
+      "A <strong>Clients</strong> › <strong>Megkeresés</strong> › <strong>Sablonok</strong> tartalmazza azokat a szövegeket, amelyeket a csapata újrahasznosít.",
+      "A <strong>Kapcsolatok</strong> alatt nyisson meg egy kapcsolattartási listát, és nyomja meg az <strong>Üzenet küldése ennek a listának…</strong> gombot, hogy köteget indítson hozzá. Keskeny képernyőn a <strong>További</strong> menüben található.",
+      "A <strong>Clients</strong> › <strong>Kimenő üzenetek</strong> a Postafiók fölött áll: <strong>Átnézésre vár</strong>, <strong>Ütemezve</strong>, <strong>Az ügynöknél</strong>, <strong>Elküldve</strong> és <strong>Kihagyva</strong>.",
+      "Amikor egy ügynök üzeneteket készített, a beszélgetésében lévő kártyáján ott a <strong>Felülvizsgálat a Kimenő üzenetekben</strong> gomb."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "Aktív szöveges vagy e-mailes csatorna a kiválasztott csapatban. Küldéshez jogosultságra van szükséged a csatornán való válaszoláshoz vagy annak kezeléséhez. Lásd: <channels>Ügyfélcsatornák</channels>.",
+      "A csatornakezelők és a szervezet tulajdonosai vagy adminisztrátorai kötegeket állíthatnak be és sablonokat szerkeszthetnek. A csapattagok olvashatják őket. A küldéshez továbbra is hozzáférés kell a csatornához.",
+      "Egy kapcsolattartási lista azokkal az emberekkel, akiket el szeretne érni. Lásd: <lists>Kapcsolatok és a CRM</lists>.",
+      "Marketingüzenetekhez az egyes személyek rekordján megerősített hozzájárulás kell. A hozzájárulással nem rendelkező személyek kimaradnak. Köteg lefordításához a csapatodban be kell állítani a fordítást."
+    ]
+  },
+  "batch": {
+    "title": "Üzenet küldése egy listának",
+    "steps": [
+      "Lépjen a <strong>Clients</strong> › <strong>Megkeresés</strong> menübe, és nyomja meg az <strong>Új köteg</strong> gombot.",
+      "Adjon neki <strong>Nevet</strong>. Csak a csapata látja.",
+      "A <strong>Küldés innen</strong> alatt válassza ki a csatornát, a <strong>Címzett</strong> alatt pedig a kapcsolattartási listát.",
+      "Válassza ki a <strong>Célt</strong>. A <strong>Marketing</strong> csak olyan személyekhez jut el, akiknek a marketing-hozzájárulása meg van erősítve. A <strong>Szolgáltatás</strong> olyasmire való, amit az embereknek tudniuk kell, például egy bezárásra, és soha nem jut el senkihez, aki STOP-pal válaszolt.",
+      "Válassz egy sablont, vagy válaszd a <strong>Saját üzenet írása</strong> lehetőséget. E-mailhez <strong>Tárgy</strong> is kell. Személyre szabáshoz adj hozzá egy mezőt, például a keresztnevet. A kötelező mezővel nem rendelkező személy kimarad.",
+      "Nyomja meg a <strong>Köteg létrehozása</strong> gombot. A köteg oldala megnyílik, és minden módosítást azonnal ment.",
+      "Hogy mindenkit a saját nyelvén érjen el, kapcsolja be a <strong>Fordítás személyenként</strong> lehetőséget. A <strong>Mikor</strong> alatt válassza az <strong>Amint megnyomom a Küldés gombot</strong> vagy az <strong>Általam választott időpontban</strong> lehetőséget.",
+      "Nyomja meg az <strong>Átnézés…</strong> gombot. A Nessie beolvassa a listát, és megmutatja, kik kapják meg, kik nem és miért, nyelvenként egy mintát, valamint a becsült költséget.",
+      "Nyomja meg a <strong>Küldés ennyi személynek: …</strong> gombot, vagy az <strong>Ütemezés ennyi személynek: …</strong> gombot, ha időpontot választott."
+    ],
+    "after": [
+      "Az üzenetek percenként néhányan mennek ki, és elhagyhatja az oldalt. Mindegyik egy közönséges beszélgetés, így a válasz a Clients postafiókjába érkezik, megjelölve azzal a köteggel, amelyből származik."
+    ],
+    "figure": {
+      "alt": "A köteg Áttekintés és küldés párbeszédablaka a csatornával, a címzettekkel, a kimaradt személyekkel és egy mintaüzenettel nyelvenként.",
+      "caption": "Az Áttekintés pontosan megmutatja, mit mond minden nyelv, és kiket hagytak ki, mielőtt bármi elmenne."
+    }
+  },
+  "approval": {
+    "title": "Ügynök által javasolt köteg jóváhagyása",
+    "steps": [
+      "Ha az ügynök köteget javasol, a jóváhagyásra kiválasztott csatornakezelő kártyát kap a beszélgetésben, vagy a <strong>Személyi asszisztens</strong> beszélgetésében, ha nem tudja megnyitni azt a szobát.",
+      "Nyisd meg a kártyát kezelőként. Várd meg a közönség betöltését, majd ellenőrizd a szöveget, a mintákat és azt, kik kapják meg. A felülvizsgált köteg jóváhagyásához nyomd meg a <strong>Küldés</strong> gombot, vagy az elutasításához a <strong>Mégse</strong> gombot.",
+      "Ha a lista vagy a piszkozat megváltozott, küldés előtt nézd át az aktuális verziót. A kézbesítés ellenőrzéséhez nyisd meg a köteget a lezárt kártyából. Ha a kártya szerint a felülvizsgált köteget nem sikerült elküldeni, nyisd meg újra a köteget, és nézd át."
+    ]
+  },
+  "delivery": {
+    "title": "Egy köteg követése küldés közben",
+    "text": [
+      "Nyissa meg a köteget a <strong>Kötegek</strong> közül. Az oldal számolja, mi ment ki, mire válaszoltak, mi hibázott, mi nem ment ki és mi nem igazolt; a <strong>Címzettek</strong> minden személyt felsorol azzal, mi történt. A <strong>Címzettek megjelenítése</strong> leszűkíti a listát, egy sorra kattintva pedig megnyílik az adott személy beszélgetése.",
+      "Ha elfogy az SMS-jóváírás, használd a <strong>Feltöltés</strong> lehetőséget, majd nyomd meg a <strong>Folytatás</strong> gombot. Ha az eredeti feladó elvesztette a hozzáférést, a csatornáról küldeni képes személy megnyomhatja a <strong>Folytatás</strong> gombot. Az oldal megmutatja az újrapróbálás idejét, amikor a szolgáltató lassítást kér a Nessie-től, vagy a csatorna átmenetileg nem érhető el.",
+      "A már küldés alatt lévő köteg leállításához válaszd a <strong>Továbbiak</strong> › <strong>Küldés leállítása</strong> lehetőséget. A szolgáltatónak már átadott üzenetek még befejeződhetnek. Egy ütemezett köteg indítás előtti leállításához válaszd a <strong>Továbbiak</strong> › <strong>Köteg törlése</strong> lehetőséget. Ha más szöveget szeretnél küldeni, hozz létre új köteget."
+    ]
+  },
+  "templates": {
+    "title": "Szövegek tartása sablonokban",
+    "steps": [
+      "Lépjen a <strong>Clients</strong> › <strong>Megkeresés</strong> › <strong>Sablonok</strong> menübe, és nyomja meg az <strong>Új sablon</strong> gombot.",
+      "Töltse ki a <strong>Nevet</strong>, a <strong>Célját</strong> és az <strong>Először ebben írva</strong> mezőt, majd nyomja meg a <strong>Sablon létrehozása</strong> gombot.",
+      "Írja meg a szöveget minden csatornához. Egy SMS legfeljebb 1600 karakter lehet; egy e-mailnek van tárgya és üzenete.",
+      "Nyomja meg az <strong>Új nyelv hozzáadása</strong> gombot, vagy az első nyelven a <strong>Fordítás…</strong> gombot a többi hozzáadásához.",
+      "WhatsAppnál nyissa meg a szöveg menüjét, és válassza a <strong>Jóváhagyásra küldés</strong> lehetőséget. A Meta minden WhatsApp-szöveget ellenőriz, mielőtt az beszélgetést nyithatna."
+    ],
+    "after": [
+      "Egy sablon a Postafiókban is beilleszthető egy válaszba a <strong>Sablon beszúrása</strong> gombbal."
+    ]
+  },
+  "outbox": {
+    "title": "Ellenőrizze, amit egy ügynök előkészített",
+    "steps": [
+      "Kérd meg a csatornakezelőt, hogy adja hozzá a megosztott ügynöködet az e-mail-csatornához <strong>Kérésre</strong>, vagy az SMS-csatornához <strong>Kérésre segít</strong> módban. Az ügynökkel folytatott beszélgetésben kérd meg, hogy készítsen ellenőrzésre szánt üzeneteket.",
+      "Az ügynök kártyát tesz közzé, amely megmondja, hány üzenetet készített. Nyomja meg az <strong>Átnézés a Kimenő üzenetekben</strong> gombot, vagy nyissa meg a <strong>Clients</strong> › <strong>Kimenő üzenetek</strong> › <strong>Átnézésre vár</strong> menüpontot.",
+      "Nyisson meg egy üzenetet. Az üzenet áll elöl, azzal, kinek szól és kitől származik. Alatta a <strong>Miért ez az üzenet</strong> megmutatja, miért ezeket a személyeket választotta az ügynök, mit talált, és a bizonyítékot.",
+      "Végzett az érvelés egy részével? Nyomja meg annak címsorát, hogy összecsukja. Ez minden olyan üzenetnél összecsukva marad, amelyet ezen az eszközön megnyit; újra megnyomva kinyitható.",
+      "E-mailnél a <strong>Feladó</strong> mezőben válassz olyan csatlakoztatott postafiókot, amelyből küldhetsz a csapat nevében. A <strong>Címzett</strong> mezőben módosíthatsz vagy hozzáadhatsz címeket, a <strong>Másolat</strong> gombbal pedig másoknak is küldhetsz másolatot. A címeket vesszővel válaszd el. Itt kiválaszthatja a saját privát postafiókját. Csak Ön küldhet belőle levelet. Amikor piszkozatokat kér, megadhatja a saját privát e-mail-címét feladóként. Ha egy piszkozatot átdolgozásra visszaküld az ügynöknek, a kiválasztott feladói cím megmarad.",
+      "Ha szeretné, szerkessze a tárgyat vagy a szöveget. A <strong>Módosításaim visszavonása</strong> visszaállítja az ügynök változatát.",
+      "Nyomja meg az <strong>E-mail küldése</strong> vagy az <strong>SMS küldése</strong> gombot, vagy az <strong>Ütemezés…</strong> gombot, hogy később menjen ki. A következő üzenet nyílik meg."
+    ],
+    "after": [
+      "A Kimenő üzenetek → Elküldött nézetben eredmény szerint szűrheted az e-maileket. A kapcsolat beszélgetései mutatják a visszapattant leveleket és az okot.",
+      "A megnyitáskövetés alapból be van kapcsolva. Egy levélnél az üzenet címe mellett, a csapatnál az ügyfélbeállításokban kapcsolhatja ki. Az elküldött leveleknél látható a kép betöltésének ideje. A levelezőprogram automatikusan is betöltheti.",
+      "Nem jó? A <strong>Visszaküldés az ügynöknek…</strong> átírást kér az Ön megjegyzésével. Jelölje be az opciót, hogy ugyanabból a kérésből minden várakozó üzenet bekerüljön, vagy kérje megjegyzésében a csomag többi üzenetének ellenőrzését is; amikor a visszajelzése általános szabályt ad a tartalomra, az ügynök megőrzi azt a jövőbeli megkeresésekhez, és a többi várakozó piszkozatot is átnézi. A <strong>Kihagyás</strong> félretesz egyet; az <strong>Újra átnézés</strong> visszahozza.",
+      "Ha olyan ügynököt állítana be, amely cégek listáját kutatja és mindegyikhez üzenetet készít, lásd: <salesAgent>Értékesítési kutató ügynök beállítása</salesAgent>.",
+      "A Kimenő üzeneteket a csapat minden tagja olvashatja. Üzenet küldéséhez olyan személy kell, aki válaszol a csatornán. A szerkesztéshez, kihagyáshoz és visszaküldéshez ugyanez kell, vagy hogy Ön legyen az, aki az üzeneteket kérte az ügynöktől. Mindenki más minden üzenetet ezzel a sorral lát: <strong>You can read these messages. Someone who answers this channel can change and send them.</strong>",
+      "Ha Kimenő üzeneteket kér az ügynöktől, az bármit felhasználhat, amit Ön maga is el tud olvasni, beleértve a vele folytatott közvetlen beszélgetést és azokat a dokumentumokat, amelyeket csak Ön nyithat meg. A csapat minden tagja olvashatja a Kimenő üzeneteket, ezért ellenőrizze, mit írnak az üzenetek. Ütemezett vagy más automatikus futtatáskor az ügynök csak azt használja, amit az egész csapat el tud olvasni.",
+      "A csatornán lévő ügynök is olvassa a Kimenő üzeneteket, minden listában: mi vár ellenőrzésre, mi van ütemezve, mi lett elküldve, és mit hagytak ki. Az elküldött üzenetnél látja, hogy kézbesítették-e és elolvasták-e, és hogy az ügyfél azóta írt-e."
+    ],
+    "figure": {
+      "alt": "A Kimenő üzenetek, az átnézésre váró előkészített e-mailek listájával, és egy mellette megnyitott üzenettel: elöl az e-mail, utána, hogy az ügynök miért ezt a személyt választotta.",
+      "caption": "Minden előkészített üzenet hordozza az ügynök indokait és bizonyítékait, így gyorsan dönthet."
+    }
+  },
+  "followUp": {
+    "title": "Válasz előkészítése a Kimenő üzenetekben",
+    "steps": [
+      "Nyisd meg az ügyfél beszélgetését az <strong>Ügyfelek</strong> alatt. Válaszd ki az e-mailes vagy SMS-es válaszcsatornát, és írd meg a válaszodat.",
+      "Egy jogosult beszélgetésnél nyomd meg az <strong>Előkészítés a Kimenő üzenetekben</strong> gombot. Ez megnyitja a piszkozatot az <strong>Áttekintendő</strong> részben, ahol küldés előtt ellenőrizheted.",
+      "Ha a Nessie szerint a piszkozat már létezhet, nyomd meg az <strong>Előkészített piszkozat ellenőrzése</strong> gombot. Ha a beszélgetés megváltozott, olvasd el a legutóbbi üzenetet, és újrapróbálás előtt ellenőrizd a válaszodat."
+    ],
+    "after": [
+      "Ha a gomb nem érhető el, ellenőrizd, hogy írtál-e választ, kitöltötted-e minden sablonmezőt, és eltávolítottad-e az összes mellékletet."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Piszkozat",
+        "meaning": "Egy köteg, amely éppen készül. Nem megy ki semmi."
+      },
+      {
+        "term": "Javasolt",
+        "meaning": "Egy ügynök írta a köteget, és egy személy jóváhagyására vár."
+      },
+      {
+        "term": "Ütemezve",
+        "meaning": "A köteg a megjelenített időpontban indul. A lemondás ezt a köteget zárja le."
+      },
+      {
+        "term": "Küldés folyamatban",
+        "meaning": "Az üzenetek percenként néhányan mennek ki."
+      },
+      {
+        "term": "Szüneteltetve",
+        "meaning": "A küldés leállt. Az oldal megmondja, hogy Önre vár-e, vagy magától folytatódik."
+      },
+      {
+        "term": "Nem ment ki",
+        "meaning": "A listán lévő személyt kihagyták, az okkal együtt: STOP-pal válaszolt, nincs hozzájárulása, nincs száma, vagy egy köteg volt az utolsó 24 órában."
+      },
+      {
+        "term": "Nem igazolt",
+        "meaning": "A szolgáltató elfogadta az üzenetet, de soha nem mondta meg, megérkezett-e. Nem küldjük újra, így senki sem kapja meg kétszer."
+      },
+      {
+        "term": "Átnézésre vár",
+        "meaning": "Egy előkészített üzenet, amely a Kimenő üzenetekben egy személyre vár."
+      },
+      {
+        "term": "Az ügynöknél",
+        "meaning": "Egy üzenet, amelyet megjegyzéssel visszaküldött, és az ügynök átírására vár."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy köteg legfeljebb 500 embert ér el, és senki sem kap egynél több köteget 24 órán belül.",
+      "A marketing SMS-ek leiratkozási sort kapnak, a marketing e-mailek pedig leiratkozási hivatkozást, amelyeket Ön helyett adunk hozzá.",
+      "WhatsApp-köteget be lehet állítani, és sablonjait jóváhagyhatja, de a WhatsApp-kötegek még nem kézbesíthetők. Egyelőre SMS-t vagy e-mailt használjon.",
+      "A Kimenő üzenetek az SMS- és e-mail-csatornákon működnek. A Személyi asszisztens nem készít Kimenő üzeneteket; a csatornán lévő ügynök igen."
+    ]
+  }
+}

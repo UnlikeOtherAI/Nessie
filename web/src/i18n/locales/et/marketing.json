@@ -1,0 +1,73 @@
+{
+  "intro": "Turundus väikeses ettevõttes on üks inimene ja nimekiri, mis ei lühene kunagi: selle nädala postitused, uudiskiri, kommentaarid, millele keegi ei vastanud, konkurendi uued hinnad. Enamik sellest tööst toimub veebilehtedel, millega ükski tööriist ühendust ei võta. Nessie agentidel on brauserid, nii et nad teevad töö seal, kus see toimub, sinu kontodele sisse logituna, ja sina kinnitad kõik, mis välja läheb.",
+  "socialDemo": {
+    "network": "Sinu Instagram · ärikonto",
+    "post": "Uus kraanis sel nädalal: sügisene porter.",
+    "person": "Luca Bianchi",
+    "comment": "Kas saadate Milanosse?",
+    "reply": "Saadame. Enne neljapäeva tehtud tellimused jõuavad kohale nädalavahetuseks.",
+    "chip": "Postitatud ja vastatud · sina kinnitasid postituse"
+  },
+  "browsers": {
+    "title": "Agendid töötavad sinu kontodel brauseri kaudu",
+    "text": "Facebook, Instagram ja TikTok ei paku väikeettevõttele ühendust, mida agent saaks kasutada. Brauser ei vaja ühtegi. Inimene logib ettevõtte konto meeskonna brauserisse sisse ühe korra ning brauserile ligipääsuga agent töötab seal nii, nagu sina töötaksid: avaldab sinu kinnitatud postituse, vastab kommentaaridele sinu stiilis ja annab aru, mis juhtus. Parool läheb otse lehele; agent ei näe seda kunagi. Sa võid brauserit jälgida, kui agent töötab, ja võtta juhtimise üle igal hetkel.",
+    "link": "Kuidas see toimib ja mida veel see hõlmab: <browsers>agendid brauseritega</browsers>."
+  },
+  "jobs": {
+    "title": "Mida turundusagent nädalas teeb",
+    "items": [
+      "<strong>Postitused.</strong> Ta koostab nädala postitused sellest, mida välja andsid, näitab need sulle kanalis ja avaldab need, mille kinnitad.",
+      "<strong>Kommentaarid.</strong> Ta loeb kommentaare sinu lehtedel ja vastab neile, millele saab; ülejäänud toob sinu juurde.",
+      "<strong>Uuringud.</strong> Ta otsib veebist, loeb brauseris konkurentide lehti ja hinnakirju ning kirjutab muutunu dokumenti.",
+      "<strong>Esmaspäevane aruanne.</strong> Sinu määratud ajal, näiteks igal esmaspäeval kell üheksa, loeb ta sinu ühendatud Google Analyticsi kontot ja ütleb kanalile, millised numbrid muutusid."
+    ],
+    "after": "Nessie ei genereeri postitustele pilte. Agent kasutab fotosid ja kujundusi, mida hoiad jaotises Dokumendid."
+  },
+  "newsletters": {
+    "title": "Uudiskirjad sinu enda postkastist",
+    "text": "Koosta uudiskiri plokkidest: pealkiri, tekst, pilt, nupp. Saada test oma postkasti, seejärel saada või ajasta see kontaktiloendile oma meeskonna enda aadressilt. Aruanne näitab, kes avas, klõpsas, loobus või kelle aadressile kiri ei jõudnud, sinu keskmisega võrreldes. Agent saab teha järelkontakte nendega, kes klõpsasid, ning inimene kinnitab selle, mida ta saadab. Uued tellijad liituvad registreerimisvormiga, mille nad e-kirjaga kinnitavad.",
+    "guide": "Iga samm: <guide>Uudiskirjad ja vormid</guide>."
+  },
+  "outreach": {
+    "title": "Lühike sõnum paljudele inimestele",
+    "text": "Näiteks: „Pood on esmaspäeval suletud; uus menüü algab reedest.“ Väljuv partii saadab ühe lühikese sõnumi tekstisõnumi või e-kirjaga loendile, igale inimesele tõlgituna keelde, mis on tema kontaktikirjel, ja sa loed igas keeles näidist enne, kui see läheb. Sõnumi saavad ainult need, kes on turundussõnumitega nõustunud. Kui agent kirjutab igaühele eraldi, ootab iga sõnum väljuvas kastis koos agendi põhjendustega, kuni inimene selle saadab.",
+    "guide": "Iga samm: <guide>Väljuvad sõnumid ja väljuv kast</guide>."
+  },
+  "lists": {
+    "title": "Üks kontaktide nimekiri",
+    "text": "Too oma kontaktid tabelist, kleebitud tekstist, Mailchimpi publikust või oma LinkedIni ühendustest. Lisatakse ka kõik, kes sulle kirjutavad. Loendid, nõusolek ja iga vestlus on ühel kirjel <crm>CRM-is</crm>, müügi ja klienditoega jagatud."
+  },
+  "control": {
+    "title": "Midagi ei lähe välja lugemata",
+    "items": [
+      "Inimene kinnitab iga postituse, uudiskirja ja väljuva partii enne, kui see välja läheb.",
+      "Enne kui agendi brauser läheb veebilehele, mida talle külastada ei palutud, küsib ta luba.",
+      "Iga postitus ja sõnum on kanalis või kontakti kirjel, kõigile meeskonnas loetav."
+    ]
+  },
+  "start": {
+    "title": "Alusta ühest kontost",
+    "text": "Logi üks sotsiaalmeedia konto meeskonna brauserisse sisse, anna ühele agendile brauseri ligipääs ja palu tal koostada järgmise nädala postitused. Vaata, kuidas kasutab seda <brewery>pruulikoda</brewery>, <restaurant>restoran</restaurant> või <shop>pood</shop>, või kuidas <sales>müük</sales> töötab samade kontaktidega.",
+    "cta": "Taotle kutset"
+  },
+  "week": {
+    "title": "Üks turundusagent, üks näidisnädal",
+    "posts": "Postitused",
+    "drafted": "Agendi kavandatud",
+    "approved": "Sinu kinnitatud",
+    "published": "Avaldatud",
+    "comments": "Kommentaarid päev päevalt",
+    "answered": "Agendi vastatud",
+    "brought": "Sulle edastatud",
+    "days": [
+      "E",
+      "T",
+      "K",
+      "N",
+      "R",
+      "L",
+      "P"
+    ],
+    "note": "Näide, mitte mõõtmine."
+  }
+}

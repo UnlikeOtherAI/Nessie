@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Nessie Computer reconnects after a Windows process exits",
+  "changes": [
+    "On Windows, Nessie Computer can restart a stopped team connection even when another program still has its previous process open.",
+    "If Windows temporarily blocks a settings update from releasing its lock, the next save retries so the computer can report activity again."
+  ]
+}

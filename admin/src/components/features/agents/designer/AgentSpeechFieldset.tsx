@@ -1,7 +1,9 @@
 import {
   AGENT_SPEAKING_STYLE_MAX_CHARS,
   AGENT_SPEAKING_STYLE_PRESETS,
+  FISH_LIVE_VOICES,
   GEMINI_LIVE_VOICES,
+  GPT_LIVE_VOICES,
 } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { CUSTOM_STYLE_VALUE, presetForText, presetTextById } from './speaking-style'
@@ -22,8 +24,7 @@ import { Select, Textarea } from '../../../shared/FormControls'
  * prop invites, and exactly how this section once stayed live on a built-in
  * agent's page after the read-only mode shipped.
  *
- * Voices are `GEMINI_LIVE_VOICES` and nothing else: Google publishes no API
- * that enumerates them, so the list is curated once in `@nessie/schemas`.
+ * The voice groups share the catalog used to validate and route calls.
  */
 
 const DEFAULT_VOICE_VALUE = ''
@@ -46,11 +47,23 @@ export const AgentVoiceField = ({ disabled = false, onVoiceNameChange, voiceName
     >
       <Select onChange={(event) => onVoiceNameChange(event.target.value)} value={voiceName}>
         <option value={DEFAULT_VOICE_VALUE}>{t('designer.speech.deploymentDefault')}</option>
-        {GEMINI_LIVE_VOICES.map((voice) => (
-          <option key={voice.name} value={voice.name}>
-            {`${voice.name} — ${voice.description}`}
-          </option>
-        ))}
+        <optgroup label={t('designer.speech.providerFish')}>
+          {FISH_LIVE_VOICES.map(({ name }) => <option key={name} value={name}>{name}</option>)}
+        </optgroup>
+        <optgroup label={t('designer.speech.providerOpenAi')}>
+          {GPT_LIVE_VOICES.map((voice) => (
+            <option key={voice.name} value={voice.name}>
+              {`${voice.name} — ${voice.description}`}
+            </option>
+          ))}
+        </optgroup>
+        <optgroup label={t('designer.speech.providerGemini')}>
+          {GEMINI_LIVE_VOICES.map((voice) => (
+            <option key={voice.name} value={voice.name}>
+              {`${voice.name} — ${voice.description}`}
+            </option>
+          ))}
+        </optgroup>
       </Select>
     </FormField>
   </fieldset>
@@ -59,6 +72,8 @@ export const AgentVoiceField = ({ disabled = false, onVoiceNameChange, voiceName
 
 type AgentMannerFieldProps = {
   disabled?: boolean
+  /** The wording is finished — a preset picked, or the field left — so a waiting save goes now. */
+  onCommit?: () => void
   onSpeakingStyleChange: (style: string) => void
   speakingStyle: string
 }
@@ -71,6 +86,7 @@ type AgentMannerFieldProps = {
  */
 export const AgentMannerField = ({
   disabled = false,
+  onCommit,
   onSpeakingStyleChange,
   speakingStyle,
 }: AgentMannerFieldProps) => {
@@ -79,7 +95,7 @@ export const AgentMannerField = ({
   return (
     <fieldset className="grid gap-3 border-0 p-0" data-testid="agent-manner" disabled={disabled}>
       {/* A `<legend>` cannot be a `<label htmlFor>`, so it carries FieldLabel's
-          classes directly — the same exception `RunLimitsFieldset` documents. */}
+          classes directly — the native field styling used by this control. */}
       <legend className={legendClass}>{t('designer.speech.title')}</legend>
       <p className="text-xs text-[color:var(--tx3)]">
         {t('designer.speech.description')}
@@ -93,7 +109,9 @@ export const AgentMannerField = ({
             // "Custom" describes text that already exists — selecting it must
             // not wipe the wording it is describing, so it seeds nothing.
             const text = presetTextById(event.target.value)
-            if (text !== null) onSpeakingStyleChange(text)
+            if (text === null) return
+            onSpeakingStyleChange(text)
+            onCommit?.()
           }}
           value={selectedPreset}
         >
@@ -112,6 +130,7 @@ export const AgentMannerField = ({
         autoComplete="off"
         className="resize-none"
         maxLength={AGENT_SPEAKING_STYLE_MAX_CHARS}
+        onBlur={onCommit}
         onChange={(event) => onSpeakingStyleChange(event.target.value)}
         placeholder={t('designer.speech.placeholder')}
         rows={4}

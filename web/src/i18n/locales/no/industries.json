@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Bransje · {{label}}",
+    "cta": "Be om invitasjon",
+    "intro": "Situasjonen",
+    "day": "En dags arbeid",
+    "tabs": "Arbeidsområder",
+    "next": {
+      "kicker": "På egen hånd",
+      "title": "Hva den gjør videre, uten at du må be om det.",
+      "text": "Hvert kort viser én ting agentene gjør av seg selv i denne bransjen. Ordene er bransjens; mekanismen er den samme som alle Nessie-team får."
+    },
+    "together": {
+      "kicker": "Fortsatt en kommunikasjonsplattform",
+      "text": "Nessie er først og fremst en chatplattform: kanaler, tråder, direktemeldinger og samtaler. Dere og agentene planlegger i de samme rommene, bestemmer strategi sammen og ser hverandres arbeid. Ingen står utenfor."
+    },
+    "suite": {
+      "title": "Hva dette bygger på",
+      "text": "Delene av Nessie som denne siden bruker, hver forklart på sin egen side."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Et bryggeris salgsproblem er ikke ølet; det er arbeidet bak. Det finnes tusenvis av puber. Hver og en trenger en første melding, en oppfølging, en smaking og en samtale, og folkene som burde stå ved tappeanlegget under smakinger, skriver i stedet e-poster som ingen svarer på.",
+        "Nessies agenter undersøker hver craftølpub i landet, finner ut hvilke som passer, og åpner samtalen slik salgsfolkene dine ville gjort: først en tekstmelding, og deretter en e-post med tilbudet når puben svarer. Hver oppfølging skjer til rett tid. Før et tilbud sendes, sjekker agenten lageret, slik at den aldri lover et fat du ikke lenger har."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Finne puber",
+          "title": "Hver pub i landet, på en liste innen mandag.",
+          "summary": "Agenten leser kataloger, kart og pubenes egne nettsider og sosiale sider, og bygger listen med ølet hver enkelt allerede skjenker.",
+          "stages": [
+            "Du oppgir regionen",
+            "Undersøker pubene",
+            "Vurderer passform",
+            "Inn i CRM-et",
+            "Listen er klar"
+          ]
+        },
+        "outreach": {
+          "label": "Kontakt",
+          "title": "En tekst først, så tilbudet, så oppfølgingen. Aldri glemt.",
+          "summary": "Salgsansvarlig godkjenner strategien én gang. Agenten sender første tekst, og når pubeieren svarer «ja, send den», følger e-posten med tilbudet.",
+          "stages": [
+            "Strategi godkjent",
+            "Sender teksten",
+            "Pubeieren svarer",
+            "Sender tilbudet på e-post",
+            "Oppfølging booket"
+          ]
+        },
+        "stock": {
+          "label": "Lager",
+          "title": "Den tilbyr bare det som står i kjøleromet.",
+          "summary": "Før hvert tilbud leser agenten lageret. IPA-en som var utsolgt forrige uke, står ikke på listen; den nye pale alen som kom i går, står der.",
+          "stages": [
+            "Tilbud forespurt",
+            "Leser lageret",
+            "Bygger tilbudet",
+            "Innenfor reglene dine",
+            "Sendt, riktig"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Bygger listen mens du brygger",
+          "text": "En overvåkning kjører hver uke over regionen du oppga. Nye puber og nye eiere dukker opp på listen, med det de skjenker.",
+          "demo": {
+            "source": "Puber · Yorkshire",
+            "query": "craftølpuber",
+            "found": [
+              "The Grey Horse, Leeds · 8 craft-kraner",
+              "Brewdog-alternativ: Northern Monk Refectory",
+              "The Fox, Harrogate · ny eier"
+            ],
+            "chip": "142 puber på listen · 19 nye denne uken"
+          }
+        },
+        {
+          "title": "Åpner med en tekst, slik dere ble enige om",
+          "text": "Første melding er kort og sendes som tekst. Salgsansvarlig godkjenner batchen i #salg; et svar flytter samtalen over til e-post, der tilbudet ligger.",
+          "demo": {
+            "channel": "salg",
+            "members": "2 personer · 1 agent",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "batch 3 ser bra ut — send tekstene.",
+            "reply": "Sendte 40 tekster. 11 sa ja; tilbudene deres sendes på e-post, og oppfølgingene er booket.",
+            "chip": "11 varme leads overlevert til Priya"
+          }
+        },
+        {
+          "title": "Sjekker lageret før den lover",
+          "text": "Tilbudet puben får, stemmer med kjøleromet. Hvis et øl er i ferd med å ta slutt, bytter agenten det med et du har.",
+          "demo": {
+            "system": "Lager · kjølerom",
+            "ask": "IPA er nede i 4 fat — tilby pale ale i stedet?",
+            "chip": "Tilbud sendt med pale ale · IPA holdt tilbake",
+            "items": [
+              "Pale ale (cask)",
+              "IPA (keg)",
+              "Stout (cask)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Salgsfolkene bestemmer strategien; agentene gjør arbeidet bak",
+        "text": "Strategien — tekst først, hvem som ringes, hva som tilbys — avtales mellom salgsfolkene dine og agentene i #salg, og hver batch sendes først når en person har godkjent den. Når en pub sier ja, overleveres den til salgsansvarlig med hele historikken. Teamet bruker dagen på varme leads og smakinger, ikke på førstemeldinger.",
+        "points": [
+          "En salgsansvarlig godkjenner hver kontaktbatch og hvert tilbud.",
+          "Et varmt svar overleveres til en person med hele tråden.",
+          "Lageret leses i sanntid; en agent lover aldri mer enn det som finnes."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "Et lite sted lever av bookinger. Kontaktskjemaet fylles opp om natten, booking-kalenderen har hull ingen har tid til å fylle, og nyhetsbrevet sendes når noen endelig får tid til det. Turister skriver på japansk, spansk og tysk, og svaret de får, kommer sent eller på feil språk.",
+        "Med Nessie leser stedets agenter hvert skjema og hver e-post, svarer ut fra det du har fortalt dem om rommene dine, holder kalenderen og sender nyhetsbrevet til hver enkelt på språket de skrev på. Når et rom flommer og lørdagen må flyttes, finner agenten alle som er booket, og sier fra før de legger ut på tur."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Bookinger",
+          "title": "Hver henvendelse blir en booking eller et tydelig svar.",
+          "summary": "En japansk familie spør om lørdag ved midnatt. Når du våkner, er de booket og har veibeskrivelsen.",
+          "stages": [
+            "Skjema ved midnatt",
+            "Leser det på japansk",
+            "Sjekker kalenderen",
+            "Innenfor reglene dine",
+            "Booket og bekreftet"
+          ]
+        },
+        "incident": {
+          "label": "En hendelse",
+          "title": "Når lørdagen må flyttes, får alle beskjed før de drar hjemmefra.",
+          "summary": "En melding fra deg: «Pharaoh-rommet er stengt denne helgen.» Agenten finner alle bookingene, lager et forslag til ny booking og sender det når du sier fra.",
+          "stages": [
+            "Du melder fra",
+            "Finner bookingene",
+            "Lager tilbudene",
+            "Du godkjenner",
+            "Alle informert"
+          ]
+        },
+        "newsletter": {
+          "label": "Nyhetsbrev",
+          "title": "Ett nyhetsbrev, skrevet én gang, lest på tolv språk.",
+          "summary": "Du skriver nyheten om det nye rommet. Hver abonnent får den på språket de meldte seg på med, og agenten følger opp med dem som åpnet den.",
+          "stages": [
+            "Du skriver nyheten",
+            "Oversetter per leser",
+            "Du godkjenner",
+            "Sendes til listen",
+            "Følger opp de som åpnet"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Svarer på skjemaet før du er våken",
+          "text": "Hver innsending i kontaktskjemaet leses, besvares ut fra dine egne notater om rommene, og bookes hvis den besøkende ber om et tidspunkt.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "Lør 13:00",
+              "Lør 14:30",
+              "Lør 16:00",
+              "Lør 17:30"
+            ],
+            "chip": "Booket lør 16:00 · bekreftet på japansk"
+          }
+        },
+        {
+          "title": "Gir besøkende som har booket, beskjed om en endring",
+          "text": "En hendelse, en stengning eller en sen åpning: agenten finner hvem som berøres, og sender hver av dem én melding på deres eget språk.",
+          "demo": {
+            "channel": "E-post · 14 bookinger denne lørdagen",
+            "message": "Pharaoh-rommet er stengt på lørdag. Her er to nye tidspunkter, eller full refusjon.",
+            "languages": [
+              "Japansk",
+              "Spansk",
+              "Tysk"
+            ],
+            "chip": "14 sendt · 9 booket om · 2 refundert"
+          }
+        },
+        {
+          "title": "Holder nyhetsbrevet i gang",
+          "text": "Listen vokser fra påmeldingsskjemaet på nettstedet ditt. Agenten lager månedens e-post, du godkjenner den, den sendes, og agenten rapporterer hvem som åpnet den.",
+          "demo": {
+            "when": "Første mandag · 09:00",
+            "chores": [
+              "Lag utkast til månedens nyhetsbrev",
+              "Oversett til 12 språk",
+              "Rapporter hvem som åpnet forrige måned"
+            ],
+            "chip": "Utkast klart for din godkjenning"
+          }
+        }
+      ],
+      "together": {
+        "title": "Fortsatt ditt sted, med din stemme",
+        "text": "Agentene jobber i de samme kanalene som de ansatte dine. Et spørsmål om en gruppe på tjue tas opp i #booking, og personen på vakt svarer på det; agenten gjør resten. Ingenting sendes til besøkende som du ikke har godkjent, og når du retter et svar én gang, kommer det ikke tilbake.",
+        "points": [
+          "Du godkjenner hver melding om en endring i en booking.",
+          "Ansatte og agenter planlegger helgen i én kanal.",
+          "En besøkende som foretrekker en person, får en: agenten overleverer samtalen."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Gjester spør om de samme tingene til alle døgnets tider: kan vi sjekke inn tidlig, finnes det parkering, hvor langt er det til stasjonen, kan dere sende faktura. Resepsjonisten svarer på det de kan, og resten venter til morgenen.",
+        "Nessies agenter har alt du vet om eiendommen, og svarer ut fra det, på gjestens eget språk, på den kanalen gjesten brukte. De tar imot bookingforespørsler, sender ankomstinformasjon og tar opp uvanlige ting med teamet ditt i kanalen der dere allerede jobber."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Forespørsler",
+          "title": "En forespørsel klokken 02 er en booking klokken 02.05.",
+          "summary": "Gjesten skriver på tysk, agenten sjekker ledige rom og prisene dine, og svarer på tysk med bookinglenken.",
+          "stages": [
+            "Gjesten skriver",
+            "Sjekker ledighet",
+            "Oppgir pris",
+            "Innenfor reglene dine",
+            "Booket"
+          ]
+        },
+        "arrival": {
+          "label": "Ankomster",
+          "title": "Hver gjest har det de trenger før de ankommer.",
+          "summary": "Tre dager før ankomst får hver gjest veibeskrivelsen, dørkoden og lokale tips på sitt eget språk, og agenten svarer på svarene.",
+          "stages": [
+            "Tre dager før",
+            "Lager velkomsten",
+            "Oversetter per gjest",
+            "Sender på WhatsApp",
+            "Svarer på svarene"
+          ]
+        },
+        "phone": {
+          "label": "Telefonen",
+          "title": "Telefonen besvares når ingen står i resepsjonen.",
+          "summary": "Agenten tar samtalen, svarer på det den kan ut fra notatene dine, og legger igjen et sammendrag til morgenvakten med det den ikke kunne avgjøre.",
+          "stages": [
+            "Telefonen ringer",
+            "Agenten svarer",
+            "Sjekker notatene dine",
+            "Sammendrag til #resepsjon",
+            "Morgenen følger opp"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Svarer gjesten på deres eget språk",
+          "text": "Gjesten skriver på tysk; agenten svarer på tysk, ut fra din egen beskrivelse av rommene og husreglene.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Sjekker fredagens utsjekkinger…",
+            "checked": "Rom 4 er ledig fra 10:00 på fredag",
+            "agent": "Resepsjon",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Svart på tysk på 2 minutter"
+          }
+        },
+        {
+          "title": "Sender ankomstinformasjonen til alle",
+          "text": "Én velkomstmelding, skrevet én gang av deg, når hver ankommende gjest på sitt eget språk tre dager før de reiser.",
+          "demo": {
+            "channel": "WhatsApp · ankomster denne fredagen",
+            "message": "Rommet ditt er klart fra kl. 15:00. Dørkoden og veibeskrivelsen er under.",
+            "languages": [
+              "Tysk",
+              "Fransk",
+              "Italiensk"
+            ],
+            "chip": "11 sendt · 3 spørsmål besvart"
+          }
+        },
+        {
+          "title": "Tar opp det den ikke kan avgjøre",
+          "text": "En gjest vil ha sen utsjekk på en fullbooket dag. Agenten spør i #resepsjon, og personen på vakt bestemmer med ett trykk.",
+          "demo": {
+            "channel": "resepsjon",
+            "members": "3 personer · 1 agent",
+            "person": "Resepsjonsagent",
+            "agent": "Sam",
+            "ask": "Rom 7 ber om utsjekk kl. 14:00 på søndag — rommet gjøres klart kl. 15:00. Skal vi godkjenne?",
+            "reply": "Ja, godkjenn den. Si at 14:00 er greit.",
+            "chip": "Gjesten fikk beskjed på 1 minutt"
+          }
+        }
+      ],
+      "together": {
+        "title": "Teamet setter reglene; agentene holder dem",
+        "text": "Husreglene, prisene og unntakene er dine. Agentene jobber innenfor dem og spør når noe faller utenfor. Resepsjon, renhold og agentene deler de samme kanalene, så en sen ankomst eller en ødelagt vannvarmer er én tråd alle kan se.",
+        "points": [
+          "Priser og refusjoner endres bare med en persons godkjenning.",
+          "En klage fra en gjest når alltid en person.",
+          "Renhold ser agentens ankomstliste i den samme kanalen."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "En restaurant går på et dusin små beslutninger hver dag som ingen har tid til under servering: leverandørbestillingen, bordet som ble dobbeltbooket, anmeldelsen som trenger svar, stamgjestene som bør høre om fredagens spesial.",
+        "Nessies agenter logger seg inn i lagersystemet, bookingboken og de sosiale kontoene dine. De holder øye med lageret og ser at burgerbiffer, skalldyr og noen grønnsaker går tomme før lørdag. På onsdag spør de: «Vil du at jeg legger inn bestillingen, slik at vi ikke er tomme i helgen?» Du sier ja, og det er gjort."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Lager",
+          "title": "Bestillingen går inn onsdag, ikke lørdag morgen.",
+          "summary": "Agenten leser lagersystemet hver dag. Når den ser at helgen blir knapp, lager den et utkast til leverandørbestillingen og spør deg én gang.",
+          "stages": [
+            "Leser lageret",
+            "Ser mangelen",
+            "Lager bestillingsutkast",
+            "Du godkjenner",
+            "Levert fredag"
+          ]
+        },
+        "reviews": {
+          "label": "Anmeldelser",
+          "title": "Hver anmeldelse besvart, i din tone.",
+          "summary": "En anmeldelse dukker opp på Google eller Instagram. Agenten svarer slik du har lært den; en klage venter på en person.",
+          "stages": [
+            "Anmeldelse publisert",
+            "Leser bookingen",
+            "Lager svaret",
+            "Innenfor reglene dine",
+            "Besvart"
+          ]
+        },
+        "regulars": {
+          "label": "Stamgjester",
+          "title": "Stamgjestene dine hører om fredagens spesial på tekst.",
+          "summary": "Kokken skriver spesialen i #kjøkken. Agenten gjør den om til en WhatsApp- eller tekstmelding til stamgjestene som har sagt at de vil høre om den, og booker svarene inn.",
+          "stages": [
+            "Kokken legger ut spesialen",
+            "Lager meldingen",
+            "Du godkjenner",
+            "Sendt til stamgjestene",
+            "Svar booket inn"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Holder øye med lageret for deg",
+          "text": "Logget inn i lagersystemet ditt ser agenten hva som er i ferd med å ta slutt, og hva helgens bookinger vil trenge.",
+          "demo": {
+            "system": "Lager · kjøkken",
+            "ask": "Vil du at jeg legger inn bestillingen på onsdag, slik at vi ikke er tomme i helgen?",
+            "chip": "Bestilling godkjent · levering fredag kl. 07:00",
+            "items": [
+              "Burgerbiffer",
+              "Skalldyr",
+              "Grønnsaker"
+            ]
+          }
+        },
+        {
+          "title": "Svarer på en anmeldelse slik du ville gjort",
+          "text": "Agenten har lest de tidligere svarene dine og bookingen anmeldelsen gjelder. Et takk går rett ut; en klage lages som utkast til deg.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "Fredagens spesial: villsoppatagliatelle. Book bord via lenken.",
+            "person": "Marta Ruiz",
+            "comment": "Er den vegetarisk? Kommer med søsteren min på fredag!",
+            "reply": "Det er den — og vi har et bord for to kl. 19:30 hvis det passer. Skal jeg holde det av?",
+            "chip": "Svart på 3 minutter · bord holdt av"
+          }
+        },
+        {
+          "title": "Tar imot bookingen fra en tekst",
+          "text": "En stamgjest sender tekst til restaurantens nummer. Agenten sjekker boken, tilbyr de ledige bordene og bekrefter det de velger.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Bord for 6 på lørdag kveld?",
+            "slots": [
+              "Lør 18:00",
+              "Lør 18:30",
+              "Lør 20:00",
+              "Lør 21:00"
+            ],
+            "chip": "Booket lør 20:00 · bekreftet på tekst"
+          }
+        }
+      ],
+      "together": {
+        "title": "Kjøkkenet, salen og agentene i ett rom",
+        "text": "Kokken, sjefen og agentene deler de samme kanalene. Spesialen legges ut i #kjøkken av en person; agenten gjør den om til teksten til stamgjestene. En leverandørbestilling venter på eierens ja. Hvis agenten svarer feil én gang, sier du fra, og det skjer ikke igjen.",
+        "points": [
+          "Eieren godkjenner hver leverandørbestilling og hver refusjon.",
+          "En klage besvares aldri av en agent alene.",
+          "De ansatte ser hva agenten sendte og til hvem, i samme tråd."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "Et regnskapskontors tid forsvinner på jakt etter papirer: kontoutskriftene som ikke har kommet, kvitteringene en klient stadig glemmer, mva-oppgaven som forfaller om ni dager og fortsatt ikke har tall. Partneren som burde gi råd, skriver purre-e-poster.",
+        "Nessies agenter kjenner hver klients frister og hva som mangler for hver enkelt. De purrer høflig, i din tone, på kanalen klienten svarer på, og sier fra hvilke klienter som fortsatt henger etter. En ny klient settes opp av agenten: oppdragsbrevet, spørreskjemaet, tilgangen til regnskapssystemet. Dine folk gir rådene."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Purring",
+          "title": "Manglende dokumenter purres hver uke, i din tone.",
+          "summary": "Agenten vet hva som mangler for hver klient og ber om det. Når det kommer, arkiverer den det og krysser det av. Du ser hvem som fortsatt henger etter.",
+          "stages": [
+            "Mandagskontroll",
+            "Finner det som mangler",
+            "Purrer hver klient",
+            "Arkiverer det som kommer",
+            "Du ser hvem som henger etter"
+          ]
+        },
+        "deadlines": {
+          "label": "Frister",
+          "title": "Hver innlevering står på tavlen med dato.",
+          "summary": "Mva, regnskapsår og årsregnskap: agenten holder dem på tavlen, flytter dem etter hvert som arbeidet gjøres, og varsler deg to uker før.",
+          "stages": [
+            "Frist satt",
+            "Følger arbeidet",
+            "Varsler to uker før",
+            "Partner gjennomgår",
+            "Levert"
+          ]
+        },
+        "onboarding": {
+          "label": "Nye klienter",
+          "title": "En ny klient er satt opp før det første møtet.",
+          "summary": "Oppdragsbrev sendt, spørreskjema besvart, tilgang til regnskapssystemet bedt om: agenten gjør oppsettet og forteller deg hva den lærte.",
+          "stages": [
+            "Klienten melder seg",
+            "Sender brevet",
+            "Samler svarene",
+            "Partner bekrefter",
+            "Klar til å gi råd"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Purrer på det som mangler",
+          "text": "Hver mandag skriver agenten til klientene som fortsatt skylder dokumenter, i din tone, og rapporterer hvem som henger etter.",
+          "demo": {
+            "when": "Hver mandag · 08:00",
+            "chores": [
+              "Purr 9 klienter på kontoutskrifter",
+              "Arkiver 4 som kom inn",
+              "Rapporter hvem som fortsatt henger etter"
+            ],
+            "chip": "3 klienter henger fortsatt etter · partner varslet"
+          }
+        },
+        {
+          "title": "Svarer på de kvartalsvise spørsmålene",
+          "text": "«Kan jeg kreve dette?» «Når forfaller mva?» Agenten svarer ut fra din egen veiledning. Alt som er rådgivning, venter på en revisor.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Når forfaller mva-oppgaven vår, og hva trenger dere fra meg?",
+            "working": "Sjekker Toms frister og dokumentlisten…",
+            "checked": "Forfall 7. februar · 2 kontoutskrifter mangler",
+            "agent": "Ashdown",
+            "subject": "Mva-oppgave",
+            "reply": "Forfall 7. februar. Vi trenger fortsatt kontoutskriftene for oktober og november.",
+            "chip": "Svart på 1 minutt · ingen råd gitt"
+          }
+        },
+        {
+          "title": "Holder tavlen sann",
+          "text": "Hver frist er et kort. Agenten flytter det etter hvert som arbeidet gjøres, og ber partneren gjennomgå det før innlevering.",
+          "demo": {
+            "ask": "Lever mva-oppgaven for Barker Ltd · 4 120 £ til betaling",
+            "chip": "Gjennomgått og levert av Priya"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agentene purrer; revisorene gir råd",
+        "text": "Kontoret og agentene deler en kanal per klient. Agenten står for purringen, innleveringen og oppsettet; en partner gjennomgår hver innlevering og gir alle råd. Agenten gir aldri råd, og når den er usikker, spør den i kanalen.",
+        "points": [
+          "En partner gjennomgår hver innlevering før den sendes.",
+          "Råd kommer fra en person; agenten svarer bare på fakta fra din veiledning.",
+          "Klienter kan alltid nå sin revisor, ikke bare agenten."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "En liten veldedig organisasjon har én person som gjør innsamling, kommunikasjon og frivillighetsplanen, vanligvis samtidig. Stiftelsesmidler blir ikke søkt om fordi ingen så dem; givere takkes for sent; frivillige får vite om lørdagen på fredag kveld.",
+        "Nessies agenter finner over natten de tilskuddene du kan få, og lager utkast til søknadene av din egen årsrapport, dine retningslinjer og tidligere søknader. Fem er klare til din godkjenning om morgenen, og agenten tilbyr å se på nytt hver andre uke. Hver gave får en takkemelding i din stemme, og de frivillige hører om lørdagen på mandag."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Tilskudd",
+          "title": "Hvert tilskudd du kvalifiserer til, funnet og utformet.",
+          "summary": "Stiftelser, kommuner, lotterimidler: agenten leser kriteriene mot det dere gjør, og lager utkast til de som passer, av dine egne dokumenter.",
+          "stages": [
+            "Søker over natten",
+            "Sjekker kriteriene",
+            "Lager utkast fra dokumentene",
+            "Du godkjenner",
+            "Sendt inn"
+          ]
+        },
+        "donors": {
+          "label": "Givere",
+          "title": "Hver giver takket samme dag.",
+          "summary": "En gave kommer inn; agenten skriver takkemeldingen slik lederen din ville gjort, legger giveren på riktig liste og noterer hva de bryr seg om.",
+          "stages": [
+            "Gaven kommer",
+            "Lager takkemeldingen",
+            "Innenfor reglene dine",
+            "Legges inn i CRM-et",
+            "Takket"
+          ]
+        },
+        "volunteers": {
+          "label": "Frivillige",
+          "title": "Lørdagen organiseres på mandag.",
+          "summary": "Agenten spør hvem som kan stille, fyller vaktlisten, sender detaljene på WhatsApp på hver frivillig sitt språk, og sier fra til koordinatoren hvem som mangler.",
+          "stages": [
+            "Arrangement på tavlen",
+            "Spør hvem som kan komme",
+            "Fyller vaktlisten",
+            "Koordinator sjekker",
+            "Alle er orientert"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Finner tilskuddene over natten",
+          "text": "Spør én gang. Agenten søker, sjekker kriteriene mot din organisasjon og kommer tilbake med de du kan vinne.",
+          "demo": {
+            "source": "Tilskuddsgivere · Storbritannia",
+            "query": "ungdomsidrett, under 25 000 £",
+            "found": [
+              "Sport England · små tilskudd, 3 uker",
+              "Community Fund · Awards for All (tilskudd til alle)",
+              "County foundation · ungdomsprogram"
+            ],
+            "chip": "5 søknader utarbeidet til godkjenning"
+          }
+        },
+        {
+          "title": "Venter på din godkjenning før innsending",
+          "text": "Hver søknad lages av dine egne dokumenter og venter på at ansvarlig person leser den og trykker Godkjenn.",
+          "demo": {
+            "ask": "Send inn Sport England, lite tilskudd · 9 800 £",
+            "chip": "Godkjent av Hana · sendt inn"
+          }
+        },
+        {
+          "title": "Orienterer de frivillige",
+          "text": "Én melding om lørdagen når hver frivillig på vaktlisten, på sitt eget språk, på WhatsApp.",
+          "demo": {
+            "channel": "WhatsApp · lørdagens 18 frivillige",
+            "message": "Lørdag: møt ved paviljongen kl. 09:00. Refleksvester og hansker er gitt; ta med vann.",
+            "languages": [
+              "Engelsk",
+              "Urdu",
+              "Polsk"
+            ],
+            "chip": "18 sendt · 16 bekreftet · 2 purret"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agentene søker; dine folk bestemmer hva som skal søkes om",
+        "text": "Lederen, innsamleren og agentene jobber i de samme kanalene. Agenten henter tilskuddene og utkastene; folkene bestemmer hvilke som sendes inn, og hva organisasjonen lover. Relasjonene til giverne forblir hos mennesker; agenten sørger for at ingen blir glemt.",
+        "points": [
+          "En person godkjenner hver søknad og hver melding til givere.",
+          "Agenten forklarer hvorfor et tilskudd passer, og lærer av det du sier nei til.",
+          "Frivillige og givere kan alltid nå en person."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Alle som driver med timebestillinger, kjenner prisen av en stille telefon: bookingen som gikk til salongen rett over gata fordi ingen tok telefonen, timen som sto tom fordi avbestillingen kom klokken åtte om morgenen.",
+        "Nessies agenter svarer på telefonen, chatten på nettstedet, WhatsApp og e-post. De booker inn i timeboken din, sender påminnelsen to dager før, og når noen avbestiller, tilbyr de timen til ventelisten før resepsjonisten har tatt av seg jakken. Spørsmålene du svarer på tjue ganger om dagen, besvares ut fra dine egne notater."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Bookinger",
+          "title": "Booket på den kanalen de brukte.",
+          "summary": "En tekst, en telefonsamtale, en melding på Instagram: agenten leser timeboken, tilbyr tidene og bekrefter den de velger.",
+          "stages": [
+            "Klienten skriver eller ringer",
+            "Leser timeboken",
+            "Tilbyr ledige tider",
+            "Innenfor reglene dine",
+            "Booket og påminnet"
+          ]
+        },
+        "cancellation": {
+          "label": "Avbestillinger",
+          "title": "En avbestilt time fylles igjen før den koster deg noe.",
+          "summary": "Timen kl. 10:00 avbestilles kl. 08:10. Kl. 08:20 har agenten tilbudt den til de tre som venter, og den første som sier ja, får den.",
+          "stages": [
+            "Avbestilling kl. 08:10",
+            "Leser ventelisten",
+            "Tilbyr timen",
+            "Første ja vinner",
+            "Timeboken full igjen"
+          ]
+        },
+        "questions": {
+          "label": "Spørsmål",
+          "title": "De tjue daglige spørsmålene, besvart fra notatene dine.",
+          "summary": "Parkering, priser, hva man skal ta med, hvor lang tid det tar: agenten svarer ut fra det du skrev én gang. Alt medisinsk eller uvanlig går til en person.",
+          "stages": [
+            "Spørsmålet kommer",
+            "Sjekker notatene dine",
+            "Svarer enkelt",
+            "Uvanlig → en person",
+            "Besvart"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Booker fra en tekst",
+          "text": "Klienten sender tekst til salongens nummer. Agenten leser timeboken og tilbyr de ledige tidene; bookingen og påminnelsen settes opp samtidig.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Er det mulig med klipp og farge på torsdag ettermiddag?",
+            "slots": [
+              "Tor 13:00",
+              "Tor 14:30",
+              "Tor 16:00",
+              "Fre 10:00"
+            ],
+            "chip": "Booket tor 16:00 med Leah · påminnelse tir"
+          }
+        },
+        {
+          "title": "Fyller en avbestilling",
+          "text": "Timen tilbys til ventelisten i det øyeblikket den blir ledig, og hver person får melding på sitt eget språk.",
+          "demo": {
+            "channel": "Tekst · venteliste, 3 personer",
+            "message": "En time kl. 10:00 har nettopp blitt ledig i dag. Den første som svarer, får den.",
+            "languages": [
+              "Engelsk",
+              "Rumensk",
+              "Spansk"
+            ],
+            "chip": "Fylt på 6 minutter"
+          }
+        },
+        {
+          "title": "Sender påminnelser hver dag",
+          "text": "To dager før får hver time en påminnelse. Svar som trenger en endring, bookes om; resten bekreftes i timeboken.",
+          "demo": {
+            "when": "Hver dag · 09:00",
+            "chores": [
+              "Påminn torsdagens 14 klienter",
+              "Book om 2 som svarte",
+              "Bekreft resten i timeboken"
+            ],
+            "chip": "Ferdig · 1 risiko for uteblivelse flagget"
+          }
+        }
+      ],
+      "together": {
+        "title": "Resepsjonen din, med det kjedelige arbeidet tatt bort",
+        "text": "Resepsjonisten og agentene jobber i samme kanal. Agenten booker og minner; resepsjonisten tar seg av klienten som vil snakke, og sier fra til agenten én gang når noe bør gjøres annerledes. Alt medisinsk, personlig eller uvanlig hører til en person.",
+        "points": [
+          "Priser og avbestillingsgebyrer endres bare når du sier det.",
+          "Alt medisinsk eller personlig overleveres alltid til en person.",
+          "De ansatte ser hver booking agenten har laget, i timeboken og i kanalen."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Et konsulents fakturerbare time er den som brukes med en kandidat som passer til en stilling, eller med en klient som snart skal ansette. Resten av dagen går til søk, første intervjuer, kalenderpingpong og oppfølgingen som ikke ble gjort.",
+        "Nessies agenter søker i jobbportalene og i din egen database for hver stilling, sender første melding, stiller screeningspørsmålene konsulenten skrev, og booker intervjuet inn i begge kalendere. Hver kandidat og klient får oppfølgingen i tide. Konsulenten ser en kortliste, ikke en bunke."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Søk",
+          "title": "En kortliste for hver stilling innen morgenen.",
+          "summary": "Agenten søker i portalene og databasen din over natten, vurderer hver kandidat mot oppdraget, og konsulenten starter dagen med ti navn.",
+          "stages": [
+            "Stilling åpnet",
+            "Søker over natten",
+            "Vurderer passform",
+            "Konsulenten velger",
+            "Kortliste på 10"
+          ]
+        },
+        "screening": {
+          "label": "Screening",
+          "title": "Første intervju går av seg selv, med dine spørsmål.",
+          "summary": "Agenten skriver til hver kandidat, stiller konsulentens spørsmål og noterer svarene i kandidatprofilen. Lønn, oppsigelsestid og arbeidstillatelse: unnagjort før samtalen.",
+          "stages": [
+            "Skriver til kandidaten",
+            "Stiller dine spørsmål",
+            "Noterer svarene",
+            "Innenfor reglene dine",
+            "Klar for samtale"
+          ]
+        },
+        "interviews": {
+          "label": "Intervjuer",
+          "title": "Intervjuer booket uten kalenderpingpong.",
+          "summary": "Agenten finner et tidspunkt som passer klient og kandidat, sender invitasjonene og forberedelsesnotatene, og purrer på tilbakemeldingen etterpå.",
+          "stages": [
+            "Klienten sier ja",
+            "Finner et tidspunkt",
+            "Sender invitasjoner",
+            "Purrer på tilbakemelding",
+            "Tilbudsfase"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Søker over natten",
+          "text": "Jobbportalene og din egen database leses hver natt for hver åpen stilling. Det som passer, vurderes og venter på deg om morgenen.",
+          "demo": {
+            "source": "Portaler + database · 6 åpne stillinger",
+            "query": "Senior QS, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 år, oppsigelse 4 uker",
+              "M. Lindqvist · senior QS, kontrakt",
+              "A. Byrne · QS, flytter til Manchester"
+            ],
+            "chip": "10 på kortlisten til Dan"
+          }
+        },
+        {
+          "title": "Kjører første screening",
+          "text": "Dine spørsmål, stilt av agenten og besvart i kandidatens profil før konsulenten tar telefonen.",
+          "demo": {
+            "agents": [
+              "Søk",
+              "Screening",
+              "Booking"
+            ],
+            "chip": "Screenet og booket · én tråd per kandidat"
+          }
+        },
+        {
+          "title": "Booker intervjuet",
+          "text": "Agenten finner tidspunktet begge parter kan, og sender invitasjonene, adressen og forberedelsesnotatene.",
+          "demo": {
+            "from": "Ansettelsesleder, Fairbank",
+            "ask": "Kan vi se J. Okafor denne uken?",
+            "slots": [
+              "Tir 10:00",
+              "Ons 14:00",
+              "Tor 11:00",
+              "Fre 09:30"
+            ],
+            "chip": "Booket tor 11:00 · begge parter invitert"
+          }
+        }
+      ],
+      "together": {
+        "title": "Konsulentene plasserer; agentene holder prosessen i gang",
+        "text": "Kontoret og agentene deler én kanal per stilling. Agenten tar med kortlisten og begrunnelsene; konsulenten velger hvem som skal ringes, og sier til agenten hva den skal se etter neste gang. Tilbud, satser og alt en klient ville reagert på, lages av folk.",
+        "points": [
+          "En konsulent godkjenner hver kortliste og hver melding til klient.",
+          "Agenten lærer kontorets regler én gang og holder dem.",
+          "Kandidater og klienter kan alltid nå konsulenten, ikke bare agenten."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Arbeidet et arkitektkontor vil ha, legges ut et sted hver dag: en kommunes innkjøpsportal, et boligselskaps anbudsliste, en stor bedrifts pressemelding om en ny tomt. Ingen i et kontor på åtte har tid til å lese alle, så kontoret hører om oppdraget når en konkurrent vinner det.",
+        "Fortell researchagenten hva den skal følge med på – for eksempel alle kommuner i Storbritannia og de 500 største selskapene – så bygger den listen selv: den finner hver kommune og innkjøpsportalen dens, kartlegger dem etter region og sjekker dem etter planen du setter. Den leser selskapenes kunngjøringer etter alt som vil trenge en arkitekt. Når noe passer, leser agenten oppdraget, sjekker det mot porteføljen din og lager et utkast til interessemelding. Når du kommer, ligger fire forslag klare. Du leser dem og godkjenner de som er verdt å by på."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Anbud",
+          "title": "Hver kommuneportal du ba om, lest hver natt.",
+          "summary": "Be om alle kommuner i landet, så finner agenten dem alle, kartlegger portalen til hver enkelt, leser dem over natten og beholder dem som passer kontoret.",
+          "stages": [
+            "Følger hver kommune",
+            "Leser oppdraget",
+            "Sjekker passformen",
+            "Lager anbudet",
+            "På skrivebordet kl. 08"
+          ]
+        },
+        "companies": {
+          "label": "Store kunder",
+          "title": "Når et stort selskap planlegger et bygg, hører du det først.",
+          "summary": "Et nytt hovedkontor, en fabrikkutvidelse, en kjede med butikker: agenten leser kunngjøringene og reguleringssøknadene og lager en første henvendelse.",
+          "stages": [
+            "Selskapet kunngjør",
+            "Leser planene",
+            "Lager henvendelsen",
+            "Du godkjenner",
+            "Møte booket"
+          ]
+        },
+        "bid": {
+          "label": "Anbudet",
+          "title": "Forslaget lages av ditt eget tidligere arbeid.",
+          "summary": "Agenten skriver fra porteføljen din, honorarskalaene dine og dokumentene dine. Arkitektene dine redigerer den faglige tenkningen; agenten tar seg av skjemaene, fristene og innsendingen.",
+          "stages": [
+            "Du velger anbudet",
+            "Lager utkast fra dokumentene",
+            "Arkitektene redigerer",
+            "Partner godkjenner",
+            "Levert i tide"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Leser portalene over natten",
+          "text": "Hver kommune på listen den bygde til deg, etter planen du setter. Det den finner, vurderes mot porteføljen din før du ser det.",
+          "demo": {
+            "source": "Kommuneportaler · 317 fulgt",
+            "query": "arkitekttjenester",
+            "found": [
+              "Leeds CC · utvidelse av barneskole",
+              "Bristol CC · renovering av bibliotek",
+              "Kent CC · rammeavtale for 40 boliger"
+            ],
+            "chip": "4 forslag laget til kl. 08:00"
+          }
+        },
+        {
+          "title": "Har tilbudene klare til ditt ja",
+          "text": "Hvert utkast venter på en partner. Du leser det over kaffen og godkjenner det, sender det tilbake med notater, eller legger det bort.",
+          "demo": {
+            "ask": "Lever anbudet: renovering av bibliotek i Bristol, honorar 48 000 £",
+            "chip": "Godkjent av Marek · levert 09:12"
+          }
+        },
+        {
+          "title": "Går aldri glipp av en frist",
+          "text": "Hvert aktive anbud står på tavlen med fristen. Agenten purrer på dokumentene den fortsatt trenger fra teamet ditt, i kanalen.",
+          "demo": {
+            "when": "Hver morgen · 07:30",
+            "chores": [
+              "Bristol: 6 dager igjen, 2 dokumenter mangler",
+              "Kent-rammeavtalen: spørsmål besvart",
+              "Leeds: levert, venter på resultat"
+            ],
+            "chip": "Tavlen oppdatert · 2 personer varslet"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agentene finner arbeidet; arkitektene bestemmer hva som skal forfølges",
+        "text": "Hvilke anbud som skal sendes inn, er en samtale mellom partnerne og agentene, i en kanal, hver morgen. Agenten tar med kortlisten og begrunnelsene; partnerne velger. Den faglige tenkningen ligger hos arkitektene; skjemaer, frister og purringer går til agentene.",
+        "points": [
+          "En partner godkjenner hvert anbud før det sendes.",
+          "Arkitekter redigerer forslaget i samme tråd som agenten laget det i.",
+          "Agenten forklarer hvorfor den satte et anbud på listen, og lærer av det du dropper."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Et byggefirma taper arbeid to steder: anbudene det aldri så, og tilbudene som gikk ut en uke for sent fordi kalkulanten var på byggeplassen. Så mister det goodwill når kunden må ringe for å spørre hvorfor gipseren ikke kom.",
+        "Fortell Nessies agenter hvilke anbudsportaler og boligselskaper de skal følge med på i områdene dere jobber i; de leser hver henvendelse som kommer til firmaets innboks, og lager tilbudet fra din egen prisbok. Underveis gjør de om byggelederens melding i kanalen til oppdateringen kunden får på tekst, og bestiller materialene før lastebilen må vente."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Anbud",
+          "title": "Hver offentlige jobb i ditt område, funnet samme dag den legges ut.",
+          "summary": "Kommuner, boligselskaper og skoler legger ut arbeidet sitt. Agenten leser alt og beholder jobbene firmaet ditt kan utføre.",
+          "stages": [
+            "Følger portalene",
+            "Leser jobben",
+            "Sjekker kapasitet",
+            "Lager anbudet",
+            "Du bestemmer"
+          ]
+        },
+        "quotes": {
+          "label": "Tilbud",
+          "title": "Tilbudet lages fra prisboken din samme dag.",
+          "summary": "En huseier sender e-post om en tilbygg. Agenten stiller spørsmålene du alltid stiller, lager tilbudet fra prisene dine, og kalkulanten din sjekker det.",
+          "stages": [
+            "Henvendelse kommer",
+            "Stiller spørsmålene dine",
+            "Lager fra prisboken",
+            "Kalkulant godkjenner",
+            "Tilbud sendt"
+          ]
+        },
+        "site": {
+          "label": "På byggeplass",
+          "title": "Kunden hører det før de må spørre.",
+          "summary": "Byggelederen skriver «gipseren flyttet til torsdag» i jobbkanalen. Agenten sier fra til kunden på tekst og bestiller leveransen på nytt.",
+          "stages": [
+            "Byggelederen skriver",
+            "Sier fra til kunden",
+            "Flytter leveransen",
+            "Innenfor reglene dine",
+            "Ingen purrer"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Finner anbudene du kan vinne",
+          "text": "Agenten leser hver portal i området ditt og dropper det du ikke kan gjøre: for langt unna, for stort, feil fag.",
+          "demo": {
+            "source": "Anbud · innen 65 km",
+            "query": "byggearbeid",
+            "found": [
+              "Boligselskap · 12 kjøkkenrenoveringer",
+              "Lokalt råd · tak på samfunnshus",
+              "Skolestiftelse · klasserombygg"
+            ],
+            "chip": "3 passer · anbud utarbeidet til sjefen"
+          }
+        },
+        {
+          "title": "Holder kunden oppdatert",
+          "text": "En linje fra byggelederen blir én tekst til kunden, i firmaets stemme, med den nye datoen.",
+          "demo": {
+            "channel": "jobb-17-oakfield",
+            "members": "4 personer · 1 agent",
+            "person": "Gary Holt",
+            "agent": "Kontor",
+            "ask": "Gipseren er torsdag nå, ikke tirsdag — skal jeg si det til kunden?",
+            "reply": "Sa fra til fru Patel på tekst. Hun er fornøyd med torsdag. Gipsplateleveransen er flyttet til onsdag.",
+            "chip": "Kunden fikk beskjed · leveransen flyttet"
+          }
+        },
+        {
+          "title": "Bestiller før lastebilen venter",
+          "text": "Logget inn i byggevarehuskontoen din ser den hva neste fase trenger, og spør deg før den bestiller.",
+          "demo": {
+            "system": "Byggevarehus · Oakfield-jobben",
+            "ask": "Gipsplater går tom før torsdag — bestille 40 plater til onsdag?",
+            "chip": "Bestilling godkjent av Gary · onsdag kl. 07:00",
+            "items": [
+              "Gipsplater",
+              "Isolasjon",
+              "Festemidler"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Byggeplassen driver jobben; agentene driver papirarbeidet",
+        "text": "Byggelederen, kalkulanten og agentene deler én kanal per jobb. Et tilbud sendes bare når kalkulanten godkjenner det; et anbud bare når sjefen sier ja. Agenten lærer prisene og reglene dine én gang og holder dem.",
+        "points": [
+          "Kalkulanten godkjenner hvert tilbud; sjefen godkjenner hvert anbud.",
+          "Oppdateringer til kunden kommer fra det byggelederen faktisk skrev.",
+          "Materialer bestilles med en persons ja, fra din egen byggevarehuskonto."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "En eiendomsmeglers dag består av henvendelser: portalen sender førti, telefonen ringer, hver ønsker en visning, og hver visning trenger en oppfølging. Meglerne som burde være i salg, bruker ettermiddagen på å flytte rundt på torsdagen.",
+        "Nessies agenter svarer på hver henvendelse ut fra annonsen og notatene dine, booker visningen i kalenderen, sender påminnelsen, og følger opp etterpå med spørsmålet du selv ville stilt. Selgeren får den ukentlige oppdateringen uten at noen må skrive den. Dine meglere snakker med kjøperne som er klare."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Henvendelser",
+          "title": "Førti henvendelser fra portalen besvart før kontoret åpner.",
+          "summary": "Hver enkelt får et svar fra annonsen og et valg av visningstidspunkter. De som booker, står i kalenderen før kl. 09.",
+          "stages": [
+            "Henvendelse fra portalen",
+            "Leser annonsen",
+            "Tilbyr visningstider",
+            "Innenfor reglene dine",
+            "Visning booket"
+          ]
+        },
+        "followup": {
+          "label": "Oppfølging",
+          "title": "Hver visning får en oppfølging dagen etter.",
+          "summary": "Agenten spør hva de syntes, logger svaret i kjøperens profil, og sier fra til megleren hvilke kjøpere som er varme.",
+          "stages": [
+            "Visningen skjer",
+            "Spør dagen etter",
+            "Logger svaret",
+            "Varme til deg",
+            "Bud gitt"
+          ]
+        },
+        "vendors": {
+          "label": "Selgere",
+          "title": "Fredagsoppdateringen til selgeren skriver seg selv.",
+          "summary": "Visninger, tilbakemeldinger, portalvisninger: agenten lager den ukentlige e-posten til hver selger ut fra det som skjedde. Megleren godkjenner den med ett trykk.",
+          "stages": [
+            "Fredag kl. 16:00",
+            "Samler uken",
+            "Lager utkast per selger",
+            "Du godkjenner",
+            "Selgerne oppdatert"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Booker visningen fra henvendelsen",
+          "text": "Kjøperen skriver gjennom portalen kl. 23:40. Agenten svarer ut fra annonsen og tilbyr tidene megleren din har satt av.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Er 14 Elm Road fortsatt ledig? Kan vi se den denne uken?",
+            "slots": [
+              "Ons 17:30",
+              "Tor 12:00",
+              "Tor 18:00",
+              "Lør 10:30"
+            ],
+            "chip": "Booket tor 18:00 · påminnelse satt"
+          }
+        },
+        {
+          "title": "Følger opp morgenen etter",
+          "text": "En tekst dagen etter, i byråets stemme. Svaret havner i kjøperens profil, og megleren ser hvem som er varme.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Vi elsket den. Ville de tatt 5 000 £ under prisantydningen?",
+            "working": "Logger tilbakemeldingen og sjekker selgerens notater…",
+            "checked": "Kjøper merket varm · megler varslet",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Hyggelig å høre. Jo ringer deg i dag om et bud.",
+            "chip": "Overlevert til Jo med hele tråden"
+          }
+        },
+        {
+          "title": "Skriver oppdateringen til selgeren",
+          "text": "Hver fredag hører hver selger hva som skjedde: visninger, tilbakemeldinger og interesse på portalen. Utkastet venter på at megleren godkjenner det.",
+          "demo": {
+            "when": "Hver fredag · 16:00",
+            "chores": [
+              "14 Elm Road: 3 visninger, 1 varm",
+              "7 Mill Lane: prisgjennomgang foreslått",
+              "Leilighet 2, The Maltings: bud venter"
+            ],
+            "chip": "18 oppdateringer til selgere klare for godkjenning"
+          }
+        }
+      ],
+      "together": {
+        "title": "Meglerne lukker salg; agentene holder kalenderen",
+        "text": "Teamet og agentene deler én kanal per eiendom. Agenten booker, minner og følger opp; megleren tar samtalen når en kjøper er klar. Bud, prisendringer og alt en selger ville reagert på, sendes bare når en person sier det.",
+        "points": [
+          "En megler godkjenner hver oppdatering til selgere og hver prissamtale.",
+          "En varm kjøper overleveres til en person med hele historikken.",
+          "Utleiere og selgere kan alltid be om en person, og få en."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "En butikks beste kunder er de som allerede handler. De vil vite når den nye sesongen kommer, når størrelsen deres er tilbake, når det de spurte om, er inne. Å si fra til dem tar en person en dag i uken, så det skjer ikke.",
+        "Nessies agenter er logget inn i lagersystemet og CRM-et ditt. Når leveransen kommer, sier de fra til kundene som spurte, på WhatsApp, tekst eller e-post, på kundens eget språk. De svarer på «hvor er bestillingen min» fra ordresystemet, kjører den månedlige kampanjen teamet ditt godkjenner, og svarer på kommentarer under innleggene dine i din stemme."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Nye varer",
+          "title": "Leveransen kommer, og de rette kundene hører det.",
+          "summary": "Førti personer spurte om vinterjakken. Når den er i hyllen, går førti meldinger ut, hver på kundens språk, og hver godkjent av deg først.",
+          "stages": [
+            "Leveranse registrert",
+            "Finner hvem som spurte",
+            "Lager meldingen",
+            "Du godkjenner",
+            "Kundene er informert"
+          ]
+        },
+        "support": {
+          "label": "Kundestøtte",
+          "title": "«Hvor er bestillingen min?» besvart ut fra bestillingen selv.",
+          "summary": "Agenten leser bestillingen, sporingen fra kurerfirmaet og returreglene dine, og svarer. En refusjon venter på en person.",
+          "stages": [
+            "Kunden skriver",
+            "Leser bestillingen",
+            "Sjekker reglene dine",
+            "Innenfor reglene dine",
+            "Besvart"
+          ]
+        },
+        "campaign": {
+          "label": "Kampanjer",
+          "title": "Den månedlige kampanjen er laget på forhånd, ikke fryktet.",
+          "summary": "Agenten lager utkast til e-posten og innleggene ut fra hva som er nytt og hva som solgte. Teamet redigerer og godkjenner; agenten sender og rapporterer.",
+          "stages": [
+            "Måneden starter",
+            "Lager e-post og innlegg",
+            "Teamet redigerer",
+            "Du godkjenner",
+            "Sendt og målt"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Forteller stamgjestene hva som er inne",
+          "text": "Én melding om leveransen, sendt til kundene som ønsket den, hver på sitt eget språk, på kanalen de foretrekker.",
+          "demo": {
+            "channel": "WhatsApp · 40 kunder som spurte",
+            "message": "Ullfrakken er tilbake i alle størrelser. Vil du at vi skal holde en til deg?",
+            "languages": [
+              "Engelsk",
+              "Polsk",
+              "Portugisisk"
+            ],
+            "chip": "40 sendt · 12 holdt av · 9 solgt"
+          }
+        },
+        {
+          "title": "Svarer på kundehenvendelser ut fra bestillingen",
+          "text": "Den leser bestillingen og sporingen og forteller kunden hva den ser. En refusjon lages som utkast og venter på ditt ja.",
+          "demo": {
+            "ask": "Refusjon 64,00 € til bestilling #2210 (returnert, mottatt)",
+            "chip": "Godkjent av Nina · refusjon sendt"
+          }
+        },
+        {
+          "title": "Holder den sosiale kontoen levende",
+          "text": "Den legger ut det du har godkjent, og svarer på kommentarene under, slik du har lært den.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "Ullfrakkene er tilbake. Alle størrelser, i butikken og på nett.",
+            "person": "Ola Nowak",
+            "comment": "Har dere den i grønn, størrelse 12?",
+            "reply": "Ja — to igjen i grønn, størrelse 12. Vil du at vi skal holde en til deg til lørdag?",
+            "chip": "Svart på 4 minutter · én holdt av"
+          }
+        }
+      ],
+      "together": {
+        "title": "Butikkgulvet og agentene deler disken",
+        "text": "Ansatte og agenter snakker i de samme kanalene. Et kundespørsmål som trenger en person, får en; en melding til førti kunder sendes først etter at noen på teamet har godkjent den. Priser, refusjoner og kampanjer ligger hos mennesker.",
+        "points": [
+          "Hver utsendelse til kunder godkjennes av en person først.",
+          "Refusjoner og prisendringer venter på ditt ja.",
+          "En kunde som ber om en person, får samtalen overført, med hele tråden."
+        ]
+      }
+    }
+  }
+}

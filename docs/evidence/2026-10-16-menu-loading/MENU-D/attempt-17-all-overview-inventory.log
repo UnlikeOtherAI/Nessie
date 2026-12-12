@@ -1,0 +1,207 @@
+
+> @nessie/admin@0.0.0 test:e2e:read-cache C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin
+> node e2e/read-cache/run.mjs
+
+[admin] 
+  VITE v7.3.2  ready in 812 ms
+
+[admin]   ➜  Local:   http://localhost:5925/
+  ➜  Network: http://192.168.1.165:5925/
+  ➜  Network: http://192.168.56.1:5925/
+  ➜  Network: http://172.28.0.1:5925/
+[admin] 18:38:35 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:38:35 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:38:45 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:38:45 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:38:52 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:38:52 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:38:59 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:38:59 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[admin] 18:39:08 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:39:08 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+Unexpected saved-read fixture route GET /api/tasks
+Unexpected saved-read fixture route GET /api/knowledge-base/recent-pages
+Unexpected saved-read fixture route GET /api/dashboards
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+browser console error Failed to load resource: the server responded with a status of 501 (Not Implemented)
+[admin] 18:39:20 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:39:20 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[admin] 18:39:35 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:39:35 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:39:43 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:39:43 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+browser console error Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[admin] 18:39:53 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:39:53 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:40:00 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:40:00 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+browser console error Failed to load resource: the server responded with a status of 403 (Forbidden)
+[admin] 18:40:08 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+[admin] 18:40:08 [vite] http proxy error: /api/push-surfaces/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:5924
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16)
+dialog lifecycle {
+  "url": "http://127.0.0.1:5925/projects/directory",
+  "dialogs": []
+}
+{
+  errors: [],
+  pending: [
+    '/api/channels',
+    '/api/alerts/summary',
+    '/api/push-surfaces/heartbeat',
+    '/api/news',
+    '/api/announcements/banner',
+    '/api/organizations/current',
+    '/api/presence/heartbeat',
+    '/api/alerts',
+    '/api/users/88888888-8888-4888-8888-000000000999/avatar',
+    '/api/users/88888888-8888-4888-8888-000000000999/avatar',
+    '/api/projects',
+    '/api/presence',
+    '/api/agents',
+    '/api/personal-assistant',
+    '/api/teams',
+    '/api/agents',
+    '/api/favorites',
+    '/api/users',
+    '/api/integrations/products',
+    '/api/threads/activity',
+    '/api/direct-messages/unread',
+    '/api/organizations/current',
+    '/api/themes',
+    '/api/channels',
+    '/api/alerts/summary',
+    '/api/push-surfaces/heartbeat',
+    '/api/news',
+    '/api/announcements/banner',
+    '/api/organizations/current',
+    '/api/alerts',
+    '/api/users/88888888-8888-4888-8888-000000000999/avatar',
+    '/api/users/88888888-8888-4888-8888-000000000999/avatar',
+    '/api/projects',
+    '/api/presence',
+    '/api/presence/heartbeat',
+    '/api/agents',
+    '/api/personal-assistant',
+    '/api/teams',
+    '/api/agents',
+    '/api/favorites',
+    '/api/users',
+    '/api/integrations/products',
+    '/api/threads/activity',
+    '/api/direct-messages/unread',
+    '/api/push-surfaces/heartbeat',
+    '/api/billing/capability',
+    '/api/projects/directory'
+  ],
+  recent: [
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar',
+    '/api/users/11111111-1111-4111-8111-000000000004/avatar'
+  ],
+  saved: '{"version":2,"scope":"a785cf64ac914eb74669c87165ca762424f1c383215ecc6fccb3cfe3715e2e6e","entries":[{"key":["agents","all","menu"],"data":[{"id":"77777777-7777-4777-8777-000000000001","name":"CTO","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000011"]},{"id":"77777777-7777-4777-8777-000000000002","name":"Colleague 2","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000012"]},{"id":"77777777-7777-4777-8777-000000000003","name":"Colleague 3","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000013"]},{"id":"77777777-7777-4777-8777-000000000004","name":"Colleague 4","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000014"]},{"id":"77777777-7777-4777-8777-000000000005","name":"Colleague 5","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000015"]}],"updatedAt":1792172406592},{"key":["agents","menu"],"data":[{"id":"77777777-7777-4777-8777-000000000001","name":"CTO","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000011"]},{"id":"77777777-7777-4777-8777-000000000002","name":"Colleague 2","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000012"]},{"id":"77777777-7777-4777-8777-000000000003","name":"Colleague 3","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000013"]},{"id":"77777777-7777-4777-8777-000000000004","name":"Colleague 4","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000014"]},{"id":"77777777-7777-4777-8777-000000000005","name":"Colleague 5","role":"Assistant","channelIds":["77777777-7777-4777-8777-000000000015"]}],"updatedAt":1792172406592},{"key":["channels","agent-navigation"],"data":[{"id":"11111111-1111-4111-8111-000000000008","type":"standard","lastMessageAt":null,"unreadCount":0},{"id":"11111111-1111-4111-8111-000000000009","type":"standard","lastMessageAt":null,"unreadCount":0},{"id":"77777777-7777-4777-8777-000000000011","type":"dm","lastMessageAt":"2026-10-16T17:40:05.243Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000012","type":"dm","lastMessageAt":"2026-10-16T17:40:05.243Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000013","type":"dm","lastMessageAt":"2026-10-16T17:40:05.243Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000014","type":"dm","lastMessageAt":"2026-10-16T17:40:05.243Z","unreadCount":0},{"id":"77777777-7777-4777-8777-000000000015","type":"dm","lastMessageAt":"2026-10-16T17:40:05.243Z","unreadCount":0},{"id":"11111111-1111-4111-8111-000000000044","type":"dm","lastMessageAt":"2026-10-16T17:40:05.243Z","unreadCount":0}],"updatedAt":1792172406592},{"key":["favorites"],"data":[],"updatedAt":1792172406305}]}{"version":2,"scope":"4e51bacff646966a45146b58b899689ff27c2922e25105defc52353b69554a1b","entries":[{"key":["agents","77777777-7777-4777-8777-000000000001","conversations","sidebar","77777777-7777-4777-8777-000000000011",15],"data":{"pages":[{"data":[{"id":"77777777-7777-4777-8777-000000000100","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 1","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T17:38:43.186Z","unreadCount":2,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000101","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 2","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T17:37:43.186Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000102","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 3","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T17:36:43.186Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000103","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 4","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T17:35:43.186Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000104","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 5","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T17:34:43.186Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000105","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 6","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-08T17:38:43.186Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000106","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 7","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-07T17:38:43.186Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000107","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 8","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-06T17:38:43.186Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000108","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 9","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-05T17:38:43.186Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000109","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 10","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-04T17:38:43.186Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000110","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 11","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-03T17:38:43.186Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000111","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 12","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-02T17:38:43.186Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000112","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 13","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-01T17:38:43.186Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000113","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 14","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-09-30T17:38:43.186Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000114","agentId":"77777777-7777-4777-8777-000000000001","title":"CTO conversation 15","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000011","label":"CTO","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-09-29T17:38:43.186Z","unreadCount":0,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"}],"meta":{"hasMore":true,"nextCursor":"15","prevCursor":null}}],"pageParams":[null]},"updatedAt":1792172323603},{"key":["agents","77777777-7777-4777-8777-000000000002","conversations","sidebar","77777777-7777-4777-8777-000000000012",15],"data":{"pages":[{"data":[{"id":"77777777-7777-4777-8777-000000000200","agentId":"77777777-7777-4777-8777-000000000002","title":"Colleague 2 conversation 1","titleIsDefault":false,"isGeneral":false,"channel":{"id":"77777777-7777-4777-8777-000000000012","label":"Colleague 2","type":"dm","systemChannelType":null,"projectName":null},"lastActivityAt":"2026-10-16T17:38:43.186Z","unreadCount":2,"ticket":null,"document":null,"createdAt":"2026-10-16T17:37:14.252Z"},{"id":"77777777-7777-4777-8777-000000000201","agentId":"77777777-7777-4777-8777-000000000002","ti'... 46428 more characters
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: every synthetic API response needs an explicit contract
++ actual - expected
+
++ [
++   'GET /api/tasks',
++   'GET /api/knowledge-base/recent-pages',
++   'GET /api/dashboards'
++ ]
+- []
+
+    at file:///C:/Users/ondre/Projects/Nessie/.worktrees/menu-d-projects/admin/e2e/read-cache/run.mjs:315:14
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:472:9) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'GET /api/tasks',
+    'GET /api/knowledge-base/recent-pages',
+    'GET /api/dashboards'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.17.0
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nessie/admin@0.0.0 test:e2e:read-cache: `node e2e/read-cache/run.mjs`
+Exit status 1

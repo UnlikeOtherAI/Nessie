@@ -59,7 +59,7 @@ update or reconnect.
 
 Nessie already refused charts once, deliberately. The project overview is "a
 router, not a report — no hero numbers, no timeline, no charts"
-([2026-08-11-project-dashboard.md](../2026-08-11-project-dashboard.md)). That
+([2026-08-11-project-dashboard.md](../../done/2026-08-11-project-dashboard.md)). That
 doctrine holds, and this plan does not weaken it.
 
 The distinction is **purpose, not data**:
@@ -420,7 +420,7 @@ commands:
 ### 4.2 The transform is JMESPath — reused, never rebuilt
 
 Nessie already owns exactly the right tool:
-[`packages/workspace-admin/src/workflow-jmespath.ts`](../../../packages/workspace-admin/src/workflow-jmespath.ts)
+[`packages/team-admin/src/workflow-jmespath.ts`](../../../packages/team-admin/src/workflow-jmespath.ts)
 — "the single JMESPath evaluator", with a stated envelope of 4 KiB expression /
 1 MiB serialized input / 256 KiB output, evaluated in a `worker_thread`
 terminated on a 1 s deadline, deterministic with no I/O, clock, or randomness,

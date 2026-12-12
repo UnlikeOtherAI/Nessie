@@ -1,0 +1,47 @@
+{
+  "location": {
+    "viewing": {
+      "whole": "betrachtet",
+      "section": "betrachtet „{{heading}}“",
+      "cells": "betrachtet {{sheet}}, {{cell}}"
+    },
+    "editing": {
+      "whole": "bearbeitet",
+      "section": "bearbeitet „{{heading}}“",
+      "cells": "bearbeitet {{sheet}}, {{cell}}"
+    },
+    "reading": {
+      "whole": "liest",
+      "section": "liest „{{heading}}“",
+      "cells": "liest {{sheet}}, {{range}}"
+    },
+    "writing": {
+      "whole": "schreibt",
+      "section": "schreibt in „{{heading}}“",
+      "cells": "schreibt {{sheet}}, {{range}}"
+    },
+    "idle": "inaktiv"
+  },
+  "participant": {
+    "you": "Sie",
+    "agent": "Agent",
+    "person": "Person",
+    "actingFor": "für {{name}}",
+    "tabs": "{{count}} Tabs",
+    "tabs_one": "{{count}} Tab",
+    "tabs_other": "{{count}} Tabs",
+    "runs": "{{count}} Aufgaben",
+    "runs_one": "{{count}} Aufgabe",
+    "runs_other": "{{count}} Aufgaben"
+  },
+  "strip": {
+    "label": "Personen und Agenten in diesem Dokument",
+    "more": "+{{count}}",
+    "moreLabel": "{{count}} weitere",
+    "paused": "Live-Aktualisierungen pausiert",
+    "goTo": "Zu {{name}} springen"
+  },
+  "mark": {
+    "label": "{{name}} — {{location}}"
+  }
+}

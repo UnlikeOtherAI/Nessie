@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Long agent runs keep their work when their context fills up",
+  "changes": [
+    "An agent now saves its finished work before its working context is condensed, and condenses only close to the model's real limit, measured from what the model service reports.",
+    "Each run keeps a work log and a plan that survive condensation, so it no longer redoes research it has already done. Reading the same page again in a run answers from the copy it saved.",
+    "An agent that goes three condensations in a row without saving anything new pauses and says so. Continue or a reply picks the task up again."
+  ]
+}

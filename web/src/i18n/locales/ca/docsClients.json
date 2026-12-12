@@ -1,0 +1,486 @@
+{
+  "financePayrollSetup": {
+    "title": "Configureu les entitats patronals i els departaments",
+    "text": [
+      "A <strong>Admin › Finances › Entitats patronals i departaments</strong>, afegiu una entitat patronal i trieu-ne el país abans d'introduir-hi les dades legals. A <strong>Nòmina</strong>, indiqueu la data d'efectes i si una segona persona l'ha d'aprovar. Afegiu els departaments i els seus codis de cost.",
+      "A Administració › Finances › Accés, un administrador de l’equip autoritzat o un administrador de la plataforma selecciona un membre i marca els seus rols de nòmines. Per a l’aprovació, trieu alguns departaments o tots. Per retirar un rol, desmarqueu-lo i deseu el canvi.",
+      "Un <strong>gestor de nòmines</strong> prepara la nòmina. Un <strong>aprovador de nòmines</strong> revisa els departaments als quals se l'ha assignat. Assigneu tots dos rols quan calguin i doneu permisos separats per a tasques com ara exportar la nòmina. Si ets l’únic administrador de l’equip, <strong>selecciona’t</strong> a Administració › Finances › Accés › Rols de nòmines. Tria <strong>gestor de nòmines</strong> per preparar una nòmina i <strong>Configuració de nòmines</strong> per configurar els ocupadors i les preferències d’aprovació. Per aprovar personalment la nòmina, selecciona també <strong>aprovador de nòmines</strong> i tria <strong>Desa el rol</strong>. Abans d’iniciar-la, obre Configuració de finances › Nòmines › Aprovació i desactiva <strong>Cal que ho aprovi una segona persona</strong>. Veure la secció de finances no dona accés als sous."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Registreu hores i absències",
+    "text": [
+      "A <strong>Finances › Nòmina › Temps i absències</strong>, seleccioneu un període de nòmina i una persona. Registreu les hores o els permisos de cada dia. Reviseu i aproveu les entrades abans d'utilitzar-les a la nòmina.",
+      "Per registrar les vostres hores, obriu <strong>Finances › La meva nòmina i despeses › Temps i absències</strong>.",
+      "Trieu <strong>Introduïu hores</strong> per enganxar files o carregar un fitxer. Feu coincidir el número de personal, la data i les hores. Anomenau les columnes d'hores extres segons les tarifes acordades. Reviseu cada fila i importeu. Trobareu el fitxer original i podreu desfer una importació intacta a l'historial de nòmines. Per definir una tarifa, obriu el contracte de la persona i trieu <strong>Tarifes per hora i temps</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importeu persones o imports de nòmina",
+    "text": [
+      "A <strong>Persones a la nòmina</strong>, trieu <strong>Importar persones</strong>. Per als imports del vostre proveïdor de nòmina, obriu una nòmina en esborrany i trieu <strong>Introduir imports</strong>. Feu coincidir les columnes, reviseu les files i apliqueu la importació.",
+      "Obriu <strong>Persones a la nòmina › Importació › Importacions anteriors</strong> per trobar el fitxer original o desfer una importació de persones els registres de la qual encara no s'hagin fet servir. Després d'importar, obriu la persona importada per enllaçar-la amb un membre de l'equip seleccionat. Per canviar l'enllaç més endavant, obriu el seu <strong>Contracte</strong> i trieu <strong>Canvieu el membre de l'equip</strong>.",
+      "Quan reviseu una fila d'importació que crea una persona nova, podeu seleccionar un membre de l'equip actual per vincular-hi el seu inici de sessió."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Consulteu els vostres rebuts de nòmina",
+    "text": [
+      "A <strong>Finances › La meva nòmina i despeses › Rebuts de nòmina</strong>, confirmeu la vostra identitat per consultar i baixar els rebuts de nòmina emesos.",
+      "El personal autoritzat de nòmines pot obrir els rebuts de nòmina emesos des de la nòmina finalitzada i confirmar la seva identitat quan el sistema li ho demani."
+    ]
+  },
+  "financePayroll": {
+    "title": "Preparar la nòmina",
+    "steps": [
+      "A Finances, obriu la llista del personal en nòmina. Afegiu el número de personal i les condicions del contracte amb la data de vigència. Quan afegiu algú a la nòmina, introduïu el nom tal com hauria d'aparèixer a les nòmines. Vincular-hi el seu inici de sessió és opcional. Podeu corregir el nom més endavant amb un motiu. Les nòmines emeses conserven el nom amb què es van emetre.",
+      "A Nòmina, trieu <strong>Inicieu una nòmina</strong> i seleccioneu l’empresa. Reviseu les dates setmanals o mensuals suggerides i, si cal, ajusteu el període i la data real de <strong>pagament</strong>. Per a la nòmina del Regne Unit, comproveu la <strong>Data de pagament a efectes fiscals del Regne Unit</strong> independent que s’utilitza per al PAYE. Si cal, modifiqueu la data del PAYE.",
+      "Obriu la fitxa de cada persona per revisar les retribucions, les deduccions i les aportacions de l’empresa. Quan introduïu imports a mà, indiqueu-ne la font. Per fer servir un element periòdic configurat, trieu <strong>Afegeix un concepte retributiu periòdic</strong>, seleccioneu l’element i introduïu-ne l’import.",
+      "Obriu <strong>Què ha canviat</strong> per comparar la nòmina neta amb la nòmina finalitzada anterior de la mateixa empresa i de la mateixa moneda. Obriu <strong>Totals</strong> per veure els subtotals per departament. La revisió inclou només les persones i els totals als quals teniu accés.",
+      "Abans de l'aprovació, inclou tothom que sigui elegible per a la nòmina o bé registreu un motiu per a cada exclusió. Quan deixeu algú fora d'una execució, indiqueu si no se li deu cap paga pel període o se li pagarà més endavant, i afegiu una nota.",
+      "Seguiu la regla d'aprovació de la nòmina. Finalitzeu la nòmina per emetre els rebuts de nòmina. Per corregir una nòmina finalitzada, obriu-la i creeu una correcció per la diferència."
+    ],
+    "after": [
+      "Obriu <strong>Requereix atenció</strong> a la pàgina Nòmina per trobar les nòmines que podeu aprovar o finalitzar. Quan una nòmina requereixi un segon aprovador, demaneu a una altra persona amb el rol d'aprovació de nòmines que la revisi.",
+      "Per a un pagament ajornat, obriu des de <strong>Requereix atenció</strong> el seguiment del període original. Reviseu les nòmines ja emeses per a dates que se solapin i les seves correccions. Trieu <strong>Introduïu el sou pendent</strong> o <strong>Confirmeu que les nòmines cobreixen tot el sou</strong> i anoteu el motiu. Finalitzeu el seguiment per retirar el recordatori.",
+      "Per corregir condicions anteriors, obriu el <strong>Contracte</strong> de la persona i trieu <strong>Corregiu un error</strong>. Seleccioneu la versió, introduïu les dades correctes i indiqueu-ne un motiu. Reviseu les nòmines bloquejades que hi figuren. Per a una nòmina finalitzada, trieu <strong>Preparau una correcció</strong> per obrir un esborrany de la diferència.",
+      "Després de pagar fora del Nessie, obriu <strong>Pagaments</strong> a la nòmina finalitzada i trieu <strong>Marqueu com a pagat</strong>. Traieu les persones que encara no heu pagat. Introduïu la data i des d'on heu pagat, i afegiu una referència de pagament si en teniu, i deseu. Per desfer el registre, indiqueu un motiu. L'original es conserva a l'Historial. La data de pagament segueix el fus horari dels informes del llibre financer. Fins que es configuri, s’utilitza UTC.",
+      "Per als 27 països de la UE i el Regne Unit, exporta els documents de treball per al comptable. Si l’exportació inclou el teu sou, confirma la teva identitat. Feu servir el vostre proveïdor de nòmina habitual o el procés de declaració habitual per presentar les declaracions."
+    ]
+  },
+  "teamFinance": {
+    "title": "Treballar amb les finances de l’equip",
+    "text": [
+      "Seleccioneu l’equip i obriu <strong>Finances</strong> a la navegació principal. Cada equip té els seus propis registres. El vostre accés en aquest equip determina què podeu veure i modificar.",
+      "Obriu Accés a la configuració de Finances. Un administrador autoritzat de l’equip pot assignar a un membre el rol de lector del llibre de caixa o de comptable.",
+      "Obriu els filtres al costat del títol de la llista per cercar o limitar els resultats. El número de la icona indica quants filtres hi ha actius.",
+      "Toqueu o feu clic al camp de data per obrir el calendari. Trieu un dia per a una data concreta o un mes si el camp us demana el mes.",
+      "Quan configureu les finances, trieu <strong>Vegeu un exemple</strong> per veure registres ficticis. Al llibre de caixa de l’equip registreu els diners que ja s’han mogut. Fins i tot un assentament de transferència només registra el moviment als vostres llibres.",
+      "Si un programa connectat demana canviar la titularitat dels llibres de Xero, obre <strong>Aplicacions</strong> › <strong>Xero</strong> › <strong>Visió general</strong>. Selecciona la connexió de l’equip, comprova l’organització de Xero i confirma o rebutja la sol·licitud. Les finances de Nessie funcionen sense Xero."
+    ],
+    "items": [
+      "<financePayrollSetup>Configureu les entitats patronals i els departaments</financePayrollSetup>",
+      "<financePayroll>Preparar la nòmina</financePayroll>",
+      "<financePayrollTime>Registreu hores i absències</financePayrollTime>",
+      "<financePayrollImport>Importeu persones o imports de nòmina</financePayrollImport>",
+      "<financePayrollPayslips>Consulteu els vostres rebuts de nòmina</financePayrollPayslips>",
+      "<financePayrollDetails>Revisa les teves dades de nòmina</financePayrollDetails>",
+      "<financeClientBalance>Consulta el saldo d’un client</financeClientBalance>",
+      "<financeAccounts>Revisa els comptes i corregeix les transaccions</financeAccounts>",
+      "<financeCategories>Categoritzar i etiquetar transaccions</financeCategories>",
+      "<financeReceipts>Arxiva i comptabilitza un justificant de despesa</financeReceipts>",
+      "<financeReceiptMatching>Vincular un justificant a una despesa registrada</financeReceiptMatching>",
+      "<financeSupplierBills>Seguir les factures i els pagaments de proveïdors</financeSupplierBills>",
+      "<financeBank>Concilia un extracte bancari</financeBank>",
+      "<financeTemplates>Reutilitzar plantilles de transaccions i transferències</financeTemplates>",
+      "<financeSchedules>Programa un assentament recurrent</financeSchedules>",
+      "<financeCashReports>Revisar els informes de caixa i congelar una exportació per al comptable</financeCashReports>",
+      "<financeReporting>Definir preferències d’informes i tipus de canvi</financeReporting>",
+      "<financeInvoices>Prepara i emet una factura o una nota de crèdit</financeInvoices>",
+      "<financePayments>Aplicar cobraments i fer seguiment de factures en disputa</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Revisa els comptes i corregeix les transaccions",
+    "steps": [
+      "Obriu <strong>Finances</strong> › <strong>Comptes</strong> i trieu <strong>Afegeix compte</strong>. Introduïu-ne el nom, la moneda, la data d’obertura i el saldo inicial. Utilitzeu un compte actiu per als nous assentaments.",
+      "Obriu un compte per revisar-ne les transaccions. Definiu <strong>Fins a</strong> per veure’n el saldo a la data de registre indicada. Trieu <strong>Gestiona el compte</strong> per canviar-ne el nom, arxivar-lo o reactivar-lo. Abans d’arxivar-lo, finalitzeu les programacions que li queden. El compte conserva el seu historial i el seu saldo.",
+      "Des del compte o des de <strong>Transaccions</strong>, obriu l’assentament que voleu corregir. Primer elimineu qualsevol vinculació amb l’extracte bancari i, si es tracta d’una transferència, comproveu els dos comptes. Trieu <strong>Revertir transacció</strong> o <strong>Revertir transferència</strong> i introduïu la data i el motiu. Una reversió de transferència compensa els dos assentaments. Si la transacció procedeix d’un justificant, obriu el justificant per corregir-lo.",
+      "Revisa les sol·licituds dels programes connectats a <strong>Aprovacions del llibre de caixa</strong>.",
+      "Per comprovar una operació desada, obre <strong>Finances</strong> › <strong>Tancament de mes</strong> › <strong>Cerca una operació financera</strong> i introdueix la clau original. Cal tenir permís de recuperació d’operacions a l’equip seleccionat i accés de lectura al registre corresponent."
+    ]
+  },
+  "financeCategories": {
+    "title": "Categoritzar i etiquetar transaccions",
+    "steps": [
+      "Obriu <strong>Administració › Configuració financera</strong> › <strong>Categories i etiquetes</strong> per afegir, canviar el nom, arxivar o restaurar una categoria o etiqueta. Els elements arxivats es mantenen a les transaccions existents i no estan disponibles per a noves assignacions. Obriu una categoria o etiqueta per veure les transaccions corresponents.",
+      "A <strong>Transaccions</strong>, obriu una entrada per assignar-li categories i etiquetes. Per repartir-la entre categories, introduïu imports que sumin l’import original amb signe de la transacció, en la moneda de la transacció. L’entrada conserva un historial d’aquests canvis.",
+      "L’historial mostra qui ha canviat una categoria o etiqueta si el nom està disponible."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Arxiva i comptabilitza un justificant de despesa",
+    "steps": [
+      "Filtra els rebuts per estat. A Transaccions, aplica un interval de dates per actualitzar la llista.",
+      "A Finances › La meva nòmina i les meves despeses, afegeix un rebut, indica qui ha pagat i envia’l a comptabilitat. Aquí en pots consultar l’estat. A Rebuts pendents de revisar, comptabilitat pot acceptar-lo o tornar-lo indicant-ne el motiu. Per baixar una nòmina emesa, obre Nòmines i confirma la teva identitat. L’apartat de rebuts mostra quants rebuts del personal estan pendents de revisió. Després d’acceptar-ne un, el podeu obrir al llibre de caixa. Després de tornar a enviar un rebut retornat, tant tu com el comptable podeu obrir <strong>Enviaments anteriors</strong> al detall del rebut per veure les dades anteriors i el motiu de la devolució. El fitxer original continua adjunt.",
+      "Obriu <strong>Finances</strong> › <strong>Justificants</strong>. Si cal, afegiu el proveïdor. Després trieu <strong>Afegeix justificant</strong> i adjunteu el XML, PDF, JPEG o PNG original, de fins a 10 MiB. Introduïu l’import i la moneda que apareixen al justificant. També pots demanar un suggeriment quan afegeixes el rebut. També podeu fotografiar el rebut amb el mòbil. Abans de desar-lo, comproveu a la previsualització que la data i el total es llegeixen bé. Podeu demanar que es llegeixin el comerç, la data, la moneda, el total i l’IVA indicat. Reviseu les dades abans de desar-les i introduïu manualment les que faltin.",
+      "Obriu el justificant desat i trieu <strong>Registra la despesa</strong>. Seleccioneu un compte actiu en la moneda del justificant i introduïu la data real del pagament. Podeu descarregar l’original des del justificant.",
+      "Per corregir un justificant ja comptabilitzat, primer elimineu-ne la vinculació amb l’extracte bancari a la transacció corresponent. Obriu el justificant, trieu <strong>Anul·la el justificant</strong> i indiqueu el motiu i la data de la correcció. L’original i la correcció es mantenen a <strong>Historial de justificants</strong>.",
+      "Revisa les sol·licituds dels programes connectats a <strong>Aprovacions del llibre de caixa</strong>."
+    ],
+    "after": [
+      "L’administrador pot concedir permisos per separat per afegir i editar rebuts, registrar despeses o anul·lar rebuts. Si Finances us ofereix tornar a obrir un duplicat, obre el rebut que vau pujar.",
+      "Per detallar un justificant no comptabilitzat, obriu <strong>Línies</strong> i trieu <strong>Afegeix línia del justificant</strong> o <strong>Edita les línies</strong>. Comproveu que la suma de les línies coincideix amb l’import del justificant desat abans de registrar-lo o vincular-lo. Si el mateix fitxer ja s’havia conservat, trieu <strong>Obre el justificant conservat</strong> per obrir l’original i revisar-ne els detalls.",
+      "Selecciona el fitxer original per previsualitzar-lo o baixar-lo. Si el preu unitari imprès inclou l’IVA, tria l’opció amb IVA i introdueix el preu imprès.",
+      "Tria <strong>Suggereix una categoria</strong> perquè el model del teu equip proposi una categoria de despesa. Compareu el suggeriment amb l’original i, després, accepteu-lo o trieu una altra categoria. La categoria s’aplica a la despesa quan la registreu o l’enllaceu. Primer afegiu categories de despesa a <strong>Finances</strong> › <strong>Preferències</strong>. Si el fitxer no es pot llegir o no hi ha cap model d’IA disponible, trieu la categoria vosaltres mateixos."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Vincular un justificant a una despesa registrada",
+    "steps": [
+      "A <strong>Finances</strong> › <strong>Justificants</strong>, obriu un justificant desat no assentat i trieu <strong>Trobar una despesa existent</strong>. També podeu començar des d’una despesa de sortida a <strong>Transaccions</strong> i triar <strong>Trobar un justificant</strong>.",
+      "Seleccioneu el registre coincident i trieu <strong>Vincular justificant</strong>. L’import i la moneda han de coincidir. Si tots dos registres indiquen un proveïdor, ha de ser el mateix proveïdor. El fitxer original es manté al justificant, i la despesa conserva el seu saldo i la seva conciliació bancària.",
+      "Per corregir un vincle, obriu el justificant, trieu <strong>Desvincular justificant</strong> i indiqueu-ne el motiu. Després, si cal, trieu una altra despesa. Per a un període tancat, reobriu-lo primer a <strong>Conciliació bancària</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Seguir les factures i els pagaments de proveïdors",
+    "steps": [
+      "A Proveïdors, obriu Factures per veure les factures pendents ordenades per venciment. Filtreu per data de venciment per veure el total pendent en cada moneda per al període. Seleccioneu una factura per obrir-ne els detalls.",
+      "Feu servir una referència diferent per a cada proveïdor que tingui el mateix nom.",
+      "Obriu <strong>Finances</strong> › <strong>Proveïdors</strong>, trieu el proveïdor i utilitzeu <strong>Desar factura</strong>. Introduïu les dades de la factura i deseu-la. Per conservar l’original amb la factura, trieu un <strong>Justificant d’origen</strong> no assentat amb el mateix import i la mateixa moneda. Ha d’indicar el mateix proveïdor o deixar-lo en blanc. Obriu el justificant d’origen per descarregar l’original.",
+      "Obriu la factura desada a <strong>Factures de proveïdors</strong>. Per reduir l’import pendent, trieu <strong>Registrar crèdit del proveïdor</strong> i introduïu un crèdit fins a l’import pendent. Per als diners que ja heu pagat, trieu <strong>Registrar pagament ja fet</strong> i seleccioneu un compte actiu en la moneda de la factura. Podeu registrar un pagament parcial. En desar, s’afegeix un assentament de caixa de sortida.",
+      "Per corregir un registre de pagament, primer elimineu qualsevol conciliació bancària del seu assentament de caixa. A la factura del proveïdor, trieu <strong>Revertir el registre de pagament</strong>, introduïu-ne el motiu i utilitzeu una data d’un període obert. El pagament i la correcció es conserven a l’historial de la factura.",
+      "Per corregir un abonament de proveïdor, <strong>reverteix-lo des de l’activitat de la factura</strong>. Abans <strong>d’anul·lar la factura</strong>, reverteix-ne els pagaments i els abonaments. Es conserven la factura, el justificant original i l’historial.",
+      "Quan un programa connectat proposi un canvi, obriu el proveïdor o la factura. Reviseu els imports i el moviment de diners, i aproveu o rebutgeu la proposta.",
+      "Vinculeu el càrrec registrat a la factura. Desvincular-lo conserva el moviment original."
+    ]
+  },
+  "financeBank": {
+    "title": "Concilia un extracte bancari",
+    "steps": [
+      "A <strong>Administració › Configuració financera › Connexions bancàries</strong>, afegiu la primera connexió bancària. Cerqueu el banc entre tots els països disponibles o trieu un país per veure’n els bancs. Seleccioneu el banc i autoritzeu l’accés de només lectura a finAPI. Quan torneu, la taula mostrarà el banc i els comptes.",
+      "Obriu <strong>Finances</strong> › <strong>Conciliació bancària</strong> › <strong>Importa l’extracte</strong>. Trieu el compte, introduïu la data de final de l’extracte i el saldo de tancament del banc, i adjunteu el CSV original en UTF-8. També pots obrir el compte des de <strong>Comptes</strong> i triar <strong>Conciliació bancària</strong>. El mateix compte continua seleccionat durant la importació i quan tornes enrere.",
+      "Utilitzeu les columnes <code>reference,date,description,amount</code>, les dates en format <code>YYYY-MM-DD</code> i els imports amb el punt com a separador decimal. Feu servir imports positius per als ingressos i imports negatius per a les despeses.",
+      "Per registrar un període sense activitat bancària, pugeu un fitxer CSV que només contingui les capçaleres indicades. Introduïu una data de tancament del període obert per a la qual el compte encara no tingui cap extracte desat. Introduïu el saldo final de l’extracte anterior o el saldo inicial del compte si és el primer extracte. Trieu <strong>Revisa la importació</strong> i després <strong>Importa l’extracte</strong>.",
+      "Trieu <strong>Revisa la importació</strong> i comproveu les files no vàlides, duplicades o en conflicte. Corregiu els errors del CSV i torneu a provar la importació. Obriu una línia sense vincular i trieu <strong>Vincula la transacció</strong> per a un assentament del mateix compte amb el mateix import i el mateix signe.",
+      "Si una línia de l’extracte agrupa diversos assentaments, com ara una transferència i la seva comissió, trieu <strong>Combina transaccions</strong> en aquella línia. Seleccioneu dos o més assentaments aptes del mateix compte i en la mateixa moneda que, sumats amb el signe corresponent, donin exactament l’import de la línia. Trieu <strong>Vincula les transaccions seleccionades</strong> i confirmeu l’acció.",
+      "Obriu la sol·licitud del programa des de l’enllaç a la línia de l’extracte. Compareu <strong>Abans</strong> i <strong>Després</strong> per comprovar les dates i els imports dels assentaments afectats. A la sol·licitud, trieu <strong>Vincula les transaccions seleccionades</strong> per confirmar-la.",
+      "Trieu <strong>Tanca l’extracte</strong> quan totes les línies i transaccions fins a la data final estiguin vinculades i els saldos coincideixin. Per fer una correcció, utilitzeu <strong>Reobre l’extracte</strong> a l’últim extracte tancat i introduïu-ne el motiu. Podeu revisar-ne l’historial i descarregar l’original conservat.",
+      "Obriu una línia de l’extracte i consulteu l’historial de conciliació per veure les transaccions abans i després del canvi, l’ID d’usuari i l’hora del canvi.",
+      "Obriu l’enllaç a la proposta del programa connectat. Reviseu les línies de l’extracte o els saldos i, a continuació, aproveu o rebutgeu el canvi."
+    ]
+  },
+  "financeTemplates": {
+    "title": "Reutilitzar plantilles de transaccions i transferències",
+    "steps": [
+      "A <strong>Finances</strong> › <strong>Transaccions</strong>, obriu <strong>Plantilles de transacció</strong> i trieu <strong>Nova plantilla</strong>. Trieu ingrés, despesa o transferència. Deseu el compte i la descripció, juntament amb els valors predeterminats que vulgueu reutilitzar. En cas d’una transferència, trieu el compte de destinació.",
+      "Trieu <strong>Utilitzar plantilla</strong> per obrir un nou assentament amb aquests valors predeterminats. Comproveu la data i els imports reals abans de registrar-lo. Per a una transferència entre monedes, introduïu <strong>Import rebut</strong> en la moneda de destinació. La <strong>Comissió de transferència</strong>, opcional, es registra per separat com a despesa.",
+      "Per repetir una transferència periòdicament, obriu <strong>Assentaments programats</strong> › <strong>Nova programació</strong> i trieu <strong>Transferència</strong> a <strong>Tipus de transacció programada</strong>. Definiu la periodicitat. Quan arribi la data, trieu <strong>Registrar assentament</strong> i comproveu els detalls abans de registrar-lo."
+    ],
+    "after": [
+      "També podeu obrir <strong>Plantilles de transacció</strong> des del menú de Finances. Obriu una plantilla desada i trieu <strong>Edita la plantilla</strong> per canviar-ne els valors predeterminats, o <strong>Arxiva la plantilla</strong> per eliminar-la de la llista de plantilles disponibles."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Programa un assentament recurrent",
+    "steps": [
+      "Obriu <strong>Finances</strong> › <strong>Assentaments programats</strong> › <strong>Nova programació</strong>. Trieu un compte actiu i introduïu un import positiu per als ingressos o un import negatiu per a les despeses.",
+      "Definiu la freqüència i la primera data. Podeu finalitzar la programació en una data o després d’un nombre d’ocurrències. Comproveu <strong>Properes ocurrències</strong> abans de desar.",
+      "Quan un assentament toqui, trieu <strong>Registra l’assentament</strong> i confirmeu l’import i la descripció reals per comptabilitzar-lo, o trieu <strong>Omet l’assentament</strong>. Utilitzeu els controls de la programació per editar els assentaments futurs, pausar, reprendre o cancel·lar la programació. En reprendre-la, trieu si voleu revisar o ometre les dates perdudes.",
+      "Una aplicació connectada et pot demanar que registris un apunt que ja venç. Obre la programació des de la sol·licitud i comprova la data, els comptes i els imports abans de decidir. La sol·licitud completada enllaça amb la transacció registrada."
+    ]
+  },
+  "financeCashReports": {
+    "text": [
+      "Les exportacions noves inclouen els saldos inicial i final del període. Els assentaments de reversió utilitzen el tipus de canvi de la data de l’assentament original. El tall dels comptes a cobrar segueix la zona horària de l’informe."
+    ],
+    "title": "Revisar els informes de caixa i congelar una exportació per al comptable",
+    "steps": [
+      "A <strong>Finances</strong>, cerqueu <strong>Saldos de caixa</strong> i trieu <strong>Informes</strong>. Definiu <strong>Des de</strong> i <strong>Fins a</strong>, opcionalment trieu una moneda d’informe i seleccioneu <strong>Aplicar període</strong>.",
+      "Comproveu els saldos dels comptes fins a la data de fi, incloent-hi els comptes arxivats. <strong>Flux de caixa</strong> mostra els cobraments, els pagaments i el moviment net en cada moneda original. Les transferències apareixen als assentaments d’origen i queden fora dels totals del flux de caixa. Les correccions es comptabilitzen a la data de la correcció.",
+      "Trieu un total de moneda per filtrar <strong>Assentaments d’origen</strong> i obriu un assentament per veure’n els detalls. Els totals convertits utilitzen els tipus de canvi desats per a la data exacta de l’assentament i mostren quants assentaments s’han exclòs.",
+      "A <strong>Exportació per al comptable</strong>, trieu <strong>Congelar exportació</strong>. Descarregueu CSV o JSON al costat de la marca de temps desada. Per descarregar les mateixes dades més endavant, torneu a obrir el mateix període i utilitzeu l’exportació desada. L’exportació és una còpia congelada que inclou els registres de caixa del període seleccionat.",
+      "<strong>Tancament de mes</strong> → ZIP. Abans de compartir-lo, comproveu a manifest.json la versió del model, els originals inclosos i la documentació que falta. Per incloure un justificant de presentació, pugeu-lo a un tiquet de l’equip i enllaceu-lo des del tancament de mes."
+    ],
+    "after": [
+      "L'exportació inclou els detalls dels extractes bancaris que finalitzen dins del període seleccionat, amb enllaços als seus originals. Inclou els comptes a cobrar i les factures de proveïdors fins a la data de finalització, quan n'hi ha. L'exportació indica les seccions que no ha pogut incloure. Per descarregar una exportació desada que inclogui comptes a cobrar, cal tenir accés a aquests registres.",
+      "Per a un equip amb comptes a cobrar registrats, es pot desar una exportació abans d'afegir un compte de caixa. Cal tenir permís per veure i crear registres comptables de caixa i per llegir els comptes a cobrar de l'equip.",
+      "Els exportadors autoritzats poden baixar un ZIP de nòmines separat a <strong>tancament de mes</strong>. Els fitxers de nòmina inclouen els totals per concepte retributiu, la llista de pagaments i els rebuts de nòmina. Si també teniu accés a l'exportació d'efectiu, podeu triar incloure les nòmines al ZIP d'efectiu. En una nòmina finalitzada, Download for accountant desa un CSV amb els conceptes retributius i qualsevol persona exclosa, amb les seves notes."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Estats comptables",
+    "text": [
+      "Obre Finances → Informes → Estats comptables i tria un període. Obre un compte per veure els assentaments comptabilitzats que expliquen el saldo. Els informes i les descàrregues inclouen els assentaments fins al número de seqüència indicat."
+    ]
+  },
+  "financeReporting": {
+    "title": "Definir preferències d’informes i tipus de canvi",
+    "steps": [
+      "A <strong>Administració › Configuració financera</strong> › <strong>Informes</strong>, definiu una moneda d’informe, la zona horària i l’inici de l’any financer.",
+      "Per desar un tipus de canvi, trieu <strong>Afegir tipus de canvi</strong> a <strong>Informes</strong>. Introduïu les monedes d’origen i de destinació, la data del tipus, el tipus i la font. Utilitzeu <strong>Corregir tipus</strong> per substituir un valor desat. Les versions anteriors es mantenen a l’historial.",
+      "Utilitzeu <strong>Previsualitzar conversió</strong> per comprovar un parell de monedes, una data i un import. Nessie només converteix quan hi ha un tipus desat que coincideix amb aquesta direcció i data. L’import original i la moneda es mantenen tal com es van registrar."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Prepara i emet una factura o una nota de crèdit",
+    "steps": [
+      "Configureu <strong>Emissor i numeració</strong> a <strong>Administració › Configuració financera</strong>. Obriu <strong>Factures › Factura nova</strong>, trieu un client de l’equip desat per facturar-li, ompliu el document i deseu-lo. Per preparar una nota de crèdit, obriu la factura emesa i trieu <strong>Revisa la nota de crèdit</strong>.",
+      "Obriu l’esborrany desat i trieu <strong>Revisa la factura desada</strong>. Comproveu les dades i trieu <strong>Prepara el document numerat</strong>. Utilitzeu <strong>Obre la preparació numerada</strong> o cerqueu-la a <strong>Documents preparats</strong>, i després trieu <strong>Descarrega el PDF definitiu</strong>.",
+      "A la preparació, trieu <strong>Enllaça la prova original</strong> i seleccioneu el JSON original d’un ticket de l’equip que pugueu llegir. Comproveu que registra quan es va enviar al destinatari el PDF exacte o quan hi va poder accedir. Reviseu les dades i trieu <strong>Registra aquesta prova</strong>.",
+      "Per als documents txecs que requereixen declaracions, cada persona responsable pot utilitzar <strong>Descarrega la meva declaració</strong> i, després, adjuntar el seu JSON original a un ticket de l’equip i registrar la seva pròpia acceptació. Els dos rols cobreixen responsabilitats diferents: la transacció i l’assentament comptable.",
+      "Quan la prova requerida estigui registrada, trieu <strong>Finalitza l’emissió</strong> i <strong>Confirma l’emissió</strong>. Utilitzeu <strong>Obre el document emès</strong> per comprovar-ne el resultat. La preparació numerada es considera emesa després que confirmeu i Nessie registri l’emissió.",
+      "A Finances, obriu la nota de crèdit emesa. Assigneu l’import disponible a una factura o registreu un reemborsament ja efectuat."
+    ],
+    "after": [
+      "Per enviar per correu electrònic el PDF definitiu de la preparació numerada, trieu <strong>Enviar el PDF per correu electrònic</strong> en la data d’emissió del document (UTC). Seleccioneu una bústia de Mail compartida amb l’equip i comproveu el destinatari desat, el PDF i el missatge. Trieu <strong>Revisar el correu electrònic</strong> i després <strong>Enviar el correu electrònic</strong>. Si el resultat no és clar, trieu <strong>Comprovar l’estat de l’enviament</strong>. L’acceptació del servidor de correu registra l’evidència de la transmissió. Torneu a la preparació per confirmar l’emissió."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Consulta el saldo d’un client",
+    "text": [
+      "Obre <strong>Clients</strong>, selecciona el client i obre <strong>Finances</strong>.",
+      "El <strong>Saldo de factures</strong> mostra l’import pendent de les factures emeses. El <strong>Saldo net</strong> en resta els imports disponibles dels cobraments i crèdits pendents d’aplicar del mateix deutor. Cada moneda es mostra per separat. Un saldo net negatiu és un saldo a favor del client. Si falten els registres necessaris, el saldo net no està disponible.",
+      "Amb una factura oberta de 120 GBP i un cobrament registrat de 50 GBP pendent d’aplicar del mateix deutor, el saldo de factures és de 120 GBP i el saldo net és de 70 GBP.",
+      "Consulta els imports vençuts a <strong>Venciments contractuals</strong>. Si els imports registrats només permeten una distribució entre la part disputada i la no disputada, la part no disputada que ha passat del venciment figura com a vençuda. Si hi ha més d’una distribució possible, la del saldo pendent queda sense resoldre."
+    ]
+  },
+  "financePayments": {
+    "title": "Aplicar cobraments i fer seguiment de factures en disputa",
+    "steps": [
+      "A <strong>Finances</strong> › <strong>Cobraments i reemborsaments registrats</strong>, trieu <strong>Registrar diners rebuts</strong> per als diners que ja s’han cobrat. Introduïu el deutor original, l’import, la moneda i la data, i identifiqueu l’extracte o el rebut original. Reviseu el registre i confirmeu-lo.",
+      "Obriu el rebut i trieu <strong>Assignar a una factura</strong>. Seleccioneu la factura emesa i l’import. Per corregir una assignació, trieu <strong>Revertir l’assignació completa</strong> i, si cal, feu una nova assignació. Utilitzeu <strong>Registrar un reemborsament observat</strong> per als diners retornats anteriorment, a partir de l’import no aplicat.",
+      "Obriu una factura emesa a <strong>Factures</strong>. Trieu <strong>Registrar disputa</strong> i indiqueu l’import, la data, el motiu i la font. Quan la disputa estigui resolta, trieu <strong>Resoldre disputa</strong> i registreu la data, el motiu i la font de la resolució.",
+      "A <strong>Finances</strong> › <strong>Cobraments i reemborsaments registrats</strong>, revisa les sol·licituds pendents per registrar diners rebuts, aplicar un pagament o un crèdit a una factura, revertir una imputació completa o registrar un reemborsament ja fet. Comprova el deutor, l’import i la data i confirma o rebutja la sol·licitud. Si el llibre comptable ha canviat, demana una nova revisió.",
+      "El <strong>Calendari contractual</strong> de <strong>Finances</strong> utilitza les dates de venciment registrades, les assignacions i les disputes per mostrar què és pendent de pagament. Mostra les dates i els imports acordats."
+    ]
+  },
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Clients és on viu cada conversa amb un client, pel canal que sigui: correu electrònic, SMS, WhatsApp, Facebook, Instagram o el xat de la teva web. El teu equip i els teus agents treballen a la mateixa safata d'entrada, de manera que una persona pot veure què ha dit un agent, prendre una conversa i tornar-la."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "A l’ordinador, obre <strong>Clients</strong> per veure el <strong>Dashboard</strong>. A l’iPhone, toca <strong>Clients</strong> a la barra de pestanyes o dins de <strong>More</strong> i tria una pàgina del menú.",
+      "Obriu <strong>Calendars</strong> just a sobre de <strong>Outbox</strong>. La secció està plegada per defecte i recorda la vostra tria en aquest dispositiu.",
+      "El menú de Clients té <strong>Safata d'entrada</strong> amb <strong>Totes</strong>, <strong>Les meves</strong> i <strong>Sense assignar</strong>, després una fila per canal sota <strong>Comptes</strong> i una per etapa sota <strong>Cicle de vida</strong>. Els teus canals personals estan marcats amb <strong>Només tu</strong>, i el + al costat de <strong>Safata d'entrada</strong> obre <strong>Afegeix un canal</strong>.",
+      "<strong>Tasques</strong>, a la part superior del menú, enumera els seguiments que ha de fer el teu equip.",
+      "La configuració de tot l'equip és a <strong>Admin</strong> › <strong>Clients</strong>: <strong>Canals</strong>, <strong>Respostes desades</strong> i <strong>Idiomes i traducció</strong>."
+    ]
+  },
+  "salesLifecycle": {
+    "title": "Segueix una conversa per les etapes de venda",
+    "text": [
+      "Al cicle de vida de la safata de sortida, trieu «Encara sense enviar» per veure els missatges pendents de revisió, programats o retornats a l’agent.",
+      "A Clients, obre el cicle de vida a la safata de sortida o d’entrada. Només hi apareixen les etapes amb missatges. Després del primer enviament confirmat, el missatge queda a la sortida com a contacte fred. La resposta del client mou tota la conversa a l’entrada. Des d’allà pots preparar un missatge de seguiment per revisar-lo a la sortida en l’etapa actual.",
+      "L’historial sota l’esborrany o el missatge enviat mostra les versions anteriors. Si l’agent ha reescrit el missatge, aquí també hi trobaràs l’última nota amb els canvis demanats. Els administradors de l’equip editen les etapes i les instruccions a Administració › Clients › Fitxes de clients › Cicle de venda. Jev classifica cada relació segons aquestes instruccions."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "La primera vegada que obres Clients, t'ofereix <strong>Prova Clients gratis durant un mes</strong>. No es cobra res fins que triïs un pla.",
+      "Les converses arriben quan s'ha connectat un canal. Qualsevol persona de l'equip pot connectar-ne un, per a si mateixa o per a l'equip; consulta <channels>Canals de clients</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Comença el dia al Tauler",
+    "text": [
+      "El <strong>Tauler</strong> mostra quants clients hi ha a cada etapa del cicle de vida, els contactes que podrien ser la mateixa persona, les converses obertes, qui de l'equip és en línia, i quantes converses s'han obert i tancat fa poc. Cada xifra obre la llista que hi ha darrere. Un equip nou hi veu en lloc d'això una guia de configuració curta: <strong>Connecta un canal</strong>, i després <strong>Decideix qui respon</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Respon una conversa",
+    "steps": [
+      "Obre <strong>Safata d'entrada</strong> › <strong>Sense assignar</strong> per veure el que ningú no ha agafat, o <strong>Les meves</strong> per a les teves. Fes servir <strong>Mostra</strong> per ordenar per <strong>Esperant més temps</strong>.",
+      "Obre una conversa. Al seu costat hi ha els detalls del client: el seu registre, els seus altres canals i els seus correus i números.",
+      "Si t'estàs fent càrrec d'una conversa d'equip sense assignar, obre el menú d'assignació i tria <strong>Assigna-m'ho</strong>.",
+      "Escriu a la caixa sota <strong>Respon</strong> i prem <strong>Envia</strong>. Escriu / per inserir una resposta desada. Al correu, <strong>Redacta amb IA</strong> escriu una primera versió perquè la editis.",
+      "Canvia a <strong>Nota</strong> per deixar alguna cosa que només veu el teu equip, i prem <strong>Afegeix una nota</strong>.",
+      "Quan hagis acabat, prem <strong>Resol</strong>. Si estàs esperant el client, tria <strong>Esperant el client</strong> des de la fletxa del costat.",
+      "A Apple Messages for Business, obre la conversa del client i escriu una resposta. Prepara-la a la safata de sortida perquè un company la revisi abans d’enviar-la."
+    ],
+    "after": [
+      "Un missatge que no necessita resposta, com un agraïment, es pot marcar com a <strong>No cal respondre</strong> des del seu menú, de manera que la conversa deixa de comptar com a pendent.",
+      "El primer missatge enviat des de la <strong>Safata de sortida</strong> espera a <strong>Safata de sortida</strong> › <strong>Enviats</strong>; quan el client respon, la conversa apareix a la <strong>Safata d'entrada</strong>."
+    ],
+    "figure": {
+      "alt": "Una conversa de Facebook a la safata de Clients després de Pren el control, amb Reprèn les respostes automàtiques sobre els missatges i la caixa de resposta a sota.",
+      "caption": "Després de Pren el control, respons tu; Reprèn les respostes automàtiques torna la conversa a l'agent."
+    }
+  },
+  "agents": {
+    "title": "Treballa amb l'agent en una conversa",
+    "text": [
+      "Una línia sobre la caixa de resposta indica què fa l'agent del canal: respon automàticament, redacta respostes per aprovar, o espera que li demanin. Quan l'agent té dubtes, ho diu allà —<em>ha demanat ajuda</em>— i la conversa apareix a la Safata d'entrada.",
+      "Prem <strong>Fes-te'n càrrec</strong> per respondre tu i posar en pausa l'agent en aquesta conversa. Prem <strong>Reprèn les respostes automàtiques</strong> per retornar-la o <strong>Reprèn l'esborrany</strong> en un correu electrònic. Un esborrany que t'espera té l'opció <strong>Revisa</strong>."
+    ]
+  },
+  "records": {
+    "title": "Què registra l'agent després de parlar amb un client",
+    "text": [
+      "Quan un agent respon un client, pot registrar com està la conversa. Cada entrada és una línia sota el missatge del client, amb el nom de l'agent, i el teu equip la veu a la conversa."
+    ],
+    "items": [
+      "<strong>El resultat</strong> — interessat, ara no, no encaixa, vol una trucada, guanyat, queixa, brossa o altre.",
+      "<strong>Una nota</strong> — una nota interna curta, de fins a 500 caràcters, que només veu el teu equip.",
+      "<strong>Un moment per tornar-hi</strong> — fins a 30 dies després, l'agent torna a mirar la conversa. Si el client escriu abans, l'agent respon aquell missatge. A Facebook i Instagram no hi torna quan han passat les 24 hores per respondre.",
+      "<strong>Una alerta</strong> — un contacte molt interessat, una queixa o una conversa que convé mirar. Va a les <strong>Alertes</strong> de la persona a qui està assignada la conversa o, si no, dels gestors del canal. Les respostes automàtiques continuen."
+    ]
+  },
+  "approval": {
+    "title": "Aprova un canvi d'etapa o un proper pas",
+    "text": [
+      "Un agent no canvia un registre de client a partir del missatge d'un client. Proposa el canvi, i decideix una persona que respon en el canal. Pot proposar dues coses: passar el client a una altra etapa del cicle de vida, o un proper pas amb un títol, la persona a qui toca i una data límit."
+    ],
+    "steps": [
+      "La proposta és una línia sota el missatge del client, marcada <strong>Suggeriment de l'agent basat en el missatge del client.</strong> Anomena el client i tot el canvi: l'etapa actual i la proposada, o el proper pas, per a qui i per a quan. A l'<strong>Activitat de l'agent</strong> del canal hi ha una targeta amb la mateixa proposta.",
+      "Per revisar primer el registre, prem <strong>Obre la fitxa del client</strong>.",
+      "Prem <strong>Aprova</strong> per fer el canvi en nom teu, o <strong>Cancel·la</strong>."
+    ],
+    "after": [
+      "Només pot decidir una persona que respon en el canal. Les altres veuen <strong>Esperant una persona que respongui en aquest canal</strong>. Si pots decidir però no pots obrir l'activitat del canal, la targeta també arriba a la teva conversa amb l'Assistent personal.",
+      "Una proposta que ningú decideix en un dia caduca i mostra <strong>Ningú no ha decidit a temps</strong>. No canvia res i la conversa continua.",
+      "Si la conversa ara apunta a un altre registre de client, o el CRM rebutja el canvi, la línia mostra <strong>No s'ha pogut aplicar</strong> amb el motiu, i no es canvia res.",
+      "Un visitant d'un xat web no té registre de client, així que allà l'agent només registra resultats, notes, moments per tornar-hi i alertes."
+    ]
+  },
+  "flagged": {
+    "title": "Missatges que intenten donar ordres a l'agent",
+    "text": [
+      "En un canal on un agent respon automàticament, Nessie revisa cada missatge nou d'un client abans que surti la resposta de l'agent. Un missatge que sembla instruccions per a l'agent, o que intenta obtenir informació privada, contrasenyes o un clic en un enllaç dubtós, rep una línia a sota: <strong>Revisa aquest missatge abans de respondre. Pot contenir instruccions adreçades a l'agent.</strong>",
+      "La resposta de l'agent en aquella conversa espera llavors com a esborrany per a una persona, en lloc d'enviar-se. La persona a qui està assignada la conversa o, si no, els gestors del canal reben una alerta: <strong>Un missatge de … no semblava un missatge habitual d'un client</strong>. L'agent no pot proposar un canvi d'etapa ni un proper pas a partir d'aquest missatge."
+    ],
+    "after": [
+      "Una resposta automàtica només surt quan tots els missatges als quals respon s'han revisat i semblaven missatges habituals d'un client. Quan la revisió no es pot fer o triga massa, la resposta també espera com a esborrany.",
+      "Una resposta automàtica amb un enllaç a qualsevol lloc que no sigui els dominis de correu verificats de la teva organització i els <strong>Llocs web permesos</strong> dels teus xats web també espera com a esborrany."
+    ]
+  },
+  "email": {
+    "title": "Escriure un correu",
+    "text": [
+      "<strong>Insereix</strong> està disponible a <strong>Clients</strong> › <strong>Correu nou</strong>, en un esborrany de correu de la <strong>Safata de sortida</strong>, en un correu obert amb <strong>Redacta amb IA</strong>, o quan redactes a <strong>Safata d’entrada</strong> des d’una safata connectada."
+    ],
+    "steps": [
+      "Escriu el missatge. La barra d’eines afegeix negreta, cursiva, títols, llistes, cites i enllaços.",
+      "Per a una imatge, tria <strong>Insereix</strong> › <strong>Imatge</strong>, i després <strong>Aquest ordinador</strong> o <strong>Documents</strong>. Selecciona la imatge inserida per fer servir <strong>Afegeix un enllaç</strong> o <strong>Descriu la imatge</strong>.",
+      "Per a un vídeo, tria <strong>Insereix</strong> › <strong>Vídeo</strong>, i després <strong>Enganxa un enllaç</strong> o <strong>Documents</strong>. Si Nessie no pot obtenir una imatge fixa, tria una imatge. El destinatari prem el botó de reproducció de la imatge per obrir el vídeo.",
+      "Per a un document, tria <strong>Insereix</strong> › <strong>Document</strong> i selecciona’l a <strong>Documents</strong>. El correu mostra una targeta que el destinatari pot obrir.",
+      "Comprova la signatura de l’empresa sota el missatge. A <strong>Correu</strong>, fes servir <strong>Signatura de l’empresa</strong> per canviar si apareix en aquest correu."
+    ],
+    "after": [
+      "Si l’esborrany indica que en enviar es compartirà un document o un vídeo de <strong>Documents</strong>, en enviar o programar es crea un enllaç que qualsevol persona pot obrir. Per aturar que aquest enllaç funcioni, obre <publicDocument>els controls de compartició del document</publicDocument> i desactiva <strong>Qualsevol persona amb l’enllaç pot veure</strong>.",
+      "Un propietari o administrador de l’organització configura el peu a <strong>Admin</strong> › <strong>Adreces de correu</strong> › <strong>Signatures de correu</strong>. Parteix d’un disseny o fes servir <strong>Canvia el disseny</strong>, i després tria una disposició, un logotip, un color d’accent, un separador, un bàner amb enllaç i la lletra petita. Selecciona una imatge als detalls de la signatura per fer servir <strong>Afegeix un enllaç</strong> o <strong>Descriu la imatge</strong>. Activa <strong>Fes servir a totes les adreces de correu</strong> per fer-la la predeterminada de l’empresa. Cada adreça pot fer la seva pròpia elecció a <strong>Fes servir la signatura de l’empresa</strong>.",
+      "Si és possible, fes servir imatges de menys de 100 KB per a la signatura. El límit de pujada és de 500 KB per imatge.",
+      "Omple els teus propis detalls de la signatura a <strong>La teva configuració</strong> › <strong>Perfil</strong>.",
+      "Els administradors de l’organització poden afegir signatures per a tothom i els de l’equip, per al seu equip. Trieu la vostra signatura per a aquest equip al perfil o en redactar un correu."
+    ]
+  },
+  "translate": {
+    "title": "Llegeix i respon en qualsevol llengua",
+    "text": [
+      "Configura les llengües que parles a <strong>Admin</strong> › <strong>Clients</strong> › <strong>Idiomes i traducció</strong>, i si les noves converses es tradueixen automàticament o quan ho demanes. En una conversa, <strong>Tradueix el missatge</strong> mostra un missatge en la teva llengua i <strong>Mostra l'original</strong> hi torna. Escriu la teva resposta en la teva pròpia llengua: la caixa de resposta indica en quina llengua la rebrà el client, i Nessie la tradueix abans d'enviar-la."
+    ]
+  },
+  "savedReplies": {
+    "title": "Reutilitza respostes amb respostes desades",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Respostes desades</strong> conté les respostes curtes que el teu equip dona sovint. En qualsevol resposta, escriu / o prem el botó de respostes desades per inserir-ne una. Qualsevol cosa que hagis escrit es pot guardar amb <strong>Desa el que has escrit com a resposta…</strong>; es desa com a esborrany i apareix a la llista quan es publica."
+    ]
+  },
+  "tasks": {
+    "title": "Fes el seguiment dels seguiments a Tasques",
+    "text": [
+      "<strong>Tasques</strong> enumera les accions que el teu equip ha promès a un client: tornar a trucar el divendres, enviar el pressupost. Afegeix-ne una des del registre d'una persona o d'una empresa amb <strong>Propers passos</strong> o <strong>Afegeix un seguiment</strong>. Filtra per <strong>Assignat a</strong> i <strong>Mostra</strong> —<strong>Obertes</strong>, <strong>Vençudes</strong> o <strong>Historial</strong>— i obre una tasca per <strong>Marca com a feta</strong>, triar una data nova o posar-hi un recordatori. A l’iPhone, arrossega la llista de tasques cap avall per actualitzar-la."
+    ]
+  },
+  "tickets": {
+    "title": "Converteix una conversa en un tiquet",
+    "text": [
+      "Quan un client informi d’un error o demani alguna cosa que els teus desenvolupadors han de construir, crea un tiquet directament des de la conversa. Nessie el redacta a partir del que ha escrit el client, amb l’estil i l’idioma dels tiquets recents del tauler, i tu el revises abans que es crei res."
+    ],
+    "steps": [
+      "A la conversa, prem <strong>Més accions</strong> i tria <strong>Crea un tiquet</strong>. Per partir d’un sol missatge, obre el menú d’aquest missatge i tria <strong>Crea un tiquet a partir d’aquest missatge</strong>.",
+      "El tiquet s’obre al projecte i al tauler que has fet servir per últim cop, amb el títol, el resum, la descripció, el tipus i la prioritat ja omplerts. Si pertany a un altre tauler, tria’l i prem <strong>Torna a redactar</strong>.",
+      "Marca els fitxers de la conversa que han d’acompanyar el tiquet, com ara captures de pantalla. La línia de sota indica qui podrà llegir el tiquet.",
+      "Canvia el que vulguis i prem <strong>Crea la tasca</strong>."
+    ],
+    "after": [
+      "El tiquet mostra <strong>Creat a partir d’una conversa de Clients</strong>, amb <strong>Obre la conversa</strong> per a qui la pugui llegir. La conversa enumera els seus tiquets sota la capçalera.",
+      "Els fitxers marcats es copien al tiquet. Tothom que pugui obrir el projecte pot llegir el tiquet i aquests fitxers, fins i tot sense accés a la conversa.",
+      "Si el borrador d’IA no està disponible o el teu equip no té crèdits, escriu el tiquet tu mateix al mateix diàleg. Crear-lo no costa res."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Les meves",
+        "meaning": "Converses dels teus canals personals i converses d'equip assignades a tu. A la <strong>Safata de sortida</strong>, <strong>Les meves</strong> guarda els missatges preparats en els teus canals personals, per a les teves pròpies peticions i a les converses assignades a tu."
+      },
+      {
+        "term": "Sense assignar",
+        "meaning": "Converses que ningú no ha agafat encara."
+      },
+      {
+        "term": "Cal resposta",
+        "meaning": "El client ha escrit l'últim i espera una resposta."
+      },
+      {
+        "term": "Esperant el client",
+        "meaning": "Has respost i l'estàs esperant."
+      },
+      {
+        "term": "Resolta",
+        "meaning": "Algú de l'equip l'ha marcada com a feta."
+      },
+      {
+        "term": "Tancada per inactivitat",
+        "meaning": "S'ha tancat sola després d'un temps sense missatges."
+      },
+      {
+        "term": "Cicle de vida",
+        "meaning": "L'etapa en què es troba un client, des de client potencial fins a client, tal com la nomena el teu CRM."
+      },
+      {
+        "term": "Lliurament no confirmat",
+        "meaning": "El canal ha acceptat la teva resposta però mai no ha indicat si ha arribat."
+      },
+      {
+        "term": "Només tu",
+        "meaning": "Un canal personal. Ningú més no pot llegir ni respondre les seves converses, així que mai no s'assignen: la conversa mostra <strong>Només tu</strong> on una conversa d'equip mostra qui la gestiona."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Qualsevol persona de l'equip pot connectar un canal, per a si mateixa o per a l'equip; Facebook i Instagram requereixen un propietari o administrador de l'organització. En un canal connectat com a <strong>Equip</strong>, tothom de l'equip pot respondre, sigui quina sigui la persona a qui s'ha assignat la conversa.",
+      "Un agent només envia un nombre limitat de respostes automàtiques per hora i per dia a una mateixa conversa, després s'atura i ho diu.",
+      "Facebook, Instagram i WhatsApp permeten respondre només dins de les 24 hores posteriors a l'últim missatge del client. La caixa de resposta t'indica quan aquesta finestra s'ha tancat.",
+      "A <strong>Safata d'entrada</strong> › <strong>Comptes</strong>, les teves bústies personals apareixen al costat dels canals de l'equip, marcades amb <strong>Només tu</strong>. Obre el menú d'una bústia personal i tria <strong>Obre la configuració de la bústia</strong> per gestionar-la.",
+      "A la configuració de la bústia pots permetre que un agent concret hi accedeixi, transferir-ne la propietat a una altra persona, o compartir la bústia amb el teu equip; consulta <share>Comparteix un canal amb el teu equip</share>. El nou propietari d'un Gmail ha d'iniciar sessió."
+    ]
+  },
+  "assignment": {
+    "title": "Assigna una conversa",
+    "steps": [
+      "Obre <strong>Clients</strong> › <strong>Safata d'entrada</strong> › <strong>Sense assignar</strong> i tria una conversa d'equip.",
+      "Obre el menú <strong>Persona assignada</strong> damunt dels missatges i tria <strong>Assigna-m'ho</strong>. Si l'agent està responent i veus <strong>Fes-te'n càrrec</strong>, fes servir aquest control per assumir la conversa i posar l'agent en pausa.",
+      "Per lliurar la conversa a una altra persona, un administrador del canal obre el mateix menú i tria una persona que pugui respondre. Tria <strong>Sense assignar</strong> per retornar-la a la cua."
+    ],
+    "after": [
+      "Fes servir <strong>Meves</strong> per trobar les converses que tens assignades. L'assignació registra qui gestiona la conversa. El canal continua decidint qui pot llegir i respondre.",
+      "En un canal personal, <strong>Només tu</strong> substitueix el menú d'assignació. Si no es pot desar una assignació, actualitza la pàgina per veure qui té la conversa i torna-ho a provar."
+    ]
+  },
+  "activity": {
+    "title": "Revisa l'activitat de l'agent en un canal",
+    "steps": [
+      "Obre la configuració del canal des de <strong>Administració</strong> › <strong>Clients</strong> › <strong>Canals</strong> i selecciona <strong>Obre l'activitat de l'agent</strong>.",
+      "A <strong>Activitat de l'agent</strong>, obre una fila per llegir la feina i revisar qualsevol aprovació que hi aparegui. Fes servir <strong>Pàgina següent</strong> per trobar feina més antiga.",
+      "Selecciona <strong>Torna a l'activitat de l'agent</strong> per tornar a la mateixa pàgina de l'historial. Per escriure al client, obre la conversa a <strong>Safata d'entrada</strong>."
+    ],
+    "after": [
+      "Les persones amb accés per llegir l'activitat poden obrir-la sense els controls per administrar agents. L'historial de l'activitat no té cap compositor de missatges."
+    ]
+  },
+  "financeGeneralLedger": {
+    "title": "Llibre major",
+    "text": [
+      "Obre <strong>Administració › Configuració financera › Configuració del llibre major</strong> i tria la moneda i la data inicial. Afegeix els comptes aquí. A <strong>Finance › General ledger</strong>, registra els saldos d’obertura amb aquella data. Revisa els registres i els tipus de canvi abans de comptabilitzar, reverteix els assentaments quan calgui i tanca el període revisat.",
+      "Revisa les propostes dels programes al llibre major. Comprova els documents pendents abans del tancament i registra els ajustos tardans en un període obert."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Revisa les teves dades de nòmina",
+    "text": [
+      "A <strong>Finances › La meva nòmina i despeses › Les meves dades</strong>, confirmeu la vostra identitat per consultar les vostres dades de nòmina actuals. Trieu <strong>Informeu el personal de nòmines d'un canvi</strong>, seleccioneu una categoria i envieu la sol·licitud. Comproveu el resultat a <strong>Sol·licituds de canvi</strong>. El personal de nòmines pot revisar aquestes sol·licituds des de <strong>Persones a la nòmina</strong>.",
+      "Indica a la sol·licitud què ha de canviar i afegeix-hi la data d’efecte si la saps. Pots retirar-la mentre estigui pendent."
+    ]
+  }
+}

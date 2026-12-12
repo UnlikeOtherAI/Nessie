@@ -49,7 +49,9 @@ export const recordTriggerHealthFailure = async (
   prisma: PrismaClient,
   input: {
     error: ClassifiedTriggerHealthError
+    launchRevision?: string
     triggerId: string
+    expectedConfig?: unknown
   },
 ): Promise<TriggerHealthTransition | null> => {
   try {

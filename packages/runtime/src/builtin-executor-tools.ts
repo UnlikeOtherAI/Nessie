@@ -1,9 +1,6 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 import {
   IMPLEMENTED_EXECUTOR_OPERATION_KEYS,
-  STANDING_POLICY_ANY_COMMAND_OPTION,
-  STANDING_POLICY_LIMIT_CEILINGS,
-  STANDING_POLICY_LIMIT_DEFAULTS,
 } from '@nessie/schemas'
 
 const UUID = { type: 'string', format: 'uuid' }
@@ -11,8 +8,8 @@ const UUID = { type: 'string', format: 'uuid' }
 export const EXECUTOR_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_list',
   category: 'executors',
-  summary: 'List paired executors available to the requesting user.',
-  label: 'Executor List',
+  summary: 'List the computers available to the requesting user.',
+  label: 'List Computers',
   description:
     'List paired executors you can discover, with scope, profile, pairing, and readiness status. '
     + 'Private executors outside your assignment are never returned.',
@@ -24,8 +21,8 @@ export const EXECUTOR_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const EXECUTOR_INSPECT_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_inspect',
   category: 'executors',
-  summary: 'Inspect a reachable executor’s safe capabilities and scope.',
-  label: 'Executor Inspect',
+  summary: 'Inspect a reachable computer’s safe capabilities and scope.',
+  label: 'Inspect Computer',
   description:
     'Inspect one executor you can discover. Returns its safe capability and scope summary, never '
     + 'another person’s private assignments, local paths, credentials, or raw session output.',
@@ -41,8 +38,8 @@ export const EXECUTOR_INSPECT_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const EXECUTOR_PAIR_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_pair',
   category: 'executors',
-  summary: 'Open the setup surface for pairing an executor.',
-  label: 'Pair Executor',
+  summary: 'Open the setup surface for adding a computer.',
+  label: 'Add a Computer',
   description:
     'Open the paired-executor setup surface. A user selects the immutable scope and exact private '
     + 'assignments there, then the companion performs cryptographic pairing; this assistant cannot pair a machine itself.',
@@ -95,8 +92,8 @@ export const EXECUTOR_REVOKE_TOOL_DEFINITION = lifecycleTool(
 export const EXECUTOR_DESCRIPTOR_REVIEW_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_descriptor_review_prepare',
   category: 'executors',
-  summary: 'Prepare a local executor-policy revision change for confirmation.',
-  label: 'Prepare Executor Local Policy Review',
+  summary: 'Prepare a computer’s local-policy revision change for confirmation.',
+  label: 'Prepare Computer Policy Review',
   description:
     'Prepare activation or disablement of one signed local executor-policy revision. The requesting '
     + 'user inspects and confirms it from the confirmation card it posts in this conversation; '
@@ -117,8 +114,8 @@ export const EXECUTOR_DESCRIPTOR_REVIEW_PREPARE_TOOL_DEFINITION: BuiltinToolDefi
 export const EXECUTOR_AGENT_ACCESS_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_agent_access_prepare',
   category: 'executors',
-  summary: 'Prepare an executor operation allow or deny for confirmation.',
-  label: 'Prepare Executor Agent Access',
+  summary: 'Prepare a computer operation allow or deny for confirmation.',
+  label: 'Prepare Computer Agent Access',
   description:
     'Prepare one exact allow or deny for one agent and executor operation. The user reviews and '
     + 'confirms it from the confirmation card it posts in this conversation; an agent can never grant '
@@ -143,8 +140,8 @@ export const EXECUTOR_AGENT_ACCESS_PREPARE_TOOL_DEFINITION: BuiltinToolDefinitio
 export const EXECUTOR_AGENT_GRANT_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_agent_grant_prepare',
   category: 'executors',
-  summary: 'Prepare whole-suite executor access for one agent, for confirmation.',
-  label: 'Prepare Executor Agent Grant',
+  summary: 'Prepare whole-suite computer access for one agent, for confirmation.',
+  label: 'Prepare Computer Agent Grant',
   description:
     'Prepare one allow or deny covering the WHOLE suite an executor offers one named agent: every '
     + 'operation its active reviewed policy names, except workspace.promote, which only a person can '
@@ -168,8 +165,8 @@ export const EXECUTOR_AGENT_GRANT_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition
 export const EXECUTOR_PRIVATE_ASSIGNMENT_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_private_assignment_prepare',
   category: 'executors',
-  summary: 'Prepare a private executor assignment change for confirmation.',
-  label: 'Prepare Private Executor Assignment',
+  summary: 'Prepare a private computer assignment change for confirmation.',
+  label: 'Prepare Computer Assignment',
   description:
     'Prepare an exact private-executor assignment change for one named user or agent. The user '
     + 'reviews and confirms it with fresh verification from the confirmation card it posts in this '
@@ -192,7 +189,7 @@ export const EXECUTOR_PRIVATE_ASSIGNMENT_PREPARE_TOOL_DEFINITION: BuiltinToolDef
 export const EXECUTOR_TEAM_PROMOTION_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'executor_workspace_promotion_prepare',
   category: 'executors',
-  summary: 'Prepare reviewed executor team promotion for confirmation.',
+  summary: 'Prepare a reviewed promotion of a computer’s work to the team for confirmation.',
   label: 'Prepare Reviewed Team Promotion',
   description:
     'Prepare the requesting user’s own reviewed executor draft for a host-team promotion. '
@@ -207,72 +204,21 @@ export const EXECUTOR_TEAM_PROMOTION_PREPARE_TOOL_DEFINITION: BuiltinToolDefinit
   personalAssistantOnly: true,
 }
 
-/**
- * A ticket trigger's standing machine access, as ONE confirmation card
- * (docs/standards/ticket-work.md). PA-only, so it reaches the Agent Designer
- * through its identity-delegated set and never a designed agent — the agent
- * that works the tickets has no way to give itself machines. The handler
- * refuses anyone but the trigger's author, in their own Designer or Personal
- * Assistant conversation, on an interactive turn.
- */
-export const EXECUTOR_STANDING_POLICY_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition = {
-  id: 'executor_standing_policy_prepare',
-  category: 'executors',
-  summary: 'Prepare a ticket trigger’s standing machine access as one confirmation card.',
-  label: 'Prepare Machine Access',
-  description:
-    'Prepare standing machine access for a ticket trigger you set up: one or two private machines you paired, '
-    + 'whose reviewed coding-sessions bridge lets the trigger’s agent have Claude Code work its tickets as '
-    + 'you. It posts ONE confirmation card in this conversation covering the agent’s access to every machine '
-    + 'and the policy itself, which you confirm with your password; each machine that cannot take the work is '
-    + 'refused with its reason. Only the person who set the trigger up can prepare it.',
-  parameters: {
-    type: 'object',
-    properties: {
-      triggerId: { ...UUID, description: 'The ticket trigger, from agent_trigger_create or agent_trigger_list.' },
-      executorIds: {
-        type: 'array',
-        items: UUID,
-        minItems: 1,
-        maxItems: 2,
-        description: 'One or two machines that say "ticket work: yes" in your executor facts.',
-      },
-      allowAnyCommand: {
-        type: 'boolean',
-        description: `${STANDING_POLICY_ANY_COMMAND_OPTION} Only when the person asked for exactly that; without it a `
-          + 'machine whose Claude Code runs in bypassPermissions is refused.',
-      },
-      allowedRootNames: {
-        type: 'array',
-        items: { type: 'string' },
-        description: 'The coding roots ticket work may use. Leave out for every root the machines share.',
-      },
-      limits: {
-        type: 'object',
-        properties: {
-          ticketHours: {
-            type: 'number', maximum: STANDING_POLICY_LIMIT_CEILINGS.ticketHours,
-            description: `Hours one ticket may stay active (default ${STANDING_POLICY_LIMIT_DEFAULTS.ticketHours}).`,
-          },
-          ticketUsd: {
-            type: 'number', maximum: STANDING_POLICY_LIMIT_CEILINGS.ticketUsd,
-            description: `US dollars one ticket may spend (default ${STANDING_POLICY_LIMIT_DEFAULTS.ticketUsd}); `
-              + 'each machine’s per-turn budget must not exceed it.',
-          },
-          dailyUsd: {
-            type: 'number', maximum: STANDING_POLICY_LIMIT_CEILINGS.dailyUsd,
-            description: `US dollars the trigger’s work may spend a day (default ${STANDING_POLICY_LIMIT_DEFAULTS.dailyUsd}).`,
-          },
-        },
-      },
-    },
-    required: ['triggerId', 'executorIds'],
-  },
-  safe: false,
-  personalAssistantOnly: true,
-}
-
 export const EXECUTOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  {
+    id: 'dev_machines', category: 'executors', label: 'Read machine capacity',
+    summary: 'Read current capacity on assigned computers.',
+    description: 'Read machine capacity, ticket placement, and granted T3 environments and project IDs for dev_thread_start.',
+    parameters: { type: 'object', properties: {} }, safe: true,
+  },
+  ...(['dev_pause', 'dev_resume'] as const).map((id): BuiltinToolDefinition => ({
+    id, category: 'coding-sessions', label: id === 'dev_pause' ? 'Pause development work' : 'Resume development work',
+    summary: 'Change a development pause on a managed computer or your own coding session.',
+    description: 'Choose a computer, or give a session ID to change only a coding session you started.',
+    parameters: { type: 'object', required: ['executorId'], properties: { executorId: UUID, sessionId: UUID,
+      ...(id === 'dev_pause' ? { until: { type: 'string', format: 'date-time' } } : {}) } },
+    safe: false, requiresExplicitGrant: true,
+  })),
   EXECUTOR_LIST_TOOL_DEFINITION,
   EXECUTOR_INSPECT_TOOL_DEFINITION,
   EXECUTOR_PAIR_TOOL_DEFINITION,
@@ -284,5 +230,4 @@ export const EXECUTOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   EXECUTOR_AGENT_GRANT_PREPARE_TOOL_DEFINITION,
   EXECUTOR_PRIVATE_ASSIGNMENT_PREPARE_TOOL_DEFINITION,
   EXECUTOR_TEAM_PROMOTION_PREPARE_TOOL_DEFINITION,
-  EXECUTOR_STANDING_POLICY_PREPARE_TOOL_DEFINITION,
 ]

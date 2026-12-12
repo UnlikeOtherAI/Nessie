@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
+import { Prisma } from '@prisma/client'
 import test from 'node:test'
 
-import { persistRunLocalInferenceBinding } from './local-inference-binding.js'
+import { localInferenceUnavailableNotice, persistRunLocalInferenceBinding } from './local-inference-binding.js'
 
 const binding = {
   bindingId: 'binding-id',
@@ -27,6 +28,7 @@ test('local admission pins one exact binding before provider selection', async (
   await persistRunLocalInferenceBinding(prisma as never, { binding, runId: 'run-id' })
 
   assert.deepEqual(updates[0]?.data, {
+    modelContextWindowTokens: 8192,
     localInferenceBindingId: 'binding-id',
     localInferenceBindingRevision: 3,
     localInferenceHostEpoch: 7,
@@ -34,7 +36,7 @@ test('local admission pins one exact binding before provider selection', async (
     localInferenceModelDigest: 'a'.repeat(64),
   })
   assert.deepEqual(updates[0]?.where, {
-    id: 'run-id',
+    id: 'run-id', personalInferenceSnapshot: { equals: Prisma.DbNull },
     OR: [
       {
         localInferenceBindingId: null,
@@ -61,4 +63,43 @@ test('a changed local run pin fails closed', async () => {
     } as never, { binding, runId: 'run-id' }),
     /run pin changed/,
   )
+})
+
+test('a refused requester sign-in says to sign in again, not to repair the model choice', () => {
+  const signIn = localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: true,
+    reason: 'Your sign-in could not be verified', remedy: 'sign-in' })
+  assert.match(signIn, /Sign out, sign in again/)
+  assert.doesNotMatch(signIn, /Settings → Model/)
+})
+
+test('the owner is linked straight to the agent’s Settings → Model; others are told to ask the owner', () => {
+  const reason = 'The original local model authority cannot be verified'
+  const link = '[Settings → Model](/admin/agents/agent-1?tab=settings)'
+  const chooseAgain = localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: true, reason,
+    remedy: 'choose-again' })
+  assert.ok(chooseAgain.includes(`Press Choose again in this agent’s ${link}.`))
+  assert.ok(localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: true,
+    reason: 'The selected local host is offline' }).includes(`Repair it in this agent’s ${link}.`))
+  const other = localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: false, reason,
+    remedy: 'choose-again' })
+  assert.match(other, /Ask this agent’s owner/)
+  assert.doesNotMatch(other, /admin\/agents/)
+})
+
+test('an owner with no open sign-in is told to sign in, never to choose the model again', () => {
+  const reason = 'This agent’s local model needs its owner signed in to Nessie in this team'
+  const owner = localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: true, reason,
+    remedy: 'owner-sign-in' })
+  assert.match(owner, /Sign in to Nessie in this team, then send your message again\.$/)
+  const teammate = localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: false, reason,
+    remedy: 'owner-sign-in' })
+  assert.match(teammate, /It works again as soon as they sign in\.$/)
+  for (const notice of [owner, teammate]) assert.doesNotMatch(notice, /Choose again|Settings → Model|repair/i)
+})
+
+test('a computer not shared with the team names who can share it', () => {
+  const notice = localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: false,
+    reason: 'This agent’s model runs on a computer that is not shared with this team', remedy: 'share' })
+  assert.match(notice, /Ask its owner to share that computer with everyone in the team\.$/)
+  assert.doesNotMatch(notice, /repair/)
 })

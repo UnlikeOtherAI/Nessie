@@ -2,7 +2,7 @@
 
 // Surface-registry totality gate
 // (docs/done/2026-09-01-navigation-motion-system.md §4.1/§4.18, step 3):
-// every route declared in `admin/src/router.tsx` must resolve to a row in
+// every route declared in the explicitly listed router modules must resolve to a row in
 // the navigation surface registry, or be one of the few screens the
 // registry itself lists as outside the navigation stack
 // (`OUTSIDE_STACK_PATHS`: login, bootstrap, the external-auth completion and
@@ -16,142 +16,53 @@
 // so it runs anywhere `node` does; `admin/test/navigation-surfaces-total.test.ts` runs the same
 // extraction against the real, executed registry.
 
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const REPO_ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
-const ROUTER_FILE = 'admin/src/router.tsx'
+// A family section owns its routes and its surface rows in its own folder
+// (admin/src/family/<section>/routes.tsx and surfaces.ts); the sections are
+// declared once, in admin/src/navigation/family-sections.json.
+export const FAMILY_SECTION_IDS = JSON.parse(
+  fs.readFileSync(path.resolve(REPO_ROOT, 'admin/src/navigation/family-sections.json'), 'utf8'),
+)
+export const FAMILY_ROUTER_FILES = [
+  'admin/src/family/shell/routes.tsx',
+  ...FAMILY_SECTION_IDS.map((id) => `admin/src/family/${id}/routes.tsx`),
+]
+export const DECLARED_ROUTER_FILES = [
+  'admin/src/router.tsx', 'admin/src/router-clients-routes.tsx', 'admin/src/router-finance-routes.tsx', 'admin/src/router-public-routes.tsx',
+  ...FAMILY_ROUTER_FILES,
+]
+const SHARED_DOCUMENT_ROUTER_FILES = ['admin/src/router-shared-document.tsx']
 const SURFACE_FILES = [
   'admin/src/navigation/surfaces.ts',
+  'admin/src/navigation/knowledge-surfaces.ts',
   'admin/src/navigation/admin-surfaces.ts',
   'admin/src/navigation/admin-organization-surfaces.ts',
   'admin/src/navigation/settings-surfaces.ts',
   'admin/src/navigation/connected-mail-surfaces.ts',
+  'admin/src/navigation/clients-surfaces.ts',
+  'admin/src/navigation/dev-surfaces.ts',
+  'admin/src/navigation/finance-surfaces.ts',
+  'admin/src/navigation/tables-surfaces.ts',
+  'admin/src/navigation/sms-surfaces.ts',
+  'admin/src/navigation/email-address-surfaces.ts',
+  ...FAMILY_SECTION_IDS.map((id) => `admin/src/family/${id}/surfaces.ts`),
 ]
 
 const readRepoFile = (relativePath) =>
   fs.readFileSync(path.resolve(REPO_ROOT, relativePath), 'utf8')
 
-const isIdentifierStart = (char) => /[A-Za-z_$]/.test(char)
-const isIdentifierPart = (char) => /[A-Za-z0-9_$]/.test(char)
+export { collectRouterPaths } from './route-declarations.mjs'
+import { collectComposedRouterPaths } from './route-declarations.mjs'
 
-// Reads the string literal starting at `start`, returning its value and the
-// index just past its closing quote. Only what router.tsx contains: single,
-// double and backtick literals with backslash escapes, no interpolation.
-const readStringLiteral = (source, start) => {
-  const quote = source[start]
-  let value = ''
-  let index = start + 1
-  while (index < source.length) {
-    const char = source[index]
-    if (char === '\\') {
-      value += source[index + 1] ?? ''
-      index += 2
-      continue
-    }
-    if (char === quote) return { next: index + 1, value }
-    value += char
-    index += 1
-  }
-  return { next: source.length, value }
-}
-
-const joinRoutePath = (parent, literal) => {
-  if (literal.startsWith('/')) return literal
-  if (!parent) return literal
-  return `${parent === '/' ? '' : parent}${`/${literal}`}`
-}
-
-// Every `path:` literal declared in the router, with nested child paths
-// joined onto the path of the route object whose `children` array holds them.
-// A tiny brace/bracket scanner rather than a regex, because `path: 'new'` and
-// `path: ':channelId/info'` only mean anything relative to `/channels`.
-export const collectRouterPaths = (source) => {
-  const paths = []
-  const stack = []
-  let pendingKey = null
-  let index = 0
-
-  const nearestObject = () => {
-    for (let position = stack.length - 1; position >= 0; position -= 1) {
-      if (stack[position].kind === 'object') return stack[position]
-    }
-    return null
-  }
-  const nearestArrayParent = () => {
-    for (let position = stack.length - 1; position >= 0; position -= 1) {
-      if (stack[position].kind === 'array') return stack[position].parent
-    }
-    return null
-  }
-
-  while (index < source.length) {
-    const char = source[index]
-
-    if (char === '/' && source[index + 1] === '/') {
-      const lineEnd = source.indexOf('\n', index)
-      index = lineEnd === -1 ? source.length : lineEnd + 1
-      continue
-    }
-    if (char === '/' && source[index + 1] === '*') {
-      const blockEnd = source.indexOf('*/', index + 2)
-      index = blockEnd === -1 ? source.length : blockEnd + 2
-      continue
-    }
-    if (char === "'" || char === '"' || char === '`') {
-      const { next, value } = readStringLiteral(source, index)
-      index = next
-      if (pendingKey === 'path') {
-        const resolved = joinRoutePath(nearestArrayParent(), value)
-        const owner = nearestObject()
-        if (owner) owner.path = resolved
-        paths.push(resolved)
-      }
-      pendingKey = null
-      continue
-    }
-    if (char === '{') {
-      stack.push({ kind: 'object', path: null })
-      pendingKey = null
-      index += 1
-      continue
-    }
-    if (char === '[') {
-      const owner = nearestObject()
-      stack.push({
-        kind: 'array',
-        parent: pendingKey === 'children' && owner ? owner.path : null,
-      })
-      pendingKey = null
-      index += 1
-      continue
-    }
-    if (char === '}' || char === ']') {
-      stack.pop()
-      pendingKey = null
-      index += 1
-      continue
-    }
-    if (isIdentifierStart(char)) {
-      let end = index
-      while (end < source.length && isIdentifierPart(source[end])) end += 1
-      const identifier = source.slice(index, end)
-      let lookahead = end
-      while (lookahead < source.length && /\s/.test(source[lookahead])) lookahead += 1
-      if (source[lookahead] === ':') {
-        pendingKey = identifier
-        index = lookahead + 1
-      } else {
-        index = end
-      }
-      continue
-    }
-    index += 1
-  }
-
-  return paths
-}
+export const collectDeclaredRouterPaths = () => [
+  ...collectComposedRouterPaths(readRepoFile, DECLARED_ROUTER_FILES),
+  ...collectComposedRouterPaths(readRepoFile, SHARED_DOCUMENT_ROUTER_FILES),
+]
 
 // The `pattern:` regex literals, read out of the registry source. Character
 // classes are consumed whole so an unescaped `/` inside `[^/]` cannot be
@@ -224,6 +135,9 @@ export const SHADOWED_PATHS = new Set([
   '/channels/:channelId/threads/:threadId/replies/:rootMessageId',
   '/channels/:channelId/threads/:threadId',
   '/channels/:channelId/tools/:toolId',
+  '/channels/:channelId/threads/:threadId/info',
+  '/channels/:channelId/threads/:threadId/info/members',
+  '/channels/:channelId/threads/:threadId/info/members/add',
   '/channels/:channelId/info',
   '/channels/:channelId/info/members',
   '/channels/:channelId/info/members/add',
@@ -233,14 +147,13 @@ export const SHADOWED_PATHS = new Set([
 ])
 
 const main = () => {
-  const routerSource = readRepoFile(ROUTER_FILE)
   const surfacesSource = SURFACE_FILES.map(readRepoFile).join('\n')
   const patterns = collectSurfacePatterns(surfacesSource)
   const outside = new Set(collectOutsideStackPaths(surfacesSource))
-  const routerPaths = collectRouterPaths(routerSource)
+  const routerPaths = collectDeclaredRouterPaths()
 
   if (routerPaths.length === 0) {
-    console.error(`lint-navigation-surfaces: no route paths found in ${ROUTER_FILE}`)
+    console.error(`lint-navigation-surfaces: no route paths found in ${DECLARED_ROUTER_FILES.join(', ')}`)
     process.exit(1)
   }
   if (patterns.length === 0) {
@@ -259,7 +172,7 @@ const main = () => {
   if (unclassified.length > 0) {
     console.error(
       [
-        'Every route in admin/src/router.tsx must resolve to a row in',
+        `Every route in ${DECLARED_ROUTER_FILES.join(', ')} must resolve to a row in`,
         'admin/src/navigation/surfaces.ts (or be listed in OUTSIDE_STACK_PATHS).',
         'A route with no row renders outside the navigation stack: no push, no',
         'pop, no Back destination. See docs/navigation/overview.md §4.',
@@ -275,7 +188,7 @@ const main = () => {
     console.error(
       [
         'Every `pattern:` row in the surface registry must match at least one',
-        'route in admin/src/router.tsx. A row matching nothing is dead: its',
+        'declared router route. A row matching nothing is dead: its',
         'route was renamed or retired and the row was never deleted.',
         '',
         ...deadPatterns.map((pattern) => `  /${pattern.source}/ matches no router path`),
@@ -326,5 +239,8 @@ const main = () => {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // Dev's native catalogue follows the admin's wording; Android's copy of it follows the catalogue.
+  execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/dev-strings.mjs'), '--check'], { stdio: 'inherit' })
+  execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/compile.mjs'), '--check'], { stdio: 'inherit' })
   main()
 }

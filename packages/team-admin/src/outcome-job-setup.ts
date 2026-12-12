@@ -1,6 +1,8 @@
+import { captureHumanAuthorityReference } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { buildVisibleAgentWhere, resolveChannelOwningTeamId } from '@nessie/db'
+
 import { z } from 'zod'
 import { OutcomeJobSetupProposalSchema, type AuthorizedActionContext,
   type OutcomeJobSetupProposal } from '@nessie/schemas'
@@ -89,6 +91,7 @@ export const proposeOutcomeJobSetup = async (
     )
   }
   return prisma.$transaction(async (tx) => {
+    await requireOutcomeJob(tx, context, job.id)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
     const current = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
     if (current.status === 'completed' || current.status === 'stopped') {
@@ -180,10 +183,19 @@ const applyApprovedOutcomeJobSetup = async (
   revision: { id: string; proposal: Prisma.JsonValue },
   viewer: Awaited<ReturnType<typeof requireOutcomeJob>>['viewer'],
   editor: Awaited<ReturnType<typeof resolveSpecialistViewer>>,
+  sourceActor: AuthorizedActionContext,
 ): Promise<void> => {
   const proposal = OutcomeJobSetupProposalSchema.parse(revision.proposal)
   const origin = await prisma.thread.findUniqueOrThrow({ where: { id: job.originThreadId },
-    select: { channel: { select: { teamId: true } } } })
+    select: { channelId: true } })
+  // The owning team of the job's room, never `Channel.teamId` (a system team
+  // for a home DM).
+  const teamId = await resolveChannelOwningTeamId(prisma, {
+    channelId: origin.channelId, organizationId: job.organizationId,
+  })
+  if (!teamId) {
+    throw new OutcomeJobError('OUTCOME_JOB_AGENT_REFERENCE', 'Approve this setup from inside a team.', 409)
+  }
   const createdByKey = new Map<string, string>()
   for (const definition of proposal.proposedAgents) {
     const proposedKey = `proposed:${revision.id}:${definition.key}`
@@ -213,11 +225,12 @@ const applyApprovedOutcomeJobSetup = async (
       const toolPolicy = Object.fromEntries(definition.toolIds.map((id) => [id, true]))
       try {
         await createAgentRecord(prisma, {
+          sourceActor,
           id: reservation.plannedAgentId,
           organizationId: job.organizationId,
           ownerUserId: job.requesterUserId,
           projectId: job.projectId ?? undefined,
-          teamId: origin.channel.teamId ?? undefined,
+          teamId,
           name: definition.name,
           role: definition.role,
           systemPrompt: definition.instructions,
@@ -304,9 +317,9 @@ export const approveOutcomeJobSetup = async (
   outcomeJobId: string,
   input: { revisionId: string; responseMessageId: string },
 ) => {
-  const { job, viewer } = await requireOutcomeJob(prisma, context, outcomeJobId)
-  const editor = await resolveSpecialistViewer(prisma, context)
+  const { job } = await requireOutcomeJob(prisma, context, outcomeJobId)
   return prisma.$transaction(async (tx) => {
+    await requireOutcomeJob(tx, context, job.id)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
     const current = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
     if (current.currentSetupRevisionId !== input.revisionId
@@ -324,10 +337,13 @@ export const approveOutcomeJobSetup = async (
       throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'This setup approval is incomplete.', 409)
     }
     await tx.outcomeJobSetupRevision.update({ where: { id: revision.id },
-      data: { approvedAt: new Date(), approvedByUserId: job.requesterUserId } })
+      data: { approvedAt: new Date(), approvedByUserId: job.requesterUserId,
+        approvedActorContext: captureHumanAuthorityReference(context) } })
     await tx.outcomeJob.update({ where: { id: job.id },
       data: { approvedSetupRevisionId: revision.id } })
-    await applyApprovedOutcomeJobSetup(tx, job, revision, viewer, editor)
+    const live = await requireOutcomeJob(tx, context, job.id)
+    const currentEditor = await resolveSpecialistViewer(tx, context)
+    await applyApprovedOutcomeJobSetup(tx, job, revision, live.viewer, currentEditor, context)
     return tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
   }, { timeout: 30000 })
 }

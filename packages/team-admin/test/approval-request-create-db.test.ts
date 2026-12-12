@@ -9,6 +9,7 @@ import {
   APPROVAL_EXPIRY_SUSPENDED_RUN_MS,
   APPROVAL_EXPIRY_UNATTENDED_MS,
   createApprovalRequestOnce,
+  mapApprovalRequest,
   PENDING_APPROVALS_PER_REQUESTER,
   TooManyPendingApprovalsError,
 } from '../src/approval-request-create.js'
@@ -92,6 +93,51 @@ const publishInput = (s: Seed, pageId: string, versionId: string) => ({
     pending.context?.['pageId'] === pageId && pending.context?.['versionId'] === versionId,
   reason: 'Please publish',
   requester: { agentId: s.agentId },
+})
+
+runDatabaseTest('an existing pending Teams card shows the team from its frozen call', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  try {
+    const summary = 'Channel: Design\n\nReview the notes.'
+    const { approval } = await createApprovalRequestOnce(prisma, {
+      ...publishInput(s, randomUUID(), randomUUID()), action: 'tool.invoke',
+      toolName: 'teams_channel_message_send', requiredApproverUserId: s.userId,
+      context: { contentPreview: true, inputSummary: summary },
+      resumeState: { args: { teamId: 'North', channelId: 'Design', text: 'Review the notes.' } },
+    })
+    const row = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })
+    const retiredCredentialId = randomUUID()
+    assert.equal(mapApprovalRequest({ ...row, agentId: null, agentAccessCredentialId: null,
+      retiredCredentialId, status: 'expired' }).agentAccessCredentialId, retiredCredentialId)
+    assert.equal(mapApprovalRequest(row).context?.inputSummary, `Team: North\n${summary}`)
+    assert.equal(mapApprovalRequest({ ...row, requiredApproverUserId: null }).context?.inputSummary, summary)
+    assert.equal(mapApprovalRequest({ ...row, status: 'approved' }).context?.inputSummary, summary)
+  } finally {
+    await cleanup(prisma, s)
+  }
+})
+
+runDatabaseTest('only the named person receives an approved provider handoff', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  try {
+    const context = { advertisingAuthorizationUrl: 'https://provider.example/authorize',
+      advertisingHandoffOwner: s.userId }
+    const { approval } = await createApprovalRequestOnce(prisma, {
+      ...publishInput(s, randomUUID(), randomUUID()), action: 'tool.invoke',
+      toolName: 'adgoes_platform_account_connect', requiredApproverUserId: s.userId, context,
+    })
+    const row = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })
+    assert.equal(mapApprovalRequest(row, s.userId).context?.advertisingAuthorizationUrl, undefined)
+    const resolved = { ...row, status: 'approved' }
+    assert.equal(mapApprovalRequest(resolved).context?.advertisingAuthorizationUrl, undefined)
+    assert.equal(mapApprovalRequest(resolved, randomUUID()).context?.advertisingAuthorizationUrl, undefined)
+    assert.equal(mapApprovalRequest(resolved, s.userId).context?.advertisingAuthorizationUrl,
+      context.advertisingAuthorizationUrl)
+  } finally {
+    await cleanup(prisma, s)
+  }
 })
 
 runDatabaseTest('a second ask for the same thing hands back the open request', async () => {

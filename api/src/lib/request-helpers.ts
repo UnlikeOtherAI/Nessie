@@ -1,40 +1,31 @@
+import { resolveOriginalReaderEntitlements } from '../services/original-reader-authority.js'
+import { UoaRosterIdentityError } from '@nessie/team-admin'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { createChannelViewerAccess } from '../services/channel-viewer-access.js'
+import { isAdminActor, isAdminRole } from '@nessie/schemas'
 // Executor inventory scopes expose presence only after a per-machine delivery check.
-import type { ChannelSystemType, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import {
-  isAdminActor,
-  isDelegatedSystemDmChannelType,
-  parseAgentId,
-  parseChannelId,
   parseOrganizationId,
-  parseProjectId,
-  parseRunId,
-  parseTeamId,
-  parseThreadId,
   parseUserId,
   type AuthorizedActionContext,
   type WsScope,
 } from '@nessie/schemas'
-import { PersonalAssistantStateResponseSchema } from '../sections/agents/public.js'
-import { ThreadRecordSchema } from '../sections/messaging/public.js'
+import { isPersonalAssistantChannelType, loadPersonalAssistantStateRecord } from '../services/personal-assistant-state.js'
 import {
   canModifyProject,
-  ensureDefaultThread,
-  getChannelIfMember as getChannelIfMemberShared,
+  canActorReadWorkflowInstallation,
   isAgentAccessibleToActor as isAgentAccessibleToActorShared,
   isAgentTriggerAccessibleToActor,
   isAgentVisibleToUser as isAgentVisibleToUserShared,
   isProjectAccessibleToUser,
   listAccessibleProjectIds as listAccessibleProjectIdsShared,
-  loadLastMessageAtByThread,
-  readAgentVoiceName,
+  projectTaskVisibilityFor,
   resolveAgentTriggerHolder as resolveAgentTriggerHolderShared,
+  type ProjectTaskVisibility,
 } from '@nessie/team-admin'
-import {
-  assertDashboardAccess,
-  createDashboardMembership,
-  resolveDashboardActor,
-} from '@nessie/dashboard'
-import { buildPersonalAssistantConfigSummary } from './personal-assistant-config-summary.js'
+import { buildChannelRealtimeScopes, withSessionTeamScope } from '../services/realtime-events.js'
 
 /**
  * Request-scoped authorization + visibility helpers. These all close over the
@@ -42,258 +33,22 @@ import { buildPersonalAssistantConfigSummary } from './personal-assistant-config
  * Extracted into their own factory so neither file breaches the 500-line cap
  * (AGENTS.md). Behaviour is unchanged — pure code movement.
  */
-export const createRequestHelpers = (prisma: PrismaClient) => {
-  const isPersonalAssistantChannelType = (
-    value: string | null | undefined,
-  ): value is 'personal_assistant' => value === 'personal_assistant'
+export const createRequestHelpers = (prisma: PrismaClient, humanAuthority?: HumanAuthorityAdmission) => {
+  const loadPersonalAssistantState = (
+    actorContext: Parameters<typeof loadPersonalAssistantStateRecord>[1],
+  ) => loadPersonalAssistantStateRecord(prisma, actorContext)
 
-  const buildChannelRealtimeScopes = (input: {
-    channelId: string
-    organizationId: string
-    systemChannelType?: string | null
-    visibility?: string
-  }): WsScope[] =>
-    input.visibility !== 'public' || isDelegatedSystemDmChannelType(input.systemChannelType)
-      ? [{ kind: 'channel', channelId: parseChannelId(input.channelId) }]
-      : [
-          {
-            kind: 'organization',
-            organizationId: parseOrganizationId(input.organizationId),
-          },
-          { kind: 'channel', channelId: parseChannelId(input.channelId) },
-        ]
-
-  const loadPersonalAssistantState = async (
-    actorContext: AuthorizedActionContext & {
-      actor: AuthorizedActionContext['actor'] & { actorType: 'user' }
-    },
-  ) => {
-    const userId = actorContext.actionContext.effectiveUserId ?? actorContext.actor.actorId
-    const dmKey = `pa:${actorContext.tenant.organizationId}:${userId}`
-    const channel = await prisma.channel.findUnique({
-      where: { dmKey },
-      select: {
-        createdAt: true,
-        id: true,
-        label: true,
-        organizationId: true,
-        slug: true,
-        systemChannelType: true,
-        teamId: true,
-        type: true,
-        updatedAt: true,
-        visibility: true,
-        team: {
-          select: {
-            name: true,
-            project: {
-              select: { channelRoot: true, id: true, name: true },
-            },
-          },
-        },
-        members: {
-          where: { userId },
-          select: { id: true },
-          take: 1,
-        },
-        agentBindings: {
-          orderBy: { createdAt: 'asc' },
-          select: { agentId: true },
-          take: 1,
-        },
-      },
-    })
-
-    if (
-      !channel
-      || channel.organizationId !== actorContext.tenant.organizationId
-      || channel.members.length === 0
-      || !isPersonalAssistantChannelType(channel.systemChannelType)
-    ) {
-      return null
-    }
-
-    const defaultThreadId = await ensureDefaultThread(prisma, channel.id)
-    const thread = await prisma.thread.findUnique({
-      where: { id: defaultThreadId },
-      select: {
-        channelId: true,
-        createdAt: true,
-        id: true,
-        title: true,
-        updatedAt: true,
-      },
-    })
-    if (!thread) {
-      return null
-    }
-
-    const agent = channel.agentBindings[0]?.agentId
-      ? await prisma.agent.findUnique({
-          where: { id: channel.agentBindings[0].agentId },
-          select: {
-            agentKind: true,
-            avatarAttachmentId: true,
-            avatarBackgroundColor: true,
-            bindings: {
-              where: { channelId: channel.id },
-              orderBy: { createdAt: 'asc' },
-              select: { channelId: true },
-            },
-            createdAt: true,
-            delegationMode: true,
-            id: true,
-            messages: {
-              where: { threadId: thread.id },
-              orderBy: { createdAt: 'desc' },
-              select: { createdAt: true },
-              take: 1,
-            },
-            model: true,
-            name: true,
-            provider: true,
-            role: true,
-            runs: {
-              where: { threadId: thread.id },
-              include: {
-                toolCalls: {
-                  orderBy: { startedAt: 'desc' },
-                  where: { parentToolCallId: null },
-                  select: {
-                    endedAt: true,
-                    startedAt: true,
-                    toolName: true,
-                  },
-                  take: 1,
-                },
-              },
-              orderBy: { createdAt: 'desc' },
-              take: 1,
-            },
-            status: true,
-            surfacePolicy: true,
-            todosEnabled: true,
-            voiceName: true,
-            speakingStyle: true,
-            systemManaged: true,
-            systemPrompt: true,
-            toolPolicy: true,
-            updatedAt: true,
-            visibility: true,
-          },
-        })
-      : null
-    // The PA channel record is built here rather than through mapChannelRecord,
-    // so its recency has to be loaded here too — every emission of a channel
-    // record carries lastMessageAt.
-    const lastMessageAt = (await loadLastMessageAtByThread(prisma, [thread.id])).get(thread.id)
-    const latestRun = agent?.runs[0]
-    const latestToolCall = latestRun?.toolCalls[0]
-    const latestMessage = agent?.messages[0]
-    const isActiveRun =
-      latestRun !== undefined
-      && latestRun.status !== 'completed'
-      && latestRun.status !== 'failed'
-      && latestRun.status !== 'cancelled'
-    const lastActivityAt =
-      latestToolCall?.startedAt
-      ?? latestMessage?.createdAt
-      ?? latestRun?.createdAt
-      ?? agent?.updatedAt
-      ?? channel.updatedAt
-
-    return PersonalAssistantStateResponseSchema.parse({
-      agent: agent
-        ? {
-            id: parseAgentId(agent.id),
-            name: agent.name,
-            role: agent.role,
-            status: agent.status,
-            agentKind: agent.agentKind,
-            systemManaged: agent.systemManaged,
-            visibility: agent.visibility,
-            surfacePolicy: agent.surfacePolicy,
-            delegationMode: agent.delegationMode,
-            currentRunId: isActiveRun ? parseRunId(latestRun.id) : undefined,
-            currentToolName:
-              isActiveRun && latestToolCall?.endedAt === null ? latestToolCall.toolName : undefined,
-            currentToolStartedAt:
-              isActiveRun && latestToolCall?.endedAt === null
-                ? latestToolCall.startedAt.toISOString()
-                : undefined,
-            lastActivityAt: lastActivityAt.toISOString(),
-            parentAgentId: null,
-            provider: agent.provider ?? undefined,
-            model: agent.model ?? undefined,
-            avatarAttachmentId: agent.avatarAttachmentId ?? undefined,
-            avatarBackgroundColor: agent.avatarBackgroundColor ?? undefined,
-            createdAt: agent.createdAt.toISOString(),
-            updatedAt: agent.updatedAt.toISOString(),
-            channelIds: agent.bindings.map((binding) => parseChannelId(binding.channelId)),
-            todosEnabled: agent.todosEnabled,
-            // Every other agent record carries the prompt (`mapAgentRecord`);
-            // this one is hand-built, and omitting it here meant the
-            // assistant's standing instructions reached a typed run but never
-            // a call — silently, because the field is optional on the schema.
-            systemPrompt: agent.systemPrompt ?? undefined,
-            // The voice-call broker reads both off this record: a call is
-            // always with the caller's own assistant, resolved here.
-            voiceName: readAgentVoiceName(agent.voiceName),
-            speakingStyle: agent.speakingStyle,
-          }
-        : null,
-      channel: {
-        id: parseChannelId(channel.id),
-        label: channel.label,
-        slug: channel.slug,
-        type: channel.type,
-        systemChannelType: channel.systemChannelType,
-        visibility: channel.visibility,
-        organizationId: parseOrganizationId(channel.organizationId),
-        scope: channel.team.project.channelRoot ? 'standalone' : 'project',
-        projectId: parseProjectId(channel.team.project.id),
-        projectName: channel.team.project.name,
-        teamId: parseTeamId(channel.teamId),
-        teamName: channel.team.name,
-        defaultThreadId: parseThreadId(thread.id),
-        unreadCount: 0,
-        lastMessageAt: lastMessageAt ?? null,
-        // System channels are lifecycle-protected: `canModifyChannel` refuses
-        // every viewer on one, so the Personal Assistant's home is never
-        // manageable — a decision the predicate makes, not a placeholder.
-        viewerCanManage: false,
-        // Same decision, same reason: every system DM is a single-agent
-        // surface, so both binding routes refuse one outright.
-        viewerCanManageAgents: false,
-        // Always true, and not a placeholder: the guard above returns `null`
-        // unless this viewer has a live `ChannelMember` row on their own
-        // assistant's home, so a record only exists for a member. It has to be
-        // stated because the field is required and this record is hand-built —
-        // omitted, `PersonalAssistantStateResponseSchema.parse` throws and the
-        // whole route 500s where `tsc` cannot see it, and a `false` here would
-        // silently take the composer away from the assistant's own home.
-        viewerIsMember: true,
-        createdAt: channel.createdAt.toISOString(),
-        updatedAt: channel.updatedAt.toISOString(),
-      },
-      instance: null,
-      thread: ThreadRecordSchema.parse({
-        id: parseThreadId(thread.id),
-        channelId: parseChannelId(thread.channelId),
-        title: thread.title ?? 'General',
-        createdAt: thread.createdAt.toISOString(),
-        updatedAt: thread.updatedAt.toISOString(),
-      }),
-      ...(agent ? { configSummary: buildPersonalAssistantConfigSummary(agent) } : {}),
-    })
+  const isAgentVisibleToUser = async (
+    userId: string, organizationId: string, teamId: string | null, agentId: string,
+    sourceActor?: AuthorizedActionContext,
+  ): Promise<boolean> => {
+    if (!teamId) return false
+    const current = await resolveOriginalReaderEntitlements(prisma, { userId, organizationId, teamId,
+      uoaIdentity: sourceActor?.actionContext.uoaIdentity }, sourceActor)
+    if (current.kind === 'denied') return false
+    return isAgentVisibleToUserShared(prisma, { agentId, organizationId, teamId, userId,
+      uoaMembershipVerified: current.kind === 'uoa' })
   }
-
-  const isAgentVisibleToUser = (
-    userId: string,
-    organizationId: string,
-    agentId: string,
-  ): Promise<boolean> =>
-    isAgentVisibleToUserShared(prisma, userId, organizationId, agentId)
 
   const isAgentAccessibleToActor = (
     actorContext: AuthorizedActionContext,
@@ -301,69 +56,13 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
   ): Promise<boolean> =>
     isAgentAccessibleToActorShared(prisma, actorContext, agentId)
 
-  const getVisibleChannel = async (
-    userId: string,
-    organizationId: string,
-    channelId: string,
-  ): Promise<{
-    systemChannelType?: ChannelSystemType
-    type: string
-    visibility: string
-  } | null> => {
-    const channel = await prisma.channel.findUnique({
-      where: { id: channelId },
-      select: {
-        deletedAt: true,
-        systemChannelType: true,
-        type: true,
-        organizationId: true,
-        visibility: true,
-        members: { where: { userId }, select: { id: true }, take: 1 },
-      },
-    })
-    // A soft-deleted channel is invisible to every reader, including the
-    // realtime scope check (`filterAuthorizedScopes`) that asks this.
-    if (!channel || channel.deletedAt) return null
-    if (channel.organizationId !== organizationId) return null
-    // DMs and system rooms are participant-only, regardless of their stored
-    // visibility. Keep this aligned with buildAccessibleChannelWhere/search.
-    if (channel.type === 'standard' && channel.systemChannelType === null && channel.visibility === 'public') {
-      return {
-        systemChannelType: channel.systemChannelType ?? undefined,
-        type: channel.type,
-        visibility: channel.visibility,
-      }
-    }
-    // Protected and private channels require membership
-    if (channel.members.length > 0) {
-      return {
-        systemChannelType: channel.systemChannelType ?? undefined,
-        type: channel.type,
-        visibility: channel.visibility,
-      }
-    }
-    return null
-  }
+  const { getVisibleChannel, isChannelMember, getChannelIfMember,
+    canAccessChannelRealtimeEvent, canAccessDashboardRealtimeEvent } = createChannelViewerAccess(prisma, humanAuthority)
 
-  const isChannelMember = async (userId: string, channelId: string): Promise<boolean> =>
-    (await prisma.channelMember.count({ where: { userId, channelId } })) > 0
-
-  const getChannelIfMember = (
-    userId: string,
-    organizationId: string,
-    channelId: string,
-  ) => getChannelIfMemberShared(prisma, userId, organizationId, channelId)
-
-  const isWorkflowInstallationAccessibleToActor = async (
+  const isWorkflowInstallationAccessibleToActor = (
     actorContext: AuthorizedActionContext,
     workflowInstallationId: string,
-  ): Promise<boolean> =>
-    (await prisma.workflowInstallation.count({
-      where: {
-        id: workflowInstallationId,
-        organizationId: actorContext.tenant.organizationId,
-      },
-    })) > 0
+  ): Promise<boolean> => canActorReadWorkflowInstallation(prisma, actorContext, workflowInstallationId)
 
   const isTriggerTargetWritableByActor = async (
     actorContext: AuthorizedActionContext,
@@ -372,8 +71,12 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
       workflowInstallationId?: string
     },
   ): Promise<boolean> => {
-    if (actorContext.actor.roles?.includes('owner')) {
-      return true
+    if (isAdminActor(actorContext)) {
+      // An admin reaches the selected team's channels only.
+      return !trigger.targetChannelId || (await prisma.channel.count({ where: {
+        id: trigger.targetChannelId, organizationId: actorContext.tenant.organizationId, deletedAt: null,
+        ...channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
+      } })) > 0
     }
 
     if (trigger.workflowInstallationId) {
@@ -389,6 +92,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
         actorContext.actor.actorId,
         actorContext.tenant.organizationId,
         trigger.targetChannelId,
+        selectedTeamIdOf(actorContext.tenant), actorContext,
       ))
     ) {
       return false
@@ -420,55 +124,27 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     return false
   }
 
-  const canAccessChannelRealtimeEvent = async (input: {
-    channelId: string
-    organizationId: string
-    userId: string
-  }): Promise<boolean> =>
-    (await getVisibleChannel(input.userId, input.organizationId, input.channelId)) !== null
-
-  // Dashboard scopes are subscription-authorized and rechecked at delivery;
-  // an opaque id is never an entitlement and a revoked grant stops the stream.
-  const canAccessDashboardRealtimeEvent = async (input: {
-    dashboardId: string
-    organizationId: string
-    userId: string
-  }): Promise<boolean> => {
-    const actor = await resolveDashboardActor(prisma, {
-      organizationId: input.organizationId,
-      userId: input.userId,
-    })
-    if (!actor) return false
-    try {
-      await assertDashboardAccess({
-        prisma,
-        membership: createDashboardMembership(prisma),
-        actor,
-        resource: { type: 'dashboard', id: input.dashboardId },
-        capability: 'view',
-      })
-      return true
-    } catch {
-      return false
-    }
+  const createAgentVisibilityScope = async (actorContext: AuthorizedActionContext) => {
+    const scope = { organizationId: actorContext.tenant.organizationId, sourceActor: actorContext,
+      teamId: selectedTeamIdOf(actorContext.tenant), uoaIdentity: actorContext.actionContext.uoaIdentity,
+      userId: actorContext.actor.actorId }
+    const current = await resolveOriginalReaderEntitlements(prisma, scope, actorContext)
+    if (current.kind === 'denied') throw new UoaRosterIdentityError('The original reader authority is no longer active.')
+    return { ...scope, includeAllOrgChannels: current.kind === 'uoa'
+      ? isAdminRole(current.organizationRole) : isAdminActor(actorContext), uoaMembershipVerified: current.kind === 'uoa' }
   }
-
-  const createAgentVisibilityScope = (actorContext: AuthorizedActionContext) => ({
-    includeAllOrgChannels: actorContext.actor.roles?.includes('owner') ?? false,
-    organizationId: actorContext.tenant.organizationId,
-    uoaIdentity: actorContext.actionContext.uoaIdentity,
-    userId: actorContext.actor.actorId,
-  })
 
   const filterAuthorizedScopes = async (
     userId: string,
     tenantOrganizationId: string,
     scopes: WsScope[],
+    teamId: string,
+    sourceActor?: AuthorizedActionContext,
   ): Promise<WsScope[]> => {
     const authorizedScopes: WsScope[] = []
 
-    for (const scope of scopes) {
-      if (scope.kind === 'organization' || scope.kind === 'executor_inventory') {
+    for (const scope of withSessionTeamScope(scopes, teamId)) {
+      if (scope.kind === 'organization' || scope.kind === 'executor_inventory' || scope.kind === 'team') {
         if (scope.organizationId === parseOrganizationId(tenantOrganizationId)) {
           authorizedScopes.push(scope)
         }
@@ -476,7 +152,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
       }
 
       if (scope.kind === 'channel') {
-        if (await getVisibleChannel(userId, tenantOrganizationId, scope.channelId)) {
+        if (await getVisibleChannel(userId, tenantOrganizationId, scope.channelId, teamId, sourceActor)) {
           authorizedScopes.push(scope)
         }
         continue
@@ -495,7 +171,9 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
       if (scope.kind === 'dashboard') {
         if (await canAccessDashboardRealtimeEvent({
           dashboardId: scope.dashboardId,
+          sourceActor,
           organizationId: tenantOrganizationId,
+          teamId,
           userId,
         })) {
           authorizedScopes.push(scope)
@@ -503,7 +181,9 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
         continue
       }
 
-      if (await isAgentVisibleToUser(userId, tenantOrganizationId, scope.agentId)) {
+      // A connection carries its session's team: an agent's events reach only
+      // a viewer who sees that agent inside it (docs/standards/team-model.md).
+      if (scope.kind === 'agent' && await isAgentVisibleToUser(userId, tenantOrganizationId, teamId, scope.agentId, sourceActor)) {
         authorizedScopes.push(scope)
       }
     }
@@ -511,10 +191,11 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     return authorizedScopes
   }
 
-  // Project access: an org owner or admin reaches every project in their org;
-  // everyone else only projects they are an explicit ProjectMember of. This is
-  // what keeps one team's tickets, board and iterations off another team's
-  // screen — org scope alone made them readable by every member.
+  // Project access, inside the session's selected team: an org owner or admin
+  // reaches every project of that team; everyone else only projects of it they
+  // are an explicit ProjectMember of. Another team's project is not reached by
+  // anybody from here — that is what keeps one team's tickets, board and
+  // iterations off another team's screen.
   //
   // The predicate itself lives in `@nessie/team-admin` so the worker's
   // `project_list` tool asks exactly this question; these wrappers only unpack
@@ -523,6 +204,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
   const projectViewer = (actorContext: AuthorizedActionContext) => ({
     isOrganizationAdmin: isAdminActor(actorContext),
     organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,
   })
 
@@ -541,12 +223,17 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
   ): Promise<boolean> =>
     canModifyProject(prisma, projectViewer(actorContext), projectId)
 
-  // `'all'` for owners and admins (no project filter at all), otherwise the id
-  // list of the projects the actor belongs to.
+  // Every project of the selected team for owners and admins, otherwise the
+  // projects of it the actor belongs to.
   const listAccessibleProjectIds = async (
     actorContext: AuthorizedActionContext,
-  ): Promise<string[] | 'all'> =>
+  ): Promise<string[]> =>
     listAccessibleProjectIdsShared(prisma, projectViewer(actorContext))
+
+  // Every ticket read's visibility (`projectTaskVisibilityWhere`), team first.
+  const taskVisibilityFor = async (actorContext: AuthorizedActionContext):
+    Promise<ProjectTaskVisibility & { sourceActor: AuthorizedActionContext }> =>
+    ({ ...await projectTaskVisibilityFor(prisma, projectViewer(actorContext)), sourceActor: actorContext })
 
   return {
     isPersonalAssistantChannelType,
@@ -556,6 +243,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     isProjectAccessibleToActor,
     canActorModifyProject,
     listAccessibleProjectIds,
+    taskVisibilityFor,
     getVisibleChannel,
     getChannelIfMember,
     isWorkflowInstallationAccessibleToActor,

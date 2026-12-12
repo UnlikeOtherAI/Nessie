@@ -1,14 +1,15 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 
 import { PairedAgentDetail } from '../../components/features/paired-agents/PairedAgentDetail'
 import { credentialLifecycle, credentialTone } from '../../components/features/paired-agents/paired-agent-presentation'
 import { FormError } from '../../components/shared/FormActions'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
-import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
+import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { Pill } from '../../components/primitives/Pill'
 import { OrganizationAdministrationGate } from './OrganizationAdministrationGate'
 import {
@@ -29,7 +30,7 @@ type PairedAgentDetailPageProps = {
 
 const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   const { t } = useTranslation('settings')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const settingsPath = usePersonalSettingsPath()
   const { credentialId } = useParams<{ credentialId?: string }>()
   const organization = scope === 'organization'
@@ -39,7 +40,10 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   const revoke = useRevokeAgentAccessCredential()
   const [actionError, setActionError] = useState<string | null>(null)
 
-  const listPath = organization ? '/admin/security?tab=programs' : settingsPath('/settings/security')
+  // Inside Admin both lists are the one Nessie MCP tab of the one Security page.
+  const { pathname } = useLocation()
+  const listPath = organization || pathname.startsWith('/admin/')
+    ? '/admin/security?tab=programs' : settingsPath('/settings/security?tab=programs')
   const eyebrow = organization ? t('pairedAgents.orgListTitle') : t('pairedAgents.userListTitle')
   const backToList = () => void navigate(listPath)
 
@@ -71,24 +75,8 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   }
 
   const lifecycle = credentialLifecycle(credential)
-  const actions: PageHeaderAction[] = lifecycle === 'active'
-    ? [{
-      id: 'revoke-credential',
-      label: revoke.isPending ? t('pairedAgents.revoking') : t('pairedAgents.revoke'),
-      onSelect: () => {
-        setActionError(null)
-        revoke.mutate(credential.id, {
-          onError: () => setActionError(t('pairedAgents.revokeFailed')),
-        })
-      },
-      primary: true,
-      priority: 100,
-    }]
-    : []
-
   return (
     <SettingsPanel
-      actions={actions}
       backLabel={t('security.title')}
       eyebrow={eyebrow}
       onBack={backToList}
@@ -108,7 +96,26 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
     >
       <div className="grid gap-3">
         <FormError>{actionError}</FormError>
-        <PairedAgentDetail credential={credential} />
+        <PairedAgentDetail credential={credential} ownCredential={!organization} />
+        {lifecycle === 'active' ? (
+          <SettingsGroup title={t('pairedAgents.credential')}>
+            <SettingsRow layout="compact-action" title={credential.label}>
+              <button
+                className="admin-button admin-button-secondary admin-button-danger admin-button-compact"
+                disabled={revoke.isPending}
+                onClick={() => {
+                  setActionError(null)
+                  revoke.mutate(credential.id, {
+                    onError: () => setActionError(t('pairedAgents.revokeFailed')),
+                  })
+                }}
+                type="button"
+              >
+                {revoke.isPending ? t('pairedAgents.revoking') : t('pairedAgents.revoke')}
+              </button>
+            </SettingsRow>
+          </SettingsGroup>
+        ) : null}
       </div>
     </SettingsPanel>
   )

@@ -6,13 +6,16 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { createFileService, getStorage } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import { McpScopeError } from '../src/mcp/scopes.js'
+import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
-import { getTask } from '../src/sections/tasks/public.js'
+import { mintAgentAccessCredential, verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
+import { getTask } from '../src/services/tasks.js'
 
 // A task's comments and files through the MCP server, against a real
 // database. Each tool is an adapter over the function the comment and
@@ -66,16 +69,21 @@ test('the Markdown and inline-image convention is in the descriptions agents rea
   for (const name of ['nessie_task_get', 'nessie_task_update', 'nessie_task_comment_add']) {
     const { description } = tool(name)
     assert.match(description, /Markdown/, `${name} must say descriptions and comments are Markdown`)
-    assert.match(description, /!\[alt\]\(\/api\/v1\/knowledge\/attachments\/<attachmentId>\)/, `${name} must show the image syntax`)
+    assert.match(description, /!\[alt\]\(\/api\/attachments\/<attachmentId>\)/, `${name} must show the image syntax`)
     assert.match(description, /nessie_task_attachment_add/, `${name} must name the upload tool`)
   }
 })
 
-type Seed = { organizationId: string; projectId: string; userId: string; otherUserId: string; storagePath: string }
+type Seed = {
+  organizationId: string; projectId: string; teamId: string; userId: string; otherUserId: string; storagePath: string
+}
 
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const org = await prisma.organization.create({ data: { name: `ta ${randomUUID()}` } })
   const project = await prisma.project.create({ data: { name: 'p', organizationId: org.id } })
+  // The team the project is in, which the paired agent's credential names.
+  const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const [user, other] = await Promise.all(['Owner', 'Other'].map((displayName) =>
     prisma.user.create({ data: { displayName, email: `ta-${randomUUID()}@example.test` } })))
   await prisma.organizationMember.createMany({
@@ -90,6 +98,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   return {
     organizationId: org.id,
     projectId: project.id,
+    teamId: team.id,
     userId: user!.id,
     otherUserId: other!.id,
     storagePath: await mkdtemp(join(tmpdir(), 'mcp-task-activity-')),
@@ -104,10 +113,11 @@ const contextFor = (
   published: Published[],
   userId = s.userId,
 ): McpToolContext => ({
+  personDisplays: createLivePersonDisplayResolver(),
   actorContext: AuthorizedActionContextSchema.parse({
     actionContext: { requestId: randomUUID() },
     actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
-    tenant: { organizationId: s.organizationId, projectId: s.projectId },
+    tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
   }),
   encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-task-activity-encryption-root' } },
   checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
@@ -117,7 +127,8 @@ const contextFor = (
     maxUploadBytes: 25 * 1024 * 1024,
   }),
   getTask: async (taskId) =>
-    getTask(prisma, taskId, s.organizationId, undefined, userId, undefined) as never,
+    getTask(prisma, taskId, s.organizationId, undefined, userId, undefined,
+      createLivePersonDisplayResolver()) as never,
   isProjectAccessibleToActor: async () => true,
   knowledge: null,
   prisma,
@@ -142,6 +153,61 @@ const createTask = async (context: McpToolContext, projectId: string, title: str
   return created.task.id
 }
 
+runDatabaseTest('paired ticket readers see work only inside their team and private agents only as their owner', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  try {
+    const { organizationId, teamId, projectId } = s
+    await prisma.teamMember.createMany({ data: [s.userId, s.otherUserId].map(userId => ({ teamId, userId })) })
+    const project = await prisma.project.create({ data: { organizationId, name: 'Other team project' } })
+    const team = await prisma.team.create({ data: { name: 'Other team', projectId: project.id } })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+    const foreign = await prisma.task.create({ data: { organizationId, projectId: project.id,
+      teamId: team.id, ownerUserId: s.userId, assigneeUserId: s.userId, title: 'My ticket in the other team' } })
+    const task = await prisma.task.create({ data: { organizationId, projectId, title: 'Review workbook' } })
+    const agent = await prisma.agent.create({ data: { organizationId, teamId, visibility: 'private',
+      ownerUserId: s.userId, name: 'Private reviewer' } })
+    const channel = await prisma.channel.create({ data: { organizationId, projectId, teamId, label: 'Delivery', slug: 'delivery' } })
+    const thread = await prisma.thread.create({ data: { agentId: agent.id, channelId: channel.id } })
+    const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId, taskId: task.id,
+      agentId: agent.id, threadId: thread.id, status: 'active', sessionIds: [randomUUID()] } })
+
+    const pairedReader = async (userId: string) => {
+      const { token } = await mintAgentAccessCredential(prisma, {
+        label: 'Read ticket work', organizationId, teamId, projectId, userId, scopes: ['boards_read'],
+      })
+      const verified = await verifyAgentAccessCredential(prisma, token)
+      assert.ok(verified.ok)
+      const actor = verified.actorContext
+      const visibility = await createRequestHelpers(prisma).taskVisibilityFor(actor)
+      const displays = createLivePersonDisplayResolver()
+      const context: McpToolContext = { ...contextFor(prisma, s, [], userId),
+        actorContext: actor, scopes: verified.scopes, personDisplays: displays,
+        getTask: async id => getTask(prisma, id, organizationId, visibility, userId,
+          actor.actionContext.uoaIdentity, displays) as ReturnType<McpToolContext['getTask']>,
+      }
+      return async (id: string, includeWork = false) => tool('nessie_task_get').run(context,
+        { taskId: id, ...(includeWork && { includeWork }) }) as Promise<Record<string, unknown>>
+    }
+    const ownerRead = await pairedReader(s.userId)
+    const colleagueRead = await pairedReader(s.otherUserId)
+    assert.equal('work' in await ownerRead(task.id), false)
+    assert.deepEqual((await ownerRead(task.id, true)).work, {
+      records: [{ agent: { id: agent.id, name: agent.name }, status: 'active', stateReason: null,
+        startedAt: work.startedAt.toISOString(), endedAt: null }], delegated: [], lastSkip: null,
+    })
+    assert.deepEqual((await colleagueRead(task.id, true)).work, {
+      records: [], delegated: [{ owner: { userId: s.userId, name: 'Owner' }, status: 'active' }], lastSkip: null,
+    })
+    const denied = await ownerRead(foreign.id, true)
+    assert.deepEqual(Object.keys(denied), ['error'])
+    assert.deepEqual(denied, await ownerRead(randomUUID(), true))
+  } finally {
+    await cleanup(prisma, s)
+    await prisma.$disconnect()
+  }
+})
+
 runDatabaseTest('an agent attaches a file, linked the moment it is stored, and 10 MiB+ is refused', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
@@ -162,11 +228,12 @@ runDatabaseTest('an agent attaches a file, linked the moment it is stored, and 1
     const row = await prisma.attachment.findUniqueOrThrow({ where: { id: added.attachment.id } })
     assert.equal(row.taskId, taskId)
     assert.equal(row.uploaderId, s.userId, 'the granting person uploaded it')
-    assert.equal(added.markdown, `![notes.txt](/api/v1/knowledge/attachments/${added.attachment.id})`)
+    assert.equal(added.markdown, `![notes.txt](/api/attachments/${added.attachment.id})`)
     const events = await prisma.taskEvent.findMany({ where: { taskId, eventType: 'attachment_added' } })
     assert.equal(events.length, 1, 'the link is audited as a person\'s would be')
     assert.ok(
-      published.some((event) => event.event === 'task.activity' && event.data.taskId === taskId),
+      published.some((event) => event.event === 'task.activity' && event.data.taskId === taskId
+        && (event.data.changes as string[] | undefined)?.join() === 'files'),
       'an open dialog must hear about the new file',
     )
 
@@ -316,7 +383,8 @@ runDatabaseTest('a comment on a read-only mirror stays in Nessie and says so', a
     assert.equal(added.comment.external, null)
     assert.deepEqual(added.comment.author, { kind: 'user', userId: s.userId })
     assert.ok(
-      published.some((event) => event.event === 'task.activity' && event.data.taskId === taskId),
+      published.some((event) => event.event === 'task.activity' && event.data.taskId === taskId
+        && (event.data.changes as string[] | undefined)?.join() === 'comments'),
       'an open dialog must hear about the new comment',
     )
 
@@ -363,6 +431,49 @@ runDatabaseTest('a task outside the credential\'s reach is refused before any wr
     }
     assert.match(String(refused.error), /cannot reach|not found/i)
     assert.equal(await prisma.taskComment.count({ where: { taskId } }), 0)
+  } finally {
+    await cleanup(prisma, s)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('MCP ticket reads and field updates project private actors just like the REST views', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  try {
+    const owner = contextFor(prisma, s, [])
+    const colleague = contextFor(prisma, s, [], s.otherUserId)
+    const taskId = await createTask(owner, s.projectId, 'Public delivery')
+    const agent = await prisma.agent.create({ data: { organizationId: s.organizationId, teamId: s.teamId,
+      ownerUserId: s.userId, visibility: 'private', name: 'PRIVATE-WORKER-SENTINEL' } })
+    await prisma.task.update({ where: { id: taskId }, data: { assigneeAgentId: agent.id, agentId: agent.id } })
+    const comment = await prisma.taskComment.create({ data: { organizationId: s.organizationId,
+      taskId, authorAgentId: agent.id, body: 'The requested public update.' } })
+    const uploaded = await tool('nessie_task_attachment_add').run(owner, { taskId, filename: 'review.txt',
+      mime: 'text/plain', contentBase64: Buffer.from('Approved evidence').toString('base64') }) as {
+        attachment: { id: string }
+      }
+    await prisma.attachment.update({ where: { id: uploaded.attachment.id }, data: {
+      removedAt: new Date(), removedByAgentId: agent.id, removedByUserId: null, removedReason: 'PRIVATE-REMINDER-SENTINEL',
+    } })
+    for (const [name, input] of [
+      ['nessie_task_get', { taskId }],
+      ['nessie_task_update', { taskId, title: 'Clarified delivery' }],
+      ['nessie_task_comment_list', { taskId }],
+      ['nessie_task_attachment_list', { taskId }],
+      ['nessie_task_attachment_get', { taskId, attachmentId: uploaded.attachment.id }],
+    ] as const) {
+      const result = await tool(name).run(colleague, input)
+      const json = JSON.stringify(result)
+      assert.ok(!json.includes(agent.id), `${name} leaked the private agent id`)
+      assert.ok(!json.includes(agent.name), `${name} leaked the private agent name`)
+      assert.ok(!json.includes('PRIVATE-REMINDER-SENTINEL'), `${name} leaked private removal text`)
+      assert.ok(json.includes(s.userId), `${name} must attribute to the canonical owner reference`)
+    }
+    const owned = await tool('nessie_task_comment_list').run(owner, { taskId })
+    assert.ok(JSON.stringify(owned).includes(agent.id))
+    assert.equal((await prisma.taskComment.findUniqueOrThrow({ where: { id: comment.id } })).authorAgentId, agent.id)
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: taskId } })).assigneeAgentId, agent.id)
   } finally {
     await cleanup(prisma, s)
     await prisma.$disconnect()

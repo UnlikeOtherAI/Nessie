@@ -21,8 +21,14 @@ const VERIFIER = 'v'.repeat(43)
 type Route = { status: number; body: unknown }
 type Handler = (url: string, init: { method?: string; headers?: Record<string, string>; body?: string }) => Route
 
-const makeFetch = (handler: Handler): FetchLike => async (url, init) => {
-  const result = handler(url, init ?? {})
+const makeFetch = (handler: Handler, defaultFolderFixtures = true): FetchLike => async (url, init) => {
+  assert.ok(init?.body === undefined || typeof init.body === 'string')
+  const result = defaultFolderFixtures && url.includes('/mailFolders/junkemail?')
+    ? { status: 200, body: { id: 'junk' } }
+    : defaultFolderFixtures && url.includes('/mailFolders/deleteditems?')
+      ? { status: 200, body: { id: 'trash' } }
+      : defaultFolderFixtures && url.includes('/mailFolders/sentitems?')
+        ? { status: 200, body: { id: 'sent' } } : handler(url, { ...init, body: init?.body })
   return {
     ok: result.status >= 200 && result.status < 300,
     status: result.status,
@@ -75,7 +81,7 @@ const callback = () => ({
   userId: 'user-1',
   provider: 'microsoft' as const,
   code: 'authorization-code',
-  redirectUri: 'https://api.example.test/api/v1/comms/connections/microsoft/callback',
+  redirectUri: 'https://api.example.test/api/comms/connections/microsoft/callback',
   statePayload: { codeVerifier: VERIFIER, nonce: NONCE },
 })
 
@@ -206,19 +212,24 @@ test('rejects Graph continuations outside the fixed public Graph API origin', ()
 
 test('discovers Graph folders and classifies auth and policy failures structurally', async () => {
   const connector = createMicrosoftConnector(deps(makeFetch((url) => {
+    if (url.includes('/inbox?')) return { status: 200, body: { id: 'opaque-inbox' } }
+    if (url.includes('/junkemail?')) return { status: 200, body: { id: 'junk' } }
+    if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'trash' } }
+    if (url.includes('/sentitems?')) return { status: 200, body: { id: 'sent' } }
     if (url.includes('mailFolders')) {
       return {
         status: 200,
-        body: { value: [{ id: 'inbox', displayName: 'Inbox', wellKnownName: 'inbox' }] },
+        body: { value: [{ id: 'opaque-inbox', displayName: 'Doručená pošta' }] },
       }
     }
     throw new Error(`unexpected ${url}`)
-  })))
+  }, false)))
   const resources = await connector.discoverResources(connection())
   assert.deepEqual(resources[0], {
     resourceType: 'mail_folder',
-    externalId: 'inbox',
-    name: 'Inbox',
+    externalId: 'opaque-inbox',
+    name: 'Doručená pošta',
+    inbox: true,
     visibility: 'private-mailbox',
     userHasAccess: true,
     syncEnabled: true,
@@ -260,7 +271,6 @@ test('uses per-folder Graph delta pages, persists opaque links and imports text 
         body: {
           value: [
             { id: 'inbox', displayName: 'Inbox', wellKnownName: 'inbox' },
-            { id: 'junk', displayName: 'Junk', wellKnownName: 'junkemail' },
           ],
         },
       }
@@ -336,7 +346,7 @@ test('an incremental job with its own empty checkpoint establishes a delta basel
           id: 'baseline-message',
           conversationId: 'conversation',
           body: { contentType: 'text', content: 'already imported safely' },
-          receivedDateTime: '2026-01-01T00:00:00Z',
+          receivedDateTime: '2020-01-01T00:00:00Z',
         }],
         '@odata.deltaLink': 'https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$deltatoken=baseline',
       },
@@ -344,7 +354,8 @@ test('an incremental job with its own empty checkpoint establishes a delta basel
   })))
   const result = await connector.runIncrementalSync(connection(), {})
   assert.equal(result.hasMore, false)
-  assert.equal(result.events[0]?.messageId, 'baseline-message')
+  assert.deepEqual(result.events, [], 'the initial response cannot announce old mail')
+  assert.equal(decodeMicrosoftDeltaCursor(result.checkpoint.cursor)?.arrivalSince, new Date(NOW_MS).toISOString())
   assert.equal(decodeMicrosoftDeltaCursor(result.checkpoint.cursor)?.kind, 'incremental')
 })
 
@@ -389,4 +400,92 @@ test('an incremental bootstrap advances initial cursors across delta pages and f
   assert.equal(final.hasMore, false)
   assert.equal(decodeMicrosoftDeltaCursor(final.checkpoint.cursor)?.kind, 'incremental')
   assert.equal(deltaCalls, 3)
+})
+
+
+test('fresh Graph delta uses a received-time cutoff across pages and admits only new mail', async () => {
+  let clock = NOW_MS
+  const next = 'https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$skiptoken=cutover'
+  const delta = 'https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$deltatoken=cutover'
+  let page = 0
+  const connector = createMicrosoftConnector({ ...deps(makeFetch((url) => {
+    if (url.includes('/mailFolders?')) {
+      clock += 10_000
+      return { status: 200, body: { value: [{ id: 'inbox', wellKnownName: 'inbox' }] } }
+    }
+    page += 1
+    if (page === 1) {
+      assert.equal(new URL(url).searchParams.get('$filter'), `receivedDateTime ge ${new Date(NOW_MS).toISOString()}`)
+      return { status: 200, body: { value: [
+        { id: 'old', receivedDateTime: new Date(NOW_MS - 1).toISOString() },
+        { id: 'old-with-new-sent-date', sentDateTime: new Date(clock).toISOString() },
+        { id: 'arrived-during-discovery', receivedDateTime: new Date(NOW_MS + 1).toISOString() },
+      ], '@odata.nextLink': next } }
+    }
+    assert.equal(url, page === 2 ? next : delta, 'use the opaque provider continuation unchanged')
+    return { status: 200, body: { value: [{ id: `new-${page}`, receivedDateTime: new Date(clock).toISOString() }],
+      '@odata.deltaLink': delta } }
+  })), now: () => clock })
+  const first = await connector.runIncrementalSync(connection(), {})
+  assert.deepEqual(first.events.map((event) => event.messageId), ['arrived-during-discovery'])
+  const second = await connector.runIncrementalSync(connection(), first.checkpoint)
+  assert.deepEqual(second.events.map((event) => event.messageId), ['new-2'])
+  const third = await connector.runIncrementalSync(connection(), second.checkpoint)
+  assert.deepEqual(third.events.map((event) => event.messageId), ['new-3'])
+  assert.equal(decodeMicrosoftDeltaCursor(third.checkpoint.cursor)?.arrivalSince, new Date(NOW_MS).toISOString())
+})
+
+
+test('Graph cursor recovery uses the successful-sync window and includes mail from the gap', async () => {
+  const cutoff = new Date(NOW_MS - 60_000).toISOString()
+  const connector = createMicrosoftConnector(deps(makeFetch((url) => {
+    if (url.includes('/mailFolders?')) return { status: 200,
+      body: { value: [{ id: 'inbox', wellKnownName: 'inbox' }] } }
+    assert.equal(new URL(url).searchParams.get('$filter'), `receivedDateTime ge ${cutoff}`)
+    return { status: 200, body: { value: [
+      { id: 'missed-during-expiry', receivedDateTime: new Date(NOW_MS - 30_000).toISOString() },
+      { id: 'old-change', receivedDateTime: new Date(NOW_MS - 120_000).toISOString() },
+    ], '@odata.deltaLink': 'https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$deltatoken=recovered' } }
+  })))
+  const recovered = await connector.runIncrementalSync(connection(), { oldestImportedAt: cutoff })
+  assert.deepEqual(recovered.events.map((event) => event.messageId), ['missed-during-expiry'])
+  assert.equal(decodeMicrosoftDeltaCursor(recovered.checkpoint.cursor)?.arrivalSince, cutoff)
+})
+
+test('folder discovery follows real nested provider folders and keeps paging bound to Graph', async () => {
+  const calls: string[] = []
+  const connector = createMicrosoftConnector(deps(makeFetch((url) => {
+    calls.push(url)
+    if (url.includes('/inbox?')) return { status: 200, body: { id: 'not-in-this-fixture' } }
+    if (url.includes('/junkemail?')) return { status: 200, body: { id: 'junk' } }
+    if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'trash' } }
+    if (url.includes('/sentitems?')) return { status: 200, body: { id: 'sent' } }
+    if (url.includes('/mailFolders/parent/childFolders')) return { status: 200, body: { value: [
+      { id: 'child', displayName: 'Customer archive', childFolderCount: 0 },
+    ] } }
+    return { status: 200, body: { value: [{ id: 'parent', displayName: 'Customers', childFolderCount: 1 }] } }
+  }, false)))
+  const resources = await connector.discoverResources(connection())
+  assert.deepEqual(resources.map((row) => row.externalId), ['parent', 'child'])
+  assert.equal(calls.length, 6)
+  assert.ok(calls.every((url) => url.startsWith('https://graph.microsoft.com/')))
+})
+
+test('Graph v1 folder discovery excludes provider Junk/Trash/Sent identities without beta-only wellKnownName', async () => {
+  const connector = createMicrosoftConnector(deps(makeFetch((url) => {
+    if (url.includes('/inbox?')) return { status: 200, body: { id: 'opaque-inbox' } }
+    if (url.includes('/junkemail?')) return { status: 200, body: { id: 'opaque-junk' } }
+    if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'opaque-trash' } }
+    if (url.includes('/sentitems?')) return { status: 200, body: { id: 'opaque-sent' } }
+    assert.equal(url.includes('wellKnownName'), false)
+    return { status: 200, body: { value: [
+      { id: 'opaque-junk', displayName: 'Spam (provider locale)' },
+      { id: 'opaque-trash', displayName: 'Deleted (provider locale)' },
+      { id: 'opaque-sent', displayName: 'Odeslaná pošta' },
+      { id: 'inbox', displayName: 'Inbox (custom folder)' },
+    ] } }
+  }, false)))
+  const resources = await connector.discoverResources(connection())
+  assert.deepEqual(resources.map((row) => row.syncEnabled), [false, false, false, true])
+  assert.ok(resources.every(row => !row.inbox))
 })

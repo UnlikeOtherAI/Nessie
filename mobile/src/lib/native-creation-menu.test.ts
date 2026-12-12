@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import test from 'node:test'
+import { contrastRatio, rgbToHex } from '@nessie/schemas/colour'
+import { mixColor } from './chrome-transition'
+import { parseRgb } from './webview-inject'
 
 import {
   NATIVE_CREATION_ACTION_SIZE,
@@ -9,12 +12,13 @@ import {
   NATIVE_CREATION_OPTIONS,
   NATIVE_CREATION_OPTION_COLORS,
   nativeCreationMenuMetrics,
+  nativeCreationOptionColors,
   nativeCreationSheetPalette,
   shouldDismissNativeCreationMenu,
   visibleNativeCreationOptions,
 } from './native-creation-menu'
 
-test('every creation row paints the web create menu hue pair, not the theme accent', () => {
+test('Apple creation rows retain the web create menu hue pairs', () => {
   // Mirrored from `.create-menu-icon-<kind>` in admin/src/styles.css: the badge
   // is the hue washed over the sheet at the web's own percentage, the glyph a
   // darker shade of that hue. Message stays on the theme accent and is never
@@ -25,12 +29,28 @@ test('every creation row paints the web create menu hue pair, not the theme acce
     agent: { glyph: '#5b3ed6', wash: '#7a5af8', washOpacity: 0.18 },
     ticket: { glyph: '#b8285c', wash: '#e0457b', washOpacity: 0.18 },
   })
-  for (const option of NATIVE_CREATION_OPTIONS) {
-    assert.ok(
-      NATIVE_CREATION_OPTION_COLORS[option.action],
-      `${option.action} has a colour pair`,
-    )
+})
+
+test('Android creation marks use the visible sheet ink across themes', () => {
+  for (const [text, surface] of [['#172346', '#ffffff'], ['#f0e6fa', '#111827'], ['#31221d', '#fff9ed']]) {
+    for (const option of NATIVE_CREATION_OPTIONS) {
+      assert.deepEqual(nativeCreationOptionColors(option.action, { monochrome: true, surface, text }),
+        { glyph: text, wash: text, washOpacity: 0.12 })
+    }
   }
+})
+
+test('Apple creation glyphs stay readable on daylight and midnight badges', () => {
+  for (const [text, surface] of [['#111827', '#ffffff'], ['#e5e7eb', '#111827']]) {
+    for (const option of NATIVE_CREATION_OPTIONS) {
+      const colors = nativeCreationOptionColors(option.action, { monochrome: false, surface, text })
+      const [r, g, b] = parseRgb(mixColor(surface, colors.wash, colors.washOpacity))!
+      const fill = rgbToHex({ r: r / 255, g: g / 255, b: b / 255 })
+      assert.ok(contrastRatio(fill, colors.glyph) >= 4.5, `${option.action} on ${surface}`)
+    }
+  }
+  assert.equal(nativeCreationOptionColors('agent', { monochrome: false, surface: '#111827', text: '#e5e7eb' }).glyph,
+    '#e5e7eb')
 })
 
 test('Ticket follows Message: the row directly above the Message button', () => {

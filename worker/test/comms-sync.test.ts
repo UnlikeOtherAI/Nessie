@@ -95,19 +95,36 @@ const makeState = (lastSyncAt: Date | null): FakeState => ({
 
 const makeFakePrisma = (state: FakeState): PrismaClient =>
   ({
+    $transaction: (write: (client: PrismaClient) => Promise<void>) => write(makeFakePrisma(state)),
     commsConnection: {
+      updateMany: ({ data }: { data: Partial<ConnectionRow> }) => {
+        Object.assign(state.connection, data)
+        return Promise.resolve({ count: state.connection.status === 'active' ? 1 : 0 })
+      },
       findUnique: () => Promise.resolve(state.connection),
       update: ({ data }: { data: Partial<ConnectionRow> }) => {
         Object.assign(state.connection, data)
         return Promise.resolve(state.connection)
       },
     },
+    // The owner's health alert (recordCommsConnectionHealth): this fake claims no change.
+    $queryRaw: () => Promise.resolve([]),
+    organization: { findUnique: () => Promise.resolve({ externalOrgId: null }) },
+    user: { findUnique: () => Promise.resolve({ uoaSub: null }) },
     organizationMember: {
       findFirst: () =>
         Promise.resolve(state.ownerActive ? { id: 'member-1' } : null),
     },
     commsSyncJob: {
-      findFirst: () => Promise.resolve(state.job),
+      findFirst: ({ where }: {
+        where: { phase?: string; status?: string | { not: string }; resourceId?: string | null }
+      }) => {
+        const matches = (!where.phase || where.phase === state.job.phase)
+          && (where.status === undefined || (typeof where.status === 'string'
+            ? state.job.status === where.status : state.job.status !== where.status.not))
+          && (where.resourceId === undefined || where.resourceId === state.job.resourceId)
+        return Promise.resolve(matches ? state.job : null)
+      },
       create: ({ data }: { data: Partial<JobRow> }) => {
         Object.assign(state.job, data)
         return Promise.resolve(state.job)
@@ -291,7 +308,7 @@ test('incremental polling selects only opted-in providers and pages past its lim
         queried.push(input)
         const after = input.where.id?.gt
         return Promise.resolve(
-          ids.filter((id) => !after || id > after).slice(0, input.take).map((id) => ({ id })),
+          ids.filter((id) => !after || id > after).slice(0, input.take).map((id) => ({ id, provider: 'microsoft', grantedScopes: ['Mail.Read'] })),
         )
       },
     },
@@ -327,4 +344,106 @@ test('incremental polling selects only opted-in providers and pages past its lim
     { provider: 'slack', bucket: 7, limit: 2 },
   )
   assert.equal(queried.length, 2)
+})
+
+
+test('implicit Graph history is recovered in place through a fresh incremental cutoff', async () => {
+  const state = makeState(null)
+  state.connection.provider = 'microsoft'
+  state.connection.grantedScopes = ['Mail.Read']
+  state.connection.initialSyncCompletedAt = null
+  state.job.phase = 'history'
+  state.job.status = 'failed'
+  state.job.cursor = JSON.stringify({ kind: 'initial', folders: [{ id: 'inbox', pageLink: 'old-history-page' }],
+    folderIndex: 0 })
+  let incrementalCalls = 0
+  registerConnector('microsoft', () => ({
+    ...throwingConnector(new Error('history must not be called')),
+    provider: 'microsoft',
+    runIncrementalSync: async (_connection, checkpoint) => {
+      assert.equal(checkpoint.cursor, undefined)
+      incrementalCalls += 1
+      return { events: [], hasMore: false, checkpoint: { cursor: 'fresh-filtered-graph-delta' } }
+    },
+  }))
+  await executeCommsIncrementalSyncJob({ prisma: makeFakePrisma(state), encryptionSecret: ENCRYPTION_SECRET },
+    { connectionId: CONNECTION_ID })
+  assert.equal(state.job.id, JOB_ID)
+  assert.equal(state.job.phase, 'incremental')
+  assert.equal(state.job.status, 'completed')
+  assert.equal(incrementalCalls, 1)
+  assert.ok(state.connection.initialSyncCompletedAt)
+})
+
+
+test('chat cursor recovery still resumes its pending historical checkpoint', async () => {
+  const state = makeState(new Date())
+  state.job.phase = 'history'
+  state.job.cursor = null
+  let initialCalls = 0
+  registerConnector('slack', () => ({
+    ...throwingConnector(new Error('incremental must wait for chat history recovery')),
+    runInitialSync: async () => {
+      initialCalls += 1
+      return { events: [], hasMore: false, checkpoint: { cursor: 'chat-recovered' } }
+    },
+  }))
+  await executeCommsIncrementalSyncJob({ prisma: makeFakePrisma(state), encryptionSecret: ENCRYPTION_SECRET },
+    { connectionId: CONNECTION_ID })
+  assert.equal(initialCalls, 1)
+  assert.equal(state.job.id, JOB_ID)
+  assert.equal(state.job.phase, 'history')
+  assert.equal(state.job.status, 'completed')
+})
+
+
+test('legacy Graph expiry history retains a bounded missed-arrival recovery window', async () => {
+  const lastSuccess = new Date('2026-10-13T01:00:00Z')
+  const state = makeState(lastSuccess)
+  state.connection.provider = 'microsoft'
+  state.connection.grantedScopes = ['Mail.Read']
+  state.connection.initialSyncCompletedAt = new Date('2026-10-13T00:00:00Z')
+  state.job.phase = 'history'
+  state.job.status = 'failed'
+  state.job.cursor = null
+  registerConnector('microsoft', () => ({ ...throwingConnector(new Error('must not enumerate full history')),
+    provider: 'microsoft', runIncrementalSync: async (_connection, checkpoint) => {
+      assert.equal(checkpoint.oldestImportedAt, '2026-10-13T00:00:00.000Z')
+      return { events: [], hasMore: false, checkpoint: { cursor: 'bounded-graph-delta' } }
+    } }))
+  await executeCommsIncrementalSyncJob({ prisma: makeFakePrisma(state), encryptionSecret: ENCRYPTION_SECRET },
+    { connectionId: CONNECTION_ID })
+  assert.equal(state.job.id, JOB_ID)
+  assert.equal(state.job.phase, 'incremental')
+  assert.equal(state.job.status, 'completed')
+})
+
+
+test('a completed Graph history checkpoint continues delta rather than discarding its missed-mail gap', async () => {
+  for (const completedConnection of [true, false]) {
+    const before = Date.now()
+    const state = makeState(new Date('2026-10-13T01:00:00Z'))
+    state.connection.provider = 'microsoft'
+    state.connection.grantedScopes = ['Mail.Read']
+    state.connection.initialSyncCompletedAt = new Date('2026-10-13T00:00:00Z')
+    if (!completedConnection) {
+      state.connection.initialSyncCompletedAt = null
+      state.connection.lastSuccessfulSyncAt = null
+    }
+    state.job.phase = 'history'
+    state.job.status = 'completed'
+    const deltaLink = 'https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$deltatoken=saved'
+    state.job.cursor = JSON.stringify({ kind: 'incremental', folderIndex: 0, folders: [{ id: 'inbox', deltaLink }] })
+    registerConnector('microsoft', () => ({ ...throwingConnector(new Error('history must stay inert')),
+      provider: 'microsoft', runIncrementalSync: async (_connection, checkpoint) => {
+        const cursor = JSON.parse(checkpoint.cursor!) as { folders: Array<{ deltaLink: string }>; arrivalSince: string }
+        assert.equal(cursor.folders[0]?.deltaLink, deltaLink)
+        if (completedConnection) assert.equal(cursor.arrivalSince, '2026-10-13T00:00:00.000Z')
+        else assert.ok(Date.parse(cursor.arrivalSince) >= before && Date.parse(cursor.arrivalSince) <= Date.now())
+        return { events: [], hasMore: false, checkpoint }
+      } }))
+    await executeCommsIncrementalSyncJob({ prisma: makeFakePrisma(state), encryptionSecret: ENCRYPTION_SECRET },
+      { connectionId: CONNECTION_ID })
+    assert.equal(state.job.phase, 'incremental')
+  }
 })

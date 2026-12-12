@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Adj minden termékhez külön weboldali ügynököt",
+    "text": "A Site Agent Toolbox egy ügynököt köt össze egy olyan webes termékkel, amelyet a csapatod használ. A Nessie Adminban létrehozol egy telepítést ahhoz a termékhez, beállítod a kapcsolatát, és kimásolod a saját kódrészletét a weboldalra. Egy másik termékhez létrehozhatsz újabb telepítést anélkül, hogy a kapcsolatát, a beállítási jegyzeteit vagy a weboldal-hozzáférését megosztanád."
+  },
+  "can": {
+    "title": "Mit tud az ügynök",
+    "inspect": "Ha egy személy be van jelentkezve az összekötött weboldalra, és van joga cselekedni, az ügynök megvizsgálhatja az aktuális oldalt, követhet egy látható linket, kitölthet egy űrlapot és használhatja a vezérlőit. Látja az oldalt, amelyen a személy éppen van, és a weboldal meglévő jogosultságait használja. A csevegés az aktuális böngészőmunkamenetben marad. A Nessie nem tárol átiratot vagy futási előzményt ehhez az oldalasszisztenshez.",
+    "teach": "A telepítés adminisztrátora megtaníthat egy újrafelhasználható oldaleljárást a csevegőből. A Jev minden javasolt memóriát felülvizsgál. A személyre vagy csapatra jellemző információ kikerül, és újabb felülvizsgálaton esik át, mielőtt az eljárás elmenthető. A tanítási rekordok az oldal vezérlőit és lépéseit írják le, nem az ügyfeleket vagy a csapat tartalmát."
+  },
+  "pays": {
+    "title": "A bejelentkezett csapatod fizeti az AI-használatot",
+    "signIn": "A felhasználók a Nessie csevegőjében UnlikeOtherAI-fiókkal jelentkeznek be, és kiválasztják a csapatot, amely a következtetést fizeti. A használat a csapat meglévő modell- és kreditszabályait követi. Egy telepítés nem aktivál előfizetést vagy próbaidőszakot; az ismétlődő telepítési díjak és a próbaidőszakok egyelőre nem érhetők el.",
+    "frame": "A weboldal megkapja az oldaleszköz-kapcsolatot. A Nessie-keret a bejelentkezést, a csapatválasztást és a következtetési kéréseket a Nessie saját originjén tartja."
+  },
+  "start": {
+    "title": "Első lépések",
+    "text": "A Nessie Adminban nyisd meg a kiválasztott csapat Weboldali ügynökök oldalát, add meg a weboldal pontos, biztonságos originjét, és másold ki a telepítőszkriptjét. Add hozzá ezt az egy szkriptet a weboldalhoz, és megjelenik a csevegő. A Nessie ugyanezt az integrációt használja a Súgó-panelében, ahol az emberek válthatnak az oldalsúgó és a Csevegés között.",
+    "setUp": "Weboldali ügynök beállítása"
+  }
+}

@@ -1,8 +1,8 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "Nessie usa la fotocamera per consentirti di scattare una foto del profilo.",
+    "NSCameraUsageDescription": "Nessie usa la fotocamera per consentirti di scattare una foto del profilo o scansionare il codice di abbinamento di un computer.",
     "NSMicrophoneUsageDescription": "Nessie usa il microfono per la dettatura vocale e le chiamate con il tuo assistente personale.",
     "NSPhotoLibraryUsageDescription": "Nessie deve accedere alle tue foto per consentirti di scegliere un’immagine del profilo.",
-    "NSLocalNetworkUsageDescription": "AppReveal espone un server MCP di debug sulla rete locale per i test assistiti dall’AI."
+    "NSLocalNetworkUsageDescription": "Nessie trova sulla rete locale i computer che abbini, per digitarvi la tua dettatura."
   }
 }

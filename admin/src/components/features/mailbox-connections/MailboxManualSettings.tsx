@@ -1,21 +1,36 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FormEvent } from 'react'
 
 import type {
   MailboxConnectionScope,
   MailboxTransportSecurity,
-  TeamRecord,
 } from '../../../lib/api-client'
 import { FormError } from '../../shared/FormActions'
+import { FormField } from '../../shared/FormField'
+import { Input } from '../../shared/FormControls'
+import { SwitchRow } from '../../shared/SwitchRow'
 import { MailboxConnectionIdentityFields } from './MailboxConnectionIdentityFields'
+import { isUsableEmailAddress } from './mailbox-onboarding'
 
 type MailboxManualSettingsProps = {
   address: string
+  /**
+   * Editing a connected mailbox rather than connecting one: the address is its
+   * identity and stays fixed, and an empty password keeps the stored one.
+   */
+  edit?: boolean
   error: string | null
   imapHost: string
   imapPort: string
   imapSecurity: MailboxTransportSecurity | ''
   label: string
+  /** Why some fields below cannot be changed by this person; shown under them. */
+  lockNote?: string | null
+  /** The mail servers, their ports and transport stay as they are. */
+  lockServers?: boolean
+  /** The username stays as it is. */
+  lockUsername?: boolean
   onAddressChange: (value: string) => void
   onBack: () => void
   onConnect: (event: FormEvent<HTMLFormElement>) => void
@@ -27,7 +42,6 @@ type MailboxManualSettingsProps = {
   onSmtpHostChange: (value: string) => void
   onSmtpPortChange: (value: string) => void
   onSmtpSecurityChange: (value: MailboxTransportSecurity | '') => void
-  onTeamChange: (value: string) => void
   onUsernameChange: (value: string) => void
   password: string
   pending: boolean
@@ -36,12 +50,15 @@ type MailboxManualSettingsProps = {
   smtpPort: string
   smtpSecurity: MailboxTransportSecurity | ''
   teamId: string
-  teams: TeamRecord[]
   username: string
 }
 
 type ServerSettingsProps = {
+  /** Connecting: an empty port or transport means "work it out". An edit always states both. */
+  automatic: boolean
   direction: 'Incoming' | 'Outgoing'
+  /** This person may not change where the mailbox signs in: server, port and transport stay. */
+  disabled: boolean
   host: string
   onHostChange: (value: string) => void
   onPortChange: (value: string) => void
@@ -51,7 +68,9 @@ type ServerSettingsProps = {
 }
 
 const ServerSettings = ({
+  automatic,
   direction,
+  disabled,
   host,
   onHostChange,
   onPortChange,
@@ -61,35 +80,44 @@ const ServerSettings = ({
 }: ServerSettingsProps) => {
   const { t } = useTranslation('mailConnections')
   const incoming = direction === 'Incoming'
+  // The form holds two servers: each control's name says which one it belongs
+  // to, for a screen reader and for a program filling the form by name.
+  const leg = t(incoming ? 'setup.incoming' : 'setup.outgoing')
   return (
   <div className="grid gap-3 sm:grid-cols-3">
     <label className="grid gap-1 text-sm sm:col-span-1">
-      <span className="text-[color:var(--tx2)]">{t(incoming ? 'setup.incoming' : 'setup.outgoing')} {t('setup.mailServer').toLowerCase()}</span>
+      <span className="text-[color:var(--tx2)]">{leg} {t('setup.mailServer').toLowerCase()}</span>
       <input
         className="admin-input"
+        disabled={disabled}
+        maxLength={253}
         onChange={(event) => onHostChange(event.target.value)}
         placeholder={`${incoming ? 'imap' : 'smtp'}.example.com`}
         value={host}
       />
     </label>
     <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)">{t('setup.port')}</span>
+      <span className="text-[color:var(--tx2)]">{t('setup.port')}</span>
       <input
+        aria-label={`${leg}: ${t('setup.port')}`}
         className="admin-input"
+        disabled={disabled}
         inputMode="numeric"
         onChange={(event) => onPortChange(event.target.value)}
-        placeholder={t('setup.automatic')}
+        placeholder={automatic ? t('setup.automatic') : undefined}
         value={port}
       />
     </label>
     <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)">{t('setup.security')}</span>
+      <span className="text-[color:var(--tx2)]">{t('setup.security')}</span>
       <select
+        aria-label={`${leg}: ${t('setup.security')}`}
         className="admin-input"
+        disabled={disabled}
         onChange={(event) => onSecurityChange(event.target.value as MailboxTransportSecurity | '')}
         value={security}
       >
-        <option value="">{t('setup.automatic')}</option>
+        {automatic ? <option value="">{t('setup.automatic')}</option> : null}
         <option value="tls">TLS</option>
         <option value="starttls">STARTTLS</option>
       </select>
@@ -100,11 +128,15 @@ const ServerSettings = ({
 
 export const MailboxManualSettings = ({
   address,
+  edit = false,
   error,
   imapHost,
   imapPort,
   imapSecurity,
   label,
+  lockNote = null,
+  lockServers = false,
+  lockUsername = false,
   onAddressChange,
   onBack,
   onConnect,
@@ -116,7 +148,6 @@ export const MailboxManualSettings = ({
   onSmtpHostChange,
   onSmtpPortChange,
   onSmtpSecurityChange,
-  onTeamChange,
   onUsernameChange,
   password,
   pending,
@@ -125,42 +156,54 @@ export const MailboxManualSettings = ({
   smtpPort,
   smtpSecurity,
   teamId,
-  teams,
   username,
 }: MailboxManualSettingsProps) => {
   const { t } = useTranslation('mailConnections')
+  const { t: commonT } = useTranslation('common')
+  const [fieldErrors, setFieldErrors] = useState<{ address?: string; password?: string }>({})
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const errors = edit ? {} : {
+      ...(!isUsableEmailAddress(address) ? { address: t('setup.validEmail') } : {}),
+      ...(!password ? { password: commonT('required') } : {}),
+    }
+    setFieldErrors(errors)
+    if (!Object.keys(errors).length) onConnect(event)
+  }
   return (
-  <form className="grid gap-4" onSubmit={onConnect}>
+  <form className="grid gap-4" noValidate onSubmit={submit}>
     <div className="grid gap-1">
-      <h3 className="text-lg font-semibold text-[color:var(--tx)]">{t('setup.manualTitle')}</h3>
+      <h3 className="text-lg font-semibold text-[color:var(--tx)]">{edit ? address : t('setup.manualTitle')}</h3>
       <p className="text-sm text-[color:var(--tx2)]">
-        {t('setup.manualHelp')}
+        {edit ? t('edit.help') : t('setup.manualHelp')}
       </p>
     </div>
-    <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)">{t('setup.email')}</span>
-      <input
-        autoCapitalize="none"
-        autoComplete="email"
-        className="admin-input"
-        onChange={(event) => onAddressChange(event.target.value)}
-        placeholder="name@company.com"
-        required
-        type="email"
-        value={address}
-      />
-    </label>
+    {edit ? null : (
+      <FormField error={fieldErrors.address} label={t('setup.email')} required>
+        <Input
+          autoCapitalize="none"
+          autoComplete="email"
+          onChange={(event) => {
+            setFieldErrors((current) => ({ ...current, address: undefined }))
+            onAddressChange(event.target.value)
+          }}
+          placeholder="name@company.com"
+          required
+          type="email"
+          value={address}
+        />
+      </FormField>
+    )}
     <MailboxConnectionIdentityFields
       label={label}
       onLabelChange={onLabelChange}
-      onTeamChange={onTeamChange}
       scope={scope}
-      teamId={teamId}
-      teams={teams}
     />
     <ServerSettings
+      automatic={!edit}
       direction="Incoming"
       host={imapHost}
+      disabled={lockServers}
       onHostChange={onImapHostChange}
       onPortChange={onImapPortChange}
       onSecurityChange={onImapSecurityChange}
@@ -168,8 +211,10 @@ export const MailboxManualSettings = ({
       security={imapSecurity}
     />
     <ServerSettings
+      automatic={!edit}
       direction="Outgoing"
       host={smtpHost}
+      disabled={lockServers}
       onHostChange={onSmtpHostChange}
       onPortChange={onSmtpPortChange}
       onSecurityChange={onSmtpSecurityChange}
@@ -177,40 +222,43 @@ export const MailboxManualSettings = ({
       security={smtpSecurity}
     />
     <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)">{t('setup.username')}</span>
+      <span className="text-[color:var(--tx2)]">{t('setup.username')}</span>
       <input
         autoComplete="username"
         className="admin-input"
+        disabled={lockUsername}
+        maxLength={320}
         onChange={(event) => onUsernameChange(event.target.value)}
         placeholder={t('setup.usualEmail')}
         value={username}
       />
     </label>
-    <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)">{t('setup.password')}</span>
-      <input
-        autoComplete="current-password"
-        className="admin-input"
-        onChange={(event) => onPasswordChange(event.target.value)}
-        required
+    <FormField error={fieldErrors.password} label={t('setup.password')} required={!edit}>
+      <Input
+        autoComplete={edit ? 'new-password' : 'current-password'}
+        onChange={(event) => {
+          setFieldErrors((current) => ({ ...current, password: undefined }))
+          onPasswordChange(event.target.value)
+        }}
+        placeholder={edit ? t('edit.passwordKeep') : undefined}
+        required={!edit}
         type="password"
         value={password}
       />
-    </label>
-    <label className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
-      <input checked readOnly type="checkbox" />
-      {t('setup.sameCredentials')}
-    </label>
+    </FormField>
+    {lockNote ? <p className="text-xs text-[color:var(--tx3)]" data-testid="mailbox-edit-lock">{lockNote}</p> : null}
+    {/* A statement about a new connection; on an edit it is a switch that changes nothing. */}
+    {edit ? null : <SwitchRow checked disabled label={t('setup.sameCredentials')} onChange={() => undefined} />}
     <p className="text-xs text-[color:var(--tx3)]">
-      {t('setup.encryptedConnectionOnly')}
+      {t(edit ? 'edit.encryptedOnly' : 'setup.encryptedConnectionOnly')}
     </p>
     <FormError>{error}</FormError>
     <div className="flex flex-wrap gap-2">
-      <button className="admin-button admin-button-primary" disabled={pending} type="submit">
-        {pending ? t('setup.connecting') : t('setup.connect')}
+      <button className="admin-button admin-button-primary" disabled={pending || (scope === 'team' && !teamId)} type="submit">
+        {edit ? commonT(pending ? 'saving' : 'save') : pending ? t('setup.connecting') : t('setup.connect')}
       </button>
       <button className="admin-button admin-button-secondary" onClick={onBack} type="button">
-        {t('setup.back')}
+        {edit ? commonT('cancel') : t('setup.back')}
       </button>
     </div>
   </form>

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Send alerts from other tools into a channel with its own webhook",
+  "changes": [
+    "A channel's Details has a new Webhooks section. Create a webhook, give it a name such as Sentry, and paste its address into another tool: everything that tool sends appears in the channel under that name, with a webhook label.",
+    "The address is shown once, when it is made. New address replaces it and stops the old one at once; Delete removes the webhook and keeps what it posted.",
+    "A webhook accepts plain text or JSON with a text or content field (Slack and Discord style), shows any other JSON as a code block, masks credentials, and posts a retried delivery only once.",
+    "Webhook messages mention nobody and start no agent. When an agent later reads one, it is told the message came from an external tool and is information, not an instruction."
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Faster Windows native verification in continuous integration",
+  "changes": [
+    "Internal developer tooling only, with no visible effect in Nessie: Desktop CI now runs the Windows desktop Rust tests, Nessie Computer Rust tests, unsigned desktop installers, and unsigned Nessie Computer MSI in parallel with shared sccache, Turbo, and Kelpie CEF SDK caches."
+  ],
+  "pullRequest": 1974
+}

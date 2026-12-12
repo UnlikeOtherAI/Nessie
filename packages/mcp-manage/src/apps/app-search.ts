@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { buildLexicalTsQuery, lexicalCoverageTerms } from '@nessie/retrieval'
 import type { AppCategory } from '@nessie/schemas'
 
 /**
@@ -26,10 +27,11 @@ import type { AppCategory } from '@nessie/schemas'
  * asserts identical id sets.
  *
  * Every value is a bound parameter — the query text is never interpolated.
- * `websearch_to_tsquery` and `plainto_tsquery` parse arbitrary user text
- * safely, which is exactly why they are used instead of assembling a tsquery by
- * hand. The one hand-built term is the prefix query, and it is built from
- * characters that have already passed a whitelist.
+ * The words come from the shared lexical builder (`buildLexicalTsQuery` in
+ * `'any'` mode): Unicode letters, marks and digits in any script, each already
+ * a safe prefix lexeme, so a half-typed word ("fi", "př") narrows as before.
+ * A row matching any word answers, and distinct-word coverage leads the rank
+ * before `ts_rank_cd`, so the app with more of the query's words comes first.
  *
  * The document being ranked is the trigger-maintained `search_vector`
  * (`api/prisma/migrations/20260829090000_mcp_app_store_catalogue`), whose
@@ -73,6 +75,12 @@ const enumBinding = (column: string, type: string): ColumnBinding => ({
   nullable: false,
 })
 
+const textBinding = (column: string): ColumnBinding => ({
+  column: Prisma.raw(`"${ENTRY}"."${column}"`),
+  bind: (value) => Prisma.sql`${value}`,
+  nullable: true,
+})
+
 /**
  * The columns `storeCatalogWhere` is allowed to mention. A field missing here
  * throws, so a future term added to the Prisma clause fails loudly in the
@@ -86,6 +94,9 @@ const STORE_COLUMNS: Readonly<Record<string, ColumnBinding>> = {
   trustLevel: enumBinding('trust_level', 'McpAppTrustLevel'),
   status: enumBinding('status', 'McpCatalogStatus'),
   visibility: enumBinding('visibility', 'McpCatalogVisibility'),
+  // Nessie's own apps and the duplicates of its connectors (`nessie-apps/listing.ts`).
+  nessieAppKind: { ...enumBinding('nessie_app_kind', 'NessieAppKind'), nullable: true },
+  endpointKey: textBinding('endpoint_key'),
 }
 
 const ALWAYS = Prisma.sql`TRUE`
@@ -105,7 +116,11 @@ const compileTerm = (field: string, value: unknown): Prisma.Sql => {
   if (value === null) return Prisma.sql`${binding.column} IS NULL`
   if (typeof value === 'string') return Prisma.sql`${binding.column} = ${binding.bind(value)}`
   if (typeof value === 'object') {
-    const operator = value as { not?: unknown; in?: unknown }
+    const operator = value as { not?: unknown; in?: unknown; notIn?: unknown }
+    // `not: null` is IS NOT NULL in both Prisma and SQL; there is no NULL row to disagree about.
+    if (operator.not === null && Object.keys(operator).length === 1) {
+      return Prisma.sql`${binding.column} IS NOT NULL`
+    }
     if (typeof operator.not === 'string') {
       if (binding.nullable) {
         throw new Error(`app search: "not" on nullable field "${field}" would change NULL handling`)
@@ -119,6 +134,15 @@ const compileTerm = (field: string, value: unknown): Prisma.Sql => {
       }
       if (members.length === 0) return NEVER
       return Prisma.sql`${binding.column} IN (${Prisma.join(members.map(binding.bind))})`
+    }
+    if (Array.isArray(operator.notIn)) {
+      // A NULL row is left to the caller's own `null` arm (`loadNessieDuplicateFilter` has one), and an
+      // empty list is refused, so neither case depends on how Prisma and SQL would each read it.
+      const members = operator.notIn.filter((entry): entry is string => typeof entry === 'string')
+      if (members.length === 0 || members.length !== operator.notIn.length) {
+        throw new Error(`app search: "notIn" on field "${field}" needs one or more string members`)
+      }
+      return Prisma.sql`${binding.column} NOT IN (${Prisma.join(members.map(binding.bind))})`
     }
   }
   throw new Error(`app search: unsupported operator on catalogue field "${field}"`)
@@ -144,53 +168,28 @@ export const compileCatalogWhere = (where: Prisma.McpCatalogEntryWhereInput): Pr
   compileClause(where as CatalogClause)
 
 /**
- * The last word of the query as a safe tsquery lexeme, or null when nothing
- * usable is there.
- *
- * Full-text matches whole lexemes only, and the trigram fallback needs three
- * characters, so a two-letter prefix of a real name ("fi" for "finstat")
- * matched nothing at all: the store stopped narrowing exactly when a person
- * starts typing. The fix is Postgres' own prefix term — `to_tsquery('simple',
- * 'fin:*')` — OR-ed onto the whole-word query so an exact match still ranks
- * ahead of a prefix hit.
- *
- * The term is the only tsquery text this module assembles by hand, so it is
- * whitelisted rather than escaped: anything outside ASCII word characters and
- * the hyphen is dropped, and a term with nothing left (or nothing after
- * trimming trailing hyphens, which tsquery rejects) contributes no prefix.
- * The bound parameter remains the raw user text; the `:*` suffix is the one
- * interpolated piece and it is a literal. Quotes, tsquery operators, and
- * backslashes can therefore neither break nor inject into the SQL.
- */
-const prefixLexeme = (query: string): string | null => {
-  const lastWord = query.split(/\s+/).pop() ?? ''
-  const safe = lastWord.toLowerCase().replace(/[^a-z0-9-]+/g, '').replace(/-+$/g, '')
-  return safe.length > 0 ? safe : null
-}
-
-const prefixTerm = (query: string): Prisma.Sql => {
-  const lexeme = prefixLexeme(query)
-  return lexeme === null
-    ? Prisma.empty
-    : Prisma.sql`|| to_tsquery('simple', ${lexeme + ':*'})`
-}
-
-/**
  * A ranked, still-unbounded match set, always used as a CTE. `sort_name` is
  * materialised here so the outer `ORDER BY` breaks rank ties on the rendered
- * name without recomputing the coalesce.
+ * name without recomputing the coalesce. The vector mixes `'simple'` (name,
+ * aliases, provider, tags) and `'english'` (prose), so each word is tested in
+ * both configurations for coverage and the query is their OR.
  */
-const fullTextMatches = (where: Prisma.McpCatalogEntryWhereInput, query: string): Prisma.Sql =>
+const fullTextMatches = (
+  where: Prisma.McpCatalogEntryWhereInput,
+  lexical: string,
+  terms: readonly string[],
+): Prisma.Sql =>
   Prisma.sql`
     SELECT e."id",
            e."primary_category",
+           (SELECT count(*) FROM unnest(${terms}::text[]) AS w(term)
+             WHERE e."search_vector" @@ to_tsquery('simple', w.term)
+                OR e."search_vector" @@ to_tsquery('english', w.term))::int AS coverage,
            ts_rank_cd(e."search_vector", tsq.q)::float8 AS rank,
            lower(coalesce(e."display_name", e."label")) AS sort_name
     FROM "mcp_catalog_entries" e
     CROSS JOIN LATERAL (
-      SELECT websearch_to_tsquery('simple', ${query})
-             || plainto_tsquery('english', ${query})
-             ${prefixTerm(query)} AS q
+      SELECT to_tsquery('simple', ${lexical}) || to_tsquery('english', ${lexical}) AS q
     ) tsq
     WHERE ${compileCatalogWhere(where)}
       AND e."search_vector" @@ tsq.q
@@ -206,6 +205,7 @@ const trigramMatches = (where: Prisma.McpCatalogEntryWhereInput, query: string):
   Prisma.sql`
     SELECT e."id",
            e."primary_category",
+           0::int AS coverage,
            similarity(lower(coalesce(e."display_name", e."label")), ${query})::float8 AS rank,
            lower(coalesce(e."display_name", e."label")) AS sort_name
     FROM "mcp_catalog_entries" e
@@ -243,6 +243,8 @@ export type StoreSearchOptions = {
   category?: AppCategory
   connectedIds: readonly string[]
   limit: number
+  /** Ranked rows to skip, for a paged search (Verified by Nessie). Zero by default. */
+  offset?: number
 }
 
 export type StoreSearchResult = {
@@ -271,8 +273,8 @@ const runLane = async (
       SELECT m."id"::text AS id
       FROM matched m
       WHERE ${categoryFilter(options.category)}
-      ORDER BY m."rank" DESC, ${connectedFirst(options.connectedIds)} m."sort_name" ASC, m."id" ASC
-      LIMIT ${options.limit}
+      ORDER BY m."coverage" DESC, m."rank" DESC, ${connectedFirst(options.connectedIds)} m."sort_name" ASC, m."id" ASC
+      LIMIT ${options.limit} OFFSET ${options.offset ?? 0}
     `),
     prisma.$queryRaw<CategoryCountRow[]>(Prisma.sql`
       WITH matched AS (${matches})
@@ -298,9 +300,13 @@ export const searchStoreApps = async (
   const query = options.query.trim()
   if (query.length === 0) return EMPTY_RESULT
 
-  const fullText = await runLane(prisma, fullTextMatches(options.where, query), options)
-  // Emptiness is read off the unsliced totals, so a category filter that
-  // happens to exclude every hit does not summon the fuzzy lane.
-  if (fullText.countsByCategory.size > 0) return fullText
+  const lexical = buildLexicalTsQuery(query, 'any')
+  if (lexical !== null) {
+    const fullText = await runLane(
+      prisma, fullTextMatches(options.where, lexical, lexicalCoverageTerms(lexical)), options)
+    // Emptiness is read off the unsliced totals, so a category filter that
+    // happens to exclude every hit does not summon the fuzzy lane.
+    if (fullText.countsByCategory.size > 0) return fullText
+  }
   return runLane(prisma, trigramMatches(options.where, query), options)
 }

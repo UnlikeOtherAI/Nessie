@@ -7,8 +7,9 @@ import { PrismaClient } from '@prisma/client'
 import { createFileService, getStorage, type FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerCreateThreadMessageRoute } from '../src/sections/messaging/routes/thread-message-create.js'
-import { registerUploadRoutes } from '../src/sections/knowledge/routes/uploads.js'
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
+import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
+import { registerUploadRoutes } from '../src/routes/uploads.js'
 
 /**
  * Shared database harness for the attachment route tests: a seeded team, a
@@ -30,7 +31,7 @@ export type Seed = {
 
 export const actorContextFor = (seed: Seed, userId: string): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-  tenant: { organizationId: seed.organizationId, projectId: seed.projectId },
+  tenant: { organizationId: seed.organizationId, projectId: seed.projectId, teamId: seed.teamId },
   actionContext: { requestId: `req-message-attachments-${userId}` },
 })
 
@@ -48,6 +49,12 @@ export const seedTeam = async (prisma: PrismaClient): Promise<Seed> => {
     })
   const sender = await makeUser('Sender')
   const other = await makeUser('Other')
+  await prisma.organizationMember.createMany({ data: [sender, other].map(user => ({
+    userId: user.id, organizationId: org.id, role: 'member',
+  })) })
+  await prisma.teamMember.createMany({ data: [sender, other].map(user => ({
+    userId: user.id, teamId: team.id,
+  })) })
   const channel = await prisma.channel.create({
     data: {
       label: 'c',
@@ -98,21 +105,20 @@ export const buildApp = (
   actingUserId: string,
 ) => {
   const app = Fastify({ logger: false })
+  const authority = createLocalHumanAuthorityFixture(prisma)
+  const requireActorContext = authority.install(app, () => actorContextFor(seed, actingUserId))
   const deps = {
+    ...authority,
     prisma,
     fileService,
     realtimeHub: { publishWs: async () => undefined },
-    requireActorContext: () => actorContextFor(seed, actingUserId),
+    requireActorContext,
     buildChannelRealtimeScopes: () => [],
     isPersonalAssistantChannelType: () => false,
     messageMemoryCaptureConfig: null,
   } as unknown as Parameters<typeof registerCreateThreadMessageRoute>[1]
-  void app.register(async (scoped) => {
-    registerCreateThreadMessageRoute(scoped, deps)
-  }, { prefix: '/api/v1/messaging' })
-  void app.register(async (scoped) => {
-    registerUploadRoutes(scoped, deps as unknown as Parameters<typeof registerUploadRoutes>[1])
-  }, { prefix: '/api/v1/knowledge' })
+  registerCreateThreadMessageRoute(app, deps)
+  registerUploadRoutes(app, deps as unknown as Parameters<typeof registerUploadRoutes>[1])
   return app
 }
 

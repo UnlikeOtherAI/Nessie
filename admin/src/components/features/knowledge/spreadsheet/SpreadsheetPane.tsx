@@ -31,11 +31,11 @@ import { FilterChipsBar } from './FilterChipsBar'
 import { FilterHeaderButtons } from './FilterHeaderButtons'
 import { FilterPopover } from './FilterPopover'
 import { FindReplacePopover } from './FindReplacePopover'
-import { PresenceStrip, type SpreadsheetPeer } from './PresenceStrip'
+import { PresenceStrip, hasPresenceToShow, type PresenceStripProps } from '../../../shared/presence/PresenceStrip'
 import { SpreadsheetActionBar, type SpreadsheetActionId } from './SpreadsheetActionBar'
 import { SpreadsheetExportDialog } from './SpreadsheetExportDialog'
 import { SpreadsheetHistoryPanel } from './SpreadsheetHistoryPanel'
-import { SpreadsheetSaveVersionDialog } from './SpreadsheetSaveVersionDialog'
+import { VersionNameDialog } from '../VersionNameDialog'
 import { SpreadsheetSortDialog } from './SpreadsheetSortDialog'
 import {
   SpreadsheetVersionSavedNoticeBar,
@@ -62,10 +62,12 @@ import type { FindMatch, FindOptions } from './spreadsheet-find'
 
 type SpreadsheetPaneProps = {
   canWrite: boolean
+  screen?: boolean
+  hideNavigation?: boolean
   onBack?: () => void
   page: KnowledgePageRecord
-  /** Fed by Phase 3b's live lane; empty until then. */
-  peers?: SpreadsheetPeer[]
+  /** The shared presence layer, from the live lane; absent in the static pane. */
+  presence?: PresenceStripProps['presence']
   /** Phase 3b's submit door. Absent in 3a: local edits stay in the browser. */
   onFlush?: (flush: BridgeFlush) => void
   onPresence?: (frame: PresenceFrame) => void
@@ -86,6 +88,7 @@ type SpreadsheetPaneProps = {
 
 export const SpreadsheetPane = ({
   canWrite,
+  hideNavigation = false,
   engineMigrating = false,
   liveStatus,
   onBack,
@@ -93,7 +96,8 @@ export const SpreadsheetPane = ({
   onPresence,
   onSession,
   page,
-  peers = [],
+  presence,
+  screen = false,
   versionNotice = null,
 }: SpreadsheetPaneProps) => {
   const { t } = useTranslation('spreadsheet')
@@ -308,31 +312,30 @@ export const SpreadsheetPane = ({
   const overlayOpen = open !== null || filterColumn !== null
   openRef.current = overlayOpen
 
-  /**
-   * Rendered in the header block rather than as a row of its own: a grid
-   * already stacks IronCalc's toolbar and formula bar above it, and a
-   * separately bordered bar of ours made a fourth band of chrome. In
-   * fullscreen there is no header block, so it leads the body instead.
-   */
+  // The same floating controls as documents, in both inline and fullscreen views.
   const actionBar = (
     <SpreadsheetActionBar
       canWrite={canWrite && !engineMigrating}
-      compact={phone}
       filterButtonRef={filterAnchor}
       filterOpen={filterColumn !== null}
       findButtonRef={findAnchor}
       findOpen={open === 'find'}
       formatBarVisible={formatBarVisible}
-      framed={fullscreen}
       fullscreen={fullscreen}
       onSelect={onAction}
+      pageId={page.id}
       showFormatToggle={phone}
     />
   )
 
+  // The strip is presence's home in the screen header; fullscreen has no
+  // header, so there it sits at the top of the pane instead of vanishing.
+  const strip = presence && hasPresenceToShow(presence) ? <PresenceStrip presence={presence} /> : null
+
   const body = (
-    <div className="spreadsheet-pane relative flex h-full min-h-0 flex-col" data-testid="spreadsheet-pane">
-      {fullscreen ? actionBar : null}
+    <div className="spreadsheet-pane relative flex h-full min-h-0 flex-col pb-20" data-testid="spreadsheet-pane">
+      {fullscreen && strip ? <div className="flex px-3 py-1">{strip}</div> : null}
+      {actionBar}
 
       {filterModel ? (
         <FilterChipsBar
@@ -353,8 +356,6 @@ export const SpreadsheetPane = ({
           pending={filterMutations.reapply.isPending || filterMutations.set.isPending}
         />
       ) : null}
-
-      <PresenceStrip peers={peers} />
 
       {engineMigrating ? (
         <Notice className="mx-3 mt-2" size="sm" tone="warning">
@@ -410,8 +411,9 @@ export const SpreadsheetPane = ({
         </div>
       ) : bootstrap ? (
         <div
-          className="relative flex min-h-0 flex-1 flex-col"
+          className="relative flex min-h-0 flex-1 flex-col bg-[color:var(--panel)] text-[color:var(--tx)]"
           data-format-bar={formatBarVisible || !phone ? 'shown' : 'hidden'}
+          data-theme="daylight"
           inert={overlayOpen}
           ref={gridBounds}
         >
@@ -464,7 +466,7 @@ export const SpreadsheetPane = ({
       ) : null}
 
       {open === 'save-version' ? (
-        <SpreadsheetSaveVersionDialog
+        <VersionNameDialog
           onClose={() => setOpen(null)}
           onSubmit={(changeComment) => {
             saveVersion.mutate({ changeComment }, { onError: onActionError(t('saveVersion')) })
@@ -472,6 +474,9 @@ export const SpreadsheetPane = ({
           }}
           open
           pending={saveVersion.isPending}
+          submitLabel={t('saveVersion')}
+          testId="spreadsheet-save-version-dialog"
+          title={t('saveVersion')}
         />
       ) : null}
 
@@ -615,7 +620,8 @@ export const SpreadsheetPane = ({
   }
 
   return (
-    <KnowledgePane actions={headerActions} below={actionBar} onBack={onBack} title={page.title}>
+    <KnowledgePane shareDocument={page} actions={headerActions} hideNavigation={hideNavigation} onBack={onBack}
+      screen={screen} title={page.title} titleAside={strip ?? undefined}>
       {body}
     </KnowledgePane>
   )

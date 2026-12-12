@@ -4,9 +4,14 @@
 // stages register against the same vocabulary, which is why it lives beside
 // the table rather than inside it.
 
-// The five top-level sections. A section is a stack: its root is depth 0 and
-// every screen inside it is deeper.
-export type SurfaceSection = 'admin' | 'channels' | 'comms' | 'knowledge' | 'projects' | 'search'
+import type { FamilySurfaceSection } from './family-sections'
+
+// The top-level sections. A section is a stack: its root is depth 0 and
+// every screen inside it is deeper. A family team's sections are its own
+// (`family-sections.ts`); the work sections are never shown there.
+export type SurfaceSection =
+  | 'admin' | 'channels' | 'comms' | 'finance' | 'dev' | 'knowledge' | 'projects' | 'search'
+  | FamilySurfaceSection
 
 // The closed set of page types. Overlays are not routes, so they are not
 // here — they are painted over whatever screen a row owns. `redirect` is not
@@ -65,8 +70,8 @@ export type Surface = {
   // pushed screen it declares. Only meaningful on a `nested` row.
   splitInline?: true
   // A surface that fills the viewport and owns its own inner scroller (the
-  // chat conversation: a fixed header/composer with a scrolling feed between
-  // them), rather than being page-height content the phone page shell scrolls.
+  // chat conversation or a page with a footer: fixed controls with a scrolling
+  // body between them), rather than being page-height content the phone page shell scrolls.
   // On `single`, the shell (`.phone-navigation-page`) is a block scroller, so
   // a `flex-1`/`h-full` full-height child inside it has no bounded height to
   // fill and collapses to content height — which floats the composer up under

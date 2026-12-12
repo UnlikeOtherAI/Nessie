@@ -25,6 +25,8 @@ The main menu names recurring user jobs. It does not mirror the feature inventor
 
 Each main section leads with its line icon, and Inbox and Contacts each open and close their own submenu, both open to start with, on a phone's menu page as on a wide layout. There is no AI Agents section, because agents are present everywhere in Nessie. Broadcasts and Reports join the menu when they ship, not before (Rule zero).
 
+**As built (first-run review, 2026-10-10):** a first-time team — one with no channel the reader can see — meets an introduction overlay and then the three setup steps on the Dashboard, with a help rail that explains the section's words; the menu draws Mailboxes only for a reader with a mailbox of their own and Merge suggestions only while one is open, and Locations hangs under Businesses ([dashboard](dashboard.md) §3 and §7, [review](../2026-10-10-clients-first-run-review.md)).
+
 The persistent Clients menu nests All, Mine and Unassigned under Inbox with their open counts, then one row per team when the reader sees more than one Clients team, one row per account with its provider mark, and Mailboxes; deliberately saved views follow when those exist. Ownership selection lives here once; the compact queue header holds search, state and account filters, and shows every other narrowing — Open, a team, an assignee — as a removable chip. Following is available for explicit subscriptions when implemented.
 Ownership views and handling-state filters are separate: Needs reply, Waiting on customer, Snoozed, Resolved and Closed for inactivity never masquerade as people or teams.
 Workload is a supervisor view reached from Inbox when the person can manage assignments, not a second permanent destination for every operator.
@@ -124,7 +126,7 @@ Do not merge unrelated matters by matching subject wording or by assuming one ac
 | Agent working indicator | See a currently running action, with a link to its visible activity |
 
 Default priority is the oldest outstanding customer reply obligation within the chosen queue; expose sort changes explicitly.
-The Inbox ([layout](inbox.md)) opens on open conversations and lists one row per conversation: the customer, the latest customer or staff message with its direction, the matter, the reply wait and the holder. Its order is one sort control — Waiting longest, Newest or Oldest — remembered per browser and starting on Waiting longest; its state, account, team, assignee and search narrowings stay in the URL, each shown as a removable chip.
+The Inbox ([layout](inbox.md)) opens on open conversations and groups email conversations into one row per sender and keeps non-email conversations separate: the customer, the latest customer or staff message with its direction, the matter, the reply wait and the holder. Its order is one sort control — Waiting longest, Newest or Oldest — remembered per browser and starting on Waiting longest; its state, account, team, assignee and search narrowings stay in the URL, each shown as a removable chip.
 Only display a response deadline when an actual service target or promised follow-up supplies it. Never manufacture an SLA to decorate the list.
 Reply-needed count opens that exact filtered queue. A count without a usable destination is removed.
 Use **New message** for deliberate outbound contact; keep recipient and account selection explicit, including unlinked contacts and provider limits.
@@ -159,13 +161,14 @@ Channel switching is deliberate and preserves which identity will send; it does 
 Email replies retain subject, recipient and structural threading controls appropriate to email.
 WhatsApp replies expose the applicable session/template state and available approved template choices.
 Unsupported attachment types, unavailable transport actions and account failures are explained beside the blocked action.
+Customers' files are kept and shown in the timeline — pictures open full size, video and audio play in place, other files download — and the reply card's paperclip sends files where the channel can carry them (email, a Facebook Page); a channel that cannot (Instagram, SMS) offers no paperclip ([layout](inbox.md) §4–§6).
 
-Agent suggestions appear as editable drafts with evidence links in assist mode; authorized automatic mode can send without a human approving each reply.
+Agent suggestions appear as editable drafts with evidence links in assist mode. Email offers On request or Draft: every email requires a person to review it and press Send. Meta and SMS retain authorized automatic replies. Legacy email Auto settings display as Draft without a read-time configuration write.
 Show the agent and response state in one compact line, such as **Alex is replying · Take over**; evidence and run detail expand on demand.
 That line shows the one effective responder. A human owner or takeover pause prevents automatic sending until an explicit **Resume auto replies** handoff.
 Otherwise an explicit conversation agent or uniquely resolved routing policy selects the responder; a customer's assigned agent participates only when selected by that policy. Conflicting policies block activation, and specialists return work through the selected responder.
 Resume records a new handoff, checks current authority and latest messages, and advances the send revision; returning online, a timer or reopening the conversation never silently cancels a human takeover.
-Use **Off**, **Help me draft** and **Reply automatically** for setup choices. The everyday conversation says **Auto replies on** or **Paused** when that fact affects the next reply.
+Email agent setup offers **On request** and **Draft**, with the human Send requirement beside the choice. Its conversation line says the agent is preparing drafts and offers **Resume drafting** when paused. Other channels retain their existing automatic-reply choices and **Auto replies on** / **Paused** presentation.
 Do not place a permanent AI explanation card between the latest customer message and the composer.
 Take over suspends automatic response work and blocks un-dispatched sends; a send already accepted by the provider cannot be recalled, and that race is shown explicitly in delivery activity.
 An automatic reply can expose the guidance and sources it used to entitled staff without putting internal evidence into the customer message.
@@ -329,7 +332,7 @@ An existing document revision offers **Affected conversations**, opening Inbox f
 
 Settings → Routing & agents configures who answers and when a person takes over; Business hours configures coverage and timing. Existing scheduling/run primitives own execution.
 Automatic response policy is first-class: choose agent, channels/numbers, queues/customers, hours, allowed actions, escalation conditions and takeover behavior.
-Offer Off, Help me draft and Reply automatically; show the current effect compactly in the conversation.
+Offer provider-appropriate choices: email has On request and Draft, both requiring human Send; other channels retain automatic-reply choices. Show the current effect compactly in the conversation.
 Do not turn this into universal per-message approval: apply approvals where the real provider/tool policy requires them, and otherwise honor authorized automatic sending.
 If a desired automatic mode conflicts with an existing transport gate, explain that specific limitation instead of implying the gate was already removed.
 Meaning-based decisions belong to model judgment; deterministic rules use structural account, assignment, membership, timing and state facts.

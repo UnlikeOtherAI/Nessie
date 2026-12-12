@@ -1,4 +1,5 @@
 import { CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION } from '@nessie/runtime'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   canManageInstanceScope,
   canStartOAuthForInstance,
@@ -34,6 +35,7 @@ type InstallInput = {
   authMethod?: string
   scope?: string
   scopeId?: string
+  accountLabel?: string
 }
 
 const resolveInstallScope = (
@@ -154,6 +156,14 @@ export const runConnectorInstallTool = async (
 ): Promise<ToolExecutionResult> => {
   const ctx = await buildConnectorContext(context)
   const { scopeType, scopeId } = resolveInstallScope(context, ctx, input)
+  const accountLabel = typeof input.accountLabel === 'string' ? input.accountLabel.trim() : ''
+  if (accountLabel.length > 80 || /[\x00-\x1f\x7f]/.test(accountLabel)) {
+    return {
+      inputSummary: `scope=${scopeType}`,
+      outputPreview: 'Account label must be up to 80 printable characters.',
+      toolName: 'connector_install',
+    }
+  }
 
   if (!canManageInstanceScope(ctx.access, ctx.userId, scopeType, scopeId)) {
     return {
@@ -202,6 +212,7 @@ export const runConnectorInstallTool = async (
       catalogEntryId: entry.id,
       scopeType,
       scopeId,
+      ...(accountLabel ? { accountLabel } : {}),
       // A URL passed alongside catalogEntryId becomes the instance endpoint
       // (some catalog entries — e.g. self-hosted servers — ship without one).
       ...(input.catalogEntryId && input.url
@@ -247,13 +258,29 @@ export const runConnectorInstallTool = async (
       `This connector ${describeAuth(entry.authMethod, null)} (instanceId=${instance.id}). `
       + CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION
   } else {
-    testSummary = await runTestAndDescribe(context, ctx.organizationId, instance.id, ctx.userId)
+    testSummary = await runTestAndDescribe(context, ctx.organizationId, instance.id,
+      ctx.userId, ctx.access.selectedTeamId ?? '', ctx.actorContext)
   }
+
+  const siblings = await context.prisma.mcpServerInstance.findMany({
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    select: { accountLabel: true, id: true },
+    where: {
+      catalogEntryId: entry.id,
+      id: { not: instance.id },
+      organizationId: ctx.organizationId,
+      scopeId,
+      scopeType,
+    },
+  })
+  const existingNote = siblings.length > 0
+    ? ` Note: ${siblings.length} other ${entry.label} connection(s) already exist at this scope (${siblings.map((sibling) => (sibling.accountLabel ? `${sibling.accountLabel} (${sibling.id})` : sibling.id)).join(', ')}). Use connector_list to inspect or connector_remove to remove unused ones.`
+    : ''
 
   return {
     inputSummary: `label=${entry.label} scope=${scopeType}`,
     outputPreview:
-      `Installed "${entry.label}" at ${scopeType} scope (instanceId=${instance.id}). `
+      `Installed "${entry.label}"${accountLabel ? ` (${accountLabel})` : ''} at ${scopeType} scope (instanceId=${instance.id}).${existingNote} `
       + testSummary,
     toolName: 'connector_install',
   }
@@ -280,6 +307,9 @@ export const runConnectorAuthorizeTool = async (
     ctx.organizationId,
     ctx.userId,
     instance,
+    selectedTeamIdOf(ctx.actorContext.tenant),
+    ctx.access.role,
+    ctx.actorContext,
   )
   if (!allowed) {
     return {

@@ -11,6 +11,7 @@ import {
   type QueueJob,
   type QueueSubscription,
 } from '../src/queue.js'
+import type { PgListener } from '../src/pg-listener.js'
 
 // The lease race, against a real database, because nothing about it can be
 // shown with a stub: worker A claims a job, its handler outlives the lock,
@@ -23,6 +24,11 @@ import {
 // third worker to pick up, and A's acknowledge marked it `done` mid-run.
 
 const runIfDatabase = process.env['DATABASE_URL'] ? test : test.skip
+
+// Every job here is seeded before its subscription starts, so the start-up
+// claim finds it; these cases are about claims and settles, not wake-ups, and
+// listen for nothing.
+const listener: PgListener = { subscribe: () => () => undefined, close: async () => undefined }
 
 // Every case owns a topic nobody else can name, so its claims and settles are
 // scoped to its own rows even though the database is shared.
@@ -72,7 +78,7 @@ const withPool = async (run: (pool: Pool) => Promise<void>): Promise<void> => {
 runIfDatabase('a retry-after failure preserves retry capacity and stays pending until due', async () => {
   await withPool(async (pool) => {
     const topic = uniqueTopic()
-    const provider = new PgQueueProvider(pool)
+    const provider = new PgQueueProvider(pool, { listener })
     const jobId = await seedPendingJob(pool, topic)
     let subscription: QueueSubscription | undefined
     subscription = provider.subscribe(
@@ -81,7 +87,6 @@ runIfDatabase('a retry-after failure preserves retry capacity and stays pending 
         subscription?.stop()
         throw new QueueRetryAfterError('wait for a stale external lease', 2_000)
       },
-      { pollIntervalMs: 25 },
     )
 
     try {
@@ -135,8 +140,8 @@ const supersedeClaim = async (
   const jobId = await seedPendingJob(pool, topic)
   // Two instances over one database, each with the production five-minute TTL,
   // so neither one's renewal timer fires inside the test.
-  const instanceA = new PgQueueProvider(pool)
-  const instanceB = new PgQueueProvider(pool)
+  const instanceA = new PgQueueProvider(pool, { listener })
+  const instanceB = new PgQueueProvider(pool, { listener })
 
   const claimedA = deferred<QueueJob>()
   const releaseA = deferred()
@@ -149,7 +154,6 @@ const supersedeClaim = async (
         throw new Error('handler failed after losing the claim')
       }
     },
-    { pollIntervalMs: 25 },
   )
   const claimA = await claimedA.promise
 
@@ -168,7 +172,6 @@ const supersedeClaim = async (
       claimedB.resolve(job)
       await releaseB.promise
     },
-    { pollIntervalMs: 25 },
   )
   const claimB = await claimedB.promise
   assert.equal(claimB.id, claimA.id, 'the second instance claimed a different row')
@@ -258,7 +261,7 @@ runIfDatabase('a refused settle reports itself, and the holder of the claim stil
       // The provider says which it was rather than swallowing it: `false` is
       // "you lost the claim, and your work may be a duplicate", the same signal
       // `renewLock` gives a renewal that matched no row.
-      const loser = new PgQueueProvider(pool)
+      const loser = new PgQueueProvider(pool, { listener })
       assert.equal(await loser.nack(race.claimA, 'stale'), false)
       assert.equal(await loser.acknowledge(race.claimA), false)
       // ...and the fence is not a blanket refusal: the instance that holds the
@@ -281,8 +284,8 @@ runIfDatabase('a re-claim aborts the superseded handler instead of letting it fi
     const jobId = await seedPendingJob(pool, topic)
     // A one-second TTL renews once a second, so the two consecutive misses that
     // abort the handler land in about two seconds.
-    const instanceA = new PgQueueProvider(pool, { lockTtlSeconds: 1 })
-    const instanceB = new PgQueueProvider(pool)
+    const instanceA = new PgQueueProvider(pool, { listener, lockTtlSeconds: 1 })
+    const instanceB = new PgQueueProvider(pool, { listener })
 
     const claimedA = deferred<QueueJob>()
     let abortReason: unknown
@@ -306,7 +309,6 @@ runIfDatabase('a re-claim aborts the superseded handler instead of letting it fi
         abortReason = signal.aborted ? signal.reason : undefined
         subscriptionA?.stop()
       },
-      { pollIntervalMs: 25 },
     )
     await claimedA.promise
 
@@ -318,18 +320,20 @@ runIfDatabase('a re-claim aborts the superseded handler instead of letting it fi
         claimedB.resolve(job)
         await releaseB.promise
       },
-      { pollIntervalMs: 25 },
     )
 
     const expiryStop = new AbortController()
     // Serialize expiry writes: an interval floods the pool under load and
     // leaves B's claim waiting behind the writes intended to let it proceed.
+    // An expired lock announces nothing — its holder is presumed dead — so B
+    // finds the job the way a worker does: on the reconciliation pass.
     const expiring = (async (): Promise<void> => {
       while (!expiryStop.signal.aborted) {
         await pool.query(
           "UPDATE queue_jobs SET locked_until = now() - interval '1 minute' WHERE id = $1",
           [jobId],
         )
+        await instanceB.reconcile()
         await delay(50, undefined, { signal: expiryStop.signal }).catch(() => undefined)
       }
     })()

@@ -41,7 +41,7 @@ The consistent picture: a genuinely well-architected enterprise core is being bu
 
 ### 1. It cannot assign work to people — only to agents
 
-> **RESOLVED** — commit `2b21b0b` (2026-05-30): human work distribution shipped. `Task` now carries `assigneeUserId` and `ownerUserId`; `/api/v1/tasks` endpoints support assign, hand-off, and route-to-approver flows; the admin Work page exposes a human work queue. The original finding is preserved below for context.
+> **RESOLVED** — commit `2b21b0b` (2026-05-30): human work distribution shipped. `Task` now carries `assigneeUserId` and `ownerUserId`; `/api/tasks` endpoints support assign, hand-off, and route-to-approver flows; the admin Work page exposes a human work queue. The original finding is preserved below for context.
 
 ~~The `Task` and `PlanStep` models carry `agentId` / `assignedAgentId` but **no human assignee/owner field anywhere** in `api/`, `worker/`, or `admin/`. There is no human work queue, no ownership, no hand-off, no reassignment. "Roles" are agent capability profiles (orchestrator / builder / reviewer / watcher / researcher / debugger), not job functions or people. Approvals can be resolved by any non-requester org member — there is no routing to a named approver or role.~~
 

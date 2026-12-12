@@ -3,15 +3,75 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { sharedAgentDmKey } from '@nessie/schemas'
 
 import {
   listThreadMessages,
   mapMessageRecordWithAttachments,
   messageInclude,
-} from '../src/sections/messaging/services/message-read-model.js'
+} from '../src/services/message-read-model.js'
+import { ThreadMessageRecordSchema } from '../src/contracts/messaging.js'
 import { seed } from './disclosure-read-fixtures.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+
+runDatabaseTest('the thread feed echoes retry keys only on readable posts by the viewer', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  t.after(async () => {
+    await prisma.organization.deleteMany({ where: { name: `disclosure-org-${suffix}` } })
+    await prisma.user.deleteMany({ where: { email: { contains: suffix } } })
+    await prisma.$disconnect()
+  })
+
+  const s = await seed(prisma, suffix)
+  const oldSend = randomUUID()
+  const newSend = randomUUID()
+  const deleted = randomUUID()
+  const withheld = randomUUID()
+  const post = { content: 'Same words', role: 'user' as const, threadId: s.threadId, userId: s.insiderId }
+  await prisma.message.createMany({
+    data: [
+      { ...post, id: oldSend, clientMessageId: 'old-key' },
+      { ...post, id: newSend, clientMessageId: 'new-key' },
+      { ...post, id: deleted, clientMessageId: 'deleted-key', deletedAt: new Date() },
+      { ...post, id: withheld, clientMessageId: 'withheld-key' },
+    ],
+  })
+  await prisma.messageBasisScope.create({
+    data: {
+      messageId: withheld,
+      organizationId: s.organizationId,
+      scopeId: s.outsiderId,
+      scopeType: 'user',
+    },
+  })
+
+  const read = async (viewerUserId: string, includeAuthorSendKeys = true) => {
+    const page = await listThreadMessages(prisma, s.threadId, {
+      organizationId: s.organizationId, teamId: s.teamId, viewerUserId, includeAuthorSendKeys,
+      personDisplays: { resolve: async () => [], invalidateOrganization() {} },
+    })
+    return new Map(ThreadMessageRecordSchema.array().parse(page.data).map(row => [row.id, row]))
+  }
+  const author = await read(s.insiderId)
+  assert.equal(author.size, 4)
+  assert.equal(author.get(oldSend)?.clientMessageId, 'old-key')
+  assert.equal(author.get(newSend)?.clientMessageId, 'new-key')
+  assert.equal(author.get(deleted)?.clientMessageId, undefined)
+  assert.equal(author.get(withheld)?.restricted, true)
+  assert.equal(author.get(withheld)?.clientMessageId, undefined)
+
+  const otherViewer = await read(s.outsiderId)
+  assert.equal(otherViewer.size, 4)
+  assert.equal(otherViewer.get(newSend)?.content, post.content)
+  assert.equal(otherViewer.get(withheld)?.content, post.content)
+  assert.ok([...otherViewer.values()].every(row => !('clientMessageId' in row)))
+
+  const internalRead = await read(s.insiderId, false)
+  assert.equal(internalRead.size, 4)
+  assert.ok([...internalRead.values()].every(row => !('clientMessageId' in row)))
+})
 
 runDatabaseTest('a withheld row carries no metadata, reactions, or reply participants', async (t) => {
   const prisma = new PrismaClient()
@@ -54,6 +114,7 @@ runDatabaseTest('a withheld row carries no metadata, reactions, or reply partici
   const forOutsider = await mapMessageRecordWithAttachments(prisma, row, {
     channelId: s.channelId,
     organizationId: s.organizationId,
+    teamId: s.teamId,
     userId: s.outsiderId,
   })
 
@@ -71,6 +132,7 @@ runDatabaseTest('a withheld row carries no metadata, reactions, or reply partici
   const forInsider = await mapMessageRecordWithAttachments(prisma, row, {
     channelId: s.channelId,
     organizationId: s.organizationId,
+    teamId: s.teamId,
     userId: s.insiderId,
   })
   assert.ok(forInsider.metadata)
@@ -96,17 +158,17 @@ runDatabaseTest('the share affordance is offered to a direct reader, not a grant
       threadId: s.threadId,
     },
   })
-  // A team scope, so a standing rule is permitted in principle — that keeps the
-  // assertion about *who* may share, not about the kind of material.
+  // The outsider is a member of the same selected team. A team basis would
+  // make them a direct reader, so use the insider's personal basis to prove
+  // the grant recipient cannot share onward.
   await prisma.messageBasisScope.create({
     data: {
       messageId: message.id,
       organizationId: s.organizationId,
-      scopeId: s.teamId,
-      scopeType: 'team',
+      scopeId: s.insiderId,
+      scopeType: 'user',
     },
   })
-  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.insiderId } })
 
   const row = await prisma.message.findFirstOrThrow({
     where: { id: message.id },
@@ -116,10 +178,11 @@ runDatabaseTest('the share affordance is offered to a direct reader, not a grant
   const forInsider = await mapMessageRecordWithAttachments(prisma, row, {
     channelId: s.channelId,
     organizationId: s.organizationId,
+    teamId: s.teamId,
     userId: s.insiderId,
   })
   assert.equal(forInsider.restrictedSources, true, 'a direct reader is the one who can share')
-  assert.equal(forInsider.canShareStanding, true)
+  assert.equal(forInsider.canShareStanding, false)
 
   // Now let the outsider in by grant rather than by entitlement.
   await prisma.disclosureGrant.create({
@@ -134,6 +197,7 @@ runDatabaseTest('the share affordance is offered to a direct reader, not a grant
   const forGrantee = await mapMessageRecordWithAttachments(prisma, row, {
     channelId: s.channelId,
     organizationId: s.organizationId,
+    teamId: s.teamId,
     userId: s.outsiderId,
   })
 
@@ -164,7 +228,7 @@ runDatabaseTest('a reply in the reader\'s own assistant DM offers no share card'
   })
   const paDm = await prisma.channel.create({
     data: {
-      dmKey: `pa:${s.organizationId}:${s.insiderId}`,
+      dmKey: `pa:${s.organizationId}:${s.insiderId}:${paTeam.id}`,
       label: 'Personal Assistant',
       members: { create: { userId: s.insiderId } },
       organizationId: s.organizationId,
@@ -176,7 +240,6 @@ runDatabaseTest('a reply in the reader\'s own assistant DM offers no share card'
     },
   })
   const paThread = await prisma.thread.create({ data: { channelId: paDm.id, title: 'main' } })
-  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.insiderId } })
   const message = await prisma.message.create({
     data: {
       agentId: s.agentId,
@@ -201,6 +264,7 @@ runDatabaseTest('a reply in the reader\'s own assistant DM offers no share card'
   const single = await mapMessageRecordWithAttachments(prisma, row, {
     channelId: paDm.id,
     organizationId: s.organizationId,
+    teamId: s.teamId,
     userId: s.insiderId,
   })
   assert.equal(single.content, 'Our workspace has 6 object types.')
@@ -208,6 +272,7 @@ runDatabaseTest('a reply in the reader\'s own assistant DM offers no share card'
 
   const page = await listThreadMessages(prisma, paThread.id, {
     organizationId: s.organizationId,
+    teamId: s.teamId,
     viewerUserId: s.insiderId,
   })
   assert.equal(page.data[0]?.content, 'Our workspace has 6 object types.')
@@ -215,7 +280,77 @@ runDatabaseTest('a reply in the reader\'s own assistant DM offers no share card'
   assert.equal(page.data[0]?.restricted, undefined)
 })
 
-runDatabaseTest('a private-channel author can share one reply but cannot create a standing rule', async (t) => {
+runDatabaseTest('a reply in the reader\'s own DM with a shared agent offers no share card', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  t.after(async () => {
+    await prisma.organization.deleteMany({ where: { name: `disclosure-org-${suffix}` } })
+    await prisma.user.deleteMany({ where: { email: { contains: suffix } } })
+    await prisma.$disconnect()
+  })
+
+  const s = await seed(prisma, suffix)
+  const dm = await prisma.channel.create({
+    data: {
+      dmKey: sharedAgentDmKey({
+        agentId: s.agentId,
+        organizationId: s.organizationId,
+        teamId: s.teamId,
+        userId: s.insiderId,
+      }),
+      label: 'Maxis',
+      members: { create: { userId: s.insiderId } },
+      organizationId: s.organizationId,
+      projectId: s.projectId,
+      teamId: s.teamId,
+      type: 'dm',
+      visibility: 'private',
+    },
+  })
+  const thread = await prisma.thread.create({ data: { channelId: dm.id, title: 'main' } })
+  const message = await prisma.message.create({
+    data: {
+      agentId: s.agentId,
+      content: 'Both schedules are stopped.',
+      role: 'assistant',
+      threadId: thread.id,
+    },
+  })
+  // Stamped before the shared-agent DM counted as a one-person room.
+  await prisma.messageBasisScope.create({
+    data: { messageId: message.id, organizationId: s.organizationId, scopeId: s.insiderId, scopeType: 'user' },
+  })
+
+  const row = await prisma.message.findFirstOrThrow({ where: { id: message.id }, include: messageInclude })
+  const single = await mapMessageRecordWithAttachments(prisma, row, {
+    channelId: dm.id,
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    userId: s.insiderId,
+  })
+  assert.equal(single.content, 'Both schedules are stopped.')
+  assert.equal(single.restrictedSources, undefined, 'there is nobody else in the room to share it with')
+
+  const page = await listThreadMessages(prisma, thread.id, {
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    viewerUserId: s.insiderId,
+  })
+  assert.equal(page.data[0]?.content, 'Both schedules are stopped.')
+  assert.equal(page.data[0]?.restrictedSources, undefined)
+
+  // The room stays one person's: the database refuses anyone else.
+  await assert.rejects(
+    prisma.channelMember.create({ data: { channelId: dm.id, userId: s.outsiderId } }),
+    /channel_members_private_agent_home_owner|exactly its owner/,
+  )
+  await assert.rejects(
+    prisma.channelMember.deleteMany({ where: { channelId: dm.id } }),
+    /channel_members_private_agent_home_owner|exactly its owner/,
+  )
+})
+
+runDatabaseTest('a reader of a private channel can share one reply built on it but no standing rule', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   t.after(async () => {
@@ -269,13 +404,26 @@ runDatabaseTest('a private-channel author can share one reply but cannot create 
   const forAuthor = await mapMessageRecordWithAttachments(prisma, row, {
     channelId: s.channelId,
     organizationId: s.organizationId,
+    teamId: s.teamId,
     userId: s.insiderId,
   })
 
-  assert.equal(forAuthor.restrictedSources, true, 'the original author retains one-reply sharing')
+  assert.equal(forAuthor.restrictedSources, true, 'the author may share one reply')
   assert.equal(
     forAuthor.canShareStanding,
     false,
     'private conversation lineage never offers a standing disclosure rule',
   )
+
+  // Requester authority: another member of the channel, who wrote nothing
+  // there, reads it and may share it too.
+  await prisma.channelMember.create({ data: { channelId: privateChannel.id, userId: s.outsiderId } })
+  const forMember = await mapMessageRecordWithAttachments(prisma, row, {
+    channelId: s.channelId,
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    userId: s.outsiderId,
+  })
+  assert.equal(forMember.restrictedSources, true, 'a reader of the conversation may share one reply')
+  assert.equal(forMember.canShareStanding, false)
 })

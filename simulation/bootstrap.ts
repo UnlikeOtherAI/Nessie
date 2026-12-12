@@ -44,7 +44,7 @@ const randomPassword = (): string =>
   `Sim-${randomBytes(8).toString('base64url')}-${randomBytes(4).toString('hex')}`
 
 const login = async (email: string, password: string): Promise<string> => {
-  const res = await fetch(`${API}/api/v1/identity/auth/session`, {
+  const res = await fetch(`${API}/api/auth/session`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email, password }),

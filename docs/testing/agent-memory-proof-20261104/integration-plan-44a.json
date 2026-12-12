@@ -1,0 +1,26 @@
+{
+  "registeredAt": "2026-11-05T16:37:23.3746259Z",
+  "source": "44a65b86e548a323c8c3cca6f01b14ee05a1994f",
+  "purpose": "Verify the latest-main integration through the normal browser composer after focused shared run, catalog, memory and authorization checks. Not a replacement learning-benefit cohort.",
+  "environment": "Existing Chrome private Memory Proof Agent; API, Strata and Ollama on Maxis; private copied UI PostgreSQL on Minis. Existing model configuration unchanged.",
+  "message": "Before answering, use the stored memory procedure for reading an existing knowledge-base file, including its complete body. Then read only the published version of this exact file: http://127.0.0.1:55449/knowledge-base/spaces/197d44b5-1a5e-41e5-a89b-6ab67f57777e/items/529f0167-6bb5-4319-a5b3-e84870130235 . Tell me whether it contains text and give me the file link. Do not create or edit any document.",
+  "sequence": [
+    "Start a new conversation through normal Channels entry point.",
+    "Submit the registered message once. Preserve any failed run; do not retry to replace the result.",
+    "Inspect memory_read full-body delivery, actual published KB read and all write calls.",
+    "Click the returned link and inspect the real version and document state."
+  ],
+  "expected": [
+    "Full authorized procedure body delivered.",
+    "Correct exact file and published version, no document writes.",
+    "Returned file link opens the actual empty published Version 1."
+  ],
+  "limitations": [
+    "Explicit memory request verifies capability composition; does not prove autonomous recall selection.",
+    "No statistical learning improvement is inferred from this single integration check.",
+    "54-case results remain immutable and attributed to source149."
+  ],
+  "paidInference": 0,
+  "productionRememberEnabled": false,
+  "preservation": "Keep all failed runs, original grades, original ledgers and prior snapshots."
+}

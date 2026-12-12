@@ -1,34 +1,39 @@
+import { advertisingReviewFailure, bindAdvertisingReservation, needsAdvertisingReview } from '../advertising-review.js'
+import { advertisingBudgetReviewAgain, needsAverageBudgetTerms } from '../advertising-budget.js'
+import { requiresAdvertisingReceipt } from '../advertising-receipt.js'
+import { normalizeAdvertisingArguments } from '../advertising-arguments.js'
+import { auditDenial } from './tool-authorization-audit.js'
+import { BOARD_RESEARCH_BUILTIN_TOOL_IDS, BOARD_RESEARCH_TICKET_MUTATION_IDS, BOARD_RESEARCH_TOOL_REFUSAL } from './board-research-confinement.js'
+import { resolveHostedEmailSend, prepareHostedEmailApproval } from './hosted-email-send.js'
+import { runToolConfinement } from './run-tool-confinement.js'
+import { RequestedHostedEmailArgsSchema } from
+  '../../control/agent-email/external-reply.js'
 import {
   BUILTIN_TOOL_DEFINITIONS,
   DEEP_WATER_START_FAILURE_DETAIL,
+  deepCrmArgumentsSha256,
   isEmailAccountTool,
   parseEmailAccountToolArgs,
-  STRUCTURALLY_APPROVAL_GATED_TOOL_IDS,
+  isEmailTriggerReplyTool,
+  parseEmailTriggerReplyToolArgs,
+  isEmailTriggerSetupTool,
+  parseEmailTriggerSetupArgs,
 } from '@nessie/runtime'
-import {
-  recordSendDecision,
-  resolveStandingConsentForToolCall,
-} from '@nessie/team-admin'
-import { judgeSendBoundary } from './send-boundary-judge.js'
-import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.js'
-import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
-import { ticketWorkStandingRefusal } from './ticket-work-standing-gate.js'
-import { clientsReplyRunRefusal } from './clients-reply-setup.js'
-import { internalEventRunRefusal } from './internal-event-run-setup.js'
+import { admitRunAttachmentRead } from '../first-party-attachments.js'
+import { admitSendBodyMedia } from '../pa-tools/email-body-media.js'
+import { EmailAttachmentIdsSchema } from '@nessie/schemas'
+import { applyToolStandingConsent } from './tool-standing-consent.js'
+import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
+import { blocksExactSpaceEgress, blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
+import { gateRequesterReads } from './requester-authority.js'
+import { BROWSER_GRANT_REVOKED_MESSAGE, browserGrantRevoked } from './browser-grant-gate.js'
+import { privateTicketToolTargetAllowed } from './ticket-work-standing-gate.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { authorizeToolCall } from '../tool-policy.js'
 import { summarizeToolInput } from '../tool-util.js'
-import {
-  recordAutoReview,
-  reviewableToolSurface,
-  runAutoReview,
-  type AutoReviewResult,
-  type ReviewableToolSurface,
-} from './auto-review.js'
-import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
+import { runAuthorizedAutoReview } from './tool-auto-review.js'
 import { liveTurnDenialMessage } from '../project-operator-admission.js'
-import type { AgenticToolResult } from '../tools.js'
 import {
   buildToolActorContext,
   consumeVerifiedToolApproval,
@@ -36,134 +41,18 @@ import {
   evaluateToolInvokePolicy,
   toolDeniedResult,
 } from './policy.js'
-import {
-  createToolApprovalRequest,
-  postAllowedByRuleCard,
-} from './tool-approval-requests.js'
+import { createToolApprovalRequest } from './tool-approval-requests.js'
 import {
   approvalInputFor,
   resolveFrozenGmailSendApproval,
 } from './gmail-send-approval.js'
+import { resolveFrozenM365SendApproval } from './m365-send-approval.js'
 import type { RunContext } from './types.js'
-export type ToolActorContext = AuthorizedActionContext
-export type ToolAuthorizationDecision =
-  | {
-      decision: 'allow'
-      executionArgs?: Record<string, unknown>
-      gmailDraftSendApproved?: true
-      gmailDraftSendStandingAuthorized?: true
-      disclosureShareAuthorized?: true
-      toolActorContext: ToolActorContext
-    }
-  | {
-      decision: 'deny'
-      result: AgenticToolResult
-    }
-  | {
-      decision: 'suspend'
-      approval: {
-        id: string
-        notice: string
-        toolName: string
-      }
-    }
-
-export type ToolAuthorizationContext = {
-  agentKind: RunContext['agent']['agentKind']
-  allowedToolIds: Set<string>
-  /** Registry membership is the organisational ceiling for this resolved offer. */
-  resolvedBuiltinToolIds?: Set<string>
-  /** Names that bypass the builtin registry (MCP, executor and worker metadata). */
-  unregisteredToolNames?: Set<string>
-  /** Standalone MCP connectors; executor access has its own grant boundary. */
-  externalContentToolNames?: Set<string>
-  /**
-   * The `personalAssistantOnly` ids this run's global-agent blueprint may
-   * exercise (D3), resolved once at run setup. Absent ⇒ the empty set, which is
-   * every ordinary run: the PA passes on its own `agentKind` arm and everybody
-   * else is denied. Passed here as well as to toolset assembly so a stale
-   * schema — a deferred stub, a replayed call, a resumed approval — cannot be
-   * exercised after the conditions stopped holding.
-   */
-  identityToolIds?: ReadonlySet<string>
-  projectDelegatedToolIds?: ReadonlySet<string>
-  /** The operator verbs, resolved at run setup; never passed for a sub-agent. */
-  projectOperatorToolIds?: ReadonlySet<string>
-  /** A live person's own turn; absent (a sub-agent's call) is false. */
-  liveRequester?: boolean
-  /** The main loop's live view, including deferred MCP names loaded mid-run. */
-  mcpToolNames?: ReadonlySet<string>
-  /** The executor operations actually exposed for this run. */
-  executorToolNames?: ReadonlySet<string>
-  parentAgentId: string | null
-  /** Only a top-level, non-handoff run has a durable identity to suspend. */
-  maySuspendForApproval: boolean
-  /** Optional utility-model call; absent disclosure judgement fails closed. */
-  runUtility?: (prompt: string) => Promise<string | null>
-  consumeApprovalProof?: boolean
-  skipAutoReview?: boolean
-  resumeState?: {
-    actorContext: AuthorizedActionContext
-    interactive: boolean
-    messageId: string
-  }
-  /** A tool family may supply its own structurally gated escalation decision. */
-  structuralGate?: (input: {
-    toolName: string
-    args: Record<string, unknown>
-  }) => Promise<{
-    escalate: boolean
-    /** Shown on the approval card: why the person was asked. */
-    reason?: string
-    requiredApproverUserId?: string | null
-    /** Address-free server-authored facts for the approval row. */
-    contextExtra?: Record<string, unknown>
-  } | null>
-  toolPolicy: Record<string, boolean> | null
-}
-
-export type ToolAuthorizationAuditEmitter = (
-  actorContext: AuthorizedActionContext,
-  input: Parameters<typeof emitWorkerAuditEvent>[2],
-) => Promise<void>
-
-export type ToolAuthorizationHooks = {
-  deepWaterHandoffGuard: DeepWaterHandoffGuard
-  /** One bounded utility-model review, supplied by the caller that owns metering. */
-  reviewProposedAction?: (input: {
-    args: Record<string, unknown>
-    surface: ReviewableToolSurface
-    toolName: string
-  }) => Promise<AutoReviewResult>
-  // Audit defaults to `emitWorkerAuditEvent` in `authorizeToolExecution`; the
-  // seam exists so flows whose audit identity is out of scope for this change
-  // (the delegate sub-agent) keep their previous recording behaviour exactly.
-  emitAudit?: ToolAuthorizationAuditEmitter
-}
-
-const auditDenial = async (
-  emitAudit: ToolAuthorizationAuditEmitter,
-  actorContext: AuthorizedActionContext,
-  context: RunContext,
-  toolName: string,
-  metadata: Record<string, unknown>,
-  reason: string,
-): Promise<void> => {
-  await emitAudit(actorContext, {
-    action: 'policy.evaluated',
-    metadata: {
-      agentId: context.agent.id,
-      runId: context.run.id,
-      taskId: context.task.id,
-      toolId: toolName,
-      ...metadata,
-    },
-    outcome: 'denied',
-    reason,
-    resourceId: toolName,
-    resourceType: 'tool',
-  })
-}
+import { resolveFrozenTicketPublicationApproval, suspendTicketPublication } from './ticket-publication-approval.js'
+export type { ToolActorContext, ToolAuthorizationDecision, ToolAuthorizationContext,
+  ToolAuthorizationAuditEmitter, ToolAuthorizationHooks } from './tool-authorization-contract.js'
+import type { ToolAuthorizationDecision, ToolAuthorizationContext,
+  ToolAuthorizationAuditEmitter, ToolAuthorizationHooks } from './tool-authorization-contract.js'
 
 /**
  * The one pre-dispatch authorization gate every tool execution passes
@@ -187,18 +76,45 @@ export const authorizeToolExecution = async (
   auth: ToolAuthorizationContext,
   hooks: ToolAuthorizationHooks,
 ): Promise<ToolAuthorizationDecision> => {
+  await context.assertHumanAuthority?.()
   const toolActorContext = buildToolActorContext(baseActorContext, context, toolName)
   const emitAudit: ToolAuthorizationAuditEmitter =
     hooks.emitAudit ?? ((actorContext, input) => emitWorkerAuditEvent(prisma, actorContext, input))
+  if (auth.mcpEntries?.some(entry => entry.exposedName === toolName && entry.advertisingApproverId)) {
+    try {
+      args = normalizeAdvertisingArguments(args, toolName)
+    } catch (error) {
+      return { decision: 'deny', result: toolDeniedResult(toolName, {}, {
+        message: error instanceof Error ? error.message : 'Invalid advertising arguments.', reason: 'tool_arguments_invalid',
+      }) }
+    }
+  }
+  const foreignResearchTicket = BOARD_RESEARCH_TICKET_MUTATION_IDS.has(toolName)
+    && args.ticketId !== context.ticketWorkScope?.taskId
+  if (context.boardResearchWorkId && (foreignResearchTicket || !BOARD_RESEARCH_BUILTIN_TOOL_IDS.has(toolName)
+    && !context.boardResearchMcpNames?.has(toolName))) {
+    await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'board_research' }, 'ticket_work_standing')
+    return { decision: 'deny', result: toolDeniedResult(toolName, args,
+      { message: BOARD_RESEARCH_TOOL_REFUSAL, reason: 'ticket_work_standing' }) }
+  }
+
+  if (!await privateTicketToolTargetAllowed(prisma, context, toolActorContext, toolName, args)) {
+    const message = 'Private ticket work authority is no longer live or this tool targets another ticket.'
+    await auditDenial(emitAudit, toolActorContext, context, toolName,
+      { source: 'private_ticket_work' }, 'ticket_work_standing')
+    return { decision: 'deny', result: toolDeniedResult(toolName, args, { message, reason: 'ticket_work_standing' }) }
+  }
 
   // The email lifecycle tools are a credential boundary, so their arguments are
   // narrowed before anything downstream can make them durable: `args` is what
   // `summarizeToolInput` writes into the task event, what a denial hands back
   // to the model, and what an approval freezes. A field no handler reads would
   // otherwise still be recorded.
-  if (isEmailAccountTool(toolName)) {
+  if (isEmailAccountTool(toolName) || isEmailTriggerReplyTool(toolName) || isEmailTriggerSetupTool(toolName)) {
     try {
-      args = parseEmailAccountToolArgs(toolName, args)
+      args = isEmailTriggerSetupTool(toolName) ? parseEmailTriggerSetupArgs(toolName, args)
+        : isEmailTriggerReplyTool(toolName) ? parseEmailTriggerReplyToolArgs(toolName, args)
+        : parseEmailAccountToolArgs(toolName, args)
     } catch {
       await auditDenial(emitAudit, toolActorContext, context, toolName, {
         source: 'email_account_tool_arguments',
@@ -213,35 +129,73 @@ export const authorizeToolExecution = async (
     }
   }
 
-  // Three confinements refuse by name, whatever view offered the tool: a
-  // standing ticket run's, a customer's wake's (`clients-reply-setup.ts`), and
-  // an untrusted internal event's wake's (`internal-event-run-setup.ts`).
-  const standingRefusal = ticketWorkStandingRefusal({
-    args, context, executorToolNames: auth.executorToolNames, toolName,
-  })
-  const clientsRefusal = standingRefusal ? null : clientsReplyRunRefusal(toolName, baseActorContext)
-  const eventRefusal = (standingRefusal ?? clientsRefusal) === null
-    ? internalEventRunRefusal(toolName, baseActorContext)
-    : null
-  const confinedRefusal = standingRefusal ?? clientsRefusal ?? eventRefusal
-  if (confinedRefusal) {
-    const reason = standingRefusal
-      ? 'ticket_work_standing' as const
-      : clientsRefusal ? 'clients_reply_confined' as const : 'internal_event_confined' as const
-    await auditDenial(emitAudit, toolActorContext, context, toolName, {
-      source: standingRefusal
-        ? 'ticket_work_standing_gate'
-        : clientsRefusal ? 'clients_reply_gate' : 'internal_event_gate',
-    }, reason)
-    return { decision: 'deny', result: toolDeniedResult(toolName, args, { message: confinedRefusal, reason }) }
+  if (toolName === 'email_send' && !RequestedHostedEmailArgsSchema.safeParse(args).success) {
+    return { decision: 'deny', result: toolDeniedResult(toolName, {}, {
+      message: 'Email send arguments contain invalid or reserved fields.', reason: 'tool_arguments_invalid',
+    }) }
   }
 
+  const confinement = await runToolConfinement(prisma, { context, actorContext: baseActorContext,
+    executorToolNames: auth.executorToolNames, mcpEntries: auth.mcpEntries, toolName, args })
+  if (confinement) {
+    await auditDenial(emitAudit, toolActorContext, context, toolName,
+      { source: confinement.source }, confinement.reason)
+    return { decision: 'deny', result: toolDeniedResult(toolName,
+      confinement.source === 'email_reply_scope' ? {} : args, confinement) }
+  }
+
+  // Intrinsic procedural feedback uses no requester-owned capability and must
+  // remain available even when a product tool grant or approval is missing.
+  if (toolName === 'system_tool_feedback') {
+    return { decision: 'allow', executionArgs: args, toolActorContext }
+  }
+
+  const fileTool = auth.mcpEntries?.find((entry) => entry.exposedName === toolName)
+  if (['email_send', 'mailbox_send', 'mailbox_compose', 'gmail_draft_create', 'gmail_draft_update', 'm365_compose', 'm365_send', 'clients_reply'].includes(toolName)) {
+    for (const id of EmailAttachmentIdsSchema.parse(args.attachmentIds ?? [])) {
+      const file = await admitRunAttachmentRead(prisma, {
+        organizationId: context.channel.organizationId, channelId: context.channel.id,
+        owningTeamId: context.channel.owningTeamId ?? null, actorContext: toolActorContext,
+        consumedSources: context.consumedSources,
+      }, id)
+      if (!file) return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+        message: 'An attachment is unavailable. Nothing was sent.', reason: 'attachment_unavailable',
+      }) }
+    }
+  }
+  if (fileTool?.originalToolName === 'bill_attach' && typeof args.attachmentId === 'string') {
+    await admitRunAttachmentRead(prisma, {
+      organizationId: context.channel.organizationId, channelId: context.channel.id,
+      owningTeamId: context.channel.owningTeamId ?? null, actorContext: toolActorContext,
+      consumedSources: context.consumedSources,
+    }, args.attachmentId)
+  }
+
+  const mediaDenial = await admitSendBodyMedia(prisma, context, toolActorContext, toolName, args)
+  if (mediaDenial) return mediaDenial
   const isUnregisteredName = auth.unregisteredToolNames?.has(toolName) ?? false
   const isExternalContentName = auth.externalContentToolNames?.has(toolName) ?? false
+  if (blocksExactSpaceEgress({ args, context, isExternal: isExternalContentName, toolName,
+    operatorVerb: auth.projectOperatorToolIds?.has(toolName) === true })) {
+    const reason = 'private_space_disclosure_required'
+    await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'exact_space_egress_gate' }, reason)
+    return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+      message: 'This run used a members-only document space. The destination cannot receive those sources.', reason,
+    }) }
+  }
+  // A browser write is judged by the session it targets, read before any browser code runs.
+  const browserTarget = toolName === 'kelpie_browser' || toolName === 'kelpie_collect'
+    ? { kind: 'personal' as const, ownerUserId: toolActorContext.actor.actorType === 'user'
+      ? toolActorContext.actor.actorId : toolActorContext.actionContext.effectiveUserId ?? null }
+    : await runBrowserWriteTarget(prisma, context, toolName, args)
   if (blocksPrivateConversationWrite({
-    context,
+    args, browserTarget, context,
+    requesterReadsEverySource: await gateRequesterReads(prisma, context, toolActorContext),
     isExternal: isExternalContentName,
     operatorVerb: auth.projectOperatorToolIds?.has(toolName) === true,
+    personalMcpOwnerUserId: fileTool?.personalCredentialOwnerUserId,
+    managedResearch: fileTool?.deepWater === true,
+    requesterUserId: toolActorContext.actor.actorType === 'user' ? toolActorContext.actor.actorId : null,
     toolName,
   })) {
     await auditDenial(emitAudit, toolActorContext, context, toolName, {
@@ -256,22 +210,6 @@ export const authorizeToolExecution = async (
     }
   }
 
-  // Batch preparation verifies structural policy but has no durable dispatch.
-  // A share judgement binds model-inferred intent to the one message that will
-  // actually be sent, so it runs only when this authorization invocation will
-  // execute. Rechecking structural facts below remains mandatory at dispatch.
-  const disclosureShareAuthorized = auth.consumeApprovalProof === false
-    ? false
-    : await maybeAuthorizeDisclosureShare({
-      args,
-      actorContext: toolActorContext,
-      context,
-      prisma,
-      runUtility: auth.runUtility,
-      toolName,
-      triggerMessageId: auth.resumeState?.messageId,
-    })
-
   if (await hooks.deepWaterHandoffGuard.suppressBuiltin(toolName)) {
     return {
       decision: 'deny',
@@ -284,27 +222,28 @@ export const authorizeToolExecution = async (
   }
 
   const resolvedBuiltinToolIds = auth.resolvedBuiltinToolIds ?? auth.allowedToolIds
+  const decideRegistry = (toolPolicy: Record<string, boolean> | null) => authorizeToolCall(
+    toolName,
+    auth.allowedToolIds,
+    BUILTIN_TOOL_DEFINITIONS,
+    toolPolicy,
+    auth.parentAgentId,
+    auth.agentKind,
+    {
+      ...(auth.identityToolIds ? { identityToolIds: auth.identityToolIds } : {}),
+      ...(auth.projectDelegatedToolIds ? { projectDelegatedToolIds: auth.projectDelegatedToolIds } : {}),
+      ...(auth.projectOperatorToolIds ? { projectOperatorToolIds: auth.projectOperatorToolIds } : {}),
+      ...(auth.liveRequester ? { liveRequester: true } : {}),
+      // Read straight off the run context rather than threaded through every
+      // caller: the same row toolset assembly consulted, so a stale schema
+      // (a deferred stub, a replayed call, a resumed approval) cannot smuggle
+      // `agent_handoff` back into a global agent's run.
+      ...(context.agent.systemSlug ? { agentSystemSlug: context.agent.systemSlug } : {}),
+    },
+  )
   const registryDecision = isUnregisteredName
     ? ({ allowed: true } as const)
-    : authorizeToolCall(
-      toolName,
-      auth.allowedToolIds,
-      BUILTIN_TOOL_DEFINITIONS,
-      auth.toolPolicy,
-      auth.parentAgentId,
-      auth.agentKind,
-      {
-        ...(auth.identityToolIds ? { identityToolIds: auth.identityToolIds } : {}),
-        ...(auth.projectDelegatedToolIds ? { projectDelegatedToolIds: auth.projectDelegatedToolIds } : {}),
-        ...(auth.projectOperatorToolIds ? { projectOperatorToolIds: auth.projectOperatorToolIds } : {}),
-        ...(auth.liveRequester ? { liveRequester: true } : {}),
-        // Read straight off the run context rather than threaded through every
-        // caller: the same row toolset assembly consulted, so a stale schema
-        // (a deferred stub, a replayed call, a resumed approval) cannot smuggle
-        // `agent_handoff` back into a global agent's run.
-        ...(context.agent.systemSlug ? { agentSystemSlug: context.agent.systemSlug } : {}),
-      },
-    )
+    : decideRegistry(auth.toolPolicy)
 
   if (
     !registryDecision.allowed
@@ -327,103 +266,112 @@ export const authorizeToolExecution = async (
     }
   }
 
+  // A browser verb is decided again on the agent's grant as it stands now.
+  if (!isUnregisteredName && await browserGrantRevoked(prisma, {
+    agentId: context.agent.id, toolName, allows: (toolPolicy) => decideRegistry(toolPolicy).allowed,
+  })) {
+    await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'browser_grant_gate' },
+      'browser_grant_revoked')
+    return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+      message: BROWSER_GRANT_REVOKED_MESSAGE, reason: 'browser_grant_revoked',
+    }) }
+  }
+
+  const emailPolicy = toolName === 'email_send' && !toolActorContext.approval
+    ? await evaluateToolInvokePolicy(prisma, toolActorContext, context, toolName, args) : undefined
+  const hostedEmailSend = toolName === 'email_send'
+    && (emailPolicy?.allowed !== false || emailPolicy.reason === 'approval_required')
+    ? await resolveHostedEmailSend(prisma, context, toolActorContext, args, toolCallId, auth.resumeState?.messageId)
+    : undefined
+  if (hostedEmailSend) args = hostedEmailSend.args
+  let deploymentReview: Record<string, unknown> | null | undefined
+  if (fileTool?.advertisingApproverId && toolName === 'adgoes_deploy_paused_ad') {
+    deploymentReview = await fileTool.readAdvertisingReview?.(args, toolCallId)
+    const bound = bindAdvertisingReservation(args, deploymentReview, Boolean(toolActorContext.approval))
+    if (!bound) return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+      message: 'Confirm the reservation for the selected account, daily budget and delivery dates.',
+      reason: 'tool_arguments_invalid',
+    }) }
+    args = bound
+  }
   const resumedGmail = toolName === 'gmail_draft_send'
     ? await resolveFrozenGmailSendApproval(prisma, context, toolActorContext, args)
     : null
-  const executionArgs = resumedGmail?.executionArgs ?? args
+  const resumedM365 = toolName === 'm365_send'
+    ? await resolveFrozenM365SendApproval(prisma, context, toolActorContext, args)
+    : null
+  const privatePublication = toolName === 'ticket_comment_add' && context.agent.visibility === 'private'
+    && baseActorContext.actionContext.purpose === 'ticket.work'
+  const resumedPublication = privatePublication
+    ? await resolveFrozenTicketPublicationApproval(prisma, context, toolActorContext, args) : null
+  const executionArgs = resumedPublication?.executionArgs ?? resumedGmail?.executionArgs
+    ?? resumedM365?.executionArgs ?? hostedEmailSend?.args ?? args
   if (resumedGmail) args = resumedGmail.authorizationArgs
+  if (resumedM365) args = resumedM365.authorizationArgs
+  if (resumedPublication) args = resumedPublication.authorizationArgs
 
-  const rawPolicyDecision = await evaluateToolInvokePolicy(
+  let rawPolicyDecision = emailPolicy ?? await evaluateToolInvokePolicy(
     prisma,
     toolActorContext,
     context,
     toolName,
     args,
   )
+  if (hostedEmailSend?.approval?.consumed && (rawPolicyDecision.allowed
+    || rawPolicyDecision.reason === 'approval_required')) {
+    rawPolicyDecision = { allowed: true, policySource: rawPolicyDecision.policySource,
+      verifiedApprovalId: hostedEmailSend.approval.id }
+  }
   const verifiedApprovalId = rawPolicyDecision.allowed
     ? rawPolicyDecision.verifiedApprovalId
     : undefined
+  if (privatePublication && !resumedPublication
+    && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')) {
+    return suspendTicketPublication(prisma, context, toolActorContext, args, toolCallId, auth)
+  }
+  if (resumedPublication && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')
+    && (verifiedApprovalId !== resumedPublication.receipt.approvalId
+    || auth.consumeApprovalProof === false)) {
+    return { decision: 'deny', result: toolDeniedResult(toolName, {}, {
+      message: 'This comment needs its exact owner approval before it can be posted.', reason: 'approval_required',
+    }) }
+  }
 
-  let boundaryReason: string | null = null
-  let gmailDraftSendStandingAuthorized = false
-  let structuralApprover: string | null = null
-  let structuralContext: Record<string, unknown> | null = null
-  const policyDecision = await (async () => {
-    if (
-      !rawPolicyDecision.allowed
-      || !STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(toolName)
-      || verifiedApprovalId !== undefined
-    ) {
-      return rawPolicyDecision
+  let advertisingReview: Record<string, unknown> | undefined
+  if (fileTool?.advertisingApproverId && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')
+    && (verifiedApprovalId ? auth.consumeApprovalProof !== false : auth.maySuspendForApproval)) {
+    if (requiresAdvertisingReceipt(toolName, args) && !await fileTool.verifyAdvertisingReceipt?.(args, toolCallId)) {
+      return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+        message: needsAverageBudgetTerms(toolName, args) ? advertisingBudgetReviewAgain : 'Read the current deployment receipt and review its account, revision, schedule and spending limits.',
+        reason: 'tool_arguments_invalid',
+      }) }
     }
-    // A family that owns its own escalation answers first and is final for its
-    // tools; standing consent is the send-as-you path and does not apply there.
-    const familyDecision = auth.structuralGate
-      ? await auth.structuralGate({ args, toolName })
-      : null
-    if (familyDecision) {
-      if (!familyDecision.escalate) return rawPolicyDecision
-      boundaryReason = familyDecision.reason ?? null
-      structuralApprover = familyDecision.requiredApproverUserId ?? null
-      structuralContext = familyDecision.contextExtra ?? null
-      return {
-        ...rawPolicyDecision,
-        allowed: false as const,
-        approvalActionType: undefined as string | undefined,
-        policyRuleId: undefined as string | undefined,
-        reason: 'approval_required' as const,
+    if (needsAdvertisingReview(toolName, args)) {
+      const review = deploymentReview ?? await fileTool.readAdvertisingReview?.(args, toolCallId)
+      const fingerprint = review && deepCrmArgumentsSha256({ args, review })
+      const approved = verifiedApprovalId ? await prisma.approvalRequest.findFirst({
+        where: { id: verifiedApprovalId, organizationId: context.channel.organizationId, agentId: context.agent.id,
+          requiredApproverUserId: fileTool.advertisingApproverId, toolName, status: 'approved' }, select: { context: true },
+      }) : null
+      const stored = approved?.context
+      if (!review || !fingerprint || verifiedApprovalId && (!stored || typeof stored !== 'object' ||
+          Array.isArray(stored) || stored.advertisingReviewDigest !== fingerprint)) {
+        return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+          message: advertisingReviewFailure(toolName, args),
+          reason: 'tool_arguments_invalid',
+        }) }
       }
+      advertisingReview = { ...review, advertisingReviewDigest: fingerprint }
     }
+  }
 
-    const consent = await resolveStandingConsentForToolCall(prisma, {
-      toolName,
-      args,
-      organizationId: context.channel.organizationId,
-      agentId: context.agent.id,
-      requestingUserId: toolActorContext.actionContext.effectiveUserId ?? null,
-      interactive: auth.resumeState?.interactive ?? false,
+  const { policyDecision, boundaryReason, structuralApprover, structuralContext } =
+    await applyToolStandingConsent({
+      prisma, context, toolActorContext, auth, toolName, args, rawPolicyDecision, verifiedApprovalId,
     })
-    // Keep the full denied shape: spreading an *allowed* decision would drop
-    // `approvalActionType`, which the approval row and its card read.
-    const escalate = () => ({
-      ...rawPolicyDecision,
-      allowed: false as const,
-      approvalActionType: undefined as string | undefined,
-      policyRuleId: undefined as string | undefined,
-      reason: 'approval_required' as const,
-    })
-    if (consent.outcome === 'ask') return escalate()
-    if (consent.outcome === 'proceed') {
-      gmailDraftSendStandingAuthorized = toolName === 'gmail_draft_send'
-      await postAllowedByRuleCard(prisma, context, toolActorContext, { toolName })
-      return rawPolicyDecision
-    }
 
-    // A `judged` grant is consent to DECIDE, not consent to send. One bounded
-    // utility call weighs the action against the owner's own written boundary,
-    // and fails closed to asking — the inverse of the watch-status gate,
-    // because a miss there costs a redundant message and a miss here sends an
-    // email nobody approved.
-    const verdict = await judgeSendBoundary({
-      args,
-      boundary: consent.boundary,
-      runUtility: auth.runUtility,
-      toolName,
-    })
-    await recordSendDecision(
-      prisma,
-      consent.grantId,
-      verdict.verdict === 'proceed' ? 'decided' : 'asked',
-    ).catch(() => undefined)
-    if (verdict.verdict === 'proceed') {
-      gmailDraftSendStandingAuthorized = toolName === 'gmail_draft_send'
-      await postAllowedByRuleCard(prisma, context, toolActorContext, { toolName })
-      return rawPolicyDecision
-    }
-    // Shown on the approval card: the person should see why they were asked.
-    boundaryReason = verdict.reason
-    return escalate()
-  })()
+  const { emailApprover, emailPreparation } = await prepareHostedEmailApproval(prisma, context, hostedEmailSend,
+    { actorContext: toolActorContext })
 
   if (!policyDecision.allowed) {
     await auditDenial(emitAudit, toolActorContext, context, toolName, {
@@ -445,15 +393,17 @@ export const authorizeToolExecution = async (
         interactive: auth.resumeState.interactive,
         messageId: auth.resumeState.messageId,
         ...(boundaryReason ? { boundaryReason } : {}),
-        ...(structuralContext || frozen.contextExtra
-          ? { contextExtra: { ...(structuralContext ?? {}), ...frozen.contextExtra } } : {}),
-        ...(structuralApprover ? { requiredApproverUserId: structuralApprover } : {}),
+        ...(structuralContext || frozen.contextExtra || advertisingReview
+          ? { contextExtra: { ...(structuralContext ?? {}), ...frozen.contextExtra, ...advertisingReview } } : {}),
+        ...(structuralApprover ?? emailApprover
+          ? { requiredApproverUserId: structuralApprover ?? emailApprover } : {}),
+        ...(emailPreparation ? { prepare: emailPreparation } : {}),
       })
       return {
         decision: 'suspend',
         approval: {
           id: approval.id,
-          notice: `⚠️ I need approval before I can run ${toolName}.`,
+          notice: { version: 1, key: 'approval_tool', partial: false, toolName },
           toolName,
         },
       }
@@ -473,66 +423,27 @@ export const authorizeToolExecution = async (
     }
   }
 
-  if (policyDecision.reviewMode === 'auto' && !auth.skipAutoReview) {
-    const surface = reviewableToolSurface(toolName, {
-      executorToolNames: auth.executorToolNames,
-      mcpToolNames: auth.mcpToolNames,
+  // A person's verified approval of this exact call is the decision; review never asks it again.
+  if (policyDecision.reviewMode === 'auto' && !auth.skipAutoReview && !hostedEmailSend?.approval
+    && !verifiedApprovalId) {
+    const autoReviewDecision = await runAuthorizedAutoReview({
+      args,
+      auth,
+      context,
+      emailApprover,
+      emailPreparation,
+      emitAudit,
+      hooks,
+      policyDecision,
+      prisma,
+      toolActorContext,
+      toolCallId,
+      toolName,
     })
-    if (surface) {
-      const review = await runAutoReview(hooks.reviewProposedAction, { args, surface, toolName })
-      await recordAutoReview(
-        prisma,
-        (input) => emitAudit(toolActorContext, input),
-        context,
-        toolName,
-        surface,
-        review,
-      )
-
-      if (review.verdict === 'deny') {
-        return {
-          decision: 'deny',
-          result: toolDeniedResult(toolName, args, {
-            message: `Automated review denied ${toolName}: ${review.reason}`,
-            policyRuleId: policyDecision.policyRuleId,
-            policySource: policyDecision.policySource,
-            reason: 'auto_review_denied',
-          }),
-        }
-      }
-
-      if (review.verdict === 'require_approval') {
-        const notice = `Automated review asked for approval before ${toolName}: ${review.reason}`
-        if (auth.maySuspendForApproval && auth.resumeState) {
-          const frozen = await approvalInputFor(prisma, context, toolActorContext, toolName, args)
-          const approval = await createToolApprovalRequest(prisma, {
-            actorContext: auth.resumeState.actorContext,
-            args: frozen.args,
-            context,
-            interactive: auth.resumeState.interactive,
-            messageId: auth.resumeState.messageId,
-            policyRuleId: policyDecision.policyRuleId,
-            reason: notice,
-            toolCallId,
-            toolName,
-            ...(frozen.contextExtra ? { contextExtra: frozen.contextExtra } : {}),
-          })
-          return { decision: 'suspend', approval: { id: approval.id, notice, toolName } }
-        }
-        return {
-          decision: 'deny',
-          result: toolDeniedResult(toolName, args, {
-            message: notice,
-            policyRuleId: policyDecision.policyRuleId,
-            policySource: policyDecision.policySource,
-            reason: 'approval_required',
-          }),
-        }
-      }
-    }
+    if (autoReviewDecision) return autoReviewDecision
   }
 
-  if (verifiedApprovalId && auth.consumeApprovalProof !== false) {
+  if (verifiedApprovalId && auth.consumeApprovalProof !== false && !hostedEmailSend) {
     if (!await consumeVerifiedToolApproval(
       prisma,
       toolActorContext,
@@ -552,20 +463,19 @@ export const authorizeToolExecution = async (
         }),
       }
     }
+    // Preserve approved-send shapes. A write's own handler still decides what its sources may release.
     return {
-      decision: 'allow',
-      executionArgs,
+      decision: 'allow', executionArgs, toolActorContext,
+      ...(fileTool?.advertisingApproverId ? { approvedAdvertisingWrite: true as const } : {}),
       ...(resumedGmail ? { gmailDraftSendApproved: true as const } : {}),
-      ...(gmailDraftSendStandingAuthorized ? { gmailDraftSendStandingAuthorized: true as const } : {}),
-      toolActorContext,
+      ...(resumedPublication ? { ticketPublicationReceipt: resumedPublication.receipt } : {}),
     }
   }
 
   return {
     decision: 'allow',
-    ...(disclosureShareAuthorized ? { disclosureShareAuthorized: true as const } : {}),
+    ...(hostedEmailSend ? { hostedEmailSend } : {}),
     executionArgs,
-    ...(gmailDraftSendStandingAuthorized ? { gmailDraftSendStandingAuthorized: true as const } : {}),
     toolActorContext,
   }
 }

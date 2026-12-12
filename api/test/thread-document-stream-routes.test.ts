@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerThreadRoutes } from '../src/sections/messaging/routes/threads.js'
+import { registerThreadRoutes } from '../src/routes/threads.js'
 
 const ORGANIZATION_ID = '00000000-0000-4000-8000-000000000001'
 const INSIDER_ID = '00000000-0000-4000-8000-000000000002'
@@ -42,7 +42,7 @@ const sessionRow = {
 const actorContextFor = (userId: string): AuthorizedActionContext => ({
   actionContext: { requestId: `request-${userId}` },
   actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-  tenant: { organizationId: ORGANIZATION_ID },
+  tenant: { organizationId: ORGANIZATION_ID, teamId: '00000000-0000-4000-8000-000000000012' },
 } as unknown as AuthorizedActionContext)
 
 const makeApp = (viewerUserId: string) => {
@@ -65,14 +65,20 @@ const makeApp = (viewerUserId: string) => {
       },
     },
     knowledgeSpace: {
-      findMany: async () => {
+      findMany: async (args: { select: { name?: boolean }; where: { AND: unknown[] } }) => {
+        if (!args.select.name) return []
         targetNameReads += 1
-        return [{ id: SPACE_ID, name: 'Private strategy' }]
+        assert.ok(args.where.AND.length > 1, 'target names require the canonical space predicate')
+        return viewerUserId === INSIDER_ID ? [{ id: SPACE_ID, name: 'Private strategy' }] : []
       },
     },
-    organizationMember: { findFirst: async () => ({ id: `membership-${viewerUserId}` }) },
+    organizationMember: { findFirst: async () => ({ id: `membership-${viewerUserId}`, role: 'member' }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    // The viewer's team holds the target space's project.
+    project: { findMany: async () => [{ id: '00000000-0000-4000-8000-000000000011' }] },
     projectMember: { findMany: async () => [] },
+
     teamMember: { findMany: async () => [] },
     run: {
       findUnique: async () => ({ agentId: AGENT_ID, thread: { channelId: CHANNEL_ID } }),
@@ -113,45 +119,43 @@ const makeApp = (viewerUserId: string) => {
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  void app.register(async (scoped) => {
-    registerThreadRoutes(scoped, {
-      allowedCorsOrigins: [],
-      buildChannelRealtimeScopes: () => [],
-      config: { mode: 'selfHosted' },
-      knowledgeProvider: {
-        getPage: async () => null,
-        getSpace: async () => {
-          targetSpaceReads += 1
-          return {
-            channelId: null,
-            createdBy: INSIDER_ID,
-            id: SPACE_ID,
-            memberAgentIds: [],
-            memberUserIds: [],
-            name: 'Private strategy',
-            organizationId: ORGANIZATION_ID,
-            ownerAgentId: null,
-            privateToAgentId: null,
-            projectId: '00000000-0000-4000-8000-000000000011',
-            sensitivityTier: 'normal',
-            teamId: null,
-            userId: null,
-            visibility: 'organization',
-            writeRestricted: false,
-          }
-        },
-        movePage: async () => null,
+  registerThreadRoutes(app, {
+    allowedCorsOrigins: [],
+    buildChannelRealtimeScopes: () => [],
+    config: { mode: 'selfHosted' },
+    knowledgeProvider: {
+      getPage: async () => null,
+      getSpace: async () => {
+        targetSpaceReads += 1
+        return {
+          channelId: null,
+          createdBy: INSIDER_ID,
+          id: SPACE_ID,
+          memberAgentIds: [],
+          memberUserIds: [],
+          name: 'Private strategy',
+          organizationId: ORGANIZATION_ID,
+          ownerAgentId: null,
+          privateToAgentId: null,
+          projectId: '00000000-0000-4000-8000-000000000011',
+          sensitivityTier: 'normal',
+          teamId: null,
+          userId: null,
+          visibility: 'organization',
+          writeRestricted: false,
+        }
       },
-      prisma,
-      realtimeHub: {
-        publishSse: async () => {
-          publishedTargets += 1
-        },
-        publishWs: async () => undefined,
+      movePage: async () => null,
+    },
+    prisma,
+    realtimeHub: {
+      publishSse: async () => {
+        publishedTargets += 1
       },
-      requireActorContext: () => actorContextFor(viewerUserId),
-    } as unknown as Parameters<typeof registerThreadRoutes>[1])
-  }, { prefix: '/api/v1/messaging' })
+      publishWs: async () => undefined,
+    },
+    requireActorContext: () => actorContextFor(viewerUserId),
+  } as unknown as Parameters<typeof registerThreadRoutes>[1])
 
   return {
     app,
@@ -201,7 +205,7 @@ test('document-stream list and detail serve a viewer who satisfies the run basis
       method: 'GET',
       url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams?active=1`,
     })
-    assert.equal(list.statusCode, 200)
+    assert.equal(list.statusCode, 200, list.body)
     const summary = list.json().data.sessions[0]
     assert.equal(summary.sessionId, SESSION_ID)
     assert.equal(summary.title, 'Confidential launch')

@@ -19,9 +19,10 @@ import type {
 import type { PillTone } from '../../primitives/Pill'
 import { isInternalEventTriggerConfig, TicketChangedStoredConfigSchema } from '@nessie/schemas'
 import { describeRepeatingSchedule } from '../../../lib/schedule-words'
-import { deliveryStatusSentence, triggerStatusSentence } from '../../../lib/status-sentences'
+import { deliveryStatusSentence, triggerStateSentence } from '../../../lib/status-sentences'
 import { getDocumentTriggerSummary } from './document-trigger-presentation'
 import { internalEventLabel, internalEventOfTrigger } from './internal-event-presentation'
+import { isEmailReceivedTrigger } from './email-trigger-form'
 import { triggerText } from '../../../lib/trigger-text'
 import i18n from '../../../i18n/i18n'
 
@@ -79,9 +80,12 @@ export const formatRelativeTime = (value?: string): string | undefined => {
   return triggerText(deltaMs >= 0 ? 'relative.inDays' : 'relative.daysAgo', { count: absDays })
 }
 
+/** A trigger's state as shown: its stored status, unless it is a done one-off. */
+type TriggerState = Pick<AgentTriggerRecord, 'done' | 'status'>
+
 /** The status pill's tone, from the same reading that words it (lib/status-sentences.ts). */
-export const getTriggerTone = (status: AgentTriggerRecord['status']): PillTone =>
-  triggerStatusSentence(status).tone
+export const getTriggerTone = (trigger: TriggerState): PillTone =>
+  triggerStateSentence(trigger).tone
 
 /**
  * One status→{tone, dot-colour} mapping, built once from `Pill`'s own tone
@@ -103,8 +107,8 @@ const TONE_DOT_COLOR: Record<PillTone, string> = {
  * Status as a colour token for the compact list dot — colour carries the
  * state in dense rows; the full pill is reserved for the detail header.
  */
-export const getTriggerStatusColor = (status: AgentTriggerRecord['status']): string =>
-  TONE_DOT_COLOR[getTriggerTone(status)]
+export const getTriggerStatusColor = (trigger: TriggerState): string =>
+  TONE_DOT_COLOR[getTriggerTone(trigger)]
 
 export const getDeliveryTone = (status: AgentTriggerDeliveryRecord['status']): PillTone =>
   deliveryStatusSentence(status).tone
@@ -127,10 +131,20 @@ const getCronExpression = (config: Record<string, unknown>): string | undefined 
     ? config.cron
     : undefined
 
+export const managedTriggerNameKey = (trigger: AgentTriggerRecord) => {
+  switch (trigger.config?.managedMailSource) {
+    case 'clients.reply': return 'managedSource.responder'
+    case 'clients.service': return 'managedSource.service'
+    case 'agent-email.inbound': return 'managedSource.inbound'
+    default: return null
+  }
+}
+
 export const getTriggerTypeLabel = (trigger: AgentTriggerRecord): string => {
   if (trigger.type === 'manual') return 'Manual start'
   if (trigger.type === 'interval') return 'Repeating interval'
   if (trigger.type === 'webhook') return 'Webhook'
+  if (isEmailReceivedTrigger(trigger)) return triggerText('emailReceived.label')
   if (trigger.type === 'event') return 'System event'
   if (trigger.type === 'ticket_changed') return 'Ticket change'
   if (trigger.type === 'document_changed') return 'Document change'
@@ -151,24 +165,35 @@ export const getTicketTriggerSummary = (config: unknown): string => {
   return triggerText(columns === 1 ? 'summary.ticketOne' : 'summary.ticketMany', { count: columns })
 }
 
+export const isSentryTrigger = (
+  trigger: Pick<AgentTriggerRecord, 'type'> & { config?: AgentTriggerRecord['config'] },
+): boolean => trigger.type === 'webhook' && Boolean(trigger.config?.sentry)
+
 /**
  * Whether "Run now" is offered. A ticket or document trigger acts on a
  * person's change — a move, a save — and an internal event's trigger on its
  * event: none has anything of its own to run, so the fire route refuses each
  * (`TICKET_TRIGGER_NOT_FIREABLE`, `DOCUMENT_TRIGGER_NOT_FIREABLE`,
- * `INTERNAL_EVENT_TRIGGER_NOT_FIREABLE`) and no surface offers it.
+ * `INTERNAL_EVENT_TRIGGER_NOT_FIREABLE`) and no surface offers it. A done
+ * one-off is not offered it either: the route fires only an enabled, active
+ * trigger, and a done one-off the editor made is stored turned off, so the
+ * button would work for some and be refused for others.
  */
 export const canRunTriggerNow = (
-  trigger: Pick<AgentTriggerRecord, 'status' | 'type'> & { config?: AgentTriggerRecord['config'] },
+  trigger: Pick<AgentTriggerRecord, 'done' | 'status' | 'type'> & { config?: AgentTriggerRecord['config'] },
 ): boolean =>
-  trigger.status === 'active' && trigger.type !== 'ticket_changed' && trigger.type !== 'document_changed'
+  !trigger.done
+  && trigger.status === 'active' && trigger.type !== 'ticket_changed' && trigger.type !== 'document_changed'
   && !(trigger.type === 'event' && isInternalEventTriggerConfig(trigger.config))
+  && !isEmailReceivedTrigger({ type: trigger.type, config: trigger.config })
+  && !isSentryTrigger(trigger)
 
 /**
  * Compact single-line description of when the trigger fires, for list rows.
  */
 export const getScheduleSummary = (trigger: AgentTriggerRecord): string => {
   const config = trigger.config ?? {}
+  if (isEmailReceivedTrigger(trigger)) return triggerText('emailReceived.label')
 
   if (trigger.type === 'manual') return triggerText('summary.manual')
   if (trigger.type === 'webhook') return triggerText('summary.webhook')
@@ -203,6 +228,8 @@ export const getScheduleSummary = (trigger: AgentTriggerRecord): string => {
     return describeRepeatingSchedule(cron, typeof config.timezone === 'string' ? config.timezone : undefined)
   }
 
+  // A done one-off has no time left to state; when it ran is its own fact.
+  if (trigger.done) return triggerText('summary.oneOff')
   const relative = formatRelativeTime(trigger.nextRunAt)
   return trigger.nextRunAt
     ? triggerText('summary.once', { time: relative ?? formatTimestamp(trigger.nextRunAt) })
@@ -221,6 +248,13 @@ export const getWorkflowInstallationLabel = (
   return triggerText('target.workflow', { id: installation.id.slice(0, 8) })
 }
 
+/** A target must distinguish identically named General channels in different visible projects. */
+export const formatTriggerChannel = (channel: ChannelRecord): string => {
+  if (channel.type === 'dm') return channel.label
+  const name = '#' + channel.label
+  return channel.scope === 'project' && channel.projectName ? channel.projectName + ' / ' + name : name
+}
+
 export const formatTriggerTarget = (
   trigger: Pick<
     AgentTriggerRecord,
@@ -234,7 +268,7 @@ export const formatTriggerTarget = (
       ? input.channelsById.get(trigger.targetChannelId)
       : undefined
     if (agent && channel) {
-      return triggerText('target.agentInChannel', { agent: agent.name, channel: channel.label })
+      return triggerText('target.agentInChannel', { agent: agent.name, channel: formatTriggerChannel(channel) })
     }
     if (agent) {
       return agent.name

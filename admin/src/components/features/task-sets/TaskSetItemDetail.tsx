@@ -57,7 +57,7 @@ export const TaskSetItemDetail = ({ setId, itemId, editable }: {
         <FormError>{action.error ? formErrorMessage(action.error, t('item.updateError')) : null}</FormError>
         {editable && ['pending', 'failed', 'blocked_dependency'].includes(item.status) ? <details>
           <summary className="cursor-pointer text-sm font-semibold">{t('item.edit')}</summary>
-          <div className="pt-4"><TaskSetItemEditor item={item} onSaved={() => void query.refetch()} setId={setId} /></div>
+          <div className="pt-4"><TaskSetItemEditor key={item.id} item={item} onSaved={() => void query.refetch()} setId={setId} /></div>
         </details> : null}
       </div>
     }}

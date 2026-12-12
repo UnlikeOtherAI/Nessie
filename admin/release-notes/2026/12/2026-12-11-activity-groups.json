@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "See what changed on a ticket or a document",
+  "changes": [
+    "Open a ticket and choose the new Activity tab to see its changes, newest first, with who made each one: moves, status, priority, type, epic, assignee, labels, description, comments, files, checklist and due date.",
+    "Open a document and expand Activity under its text to see when it was created, each saved version with its author and note, and renames, moves, archiving, restoring and publishing.",
+    "A change that names something you can no longer open, such as a column in a project you have left, stops the list there, and the list says so instead of looking complete.",
+    "A document's renames, moves, archiving and publishing are listed for 31 days; saved versions and the creation stay as long as the document does. The list tells you the earliest date it can answer from.",
+    "The Personal Assistant gains ticket_activity and kb_page_activity, which read the same lists as you can and report where a history stops or how far back it goes."
+  ]
+}

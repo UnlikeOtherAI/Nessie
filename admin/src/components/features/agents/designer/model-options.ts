@@ -1,8 +1,11 @@
+import { LOCAL_CLI_ENGINES, type AgentModelTier } from '@nessie/schemas'
+import i18n from '../../../../i18n/i18n'
 import type { AgentModelOption } from '../../../../lib/api-client'
+import { tierOfOption } from '../../model-tiers/tier-options'
 
 export const modelOptionKey = (
-  option: Pick<AgentModelOption, 'localInferenceHostId' | 'model' | 'provider'>,
-): string => `${option.provider} ${option.model} ${option.localInferenceHostId ?? ''}`
+  option: Pick<AgentModelOption, 'localInferenceHostId' | 'modelSubscriptionId' | 'model' | 'provider'>,
+): string => `${option.provider} ${option.model} ${option.localInferenceHostId ?? option.modelSubscriptionId ?? ''}`
 
 /**
  * Which purse an option spends. Absent means the deployment's Ledger credits —
@@ -10,19 +13,41 @@ export const modelOptionKey = (
  */
 export const modelOptionSource = (
   option: Pick<AgentModelOption, 'source'>,
-): 'ledger' | 'subscription' | 'local' => option.source ?? 'ledger'
+): NonNullable<AgentModelOption['source']> => option.source ?? 'ledger'
 
-export const modelOptionLabel = (option: AgentModelOption): string =>
-  option.displayName === option.model
-    ? option.model
-    : `${option.displayName} (${option.model})`
+/** Both sources require a computer binding; transport does not decide where computation happens. */
+export const modelOptionUsesExecutor = (option: Pick<AgentModelOption, 'source'>): boolean =>
+  option.source === 'local' || option.source === 'personal_plan'
+
+export const modelFundingLabel = (option: AgentModelOption): string =>
+  option.fundingTeamName && option.fundingOwnerName
+    ? `${option.fundingTeamName} (${option.fundingOwnerName})` : option.fundingOwnerName ?? ''
+
+/** Claude Code or Codex on a computer: named for where it runs, and whose plan it spends. */
+const cliOptionLabel = (option: AgentModelOption): string | null => option.localCliEngine
+  ? i18n.t('localInference.cli.option', { ns: 'settingsConnections', engine: option.displayName,
+    computer: option.localComputerLabel ?? '' }) : null
+
+export const modelOptionLabel = (option: AgentModelOption): string => {
+  const cli = cliOptionLabel(option)
+  if (cli) return cli
+  const model = option.source === 'personal_plan' ? option.displayName
+    : option.source === 'subscription' && option.fundingOwnerName
+    ? option.providerDisplayName
+    : option.displayName === option.model ? option.model : `${option.displayName} (${option.model})`
+  const funding = modelFundingLabel(option)
+  return funding ? `${model} — ${funding}` : model
+}
 
 // The model id repeats under the display name because that is the string the
 // run actually sends to Ledger; the catalogue description follows it when the
 // provider ships one.
 export const modelOptionSubtitle = (option: AgentModelOption): string =>
+  option.source === 'personal_plan' ? option.providerDisplayName
+  : option.localCliEngine ? i18n.t('localInference.cli.optionSubtitle', { ns: 'settingsConnections',
+    vendor: LOCAL_CLI_ENGINES[option.localCliEngine].vendor }) :
   [
-    option.displayName === option.model ? undefined : option.model,
+    option.source === 'subscription' || option.displayName !== option.model ? option.model : undefined,
     option.description,
     // Only when a person has linked two accounts at one provider does the
     // server send this; otherwise it would be noise beside every row.
@@ -59,11 +84,11 @@ export const findModelOption = (
     return matches.find((option) =>
       option.localInferenceHostId === localInferenceHostId
       && (!localManifestDigest || option.localManifestDigest === localManifestDigest),
-    ) ?? matches[0]
+    )
   }
   if (!modelSubscriptionId) return matches[0]
   return matches.find((option) => option.modelSubscriptionId === modelSubscriptionId)
-    ?? matches[0]
+
 }
 
 /** Everything a search may match an option on, lower-cased. */
@@ -74,6 +99,9 @@ export const modelOptionSearchText = (option: AgentModelOption): string =>
     option.providerDisplayName,
     option.description ?? '',
     option.accountLabel ?? '',
+    // "Codex on Mac mini" is found by the computer's name too.
+    option.localCliEngine ? option.localComputerLabel ?? '' : '',
+    modelFundingLabel(option),
   ]
     .join(' ')
     .toLowerCase()
@@ -112,10 +140,11 @@ export const filterModelOptions = (
 export const orderModelOptionsForPicker = (
   options: AgentModelOption[],
 ): AgentModelOption[] => [
-  // A local model is a choice on this person's own machine, so it leads the
-  // list. It does not spend the deployment or a personal subscription.
-  ...options.filter((option) => modelOptionSource(option) === 'local'),
+  // Linked subscriptions lead in their own group; local machines follow.
+  // Local models spend neither the deployment nor a personal subscription.
   ...options.filter((option) => modelOptionSource(option) === 'subscription'),
+  ...options.filter((option) => modelOptionSource(option) === 'personal_plan'),
+  ...options.filter((option) => modelOptionSource(option) === 'local'),
   ...options.filter((option) => modelOptionSource(option) === 'ledger'),
 ]
 
@@ -142,4 +171,31 @@ export const readTypedQuery = (shown: string, next: string): string => {
     && shown[shown.length - 1 - suffix] === next[next.length - 1 - suffix]
   ) suffix += 1
   return next.slice(prefix, next.length - suffix)
+}
+
+/** What a model selection sends to the agent: a tier, a named model, or a local binding. */
+export type ModelSelectionUpdate = {
+  localInferenceBindingId?: string
+  model?: string
+  modelSubscriptionId?: string | null
+  modelTier?: AgentModelTier
+  provider?: string
+}
+
+/**
+ * An existing local selection is not a new activation. A tier is sent as the
+ * tier alone: the server drops whatever named model the agent was on.
+ */
+export const modelSelectionUpdate = (
+  option: AgentModelOption,
+  bindingId: string | null,
+  currentBindingId: string | null | undefined,
+): ModelSelectionUpdate => {
+  if (modelOptionUsesExecutor(option)) {
+    return bindingId && bindingId !== currentBindingId ? { localInferenceBindingId: bindingId } : {}
+  }
+  const modelTier = tierOfOption(option)
+  if (modelTier) return { modelTier }
+  // Explicit null moves a cloud model off a previously linked personal plan.
+  return { model: option.model, provider: option.provider, modelSubscriptionId: option.modelSubscriptionId ?? null }
 }

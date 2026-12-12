@@ -1,10 +1,13 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AppConnectionSummaryRecord } from '@nessie/schemas'
 import { AppConnectDialog } from '../components/features/apps/AppConnectDialog'
 import { AppDetailHero } from '../components/features/apps/AppDetailHero'
 import { AppDetailTabs } from '../components/features/apps/AppDetailTabs'
+import { AppEditDialog } from '../components/features/apps/AppEditDialog'
+import { AppIcon } from '../components/features/apps/AppIcon'
 import type { AppConnectScopeChoice } from '../components/features/apps/app-connect-scope'
 import { Skeleton } from '../components/primitives/Skeleton'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
@@ -19,8 +22,9 @@ import { useRemoveAppConnections } from '../facades/apps/connection-hooks'
 import { useApp } from '../facades/apps/hooks'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useConsumedIntent } from '../navigation/intent'
+import { useRedirect } from '../navigation/redirect'
 import { useTabParam } from '../navigation/useTabParam'
 
 /**
@@ -39,13 +43,14 @@ import { useTabParam } from '../navigation/useTabParam'
  */
 export const AppDetailPage = () => {
   const { t } = useTranslation('apps')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { slug } = useParams<{ slug?: string }>()
   const { data: app, isPending } = useApp(slug)
   const administers = useIsOrganizationAdmin()
   const [connectScope, setConnectScope] = useState<AppConnectScopeChoice | null>(null)
   const [reconnecting, setReconnecting] = useState<AppConnectionSummaryRecord | null>(null)
   const [removeOpen, setRemoveOpen] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
   const [removeError, setRemoveError] = useState<string | null>(null)
   const removeApp = useRemoveAppConnections()
   const phoneNavigation = usePhoneNavigation()
@@ -65,10 +70,15 @@ export const AppDetailPage = () => {
   // A custom app's address is checked before it arrives here. Its first
   // connection still waits for this explicit review, so `?connect=true` opens
   // the dialog but never starts a connection by itself.
+  // A built-in app connects on its connector's Integrations page, so a
+  // connect link to one goes there instead of opening the dialog.
   const connectIntent = useConsumedIntent('connect')
+  const redirect = useRedirect()
   useEffect(() => {
-    if (connectIntent.value === 'true') setConnectScope('user')
-  }, [connectIntent])
+    if (connectIntent.value !== 'true' || !app?.availableForNewConnections) return
+    if (app.integrationPath) redirect(app.integrationPath)
+    else setConnectScope('user')
+  }, [app?.availableForNewConnections, app?.integrationPath, connectIntent.serial, connectIntent.value, redirect])
 
   // Apps owns this detail's immediate parent, and every layout resolves Back
   // through the shell's one ledger-aware action (docs/navigation/overview.md
@@ -94,7 +104,9 @@ export const AppDetailPage = () => {
   const header = (
     <ScreenHeader
       backLabel={t('detail.back')}
-      eyebrow={appText('catalogue.title')}
+      leading={app ? <AppIcon displayName={app.displayName} iconUrl={app.iconUrl} size="card" /> : undefined}
+      actions={app?.canCurate ? [{ id: 'edit-app', label: appText('curation.edit'),
+        onSelect: () => setEditOpen(true), icon: 'pencil', priority: 1 }] : undefined}
       onBack={backToList}
       title={app?.displayName ?? appText('detail.app')}
     />
@@ -158,9 +170,10 @@ export const AppDetailPage = () => {
           setConnectScope(null)
           setReconnecting(null)
         }}
-        open={connectScope !== null || reconnecting !== null}
+        open={(connectScope !== null && app.availableForNewConnections) || reconnecting !== null}
         reconnectConnection={reconnecting}
       />
+      {app.canCurate ? <AppEditDialog app={app} open={editOpen} onClose={() => setEditOpen(false)} /> : null}
       <ConfirmDialog
         body={(
           <>

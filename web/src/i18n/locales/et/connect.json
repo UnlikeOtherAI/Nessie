@@ -1,0 +1,130 @@
+{
+  "codingLaunch": "Ühendatud rakendusest koodiseansside alustamiseks ava Sinu seaded → Turvalisus → Nessie MCP. Vali rakendus, T3 keskkond ja Nessie agent ning kinnita luba. Loa saad samal lehel tühistada.",
+  "address": {
+    "heading": "Aadress",
+    "intro": "Claude’i ja teiste kohandatud klientide jaoks kasuta üldist MCP-aadressi.",
+    "summary": "OAuthiga kaug-MCP-d toetava AI-rakenduse puhul kopeeri see aadress. Nessie avab sisselogimis- ja heakskiiduekraani, mis näitab rakendust ning kohta, kuhu naased.",
+    "apiAddress": "Võid kasutada ka <code>{{apiEndpoint}}</code>. Ettevõtte juurutuse puhul kopeeri serveri aadress jaotisest <strong>Your settings › Security › Nessie MCP</strong>."
+  },
+  "chatgpt": {
+    "scope": "Logi sisse oma tavapärase Nessie kontoga, vali meeskond ja vaata üle ChatGPT-le antavad õigused. Selles meeskonnas saad paluda tal leida projekti, uuendada piletit, kuvada dokumentide loendi ja lugeda dokumente, luua või muuta dokumendi mustandit, muuta arvutustabelit, otsida kliendikirjet, lugeda klientidelt saabunud sõnumeid või koostada uudiskirja mustandi. Samuti saad väljundkaustas ette valmistada järelkirja või otsida kanalit või meeskonna olemasolevat telefoninumbrit.",
+    "dev": "Kui annad ChatGPT-le Dev-jaotises lugemisõiguse, saad vaadata programmeerimisseansi olekut või küsida „Milline arvuti millise piletiga tegeleb?“ Seansi alustamiseks või muutmiseks ava Nessie.",
+    "limits": "ChatGPT rakendus ei saa saata müügipöördumisi, osta telefoninumbreid, teha makseid ega käivitada programmeerimisseansse või agente. Rakenduse ise ühendamiseks lisa ChatGPT-s uus kohandatud server.",
+    "steps": [
+      "Ava <plugins>ChatGPT pistikprogrammid</plugins>, vali plussnupp ja seejärel <strong>Lisa kohandatud MCP server</strong>.",
+      "Nimeta see <strong>Nessie</strong> ja sisesta jaotises <strong>Ühendus</strong> <code>{{endpoint}}</code>.",
+      "Autentimiseks vali OAuth. ChatGPT registreerib end Nessies ise; rohkem ei pea midagi täitma.",
+      "Kinnita hoiatus kohandatud serverite kohta ja vajuta <strong>Loo pistikprogrammina</strong>.",
+      "Paigalda Nessie oma pluginatest ja vali see vestluses, sisestades <code>@</code>. Kui ChatGPT Nessie avab, logi küsimise korral sisse, vaata üle, mida see teha võib, ja vali <strong>Allow</strong>."
+    ],
+    "plans": "Kas saad lisada kohandatud serveri, sõltub sinu ChatGPT paketist ja ettevõtte tööruumis selle administraatorite lubadest. OpenAI muudab neid juhtnuppe aeg-ajalt; kui sinu omad näevad teistsugused välja, järgi <openai>OpenAI praeguseid juhiseid</openai> ülaltoodud aadressiga."
+  },
+  "claude": {
+    "intro": "Claude'is veebis või Claude Desktopis:",
+    "steps": [
+      "Valikus <strong>Customize › Connectors</strong> vali <strong>Add</strong> ja seejärel kohandatud veebiliidese valik.",
+      "Nimeta ühendus <strong>Nessie</strong>, sisesta URL-iks <code>{{endpoint}}</code> ja vali <strong>Continue</strong>.",
+      "Vaata tuvastatud seaded üle. Vali OAuth-kliendi jaoks <strong>Sign in now</strong> ja <strong>Register automatically</strong>.",
+      "Lõpeta ühenduse lisamine. Kui Claude Nessie avab, vaata juurdepääs üle ja vali <strong>Allow</strong>."
+    ],
+    "teamPlans": "Team- või Enterprise-paketi korral lisab omanik konnektori ühe korra jaotises <strong>Organisatsiooni seaded › Konnektorid</strong> ja iga inimene ühendab selle seejärel oma Nessie kontoga. Anthropicu juhend: <anthropic>Lisa konnektor, mida kataloogis ei ole</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Seejärel käivita seansis <code>/mcp</code> ja vali autentimine; Claude Code avab sinu brauseri. Ära lisa ise päisest <code>Authorization</code>."
+  },
+  "other": {
+    "heading": "Mis tahes muu MCP klient",
+    "body": "Nessie räägib striimitavat HTTP-d ja MCP autoriseerimisprofiili: OAuth 2.1 koos PKCE-ga (S256), dünaamilist kliendi registreerimist, värskendustokeneid ja ressursi näitajaid. Klient, mis toetab kaugserverit OAuthiga, vajab ainult aadressi. Käsurea agent, mis ei saa brauserit avada, seob end selle asemel lühikese koodiga; vaata <mcp>MCP ja ühendatud tööriistad</mcp>."
+  },
+  "decide": {
+    "heading": "Mida otsustad ühendamisel",
+    "intro": "Vali brauseris meeskond organisatsiooni nime ja meeskonna pildi või algustähtede järgi. Kontrolli lehel <strong>Connect a program</strong> kontot, meeskonda ja tagasiaadressi. Jätka ainult siis, kui alustasid just selles rakenduses ühendust.",
+    "items": [
+      "<strong>Mida see tohib teha.</strong> Alguses on valitud kõik küsitud õigused. Ükshaaval valimiseks eemaldage märge või valige kõik ja eemaldage õigused, mida te anda ei soovi. Dokumendi avaldamine ei ole kunagi luba: rakendus saab ainult paluda, ja kinnitad iga avaldamise eraldi.",
+      "<strong>Millised meeskonnad.</strong> Kui ühendus pakub valikut, alusta praegusest meeskonnast või vali <strong>All my teams</strong>. See hõlmab ka hiljem liitutavaid meeskondi. Rakendus töötab korraga ühes meeskonnas ja iga meeskonna reeglid kehtivad seal."
+    ],
+    "lifetime": "Ühendus kehtib, kuni selle tühistad või kuni rakendus on 90 päeva kasutamata. Iga kord, kui rakendus seda kasutab, algavad 90 päeva otsast."
+  },
+  "can": {
+    "heading": "Mida see suudab teha",
+    "items": [
+      "<strong>Piletid:</strong> leida projekte ja tahvleid, luua, muuta ja liigutada pileteid, kommenteerida, lisada faile, linkida dokumente, mida saad lugeda, ning hallata silte, pileti tüüpe ja kontrollnimekirju.",
+      "<strong>Dokumendid:</strong> lugeda oma teadmistealasid, koostada ja muuta dokumente ning spreadsheeteid ning paluda sinult dokumendi avaldamist.",
+      "<strong>Clients:</strong> loe lubatud kliendivestlusi ja kontakte, halda vestlusi ja loendeid ning valmista ette uudiskirju või pöördumisi. Klientidele vastamiseks ja pöördumiste saatmiseks on vaja õigust <strong>Message customers</strong>. Uudiskirju saadab endiselt inimene.",
+      "<strong>Agendid:</strong> loe nähtavaid agente ja nende seadistust. Õigusega <strong>Loo ja muuda agente</strong> saab luua agente ja muuta ka neid, mida sa võid muuta."
+    ],
+    "phoneVerification": "Telefoninumbri kinnitamiseks ava rakenduse saadetud link ja sisesta SMS-kood Nessies.",
+    "start": "Alusta vestlust näiteks lausega „loetle mu Nessie projektid“."
+  },
+  "tools": {
+    "heading": "Kuidas rakendus tööriistad leiab",
+    "body": "Nessie jagab oma tööriistad jaotistesse, näiteks Projektid ja piletid, Dokumendid, Post ja Rahandus. Kui rakendus ühendub, saab see iga jaotise kohta ühe rea. Seejärel avab see jaotise, et näha selle tööriistade nimesid, ja loeb ainult nende tööriistade sisendeid, mida vajab. Iga vastus jääb lühikeseks, nii et rakendusel jääb ruumi sinu töö jaoks.",
+    "skills": "Igal jaotisel on lühike juhend, mille rakendus esimesena loeb: milleks jaotis on, kust tuleb iga vajalik ID ja millised sammud jäävad sinu teha, näiteks kinnitused, paroolid ja maksed. Juhend ei anna midagi juurde: iga tööriist töötab endiselt sinu juurdepääsu ja märgitud õigustega."
+  },
+  "agents": {
+    "title": "Muuda agenti ühendatud rakendusest",
+    "text": [
+      "Kui ühendad, märgi <strong>Loo ja muuda agente</strong>, ja rakendus saab muuta iga agenti, mida sa võid muuta, samamoodi nagu teeb agendi leht Nessies. Küsi tavalises keeles, näiteks „anna Copywriterile meie müügioskus ja ärata ta iga tööpäev kell 9:00“."
+    ],
+    "items": [
+      "<strong>Seaded:</strong> nimi, amet, juhised, isiksus, mudeli tase, mõtlemine ja pingutus, töökontekst, hääl, millega ta kõnes räägib, kontrollnimekirjad ning iga käivituse vaikimisi krediidisiht (soovitus, mis tööd kunagi ei peata).",
+      "<strong>AGENTS.md ja personality.md:</strong> rakendus loeb ja salvestab neid faile oma dokumendiriistadega. Failid säilitavad oma nimed ning need saab salvestada ainult see, kes võib agenti muuta.",
+      "<strong>Oskused, alamagendid, mälestused, meeskonnaruumid ja käivitajad:</strong> milliseid oskusi ta kasutab, kellele ta tööd annab, kas ta hoiab mälestusi, milliste meeskonnaruumide liige ta on ja mis teda äratab.",
+      "<strong>Tööriistad, pilvebrauser ja arvutid:</strong> mida agent võib kasutada, nagu näitab tema <strong>Access</strong>, ja millistes arvutites ta võib töötada."
+    ],
+    "after": [
+      "Iga muudatus nõuab sama staatust, mis agendi lehel. Kaitstud tööriistad, pilvebrauser, meeskonnaruumid ja kontrollnimekirjade lüliti vajavad organisatsiooni omanikku või administraatorit. Agendile arvuti kasutamise lubamine nõuab inimest, kes seda arvutit haldab.",
+      "Agendi portree, webhooki allkirjastamissaladus, agendi üleandmine ja kustutamine jäävad ainult Nessiesse."
+    ]
+  },
+  "mail": {
+    "heading": "Küsimused oma posti kohta",
+    "intro": "Rakendus saab töötada Nessiega ühendatud postkastidega ja vastata küsimustele nagu „Millisesse postkasti jõudis parandatud pakkumine?“. Seadista see jaotises <strong>Sinu seaded › Turvalisus › Nessie MCP</strong>. Rakendus ei loe posti enne, kui lubad:",
+    "items": [
+      "<strong>Sina märgid iga postkasti.</strong> Märgi kinnitusekraanil <strong>Loe valitud postkaste</strong> ja seejärel iga postkast, mida rakendus tohib lugeda. Näed iga aadressi ja seda, kas postkast on sinu või meeskonnaga jagatud. Alguses pole midagi märgitud ja iga järgmine meeskond saab oma valiku.",
+      "<strong>Muuda postkastide loendit.</strong> Ava <strong>Your settings › Security › Nessie MCP</strong>, tühista programmi volitus ja ühenda see uue valikuga uuesti. Äsja ühendatud postkastid jäetakse märkimata.",
+      "<strong>Muutmine ja saatmine on eraldi õigused.</strong> Lugemisõigusega otsib rakendus valitud postkastidest iga kord küsimata. Korrastada, mustandeid koostada või saata saab ta ainult siis, kui lubad ka seda. Saatmise saab 15 sekundi jooksul tagasi võtta.",
+      "<strong>Klientide e-posti kanalid on eraldi.</strong> Rakendus loeb kanali vestlusi loaga <strong>Loe kliente</strong> ja ainult seda, mida Kliendid on vastu võtnud."
+    ],
+    "retention": "Kirjad, mille rakendus on juba lugenud, jäävad sellele rakendusele selle enda privaatsus- ja säilitusreeglite järgi. Tühistamine peatab edasise lugemise, kuid ei kustuta seda, mida rakendus alles hoidis."
+  },
+  "manage": {
+    "heading": "Nägemine ja ühenduste katkestamine, mille ühendasid",
+    "body": "Ava <strong>Your settings › Security › Nessie MCP</strong> ja vali programm, et vaadata selle õigusi ja meeskondi. Juurdepääsu lõpetamiseks vali <strong>Revoke</strong>. Organisatsiooni omanikud ja administraatorid saavad organisatsiooni ühendusi hallata jaotises <strong>Admin › Security › Nessie MCP</strong>."
+  },
+  "trouble": {
+    "heading": "Kui midagi läheb valesti",
+    "items": [
+      "<strong>„Ühenda Nessie uuesti.“</strong> Rakendus ei kasutanud ühendust 90 päeva, ühendus tühistati või logisid kõikjalt välja. Eemalda Nessie rakendusest ja lisa see uuesti.",
+      "<strong>„See ühendustaotlus on aegunud või juba vastatud.“</strong> Kinnitusekraan ootab kümme minutit. Alusta ühendamist uuesti rakendusest. Nessie turvaseadete juurde naasmiseks sulgege teade.",
+      "<strong>Tööriist ütleb, et luba puudub.</strong> Sa ei märkinud seda, kui lubasid rakenduse. Tühista ühendus ja ühenda uuesti, märkides selle.",
+      "<strong>„See ühendus ei saa enam meeskonnani jõuda…“</strong> Lahkusid sellest meeskonnast. Ühenduse teised meeskonnad töötavad edasi; lisa see tagasi, ühendades uuesti.",
+      "Kui sisselogimine pärast kinnitamist ebaõnnestub, alustage ühendamist uuesti samast rakendusest. Claude Code’i puhul lõpetage sisselogimine arvutis, kus Claude Code töötab."
+    ]
+  },
+  "externalServices": {
+    "title": "Ühenda teenus Nessie agentidele",
+    "text": [
+      "Et Nessie sees olevad agendid saaksid kasutada välist teenust, ava <strong>Apps</strong>. Konto ühendamiseks või kaug-MCP-serveri lisamiseks järgi <mcp>teenuse ühendamise juhiseid</mcp>."
+    ]
+  },
+  "discover": {
+    "heading": "Agentidele ja tööriistadele, mis serverid üles leiavad",
+    "intro": "Nessie avaldab standardsed dokumendid, mida agent otsib:",
+    "catalogs": "<code>{{catalog}}</code> ja <code>{{apiCatalog}}</code> — AI kataloog, mis nimetab serveri kaardi aadressil <code>{{serverCard}}</code> (MCP serverikaardid, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> ja <code>{{authorizationServer}}</code> — kuidas sisse logida (RFC 9728 ja RFC 8414). Autentimata päring MCP lõpp-punkti suunab esimesele.",
+    "registry": "<code>{{registryName}}</code> ametlikus MCP registris.",
+    "llms": "<code>{{llms}}</code> — see leht ja ülejäänud dokumentatsioon, et keelemudel saaks seda lugeda."
+  },
+  "teamAccess": {
+    "title": "Lisa meeskond ühendatud programmile",
+    "steps": [
+      "Lülitu meeskonnale, mida soovid lisada.",
+      "Ava <strong>Your settings › Security › Nessie MCP</strong>, ava programm ja vali selle meeskonna juures nupp <strong>Add</strong>.",
+      "Annad kõigile oma tiimidele juurdepääsu ühe kinnitusega. Teise tiimi postkastide jagamiseks ava programm selles tiimis ja vali enne kinnitamist postkastid."
+    ],
+    "after": [
+      "Kõigi kasutatavate meeskondade kaasamiseks ava programm meeskonnas, kus selle ühendasid, ja vali võimaluse korral <strong>Allow all teams</strong>."
+    ]
+  }
+}

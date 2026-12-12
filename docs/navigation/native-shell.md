@@ -6,6 +6,113 @@ attention, haptics, the back gesture — and who owns each decision.
 
 ## 10. Native shell contract — **built** (step 9 and the bridge pieces)
 
+### Local English dictation
+
+Native builds advertise `__nessieLocalDictation`. The hosted composer and AI
+Models use the native-owned status/download/enable/transcribe bridge. Desktop
+also owns an opt-in loopback API; phones do not expose a listener. Model
+verification, admission and the API contract are in [local dictation](../testing/local-dictation.md).
+
+### File export
+
+The shared attachment download action fetches authenticated bytes in the web
+app, then uses `nessie:file-export` when the installed shell advertises
+`__nessieNativeShell.fileExport`. Browser downloads keep their ordinary download
+anchor. An older installed shell reports an actionable update/browser error;
+it never claims a blob anchor downloaded a file inside Android WebView.
+
+The bridge carries an opaque request id, filename, MIME type and byte count,
+followed by sequential base64 chunks of at most 256 KiB encoded and a finish
+message. Each step waits for `nessie:native-file-export-result` with the same id
+and step. There is one active transfer, capped at 64 MiB decoded, with a
+60-second idle expiry. Invalid filenames, MIME types, sizes, sequence numbers
+and chunks fail without opening an OS surface. No attachment URL or bearer
+token crosses this bridge: fetch still follows signed storage redirects and
+removes authorization on cross-origin hops.
+
+The native exporter writes a private cache file. Android asks for a destination
+through the system document-provider folder picker and streams those bytes to
+a newly created file there, preserving the filename and MIME type without
+broad storage permission. iOS opens the system share sheet, including Save to
+Files. Completion and errors return to the original download action. Cancelling
+the Android folder picker is a failed export. The iOS share API reports that
+the sheet returned, not whether its recipient saved the file; no saved-file
+claim is made from that callback.
+
+Team retirement/sign-out aborts the web transfer and sends cancel. Native checks
+the request is still current after the Android destination picker returns,
+before writing the selected destination. WebView document changes retire active
+exports too. A save or share already handed to the OS belongs to the person's
+explicit action. Private staging bytes are removed on completion, cancellation,
+failure or idle expiry. An app killed mid-transfer may retain OS-managed cache
+bytes until cache eviction. This bridge requires a rebuilt native app with the
+SDK 55 FileSystem/Sharing modules; the hosted attachment viewer does not.
+
+The focused `test:file-download` Turbo gate covers both admin and mobile bridge
+boundaries; the native app must also compile when its module dependencies change.
+
+### Navigation and native chrome
+
+An iPhone build that advertises `nativeStack: 1` draws every phone screen, web
+pages included, in one system navigation controller with one bar. It replaces
+the React Native screen bar and the page's own stack motion on that build; read
+[the native stack](native-stack.md) for its messages and its Back rules. The
+rest of this chapter describes every other shell.
+
+Android WebView sends a load-start event when the admin calls `pushState` or
+`replaceState`. The pinned WebView patch marks those history notifications.
+The shell retires native menu owners and chat grants when a document loads or
+reloads. An in-document route change keeps the document and lets the navigation
+ledger push or pop the corresponding Android Fragment. Expo SDK 55 pins
+`react-native-screens` 4.23.0. Its Android patch backports the upstream
+[screen-removal listener fix](https://github.com/software-mansion/react-native-screens/pull/4413)
+for a crash during startup or React context teardown.
+
+
+The frontend-only Finance mock is reached from the native Clients menu on
+installed wrappers with fixed tabs. Its screen message uses their accepted
+Clients section while retaining the Finance path, title and Back action;
+wrappers advertising Finance receive its actual section. Browser and desktop
+navigation place Finance after Clients in the default order. Every work team
+member can open Finance and Dev. On fixed-tab wrappers, native overflow excludes
+the four fixed tabs and the Clients-owned Finance doorway by identity. Browser
+overflow uses the person's ordered tab list.
+An unsupported Finance list column retires the previous section's native
+creation controls instead of leaving them over the mock menu.
+While More is open on a phone, the hosted menu suspends the floating creation
+control through the existing native creation bridge. Closing More releases
+that suspension. The shared phone menu uses rows at least 44 CSS pixels high.
+
+Tablet shells advertise `navigation: sidebar` before the hosted UI loads. They
+render no native navigation tabs or floating creation controls. Builds with
+`tabletToolbar: true` retain the native tablet toolbar for team, history, search,
+alerts, Focus and the account menu, on every tablet route. The hosted admin owns
+the existing SidebarRail and its creation menu; it hides its duplicate team,
+Focus and bottom-left account triggers and the web top bar. The account menu
+continues through the canonical hidden web anchor at the top right.
+A shell advertising `teamPicker: 1` presents the team directory in a SwiftUI sheet on iOS
+or a system modal sheet on Android. Android Back and a downward drag on the
+sheet handle dismiss it when no team switch is running.
+The installed shell issues a document epoch and accepts updates from the admin origin.
+The open switcher resolves a row against its current directory and retires the sheet when its team context ends.
+Other shells open the Teams popover below the toolbar at the native button’s left edge.
+Sidebar builds without `tabletToolbar` keep their web toolbar until updated.
+The native frame reserves the toolbar and safe area around the persistent WebView. Android reports `formFactor: tablet`
+when the physical display short edge is at least 600 dp; iPad keeps `ipad`.
+Window resizing and the keyboard do not remove the sidebar. Below 600 px the
+section content uses its existing single-stack layout beside the rail. Phone
+builds advertise `navigation: tabs` and retain all existing chrome. Older
+installed builds without the navigation capability keep their existing layout.
+
+The iPad keeps its floating native chrome without the former destination tab
+strip. Android tablets retain their native screen-bar band and its shell
+descriptor at every width. iPhone Duo uses a native side rail on both
+displays. It shows every destination published by the selected team and
+uses the same tab callbacks and selection state as the phone bar. The
+native frame keeps the WebView and its controls clear of the rail, camera
+and status indicators. The side rail only leaves room for the real
+bottom safe area, and the app keeps its WebView through a posture change.
+
 The `mobile/` ↔ admin bridge facts the plan (§4.7, §4.15, §4.16, §7) calls
 out are **built**: Android hardware Back on every form factor, the haptic
 bridge, `nessie:screen` and `nessie:attention`, and pull-to-refresh handed to
@@ -75,23 +182,41 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   taps call `__nessieScreenBarAction(layerKey, id, itemId?)` or
   `__nessieScreenBarBack(layerKey)`. Unknown, removed or disabled items do
   nothing, including menu entries. Back is the header's own action; gestures
-  and hardware Back still use the shared resolver. A menu may open a native
-  sheet, but only the web submits forms, navigates, changes Focus or opens the
+  and hardware Back still use the shared resolver. A native button opens a web
+  popover, but only the web submits forms, navigates, changes Focus or opens the
   canonical account and team menus.
 
   A team leading owns the title lane: its name replaces the visible title and
   subtitle, while the web keeps the screen's accessible heading. Root items
-  carry Recents, Alerts and account; Focus appears on the Channels menu alone.
+  carry Recents and Alerts; account and Focus appear on the Channels menu alone.
   Tablet shell rows also carry history, search and help. Phones allocate
   trailing slots from width and leading kind, reserve More whenever items
-  overflow, and pin account/Focus when present. iOS sheets use localized
-  Cancel; Android draws a native bottom sheet from the same entries.
+  overflow, and pin account/Focus when present. Primary, collapse and priority
+  select which page actions fit; retained actions and More entries keep their
+  descriptor declaration order. Account/Focus retain their fixed trailing
+  placement. A text primary still consumes two slots and may overflow in the
+  smallest detail row. Native buttons open the shared
+  React page-header menu below the native band,
+  aligned to the WebView right edge on phones and tablets. There are no native
+  action sheets for header menus or the iPhone More tab. More carries only the
+  ids overflowed by the native partition; the web resolves live entries and
+  handlers, toggles a repeated tap closed, and rejects retired/replaced sources.
+  Menus share the transient lane with account/team menus and close on navigation,
+  rotation or another header action. Android hardware Back dismisses an open
+  web menu before navigating, including at a root and on tablets.
 
-- **Native account and team items open the canonical web menus.** Their
+- **Account and team items dispatch to the shell’s menu controller.** Their
   avatars and presence come from `nessie:account` and `nessie:team`, not a
-  second copy in the descriptor. Hidden fixed anchors retain the existing
-  placement inside the WebView. The team item carries its anchor through the
-  keyed action dispatcher.
+  second copy in the descriptor. The iOS team sheet uses the same directory and invitation actions as the web menu.
+  Web popovers use the fixed anchor supplied by the native item.
+  A selected custom theme may supply a bounded canonical PNG data URI for the
+  team avatar. UOA uploaded/provider overrides use the same provider-versioned public URL as the picker (the supported `v` parameter) and
+  revision-driven revalidation. The web Teams menu shares the theme's fixed
+  organisation wordmark; neither image creates a second identity store.
+  Authenticated account and team pictures travel as PNG thumbnails, including images
+  generated by UOA. Public team images retain their provider URL. The native
+  renderer decodes generated SVGs as images and keeps uploaded colours intact. Document-local blob URLs never cross
+  the bridge, and a new picture cannot reuse the previous picture's conversion.
 
 - **`nessie:screen-transition { from, to, direction, durationMs }`** — the
   stack is moving, so the bar moves with it. Posted from
@@ -132,7 +257,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   overlay, and a modal covers the column without unmounting it — so a bridge
   that kept reporting geometry left the iPad's `+` floating over the
   full-screen browser, a control for a list that was no longer on screen.
-  `useOverlay` holds a count for every open `kind: 'modal'`
+  `useOverlay` holds a count for every open `kind: 'modal'` or `kind: 'blocking'`
   (`admin/src/navigation/full-bleed-layers.ts`) and the bridge posts the
   retired message while that count is above zero. A count, not a flag, because
   overlays nest: a dialog opened from inside a full-screen layer must not
@@ -160,6 +285,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `NATIVE_CREATION_LANE_CLEARANCE`) to the iPhone tab-bar or Android dock
   clearance, so the final row can pass above the floating button. Other
   contextual lists clear the bottom tab bar or dock without that extra space.
+  The native iPhone Channels home reports when its menu is ready and its
+  navigation stack is at the root. The shell shows the same creation control
+  there and gives the native list the same extra scroll clearance. Native and
+  web sheets hide the control until the user returns to the menu.
   The hosted admin stylesheet also supplies this value and suppresses the
   iPhone page-level spacer on contextual roots for already-installed app
   versions; a native update is not required for this scroll fix to reach them.
@@ -171,7 +300,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   sent while the person has a project `GET /api/v1/tasks/projects` returns, and `false`
   on sign-out); a shell that never hears it — an admin predating Ticket — draws
   no row, because that admin's handler would ignore it. The same message
-  carries `suspended`, true while any web `kind: 'modal'` overlay is open (the
+  carries `suspended`, true while any web `kind: 'modal'` or `kind: 'blocking'` overlay is open (the
   `full-bleed-layers.ts` count that also retires the iPad's list column): the
   phone hides the floating control then, because over a dialog it covered the
   dialog's own fields and acted on a list nobody could see. Choosing it calls
@@ -345,6 +474,13 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   composer takes `max(14px, clearance)`, `PageBody` adds it to its padding. A
   docked keyboard ends the frame above the indicator, so both read 0 while it
   is up. The web, the iPhone and Android are unchanged.
+- The phone section menu owns the team picker. A pushed page uses its own
+  leading Back control and title. Opening or dismissing the picker on a menu
+  preserves the selected section. Selecting another team starts the new team's navigation.
+- The authenticated activity socket announces saved appearance changes.
+  Personal theme and Focus changes reach the user's sessions. Team and
+  organisation theme changes refresh the catalogue for the affected scope.
+  Clients read the saved settings again on reconnect and foreground.
 - **`theme` and `bg` — the page publishes the chrome palette.**
   `NativeChromeThemeBridge` (`admin/src/bridges/`) renders an empty
   `.native-chrome-palette` element as a direct child of `.admin-frame` and
@@ -376,6 +512,12 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   Those two tokens are one contrast contract: tinting the pill and then
   reusing the accent for its text made the default Nessie theme render blue on
   blue. Inactive sections continue to use the chrome's muted foreground.
+
+  Android uses the same filled selection, with a theme-matched dock and
+  creation sheet. The dock and accent-filled controls use the published ink
+  when it meets the custom-theme contrast floor. The team picker uses the
+  hosted surface, selected-row, control and scrim colors and keeps the team's
+  picture.
 
   `bg` is the colour *around* the WebView, and what that means depends on the
   form factor. An iPhone gets the chrome's `--main`, because `NativeScreenBar`
@@ -492,6 +634,22 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `badgeCounts[tab.key]` directly instead of a three-way `channels
   | assignedWork | knowledge` mapping, so every section — including Admin and
   Search — can carry a badge once the admin posts one.
+- **Hosted authorization URL acknowledgement.** The admin can post
+  `nessie:connector-authorization { authorizationUrl, requestId? }`. The
+  native shell still validates the credential-free HTTPS URL and awaits
+  `Linking.openURL`; when a request id is present it returns the result through
+  `runScript` as the `nessie:native-connector-authorization-result` event with
+  `{ requestId, outcome: 'opened' | 'failed' }`. `opened` means the operating
+  system accepted the URL, not that a payment completed. The shell advertises
+  `connectorAuthorizationAcknowledgement: true` in
+  `window.__nessieNativeShell`; billing waits for a matching result and fails
+  visibly on opener failure, timeout, or an older shell without that field.
+  Existing connector callers omit `requestId` and keep their established
+  fire-and-forget behavior.
+- **The iOS app sells nothing.** `platform: 'ios'` in
+  `window.__nessieNativeShell` makes `isAppStoreApp()` true, and the admin
+  hides every purchase control; Android keeps them. See
+  [customer billing](../standards/customer-billing.md#app-store-apps-sell-nothing).
 - **A tab tap selects a section.** The shell hands the tapped tab's `path`
   from `TABS` to `window.__nessieSelectTab`, which selects through the shared
   ledger after `nativeTabRoot` (`admin/src/navigation/native-tab-roots.ts`)
@@ -514,15 +672,21 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   chrome tracks the screen. New
   shells accept `comms` directly and select the Clients tab. The native badge
   stays zero until the admin publishes an authorized Clients count.
-  On iPhone the native tab bar has four direct destinations — Channels,
-  Clients, Projects and Knowledge — plus **More**. More opens a native action
-  sheet with Admin and Search; those choices select their original sections
-  through the same tab ledger, and Cancel preserves the current section.
-  When Admin or Search is active, More carries the selected indicator and the
-  two sections' combined attention count. This is the accepted native iPhone
-  overflow behavior. A UIKit-generated sixth-tab More list would be clipped
-  by this shell's tab-bar-height host around the persistent WebView. The iPad
-  keeps its separate native top-row presentation of all destinations.
+  [Personal project shortcuts](../testing/project-shortcuts.md) extend the shared
+  navigation with bounded project paths and inline pictures on current phone shells.
+  In a work team's default order, current iPhone shells show Channels, Clients,
+  Finance and Projects directly. **More** opens Dev, Docs, Admin and Search.
+  A saved section order determines which four appear first. Older installed
+  shells have fixed tabs and reach Finance from Clients and Dev from **More**.
+  More shows the selected indicator when an overflow section is active.
+  The iPad keeps its native top-row presentation of all destinations.
+  Phone browsers show all eight default destinations when the translated labels
+  fit. `MobileTabBar` measures the widest label against the available width.
+  When the bar collapses, it shows the first four items and **More**.
+  Both hosts use `TabNavigationMenu` and the shared tab ledger. Dismissing the
+  menu preserves the current section. Navigation and resizing close the menu.
+  The headless `test:e2e:mobile-tabs` evaluation covers narrow/wide bars,
+  translated fit, section switching, reselect, dismissal and the native bridge.
 - **`nessie:account.language` selects native wrapper copy.** The account
   message carries the selected supported locale (`en-GB`, `en-US`, `cs`, `de`,
   `fr`, `it`, or `es`) alongside identity and presence. Mobile validates it,
@@ -539,6 +703,91 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
 
 ## Native shell localization
 
+### Personal section order
+
+Shells advertising `navigationTabs: true` accept `nessie:navigation-tabs` with
+the authorized ordered list of `{ id, path, title }`. Mobile accepts two closed
+lists: the existing work destinations and project UUID shortcuts, requiring
+`channels`, or the family destinations, requiring `family-home`. Family ids
+are `family-home`, `family-chat`, `family-lists`, `family-calendar`,
+`family-notes`, `family-helpers`, `family-safe`, `family-parents` and `family-me`.
+Home maps to `/family`; each other id maps to `/family/<suffix>`. Safe and
+Parents may be absent for members who are not parents. Mixed lists, duplicate
+or unknown ids, and paths that do not belong to their id are rejected. Icons
+come from the native library; titles come from the message in the reader's
+language. The tab-index resolver falls back to `family-home` in a family list or
+`channels` in a work list. The selected key survives reordering, and project
+detail paths select their shortcut when present. Native sign-out clears the list.
+The first four entries appear on iPhone with More for the rest. Android adds More
+after four direct entries when the list exceeds six. Tablets use the same web
+rail as desktop. This supersedes the fixed-order presentation above only on
+updated shells; older installations keep their accepted fixed tabs. See
+[Appearance navigation](../testing/appearance-navigation.md) for persistence and checks.
+
+`nessie:screen` accepts the same closed lists: `SCREEN_SECTIONS` in
+`mobile/src/lib/navigation-tabs.ts` is the work sections, Finance, Computers and
+the nine family ids, and it is both what `isScreenMessage` accepts and what the
+shell advertises as `screenSections`. A family screen therefore updates the
+native title and Back and selects its family tab. Shells older than this list
+discard family sections, as before.
+
+### Native sign-in callback
+
+Each app owns only its own URL scheme, so each signs in through its own
+callback: `nessie://auth/callback` for Nessie, `nessie-family://auth/callback`
+for Nessie Family. `AUTH_CALLBACK_URL` (`mobile/src/app-variant.ts`, from the
+variant's `scheme`) is published as `window.__nessieNativeShell.authCallbackUrl`.
+The admin's `nativeAuthRedirectUri()` asks the provider for that value (a shell
+that publishes none is the Nessie app) and sends it as `callbackUrl` with
+`nessie:external-auth`; the shell's auth session waits for exactly that
+callback, and a message without one is from a page older than per-app sign-in,
+which asked for `nessie://auth/callback`. The API registers the family app's
+callback beside the family address (`familyNativeSignInRedirectUrl`, from
+`INTERFACE_NATIVE_APP_SCHEMES` in `@nessie/schemas`). A callback the operating
+system opens the app with outside the auth session (Android restarting the app
+behind Custom Tabs) is queued the same way; the admin's callback hub drops one
+it has already completed. The shell's recovery reload stays under the entry
+address's folder (`/app` for the family app).
+
+The shell also publishes which app it is, `window.__nessieNativeShell.app`
+(`APP_VARIANT.id`: `nessie` or `family`). The page skips the host lookup on the
+shell's own origin, so `useTenantHost` takes the family interface app from
+`nativeInterfaceApp()` instead: the router's basename is `/app`, the family
+manifest applies and `useSignInBrand` shows the family sign-in screen, as a
+browser on the family address gets them. A shell that names no app is Nessie.
+The iOS cached admin release is used only when the admin owns its entry
+address's origin (`adminOwnsOrigin`); the family app loads
+`https://family.nessie.works/app` directly, because that host's root is the
+family website and the cache keeps its pointer and worker at the root.
+
+### Native links and account consent
+
+iOS, Android and the macOS wrapper associate work app paths at
+`app.nessie.works` and team paths at `<organisation>.nessie.works`. Nessie
+Family on iOS and Android associates its own pages under
+`family.nessie.works/app`. The corresponding association files are served
+directly by the admin and website images at `/.well-known/`; the apex hosts
+the wildcard association. The [hosted link parser](../../packages/schemas/src/native-hosted-link.ts)
+keeps the WebView on its configured origin and strips the app or team prefix.
+Before a team link opens, `/api/hosts/team` checks membership with the
+current session. For a link to another team, Nessie first uses the current
+sign-in to open that team. If UOA asks the person to sign in again, the app
+retains the link and opens its destination after sign-in.
+
+Gmail, Microsoft and Slack consent always finish at the API first. An updated
+iOS app receives `nessie://consent/callback` (or the family equivalent) in
+its authentication session. Android and the desktop wrappers can also use
+the browser's **Open Nessie** action when it requires a click. The callback
+carries an outcome and an expiring, one-use correlation value. It has no
+provider credential or route. The app opens the route held in its own
+team-scoped storage and re-reads the connection.
+
+Before publishing a native build, verify the signed Apple entitlement and
+that the Android distribution certificate is in the appropriate
+`assetlinks.json`. Use the app-signing certificate for Play installs. After
+deployment verify the website files return JSON without a redirect, then
+test links from another app with Nessie running, closed and signed out.
+
 Native chrome strings use the seven matching catalogs at
 `mobile/src/i18n/locales/<language>/native.json` and
 `desktop/src-tauri/locales/<language>/native.json`. The mobile bridge publishes
@@ -550,3 +799,147 @@ for startup UI. iOS permission prompt copy is supplied to Expo through
 `desktop/src-tauri/infoplist/<language>.lproj/InfoPlist.strings`; Tauri bundles
 these into the macOS app's Resources directory for both Developer ID and App
 Store builds.
+
+### Root identity controls
+
+The full team name appears only on the Channels menu page (`/channels`). Other
+root pages show the team icon and chevron, retaining the team switch action
+and accessible name. This applies on iPhone, Android and tablets. The account
+button also belongs only to the Channels menu page; other roots retain their
+own page actions and Recents/Alerts. An empty history leaves a direct Alerts button.
+A positive unread count appears on Alerts and on the overflow button when Alerts is inside it.
+At zero both badges disappear. The team trigger shows the full name when it fits, or at least
+five characters with an ellipsis. Narrower layouts show the logo and chevron, then just the logo. The floating Channels creation control
+keeps its existing expanding design.
+
+Client configuration pages retain their `/comms/accounts`,
+`/comms/saved-replies` and `/comms/crm-settings` URLs but publish the `admin`
+section, as their navigation registry rows now belong to Admin → Clients.
+Native tab selection follows that descriptor rather than guessing from URLs.
+
+### Failed mobile documents
+
+`useNativeBootRecovery` owns connection recovery before the admin is available.
+Its native **Retry** doorway is centered in the failed WebView's owning frame;
+`NativeShellFrame` hides navigation chrome until the document reports its route.
+The existing full-refresh path preserves the acknowledged destination and
+notification queue. Recovery is a transport state of that frame, not a route
+or navigation stack of its own. See [mobile connection recovery](../running-the-apps/mobile.md#connection-recovery)
+for the lifecycle and local headless verification.
+
+Web action presentation may carry a button ref for an anchored popover. This stays
+in the web renderer and never enters the published screen-bar descriptor; floating
+spreadsheet controls use it for Find and Filter.
+
+### Document link sharing
+
+The shared document header offers **Share link** for existing files, documents
+and spreadsheets. It shares a stable, selected-team document address with the
+current title; it grants no access and sends no token or file bytes. Recipients
+must sign in and already have access. Browser hosts use Web Share when available,
+otherwise copy the link with an explicit confirmation.
+
+Mobile advertises `linkShare: true`. `nessie:share-link { id, title, url }` opens
+React Native's system Share sheet after validating the source origin and a
+bounded, credential-free same-origin document URL. Its matching
+`nessie:native-link-share-result` reports `opened`, `dismissed` or `failed`;
+`opened` does not claim delivery to a recipient. Only one sheet opens at a time.
+A new WebView document retires old acknowledgements. Older installed builds
+receive an update/browser instruction from the hosted UI rather than a success
+claim. This capability needs an updated mobile build; the folder upload fix is
+hosted UI and uses the existing system file input.
+
+Focused bridge and local browser checks are in
+[mobile document actions](../testing/mobile-document-actions.md).
+
+### Links that leave Nessie
+
+`mobile/src/lib/webview-link-navigation.ts` is the one place the shell decides
+where a WebView navigation goes, for a top-level tap and for a new-window
+request (`target="_blank"`, `window.open`) alike — the WebView's `onOpenWindow`
+routes through it, because without that handler iOS reloaded the link into the
+admin WebView (where the guard dropped it) and Android loaded it into an
+invisible window, so a chat link did nothing.
+`webViewNavigationDisposition` in `call-external-url.ts` decides:
+
+- the admin origin stays in the shell (a new window loads in place);
+- Google Meet, Teams and the configured Jitsi origin go to the OS, so the
+  meeting app takes them;
+- any other `http:`/`https:` address opens in the in-app browser
+  (`expo-web-browser`: SFSafariViewController on iOS, Custom Tabs on Android),
+  over the shell and with none of its cookies;
+- every other scheme, and page-created `blob:`/`data:`/`filesystem:` documents,
+  is blocked. Sub-frames are left alone.
+
+This needs an updated mobile build; the unit checks are
+`call-external-url.test.ts` and `webview-link-navigation.test.ts`.
+
+### Embedded Kelpie browser
+
+The complete browser belongs to the pinned Kelpie SDK. The hosted admin's
+Browsers home and conversation picker share OpenNativeKelpie. NativeKelpieBridge
+requests the existing person's scoped grant at POST /api/v1/integrations/kelpie/session; it handles
+provider renewal and returns sign-in/sign-out to the existing Nessie account flow.
+The host does not construct another toolbar, tabs or identity store.
+
+Protocol1 is defined by packages/schemas/src/kelpie-host.ts. A capable shell
+publishes __nessieNativeKelpie with a document nonce. Messages carry the protocol,
+nonce, request UUID and explicit open/session/retire/reject action. Only an open
+or session action carries the ephemeral grant. Native host requests contain only
+renewal/sign-in/sign-out intent and the current session fence. No refresh token
+or original assurance reference crosses this bridge.
+
+The desktop Tauri command is desktop_kelpie. Only the main WebView on its configured
+admin origin can call it with the current nonce. Navigation retires authority;
+completion publishes a new nonce and shell-info event after the native adapter
+is ready. Native callbacks target that document only. Window, origin and nonce
+are checked again after dispatch to the main thread. The published capability
+also checks the top frame, because Windows initialization scripts can execute in
+subframes ([Tauri contract](https://docs.rs/tauri/latest/tauri/webview/struct.WebviewWindowBuilder.html#method.initialization_script)).
+SDK browser pages have neither Tauri IPC nor these globals.
+
+The native providers verify the bearer owner with UOA before selecting the SDK's
+per-person profile and creating
+a browser runtime. Different people receive distinct cookies, partitions, files,
+history and preferences. Proof/team changes for the same person preserve browser
+data. Retirement closes the provider and runtime; late responses cannot enter
+its replacement. Presentation acknowledgement follows the actual native window.
+Mac and Windows registration and packaging are implemented; installed-app verification
+and iOS presentation are still in progress. Android uses the same document nonce
+and acknowledgement contract through its Expo module and private same-UID Binder
+service. Its browser Activity runs in :kelpie, and retirement closes that process
+before another person opens the SDK. Browser files, preferences and WebView data
+are separate from Nessie and from other UOA subjects. The module requires Android
+28, a 64-bit process and WebView MULTI_PROFILE; it advertises no capability on
+older devices. The Android containing app keeps its existing minimum OS version.
+
+Desktop bridge origin selection follows Tauri’s resolved App URL: an explicit
+window URL, the dev server in dev mode, the hosted frontend in production, or
+the platform’s custom protocol for packaged assets. An App("index.html") value
+alone does not mean the document uses the custom protocol. The nonce and current
+window URL must still match at dispatch.
+
+### Returning from the embedded Browser
+
+The Apple host Close action and Android Back return to the existing Nessie
+surface while retaining the browser runtime and tabs. Hidden browsing pauses
+remote commands. Android uses a private task excluded from Recents so returning
+to Nessie preserves its Activity and conversation without leaving Browser under
+the app's own Back stack. Identity replacement, sign-out and trusted-document
+retirement terminate the browser rather than hiding it. Windows Close hides its retained native window and pauses agent work; terminal
+retirement remains a separate host operation.
+
+The nonce-matched `__nessieNativeKelpieLocalBrowser` descriptor admits `openLocal` with the cached
+UOA subject reference and a document-local session fence. `authorize` carries a
+separately verified short-lived UOA grant; `deauthorize` removes remote authority
+while retaining local tabs. Native adapters advertise the capability only after
+they implement these actions. Older shells keep the existing grant-before-open
+protocol. The subject reference comes from `/me.auth.uoaSubject`, not Nessie's
+product user id, and never authorizes a gateway connection.
+
+The nonce-matched `__nessieNativeKelpiePresentation` descriptor additionally
+advertises assistant presentation. After a successful native open, a
+`nessie:kelpie-host-request` event with action `connection` carries the
+profile-scoped installation UUID and existing local session fence. This
+reference selects the already authenticated gateway inventory and grants no
+authority by itself. Browser website documents receive no host bridge.

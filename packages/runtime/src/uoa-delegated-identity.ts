@@ -1,10 +1,13 @@
+import { uoaProofClaims } from './uoa-proof-claims.js'
 import crypto, { randomUUID } from 'node:crypto'
+import { resolveUoaAssuranceReference, type UoaAssuranceResolver } from './uoa-assurance-custody.js'
 
 import type { PrismaClient } from '@prisma/client'
 
 import type { LedgerAttribution } from './ledger.js'
 import { completeLedgerAttribution } from './ledger-attribution.js'
 import { UoaDelegatedIdentityError, exchangeUoaDelegation } from './uoa-delegation-exchange.js'
+import { loadRunBillingOrigin } from './run-billing-origin.js'
 
 const NESSIE_PRODUCT = 'nessie'
 const DEFAULT_AUTH_BASE_URL = 'https://authentication.unlikeotherai.com'
@@ -23,6 +26,7 @@ type IdentityLink = {
 type UoaIdentityPrisma = Pick<PrismaClient, 'productAccountLink' | 'team'>
 
 export type UoaDelegatedIdentitySettings = {
+  assuranceResolver?: UoaAssuranceResolver
   authBaseUrl: string
   clientSecret: string
   configUrl: string
@@ -45,6 +49,7 @@ export type UoaProductIdentity = {
   subject: string
   teamId: string | null
   tokenVersion: number
+  assuranceCredentialId?: string
 }
 
 /**
@@ -60,6 +65,7 @@ export type UoaSubjectAssertionIdentity = {
   subject: string
   teamId: string
   tokenVersion: number
+  assuranceCredentialId?: string
 }
 
 export type UoaDelegatedIdentityService = {
@@ -110,6 +116,19 @@ export const loadUoaDelegatedIdentitySettings = (
 const encodeJson = (value: unknown): string =>
   Buffer.from(JSON.stringify(value)).toString('base64url')
 
+// Parsing the PEM costs more than the signature it feeds. A deployment holds one
+// config key, two during rotation, so a handful of derived entries bounds this;
+// a parsed key is the configured key itself, never an authority of its own.
+const parsedConfigKeys = new Map<string, crypto.KeyObject>()
+const configKey = (pem: string): crypto.KeyObject => {
+  const parsed = parsedConfigKeys.get(pem)
+  if (parsed) return parsed
+  const key = crypto.createPrivateKey(pem)
+  if (parsedConfigKeys.size >= 4) parsedConfigKeys.delete(parsedConfigKeys.keys().next().value!)
+  parsedConfigKeys.set(pem, key)
+  return key
+}
+
 /**
  * Sign claims with Nessie's UOA config key — the key its published JWKS names,
  * so any product that registered that JWKS can verify what Nessie asserts.
@@ -122,7 +141,7 @@ export const signWithUoaConfigKey = (
   const payload = encodeJson(claims)
   const signingInput = `${header}.${payload}`
   const signature = crypto
-    .sign('RSA-SHA256', Buffer.from(signingInput), settings.privateKeyPem)
+    .sign('RSA-SHA256', Buffer.from(signingInput), configKey(settings.privateKeyPem))
     .toString('base64url')
   return `${signingInput}.${signature}`
 }
@@ -194,6 +213,7 @@ const buildNessieContext = (
   audience: string,
   nowSeconds: number,
   options: UoaDelegatedIdentityHeadersOptions,
+  runBillingOrigin: Record<string, string>,
 ): string =>
   signWithUoaConfigKey(settings, {
     iss: `https://${settings.sourceDomain}`,
@@ -209,6 +229,7 @@ const buildNessieContext = (
     thread_id: attribution.threadId ?? null,
     task_id: attribution.taskId ?? null,
     run_id: attribution.runId ?? null,
+    ...runBillingOrigin,
     agent_id: attribution.agentId ?? null,
     agent_kind: attribution.agentKind ?? null,
     system_component: attribution.systemComponent ?? null,
@@ -221,50 +242,38 @@ const buildNessieContext = (
     jti: randomUUID(),
   })
 
-const buildSubjectAssertion = (
-  settings: UoaDelegatedIdentitySettings,
-  link: IdentityLink & { uoaSub: string; uoaTokenVersion: number },
-  nowSeconds: number,
-): string =>
-  signWithUoaConfigKey(settings, {
-    iss: settings.sourceDomain,
-    aud: `${settings.authBaseUrl}/auth/token`,
-    sub: link.uoaSub,
-    source_domain: settings.sourceDomain,
-    tv: link.uoaTokenVersion,
-    ...(link.activeOrgId && link.activeTeamId
-      ? {
-          active: {
-            orgId: link.activeOrgId,
-            teamId: link.activeTeamId,
-          },
-        }
-      : {}),
-    iat: nowSeconds,
-    exp: nowSeconds + ASSERTION_TTL_SECONDS,
-    jti: randomUUID(),
-  })
-
-export const createUoaSubjectAssertion = (
+/** Resolve the exact custody reference at the signing boundary, then sign. */
+export const createUoaSubjectAssertion = async (
   settings: UoaDelegatedIdentitySettings,
   identity: UoaSubjectAssertionIdentity,
   audience: string,
   nowSeconds = Math.floor(Date.now() / 1000),
-): string =>
-  signWithUoaConfigKey(settings, {
-    iss: settings.sourceDomain,
-    aud: audience,
-    sub: identity.subject,
-    source_domain: settings.sourceDomain,
-    tv: identity.tokenVersion,
-    active: {
-      orgId: identity.organizationId,
-      teamId: identity.teamId,
-    },
-    iat: nowSeconds,
-    exp: nowSeconds + ASSERTION_TTL_SECONDS,
-    jti: randomUUID(),
-  })
+): Promise<string> => signUoaSubjectAssertion(settings, identity, audience,
+  await resolveUoaAssuranceReference({ ...identity, clientDomain: settings.sourceDomain }, settings.assuranceResolver),
+  nowSeconds)
+
+/** For a caller that has just resolved the same exact custody reference itself. */
+export const signUoaSubjectAssertion = (
+  settings: UoaDelegatedIdentitySettings,
+  identity: UoaSubjectAssertionIdentity,
+  audience: string,
+  assuranceRef: string | undefined,
+  nowSeconds = Math.floor(Date.now() / 1000),
+): string => signWithUoaConfigKey(settings, {
+  iss: settings.sourceDomain,
+  aud: audience,
+  sub: identity.subject,
+  ...uoaProofClaims(assuranceRef),
+  source_domain: settings.sourceDomain,
+  tv: identity.tokenVersion,
+  active: {
+    orgId: identity.organizationId,
+    teamId: identity.teamId,
+  },
+  iat: nowSeconds,
+  exp: nowSeconds + ASSERTION_TTL_SECONDS,
+  jti: randomUUID(),
+})
 
 export const loadUoaProductIdentity = async (
   prisma: UoaIdentityPrisma,
@@ -301,6 +310,7 @@ export const loadUoaProductIdentity = async (
     subject: sessionIdentity.subject,
     teamId: sessionIdentity.teamId,
     tokenVersion: sessionIdentity.tokenVersion,
+    assuranceCredentialId: sessionIdentity.assuranceCredentialId,
   }
 }
 
@@ -321,13 +331,19 @@ const delegationCacheKey = (
     identity.organizationId,
     identity.teamId,
     identity.tokenVersion,
+    identity.assuranceCredentialId,
   ].join(':')
 
 export const createUoaDelegatedIdentityService = (input: {
-  prisma: UoaIdentityPrisma
+  prisma: UoaIdentityPrisma & Pick<PrismaClient, '$queryRaw'>
   settings: UoaDelegatedIdentitySettings
   fetchImpl?: typeof fetch
   now?: () => number
+  registerNativeRunScopes?: (
+    attribution: LedgerAttribution,
+    identity: UoaProductIdentity,
+    origin: Record<string, string>,
+  ) => Promise<void>
 }): UoaDelegatedIdentityService => {
   const fetchImpl = input.fetchImpl ?? fetch
   const now = input.now ?? Date.now
@@ -343,16 +359,18 @@ export const createUoaDelegatedIdentityService = (input: {
     const cacheKey = delegationCacheKey(attribution, identity, options, audience)
     const cached = cache.get(cacheKey)
     if (cached && cached.expiresAt - DELEGATION_CACHE_SKEW_SECONDS > nowSeconds) {
+      await resolveUoaAssuranceReference({ ...identity, organizationId: identity.organizationId!,
+        teamId: identity.teamId!, clientDomain: input.settings.sourceDomain }, input.settings.assuranceResolver)
       return cached.token
     }
 
-    const subjectToken = buildSubjectAssertion(input.settings, {
-      activeOrgId: identity.organizationId,
-      activeTeamId: identity.teamId,
-      status: 'linked',
-      uoaSub: identity.subject,
-      uoaTokenVersion: identity.tokenVersion,
-    }, nowSeconds)
+    const subjectToken = await createUoaSubjectAssertion(input.settings, {
+      organizationId: identity.organizationId!,
+      teamId: identity.teamId!,
+      subject: identity.subject,
+      tokenVersion: identity.tokenVersion,
+      assuranceCredentialId: identity.assuranceCredentialId,
+    }, `${input.settings.authBaseUrl}/auth/token`, nowSeconds)
     const exchanged = await exchangeUoaDelegation(input.settings, fetchImpl, {
       subjectToken,
       scope: options.delegationScope,
@@ -409,6 +427,9 @@ export const createUoaDelegatedIdentityService = (input: {
             uoaTokenVersion: identity.tokenVersion,
           }
         : null
+      const runBillingOrigin = identity && options.delegationScope === 'ai.invoke'
+        ? await loadRunBillingOrigin(input.prisma, completeAttribution, identity.subject)
+        : {}
       const headers: Record<string, string> = {
         'X-Nessie-Context': buildNessieContext(
           input.settings,
@@ -417,6 +438,7 @@ export const createUoaDelegatedIdentityService = (input: {
           audience,
           nowSeconds,
           options,
+          runBillingOrigin,
         ),
       }
       if (identity) {
@@ -427,6 +449,11 @@ export const createUoaDelegatedIdentityService = (input: {
           audience,
           nowSeconds,
         )
+        if (options.delegationScope === 'ai.invoke'
+          && completeAttribution.runId && runBillingOrigin.run_started_at) {
+          await input.registerNativeRunScopes?.(
+            completeAttribution, identity, runBillingOrigin)
+        }
       }
       return headers
     },

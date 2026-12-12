@@ -1,12 +1,13 @@
 import type { TFunction } from 'i18next'
 
-import { ProjectAvatar } from '../../../components/primitives/ProjectAvatar'
+import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'
 import {
   sidebarBranch,
   type SidebarMenuGroup,
   type SidebarMenuItem,
   type SidebarMenuModel,
   type SidebarMenuRow,
+  type SidebarMenuChildren,
 } from '../../../components/shared/sidebar-menu'
 import type { ProjectRecord } from '../../../lib/api-client'
 import type { ProjectListId } from './project-section-items'
@@ -21,12 +22,15 @@ export type ProjectsMenuInput = {
   /** Work waiting on the reader, by project, shown against Boards. */
   assignedWorkByProjectId: Record<string, number>
   collapsedBoardProjectIds: ReadonlySet<string>
+  collapsedDashboardProjectIds: ReadonlySet<string>
   collapsedDocsProjectIds: ReadonlySet<string>
   currentProjectId: string | undefined
   currentSectionId: string
   expandedProjectIds: ReadonlySet<string>
   /** Knowledge waiting on the reader, by project, shown against Docs. */
   knowledgeByProjectId: Record<string, number>
+  onArchiveProject?: (projectId: string) => void
+  onRestoreProject?: (projectId: string) => void
   onCreateBoard: (projectId: string) => void
   onCreateProject: () => void
   /** `inside`: the project is the one on screen, so Settings is a tab of it. */
@@ -38,6 +42,7 @@ export type ProjectsMenuInput = {
   /** Where a project's row leads: its board on a phone, its overview elsewhere. */
   projectPath: (projectId: string) => string
   projects: readonly ProjectRecord[]
+  projectsState: { status: 'ready' } | Exclude<SidebarMenuChildren, { status: 'ready' }>
   showBoardSelection: boolean
   starredProjectIds: ReadonlySet<string>
   t: TFunction<'shell'>
@@ -64,6 +69,8 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
     return {
       children: sidebarBranch(ProjectSectionsBranch, {
         activeBoardParam: input.activeBoardParam,
+        activeDashboardId: /^\/projects\/[^/]+\/dashboards\/([^/]+)/.exec(pathname)?.[1],
+        dashboardsExpanded: !input.collapsedDashboardProjectIds.has(project.id),
         assignedWorkCount: input.assignedWorkByProjectId[project.id] ?? 0,
         boardsExpanded: !input.collapsedBoardProjectIds.has(project.id),
         currentProjectId,
@@ -77,6 +84,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
       }),
       childrenDomId: `projects-nav-${listId}-${project.id}-sections`,
       emphasis: 'strong',
+      tone: project.archivedAt ? 'quiet' : undefined,
       expansion: {
         id: projectExpansionId(project.id),
         labels: {
@@ -97,15 +105,19 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
           token={token}
         />
       ),
-      // One row opens the project's Settings — where its name, picture,
-      // visibility and Delete live — rather than an edit dialog and a
-      // destructive row one slip from opening the project.
+      // Archive preserves the project; restoration is the archived row's only mutation.
       menu: {
-        items: [{
+        items: project.archivedAt ? [{
+          icon: 'archive', id: 'restore', label: t('projects.restore'),
+          onPress: () => input.onRestoreProject?.(project.id),
+        }] : [{
           icon: 'settings',
           id: 'settings',
           label: t('overhaul.projectSettings'),
           onPress: () => input.onOpenProjectSettings(project.id, active),
+        }, {
+          icon: 'archive', id: 'archive', label: t('projects.archive'),
+          onPress: () => input.onArchiveProject?.(project.id),
         }],
         label: t('projects.actionsFor', { name: project.name }),
       },
@@ -115,7 +127,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
       selection: active
         ? (expanded && currentSectionId !== 'overview' ? 'ancestor' : 'current')
         : undefined,
-      star: {
+      star: project.archivedAt ? undefined : {
         label: t(starred ? 'sidebar.unstar' : 'sidebar.star', { name: project.name }),
         onToggle: () => input.onToggleStar('project', project.id),
         starred,
@@ -124,11 +136,13 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
     }
   }
 
-  const starredProjects = projects.filter((project) => starredProjectIds.has(project.id))
-  const unstarredProjects = projects.filter((project) => !starredProjectIds.has(project.id))
+  const activeProjects = projects.filter((project) => !project.archivedAt)
+  const archivedProjects = projects.filter((project) => project.archivedAt)
+  const starredProjects = activeProjects.filter((project) => starredProjectIds.has(project.id))
+  const unstarredProjects = activeProjects.filter((project) => !starredProjectIds.has(project.id))
 
   const listed: SidebarMenuItem[] = [
-    ...(projects.length === 0
+    ...(projects.length === 0 && input.projectsState.status === 'ready'
       ? [{ id: 'empty', kind: 'note' as const, text: t('projects.empty'), tone: 'quiet' as const }]
       // Empty when every project is starred — they are all in Starred above,
       // so there is nothing left to say here.
@@ -161,6 +175,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
       domId: 'projects-nav-starred',
       header: { icon: 'star' as const, label: t('sidebar.starred') },
       id: 'starred',
+      starActions: 'menu' as const,
       items: {
         items: starredProjects.map((project) => projectRow(project, 'starred')),
         status: 'ready' as const,
@@ -168,10 +183,13 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
     }]),
     {
       domId: 'projects-nav-projects',
-      // Titled as Channels' Projects is, so its rows keep the same room.
-      header: { collapsible: false, label: t('navigation.projects') },
       id: 'projects',
-      items: { items: listed, status: 'ready' },
+      items: { ...input.projectsState, items: listed },
+    },
+    {
+      id: 'archived-projects',
+      header: { label: t('projects.archived'), startsCollapsed: true },
+      items: { status: 'ready', items: archivedProjects.map((project) => projectRow(project, 'projects')) },
     },
   ]
 

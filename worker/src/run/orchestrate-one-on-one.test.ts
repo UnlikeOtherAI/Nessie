@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-
-import type { DecisionAnswer, DecisionModelClient, DecisionQuestion } from '@nessie/runtime'
-
-import { executeOrchestrateDecideJob, type OrchestrateDecideDeps } from './orchestrate.js'
 import {
-  answerInMainChat,
-  decideOneOnOneTurn,
-  isOneOnOneAgentRoom,
-  isSinglePersonRoom,
-} from './orchestrate-one-on-one.js'
+  ORGANIZATION_ID, DM_ID, TRIGGER_ID, PERSON_ID, AGENT_ID, OTHER_AGENT_ID, E1, E2,
+  agent, jev, payload, trigger, windowPrisma, decide, roomFixture, type Evaluation,
+} from './orchestrate-one-on-one.fixture.js'
+
+import { judgeOneOnOneTurn, type DecisionModelClient } from '@nessie/runtime'
+import { PERSON_MESSAGE_AUTHORSHIP, parseAgentId, type OrchestrateDecideJobPayload } from '@nessie/schemas'
+
+import { executeOrchestrateDecideJob } from './orchestrate.js'
+import { answerInMainChat, decideOneOnOneTurn } from './orchestrate-one-on-one.js'
 
 /**
  * One-on-one rooms (docs/standards/reply-threads.md → "One-on-one rooms").
@@ -19,146 +19,6 @@ import {
  * written reply in the main chat. The fixture turns are Czech, slang and
  * misspelled on purpose: nothing here may depend on reading them.
  */
-
-const ORGANIZATION_ID = '00000000-0000-4000-8000-0000000000b1'
-const DM_ID = '00000000-0000-4000-8000-0000000000b2'
-const THREAD_ID = '00000000-0000-4000-8000-0000000000b3'
-const TRIGGER_ID = '00000000-0000-4000-8000-0000000000b4'
-const PERSON_ID = '00000000-0000-4000-8000-0000000000b5'
-const AGENT_ID = '00000000-0000-4000-8000-0000000000b6'
-const OTHER_AGENT_ID = '00000000-0000-4000-8000-0000000000b7'
-const E1 = '00000000-0000-4000-8000-0000000000c1'
-const E2 = '00000000-0000-4000-8000-0000000000c2'
-const E3 = '00000000-0000-4000-8000-0000000000c3'
-const E4 = '00000000-0000-4000-8000-0000000000c4'
-
-const agent = { id: AGENT_ID, name: 'Ledger Clerk', role: 'assistant', systemPrompt: 'Keeps the books.' }
-
-const at = (minute: number) => new Date(`2026-09-26T10:${String(minute).padStart(2, '0')}:00.000Z`)
-
-const personTurn = (id: string, content: string, minute: number) => ({
-  agentId: null, content, createdAt: at(minute), id, metadata: null, onBehalfOfUserId: null,
-  role: 'user', userId: PERSON_ID, agent: null, basisScopes: [], disclosureSources: [],
-})
-const agentTurn = (id: string, content: string, minute: number) => ({
-  agentId: AGENT_ID, content, createdAt: at(minute), id, metadata: null, onBehalfOfUserId: null,
-  role: 'assistant', userId: null, agent: { name: agent.name }, basisScopes: [],
-  disclosureSources: [{ sourceAuthorUserId: PERSON_ID, sourceChannelId: DM_ID }],
-})
-
-/** The main chat above the latest message, oldest first. */
-const MAIN_CHAT = [
-  personTurn(E1, 'launch je 12. října, zapamatuj si to', 1),
-  agentTurn(E2, 'Noted — launch on 12 October.', 2),
-  personTurn(E3, 'ok lets plan teh blog post', 3),
-  agentTurn(E4, 'Here is a first outline for the post.', 4),
-]
-
-type Evaluation = { questions: Record<string, DecisionQuestion>; state: Record<string, unknown> }
-
-/** A fake Jev: each question is answered with the given choice at the given probability. */
-const jev = (answers: Record<string, [string, number]>) => {
-  const calls: Evaluation[] = []
-  const client: DecisionModelClient = {
-    evaluate: async (input) => {
-      calls.push({ questions: input.questions, state: input.state })
-      return Object.fromEntries(Object.entries(input.questions).map(([id, question]) => {
-        const [picked, probability] = answers[id] ?? [Object.keys(question.criteria)[0]!, 0.5]
-        const others = Object.keys(question.criteria).filter((key) => key !== picked)
-        const answer: DecisionAnswer = {
-          type: 'choice',
-          choice: picked,
-          probabilities: {
-            [picked]: probability,
-            ...Object.fromEntries(others.map((key) => [key, (1 - probability) / others.length])),
-          },
-        }
-        return [id, answer]
-      }))
-    },
-  }
-  return { calls, client }
-}
-
-const payload = (content: string) => ({
-  actorContext: {
-    actionContext: { requestId: 'one-on-one' },
-    actor: { actorId: PERSON_ID, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: ORGANIZATION_ID },
-  },
-  channelAgents: [agent],
-  channelId: DM_ID,
-  content,
-  messageId: TRIGGER_ID,
-  role: 'user',
-  threadId: THREAD_ID,
-}) as never
-
-const trigger = (overrides: { channelDecision?: unknown; rootMessageId?: string | null } = {}) => ({
-  channelDecision: overrides.channelDecision ?? null,
-  createdAt: at(5),
-  id: TRIGGER_ID,
-  rootMessageId: overrides.rootMessageId ?? null,
-})
-
-const windowPrisma = (options: { claimed?: boolean; pinnedByOther?: unknown } = {}) => {
-  const reads: unknown[] = []
-  const pinned: unknown[] = []
-  const prisma = {
-    attachment: { findMany: async () => [] },
-    message: {
-      // Prisma hands the window back newest first.
-      findMany: async (query: unknown) => {
-        reads.push(query)
-        return [...MAIN_CHAT].reverse()
-      },
-      findUniqueOrThrow: async () => ({ channelDecision: options.pinnedByOther }),
-      updateMany: async ({ data }: { data: { channelDecision: unknown } }) => {
-        pinned.push(data.channelDecision)
-        return { count: options.claimed === false ? 0 : 1 }
-      },
-    },
-    // The person's live visibility in a local organisation with no IdP: an
-    // active member of this DM and nothing else. A denied viewer would see no
-    // turn at all, which is a different test.
-    agent: { findMany: async () => [] },
-    channel: { findFirst: async () => null, findMany: async () => [] },
-    channelMember: { findMany: async () => [{ channelId: DM_ID }] },
-    organization: { findUnique: async () => ({ externalOrgId: null }) },
-    organizationMember: { findFirst: async () => ({ id: 'membership' }) },
-    productAccountLink: { findUnique: async () => null },
-    projectMember: { findMany: async () => [] },
-    teamMember: { findMany: async () => [] },
-  }
-  return { pinned, prisma: prisma as never, reads }
-}
-
-const decide = (
-  deps: { decisionClient?: DecisionModelClient; prisma: never },
-  content: string,
-  overrides: Parameters<typeof trigger>[0] = {},
-) => decideOneOnOneTurn(deps, {
-  agent,
-  channel: { organizationId: ORGANIZATION_ID, visibility: 'private' },
-  payload: payload(content),
-  trigger: trigger(overrides),
-})
-
-test('a room with one person and one agent is one-on-one; anything else is not', () => {
-  const dm = { memberCount: 1, systemChannelType: null, type: 'dm' }
-  assert.equal(isOneOnOneAgentRoom(dm, [agent]), true)
-  assert.equal(isOneOnOneAgentRoom({ ...dm, systemChannelType: 'personal_assistant' }, [agent]), true)
-  // Two agents: the message is not structurally addressed to either.
-  assert.equal(isOneOnOneAgentRoom(dm, [agent, { ...agent, id: OTHER_AGENT_ID }]), false)
-  // A person-to-person DM and a one-member channel both have somebody else in or near them.
-  assert.equal(isOneOnOneAgentRoom({ ...dm, memberCount: 2 }, [agent]), false)
-  assert.equal(isOneOnOneAgentRoom({ ...dm, type: 'standard' }, [agent]), false)
-  // An external agent's every turn is proxied to its own product.
-  assert.equal(isOneOnOneAgentRoom({ ...dm, systemChannelType: 'external_agent' }, [agent]), false)
-  // Placement only asks who is in the room.
-  assert.equal(isSinglePersonRoom({ memberCount: 1, type: 'dm' }), true)
-  assert.equal(isSinglePersonRoom({ memberCount: 3, type: 'dm' }), false)
-})
 
 test('the fallback answers every reply in the main chat and leaves reactions alone', () => {
   assert.deepEqual(answerInMainChat([
@@ -180,7 +40,8 @@ test('going back to an earlier message can put the answer under it as a thread',
     earlierMessageId: E1, earlierReference: 'thread',
   }])
   const asked = judge.calls[0]!
-  assert.deepEqual(Object.keys(asked.questions), ['response', 'reaction', 'earlier', 'reference'])
+  // The agent's outline is the turn right before, so Jev is also asked whether it is corrected.
+  assert.deepEqual(Object.keys(asked.questions), ['response', 'reaction', 'earlier', 'reference', 'previous_reply'])
   // The exchange immediately above the latest message is where a reply already
   // sits, so only the turns before it are offered as "earlier".
   assert.deepEqual(Object.keys(asked.questions.earlier!.criteria), ['none', 'm1', 'm2'])
@@ -199,14 +60,15 @@ test('the judgement is pinned once, with what Jev read as its lineage', async ()
   const snapshot = room.pinned[0] as Record<string, unknown>
   assert.equal(snapshot.policyFingerprint, 'one-on-one')
   assert.equal(snapshot.authorizer, null)
+  assert.equal('correctsPreviousReply' in snapshot, false)
   assert.deepEqual(snapshot.basisScopes, [])
   // The person's own words in their private DM, once — exactly what the
-  // transcript would admit for the same turns.
+  // transcript would admit for the same turns. An unsure correction pins nothing.
   assert.deepEqual(snapshot.disclosureSources, [{ sourceAuthorUserId: PERSON_ID, sourceChannelId: DM_ID }])
   assert.deepEqual(
     (snapshot.choices as Array<{ questionId: string; meetsThreshold: boolean }>)
       .map(({ questionId, meetsThreshold }) => [questionId, meetsThreshold]),
-    [['response', true], ['reaction', false], ['earlier', true], ['reference', true]],
+    [['response', true], ['reaction', false], ['earlier', true], ['reference', true], ['previous_reply', false]],
   )
 })
 
@@ -270,7 +132,7 @@ test('a message inside a reply thread keeps its thread and is offered nothing ea
   )
 
   assert.deepEqual(decisions, [{ action: 'reply', agentId: AGENT_ID, replyPlacement: 'thread' }])
-  assert.deepEqual(Object.keys(judge.calls[0]!.questions), ['response', 'reaction'])
+  assert.deepEqual(Object.keys(judge.calls[0]!.questions), ['response', 'reaction', 'previous_reply'])
   assert.deepEqual(
     (room.reads[0] as { where: { OR: unknown } }).where.OR,
     [{ id: E1 }, { rootMessageId: E1 }],
@@ -350,90 +212,33 @@ test('when a concurrent delivery pinned first, its judgement is the answer', asy
  * run row the dispatch writes — the placement a run is created with is what the
  * room actually shows.
  */
-const roomFixture = (options: {
-  channel: { memberCount: number; systemChannelType?: string | null; type: 'dm' | 'standard' }
-  decisionClient?: DecisionModelClient
-  modelAnswer?: string
-  /** The trigger is the answer to this agent's card, pressed under it. */
-  pressedCardOf?: string
-  /**
-   * The trigger, a top-level message, became this agent's card answer while it
-   * was being judged: a concurrent delivery claimed the card.
-   */
-  claimedWhileJudgedBy?: string
-}) => {
-  let cardReads = 0
-  const modelCalls: string[] = []
-  const runs: Array<{ replyPlacement: string | null }> = []
-  const tx = {
-    $executeRaw: async () => 1,
-    run: {
-      findFirst: async () => null,
-      create: async ({ data }: { data: { replyPlacement: string | null } }) => {
-        runs.push({ replyPlacement: data.replyPlacement })
-        return { agentId: AGENT_ID, id: '00000000-0000-4000-8000-0000000000d1', status: 'pending', threadId: THREAD_ID }
-      },
-    },
-    runThreadPendingMessage: { findFirst: async () => null, create: async () => ({}) },
-    task: { create: async () => ({ id: '00000000-0000-4000-8000-0000000000d2' }) },
-  }
-  const room = windowPrisma()
-  const deps = {
-    ...(options.decisionClient ? { decisionClient: options.decisionClient } : {}),
-    modelClient: {
-      chat: async () => {
-        modelCalls.push('chat')
-        return options.modelAnswer ?? '{"action":"none"}'
-      },
-    },
-    prisma: {
-      ...(room.prisma as object),
-      budget: { findMany: async () => [] },
-      channel: {
-        findFirst: async () => null,
-        findMany: async () => [],
-        findUnique: async () => ({
-          _count: { members: options.channel.memberCount },
-          archivedAt: null,
-          decisionPolicy: null,
-          decisionPolicyAuthorizer: null,
-          deletedAt: null,
-          organizationId: ORGANIZATION_ID,
-          systemChannelType: options.channel.systemChannelType ?? null,
-          type: options.channel.type,
-          visibility: 'private',
-        }),
-      },
-      message: {
-        ...(room.prisma as { message: object }).message,
-        findUnique: async () => ({
-          basisScopes: [],
-          channelDecision: null,
-          createdAt: at(5),
-          id: TRIGGER_ID,
-          role: 'user',
-          rootMessageId: options.pressedCardOf ? CARD_MESSAGE_ID : null,
-          thread: { agentId: null, startedByUserId: null },
-          threadId: THREAD_ID,
-        }),
-      },
-      agentCard: {
-        findUnique: async ({ where }: { where: { responseMessageId: string } }) => {
-          cardReads += 1
-          if (where.responseMessageId !== TRIGGER_ID) return null
-          if (options.pressedCardOf) return { agentId: options.pressedCardOf }
-          return options.claimedWhileJudgedBy && cardReads > 1 ? { agentId: options.claimedWhileJudgedBy } : null
-        },
-      },
-      $transaction: async (work: (client: unknown) => Promise<unknown>) => work(tx),
-    },
-    realtimeTransport: { publishSse: async () => undefined, publishWs: async () => undefined },
-  } as unknown as OrchestrateDecideDeps
-  return { deps, modelCalls, runs }
-}
-
 const threadedModelAnswer = JSON.stringify({ action: 'reply', agentId: AGENT_ID, replyPlacement: 'thread' })
-const CARD_MESSAGE_ID = '00000000-0000-4000-8000-0000000000c1'
+
+test('a ticket question in a DM gets its threaded reply without interpreting the selection as a card answer', async () => {
+  const judge = jev({ response: ['acknowledge', 0.99] })
+  const fixture = roomFixture({
+    channel: { type: 'dm', memberCount: 1 }, decisionClient: judge.client,
+    ticketReply: { rootMessageId: E1, metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP,
+      ticketReference: { action: 'explain', messageId: E1, taskIds: [E2] } } },
+  })
+  const job: OrchestrateDecideJobPayload = payload('Explain priority')
+  await executeOrchestrateDecideJob(fixture.deps, { ...job, agentMentions: [{ type: 'agent', agentId: parseAgentId(AGENT_ID) }] })
+  assert.deepEqual(judge.calls, [])
+  assert.deepEqual(fixture.modelCalls, [])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['thread'])
+})
+
+test('an ordinary wake queued for a ticket-work reference cannot start a sender-authorized run', async () => {
+  const fixture = roomFixture({
+    channel: { type: 'standard', memberCount: 3 }, threadMetadata: { taskId: E2, triggerId: TRIGGER_ID },
+    ticketReply: { rootMessageId: E1, metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP,
+      ticketReference: { action: 'send', messageId: E1, taskIds: [E2] } } },
+  })
+  const job: OrchestrateDecideJobPayload = payload('My shortlist')
+  await executeOrchestrateDecideJob(fixture.deps, { ...job, agentMentions: [{ type: 'agent', agentId: parseAgentId(AGENT_ID) }] })
+  assert.deepEqual(fixture.modelCalls, [])
+  assert.deepEqual(fixture.runs, [])
+})
 
 test('a card press wakes the card’s agent without asking Jev or the model', async () => {
   // Jev would only react to "Allow" — which would leave the agent that asked waiting.
@@ -448,7 +253,7 @@ test('a card press wakes the card’s agent without asking Jev or the model', as
     await executeOrchestrateDecideJob(fixture.deps, payload('Allow · Env: prod'))
 
     assert.deepEqual(fixture.modelCalls, [])
-    assert.deepEqual(fixture.runs, [{ replyPlacement: 'thread' }])
+    assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['thread'])
   }
   assert.deepEqual(judge.calls, [])
 })
@@ -475,7 +280,7 @@ test('a one-on-one turn Jev judged never reaches the engagement model', async ()
   await executeOrchestrateDecideJob(fixture.deps, payload('co mám dnes na práci?'))
 
   assert.deepEqual(fixture.modelCalls, [])
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'channel' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['channel'])
 })
 
 test('without Jev an agent DM still answers every message, in the main chat', async () => {
@@ -484,7 +289,7 @@ test('without Jev an agent DM still answers every message, in the main chat', as
   await executeOrchestrateDecideJob(fixture.deps, payload('co mám dnes na práci?'))
 
   assert.deepEqual(fixture.modelCalls, [])
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'channel' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['channel'])
 })
 
 test('a failing Jev still leaves the one-on-one message answered', async () => {
@@ -496,7 +301,7 @@ test('a failing Jev still leaves the one-on-one message answered', async () => {
   await executeOrchestrateDecideJob(fixture.deps, payload('stihneš to do pátku?'))
 
   assert.deepEqual(fixture.modelCalls, [])
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'channel' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['channel'])
 })
 
 /** What a shared room asks Jev: whether an agent engages — never the one-on-one turn. */
@@ -518,7 +323,7 @@ test('a shared room is never judged as a one-on-one turn and keeps its reply thr
 
   askedRoomEngagementOnly(judge.calls)
   assert.deepEqual(fixture.modelCalls, ['chat'])
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'thread' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['thread'])
 })
 
 test('a DM between two people is a shared room too', async () => {
@@ -531,7 +336,7 @@ test('a DM between two people is a shared room too', async () => {
   await executeOrchestrateDecideJob(fixture.deps, payload('can u check the invoice'))
 
   askedRoomEngagementOnly(judge.calls)
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'thread' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['thread'])
 })
 
 test('a shared room Jev is sure about never reaches the engagement model', async () => {
@@ -545,7 +350,7 @@ test('a shared room Jev is sure about never reaches the engagement model', async
 
   askedRoomEngagementOnly(judge.calls)
   assert.deepEqual(fixture.modelCalls, [])
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'thread' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['thread'])
 })
 
 const OFFER_CARD_ID = '00000000-0000-4000-8000-0000000000c2'
@@ -652,5 +457,63 @@ test('a typed answer claimed while it was judged still gets its card\u2019s run'
   await executeOrchestrateDecideJob(fixture.deps, payload('pátek se hodí'))
 
   assert.equal(judge.calls.length, 1)
-  assert.deepEqual(fixture.runs, [{ replyPlacement: 'channel' }])
+  assert.deepEqual(fixture.runs.map(run => run.replyPlacement), ['channel'])
+})
+
+
+test('personal source omits optional judge before private window loading', async () => {
+  const room = windowPrisma({ personal: true })
+  const judge = { judge: async () => { throw new Error('Deployment judgement must remain unused') } } as never
+  assert.equal(await decide({ decisionClient: judge, prisma: room.prisma }, 'pokračuj pls'), null)
+  assert.deepEqual(room.reads, [])
+})
+
+/** The window, plus the reads and writes a next-turn outcome makes. */
+const verdictRoom = (previous: { metadata: unknown; role: string } | null) => {
+  const room = windowPrisma()
+  const outcomes: unknown[][] = []
+  const prisma = room.prisma as unknown as Record<string, Record<string, unknown>>
+  prisma.message!.findFirst = async () => previous
+  prisma.run!.findUnique = async () => ({ agentId: AGENT_ID })
+  ;(prisma as Record<string, unknown>).$queryRawUnsafe = async (...args: unknown[]) => {
+    outcomes.push(args.slice(1))
+    return []
+  }
+  return { ...room, outcomes }
+}
+
+const PREVIOUS_RUN = '00000000-0000-4000-8000-0000000000e1'
+
+test('Jev’s sure verdict on the reply right before is pinned and becomes its run’s outcome', async () => {
+  // Accepting, in Czech slang; correcting, misspelled English: the words are Jev's to read.
+  for (const [text, verdict, outcome] of [
+    ['jo super, dik moc', 'accepts', null],
+    ['thats wrnog, i said tusday not thursday', 'corrects', 'fail'],
+  ] as const) {
+    const judge = jev({ response: ['reply', 0.93], previous_reply: [verdict, 0.9] })
+    const room = verdictRoom({ metadata: { postedByRunId: PREVIOUS_RUN }, role: 'assistant' })
+    await decide({ decisionClient: judge.client, prisma: room.prisma }, text)
+    assert.equal((room.pinned[0] as { correctsPreviousReply?: boolean }).correctsPreviousReply, verdict === 'corrects')
+    assert.deepEqual(room.outcomes, outcome ? [[null, PREVIOUS_RUN, ORGANIZATION_ID, outcome, 'next_turn']] : [])
+  }
+})
+
+test('an unsure verdict, or a previous turn no run wrote, writes no outcome', async () => {
+  const unsure = verdictRoom({ metadata: { postedByRunId: PREVIOUS_RUN }, role: 'assistant' })
+  await decide({ decisionClient: jev({ previous_reply: ['corrects', 0.6] }).client, prisma: unsure.prisma }, 'hmm nevim')
+  assert.deepEqual(unsure.outcomes, [])
+
+  const unowned = verdictRoom({ metadata: null, role: 'assistant' })
+  await decide({ decisionClient: jev({ previous_reply: ['corrects', 0.95] }).client, prisma: unowned.prisma }, 'no')
+  assert.deepEqual(unowned.outcomes, [])
+})
+
+test('the previous-reply question is asked only when an agent reply comes right before', async () => {
+  const judge = jev({})
+  await judgeOneOnOneTurn(judge.client, {
+    agent, content: 'a dalsi vec', earlierMessages: [],
+    recentMessages: [{ content: 'Hotovo.', role: 'assistant' }, { content: 'diky', role: 'user' }],
+    usage: {} as never,
+  })
+  assert.equal('previous_reply' in judge.calls[0]!.questions, false)
 })

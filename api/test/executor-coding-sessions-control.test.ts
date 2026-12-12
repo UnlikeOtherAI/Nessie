@@ -12,14 +12,14 @@ import {
 import {
   ExecutorCapabilityDescriptorSchema,
   ExecutorSignedDescriptorSchema,
-  parseOrganizationId,
+  parseOrganizationId, parseTeamId,
   type AuthorizedActionContext,
   type ExecutorCodingSessionsFacts,
 } from '@nessie/schemas'
 
-import { ExecutorAccessViewSchema } from '../src/sections/executors/contracts/executors.js'
-import { registerExecutorDaemonRoutes } from '../src/sections/executors/routes/executor-daemon-routes.js'
-import type { ExecutorsSectionDeps } from '../src/sections/executors/deps.js'
+import { ExecutorAccessViewSchema } from '../src/contracts/executors.js'
+import { registerExecutorDaemonRoutes } from '../src/routes/executor-daemon-routes.js'
+import type { RouteDeps } from '../src/routes/types.js'
 
 /**
  * The control plane's coding-sessions surfaces over real rows: the bridge's
@@ -71,16 +71,19 @@ const withExecutor = async (
     await prisma.organization.create({ data: { id: organizationId, name: `coding sessions ${organizationId}` } })
     await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'Machine owner' } })
     await prisma.organizationMember.create({ data: { organizationId, role: 'member', userId } })
+    const project = await prisma.project.create({ data: { organizationId, name: 'Machine team' } })
+    const team = await prisma.team.create({ data: { projectId: project.id, name: 'Machine team' } })
     await prisma.executor.create({ data: {
       activeConnectionEpoch: 1n, id: executorId, label: 'Workstation', machinePublicKey,
-      organizationId, pairingOwnerUserId: userId, profiles: ['workspace_sandbox'], scopeKind: 'private',
+      organizationId,
+      pairingTeamId: team.id, pairingOwnerUserId: userId, profiles: ['workspace_sandbox'], scopeKind: 'private',
       status: 'online', privateAssignments: { create: { principalKind: 'user', role: 'admin', userId } },
     } })
     await run({
       actorContext: {
         actionContext: { requestId: randomUUID() },
         actor: { actorId: userId, actorType: 'user' },
-        tenant: { organizationId: parseOrganizationId(organizationId) },
+        tenant: { organizationId: parseOrganizationId(organizationId), teamId: parseTeamId(team.id) },
       } as AuthorizedActionContext,
       executorId,
       prisma,
@@ -116,9 +119,7 @@ dbTest('the heartbeat route answers with the machine’s open close requests', a
       { createdAt: new Date(Date.now() - 1_000), executorId, ownerKey, reason: 'person', sessionId },
     ] })
     const app = Fastify()
-    await app.register(async (scoped) => {
-      registerExecutorDaemonRoutes(scoped, { prisma } as unknown as ExecutorsSectionDeps)
-    }, { prefix: '/api/v1/executors' })
+    registerExecutorDaemonRoutes(app, { prisma } as unknown as RouteDeps)
     await app.ready()
     try {
       const signed = { connectionEpoch: '1', executorId, observedAt: new Date().toISOString() }
@@ -126,7 +127,7 @@ dbTest('the heartbeat route answers with the machine’s open close requests', a
         null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', signed)), keys.privateKey,
       ).toString('base64url')
       const response = await app.inject({
-        method: 'POST', payload: { ...signed, signature }, url: '/api/v1/executors/daemon/heartbeat',
+        method: 'POST', payload: { ...signed, signature }, url: '/api/executor-daemon/heartbeat',
       })
       assert.equal(response.statusCode, 200, response.body)
       assert.deepEqual((response.json() as { data: unknown }).data, {
@@ -140,7 +141,7 @@ dbTest('the heartbeat route answers with the machine’s open close requests', a
       })
       await prisma.executor.update({ where: { id: executorId }, data: { scopeKind: 'organization' } })
       const shared = await app.inject({
-        method: 'POST', payload: { ...signed, signature }, url: '/api/v1/executors/daemon/heartbeat',
+        method: 'POST', payload: { ...signed, signature }, url: '/api/executor-daemon/heartbeat',
       })
       assert.equal(shared.statusCode, 200, shared.body)
       assert.equal(shared.json().data.existingSessionsAllowed, false)

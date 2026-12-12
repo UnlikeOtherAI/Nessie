@@ -1,0 +1,10 @@
+
+> @nessie/admin@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin
+> node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+
+src/layouts/admin-shell/ProjectsSidebarNav.tsx(112,5): error TS2322: Type '{ status: "ready"; } | { status: "error"; message: string; onRetry: () => void; retryLabel: string; } | { status: "loading"; label: string; }' is not assignable to type 'SidebarMenuChildren'.
+  Type '{ status: "ready"; }' is not assignable to type 'SidebarMenuChildren'.
+    Property 'items' is missing in type '{ status: "ready"; }' but required in type '{ items: SidebarMenuItem[]; reorder?: SidebarMenuReorder | undefined; more?: { ariaLabel?: string | undefined; busy?: boolean | undefined; label: string; onPress: () => void; testId?: string | undefined; } | undefined; status: "ready"; }'.
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nessie/admin@0.0.0 typecheck: `node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json`
+Exit status 2

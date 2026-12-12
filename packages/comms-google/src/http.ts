@@ -25,6 +25,8 @@ export type FetchLike = (
     method?: string
     headers?: Record<string, string>
     body?: string
+    /** Cancels the request and any unread response body. */
+    signal?: AbortSignal
   },
 ) => Promise<FetchResponse>
 
@@ -48,6 +50,18 @@ export const GMAIL_API_BASE = apiRoot()
 export const CALENDAR_API_BASE = apiRoot()
   ? `${apiRoot()}/calendar/v3`
   : 'https://www.googleapis.com/calendar/v3'
+export const DRIVE_API_BASE = apiRoot()
+  ? `${apiRoot()}/drive/v3`
+  : 'https://www.googleapis.com/drive/v3'
+export const DOCS_API_BASE = apiRoot()
+  ? `${apiRoot()}/docs/v1`
+  : 'https://docs.googleapis.com/v1'
+export const SHEETS_API_BASE = apiRoot()
+  ? `${apiRoot()}/sheets/v4`
+  : 'https://sheets.googleapis.com/v4'
+export const SLIDES_API_BASE = apiRoot()
+  ? `${apiRoot()}/slides/v1`
+  : 'https://slides.googleapis.com/v1'
 
 /**
  * Google reuses 403 for two unrelated things: "you are going too fast" and
@@ -109,6 +123,20 @@ const readErrorCode = (payload: unknown): string | undefined => {
       }
     }
   }
+  // The newer shape (Docs, Sheets, Slides, Meet) carries the machine reason in
+  // a `google.rpc.ErrorInfo` detail; `status` alone is only the gRPC class
+  // (`PERMISSION_DENIED` covers both a missing scope and a disabled API).
+  const details = (err as { details?: unknown }).details
+  if (Array.isArray(details)) {
+    for (const detail of details) {
+      if (!detail || typeof detail !== 'object') continue
+      const { reason } = detail as { '@type'?: unknown; reason?: unknown }
+      if ((detail as { '@type'?: unknown })['@type'] === 'type.googleapis.com/google.rpc.ErrorInfo'
+        && typeof reason === 'string' && reason.length > 0) {
+        return reason
+      }
+    }
+  }
   const status = (err as { status?: unknown }).status
   return typeof status === 'string' && status.length > 0 ? status : undefined
 }
@@ -129,8 +157,16 @@ const readErrorReason = (payload: unknown): string | undefined => {
   return undefined
 }
 
+/** A response that outgrew its caller's bound: it was cut off while streaming, before parsing. */
+export class GoogleResponseTooLargeError extends Error {
+  constructor(operation: string, maxBytes: number) {
+    super(`[comms-google] ${operation} response exceeds ${maxBytes} bytes`)
+    this.name = 'GoogleResponseTooLargeError'
+  }
+}
+
 const responseLimitError = (operation: string, maxBytes: number): Error =>
-  new Error(`[comms-google] ${operation} response exceeds ${maxBytes} bytes`)
+  new GoogleResponseTooLargeError(operation, maxBytes)
 
 /** Read at most `maxBytes`; production fetch responses are stopped mid-stream. */
 const readBoundedText = async (
@@ -183,12 +219,14 @@ export const requestJson = async (
     /** Bound a provider response before parsing it into our process. */
     maxResponseBytes?: number
     notFoundOk?: boolean
+    signal?: AbortSignal
   } = {},
 ): Promise<{ status: number; body: unknown; responseBytes?: number }> => {
   const response = await fetchImpl(input, {
     method: init.method,
     headers: init.headers,
     body: init.body,
+    ...(init.signal ? { signal: init.signal } : {}),
   })
   if (response.ok) {
     if (init.maxResponseBytes === undefined) {
@@ -207,20 +245,29 @@ export const requestJson = async (
   if (init.notFoundOk && response.status === 404) {
     return { status: 404, body: undefined }
   }
+  throw await classifiedError(response, operation, init.maxResponseBytes)
+}
+
+/** A non-2xx response as a classified {@link GmailApiError}, read from Google's machine reason. */
+const classifiedError = async (
+  response: FetchResponse,
+  operation: string,
+  maxResponseBytes: number | undefined,
+): Promise<GmailApiError> => {
   let reason: string | undefined
   let code: string | undefined
   try {
-    const payload = init.maxResponseBytes === undefined
+    const payload = maxResponseBytes === undefined
       ? await response.json()
-      : JSON.parse((await readBoundedText(response, operation, init.maxResponseBytes)).text)
+      : JSON.parse((await readBoundedText(response, operation, maxResponseBytes)).text)
     reason = readErrorReason(payload)
     code = readErrorCode(payload)
   } catch (error) {
-    if (error instanceof Error && error.message.includes('response exceeds')) throw error
+    if (error instanceof GoogleResponseTooLargeError) throw error
     reason = undefined
     code = undefined
   }
-  throw new GmailApiError({
+  return new GmailApiError({
     status: response.status,
     retryable: isRetryableStatus(response.status, code),
     operation,
@@ -228,6 +275,58 @@ export const requestJson = async (
     code,
     scopeMissing: isScopeReason(response.status, code),
   })
+}
+
+/** Error bodies are small JSON; a larger one is not worth reading into the process. */
+const ERROR_BODY_MAX_BYTES = 64 * 1024
+
+/**
+ * Issue one request whose answer is bytes, not JSON — a file download or an
+ * export. At most `maxBytes` enter the process: with `overflow: 'truncate'` the
+ * stream is stopped at the bound and the prefix is returned marked
+ * `truncated`; with `overflow: 'refuse'` the call throws
+ * {@link GoogleResponseTooLargeError}, so a file is never stored cut short.
+ */
+export const requestBytes = async (
+  fetchImpl: FetchLike,
+  operation: string,
+  input: string,
+  init: { headers: Record<string, string>; maxBytes: number; overflow: 'refuse' | 'truncate' },
+): Promise<{ bytes: Buffer; truncated: boolean }> => {
+  const response = await fetchImpl(input, { headers: init.headers })
+  if (!response.ok) throw await classifiedError(response, operation, ERROR_BODY_MAX_BYTES)
+  const contentLength = Number(response.headers?.get('content-length'))
+  if (init.overflow === 'refuse' && Number.isFinite(contentLength) && contentLength > init.maxBytes) {
+    throw responseLimitError(operation, init.maxBytes)
+  }
+  const reader = response.body?.getReader()
+  const chunks: Buffer[] = []
+  let bytes = 0
+  let truncated = false
+  if (!reader) {
+    // Injected test transports expose only text(); real fetch takes the stream below.
+    const whole = Buffer.from(await response.text())
+    chunks.push(whole)
+    bytes = whole.byteLength
+  } else {
+    while (true) {
+      const chunk = await reader.read()
+      if (chunk.done) break
+      if (!chunk.value) continue
+      chunks.push(Buffer.from(chunk.value))
+      bytes += chunk.value.byteLength
+      if (bytes > init.maxBytes) {
+        await reader.cancel?.()
+        break
+      }
+    }
+  }
+  if (bytes > init.maxBytes) {
+    if (init.overflow === 'refuse') throw responseLimitError(operation, init.maxBytes)
+    truncated = true
+  }
+  const whole = Buffer.concat(chunks, bytes)
+  return { bytes: truncated ? whole.subarray(0, init.maxBytes) : whole, truncated }
 }
 
 /** Form-url-encode a token/revoke body without pulling in a URLSearchParams dep. */

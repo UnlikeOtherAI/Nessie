@@ -1,7 +1,7 @@
-import { createRequire } from 'node:module'
 import type { Readable } from 'node:stream'
+import { admitKnowledgeEmbeddingSourceInTransaction } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
-import type { FileService, ModelClient } from '@nessie/runtime'
+import type { FileService, LedgerIdentityService, ModelClient } from '@nessie/runtime'
 import {
   classifyUpload,
   type ExtractKind,
@@ -10,23 +10,14 @@ import {
 } from '@nessie/knowledge'
 import {
   KNOWLEDGE_EMBED_TOPIC,
-  KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES,
+  DIRECT_DOCUMENT_READ_MAX_BYTES,
   type KnowledgeExtractJobPayload,
 } from '@nessie/schemas'
-import mammoth from 'mammoth'
+import { extractOfficeText } from '../documents/office-text.js'
+import { extractPdfDocument } from '../documents/pdf-extraction.js'
+import { createDocumentOcr } from '../documents/mistral-ocr.js'
+import { readDocumentBytes } from '../documents/source.js'
 import { enqueueQueueJob } from '../queue.js'
-
-// pdf-parse@1.1.1's package root (index.js) runs a debug self-test whenever
-// `!module.parent` — which is always true when a CJS module is pulled in via
-// an ESM `import` (there is no CJS parent module object in that case), so a
-// plain `import pdfParse from 'pdf-parse'` throws ENOENT reading its own test
-// fixture on every load. `createRequire` gives it a real CJS parent, which is
-// the standard Node-documented way to load a CJS package from ESM and the
-// only thing that avoids the bug (verified in worker/test/knowledge-extract.test.ts).
-const require = createRequire(import.meta.url)
-const pdfParseLib = require('pdf-parse') as (
-  buffer: Buffer,
-) => Promise<{ text: string }>
 
 // `knowledge.extract` worker handler — deterministic text extraction for
 // uploaded file-node pages/versions (api/src/routes/knowledge-base-files.ts),
@@ -41,7 +32,9 @@ const pdfParseLib = require('pdf-parse') as (
 // number lives in @nessie/schemas because the API answers "why is this file not
 // indexed?" from the same one; a local copy that drifted would make that answer
 // wrong for every file between the two values.
-const MAX_ATTACHMENT_BYTES = KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES
+// Retained only for already-enqueued legacy jobs, with their original paid OCR
+// dispatch identities. New saves use document.index and the shared section cache.
+const MAX_ATTACHMENT_BYTES = DIRECT_DOCUMENT_READ_MAX_BYTES
 // Bounds how much plain text ever reaches the chunker, independent of the
 // source attachment's byte size (a 20 MiB plain-text file still has far more
 // than 500k characters worth of useful index content).
@@ -60,14 +53,6 @@ const normalizeExtractedText = (text: string): string =>
     .replace(/\n{3,}/g, '\n\n')
     .trim()
     .slice(0, MAX_EXTRACTED_CHARS)
-
-const readStreamFully = async (stream: Readable): Promise<Buffer> => {
-  const chunks: Buffer[] = []
-  for await (const chunk of stream) {
-    chunks.push(chunk as Buffer)
-  }
-  return Buffer.concat(chunks)
-}
 
 // Plain-text sources can be arbitrarily long even under the byte cap (a dense
 // 20 MiB text file is nowhere near 500k characters), so stop reading as soon
@@ -94,22 +79,24 @@ const readTextStreamCapped = async (stream: Readable): Promise<string> => {
 export type PdfParser = (buffer: Buffer) => Promise<{ text: string }>
 export type DocxTextExtractor = (buffer: Buffer) => Promise<{ value: string }>
 
-const defaultParsePdf: PdfParser = (buffer) => pdfParseLib(buffer)
-const defaultExtractDocxText: DocxTextExtractor = (buffer) => mammoth.extractRawText({ buffer })
-
 const extractText = async (
   kind: ExtractKind,
   stream: Readable,
-  parsers: { parsePdf: PdfParser; extractDocxText: DocxTextExtractor },
+  parsers: {
+    parsePdf: PdfParser
+    extractDocxText: DocxTextExtractor
+    extractDocument: (bytes: Buffer) => Promise<string>
+  },
 ): Promise<string> => {
   if (kind === 'text') {
     return readTextStreamCapped(stream)
   }
-  const buffer = await readStreamFully(stream)
+  const buffer = await readDocumentBytes(stream)
   if (kind === 'pdf') {
     const parsed = await parsers.parsePdf(buffer)
     return parsed.text
   }
+  if (kind === 'document') return parsers.extractDocument(buffer)
   // kind === 'docx'
   const result = await parsers.extractDocxText(buffer)
   return result.value
@@ -119,6 +106,7 @@ type KnowledgeExtractDeps = {
   fileService: FileService
   modelClient?: Pick<ModelClient, 'embeddingModel'>
   prisma: PrismaClient
+  ledgerIdentity?: LedgerIdentityService | null
   // Overridable for tests; defaults to the real pdf-parse/mammoth calls.
   parsePdf?: PdfParser
   extractDocxText?: DocxTextExtractor
@@ -188,9 +176,27 @@ export const executeKnowledgeExtractJob = async (
   const opened = await deps.fileService.openStream(payload.attachmentId, payload.organizationId)
   if (!opened) return
 
+  const ocr = createDocumentOcr({
+    ledgerIdentity: deps.ledgerIdentity,
+    toolCallId: `knowledge-extract:${payload.versionId}`,
+    attribution: { ...payload.origin, organizationId: payload.organizationId,
+      projectId: page.projectId, channelId: page.channelId, threadId: page.threadId },
+  })
   const rawText = await extractText(kind, opened.stream, {
-    parsePdf: deps.parsePdf ?? defaultParsePdf,
-    extractDocxText: deps.extractDocxText ?? defaultExtractDocxText,
+    parsePdf: deps.parsePdf ?? (async bytes => {
+      const pdf = await extractPdfDocument(bytes, async (buffer, indexes) => {
+        if (!payload.origin.uoaIdentity) throw new Error('Document OCR requires the originating UOA session identity.')
+        if (page.teamId !== payload.origin.teamId) throw new Error('Document OCR origin does not match the page team.')
+        const admitted = await deps.prisma.$transaction(tx => admitKnowledgeEmbeddingSourceInTransaction(tx, payload))
+        if (!admitted) throw new Error('This private document cannot be sent to an external OCR service.')
+        return ocr(buffer, indexes)
+      })
+      return { text: pdf.pages.join('\n\n') }
+    }),
+    extractDocxText: deps.extractDocxText ?? (async bytes => ({
+      value: await extractOfficeText(bytes, attachment.filename, attachment.mime),
+    })),
+    extractDocument: bytes => extractOfficeText(bytes, attachment.filename, attachment.mime),
   })
   const text = normalizeExtractedText(rawText)
   if (!text) return

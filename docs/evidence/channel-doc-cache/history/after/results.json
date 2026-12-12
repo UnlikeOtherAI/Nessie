@@ -1,0 +1,59 @@
+[
+  {
+    "name": "desktop",
+    "layouts": [
+      {
+        "at": 9390.199999988079,
+        "rect": {
+          "x": 325,
+          "y": 144,
+          "height": 598,
+          "width": 955
+        },
+        "scrollHeight": 598
+      }
+    ],
+    "shifts": [],
+    "score": 0,
+    "historyScore": 0,
+    "errors": [],
+    "dateCollapseRetainedTranscript": true,
+    "cachedRevisitShowsNewest": true
+  },
+  {
+    "name": "phone",
+    "layouts": [
+      {
+        "at": 3496.100000023842,
+        "rect": {
+          "x": 0,
+          "y": 122,
+          "height": 604,
+          "width": 390
+        },
+        "scrollHeight": 604
+      }
+    ],
+    "shifts": [
+      {
+        "at": 3504.100000023842,
+        "score": 0.015136158735808342,
+        "sources": [
+          {
+            "node": "DIV",
+            "tag": "DIV",
+            "classes": "flex flex-shrink-0 items-center gap-2",
+            "transcript": null,
+            "dy": 0,
+            "dh": 0
+          }
+        ]
+      }
+    ],
+    "score": 0.015136158735808342,
+    "historyScore": 0,
+    "errors": [],
+    "dateCollapseRetainedTranscript": true,
+    "cachedRevisitShowsNewest": true
+  }
+]

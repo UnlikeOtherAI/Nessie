@@ -1,0 +1,4 @@
+{
+  "component": "SectionList",
+  "slots": ["inbox", "starred", "projects", "channels", "dms"]
+}

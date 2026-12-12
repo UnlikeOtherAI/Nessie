@@ -85,7 +85,10 @@ export const appDetailTabs = (
   const tabs: AppDetailTabModel[] = [
     { count: null, id: 'about', label: APP_DETAIL_TAB_LABELS.about },
   ]
-  if (!managedDeepCrm) {
+  // A built-in app connects, lists its accounts and is managed on its
+  // Integrations page, which the hero opens; this page only says what it does.
+  if (app.integrationPath) return tabs
+  if (!managedDeepCrm && app.availableForNewConnections !== false) {
     tabs.push({ count: null, id: 'connect', label: APP_DETAIL_TAB_LABELS.connect })
   }
   if (appIsConnected(app) && !managedDeepCrm) {
@@ -100,7 +103,7 @@ export const appDetailTabs = (
     id: 'agents',
     label: APP_DETAIL_TAB_LABELS.agents,
   })
-  if (viewer.administers) {
+  if (viewer.administers || app.canEditTransport) {
     tabs.push({ count: null, id: 'manage', label: APP_DETAIL_TAB_LABELS.manage })
   }
   return tabs
@@ -129,9 +132,8 @@ export type AppDetailCta =
  * It is the card's decision — the same eight states resolve to the same action,
  * and the label stays the card's one word, because a person standing on
  * GitHub's page under GitHub's name and icon does not need "Connect Nessie to
- * GitHub" spelled out. The card and the detail hero now offer the SAME action:
- * both run the connect flow in place (`kind: 'connect'`), because connecting
- * from the store must never bounce a person away from their app. So this is
+ * GitHub" spelled out. The card and detail hero share the initial connection
+ * review and the Accounts doorway for recovering an existing account. This is
  * a pass-through — kept as a named seam because the hero has diverged from the
  * card before and may again, and one call site is cheaper to change than every
  * consumer.
@@ -226,6 +228,7 @@ export const agentsAccessEmptyMessage = (app: AppDetailRecord): AppEmptyMessage 
  * two lists a person is looking at.
  */
 export const capabilitiesNote = (app: AppDetailRecord): string | null => {
+  if (app.availableForNewConnections === false) return null
   if (app.capabilities.tools.length === 0) {
     return appText('detail.noCapabilities')
   }

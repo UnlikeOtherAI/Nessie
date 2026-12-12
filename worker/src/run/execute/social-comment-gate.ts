@@ -14,7 +14,9 @@ import {
 } from '@nessie/team-admin'
 
 import { socialCommentReachOf } from '../social-comment-reach.js'
+import { resolveRunTeamId } from '../pa-tools/access.js'
 import { liveApproverOrNull } from './approver.js'
+import { unlistedLinkHosts } from './customer-link-hosts.js'
 import { commsRoomImpliedScopes } from './comms-room-scopes.js'
 import { subtractImpliedScopes, type BasisScope } from './disclosure-basis.js'
 import type { RunContext } from './types.js'
@@ -33,18 +35,22 @@ import type { RunContext } from './types.js'
  *     person who installed it still manages the channel;
  *  2. the run is that trigger's wake of the very post the comment is on;
  *  3. the run consumed nothing beyond what the activity room implies;
- *  4. for a reply, the post is under both reply limits (enforced again in the
+ *  4. for a reply, every host it names is the team's own: the link rule of
+ *     the Clients send gate (`customer-link-hosts.ts`,
+ *     docs/standards/clients-records.md → "Links");
+ *  5. for a reply, the post is under both reply limits (enforced again in the
  *     send's claim; counted here so the card can say why it was asked).
  */
 
 export type SocialCommentGateReason =
-  | 'role_needs_approval' | 'not_this_posts_wake' | 'external_disclosure' | 'limit_reached'
+  | 'role_needs_approval' | 'not_this_posts_wake' | 'external_disclosure' | 'unlisted_link' | 'limit_reached'
 
 export type SocialCommentGateDecision = {
   required: boolean
   reason: SocialCommentGateReason | null
   externalSources: BasisScope[]
   limit?: { window: 'hour' | 'day'; max: number }
+  unlistedHosts?: string[]
 }
 
 const HOUR_MS = 60 * 60 * 1000
@@ -65,6 +71,8 @@ export const socialGateReason = (decision: SocialCommentGateDecision): string =>
     case 'external_disclosure':
       return 'This reply was built from material the post’s readers cannot reach: '
         + decision.externalSources.map((scope) => `${scope.scopeType}:${scope.scopeId}`).join(', ')
+    case 'unlisted_link':
+      return `This reply links to a site that is not the team’s own: ${(decision.unlistedHosts ?? []).join(', ')}`
     case 'limit_reached':
       return decision.limit?.window === 'day'
         ? `Agents have already replied ${decision.limit.max} times under this post in the last day.`
@@ -87,7 +95,10 @@ const loadTarget = async (
   if (typeof commentId !== 'string' || commentId.length === 0 || commentId.length > 200) return null
   const { reach } = await socialCommentReachOf(prisma, { actorContext: run.actorContext, agentId: context.agent.id })
   if (!reach) return null
-  const channels = await listSocialCommentChannels(prisma, { organizationId: context.channel.organizationId, reach })
+  const channels = await listSocialCommentChannels(prisma, {
+    organizationId: context.channel.organizationId,
+    teamId: resolveRunTeamId({ channel: context.channel, actorContext: run.actorContext }), reach,
+  })
   const comment = await prisma.commsMetaComment.findFirst({
     where: {
       organizationId: context.channel.organizationId,
@@ -151,6 +162,9 @@ const assess = async (
   }
   if (externalSources.length > 0) return ask('external_disclosure')
   if (input.toolName === SOCIAL_COMMENT_REPLY_TOOL_ID) {
+    const unlistedHosts = await unlistedLinkHosts(prisma, { organizationId: target.channel.organizationId,
+      teamId: target.channel.teamId, text: input.args.text })
+    if (unlistedHosts.length > 0) return ask('unlisted_link', { unlistedHosts })
     const now = (input.now ?? new Date()).getTime()
     const [lastHour, lastDay] = await Promise.all([
       agentRepliesSince(prisma, target, new Date(now - HOUR_MS)),

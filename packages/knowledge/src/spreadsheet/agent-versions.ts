@@ -26,7 +26,7 @@ export type SpreadsheetVersionSummary = {
   id: string
   number: number
   at: string
-  author: { type: string; name: string }
+  author: { type: string; id: string; name: string | null }
   comment: string | null
   agent?: string
 }
@@ -53,22 +53,14 @@ export const listSpreadsheetVersions = async (
 
   const userIds = rows.filter((row) => row.authorType === 'user').map((row) => row.authorId)
   const agentIds = rows.filter((row) => row.authorType === 'agent').map((row) => row.authorId)
-  const [users, agents] = await Promise.all([
-    userIds.length
-      ? deps.prisma.user.findMany({
-        where: { id: { in: [...new Set(userIds)] } },
-        select: { id: true, displayName: true },
-      })
-      : [],
-    agentIds.length
-      ? deps.prisma.agent.findMany({
-        where: { id: { in: [...new Set(agentIds)] } },
-        select: { id: true, name: true },
-      })
-      : [],
+  const [people, agents] = await Promise.all([
+    userIds.length && deps.personNames ? deps.personNames([...new Set(userIds)]) : new Map<string, string | null>(),
+    agentIds.length ? deps.prisma.agent.findMany({
+      where: { id: { in: [...new Set(agentIds)] } }, select: { id: true, name: true },
+    }) : [],
   ])
-  const names = new Map<string, string>([
-    ...users.map((user) => [user.id, user.displayName ?? 'Someone'] as const),
+  const names = new Map<string, string | null>([
+    ...people,
     ...agents.map((agent) => [agent.id, agent.name] as const),
   ])
 
@@ -79,7 +71,8 @@ export const listSpreadsheetVersions = async (
       at: row.createdAt.toISOString(),
       author: {
         type: row.authorType,
-        name: names.get(row.authorId) ?? (row.authorType === 'agent' ? 'Agent' : 'Someone'),
+        id: row.authorId,
+        name: names.get(row.authorId) ?? (row.authorType === 'agent' ? 'Agent' : null),
       },
       comment: row.changeComment,
       ...(row.authorType === 'agent'
@@ -100,7 +93,7 @@ export const saveSpreadsheetVersion = async (
   input: SpreadsheetRef & { comment?: string | null },
 ): Promise<{ versionId: string; seq: number; comment: string }> => {
   const comment = (input.comment ?? '').trim()
-    || `saved by ${who.actor.displayName}`
+    || 'Saved version'
   const snapshot = await createSpreadsheetSnapshot(deps, {
     organizationId: input.organizationId,
     pageId: input.pageId,

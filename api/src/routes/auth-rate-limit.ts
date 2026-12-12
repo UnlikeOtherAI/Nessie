@@ -2,6 +2,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { NessieConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
+import { apiResourceTemplate } from '../lib/api-resource.js'
 import { sendApiError } from '../lib/api.js'
 import type { RateLimiter, RateLimitRule } from '../services/rate-limit.js'
 
@@ -25,11 +26,18 @@ export const RATE_LIMIT_BUCKETS = {
   bootstrapIp: 'auth.bootstrap.ip',
   ssoAuthorizeIp: 'auth.sso_authorize.ip',
   mcpOauthIp: 'mcp.oauth.ip',
+  // Inbound: a program registering itself to sign in to the MCP endpoint.
+  agentClientRegistrationIp: 'mcp.agent_client_registration.ip',
   mcpSecretWriteIp: 'mcp.secret_write.ip',
   mcpSecretWriteAccount: 'mcp.secret_write.account',
   executorDaemonIp: 'executor.daemon.ip',
+  // A model host's connection challenge: one per connection, for every model
+  // source on every computer behind one address.
+  localInferenceChallengeIp: 'local_inference.challenge.ip',
   stepUpIp: 'auth.step_up.ip',
   stepUpAccount: 'auth.step_up.account',
+  // Showing a secret's value, per person (docs/secret-management-spec.md).
+  secretRevealAccount: 'secret.reveal.account',
   // Personal model subscriptions. `start` mints a device code at a shared
   // public client, and `poll` reaches the provider on Nessie's server IP —
   // unbounded, one member could get that client throttled for everyone.
@@ -48,16 +56,43 @@ export const RATE_LIMIT_BUCKETS = {
   triggerWebhookIp: 'trigger.webhook.ip',
   commsWebhookIp: 'comms.webhook.ip',
   boardSourceWebhookIp: 'board_source.webhook.ip',
+  channelWebhookIp: 'channel.webhook.ip',
+  // Handler-applied, keyed by the webhook rather than the address.
+  channelWebhookHook: 'channel.webhook.hook',
   agentEmailInboundIp: 'agent_email.inbound.ip',
   executorDaemonSessionIp: 'executor.daemon_session.ip',
   // The one daemon route that carries bytes, with a body limit raised to a
   // 4 MiB image's base64: the session floor would let one IP send gigabytes.
   executorAttachmentIp: 'executor.attachment.ip',
+  // Folder sync: the signed JSON routes, the download route, and the upload
+  // part route, each apart.
+  executorSyncIp: 'executor.sync.ip',
+  executorSyncDownloadIp: 'executor.sync_download.ip',
+  executorSyncBytesIp: 'executor.sync_bytes.ip',
   publicRouteIp: 'api.public.ip',
   // Dictation is handler-applied, not global: the transcription route is
   // authenticated, so it is limited per account as well as per IP.
   voiceTranscriptionIp: 'voice.transcription.ip',
   voiceTranscriptionAccount: 'voice.transcription.account',
+  telephoneVerificationIp: 'telephone.verification.ip',
+  telephoneVerificationAccount: 'telephone.verification.account',
+  // Newsletter signup forms are handler-applied: the submit answers a refusal
+  // in the form's own words, with 200, as the embed script expects.
+  newsletterSubscribeIp: 'newsletter.subscribe.ip',
+  newsletterSubscribeForm: 'newsletter.subscribe.form',
+  newsletterSignupAddress: 'newsletter.signup.address',
+  newsletterSubscribePlainIp: 'newsletter.subscribe.plain_ip',
+  newsletterSignupAddressDay: 'newsletter.signup.address_day',
+  newsletterChallengeIp: 'newsletter.challenge.ip',
+  // Contact forms, likewise handler-applied, with buckets of their own.
+  contactSubmitIp: 'contact.submit.ip',
+  contactSubmitPlainIp: 'contact.submit.plain_ip',
+  contactSubmitForm: 'contact.submit.form',
+  contactMarketingAddress: 'contact.marketing.address',
+  contactMarketingAddressDay: 'contact.marketing.address_day',
+  contactChallengeIp: 'contact.challenge.ip',
+  sharedDocumentIp: 'document.shared.ip',
+  sharedDocumentToken: 'document.shared.token',
 } as const
 
 export type RateLimitBucketName = keyof typeof RATE_LIMIT_BUCKETS
@@ -101,6 +136,8 @@ export const guardAuthRequest = async (
   request: FastifyRequest,
   reply: FastifyReply,
   options: {
+    /** The IP was already counted before resolving the presented cookie. */
+    accountOnly?: boolean
     account?: { bucket: string; rule: RateLimitRule }
     accountIdentity?: string | null
     auditContext?: AuthorizedActionContext | null
@@ -109,7 +146,7 @@ export const guardAuthRequest = async (
 ): Promise<boolean> => {
   const result = await rateLimiter.guard({
     rules: {
-      ip,
+      ...(options.accountOnly ? { account: ip } : { ip }),
       ...(options.account ? { account: options.account } : {}),
     },
     ip: request.ip,
@@ -125,6 +162,21 @@ export const guardAuthRequest = async (
   sendApiError(reply, 429, 'RATE_LIMITED', 'Too many requests')
   return false
 }
+
+/** Shared IP and account counters for telephone verification in Profile and MCP. */
+export const guardTelephoneVerification = (
+  rateLimiter: RateLimiter, config: NessieConfig, actor: AuthorizedActionContext,
+  request: { ip: string; userAgent?: string | null },
+) => rateLimiter.guard({
+  rules: {
+    ip: rateLimitFor(config, 'telephoneVerificationIp'),
+    account: rateLimitFor(config, 'telephoneVerificationAccount'),
+  },
+  ip: request.ip,
+  accountIdentity: actor.actor.actorId,
+  auditContext: actor,
+  userAgent: request.userAgent ?? null,
+})
 
 /** Per-owner guard for MCP secret writes: IP + actor account counters. */
 export const guardMcpSecretWrite = async (
@@ -176,57 +228,84 @@ export const guardMcpSecretWrite = async (
 const AGENT_WRITE_METHODS = new Set(['DELETE', 'PATCH', 'POST', 'PUT'])
 
 const EXECUTOR_DAEMON_SESSION_ROUTES = new Set([
-  // Executor daemon and enrollment routes also declare `config.rateLimitBucket`
-  // directly inside `sections/executors/routes/`; these canonical paths stay
-  // mirrored here so `resolveGlobalRateLimitBucket` unit tests stay exact.
-  '/api/v1/executors/daemon/claim',
-  '/api/v1/executors/daemon/heartbeat',
-  '/api/v1/executors/daemon/descriptor',
-  '/api/v1/executors/daemon/commands/poll',
-  '/api/v1/executors/daemon/session-views',
-  '/api/v1/executors/daemon/commands/receipt',
-  '/api/v1/executors/daemon/browser-cookie-imports/pending',
-  '/api/v1/executors/daemon/browser-cookie-imports/upload',
-  '/api/v1/executors/enrollments/submit',
-  // Local inference daemon routes also declare `config.rateLimitBucket`
-  // directly inside `sections/inference/routes/`; these canonical paths stay
-  // mirrored here so `resolveGlobalRateLimitBucket` unit tests stay exact.
-  '/api/v1/inference/local/daemon/claim',
-  '/api/v1/inference/local/daemon/executor-host',
-  '/api/v1/inference/local/daemon/heartbeat',
-  '/api/v1/inference/local/daemon/resource',
-  '/api/v1/inference/local/daemon/attempts/termination',
-  '/api/v1/inference/local/daemon/attempts/poll',
-  '/api/v1/inference/local/daemon/attempts/frame',
-  '/api/v1/inference/local/daemon/attempts/result',
+  '/api/executor-daemon/claim',
+  '/api/executor-daemon/heartbeat',
+  '/api/executor-daemon/descriptor',
+  '/api/executor-daemon/commands/poll',
+  '/api/executor-daemon/session-views',
+  '/api/executor-daemon/session-authority',
+  '/api/executor-daemon/commands/receipt',
+  '/api/executor-daemon/t3/receipt',
+  '/api/executor-daemon/t3/source-unavailable',
+  '/api/executor-daemon/t3/operations',
+  '/api/executor-daemon/t3/effect-authority',
+  '/api/executor-daemon/t3/native-execution',
+  '/api/executor-daemon/t3/catalog',
+  '/api/executor-daemon/browser-cookie-imports/pending',
+  '/api/executor-daemon/browser-cookie-imports/upload',
+  // Connectionless team names: a signed batch read, priced like its siblings.
+  '/api/executor-daemon/teams',
+  '/api/executor-enrollments/submit',
+  // Local inference uses the same already-paired machine class: only the claim
+  // handshake and the executor-host and CLI-engine registrations stay on HTTP;
+  // attempts, frames and heartbeats ride the host's signed socket.
+  '/api/local-inference/daemon/claim',
+  '/api/local-inference/daemon/executor-host',
+  '/api/local-inference/daemon/executor-cli-host',
 ])
 
 const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
+  // Open OAuth client registration writes a row per call.
+  ['/mcp/oauth/register', 'agentClientRegistrationIp'],
   // The daemon pairing challenge. It used to guard itself in its handler, the
   // one of the seven daemon routes that did, so the pairing surface was split
   // between this table and a hand-written call (2026-09-05 review, FO3-3).
-  ['/api/v1/executors/daemon/challenge', 'executorDaemonIp'],
-  // Like the executor pairing challenge, this is deliberately much tighter
-  // than its signed follow-up requests: it is public before the host key has
-  // been proved and must not become a host-id probing or storage-flood path.
-  ['/api/v1/inference/local/daemon/challenge', 'executorDaemonIp'],
+  ['/api/executor-daemon/challenge', 'executorDaemonIp'],
+  // Public before the host key is proved, so still far tighter than its
+  // signed follow-up requests: it must not become a host-id probing or
+  // storage-flood path. It has a rule of its own because it is spent on every
+  // connection, not once per pairing: a computer has a host per model source
+  // (its own models, each ChatGPT plan, Claude Code, Codex) per team, and every
+  // computer on a network shares one address. On the pairing rule's 60 per ten
+  // minutes a deploy that dropped every socket, or one host that kept failing,
+  // spent the allowance and left every computer there reconnecting.
+  ['/api/local-inference/daemon/challenge', 'localInferenceChallengeIp'],
   // An image upload is parsed before its signature can be checked, and its
   // body may be 5.6 MB, so it gets a bucket sized to real traffic rather than
   // the daemon-session flood ceiling. Its per-executor attempt rate is the
   // handler's, after the signature (`@nessie/executor-manage`
   // executor-command-attachments.ts).
-  ['/api/v1/executors/daemon/commands/attachment', 'executorAttachmentIp'],
+  ['/api/executor-daemon/commands/attachment', 'executorAttachmentIp'],
   ['/api/v1/messaging/threads/:threadId/messages', 'threadMessageIp'],
   ['/api/v1/comms/mailbox-connections/discover', 'mailboxDiscoverIp'],
-  ['/api/v1/workflows/triggers/webhook', 'triggerWebhookIp'],
-  ['/api/v1/workflows/triggers/:triggerId/webhook', 'triggerWebhookIp'],
-  ['/api/v1/comms/webhooks/slack', 'commsWebhookIp'],
-  ['/api/v1/comms/webhooks/google', 'commsWebhookIp'],
-  ['/api/v1/comms/webhooks/meta', 'commsWebhookIp'],
-  ['/api/v1/tasks/board-sources/webhooks/:provider', 'boardSourceWebhookIp'],
-  ['/api/v1/tasks/board-sources/webhooks/:provider/:token', 'boardSourceWebhookIp'],
-  ['/api/v1/comms/agent-email/inbound', 'agentEmailInboundIp'],
+  ['/api/triggers/webhook', 'triggerWebhookIp'],
+  ['/api/triggers/:triggerId/webhook', 'triggerWebhookIp'],
+  ['/api/comms/webhooks/slack', 'commsWebhookIp'],
+  ['/api/comms/webhooks/google', 'commsWebhookIp'],
+  ['/api/comms/apple-business/events/inbound', 'commsWebhookIp'],
+  ['/api/comms/apple-business/events/delivery', 'commsWebhookIp'],
+  ['/api/comms/webhooks/meta', 'commsWebhookIp'],
+  ['/api/comms/webhooks/sms/inbound', 'commsWebhookIp'],
+  ['/api/comms/webhooks/sms/status', 'commsWebhookIp'],
+  ['/api/comms/webhooks/sms/regulatory', 'commsWebhookIp'],
+  ['/api/voice/telephone/status', 'commsWebhookIp'],
+  ['/api/voice/telephone/answer', 'commsWebhookIp'],
+  ['/api/board-sources/webhooks/:provider', 'boardSourceWebhookIp'],
+  ['/api/board-sources/webhooks/:provider/:token', 'boardSourceWebhookIp'],
+  ['/api/channel-webhooks/:token', 'channelWebhookIp'],
+  ['/api/integrations/email/inbound', 'agentEmailInboundIp'],
 ])
+
+/**
+ * Folder sync's routes (docs/standards/folder-sync.md → "Wire"). The byte
+ * routes are a GET and a PUT, so they are matched here by method and path
+ * rather than in the POST table. A download has no body to parse before its
+ * signature and an initial sync makes one per file, so it has a wider bucket
+ * than an 8 MiB upload part.
+ */
+const EXECUTOR_SYNC_PREFIX = '/api/executor-daemon/sync/'
+const EXECUTOR_SYNC_DOWNLOAD_ROUTE = 'GET /api/executor-daemon/sync/pages/:pageId/versions/:versionId/bytes'
+const EXECUTOR_SYNC_PART_ROUTE = 'PUT /api/executor-daemon/sync/uploads/:uploadId/parts/:partNumber'
 
 /**
  * Which bucket governs this request, or null when nothing does.
@@ -238,15 +317,17 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
 export const resolveGlobalRateLimitBucket = (input: {
   isPublic: boolean
   method: string
-  rateLimitBucket?: RateLimitBucketName
   routePath: string
 }): RateLimitBucketName | null => {
-  if (input.rateLimitBucket) return input.rateLimitBucket
   const method = input.method.toUpperCase()
-  if (method === 'GET' && input.routePath === '/api/v1/identity/auth/me') return 'authMeIp'
-  if (method === 'GET' && input.routePath === '/api/v1/identity/auth/landing-teams') return 'landingTeamsIp'
+  const syncRoute = `${method} ${input.routePath}`
+  if (syncRoute === EXECUTOR_SYNC_DOWNLOAD_ROUTE) return 'executorSyncDownloadIp'
+  if (syncRoute === EXECUTOR_SYNC_PART_ROUTE) return 'executorSyncBytesIp'
+  if (method === 'POST' && input.routePath.startsWith(EXECUTOR_SYNC_PREFIX)) return 'executorSyncIp'
+  if (method === 'GET' && input.routePath === '/api/auth/me') return 'authMeIp'
+  if (method === 'GET' && input.routePath === '/api/auth/landing-teams') return 'landingTeamsIp'
   // The one route that answers whether a team exists at a given address.
-  if (method === 'GET' && input.routePath === '/api/v1/identity/hosts/team') return 'hostsTeamIp'
+  if (method === 'GET' && input.routePath === '/api/hosts/team') return 'hostsTeamIp'
   if (method === 'POST') {
     const named = POST_ROUTE_BUCKETS.get(input.routePath)
     if (named) return named
@@ -254,7 +335,7 @@ export const resolveGlobalRateLimitBucket = (input: {
       return 'executorDaemonSessionIp'
     }
   }
-  if (input.routePath.startsWith('/api/v1/agents') && AGENT_WRITE_METHODS.has(method)) {
+  if (apiResourceTemplate(input.routePath).startsWith('/api/agents') && AGENT_WRITE_METHODS.has(method)) {
     return 'agentWriteIp'
   }
   return input.isPublic ? 'publicRouteIp' : null
@@ -278,9 +359,6 @@ export const createGlobalRateLimitCheck = (deps: {
   const bucket = resolveGlobalRateLimitBucket({
     isPublic: request.routeOptions?.config?.public === true,
     method: request.method,
-    ...(request.routeOptions?.config?.rateLimitBucket
-      ? { rateLimitBucket: request.routeOptions.config.rateLimitBucket }
-      : {}),
     routePath,
   })
   if (!bucket) return true

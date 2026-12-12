@@ -13,7 +13,7 @@ import {
 import {
   publishMessageNew,
   publishMessageReply,
-} from '../src/sections/messaging/services/message-delivery.js'
+} from '../src/services/message-delivery.js'
 
 /**
  * `message.new` used to be hand-assembled at six call sites. One of them typed
@@ -173,7 +173,8 @@ test('the role a publisher hands over must be a wire role, not a call-site liter
 test('no message announcement is hand-assembled in the routes that used to build one', () => {
   for (const path of [
     'src/routes/voice-call-record.ts',
-    'src/routes/executors.ts',
+    // Run on a computer and Dev's New session both announce their launch here.
+    'src/routes/executor-run-launch-announce.ts',
     'src/services/integration-handoffs.ts',
   ]) {
     const source = readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -203,7 +204,9 @@ test('the card press announces through the API scope rule, not a hand-built pair
   // — `publishMessageReply` runs the announcement through
   // `buildChannelRealtimeScopes`, which drops it. See
   // `agent-card-realtime-scope.test.ts` for the behavioural proof.
-  // The press announces from its post-commit module.
+  // The press announces from its post-commit module. A separate agent.updated
+  // invalidation may reach the organization; it carries only the agent id.
+  // Message content still goes through the channel's disclosure rule.
   const source = readFileSync(
     new URL('../src/services/agent-card-response-announce.ts', import.meta.url),
     'utf8',
@@ -212,8 +215,8 @@ test('the card press announces through the API scope rule, not a hand-built pair
   assert.match(source, /buildChannelRealtimeScopes/)
   assert.doesNotMatch(
     source,
-    /kind: 'organization'/,
-    'the route must not assemble an organization scope of its own',
+    /event: ['"]message\.reply['"]/,
+    'the route must not assemble a message reply of its own',
   )
 })
 
@@ -242,18 +245,32 @@ test('no message announcement is hand-assembled in the worker either', () => {
     )
   }
 
-  // The Google card is written and announced like the run's reply, so it goes
-  // through the executor's own announcement above rather than the builder.
-  const googleCard = readFileSync(
-    new URL('../../worker/src/run/pa-tools/google-access.ts', import.meta.url),
+  // The Google and Microsoft connect-or-grant cards are written and announced
+  // like the run's reply, so they go through the executor's own announcement
+  // above rather than the builder. Both providers post them from one module.
+  const scopeRequestCard = readFileSync(
+    new URL('../../worker/src/run/pa-tools/provider-scope-request.ts', import.meta.url),
     'utf8',
   )
-  assert.match(googleCard, /publishMessageCreated/, 'the Google card announces through the run executor')
-  assert.doesNotMatch(
-    googleCard,
-    /event: 'message\.(new|reply)'/,
-    'the Google card must not build a message announcement payload of its own',
+  assert.match(
+    scopeRequestCard,
+    /publishMessageCreated/,
+    'the Google and Microsoft cards announce through the run executor',
   )
+  assert.doesNotMatch(
+    scopeRequestCard,
+    /event: 'message\.(new|reply)'/,
+    'the Google and Microsoft cards must not build a message announcement payload of their own',
+  )
+  for (const provider of ['google-access.ts', 'microsoft-access.ts']) {
+    const source = readFileSync(new URL(`../../worker/src/run/pa-tools/${provider}`, import.meta.url), 'utf8')
+    assert.match(source, /requestProviderCapability/, `${provider} posts its card through the shared module`)
+    assert.doesNotMatch(
+      source,
+      /event: 'message\.(new|reply)'/,
+      `${provider} must not build a message announcement payload of its own`,
+    )
+  }
 })
 
 test('mailbox delivery does not announce its hidden prompt brief', () => {

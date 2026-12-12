@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Record integrated ontology and MCP evaluation receipts and stabilize ticket activity test ordering",
+  "changes": [
+    "Recorded the integrated evaluation ledger for the ontology and MCP refactor (automated DB suites, Playwright E2E journeys, X4 6/6 clean-session rediscovery, live assistant verification, and the 225-session Maxis P6 pilot).",
+    "Sorted expected project stamps in the ticket-activity-history database test so random UUID ordering never causes flaky failures (internal test fix, no visible effect)."
+  ]
+}

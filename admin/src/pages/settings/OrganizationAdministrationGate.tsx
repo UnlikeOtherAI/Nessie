@@ -1,3 +1,4 @@
+import { Skeleton } from '../../components/primitives/Skeleton'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -26,8 +27,8 @@ export const OrganizationAdministrationGate = ({
 
   if (organization.isLoading) {
     return (
-      <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={t('organization.organisation')}>
-        <p className="text-sm text-[color:var(--tx3)]">{t('organization.checkingAccess')}</p>
+      <SettingsPanel eyebrow={t('organization.organisation')} host={host} pending title={t('organization.organisation')}>
+        <Skeleton label={t('organization.checkingAccess')} variant="detail" />
       </SettingsPanel>
     )
   }

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { buildAddress, normalizeAddress, validateLocalPart } from '../src/address.js'
+import { normalizeAddress } from '../src/address.js'
+import { agentMailAddress, normalizeSenderRule, senderMatchesAnyRule, senderRuleCandidates } from '../src/agent-address.js'
 import { buildOutboundMime, parseInboundEmail, replySubject } from '../src/mime.js'
 import { resolveAgentMailReadiness } from '../src/readiness.js'
 import { bounceIsPermanent, parseSesNotification } from '../src/ses-events.js'
@@ -67,6 +68,111 @@ test('outbound MIME carries the caller-supplied Message-ID and threading headers
   // them to every other recipient.
   assert.equal(/^Bcc:/m.test(mime), false)
   assert.equal(mime.includes('blind@example.com'), false)
+})
+
+test('an HTML message goes out with its text beside it and its way to unsubscribe', async () => {
+  const mime = buildOutboundMime({
+    fromAddress: 'hello@acme.test',
+    fromName: 'Acme Coffee',
+    html: '<p>Hello <strong>there</strong> ✓</p>',
+    listUnsubscribe: {
+      mailto: 'hello@acme.test',
+      url: 'https://api.nessie.test/api/newsletter/unsubscribe/abc.def',
+    },
+    messageId: 'nl-1@acme.test',
+    replyTo: 'hello@acme.test',
+    subject: 'October news',
+    text: 'Hello there ✓',
+    to: ['petra@example.com'],
+  })
+  assert.match(mime, /^Content-Type: multipart\/alternative; boundary="/m)
+  assert.match(mime, /^Reply-To: hello@acme\.test/m)
+  assert.ok(mime.includes(
+    '\r\nList-Unsubscribe: <https://api.nessie.test/api/newsletter/unsubscribe/abc.def>, <mailto:hello@acme.test?subject=unsubscribe>\r\n',
+  ))
+  assert.match(mime, /^List-Unsubscribe-Post: List-Unsubscribe=One-Click/m)
+  // The text part comes first: a reader takes the last alternative it understands.
+  assert.ok(mime.indexOf('text/plain') < mime.indexOf('text/html'))
+  const parsed = await parseInboundEmail(mime)
+  assert.equal(parsed.textBody, 'Hello there ✓')
+  assert.match(parsed.htmlBody ?? '', /<strong>there<\/strong> ✓/)
+  assert.equal(parsed.replyToAddress, 'hello@acme.test')
+})
+
+test('an HTML message with a file keeps both bodies and the file', async () => {
+  const mime = buildOutboundMime({
+    attachments: [{ content: Buffer.from('a,b\n1,2\n'), contentType: 'text/csv', filename: 'numbers.csv' }],
+    fromAddress: 'hello@acme.test',
+    html: '<p>See the file.</p>',
+    messageId: 'nl-2@acme.test',
+    subject: 'Numbers',
+    text: 'See the file.',
+    to: ['petra@example.com'],
+  })
+  assert.match(mime, /^Content-Type: multipart\/mixed; boundary="/m)
+  const parsed = await parseInboundEmail(mime)
+  assert.equal(parsed.textBody, 'See the file.')
+  assert.match(parsed.htmlBody ?? '', /See the file\./)
+})
+
+const PNG = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex')
+
+test('inline pictures ride as multipart/related around the alternative, referenced by cid', async () => {
+  const mime = buildOutboundMime({
+    fromAddress: 'hello@acme.test',
+    html: '<p>Hi</p><img src="cid:sig-1@nessie" alt="Logo">',
+    inlineImages: [{ content: PNG, contentId: 'sig-1@nessie', contentType: 'image/png', filename: 'logo.png' }],
+    messageId: 'inline-1@acme.test', subject: 'Hi', text: 'Hi', to: ['petra@example.com'],
+  })
+  assert.match(mime, /^Content-Type: multipart\/related; type="multipart\/alternative"; boundary="/m)
+  assert.match(mime, /Content-ID: <sig-1@nessie>/)
+  assert.doesNotMatch(mime, /data:image/)
+  const parsed = await parseInboundEmail(mime)
+  assert.equal(parsed.textBody, 'Hi')
+  assert.match(parsed.htmlBody ?? '', /<p>Hi<\/p>/)
+  assert.equal(parsed.attachments.length, 1)
+  assert.equal(parsed.attachments[0]?.contentId, 'sig-1@nessie')
+  assert.equal(parsed.attachments[0]?.inline, true)
+  assert.equal(parsed.attachments[0]?.contentType, 'image/png')
+  assert.deepEqual(parsed.attachments[0]?.content, PNG)
+})
+
+test('with ordinary files, mixed holds related, which holds the alternative and the pictures', async () => {
+  const mime = buildOutboundMime({
+    attachments: [{ content: Buffer.from('a,b\n'), contentType: 'text/csv', filename: 'numbers.csv' }],
+    fromAddress: 'hello@acme.test',
+    html: '<p>See the file.</p><img src="cid:sig-1@nessie">',
+    inlineImages: [{ content: PNG, contentId: 'sig-1@nessie', contentType: 'image/png', filename: 'logo.png' }],
+    messageId: 'inline-2@acme.test', subject: 'Numbers', text: 'See the file.', to: ['petra@example.com'],
+  })
+  assert.match(mime, /^Content-Type: multipart\/mixed; boundary="/m)
+  const mixed = mime.indexOf('multipart/mixed')
+  const related = mime.indexOf('Content-Type: multipart/related')
+  const alternative = mime.indexOf('Content-Type: multipart/alternative')
+  const picture = mime.indexOf('Content-ID: <sig-1@nessie>')
+  const file = mime.indexOf('Content-Disposition: attachment')
+  assert.ok(mixed < related && related < alternative && alternative < picture && picture < file)
+  const parsed = await parseInboundEmail(mime)
+  assert.equal(parsed.textBody, 'See the file.')
+  assert.deepEqual(parsed.attachments.map((part) => [part.filename, part.inline, part.contentId]),
+    [['logo.png', true, 'sig-1@nessie'], ['numbers.csv', false, null]])
+})
+
+test('inline pictures need an HTML part and a well-formed Content-ID', () => {
+  const base = { fromAddress: 'hello@acme.test', messageId: 'inline-3@acme.test', subject: 'Hi', text: 'Hi',
+    to: ['petra@example.com'] }
+  const image = { content: PNG, contentId: 'sig-1@nessie', contentType: 'image/png', filename: 'logo.png' }
+  assert.throws(() => buildOutboundMime({ ...base, inlineImages: [image] }), /HTML part/)
+  assert.throws(() => buildOutboundMime({ ...base, html: '<p>Hi</p>',
+    inlineImages: [{ ...image, contentId: 'sig>\r\nBcc: x@evil.test' }] }), /Content-ID|line break/)
+})
+
+test('an unsubscribe address that is not a web address is refused', () => {
+  const base = { fromAddress: 'hello@acme.test', messageId: 'nl-3@acme.test', subject: 'Hi', text: 'Hi', to: ['a@example.com'] }
+  assert.throws(() => buildOutboundMime({ ...base, listUnsubscribe: { url: 'javascript:alert(1)' } }), /http\(s\)/)
+  assert.throws(() => buildOutboundMime({ ...base, listUnsubscribe: { url: 'https://x.test/a>, <mailto:evil@x.test' } }),
+    /http\(s\)/)
+  assert.throws(() => buildOutboundMime({ ...base, replyTo: 'a@example.com\r\nBcc: evil@example.com' }), /line break/)
 })
 
 test('outbound MIME refuses address and header injection before SMTP sees it', () => {
@@ -175,15 +281,24 @@ test('an unrecognised SES payload is dropped, never guessed at', () => {
   assert.equal(parseSesNotification('not json'), null)
 })
 
-test('local-part rules reject reserved, malformed and out-of-range names', () => {
-  assert.equal(validateLocalPart('research').ok, true)
-  assert.equal(validateLocalPart('Research').ok, true, 'case is normalized, not rejected')
-  assert.equal(validateLocalPart('postmaster').ok, false)
-  assert.equal(validateLocalPart('ab').ok, false)
-  assert.equal(validateLocalPart('a..b').ok, false)
-  assert.equal(validateLocalPart('-lead').ok, false)
-  assert.equal(validateLocalPart('has space').ok, false)
-  assert.equal(buildAddress('Research', 'Nessie.Works'), 'research@nessie.works')
+test('an agent address is its mailbox id under the agent subdomain', () => {
+  assert.equal(agentMailAddress('0B6F5D2E-1C3A-4E5F-8A9B-0C1D2E3F4A5B', 'Nessie.Works.'),
+    '0b6f5d2e-1c3a-4e5f-8a9b-0c1d2e3f4a5b@agent.nessie.works')
+})
+
+test('sender rules are an exact address or a whole domain and its subdomains', () => {
+  assert.equal(normalizeSenderRule(' Alerts@Sentry.io '), 'alerts@sentry.io')
+  assert.equal(normalizeSenderRule('@Sentry.io'), '@sentry.io')
+  assert.equal(normalizeSenderRule('sentry.io'), null)
+  assert.equal(normalizeSenderRule('@not a domain'), null)
+  assert.equal(normalizeSenderRule('two@@example.com'), null)
+  const rules = ['@sentry.io', 'jane@example.com']
+  assert.equal(senderMatchesAnyRule('noreply@md.sentry.io', rules), true)
+  assert.equal(senderMatchesAnyRule('alerts@sentry.io', rules), true)
+  assert.equal(senderMatchesAnyRule('alerts@evilsentry.io', rules), false)
+  assert.equal(senderMatchesAnyRule('JANE@example.com', rules), true)
+  assert.equal(senderMatchesAnyRule('john@example.com', rules), false)
+  assert.deepEqual(senderRuleCandidates('a@md.sentry.io'), ['a@md.sentry.io', '@md.sentry.io', '@sentry.io'])
 })
 
 test('address normalization extracts from a display-name header and refuses junk', () => {
@@ -221,4 +336,16 @@ test('readiness names the exact missing variables rather than degrading quietly'
   })
   assert.equal(ready.ready, true)
   assert.equal(ready.ready === true ? ready.config.domain : null, 'nessie.works')
+})
+
+
+test('configured automatic reply emits RFC loop protection and parses as non-normal mail', async () => {
+  const mime = buildOutboundMime({ fromAddress: 'support@example.test', to: ['customer@example.test'],
+    subject: 'Support', text: "Hello, I'm a good helper.", messageId: 'auto@example.test',
+    autoSubmitted: 'auto-replied' })
+  assert.match(mime, /^Auto-Submitted: auto-replied$/m)
+  assert.notEqual((await parseInboundEmail(mime)).classification, 'normal')
+  const ordinary = buildOutboundMime({ fromAddress: 'support@example.test', to: ['customer@example.test'],
+    subject: 'Support', text: 'Hello', messageId: 'person@example.test' })
+  assert.equal(/^Auto-Submitted:/m.test(ordinary), false)
 })

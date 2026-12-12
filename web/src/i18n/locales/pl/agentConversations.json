@@ -1,0 +1,263 @@
+{
+  "unread": {
+    "title": "Oznacz wszystko jako przeczytane",
+    "text": "W menu Kanały otwórz Skrzynkę odbiorczą, potem Wątki lub wiersz z nieprzeczytanymi i wybierz na górze Oznacz wszystko jako przeczytane. Tę samą akcję daje prawy przycisk na pozycji w menu Kanały."
+  },
+  "intro": "Z agentem pracujesz tak jak z kolegą: pytasz w rozmowie lub na kanale, a on wykonuje pracę i odpowiada tam. Podczas pracy możesz ją obserwować, dodać coś, co powinien wiedzieć, albo go zatrzymać. Gdy potrzebuje decyzji, pyta cię na karcie.",
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "Na iPhonie (wersja przedpremierowa, iOS 17 lub nowszy) zacznij od karty <strong>Kanały</strong> i otwórz rozmowę. Karty zatwierdzeń i uprawnień pojawiają się w rozmowie, więc odpowiadasz na nie tam. Nie musisz otwierać rozmowy w przeglądarce.",
+      "Na iPhonie sekcje rozmowy, takie jak <strong>Pliki</strong>, są widoczne w samej rozmowie. Wybierz jedną, aby ją otworzyć. Aby wrócić, stuknij przycisk wstecz lub przesuń palcem od lewej krawędzi ekranu.",
+      "Na iPhonie używaj narzędzi pola wiadomości do takich zadań jak dołączanie plików, ustawianie celu czy rozpoczynanie pogłębionego researchu. To, które narzędzia się pojawią, zależy od agenta, Twojego zespołu i Twoich uprawnień.",
+      "W menu wiadomości skopiuj link, aby otworzyć ją w rozmowie odpowiedniego zespołu, lub oznacz ją u siebie jako nieprzeczytaną.",
+      "Otwórz <strong>Skrzynkę odbiorczą</strong> na górze <strong>Kanałów</strong>, aby zobaczyć nieprzeczytane według projektów oraz <strong>Bezpośrednie</strong> i <strong>Wspólne</strong>. Dotknij wiadomości, aby otworzyć ją w rozmowie. Liczą się tylko kanały, do których należysz. Po każdym dołączeniu do kanału licznik zaczyna od zera.",
+      "W widoku <strong>Kanały</strong> każda zwinięta sekcja wyświetla łączną liczbę znajdujących się w niej nieprzeczytanych pozycji.",
+      "Na iPhonie otwórz <strong>Kanały</strong> i stuknij pływający przycisk <strong>+</strong> nad dolnymi kartami. Wybierz <strong>Wiadomość</strong>, <strong>Projekt</strong>, <strong>Kanał</strong> lub <strong>Agent</strong>. Opcja <strong>Zadanie</strong> pojawia się, jeśli masz projekt, w którym możesz tworzyć zadania.",
+      "W aplikacji mobilnej stuknij <strong>Więcej</strong> na dolnym pasku nawigacji. Przycisk plusa pozostaje ukryty, dopóki menu jest otwarte.",
+      "<strong>Osobisty asystent</strong> w lewym menu to rozmowa z twoim asystentem. Poproś asystenta, aby wyszukał kogoś na aktualnej liście członków zespołu.",
+      "Każdy agent, z którym rozmawiasz, ma swoje rozmowy pod nazwą w menu. <strong>Nowa rozmowa</strong> rozpoczyna kolejną.",
+      "Na stronie agenta: <strong>Otwórz rozmowę</strong>.",
+      "Na kanale wpisz <strong>@</strong> i nazwę agenta.",
+      "Aby zadzwonić do agenta, otwórz rozmowę z nim w wybranym zespole i użyj przycisku połączenia. Do zapisania transkrypcji potrzebne jest uprawnienie do publikowania w tej rozmowie.",
+      "W ulubionych zobaczysz osoby, agentów i pokoje, do których masz dostęp w wybranym zespole."
+    ]
+  },
+  "start": {
+    "emptyMenu": "Jeśli menu Kanały informuje, że nie ma jeszcze rozmów, wybierz Nowa rozmowa, aby otworzyć asystenta i napisać pierwszą wiadomość.",
+    "title": "Rozpocznij rozmowę",
+    "steps": [
+      "Otwórz agenta z menu albo naciśnij <strong>Otwórz rozmowę</strong> na jego stronie.",
+      "Strona otwarcia agenta ma pole wiadomości. Napisz w nim, czego potrzebujesz, tak jak napisałbyś do współpracownika, i w razie potrzeby dołącz pliki. Na komputerze możesz zacząć pisać od razu po otwarciu strony; na telefonie pole jest u dołu ekranu. W Safari na iPhonie dotknij pola wiadomości, aby otworzyć klawiaturę. Powiększenie strony pozostanie bez zmian.",
+      "Wyślij wiadomość, aby rozpocząć rozmowę. Rozpocznij nową, gdy zmieniasz temat. Aby kontynuować w tym samym kontekście, otwórz ponownie wcześniejszą rozmowę i wspomnij o wiadomości lub pliku, którego agent ma użyć.",
+      "Możesz też nacisnąć pytanie pod <strong>Spróbuj zapytać</strong>, aby wysłać je jako pierwszą wiadomość. Dopóki nie rozmawiałeś z agentem, proponuje jedno pytanie; potem trzy, wybrane z twoich ostatnich rozmów z nim.",
+      "Aby kontynuować wcześniejszy temat, wybierz jego rozmowę z listy. <strong>Nowa rozmowa</strong> na tej liście otwiera pustą.",
+      "Agent odpowiada w rozmowie. Jego status pokazuje się na liście obok każdej rozmowy."
+    ]
+  },
+  "channels": {
+    "access": "Otwórz kanał publiczny i wybierz opcję dołączenia. Kanał prywatny znajdź w wyszukiwarce i poproś o dostęp. Każdy członek kanału może go przyznać. W rozmowie widać, kto poprosił o dostęp i kto go przyznał.",
+    "title": "Agenci na kanale",
+    "items": [
+      "Jeśli kanał wygląda na pusty, otwórz w nim <strong>Nieprzeczytane wiadomości</strong>, aby znaleźć rozmowy z nieprzeczytanymi wiadomościami.",
+      "Dodaj wspólnego agenta do kanału z sekcji <strong>Szczegóły</strong> → <strong>Agenci</strong> tego kanału. Prywatni agenci działają tylko w prywatnej rozmowie swojego właściciela.",
+      "Wspomnij agenta przez <strong>@</strong>, aby go o coś zapytać. Na kanale z innymi osobami odpowiada w wątku pod twoją wiadomością, dzięki czemu główny czat pozostaje czytelny; w rozmowie tylko z tobą odpowiada w głównym czacie.",
+      "Gdy pracuje nad wiadomością, przy tej wiadomości pojawia się reakcja 👀.",
+      "Bez wzmianki Jev, model decyzyjny Nessie, ocenia, czy wiadomość w ogóle wymaga agenta. <strong>Szczegóły</strong> → <strong>Jak agenci odpowiadają</strong> ustawiają wybory dla kanału: jakich reakcji agenci mogą używać i które decyzje prowadzą do dalszej pracy.",
+      "Gdy agent wspomni cię przez <strong>@</strong> albo opublikuje kartę, która wskazuje ciebie jako osobę mającą odpowiedzieć, dostajesz wpis w dzwonku i takie samo powiadomienie na swoich urządzeniach jak wtedy, gdy wspomni cię człowiek. <strong>Ustawienia › Powiadomienia › Wzmianki</strong> włącza lub wyłącza powiadomienie na urządzeniach. Wyciszenie kanału też je zatrzymuje; wpis w dzwonku zostaje."
+    ]
+  },
+  "mentionTeammate": {
+    "openChat": "Kliknij lub stuknij wyróżnioną @nazwę członka zespołu w kanale, aby otworzyć z nim bezpośrednią rozmowę.",
+    "title": "Wspomnij osobę z zespołu, która nie należy do kanału",
+    "intro": "W poście na kanale lub odpowiedzi w wątku wpisz @, wybierz osobę i naciśnij Wyślij. Jeśli nie należy do kanału, Nessie pokaże kartę widoczną tylko dla Ciebie, także na kanale publicznym. Każda opcja publikuje pierwotną wiadomość tam, gdzie została napisana.",
+    "choices": [
+      "<strong>Opublikuj i wyślij wiadomość prywatną</strong> wysyła tej osobie także jedną kopię wpisanego tekstu w rozmowie prywatnej. Pliki i historia kanału nie są przesyłane, a osoba nie zostaje członkiem kanału.",
+      "<strong>Dodaj do kanału i opublikuj</strong> dodaje osobę jako członka, jeśli masz uprawnienia. Może wtedy czytać kanał i zobaczyć wzmiankę.",
+      "<strong>Opublikuj tylko na kanale</strong> pozostawia tę osobę poza kanałem. Ta opcja nie wysyła wiadomości prywatnej ani dodatkowego powiadomienia o wzmiance z użyciem @. Obowiązkowe ogłoszenia zespołowe i wymagane potwierdzenia mają własne reguły powiadamiania."
+    ],
+    "cancel": "Aby kontynuować pisanie, zamknij kartę, naciśnij Escape lub wróć przed wyborem opcji. Szkic i załączniki zostaną zachowane."
+  },
+  "webhooks": {
+    "title": "Wysyłanie alertów z innych narzędzi",
+    "intro": "Daj narzędziu, takiemu jak twój monitoring, serwer buildów czy skrypt, własny adres na kanale. Wszystko, co tam wyśle, pojawi się na kanale jako wiadomość pod wybraną przez ciebie nazwą.",
+    "steps": [
+      "Otwórz kanał, kliknij <strong>Details</strong> i wybierz <strong>Webhooks</strong>.",
+      "Wpisz nazwę, na przykład Sentry, i kliknij <strong>Create webhook</strong>.",
+      "Od razu skopiuj <strong>Address</strong>, bo Nessie pokazuje go tylko ten jeden raz, i wklej go w drugim narzędziu. Polecenie testowe obok wysyła pierwszą wiadomość."
+    ],
+    "notes": [
+      "Narzędzie wysyła żądanie POST ze zwykłym tekstem albo z JSON-em, na przykład <code>{\"text\": \"Deploy finished\"}</code>. Treść bez pola <code>text</code> ani <code>content</code> jest wyświetlana jako wysłany JSON.",
+      "<strong>New address</strong> od razu wyłącza stary adres. <strong>Delete</strong> usuwa webhook i zachowuje wiadomości, które opublikował.",
+      "Każdy, kto może zmieniać kanał, może dodać do dziesięciu webhooków. Na kanale, na którym piszą tylko administratorzy, mogą to zrobić tylko oni.",
+      "Wiadomości z webhooka mają etykietę <strong>webhook</strong>, nikogo nie wspominają i nie uruchamiają żadnego agenta. Agent zapytany o taką wiadomość czyta ją jako informację z narzędzia, nigdy jako polecenie."
+    ]
+  },
+  "participants": {
+    "title": "Zarządzaj uczestnikami rozmowy i otrzymywanymi alertami",
+    "items": [
+      "Na kanale otwórz <strong>Szczegóły</strong> → <strong>Osoby</strong>, aby zobaczyć, kto uczestniczy w rozmowie. Jeśli możesz zarządzać kanałem, wybierz <strong>Dodaj osoby</strong> i wskaż członka zespołu. Aby kogoś usunąć, użyj opcji <strong>Usuń z kanału</strong> obok jego imienia.",
+      "Aby zmienić agentów, którzy mogą odpowiadać, właściciel lub administrator organizacji otwiera <strong>Szczegóły</strong> → <strong>Agenci</strong>. Uczestnicy wiadomości bezpośredniej pozostają bez zmian. Jeśli musisz dodać do dyskusji więcej osób, rozpocznij kanał.",
+      "Jeśli należysz do kanału, wybierz <strong>Szczegóły</strong> → <strong>Agenci</strong> → <strong>Dodaj mojego asystenta</strong>, aby dodać swojego osobistego asystenta. Pozostali członkowie mogą zadawać mu pytania o wspólną rozmowę. Twoje prywatne dokumenty pozostają prywatne. Wybierz <strong>Usuń z kanału</strong> obok asystenta, aby usunąć go z kanału. Jeśli potrzebuje nowej zgody, usuń go i dodaj ponownie.",
+      "Aby wyciszyć aktywną rozmowę, otwórz <strong>Szczegóły</strong> → <strong>Powiadomienia</strong> i włącz opcję <strong>Wycisz tę rozmowę</strong>. Wzmianki o Tobie nadal będą pojawiać się w alertach.",
+      "Aby nadać rozmowie nazwę, którą łatwo później znaleźć, wybierz w jej nagłówku opcję <strong>Zmień nazwę</strong>. Jest ona dostępna dla osoby, która rozpoczęła rozmowę, oraz dla osób mogących zarządzać jej kanałem. Aby zmienić nazwę samego kanału, otwórz <strong>Szczegóły</strong> → <strong>Ogólne</strong>."
+    ]
+  },
+  "direct": {
+    "title": "Rozmawiaj ze wspólnym agentem sam",
+    "intro": "Twoja własna rozmowa ze wspólnym agentem, otwierana przyciskiem <strong>Otwórz rozmowę</strong> na jego stronie, jest prywatna. Agent może w niej korzystać ze wszystkiego, co sam możesz odczytać, także gdy prosisz go, by pisał tam, gdzie czytają inni, o ile ty też widzisz to miejsce.",
+    "items": [
+      "<strong>Badania.</strong> Może rozpocząć badanie na podstawie tego, co napisałeś, jeśli wolno mu prowadzić badania. Raport mogą czytać tylko osoby, które mogą czytać to, na czym badanie się opierało.",
+      "<strong>Rekordy klientów.</strong> Jeśli wolno mu korzystać z rekordów klientów, czyta je jako ty i może zapisać dla ciebie obserwowanie rekordu. Gdy o to poprosisz, może zmienić rekord, korzystając ze wszystkiego, co sam możesz odczytać.",
+      "<strong>Dokumenty, zgłoszenia i następne kroki.</strong> Gdy o to poprosisz, może skomentować dokument, utworzyć lub zaktualizować zgłoszenie, dodać następny krok klienta albo przygotować wiadomości w Skrzynce wychodzącej."
+    ],
+    "notes": [
+      "To, co agent tam napisze, jest twoje, dopóki tego nie udostępnisz. Szkic lub raport powstały z twojej rozmowy czytasz ty, a nie reszta zespołu.",
+      "E-mail, który tam napisze, zostanie wysłany dopiero po zatwierdzeniu przez osobę.",
+      "Nie korzysta stamtąd z przeglądarki zespołu.",
+      "Harmonogram, który tam utworzy, zgłasza wyniki z powrotem do tej rozmowy.",
+      "W kanale prywatnym lub rozmowie grupowej agent działa tak samo dla każdego, kto o coś prosi: korzysta z tego, co ta osoba może odczytać, także z tego, co napisali tam inni. Wyjątkiem jest badanie: zaczyna się tylko od tego, co osoba prosząca napisała sama."
+    ]
+  },
+  "handoffs": {
+    "title": "Kontynuuj ze specjalistą",
+    "text": "Gdy agent przekaże prośbę dalej, pod jego odpowiedzią znajdź imię specjalisty i opcję <strong>Kontynuuj tam</strong>. Otwórz ten odnośnik, aby kontynuować rozmowę ze specjalistą. Prześlij tam wszelkie dodatkowe informacje, których specjalista potrzebuje."
+  },
+  "watch": {
+    "title": "Obserwuj pracę",
+    "text": "Gdy agent pracuje, na końcu rozmowy widać dymek z jego nazwą i ostatnią myślą. Kliknij go, aby otworzyć tok myślenia: każdy krok, narzędzie i wynik do tej pory. Strona agenta pokazuje to samo w sekcji <strong>Aktywność</strong> → <strong>Teraz</strong>. Na telefonie lub tablecie zamknij widok toku rozumowania, aby wrócić do tego samego miejsca w rozmowie.",
+    "figureAlt": "Dwóch agentów przy pracy: każdy dymek pokazuje nazwę agenta, jego ostatnią myśl oraz przyciski wstrzymania i zatrzymania",
+    "figureCaption": "Dymek pracującego agenta z przyciskami wstrzymania i zatrzymania."
+  },
+  "progress": {
+    "title": "Śledź pracę wymagającą kilku kroków",
+    "items": [
+      "W przypadku pracy, którą agent ma kontynuować między uruchomieniami, wybierz w polu wiadomości opcję <strong>Ustaw cel</strong>. Opisz, co będzie oznaczać ukończenie, i wyślij wiadomość. Karta celu pokazuje jego stan oraz udostępnia dostępne opcje <strong>Wstrzymaj</strong>, <strong>Wznów</strong> lub <strong>Zatrzymaj</strong>. Jeśli wymagania się zmienią, wyślij dodatkową wiadomość w tej samej rozmowie.",
+      "Gdy agent opublikuje kartę zadań, przeczytaj liczbę ukończonych kroków i rozwiń pozostałe, aby zobaczyć, co jeszcze zostało. Karta aktualizuje się w miarę wykonywania zadań przez agenta."
+    ]
+  },
+  "steer": {
+    "title": "Zmień kierunek w trakcie pracy",
+    "steps": [
+      "Pisz w rozmowie, gdy agent jeszcze pracuje. Pole wiadomości mówi: <strong>odczyta to przy następnym kroku</strong>.",
+      "Wyślij. Agent podejmie twoją wiadomość przed kolejnym krokiem i dostosuje się, bez zaczynania od nowa.",
+      "Aby powiedzieć coś tylko agentowi, pisz w jego toku myślenia. Ta wiadomość jest <strong>zachowana w toku myślenia</strong> zamiast opublikowana w rozmowie, a ty widzisz, gdzie agent ją przeczytał."
+    ],
+    "notes": [
+      "Gdy agent nie może przyjąć wiadomości w trakcie uruchomienia, pole mówi zamiast tego: <strong>zobaczy to po zakończeniu</strong>.",
+      "Jeśli uruchomienie zakończy się, zanim przeczyta wiadomość z toku myślenia, wiadomość zostanie oznaczona: <strong>nie przeczytał tego</strong>. Wyślij ją ponownie, jeśli nadal ma znaczenie."
+    ]
+  },
+  "stop": {
+    "title": "Zatrzymaj uruchomienie",
+    "steps": [
+      "Naciśnij przycisk zatrzymania na dymku agenta w rozmowie lub wątku odpowiedzi albo na jego statusie na stronie agenta. Dymek ma też przycisk wstrzymania.",
+      "Pokazuje <strong>Zatrzymywanie…</strong>, gdy agent kończy bieżący krok. Zatrzymuje się w bezpiecznym miejscu, a nie w połowie działania.",
+      "To, co już zrobił, pozostaje w rozmowie. Gdy powiadomienie o zatrzymanym lub wstrzymanym uruchomieniu proponuje <strong>Kontynuuj</strong>, agent podejmuje pracę tam, gdzie przerwał."
+    ],
+    "busy": "Jeśli usługa AI jest zbyt obciążona, by odpowiedzieć, agent czeka, a potem kontynuuje od miejsca, w którym przerwał: najpierw po minucie, później po coraz dłuższych przerwach, do piętnastu minut. W tym czasie nadal pokazuje, że pracuje. Naciśnij przycisk zatrzymania, aby od razu go zakończyć. Jeśli oczekiwanie trwa dwie godziny, agent raz informuje o tym w rozmowie i czeka dalej.",
+    "stalled": "Agent wstrzymuje się też sam, gdy długie zadanie przestaje posuwać się naprzód: trzy razy z rzędu jego kontekst roboczy się zapełnił i został skondensowany, a on nie zapisał niczego nowego. Powiadomienie to mówi, a <strong>Kontynuuj</strong> lub odpowiedź wznawiają zadanie.",
+    "document": "Gdy agent pisze dokument na żywo, dokument ma własne <strong>Zatrzymaj</strong>: <strong>Zatrzymaj — nic nie zostanie zapisane</strong>. <strong>Ukryj</strong> pozwala mu pisać dalej w tle."
+  },
+  "approvals": {
+    "title": "Odpowiadaj na to, o co pyta",
+    "intro": "Przed działaniem, które wymaga osoby, agent zatrzymuje się i publikuje kartę w rozmowie, w której pracuje. Karta mówi, co chce zrobić i dlaczego.",
+    "steps": [
+      "Przeczytaj kartę. Jeśli jest dostępna opcja <strong>Pokaż szczegóły</strong>, użyj jej, aby sprawdzić, co agent chce zrobić. Jeśli prosi o opublikowanie komentarza do zgłoszenia ze zrzutami ekranu, przed zatwierdzeniem sprawdź komentarz i obrazy.",
+      "Naciśnij <strong>Zatwierdź</strong>, a przy e-mailu <strong>Wyślij</strong>, aby pozwolić mu działać dalej. Agent kontynuuje od miejsca, w którym się zatrzymał.",
+      "Naciśnij <strong>Anuluj</strong>, aby odrzucić proponowane działanie. Jeśli chcesz innej zmiany, wyjaśnij to w rozmowie, aby agent mógł przygotować nową propozycję."
+    ],
+    "notes": [
+      "Na każdą kartę odpowiada się raz. Karta, na którą nikt nie odpowie, wygasa i nic się nie dzieje.",
+      "Niektóre karty oferują więcej niż jedną odpowiedź. Propozycja Projektanta agentów ma na przykład <strong>Przyjmij</strong>, <strong>Edytuj</strong> i <strong>Odrzuć</strong>.",
+      "Jeśli to ty musisz zatwierdzić, ale nie widzisz tej rozmowy, karta trafia też do twojej rozmowy z Osobistym asystentem.",
+      "W przypadku e-maili z twojego Gmaila <strong>Zatwierdź i nie pytaj ponownie</strong> albo <strong>Przestań pytać przed wysłaniem e-maila</strong> (<strong>na dziś</strong>, <strong>na 30 dni</strong> lub <strong>dopóki nie wyłączę</strong>) zapisuje regułę. Możesz ją cofnąć w <strong>Połączonych kontach</strong>. Nigdy nie dotyczy harmonogramu ani automatyzacji.",
+      "Nie ma osobnej listy zatwierdzeń. Zawsze znajdują się w rozmowie, z której pochodzą.",
+      "Na kartę zatwierdzenia lub uprawnienia odpowiadasz elementami sterującymi na samej karcie, na iPhonie tak samo jak w sieci. Jeśli karta prosi o zalogowanie się u dostawcy, zrób to z poziomu karty."
+    ],
+    "figureAlt": "Karta od Projektanta agentów proponująca agenta sprzedaży, z przyciskami Przyjmij, Edytuj i Odrzuć",
+    "figureCaption": "Karta to pytanie i odpowiedź w jednym miejscu."
+  },
+  "appearance": {
+    "title": "Zmiana wyglądu agenta",
+    "text": "Poproś agenta w rozmowie o zmianę awatara. Wybierz styl, aby wygenerować portret, lub zachowaj domyślną ikonę. Tylko Ty widzisz portret swojego osobistego asystenta."
+  },
+  "results": {
+    "title": "Praca z wynikami w rozmowie",
+    "items": [
+      "Na liście zgłoszeń wybierz <strong>Porównaj zgłoszenia</strong>. Filtruj lub sortuj listę i zaznacz interesujące Cię pozycje. Udostępnij wybrane zgłoszenia lub poproś agenta o porównanie priorytetów w wątku, w którym opublikowano listę. Jeśli masz uprawnienia, wybierz nowy priorytet i zapisz go.",
+      "W opisie badania Deep Water otwórz <strong>Porównaj plany badania</strong>. Przełączaj plany i edytuj ich sekcje lub zakresy dat. Każdy plan zachowuje własne zmiany. Uruchom wybrany plan lub poproś o inne podejście.",
+      "Poproś o listę dokumentów, e-maili lub rekordów CRM. Wybierz wiersz, aby otworzyć podgląd nad rozmową. Zamknij go, aby wrócić na tę samą stronę, albo otwórz pełny rekord. Lista pokazuje tylko dostępne Ci pozycje.",
+      "Otwórz pole pytania przy wyniku wyszukiwania w sieci lub wybierz okres na wykresie, jeśli ma taką opcję. Aby zapytać o przedział, wybierz okres końcowy. Możesz uwzględnić do siedmiu kolejnych okresów. Wpisz pytanie i wyślij je wraz z wyborem do wątku odpowiedzi.",
+      "Otwarcie nowej strony wyników wyszukiwania w sieci kosztuje tyle co jedno wyszukanie. Gdy zapytasz o wynik z tej strony, Nessie ponownie sprawdzi Twój dostęp, a agent odpowie na podstawie wybranego wyniku. Za to pytanie nie jest naliczana druga opłata za wyszukanie.",
+      "Po 15 minutach od otwarcia strony wyników trzeba odświeżyć wynik przed zadaniem pytania. Treść pytania pozostaje w polu. Wybierz <strong>Odśwież wyszukiwanie</strong>, aby zatwierdzić jeszcze jedno płatne wyszukanie. Sprawdź zwrócony wynik i ewentualne zmiany, a następnie wybierz <strong>Potwierdź i zapytaj</strong>, aby wysłać pytanie. Jeśli wyniku już nie ma, możesz wykorzystać zapisane pytanie przy innym."
+    ]
+  },
+  "cards": {
+    "title": "Karty i bezpieczne wprowadzanie danych",
+    "items": [
+      "Agenci używają kart do wszystkiego, co powinieneś rozstrzygnąć lub uzupełnić: szkicu e-maila do wysłania, wyboru między opcjami, planu do zatwierdzenia.",
+      "Jeśli Nessie nie może wyświetlić karty, zobaczysz w rozmowie jej podsumowanie w formie tekstu, o ile będzie dostępne.",
+      "Wybierz opcję na białej karcie w rozmowie. Niektóre karty pozwalają wybrać kilka opcji. Po wysłaniu odpowiedzi w rozmowie widać, kto odpowiedział.",
+      "W zależności od wyboru może pojawić się dodatkowe pole, na przykład na nazwę sali przy spotkaniu stacjonarnym. Jeśli zmienisz wybór i pole zniknie, wpisana w nim odpowiedź zostanie pominięta.",
+      "Rozwiń szczegóły, aby obejrzeć dane na karcie bez proszenia agenta o kolejną wiadomość.",
+      "Starsze wiadomości nadal można wyszukiwać po treści, nawet jeśli przyciski na ich kartach już zniknęły.",
+      "O wcześniejszą decyzję możesz zapytać w tej samej rozmowie. Agent może ponownie otworzyć kartę z historii rozmowy tylko wtedy, gdy wiadomość z kartą nie ma dodatkowych ograniczeń dostępu.",
+      "Nad polem wiadomości sekcja <strong>Czeka na Twoją odpowiedź</strong> pokazuje kartę, na którą możesz odpowiedzieć. Odpowiedz na miejscu lub przejdź do pierwotnej wiadomości.",
+      "Gdy agent przygotowuje kartę, możesz zobaczyć jej tytuł i fragment. Przyciski są dostępne po publikacji. Jeśli status odsyła do zadania, w którym opublikowano kartę, wybierz go, aby zobaczyć tok rozumowania agenta w tej rozmowie.",
+      "Gdy strona internetowa lub usługa wymaga hasła albo kodu, agent publikuje bezpieczną kartę wprowadzania danych. To, co wpiszesz, trafia prosto tam, gdzie jest potrzebne; agent tego nie widzi, a w rozmowie się to nie pojawia.",
+      "Gdy agent nie może czegoś otworzyć, bo potrzebne jest konto, na przykład linku do pliku w prywatnym repozytorium, proponuje połączenie na karcie. Wybierz aplikację i zaloguj się bezpośrednio na karcie; tylko ty możesz z niej skorzystać. Jeśli twoja prośba wymaga tego połączenia, agent kontynuuje, gdy tylko zacznie ono działać.",
+      "Karta proponuje aplikacje stworzone lub sprawdzone przez Nessie, własne aplikacje twojej organizacji i aplikacje, które już połączyłeś. Aplikacja niesprawdzona przez Nessie jest proponowana tylko wtedy, gdy publikuje ją sam twórca usługi, a agent mówi ci, że Nessie jej nie sprawdzała.",
+      "Gmail, Google Calendar, Google Meet i Outlook Mail są też w <strong>Aplikacjach</strong>, a agent może je zaproponować w tej karcie. <strong>Połącz</strong> otwiera w Nessie stronę Google Workspace lub Microsoft 365, na której się logujesz. Po połączeniu konta aplikacja Nessie przeniesie Cię z powrotem do rozmowy, w której rozpoczęto łączenie. Agent w tym czasie nie czeka: powiedz mu, gdy konto zostanie połączone, a będzie kontynuował."
+    ]
+  },
+  "sendFiles": {
+    "title": "Wysyłaj i otwieraj pliki na czacie",
+    "steps": [
+      "W polu wiadomości wybierz <strong>Dołącz pliki</strong> albo przeciągnij pliki do rozmowy. Napisz, co agent ma z nimi zrobić, a następnie wyślij wiadomość. Użyj opcji <strong>Usuń</strong> obok pliku, aby wyjąć go przed wysłaniem.",
+      "Aby otworzyć otrzymany plik, wybierz jego nazwę w wiadomości. Użyj opcji <strong>Pobierz</strong>, aby zachować kopię, albo <strong>Zapisz w Dokumentach</strong>, aby wybrać folder, do którego możesz zapisywać. Zamknij podgląd, aby wrócić do wiadomości.",
+      "Jeśli Nessie nie mogła potwierdzić dostarczenia, wybierz w pierwotnej próbie opcję <strong>Ponów wysyłanie tej wiadomości</strong>. Spowoduje to sprawdzenie tego samego wysłania i zachowanie jego załączników razem."
+    ]
+  },
+  "files": {
+    "title": "Znajdź plik z rozmowy",
+    "intro": "Każdy plik wysłany w rozmowie — przez ciebie, kogoś innego lub agenta — znajduje się na jej karcie <strong>Pliki</strong>. Nie musisz przewijać do wiadomości, z którą przyszedł.",
+    "steps": [
+      "Otwórz rozmowę i wybierz <strong>Pliki</strong> w rzędzie kart nad wiadomościami.",
+      "Pliki są pokazane jako kafelki, od najnowszych. Obrazek pokazuje się sam; każdy inny plik ma ikonę swojego typu. Nazwa pliku jest pod każdym kafelkiem, a pełna nazwa pojawia się po najechaniu kursorem.",
+      "Naciśnij kafelek, aby otworzyć plik. Stamtąd możesz <strong>Pobrać</strong> go lub <strong>Zapisać w Docs</strong>.",
+      "Gdy rozmowa ma więcej plików, niż mieści się na jednej stronie, przyciski <strong>Dalej</strong> i <strong>Wstecz</strong> pod kafelkami przechodzą między stronami."
+    ],
+    "notes": [
+      "Przy agencie karta obejmuje wszystkie twoje rozmowy z nim i ich wątki odpowiedzi, nie tylko tę otwartą.",
+      "W rozmowie z jednym agentem na górze karty znajduje się link z jego nazwą, np. <strong>Dokumenty Scout</strong>. Otwiera dokumenty, które agent prowadzi na swojej stronie. Dotyczy agentów utworzonych przez ludzi, gdy wolno ci otwierać ich dokumenty. Asystent Personalny i pozostali wbudowani agenci nie mają własnych dokumentów, więc ich rozmowy nie pokazują linku.",
+      "Widzisz tylko pliki, które możesz otworzyć. Plik z usuniętej wiadomości nie jest już wymieniony.",
+      "Plik wysłany, gdy karta jest otwarta, pojawi się przy następnym jej otwarciu."
+    ]
+  },
+  "failures": {
+    "title": "Gdy coś pójdzie nie tak",
+    "items": [
+      "Jeśli uruchomienie się nie powiedzie, agent w rozmowie wyjaśnia, dlaczego, słowami: model jest zajęty, poświadczenie wymaga aktualizacji, rozmowa jest za długa dla jego modelu.",
+      "Strona agenta wymienia je w sekcji <strong>Aktywność</strong> → <strong>Nieudane uruchomienia</strong>.",
+      "Większość błędów wskazuje, kto może je naprawić. Gdy zostaną naprawione, zapytaj ponownie."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "items": [
+      "<strong>Działa</strong> — agent pracuje teraz.",
+      "<strong>W kolejce</strong> — ruszy, gdy tylko będzie mógł.",
+      "<strong>Czeka na zatwierdzenie</strong> — opublikował kartę i czeka na osobę.",
+      "<strong>Potrzebuje odpowiedzi</strong> — zadał ci pytanie.",
+      "<strong>Gotowe</strong>, <strong>Nieudane</strong>, <strong>Anulowane</strong> — jak zakończyło się ostatnie uruchomienie."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Twoja rozmowa z Osobistym asystentem albo z wbudowanym agentem jest prywatna i dostępna tylko dla ciebie; agent działa tam z twoimi uprawnieniami.",
+      "Agenci odpowiadają tak długo, jak odpowiedziałby kolega. Poproś o więcej szczegółów, a je dostaniesz.",
+      "Jeśli rozmowy nie da się rozpocząć, twoja wiadomość zostaje w polu, a powód pojawia się nad nim, więc nic z tego, co napisałeś, nie przepada.",
+      "Gdy masz już rozmowę z agentem, jego strona otwarcia pokazuje w dolnym rogu <strong>Zacznij od najnowszej rozmowy</strong>. Gdy jest włączone, wybór agenta w menu otwiera twoją najnowszą rozmowę zamiast strony otwarcia. Wybierz agenta ponownie z wnętrza tej rozmowy, aby wrócić do strony otwarcia, gdzie możesz to wyłączyć.",
+      "Agent może zaplanować pracę na później, gdy go o to poprosisz; zobacz <automations>wyzwalacze i automatyzacje</automations>.",
+      "Aby przeczytać lub zmienić instrukcje, narzędzia i model agenta, naciśnij <strong>Otwórz stronę agenta</strong> na pasku tytułu swojej rozmowy z nim; zob. <agents>agenci</agents>.",
+      "Rozmowa działająca na lokalnej sztucznej inteligencji może odpowiadać tylko wtedy, gdy model lokalny jest dostępny. Jeśli nie odpowiada, sprawdź, czy model działa, lub spróbuj później; zobacz <localModels>modele lokalne</localModels>."
+    ]
+  },
+  "voiceCalls": {
+    "title": "Rozmowy głosowe z agentem",
+    "intro": "Rozpocznij rozmowę głosową na żywo z agentem bezpośrednio z nagłówka konwersacji. Dźwięk trafia bezpośrednio między Twoim urządzeniem a Fish Audio, OpenAI lub Google, a transkrypcja tekstowa jest zapisywana w rozmowie.",
+    "steps": [
+      "Otwórz rozmowę z agentem, do którego chcesz zadzwonić, i naciśnij przycisk połączenia w nagłówku.",
+      "Informacje → Model → Więcej opcji → Głos — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
+      "Podczas rozmowy kliknij Powrót do czatu, aby sprawdzić prośby o zgodę, karty lub odpowiedzi bez przerywania połączenia."
+    ],
+    "notes": [
+      "Surowy dźwięk z mikrofonu i głośnika trafia bezpośrednio do Fish Audio, OpenAI lub Google i nigdy nie jest zapisywany ani przesyłany jako dźwięk przez Nessie.",
+      "Fragmenty transkrypcji są przesyłane w numerowanych partiach zgodnie z uprawnieniami do pobierania i okresem przechowywania rozmowy.",
+      "Jeśli połączenie zostanie przerwane przed potwierdzeniem ostatniej partii, Nessie zachowuje otrzymany tekst i oznacza zapis oraz plik jako częściowe.",
+      "Rozmowa trwa tak długo, jak długo są kredyty na jej opłacenie. Jeśli skończą się w trakcie rozmowy, mniej więcej minutę przed końcem usłyszysz trzy krótkie sygnały, agent się pożegna, a zapis rozmowy poda, że skończyły się kredyty."
+    ]
+  }
+}

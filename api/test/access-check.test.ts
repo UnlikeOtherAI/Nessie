@@ -116,7 +116,16 @@ runDatabaseTest('a Google account: what Google allows, the agent’s own tools, 
   const google = `comms:${h.ids.comms}`
   const without = result(await check(h, google, h.ids.agentShared))
   assert.equal(without.steps.find((step) => step.id === 'provider')?.outcome, 'pass')
-  assert.equal(firstFailure(without)?.reason.code, 'google_tools_off')
+  assert.equal(firstFailure(without)?.reason.code, 'no_access_row')
+
+  const grant = await h.app.inject({
+    method: 'PUT',
+    payload: { allowed: true },
+    url: `/api/v1/identity/accounts/${google}/agents/${h.ids.agentShared}`,
+  })
+  assert.equal(grant.statusCode, 200, grant.body)
+  const granted = result(await check(h, google, h.ids.agentShared))
+  assert.equal(firstFailure(granted)?.reason.code, 'google_tools_off')
 
   await prisma.agent.update({
     data: { toolPolicy: { gmail_search: true, mailbox_read: true } },
@@ -156,6 +165,19 @@ runDatabaseTest('an AI plan runs the agents its owner pinned to it, whoever asks
     href: `/admin/agents/${h.ids.agentShared}`,
     label: 'Choose this plan for Scout',
   })
+  const shared = await prisma.agent.update({ where: { id: h.ids.agentShared }, data: {
+    ownerUserId: h.ids.users.other, provider: 'subscription/kimi', model: 'kimi-for-coding',
+    modelSubscriptionId: h.ids.plan,
+  } })
+  await prisma.agentBinding.create({ data: { agentId: shared.id, channelId: h.ids.channel } })
+  await prisma.modelSubscriptionAgentGrant.create({ data: {
+    organizationId: h.ids.organizationId, agentId: shared.id, subscriptionId: h.ids.plan,
+    supplierUserId: h.ids.users.member, provider: shared.provider!, model: shared.model!,
+    version: shared.modelFundingVersion,
+  } })
+  assert.equal(result(await check(h, plan, shared.id, 'unattended')).verdict, 'allowed',
+    'Funding authority follows the supplier grant, rather than agent ownership')
+
 })
 
 runDatabaseTest('what the viewer cannot see is not found, and an account no agent uses has nothing to check', async (t) => {

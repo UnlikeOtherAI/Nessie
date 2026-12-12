@@ -1,0 +1,10 @@
+{
+  "component": "ChannelPanelLayout",
+  "variants": [
+    "rows",
+    "picker",
+    "action",
+    "tile",
+    "metric"
+  ]
+}

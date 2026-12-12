@@ -31,7 +31,7 @@ export const seedDesignerFixture = async (prisma, seedScope) => {
     organizationId: scope.organizationId,
     userId: scope.userId,
   })
-  const { ensureBuiltinToolsRegistered } = await import('../../../api/src/sections/integrations/public.ts')
+  const { ensureBuiltinToolsRegistered } = await import('../../../api/src/services/tools.ts')
   await ensureBuiltinToolsRegistered(prisma, scope.organizationId)
   const browserTool = await prisma.toolRegistryEntry.findFirstOrThrow({
     where: { organizationId: scope.organizationId, toolId: 'browser_open' },
@@ -58,7 +58,7 @@ export const seedDesignerFixture = async (prisma, seedScope) => {
     provider: 'kimi', providerAccountId: randomUUID(),
   } })
   const { ensurePersonalAssistantBootstrap } =
-    await import('../../../api/src/sections/agents/public.ts')
+    await import('../../../api/src/services/personal-assistant.ts')
   const assistant = await ensurePersonalAssistantBootstrap(prisma, {
     organizationId: scope.organizationId, userId: scope.userId,
   })

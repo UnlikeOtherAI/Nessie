@@ -1,0 +1,72 @@
+[
+  {
+    "width": 1280,
+    "consumer": "new-agent",
+    "popupPreservesDraft": true,
+    "popupUrl": "http://127.0.0.1:5477/settings/accounts?tab=ai",
+    "sameTab": "guard requires discard to leave"
+  },
+  {
+    "width": 1280,
+    "consumer": "new-agent-levels",
+    "popupPreservesDraft": true,
+    "popupUrl": "http://127.0.0.1:5477/settings/accounts?tab=ai",
+    "sameTab": "guard requires discard to leave"
+  },
+  {
+    "width": 1280,
+    "consumer": "new-agent-fallback",
+    "popupPreservesDraft": true,
+    "popupUrl": "http://127.0.0.1:5477/settings/accounts?tab=ai",
+    "sameTab": "guard requires discard to leave"
+  },
+  {
+    "width": 1280,
+    "consumer": "install",
+    "popupPreservesDraft": true,
+    "popupUrl": "http://127.0.0.1:5477/settings/accounts?tab=ai",
+    "sameTab": "retained viewport keeps the original modal and local draft"
+  },
+  {
+    "width": 1280,
+    "consumer": "install-listing",
+    "popupPreservesDraft": true,
+    "popupUrl": "http://127.0.0.1:5477/settings/accounts?tab=ai",
+    "sameTab": "retained viewport keeps the original modal and local draft"
+  },
+  {
+    "width": 390,
+    "consumer": "new-agent",
+    "popupPreservesDraft": true,
+    "popupUrl": "http://127.0.0.1:5477/settings/accounts?tab=ai",
+    "sameTab": "guard requires discard to leave"
+  },
+  {
+    "width": 390,
+    "consumer": "new-agent-levels",
+    "popupPreservesDraft": true,
+    "popupUrl": "http://127.0.0.1:5477/settings/accounts?tab=ai",
+    "sameTab": "guard requires discard to leave"
+  },
+  {
+    "width": 390,
+    "consumer": "new-agent-fallback",
+    "popupPreservesDraft": true,
+    "popupUrl": "http://127.0.0.1:5477/settings/accounts?tab=ai",
+    "sameTab": "guard requires discard to leave"
+  },
+  {
+    "width": 390,
+    "consumer": "install",
+    "popupPreservesDraft": true,
+    "popupUrl": "http://127.0.0.1:5477/settings/accounts?tab=ai",
+    "sameTab": "retained viewport keeps the original modal and local draft"
+  },
+  {
+    "width": 390,
+    "consumer": "install-listing",
+    "popupPreservesDraft": true,
+    "popupUrl": "http://127.0.0.1:5477/settings/accounts?tab=ai",
+    "sameTab": "retained viewport keeps the original modal and local draft"
+  }
+]

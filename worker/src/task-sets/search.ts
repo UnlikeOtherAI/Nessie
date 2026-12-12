@@ -1,3 +1,4 @@
+import { createWorkerHumanAuthority } from '../run/human-authority.js'
 import { bindPinnedExecutorLocalApps } from '@nessie/executor-manage'
 import type { ToolSchemaDescriptor } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, ExecutorMcpToolCatalogSchema, TaskSetProcessorSchema } from '@nessie/schemas'
@@ -40,6 +41,8 @@ export const taskSetSearchDescriptors = (listingOutput: string): ToolSchemaDescr
 export const buildTaskSetSearchTools = async (
   deps: ExecutionDependencies, claim: TaskSetClaim, context: RunContext,
 ): Promise<TaskSetSearchTools> => {
+  const actorContext = AuthorizedActionContextSchema.parse(claim.set.launchOrigin)
+  await createWorkerHumanAuthority(deps, actorContext)()
   const processor = TaskSetProcessorSchema.parse(claim.set.processor)
   if (processor.provider !== 'local/ollama' || !processor.localInferenceBindingId) {
     throw new TaskSetBlocked('processor_search_unsupported')
@@ -51,7 +54,7 @@ export const buildTaskSetSearchTools = async (
   if (!host?.executorId) throw new TaskSetBlocked('processor_search_setup_required')
   // The same pinned binder a conversation lease carries through.
   const pinned = await bindPinnedExecutorLocalApps(deps.prisma, {
-    actorContext: AuthorizedActionContextSchema.parse(claim.set.launchOrigin),
+    actorContext,
     actorUserId: claim.set.ownerUserId, agentId: context.agent.id,
     executorId: host.executorId, runId: claim.attempt.runId,
   })
@@ -63,6 +66,7 @@ export const buildTaskSetSearchTools = async (
     where: { id: context.agent.id }, select: { toolPolicy: true },
   })
   const toolset = await buildExecutorToolset(deps.prisma, {
+    actorContext,
     agentId: context.agent.id, agentToolPolicy: agent.toolPolicy as Record<string, boolean> | null,
     encryptionSecret: deps.executorCommandEncryptionSecret,
     // Not a person's launch in a conversation: the set binds its own

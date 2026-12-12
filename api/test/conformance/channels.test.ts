@@ -1,18 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { FastifyInstance } from 'fastify'
-
-import type { RouteDeps } from '../../src/routes/types.js'
-import { registerChannelRoutes } from '../../src/sections/messaging/routes/channels.js'
+import { registerChannelRoutes } from '../../src/routes/channels.js'
 import { IDS, foreignOwner, makeApp, seedTenants } from './harness.js'
 import { TenantStore } from './tenant-store.js'
-
-const mountChannelRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  void app.register(async (scoped) => {
-    registerChannelRoutes(scoped, deps)
-  }, { prefix: '/api/v1/messaging' })
-}
 
 const seedChannel = (store: TenantStore) => {
   seedTenants(store)
@@ -36,10 +27,10 @@ const seedChannel = (store: TenantStore) => {
   ])
 }
 
-test('GET /api/channels never returns another org\'s channels', async () => {
+test('GET /api/v1/messaging/channels never returns another org\'s channels', async () => {
   const store = new TenantStore()
   seedChannel(store)
-  const app = makeApp(mountChannelRoutes, store, foreignOwner())
+  const app = makeApp(registerChannelRoutes, store, foreignOwner())
 
   const res = await app.inject({ method: 'GET', url: '/api/v1/messaging/channels' })
   assert.equal(res.statusCode, 200)
@@ -48,10 +39,10 @@ test('GET /api/channels never returns another org\'s channels', async () => {
   await app.close()
 })
 
-test('PATCH /api/channels/:id rejects updating another org\'s channel', async () => {
+test('PATCH /api/v1/messaging/channels/:id rejects updating another org\'s channel', async () => {
   const store = new TenantStore()
   const rows = seedChannel(store)
-  const app = makeApp(mountChannelRoutes, store, foreignOwner())
+  const app = makeApp(registerChannelRoutes, store, foreignOwner())
 
   const res = await app.inject({
     method: 'PATCH',
@@ -64,10 +55,10 @@ test('PATCH /api/channels/:id rejects updating another org\'s channel', async ()
   await app.close()
 })
 
-test('POST /api/channels/:id/archive rejects archiving another org\'s channel', async () => {
+test('POST /api/v1/messaging/channels/:id/archive rejects archiving another org\'s channel', async () => {
   const store = new TenantStore()
   const rows = seedChannel(store)
-  const app = makeApp(mountChannelRoutes, store, foreignOwner())
+  const app = makeApp(registerChannelRoutes, store, foreignOwner())
 
   const res = await app.inject({ method: 'POST', url: `/api/v1/messaging/channels/${IDS.channelA}/archive` })
   assert.equal(res.statusCode, 403)

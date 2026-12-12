@@ -9,6 +9,7 @@ import * as ReactNamespace from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
+import { OverlayOwnerProvider } from '../src/components/overlays/overlay-owner.js'
 import { SHEET_SIZE_STYLE, Sheet } from '../src/components/overlays/Sheet.js'
 import { resolveSheetSwipeOutcome, sheetEdgeTravel } from '../src/components/overlays/sheet-swipe.js'
 import { PHONE_BACK_SWIPE_COMMIT_RATIO } from '../src/navigation/phone-navigation-gesture.js'
@@ -65,6 +66,14 @@ test('the scrim sits in the sheet layer of the one scale, over var(--scrim)', ()
   assert.match(html, /background:var\(--scrim\)/)
   // No literal stacking value survives the conversion.
   assert.doesNotMatch(html, /z-index:\d/)
+})
+
+test('a modal-owned phone sheet renders above its dialog', () => {
+  const html = renderToStaticMarkup(createElement(OverlayOwnerProvider, { value: 'modal' },
+    createElement(Sheet, { children: 'Upload choices', onClose: () => undefined,
+      open: true, side: 'bottom', title: 'Attach' })))
+  assert.match(html, /z-index:var\(--layer-modal-popover, 75\)/)
+  assert.doesNotMatch(html, /--layer-sheet/)
 })
 
 test('each side anchors to its own edge', () => {

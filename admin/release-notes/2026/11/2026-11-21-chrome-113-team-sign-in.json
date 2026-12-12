@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Team sign-in works again on Chrome 113",
+  "changes": [
+    "Signing in from a team page now opens the identity provider and returns you to the team page you requested."
+  ],
+  "pullRequest": 1835
+}

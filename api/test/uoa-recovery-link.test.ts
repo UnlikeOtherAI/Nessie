@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { claimUoaRecoveryAccountLink } from '../src/sections/identity/services/uoa-recovery-link.js'
+import { claimUoaRecoveryAccountLink } from '../src/services/uoa-recovery-link.js'
 
 test('recovery link metadata persists directory entries only', async () => {
   let created: { data: { metadata?: unknown } } | undefined

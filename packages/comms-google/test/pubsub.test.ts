@@ -17,13 +17,37 @@ const pushEnvelope = (inner: unknown): unknown => ({
 test('decodes a Gmail Pub/Sub push into { emailAddress, historyId }', () => {
   const request = {
     headers: {},
-    body: pushEnvelope({ emailAddress: 'me@example.com', historyId: 987654 }),
+    body: pushEnvelope({ emailAddress: 'me@example.com', historyId: '987654' }),
   }
   const decoded = decodePubSubNotification(request)
   assert.equal(decoded.emailAddress, 'me@example.com')
   assert.equal(decoded.historyId, '987654')
   assert.equal(decoded.messageId, 'PUBSUB_1')
   assert.equal(decoded.subscription, 'projects/p/subscriptions/s')
+})
+
+test('decodes the numeric history ID observed in real Gmail push deliveries', () => {
+  const decoded = decodePubSubNotification({
+    headers: {}, body: pushEnvelope({ emailAddress: 'me@example.com', historyId: 987654 }),
+  })
+  assert.equal(decoded.historyId, '987654')
+  assert.equal(decoded.messageId, 'PUBSUB_1')
+})
+
+test('preserves uint64 string history IDs without numeric rounding', () => {
+  const historyId = '18446744073709551615'
+  const decoded = decodePubSubNotification({
+    headers: {}, body: pushEnvelope({ emailAddress: 'me@example.com', historyId }),
+  })
+  assert.equal(decoded.historyId, historyId)
+})
+
+test('rejects inexact, fractional and malformed history IDs', () => {
+  for (const historyId of [Number.MAX_SAFE_INTEGER + 1, 1.5, -1, null, true, {}, '1e3', '']) {
+    assert.throws(() => decodePubSubNotification({
+      headers: {}, body: pushEnvelope({ emailAddress: 'me@example.com', historyId }),
+    }), GmailPubSubDecodeError)
+  }
 })
 
 test('rejects an envelope without message.data', () => {

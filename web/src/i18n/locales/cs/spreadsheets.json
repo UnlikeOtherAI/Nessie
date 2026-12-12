@@ -1,0 +1,97 @@
+{
+  "intro": "Spreadsheety v Nessie žijí v Dokumentech vedle všeho ostatního, co váš tým píše. Více lidí a agentů může najednou pracovat ve stejném spreadsheetu, každá změna je živá a verze se ukládají za vás, takže chyba nikdy není konečná.",
+  "sections": {
+    "find": {
+      "title": "Kde ji najdete",
+      "items": [
+        "Otevřete <strong>Dokumenty</strong> v levém panelu, přejděte do složky a otevřete spreadsheet. Spreadsheety mají ikonu mřížky.",
+        "V projektu otevřete <strong>Dokumenty</strong> v nabídce projektu.",
+        "Lišta dole v otevřeném spreadsheetu obsahuje jeho akce: řazení, filtr, hledání, <strong>Uložit verzi</strong>, <strong>Historie</strong>, <strong>Export</strong> a <strong>Celá obrazovka</strong>."
+      ]
+    },
+    "create": {
+      "title": "Vytvořte spreadsheet",
+      "steps": [
+        "Otevřete složku, kam má patřit.",
+        "Stiskněte <strong>Nové</strong> → <strong>Spreadsheet</strong>.",
+        "Napište <strong>Název</strong> a stiskněte <strong>Vytvořit</strong>. Otevře se prázdná mřížka."
+      ]
+    },
+    "import": {
+      "title": "Přineste soubor Excel nebo CSV",
+      "steps": [
+        "Otevřete složku a zvolte <strong>Nové</strong> → <strong>Nahrát…</strong>, nebo přetáhněte soubor do složky.",
+        "Zvolte soubor .xlsx, .csv nebo .tsv. Stane se spreadsheetem, který tu můžete upravovat.",
+        "Až import skončí, přečtěte si poznámku: <strong>Importováno bez ztráty dat.</strong>, nebo seznam všeho, co tato verze nedokáže přenést."
+      ],
+      "after": [
+        "Staré soubory .xls importovat nelze. Otevřete je v Excelu, uložte je jako .xlsx a nahrajte tento soubor.",
+        "Chcete-li tabulku použít jako seznam s typovanými sloupci, zvolte <strong>Vytvořit z toho tabulku</strong>. Pomocí <tables>Importovat do Tabulek</tables> vytvořte samostatnou kopii naposledy uložené verze."
+      ]
+    },
+    "edit": {
+      "title": "Práce v mřížce",
+      "items": [
+        "<strong>Vzorce a formátování.</strong> Vzorce, číselné formáty, písma, barvy, ohraničení, zmrazené řádky a sloupce i více listů v jednom spreadsheetu fungují. <strong>Formát</strong> zobrazí nebo skryje lištu formátování.",
+        "<strong>Řazení.</strong> Vyberte oblast a stiskněte <strong>Řadit…</strong>. Řaďte podle jednoho nebo více sloupců a zaškrtněte <strong>Data mají řádek záhlaví</strong>, aby nadpisy zůstaly nahoře.",
+        "<strong>Filtr.</strong> <strong>Filtr</strong> přidá filtr ke každému sloupci. Filtrujte podle hodnot, které zaškrtnete, nebo podle podmínky, například <strong>Větší než</strong> nebo <strong>Text obsahuje</strong>. Pruh nad mřížkou vypisuje použité filtry; <strong>Zrušit vše</strong> je odstraní.",
+        "<strong>Najít &amp; nahradit.</strong> Hledejte v tomto listu, ve všech listech nebo v oblasti, s volbami pro shodu velikosti písmen, celých buněk, hledání uvnitř vzorců nebo použití regulárních výrazů.",
+        "<strong>Celá obrazovka.</strong> Vyplní okno mřížkou."
+      ]
+    },
+    "together": {
+      "title": "Práce na tom společně",
+      "text": [
+        "Všichni, kdo mají tabulku otevřenou, vidí navzájem své změny průběžně a nahoře vidí, kdo v ní je. Pokud připojení vypadne, můžete dál psát. Nessie odešle změny ve frontě, až budete znovu online.",
+        "Pokud někdo během čekání na úpravu přesune nebo smaže řádky, Nessie se ji pokusí použít na správném místě. Pokud oznámí, že úpravu nelze použít znovu, před opakováním zkontrolujte dotčené řádky."
+      ]
+    },
+    "versions": {
+      "title": "Verze a návrat zpět",
+      "text": [
+        "Spreadsheet nemá koncept ani Zveřejnit: co napíšete, se uloží hned. Verze jsou vaše záchranná síť."
+      ],
+      "items": [
+        "<strong>Uložit verzi</strong> uloží pojmenovanou verzi, ke které se můžete vrátit.",
+        "Nessie také sama vytvoří verzi před každou destruktivní akcí, například smazáním řádků, po několika tichých minutách a po každých 200 úpravách. Upozornění pojmenuje, co se stalo a kdo to udělal, a vedle něj je <strong>Obnovit</strong>.",
+        "<strong>Historie</strong> vypisuje verze. Kteroukoli z nich můžete stáhnout jako .xlsx, nebo ji obnovit; aktuální stav se nejdřív uloží jako verze, takže obnovení nikdy nic neztratí."
+      ]
+    },
+    "export": {
+      "title": "Stáhněte ji",
+      "steps": [
+        "Stiskněte <strong>Export</strong>.",
+        "Zvolte <strong>Sešit Excel (.xlsx) — všechny listy</strong>, nebo <strong>CSV (.csv) — jeden list, hodnoty tak, jak jsou zobrazeny</strong>, a list.",
+        "Stiskněte <strong>Stáhnout</strong>."
+      ],
+      "after": [
+        "V excelovém sešitu zůstanou řádky skryté filtrem skryté. Sešit si pravidla filtru neponechá.",
+        "V nainstalované telefonní aplikaci postupujte podle <downloads>stejných kroků uložení jako u ostatních stažení z Dokumentů</downloads>."
+      ]
+    },
+    "agents": {
+      "title": "Agenti ve spreadsheetech",
+      "text": [
+        "Požádejte agenta v konverzaci, aby vyplnil, uklidil nebo zkontroloval spreadsheet. Pracuje ve stejném živém spreadsheetu, který máte otevřený, takže sledujete, jak se buňky mění. Úpravy agenta se nedrží ke schválení: právě automatické verze vám umožňují je vrátit, a upozornění říká, který agent co udělal."
+      ]
+    },
+    "good": {
+      "title": "Dobré vědět",
+      "items": [
+        "Sloučené buňky z importovaného souboru zůstávají v souboru, ale nezobrazují se jako sloučené. Ověřování dat, komentáře buněk, grafy, obrázky a kontingenční tabulky zatím nejsou podporovány.",
+        "Spreadsheet se řídí přístupem složky, ve které je, stejně jako kterýkoli jiný dokument. Viz <documents>Kdo co vidí</documents>.",
+        "Změna spreadsheetu neprobudí agenta, který složku hlídá kvůli změnám."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Spreadsheet s filtrem na sloupci Vlastník, upozorněním na automatickou verzi, lištou formátování a lištou akcí.",
+      "caption": "Filtr v provozu a upozornění na verzi, kterou Nessie uložila předtím, než agent smazal řádky."
+    },
+    "phone": {
+      "alt": "Stejný spreadsheet v telefonu.",
+      "caption": "Spreadsheety fungují i v telefonech."
+    }
+  }
+}

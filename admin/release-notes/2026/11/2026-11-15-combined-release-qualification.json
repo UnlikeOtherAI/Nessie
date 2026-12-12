@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep website chat visibility consistent",
+  "changes": [
+    "Website chats stay hidden on excluded screen sizes when the website changes language, while keeping the visitor's draft for when the chat is shown again."
+  ]
+}

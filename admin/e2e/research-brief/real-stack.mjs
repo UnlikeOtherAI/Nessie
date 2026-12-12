@@ -262,7 +262,7 @@ const signInColleague = async (ownerToken) => {
     method: 'POST',
     token: ownerToken,
   })
-  const session = await call('/api/v1/identity/auth/session', {
+  const session = await call('/api/auth/session', {
     body: { email: colleague.email, password: colleague.password },
     method: 'POST',
   })
@@ -285,7 +285,7 @@ const main = async () => {
   try {
     admin = await startAdmin({ reuseExisting: false })
     const seed = await seedTeam(api)
-    const me = await call('/api/v1/identity/auth/me', { token: seed.token })
+    const me = await call('/api/auth/me', { token: seed.token })
     const channel = seed.channels[0]
     Object.assign(written, { organizationId: me.context.organizationId, teamId: seed.team.id })
     const ids = {

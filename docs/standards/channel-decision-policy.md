@@ -2,7 +2,12 @@
 
 A room's Details owns the policy, in its **How agents respond** section
 (`/channels/:channelId/info?section=responses`), which the channel header's
-gear opens; saving it sends the policy alone. The Personal Assistant reads it through `channel_list` with `channelId` and edits
+gear opens. It saves as it changes, always the whole policy and nothing of
+the room: the switch and an added or removed reaction or decision at once, the
+words and the confidence when typing rests or the person moves on. A policy
+that does not validate yet is held, its rule shown by the field, and sent once
+it holds. The update carries no revision, so the section notices a policy
+somebody else saved, takes it, and says so on its one save line. The Personal Assistant reads it through `channel_list` with `channelId` and edits
 the same policy through `channel_update`. Both writes call
 `@nessie/team-admin` `updateChannel`, as does `PATCH /api/v1/messaging/channels/:channelId`.
 
@@ -25,6 +30,10 @@ reuses the installation's Ledger URL, credential, signed identity and usage
 sink. Installations using a direct provider endpoint must configure Ledger
 before enabling the policy. The classifier remains separate from the agent's
 generative model and the utility model used by other subsystems.
+
+A workflow's classifier step reaches the same model by the same path and also
+asks its yes/no and score questions; that step is specified in
+[workflow-classifier.md](workflow-classifier.md).
 
 Jev also judges every human turn in a one-on-one room — one person and one
 agent — with no policy at all: whether the agent writes a reply, does the work
@@ -115,6 +124,13 @@ target agent is already running and the message must wait.
 Configured work has a distinct hidden system kickoff, keyed by the original
 message, agent and optional PA principal. Its snapshot includes only that
 target's policy work and carries the original message's disclosure provenance.
+An independent kickoff records one internal `channel.policy` Trigger occurrence
+in the same transaction that queues or pends the work. It keeps the original
+speaker, the saved policy authorizer and the addressed agent binding distinct.
+Queue admission and worker execution check the occurrence against the saved
+authorizer, channel, team and binding. Redelivery reuses the occurrence. A queued
+follow-up stops before inference when its authorizer loses access to its saved
+sources.
 Its canonical message basis and private-source rows are written in that same
 transaction, so every reader retains the provenance independently of the snapshot.
 The source's current restrictions are unioned with the classification snapshot:

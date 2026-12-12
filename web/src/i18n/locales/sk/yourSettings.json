@@ -1,0 +1,178 @@
+{
+  "intro": "Otvorte Vaše nastavenia a zmeňte profil, usporiadajte aplikáciu a vyberte, ako vás Nessie upozorňuje.",
+  "sections": {
+    "where": {
+      "title": "Kde to nájdete",
+      "text": [
+        "Otvorte ponuku účtu → <strong>Vaše nastavenia</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — ako vás vidia ostatní.",
+        "<strong>Pripojené účty</strong> → <strong>E-mail</strong> — vaše poštové a kalendárové účty a to, čo z vášho kalendára vidí tím.",
+        "<strong>Vzhľad</strong> — farby, navigácia, veľkosť textu a ďalšie nastavenia zobrazenia.",
+        "<strong>Upozornenia</strong> — ktoré upozornenia sa doručia a kedy.",
+        "<strong>Zabezpečenie</strong> → <strong>Prístupové kľúče</strong> — kľúče a prihlasovacie údaje uložené pre integrácie."
+      ]
+    },
+    "appearance": {
+      "title": "Zmeňte vzhľad Nessie",
+      "items": [
+        "Otvorte <strong>Vaše nastavenia</strong> → <strong>Vzhľad</strong> → <strong>Farby</strong> a vyberte <strong>Tému</strong> svojho účtu.",
+        "V časti <strong>Štýly</strong> vyberte <strong>Veľkosť textu</strong> alebo <strong>Štýl navigácie</strong>. <strong>Klasický</strong> zobrazuje konverzácie agenta vedľa chatu. <strong>Strom</strong> ich zobrazuje pod agentom v ľavej ponuke a otvára dokumenty ako strom.",
+        "Ak to aplikácia podporuje, zmeňte v časti <strong>Štýly</strong> <strong>Ikonu aplikácie</strong>."
+      ],
+      "after": [
+        "<strong>Portréty agentov</strong> zobrazujú nastavenia portrétov tímu. Vlastníci a správcovia organizácie ich môžu zmeniť pre tím."
+      ]
+    },
+    "navigation": {
+      "title": "Zmeňte poradie navigácie a pridajte skratky projektov",
+      "steps": [
+        "Otvorte <strong>Vaše nastavenia</strong> → <strong>Vzhľad</strong> → <strong>Sekcie</strong>.",
+        "Presuňte sekciu myšou alebo použite ovládacie prvky na presun nahor a nadol.",
+        "Stlačte <strong>Pridať projekt</strong>, vyberte projekt a stlačte <strong>Pridať skratku</strong> a pridajte ho do navigácie. Keď skratku už nepotrebujete, použite ovládací prvok odstránenia vedľa nej."
+      ],
+      "after": [
+        "Každý člen pracovného tímu môže z hlavnej ponuky otvoriť sekcie <strong>Finance</strong> a <strong>Dev</strong>.",
+        "Vaše poradie a skratky sa uložia pre tento tím a nasledujú vás medzi zariadeniami."
+      ]
+    },
+    "notifications": {
+      "title": "Vyberte, ktoré upozornenia sa k vám dostanú",
+      "text": [
+        "Otvorte <strong>Vaše nastavenia</strong> → <strong>Upozornenia</strong>. Rovnaké ovládacie prvky sú aj v časti <strong>Profil</strong>. Zmeny sa ukladajú priebežne."
+      ],
+      "items": [
+        "V časti <strong>Push</strong> použite <strong>Push zapnuté</strong> na ovládanie doručovania. V časti <strong>Upozorniť ma na</strong> vyberte požadované druhy, napríklad <strong>Správy kanála</strong> alebo <strong>Zmienky</strong>. Vypnutím <strong>Zobrazovať text správy</strong> odstránite text správ z push upozornení. V upozorneniach na priame správy sa názov konverzácie zobrazí len vtedy, ak sa líši od mena odosielateľa.",
+        "Keď je zapnuté zobrazovanie textu správ, upozornenia na odpovede dlhšie ako 20 slov môžu zobraziť jednoriadkové zhrnutie od agenta. Pri kratších odpovediach sa zobrazí text správy.",
+        "Zapnite <strong>Tiché hodiny</strong> a vyberte <strong>Začiatok</strong>, <strong>Koniec</strong> a <strong>Časové pásmo</strong> na stíšenie doručovania podľa plánu.",
+        "Ak chcete pozastaviť upozornenia na všetkých zariadeniach Nessie, použite <strong>Režim sústredenia</strong> → <strong>Pozastaviť rozptýlenia</strong>. Pozastaví push upozornenia, odznaky aplikácie a zvýraznenie neprečítaných položiek, kým ho nevypnete.",
+        "V podporovanom prehliadači zapnite <strong>Upozornenia prehliadača</strong> a povoľte upozornenia, keď sa prehliadač opýta. Ak ste ich predtým zablokovali, zmeňte povolenie v nastaveniach prehliadača."
+      ]
+    },
+    "muteConversation": {
+      "title": "Stlmte alebo zrušte stlmenie konverzácie",
+      "steps": [
+        "Otvorte konverzáciu a prejdite do <strong>Podrobnosti</strong> → <strong>Upozornenia</strong>.",
+        "Zapnite <strong>Stlmiť túto konverzáciu</strong>.",
+        "Ak to chcete zrušiť, vráťte sa do nastavení konverzácie alebo otvorte <strong>Vaše nastavenia</strong> → <strong>Upozornenia</strong> → <strong>Stlmené konverzácie</strong> a pri nej stlačte <strong>Zrušiť stlmenie</strong>."
+      ]
+    },
+    "appear": {
+      "title": "Ako vás vidia ostatní",
+      "text": [
+        "V časti <strong>Profil</strong> → <strong>Ako vás vidia ostatní</strong> si pre túto organizáciu vyberiete dve veci:"
+      ],
+      "items": [
+        "<strong>Vaša farba</strong> — zastupuje vás všade, kde je tím zobrazený vedľa seba, napríklad v kalendári tímu. Uloží sa po kliknutí.",
+        "<strong>Ako vás oslovujú agenti</strong> — meno alebo oslovenie, napríklad Tom alebo pani Carterová, na jednom riadku s najviac 60 znakmi. Kliknite na <strong>Uložiť</strong>. Používa ho každý agent, ktorý pre vás pracuje."
+      ],
+      "after": [
+        "Ak sa profilová fotka nenačíta, Nessie zobrazí vaše iniciály."
+      ]
+    },
+    "timeZone": {
+      "title": "Vaše časové pásmo",
+      "text": [
+        "V časti <strong>Profil</strong> → <strong>Ako vás vidia ostatní</strong> je <strong>Vaše časové pásmo</strong> pásmo, v ktorom vaši agenti čítajú časy. Je v ňom aj váš pracovný čas v časti <strong>Kalendár</strong>. Uloží sa hneď, ako ho vyberiete."
+      ],
+      "items": [
+        "<strong>Automaticky</strong> — pásmo zariadenia, ktoré práve používate. Nessie ho nastaví za vás a zmení ho, keď sa pásmo zariadenia zmení, napríklad na cestách.",
+        "Iné pásmo, ktoré vyberiete, zostane, kým ho nezmeníte, nech je zariadenie kdekoľvek.",
+        "Agenti vidia aktuálny dátum a čas vo vašom časovom pásme a kedy bola ktorá správa odoslaná, takže „o tretej popoludní“ a „zajtra“ znamená vaše tri popoludní a váš zajtrajšok."
+      ],
+      "after": [
+        "Vlastníci a správcovia môžu nastaviť predvolené pásmo pre organizáciu a pre každý tím v časti <strong>Admin</strong> → <strong>Organizácia</strong> → <strong>Profil</strong> → <strong>Časové pásmo</strong>. Použije sa pre ľudí, ktorí si vlastné nenastavili, a pre plánovanú prácu agentov."
+      ]
+    },
+    "calendar": {
+      "title": "Čo z vášho kalendára vidí tím",
+      "text": [
+        "V časti <strong>Pripojené účty</strong> → <strong>E-mail</strong> určuje <strong>Čo z vášho kalendára vidí tím</strong>, koľko z vášho pripojeného kalendára uvidia kolegovia. Uloží sa po kliknutí a platí pre všetky tímy organizácie."
+      ],
+      "items": [
+        "<strong>Názvy, miesta a hostia</strong> — podrobnosti udalosti vrátane hostí.",
+        "<strong>Názvy a miesta</strong> — podrobnosti udalosti bez zoznamu hostí. Udalosti označené ako súkromné sa zobrazia iba ako zaneprázdnený.",
+        "<strong>Iba obsadené</strong> — kedy máte obsadené, ale nič o tom, čo to je. Takto začína každý.",
+        "<strong>Nič</strong> — z vášho kalendára nič."
+      ],
+      "after": [
+        "Svoj kalendár vždy vidíte celý. Nikto iný to za vás rozšíriť nemôže, ani vlastník alebo správca."
+      ]
+    },
+    "microsoft": {
+      "title": "Pripojiť kalendár Microsoft",
+      "text": [
+        "Váš kalendár môže byť od Googlu alebo Microsoftu. Kalendár Google sa pripája v časti <strong>Kalendár a Meet</strong>. Pre Microsoft:"
+      ],
+      "steps": [
+        "V časti <strong>E-mail</strong> kliknite na <strong>Pripojiť poštovú schránku</strong>, zvoľte <strong>Microsoft</strong> a prihláste sa. Účet sa pripojí pre e-mail.",
+        "V časti <strong>Čo z vášho kalendára vidí tím</strong> kliknite pri účte na <strong>Povoliť kalendár</strong> a súhlas potvrďte v Microsofte.",
+        "Ak majú agenti udalosti aj meniť, kliknite na <strong>Povoliť zmeny</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Čo číta agent s prístupom ku kalendáru",
+      "text": [
+        "Agent, ktorý smie čítať kalendáre, číta váš vlastný kalendár a týždeň tímu. Nikdy neuvidí viac, než by videla osoba, pre ktorú pracuje."
+      ],
+      "items": [
+        "Kalendáre kolegov vidí iba tak, ako si každý z nich vybral v časti <strong>Čo z vášho kalendára vidí tím</strong>.",
+        "Keď odpovedá v zdieľanej konverzácii, to, čo si prečítal z kalendára, sa dostane iba k ľuďom, ktorí by to sami videli.",
+        "Udalosti mení iba v kalendári osoby, ktorá o to požiada, a iba ak smie udalosti v kalendári meniť.",
+        "Váš osobný asistent môže čítať kalendáre. Ostatným agentom to zapína vlastník alebo správca organizácie."
+      ]
+    },
+    "health": {
+      "title": "Keď pripojený účet prestane fungovať",
+      "text": [
+        "Keď váš účet Google alebo Microsoft, alebo schránka pripojená heslom, prestane fungovať, dostanete do zvončeka jednu položku. Nikto iný sa to nedozvie. Položka povie, čo robiť:"
+      ],
+      "items": [
+        "<strong>Prihlásiť sa znova</strong> — poskytovateľ odmietol uložené prihlásenie alebo schránka odmietla heslo. Pripojte účet znova; pri schránke použite jej aktuálne heslo.",
+        "<strong>Znova povoliť kalendár</strong> — účet sa stále prihlasuje, ale poskytovateľ už Nessie nedovolí čítať jeho kalendár. Kliknite pri ňom na <strong>Povoliť kalendár</strong>."
+      ],
+      "after": [
+        "Položka otvorí <strong>Pripojené účty</strong> → <strong>E-mail</strong>, kde to opravíte. Keď účet znova funguje, položka zmizne. Pomalý alebo nakrátko nedostupný poskytovateľ sa nepovažuje za zlyhanie a nič nepošle."
+      ]
+    },
+    "keys": {
+      "title": "Prístupové kľúče",
+      "text": [
+        "<strong>Zabezpečenie</strong> → <strong>Prístupové kľúče</strong> zobrazuje kľúče a prihlasovacie údaje uložené pre integrácie: vaše vlastné a tie, ktoré patria organizácii, tímu, v ktorom pracujete, a jeho projektom. Ich hodnoty zostávajú v trezore."
+      ]
+    },
+    "showKey": {
+      "title": "Zobraziť alebo skopírovať kľúč",
+      "text": [
+        "Zobraziť alebo skopírovať môžete hodnotu kľúča, ktorý smiete meniť: svoje vlastné kľúče, každý kľúč na stránke, ak ste vlastník alebo správca organizácie, a kľúče projektu, ak je projekt chránený (otvoria ho iba jeho členovia) a vy ste jeho členom."
+      ],
+      "steps": [
+        "Na riadku kľúča kliknite na <strong>Zobraziť</strong> alebo <strong>Kopírovať</strong>.",
+        "Keď sa otvorí <strong>Prihláste sa znova</strong>, preukážte, že ste to vy. Pri účte Nessie zadajte kód, ktorý vám Nessie pošle e-mailom, a ak ho používate, aj kód z overovacej aplikácie. V Nessie, ktorú vaša organizácia prevádzkuje bez služby prihlasovania, zadajte svoje heslo.",
+        "Hodnota sa zobrazí. Po 30 sekundách, alebo hneď ako okno opustíte, sa znova skryje."
+      ],
+      "after": [
+        "Po novom prihlásení môžete v tomto prehliadači päť minút zobrazovať hodnoty bez ďalšej otázky. Kopírovať potom nevymaže vašu schránku. Za desať minút môžete zobraziť 30 hodnôt. Každé Zobraziť a Kopírovať sa zapíše do auditného denníka. Člen pod dohľadom hodnoty vidieť nemôže."
+      ]
+    },
+    "editKey": {
+      "title": "Upraviť kľúč",
+      "steps": [
+        "Pri kľúči, ktorý smiete meniť, kliknite na <strong>Upraviť</strong>.",
+        "Zmeňte jeho názov, <strong>Popis</strong>, <strong>Používateľské meno</strong>, <strong>Webovú adresu</strong> alebo <strong>Poznámku</strong>. Hodnotu nahradíte tak, že ju napíšete do poľa <strong>Nová hodnota</strong>; ak ho necháte prázdne, hodnota zostane.",
+        "Kliknite na <strong>Uložiť zmeny</strong>."
+      ],
+      "after": [
+        "Integrácie hľadajú kľúč podľa jeho názvu. Premenovaním sa tento názov zmení, preto upravte všetko, čo používa ten starý."
+      ]
+    },
+    "good": {
+      "title": "Dobré vedieť",
+      "items": [
+        "Vaša farba, oslovenie od agentov a to, čo z vášho kalendára vidí tím, platia v jednej organizácii. V inej organizácii si ich vyberiete znova.",
+        "Účet Google alebo Microsoft patrí tímu, v ktorom ste ho pripojili."
+      ]
+    }
+  }
+}

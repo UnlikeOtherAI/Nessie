@@ -12,6 +12,7 @@ const pnpmCliCandidates = [
 ]
 const embeddedBuildConfig = JSON.stringify({ build: { frontendDist: '../../admin/dist' } })
 const productionApiUrl = 'https://api.nessie.works'
+const productionAdminUrl = 'https://app.nessie.works'
 
 const pnpmCli = process.platform === 'win32'
   ? await (async () => {
@@ -52,6 +53,7 @@ await runPnpm(['--dir', 'admin', 'build'], {
   env: {
     ...process.env,
     VITE_API_BASE_URL: productionApiUrl,
+    VITE_ADMIN_PUBLIC_URL: productionAdminUrl,
   },
 })
 

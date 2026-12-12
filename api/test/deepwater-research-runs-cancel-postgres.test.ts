@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { applyDeepWaterStatusRead, createDeepWaterResearchRun } from '@nessie/runtime'
 import { DeepWaterResearchLaunchRequestSchema, LedgerResearchStatusDtoSchema } from '@nessie/schemas'
 
-import { LedgerDeepWaterActiveRunsError, removeDeepWaterTeamInstance } from '../src/sections/integrations/services/deepwater-activation.js'
+import { LedgerDeepWaterActiveRunsError, removeDeepWaterTeamInstance } from '../src/services/deepwater-activation.js'
 import {
   RUNS,
   drafted,

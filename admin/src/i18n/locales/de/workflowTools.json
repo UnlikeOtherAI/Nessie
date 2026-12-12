@@ -78,6 +78,11 @@
     "denied": "abgelehnt"
   },
   "review": {
+    "selectedHeading_one": "{{count}} ausgewähltes Tool prüfen",
+    "selectedHeading_other": "{{count}} ausgewählte Tools prüfen",
+    "selectedHeading_few": "{{count}} ausgewählte Tools prüfen",
+    "selectedTitle": "Ausgewählte Tools prüfen",
+    "disableHelp": "Deaktivieren: Kein Agent kann diese Tools verwenden.",
     "title": "Prüfung",
     "pending": "Ausstehende Prüfung — Agenten können dieses Tool erst nach der Freigabe aufrufen.",
     "approved": "Freigegeben. Agenten, denen du unten Zugriff gibst, können dieses Tool aufrufen.",
@@ -85,7 +90,7 @@
     "approve": "Freigeben",
     "disable": "Deaktivieren",
     "error": "Dieses Tool konnte nicht aktualisiert werden. Versuch es erneut.",
-    "selectedCount": "{{selected}} von {{total}} ausgewählt",
+    "selectedCount": "{{selected}} von {{total}} auswählbaren Tools ausgewählt",
     "availableCount_one": "{{count}} Konnektor-Tool kann geprüft werden",
     "availableCount_other": "{{count}} Konnektor-Tools können geprüft werden",
     "clear": "Auswahl aufheben",
@@ -93,7 +98,7 @@
     "applying": "Wird angewendet…",
     "approveSelected": "Ausgewählte freigeben",
     "disableSelected": "Ausgewählte deaktivieren",
-    "help": "Nach der Freigabe können Agenten mit Zugriff das Tool aufrufen. Prüfe zuerst die Funktion jedes Tools — ein Konnektor kann neben Aktionen zum Lesen auch destruktive Aktionen bereitstellen.",
+    "help": "Genehmigen: Agenten mit Berechtigung können diese Tools verwenden. Prüfen Sie zuerst, was jedes Tool tut; manche können Daten ändern oder löschen.",
     "batchError": "Diese Tools konnten nicht aktualisiert werden. Versuch es erneut.",
     "availableCount": "{{count}} Konnektor-Tool kann geprüft werden",
     "availableCount_few": "{{count}} Konnektor-Tools können geprüft werden"
@@ -114,14 +119,14 @@
     "source": {
       "builtin": "Integriert",
       "custom": "Eigene",
-      "executor": "Executor",
+      "executor": "Computer",
       "mcp": "MCP",
       "session": "Sitzung"
     }
   },
   "transport": {
     "direct": "Direkt",
-    "executor": "Executor",
+    "executor": "Computer",
     "mcp": "MCP",
     "http": "HTTP",
     "stdio": "stdio",

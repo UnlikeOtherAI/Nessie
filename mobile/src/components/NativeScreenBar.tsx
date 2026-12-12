@@ -15,13 +15,16 @@ type Props = Omit<NativeScreenBarRowProps, 'bar' | 'layerKey' | 'slotBudget' | '
   split: boolean
   onTransitionEnd: () => void
   safeTop: number
+  insetLeft?: number
+  insetRight?: number
 }
 
 /** A constant native band, with two descriptor lanes moving with the web stack. */
 export const NativeScreenBar = ({
-  barState, landscape, split, onTransitionEnd, safeTop, ...rowProps
+  barState, landscape, split, onTransitionEnd, safeTop, insetLeft = 0, insetRight = 0, ...rowProps
 }: Props): React.JSX.Element => {
-  const { width } = useWindowDimensions()
+  const { width: windowWidth } = useWindowDimensions()
+  const width = windowWidth - insetLeft - insetRight
   const lanes = split ? null : nativeScreenBarTransitionLanes(barState)
   const resting = split ? nativeScreenBarFor(barState, SHELL_LAYER_KEY) : currentNativeScreenBar(barState)
   const transition = split ? null : barState.transition
@@ -65,7 +68,7 @@ export const NativeScreenBar = ({
     <View pointerEvents="box-none" style={[styles.bar, {
       backgroundColor: rowProps.headerSurface, height: safeTop + getNativePhoneHeaderHeight(landscape),
     }]}>
-      <View style={[styles.lanes, { marginTop: safeTop }]}>
+      <View style={[styles.lanes, { marginTop: safeTop, marginLeft: insetLeft, marginRight: insetRight }]}>
         {lanes && transition ? <>
           <Animated.View pointerEvents="none" style={[styles.lane, outgoingStyle]}>
             <NativeScreenBarRow {...rowProps} bar={lanes.outgoing} key={transition.from}

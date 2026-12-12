@@ -1,0 +1,18 @@
+{
+  "component": "ChannelControlRole",
+  "variants": [
+    "choice",
+    "status",
+    "toggle",
+    "link",
+    "button",
+    "add",
+    "remove",
+    "inspect",
+    "clone",
+    "file",
+    "send",
+    "retry",
+    "metric"
+  ]
+}

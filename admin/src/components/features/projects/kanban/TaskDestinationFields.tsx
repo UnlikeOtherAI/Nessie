@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { BoardRecord } from '../../../../facades/boards/hooks'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
-import { projectBoardName } from '../board-name-presentation'
+import { projectBoardName } from '../../../../facades/boards/board-name-presentation'
 
 type TaskDestinationFieldsProps = {
   boardId: string | null

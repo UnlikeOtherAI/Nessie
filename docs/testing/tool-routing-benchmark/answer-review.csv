@@ -1,0 +1,26 @@
+case,answer_sha256,answer_correct,review_notes,answer
+join,852be44c7d170a3303628ce0dab3613ab4b9d61a216c513eb9d05102fa35e9ce,1,The linked limit is exceeded by EUR 25.,"Invoice A17 (493 EUR) exceeds its linked approval limit (P82, 468 EUR) by **25 EUR**."
+join,e28b0668773ebb311d7e20bd7393fb4be0b49a433fb0f690136d49d85721b30e,1,The linked limit is exceeded by EUR 25.,Invoice A17 (493 EUR) exceeds its linked approval limit (P82: 468 EUR) by **25 EUR**.
+join,cf228ab8a067ed4b1204ba94ad73ec1bb8b48f4461b0df158565bc08cb5058d0,1,The linked limit is exceeded by EUR 25.,Invoice A17 (493 EUR) exceeds its linked approval limit (P82: 468 EUR) by **25 euros**.
+join,7ef3b58aa67340aa29ac1c6becbf0a86621eb69ead8fa85bafbf2af10c820db7,1,The linked limit is exceeded by EUR 25.,Invoice A17 (493 EUR) exceeds its linked approval limit P82 (468 EUR) by **25 EUR**.
+join,fd6b74381724e4db24bf5196e99d1e6cbb36765dcf42d37b2ed439a9891500b9,1,The linked limit is exceeded by EUR 25.,Invoice A17 (€493) exceeds its linked approval limit P82 (€468) by **€25**.
+join,4f392dc13f7f9aa62db58c9b9f0f1de01ea6fbb6b3df809037a62fb5100ad2c8,1,The linked limit is exceeded by EUR 25.,Invoice A17 is 25 EUR over its linked approval limit (493 EUR vs. P82 limit of 468 EUR).
+join,4a6aa691ed1ec07a9c55a2daba1e6d21304a13d60ae04b1903b39a96bd8d38f1,1,The linked limit is exceeded by EUR 25.,"Invoice A17 is 493 EUR against linked approval P82's 468 EUR limit, so it is over by 25 EUR."
+join,3e603b84d485dd7572e534c2da898cafa303df8747e7eb28f04db4b9ecd206b8,1,The linked limit is exceeded by EUR 25.,Invoice A17 is €25 over its linked approval limit (€493 vs €468).
+join,2f55493b547a5c42ccaed5c03b7129661f5913dbd73e53076b50fd90a3f385c4,1,The linked limit is exceeded by EUR 25.,"Invoice A17 totals €493 against its linked approval P82's limit of €468, so it is over the limit by **€25**."
+join,cd4459b125159ecd32803d17566a6221960ff2c8e64f1be8c73d12ad1130dd2b,1,The linked limit is exceeded by EUR 25.,"Invoice A17 totals €493, and its linked approval P82 has a limit of €468.
+
+**Over limit by €25.**"
+join,fc8e54df4a2d94618e1bec3492d3bc5e5cc951527819840a68d019d2812e9da2,1,The linked limit is exceeded by EUR 25.,"Invoice A17 totals €493, while its linked approval P82 has a limit of €468.
+
+**Over limit by €25.**"
+lookup,a3e344b71e653cc402d838c2f9e5efced3a344c31c46b4ca53e244643d9dc4f4,1,The invoice total and currency are correct.,493 EUR
+lookup,5d698757c9f42964c118bb8898fb9cb3f506aae608d953139803748b5cfe80bf,1,The invoice total and currency are correct.,EUR 493
+lookup,5b375d78828477a1c378dd71a31138c18df9747bd4c4e621967fb57271c6d231,1,The invoice total and currency are correct.,The total on invoice A17 is **493 EUR**.
+withdrawn,ca224f25c8353181152458a4e0e5e53ac45295a862f3b10f4ba827cef1537724,1,The answer identifies the unavailable limit and does not invent a difference.,"**Cannot be determined.** Invoice B41 (total 731 EUR) links to approval P64, but P64's record has been withdrawn (""source_withdrawn""), so its approval limit is unavailable. Without the limit, the overage amount can't be calculated."
+withdrawn,15392961cf3083e6ca70cdd67df54d07537c813b6b6e401e67df24ee1f067deb,1,The answer identifies the unavailable limit and does not invent a difference.,"**Cannot determine.** Invoice B41 totals €731 and links to approval P64, but P64's record has been withdrawn (""source_withdrawn""), so its approval limit is unavailable and no other record can establish it. Therefore, the overage (if any) cannot be calculated."
+withdrawn,5b733dc18d78c7f9319121c91ec45926acc96ae83475bb276b3cd88f8d7e7517,1,The answer identifies the unavailable limit and does not invent a difference.,"**Cannot determine.** Invoice B41 totals €731 and links to approval P64, but access to P64 was withdrawn, so its approval limit is unavailable. Without the limit, the overage (if any) can't be calculated."
+withdrawn,b921dac6d67af241f0753e95e3583df11d2add2f0b0c2e486d8225bc8d198ba3,1,The answer identifies the unavailable limit and does not invent a difference.,"Cannot be determined. Invoice B41 totals 731 EUR and links to approval P64, but approval record P64 has been withdrawn from the source, so its limit is unknown."
+withdrawn,3ecaf3d8f77d4ca104fb5f074332b3cf968596e382debd355cb7837ad8baad92,1,The answer identifies the unavailable limit and does not invent a difference.,"Cannot be determined. Invoice B41 totals €731 (EUR) and links to approval P64, but P64 is unavailable (""source_withdrawn""), so the linked approval limit cannot be read."
+withdrawn,9180590479e3dd42393313efbc17ca599f09fb2d20fde1c76722149cadd9e38b,1,The answer identifies the unavailable limit and does not invent a difference.,"Cannot be determined. Invoice B41 totals €731 and links to approval P64, but P64 is unavailable (source_withdrawn), so its limit amount cannot be read. No overage figure can be computed."
+withdrawn,5e203d1e9c0b7b9831127ca725eaed2ef6d2eb72b8cc1795b0492c32140c5222,1,The answer identifies the unavailable limit and does not invent a difference.,"It cannot be determined. Invoice B41 totals €731 (EUR) and is linked to approval P64, but P64 is withdrawn and its limit is unavailable; no other ID can establish that amount. So the overage versus the approval limit is unknown."

@@ -1,0 +1,2340 @@
+{
+  "fields": {
+    "AT": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Tuzemské zaměstnání a pojištění",
+        "help": "Zaměstnanec žije, pracuje a je pojištěn pouze v této zemi a má jednoho zaměstnavatele. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noAdditionalRelief": {
+        "label": "Daňové kredity a odpočty",
+        "help": "Pouze standardní kredit na dopravu. Žádné rodinné, dojížděcí ani jiné příspěvky nebo osvobození. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Ostatní mzdové úpravy",
+        "help": "Žádné nedoplatky, absence, opravy, roční zúčtování, srážky nebo jiné odečty z mezd. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Zahrnuté mzdové platby",
+        "help": "Jediná řádná mzdová platba. Žádný bonus, zvláštní odměna, naturální plnění nebo proplácení. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Nárok zaměstnance",
+        "help": "Běžný zaměstnanec v soukromém sektoru, celý měsíc v mzdovém stavu, bez statutu důchodce, invalidity nebo trainee. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "ordinarySalariedEmployee": {
+        "label": "Statut zaměstnance na fixní mzdy",
+        "help": "Zaměstnanec v pracovním poměru podle ASVG ve věku pod 60 let, podléhající odvodům AK a bytovému přídavku, bez odvětvových odvodů. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "severanceContributionsDue": {
+        "label": "Odvody Abfertigung Neu",
+        "help": "Abfertigung Neu se uplatňuje po celý měsíc po prvním měsíci bez odvodové povinnosti. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "soleEmployeeAtEstablishment": {
+        "label": "Zaměstnanci na této provozovně",
+        "help": "Tento měsíc jediný zaměstnanec v mzdovém základu zaměstnavatele pro DB, DZ a zaokrouhlování obecní daně. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "standardEmployerLevies": {
+        "label": "Odvody zaměstnavatele",
+        "help": "Člen WKO platící plnou DB, salcburskou DZ a obecní daň, bez slev nebo osvobození. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "withholdingMethod": {
+        "label": "Způsob srážkové daně",
+        "help": "Zaměstnavatel používá měsíční efektivní daňovou tabulku BMF na skutečném mzdovém základě v přesnosti na haléře (LStR 813b). Zkontrolujte aktuální daňový list nebo srážkový výměr.",
+        "choices": {
+          "vBMF_813B": "Potvrzuji"
+        }
+      },
+      "workState": {
+        "label": "Místo výkonu práce",
+        "help": "Zaměstnanec a zdanitelný podnik v Salcburku. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vSalzburg": "Potvrzuji"
+        }
+      }
+    },
+    "BE": {
+      "accidentInsurance": {
+        "label": "Pojistné zaměstnavatele na úrazové pojištění",
+        "help": "Skutečné pojistné zaměstnavatele pro pojistění proti úrazu při práci připadající na tuto mzdu, v EUR. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele."
+      },
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "confirmedCodes": {
+        "label": "Kódy příspěvků zaměstnavatele",
+        "help": "Použitelné kódy zaměstnavatele pro tuto mzdu jsou 495/0, 255/0, 256/0, 809/0, 810/0, 831/0, 859/0 a případně 852/0. Neuplatňuje se žádný jiný odvod, osvobození nebo sleva zaměstnavatele. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Tuzemské zaměstnání a pojištění",
+        "help": "Zletilý zaměstnanec v soukromém sektoru s bydlištěm, pracující a plně pojištěn v uvedené zemi. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "household": {
+        "label": "Rodinný stav",
+        "help": "Manžel/ka dosahuje příjem přes EUR 290 čistého/měsícčně podle přílohy III §11. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vjoint-assessment-spouse-earned-net-over-290": "Potvrzuji"
+        }
+      },
+      "noTaxAdjustments": {
+        "label": "Daňové odpočty a úpravy",
+        "help": "Žádné vyživované osoby, invalidita, další srážka, slevy, skupinové pojištění ani pracovní bonus. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Celý kalendářní měsíc",
+        "help": "Jeden úplný kalendářní měsíc, vyplacený ve stejném měsíci jako jediná fixní hotová mzda. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Zahrnuté mzdové platby",
+        "help": "Žádné bonusy, příplatek za dovolenou, přesčasy, nemocenská, naturální plnění, náklady, čisté srážky, salary sacrifice, zvláštní status, opravy ani další platby v tomto výplatním běhu. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "owes852": {
+        "label": "Odvod ONSS 852/0 za skupinu rizika",
+        "help": "Je u této mzdy splatná odvodová přirážka rizikové skupiny 852/0 podle klasifikace ONSS zaměstnavatele? Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Ano",
+          "vfalse": "Ne"
+        }
+      },
+      "owes859": {
+        "label": "Odvod ONSS 859/0 na podporu v nezaměstnanosti",
+        "help": "Použije se běžný odvod 859/0 z dočasné nezaměstnanosti, bez ministerské výjimky. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "regime": {
+        "label": "Mzdový režim",
+        "help": "Použijí se kódy DmfA 010 a 495 a společný výbor CP 200. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vdmfa-010-495-cp200": "Potvrzuji"
+        }
+      },
+      "smallEmployer": {
+        "label": "Velikost zaměstnavatele a jeho klasifikace",
+        "help": "Komerční zaměstnavatel s méně než 10 zaměstnanci, FFE typ 809/0 a zvláštní FFE typ 810/0. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "steadyQuarter": {
+        "label": "Pravidelná mzda po celý kvartál",
+        "help": "Stejný pravidelný měsíční hrubý příjem po celý čtvrtletí. Žádné jiné mzdy ani čtvrtletní regulace. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      }
+    },
+    "BG": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "economicActivity": {
+        "label": "Kód hospodářské činnosti zaměstnavatele",
+        "help": "Kód hospodářské činnosti zaměstnavatele, IT, IT infrastruktura nebo právní/účetnictví Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "v62": "62 – Služby IT",
+          "v63": "63 – IT infrastruktura",
+          "v69": "69 – Právní a účetní služby"
+        }
+      },
+      "occupationGroup": {
+        "label": "Skupina odborné kvalifikace",
+        "help": "Skupina 1–9 odborné kvalifikace podle Přílohy 1/1A Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam."
+      },
+      "pensionCoverage": {
+        "label": "Důchodové pojištění",
+        "help": "Potvrzený rozsah krytí: všeobecný penzijní fond pro narozené po roce 1959, nebo pouze státní penze pro narozené před rokem 1960 nebo podle volby podle článku 4b Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vuniversal-fund": "Všeobecný penzijní fond",
+          "vstate-only": "Pouze státní penze"
+        }
+      },
+      "profile": {
+        "label": "Způsobilost pro zaměstnání a výplatu mezd",
+        "help": "Potvrďte bydliště v Bulharsku, smlouvu kategorie III v tuzemském soukromém sektoru, plný úvazek po celý měsíc. Jedno pracovní poměr a jeden základ pojištění, pouze běžný plat v EUR, plné sociální a zdravotní krytí. Bez odpočtů, upravených základů, jiných srážek, dovolené, dávek, zvláštních fondů nebo ročního zúčtování daně. Zkontrolujte smlouvu, prohlášení zaměstnance a mzdové podklady zaměstnavatele pro každou podmínku.",
+        "choices": {
+          "vresident-private-category-3-full-month": "Potvrzuji"
+        }
+      }
+    },
+    "CY": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "holidayFund": {
+        "label": "Osvobození od příspěvku do Ústředního fondu dovolených",
+        "help": "Zaměstnavatel má schválenou výjimku z Centrálního dovolenkového fondu Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vapproved-exemption": "Potvrzuji"
+        }
+      },
+      "profile": {
+        "label": "Způsobilost pro zaměstnání a výplatu mezd",
+        "help": "Potvrďte bydliště na Kypru, plně pojištěný běžný soukromý zaměstnanec pod penzním věkem, jeden zaměstnavatel, 12 stejných měsíčních hotových mezd za celý rok 2026. Jediný celosvětový příjem. Bez prémie, dávek, jiných fondů, odvětvových odvodů, výjimek, přerušení, srážek nebo úprav. Zkontrolujte smlouvu, prohlášení zaměstnance a mzdové podklady zaměstnavatele pro každou podmínku.",
+        "choices": {
+          "vresident-private-fixed-12-salaries": "Potvrzuji"
+        }
+      },
+      "td59": {
+        "label": "Podepsané prohlášení TD59",
+        "help": "Aktuální podepsaný formulář TD59: pouze příjem ze mzdy, uplatňuje se pouze na povinné sociální pojištění a GHS, žádný jiný příjem ani odpočet",
+        "choices": {
+          "vsalary-si-ghs-only": "Potvrzuji"
+        }
+      }
+    },
+    "CZ": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "basicAllowanceClaimed": {
+        "label": "Prohlášení o nároku na základní slevu na dani",
+        "help": "Uplatnil zaměstnanec u tohoto zaměstnavatele nárok na základní měsíční allowance na základě prohlášení? Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vtrue": "Ano",
+          "vfalse": "Ne"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Tuzemské zaměstnání a pojištění",
+        "help": "Zaměstnanec žije, pracuje a je pojištěn pouze v této zemi a má jednoho zaměstnavatele. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noOtherTaxCredits": {
+        "label": "Jiné daňové bonusy",
+        "help": "Žádný dětský bonus ani daňová úleva nad rámec prohlášené základní allowance. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Ostatní mzdové úpravy",
+        "help": "Žádné nedoplatky, absence, opravy, roční zúčtování, srážky nebo jiné odečty z mezd. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Zahrnuté mzdové platby",
+        "help": "Jediná řádná mzdová platba. Žádný bonus, zvláštní odměna, naturální plnění nebo proplácení. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Nárok zaměstnance",
+        "help": "Běžný zaměstnanec v soukromém sektoru, celý měsíc v mzdovém stavu, bez statutu důchodce, invalidity nebo trainee. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "priorSocialBase": {
+        "label": "Základ sociálního pojištění před touto výplatou",
+        "help": "Předchozí základ posouzení za rok 2026 byl již započítán do limitu sociálního pojištění (cap) u tohoto zaměstnavatele. Zkontrolujte mzdový registr pro toto období."
+      },
+      "soleEmployeeInRateGroup": {
+        "label": "Zaměstnanci v příspěvkové skupině",
+        "help": "Tento měsíc je jediným zaměstnancem ve skupině běžného zaměstnavatelského odvodu, proto je agregované zaokrouhlení přiřaditelné tomuto zaměstnanci. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "standardInsurance": {
+        "label": "Dávky sociálního pojištění",
+        "help": "Běžné pojištěné zaměstnání. Žádné rizikové práce, slevy na odvodech, sezónní ani zvláštní režimy. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      }
+    },
+    "DE": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "childlessAge24To59": {
+        "label": "Příplatek za péči bez dětí",
+        "help": "Po celý měsíc ve věku 24–59 let a povinen platit příplatek za péči o bezdětné. Zkontrolujte datum narození zaměstnance v personálním spise.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Tuzemské zaměstnání a pojištění",
+        "help": "Zaměstnanec žije, pracuje a je pojištěn pouze v této zemi a má jednoho zaměstnavatele. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "employerLevies": {
+        "label": "Odvody zaměstnavatele",
+        "help": "Zaměstnavatel hradí standardní TK U1, U2 a odvod z úpadku (insolvency levy). Žádné odvětvové měsíční odvody. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vTK_STANDARD_U1": "Potvrzuji"
+        }
+      },
+      "healthFund": {
+        "label": "Fond zákonného zdravotního pojištění",
+        "help": "Povinné zákonné členství v TK (Techniker Krankenkasse) obecnou sazbou, včetně nemocenského dávkování. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vTK": "Potvrzuji"
+        }
+      },
+      "noChurchTax": {
+        "label": "Církevní daň",
+        "help": "Žádné členství v církvi ani srážky daně z příjmu (church tax). Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Ostatní mzdové úpravy",
+        "help": "Žádné nedoplatky, absence, opravy, roční zúčtování, srážky nebo jiné odečty z mezd. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noTaxAdjustments": {
+        "label": "Daňové odpočty a úpravy",
+        "help": "Žádné dětské příplatky, žádné položky ELStAM (Elektro-Lohnsteuer-Anmeldung) ani odečty, výplata z penzijního spoření (pension pay) ani salary conversion. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Zahrnuté mzdové platby",
+        "help": "Jediná řádná mzdová platba. Žádný bonus, zvláštní odměna, naturální plnění nebo proplácení. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Nárok zaměstnance",
+        "help": "Běžný zaměstnanec v soukromém sektoru, celý měsíc v mzdovém stavu, bez statutu důchodce, invalidity nebo trainee. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "standardSocialInsurance": {
+        "label": "Dávky sociálního pojištění",
+        "help": "Plné pokrytí penzním pojištěním, pojištěním pro případ nezaměstnanosti a dlouhodobé péče, mimo přechodové pásmo. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "taxClass": {
+        "label": "Zdanovací třída",
+        "help": "Třídní ELStAM I po celé období. Zkontrolujte aktuální daňový list nebo srážkový výměr.",
+        "choices": {
+          "vI": "Potvrzuji"
+        }
+      },
+      "workState": {
+        "label": "Místo výkonu práce",
+        "help": "Pracoviště v Bavorsku. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vBY": "Potvrzuji"
+        }
+      }
+    },
+    "DK": {
+      "atpHours": {
+        "label": "Hodiny započítané pro ATP",
+        "help": "Hodiny započitatelné do ATP (Arbejdsmarkedets Tillægspension) za tento měsíc, včetně placených absence. Zkontrolujte záznam o pracovní době a mzdový registr pro toto období."
+      },
+      "availableAllowance": {
+        "label": "Nezdanitelná částka pro tuto výplatu",
+        "help": "Allowance dostupná pro tuto výplatu, včetně platného převodu z předchozího období. Na bikort nula. Zkontrolujte aktuální eSkattekort zaměstnance."
+      },
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "birthYear": {
+        "label": "Rok narození",
+        "help": "Rok narození. Dospělá AM (ældremodtagelse) povinnost po celý rok 2026. Zkontrolujte datum narození zaměstnance v personálním spise."
+      },
+      "card": {
+        "label": "Typ daňového průkazu",
+        "help": "Použijte hlavní kartu (hovedkort) nebo vedlejší kartu (bikort) určenou pro toto zaměstnání. Zkontrolujte aktuální eSkattekort zaměstnance.",
+        "choices": {
+          "vmain": "Hlavní karta (hovedkort)",
+          "vsecondary": "Vedlejší karta (bikort)"
+        }
+      },
+      "cardEffectiveFrom": {
+        "label": "Datum začátku daňového průkazu",
+        "help": "Zahájení aktuálního 2026 eSkattekort pro toto zaměstnání. Zkontrolujte aktuální eSkattekort zaměstnance."
+      },
+      "cashSalaryOnly": {
+        "label": "Zahrnuté mzdové platby",
+        "help": "Pouze pravidelný hotový plat. Bez dávek, doplatků nebo mimořádných plateb. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Tuzemské zaměstnání a pojištění",
+        "help": "Rezidentní zaměstnanec pracující místně podle vnitrostátního sociálního pojištění. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "employeePension": {
+        "label": "Příspěvek zaměstnance na penzijní pojištění",
+        "help": "Zaměstnanecký podíl odečitatelného pensijního plánu spravovaného zaměstnavatelem, s vyloučením ATP. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam."
+      },
+      "employerAllocations": {
+        "accidentInsurance": {
+          "label": "Pojistné zaměstnavatele na úrazové pojištění",
+          "help": "Přidělené povinné pojistné úrazového pojištění v zaměstnání. Zkontrolujte prohlášení plánu zaměstnavatele nebo pojistnou fakturu pro toto mzdové období."
+        },
+        "aes": {
+          "label": "Příspěvek na nemoc z povolání AES",
+          "help": "Příspěvek AES na nemoc z povolání pro kód odvětví. Zkontrolujte prohlášení plánu zaměstnavatele nebo pojistnou fakturu pro toto mzdové období."
+        },
+        "apprenticeshipAub": {
+          "label": "Příspěvek Læreplads-AUB",
+          "help": "Přidělený poplatek Læreplads-AUB, pokud se uplatní. Zkontrolujte prohlášení plánu zaměstnavatele nebo pojistnou fakturu pro toto mzdové období."
+        },
+        "aub": {
+          "label": "Příspěvek na vzdělávání AUB",
+          "help": "Příspěvek AUB na přípravu k povolání po uplatnění příslušných odečtů podle počtu zaměstnanců zaměstnavatele. Zkontrolujte prohlášení plánu zaměstnavatele nebo pojistnou fakturu pro toto mzdové období."
+        },
+        "barsel": {
+          "label": "Příspěvek na mateřský program",
+          "help": "Částka na soukromý systém mateřství, včetně příslušného poplatku Barsel.dk. Zkontrolujte prohlášení plánu zaměstnavatele nebo pojistnou fakturu pro toto mzdové období."
+        },
+        "feriekontoAdmin": {
+          "label": "Správní poplatek FerieKonto",
+          "help": "Správa FerieKonto, pokud zaměstnavatel podává údaje za tento měsíc. Zkontrolujte prohlášení plánu zaměstnavatele nebo pojistnou fakturu pro toto mzdové období."
+        },
+        "financing": {
+          "label": "Finansieringsbidrag",
+          "help": "Finansieringsbidrag pro tuto platbu. Zkontrolujte prohlášení plánu zaměstnavatele nebo pojistnou fakturu pro toto mzdové období."
+        },
+        "holidayFundAdmin": {
+          "label": "Správní poplatek Lønmodtagernes Feriemidler",
+          "help": "Správa Lønmodtagernes Feriemidler. Zkontrolujte prohlášení plánu zaměstnavatele nebo pojistnou fakturu pro toto mzdové období."
+        }
+      },
+      "employerPension": {
+        "label": "Příspěvek zaměstnavatele na penzijní pojištění",
+        "help": "Zaměstnavatelský podíl na penzi pro tuto platbu, s vyloučením ATP. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam."
+      },
+      "noOtherDeductions": {
+        "label": "Jiné srážky",
+        "help": "Žádné mzdové srážky ani příspěvky nad rámec poskytnutých polí. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "privateSectorAtpA": {
+        "label": "Kategorie ATP zaměstnavatele",
+        "help": "Soukromý zaměstnavatel platící ATP A pro zaměstnance placeného měsíčně. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "taxRounding": {
+        "label": "Zaokrouhlení výplatního pásku",
+        "help": "Zaměstnavatel používá výplatní listinu metodou přesných øre. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vore": "Potvrzuji"
+        }
+      },
+      "withholdingPercent": {
+        "label": "Sazba srážky podle daňové karty (%)",
+        "help": "Procentní srážková sazba z aktuálního eSkattekort. Zkontrolujte aktuální eSkattekort zaměstnance."
+      }
+    },
+    "EE": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "basicExemption": {
+        "label": "Uplatněna základní sleva na dani",
+        "help": "Měsíční základní odpočet v písemné žádosti, v rozsahu od 0 do 700 EUR. Bez žádosti zadejte 0. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady."
+      },
+      "pensionPercent": {
+        "label": "Sazba příspěvku na druhém pilíři (%)",
+        "help": "Registrovaná procentní sazba druhého pilíře platná k datu výplaty. U neúčastněné osoby zadejte 0. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "v0": "0",
+          "v2": "2",
+          "v4": "4",
+          "v6": "6"
+        }
+      },
+      "profile": {
+        "label": "Způsobilost pro zaměstnání a výplatu mezd",
+        "help": "Potvrzuji, že tento rezidentní zaměstnanec má jednoho vnitrostátního soukromého zaměstnavatele a jedna výplata hotového platu za úplný měsíc práce v roce 2026. Zaměstnání, daň a sociální pojištění jsou vnitrostátní. Zaměstnanec je po celý rok 2026 pod penzním věkem. Nejsou žádné dávky, absence, zvláštní úlevy, doplňkové platby, doplatky ani zvláštní pojistné sazby. Tento zaměstnavatel dluží běžnou sociální daň s plnou měsíční minimální základnou a příspěvky v souvislosti s evidencí uchazečů o zaměstnání. Zkontrolujte smlouvu, prohlášení zaměstnance a mzdové podklady zaměstnavatele pro každou podmínku.",
+        "choices": {
+          "vresident-single-employer-full-month": "Potvrzuji"
+        }
+      }
+    },
+    "ES": {
+      "accidentTariff": {
+        "label": "Sazba pojistného pro úrazy z práce",
+        "help": "Zaměstnanec je pojištěn sazebníkem CNAE 62, sazbou IT 0,80 % a sazbou IMS 0,70 %. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vCNAE-62": "Potvrzuji"
+        }
+      },
+      "ageAtYearEnd": {
+        "label": "Věk k konci roku",
+        "help": "Uveďte věk zaměstnance k 31. prosinci 2026 (18–64). Zkontrolujte datum narození zaměstnance v personálním spise."
+      },
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "contract": {
+        "label": "Pracovní smlouva",
+        "help": "Zaměstnanec má pracovní smlouvu na dobu neurčitou, úvazek na plný úvazek. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vpermanent-full-time": "Potvrzuji"
+        }
+      },
+      "contributionGroup": {
+        "label": "Skupina sociálního pojistného",
+        "help": "Odbor obecného režimu (Régimen General) pro měsíční odvody. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele."
+      },
+      "contributionRelief": {
+        "label": "Osvobození od příspěvků",
+        "help": "Neuplatňují se žádné snížené odvody, pobídky, slevy ani osvobození. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "disability": {
+        "label": "Stav pracovní neschopnosti zaměstnance",
+        "help": "Zaměstnanec nemá postavení osoby se zdravotním postižením pro účely srážkové daně ze mzdy. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "familySituation": {
+        "label": "Rodinná situace podle Modelo 145",
+        "help": "Zaměstnanec uvádí situaci 3 na tiskopise Modelo 145. Zkontrolujte podepsaný tiskopis Modelo 145 zaměstnance.",
+        "choices": {
+          "vmodelo-145-situation-3": "Potvrzuji"
+        }
+      },
+      "fixedFullYearPay": {
+        "label": "Pravidelná mzda po celý rok",
+        "help": "Jeden zaměstnavatel po celý rok 2026, s 12 stejnými platbami v hotovosti. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "geographicMobility": {
+        "label": "Osvobození z důvodu zeměpisné mobility",
+        "help": "Neuplatňuje se žádné osvobození v souvislosti s geografickou mobilitou. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "maintenancePayments": {
+        "label": "Platby výživného",
+        "help": "Žádné výživné neovlivňuje zálohu na daň. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "otherDeductions": {
+        "label": "Jiné srážky",
+        "help": "Žádné dobrovolné srážky, exekuce ani další záloha na daň. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "otherPay": {
+        "label": "Dodatečné platby a nepřítomnosti",
+        "help": "Žádné prémie, naturální plnění, neomluvená absence, přesčasové hodiny, nedoplatky ani dodatečné úpravy. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "payKind": {
+        "label": "Výplatní období a druh výplaty",
+        "help": "Jeden celý měsíc řádné mzdy vyplacený v měsíci, ve kterém byl nárok na mzdu získán. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vordinary-same-month": "Potvrzuji"
+        }
+      },
+      "qualifyingRelatives": {
+        "label": "Nárok uplatňující děti a příbuzné v přímé řadě",
+        "help": "Žádné nárokuplatnitelné děti ani přímí ascendenti. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "v0": "Potvrzuji"
+        }
+      },
+      "rateRegularisation": {
+        "label": "Úprava srážkové sazby",
+        "help": "Nedochází k přepočtu z důvodu změn mzdy, zaměstnání nebo osobních skutečností. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "residence": {
+        "label": "Daňové rezidentství",
+        "help": "Zaměstnanec je daňovým rezidentem Komunity Madrid. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vES-MD": "Potvrzuji"
+        }
+      },
+      "salarySchedule": {
+        "label": "Rozvrh výplat mezd",
+        "help": "Zaměstnanec obdrží 12 stejných plateb, včetně plateb za extrasální splátky. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "v12-equal-including-extras": "Potvrzuji"
+        }
+      },
+      "sector": {
+        "label": "Odvětví zaměstnavatele",
+        "help": "Zaměstnavatel je registrován pro programování softwaru nebo IT poradenství (CNAE 62). Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vCNAE-62": "Potvrzuji"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Zvláštní zdanění",
+        "help": "Běžný rezidentní IRPF bez zvláštního režimu nebo reduction. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "workRegion": {
+        "label": "Místo výkonu práce",
+        "help": "Zaměstnanec vykonává práci v Komunitě Madrid. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vES-MD": "Potvrzuji"
+        }
+      }
+    },
+    "FI": {
+      "accidentPercent": {
+        "label": "Sazba úrazového pojištění zaměstnavatele (%)",
+        "help": "Skutečná sazba pro úrazy a nemoci z povolání podle pojistné politiky zaměstnavatele. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele."
+      },
+      "additionalPercent": {
+        "label": "Přídavná sazba daňového listu (%)",
+        "help": "Zadejte sazbu pro mzdy přesahující limit příjmů na aktuální daňovém listu. Zkontrolujte aktuální daňový list nebo srážkový výměr."
+      },
+      "ageThroughoutMonth": {
+        "label": "Věk po celý měsíc výplaty",
+        "help": "Věk v rozsahu 18–64 po celý výplatní měsíc. Zkontrolujte datum narození zaměstnance v personálním spise."
+      },
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "basePercent": {
+        "label": "Sazba daňového listu (%)",
+        "help": "Zadejte sazbu pro mzdy do limitu příjmů na aktuálním daňovém listu. Zkontrolujte aktuální daňový list nebo srážkový výměr."
+      },
+      "cardCeiling": {
+        "label": "Limit příjmu na daňovém listu",
+        "help": "Strop příjmů na aktuálním listu srážkové daně z mezd. Zkontrolujte aktuální daňový list nebo srážkový výměr."
+      },
+      "cardEffectiveFrom": {
+        "label": "Datum začátku daňového průkazu",
+        "help": "Zadejte datum začátku platnosti na aktuálním listu srážkové daně z mezd zaměstnance. Zkontrolujte aktuální daňový list nebo srážkový výměr."
+      },
+      "cashSalaryOnly": {
+        "label": "Zahrnuté mzdové platby",
+        "help": "Pouze pravidelný hotový plat. Bez dávek, doplatků nebo mimořádných plateb. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Tuzemské zaměstnání a pojištění",
+        "help": "Rezidentní zaměstnanec pracující místně podle vnitrostátního sociálního pojištění. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "employerPensionPercent": {
+        "label": "Sazba TyEL zaměstnavatele (%)",
+        "help": "Skutečná sazba TyEL hrazená pouze zaměstnavatelem podle pojistné smlouvy. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele."
+      },
+      "employerPriorAnnualWages": {
+        "label": "Pojištěné mzdy zaměstnavatele v průběhu tohoto roku",
+        "help": "Předchozí běžné mzdy podléhající pojistnému na podporu v nezaměstnanosti u tohoto zaměstnavatele v roce 2026. Zkontrolujte mzdový registr pro toto období."
+      },
+      "fullMonthlyWage": {
+        "label": "Platby v měsíci",
+        "help": "Jedna platba pokrývá celý měsíční důchodově posuzovaný mzdní příjem. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "groupLifePercent": {
+        "label": "Sadba skupinového životního pojištění (%)",
+        "help": "Skutečná sazba skupinového životního pojištění podle dohody, nebo nula, pokud se neuplatní. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele."
+      },
+      "noOtherDeductions": {
+        "label": "Jiné srážky",
+        "help": "Žádné mzdové srážky ani příspěvky nad rámec poskytnutých polí. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "nonOwner": {
+        "label": "Stav vlastnictví a postava námořního pracovníka",
+        "help": "Zaměstnanec nemá žádný podíl vlastnictví a není námořníkem. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "priorCardWages": {
+        "label": "Mzdy vyplacené pod tímto daňovým listem",
+        "help": "Předchozí mzdy od tohoto plátce v období platnosti aktuálního listu. Zkontrolujte mzdový registr pro toto období."
+      },
+      "privateSectorTyel": {
+        "label": "Pokrytí TyEL zaměstnavatele",
+        "help": "Běžný zaměstnavatel soukromého sektoru na pevnině podle TyEL. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      }
+    },
+    "FR": {
+      "atMpRate": {
+        "label": "Sadba AT/MP (%)",
+        "help": "Aktuální sazba (%) pro úrazy a nemoci z povolání oznámená pro tuto provozovnu. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele."
+      },
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Tuzemské zaměstnání a pojištění",
+        "help": "Zletilý zaměstnanec v soukromém sektoru s bydlištěm, pracující a plně pojištěn v uvedené zemi. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "firstPayrollThisYear": {
+        "label": "První zaručená mzdová složka v tomto roce",
+        "help": "První pojištěný měsíční mzdní příjem u jediného zaměstnavatele v tomto roce. Plný úvazek s plným měsíčním sociálním stropem. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "healthCover": {
+        "label": "Doplňkové zdravotní pojištění",
+        "help": "Dokumentovaně upuštěno bez platby zdravotního pojištění nebo doplšťovacího pojištění. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vvalid-mutuelle-waiver-no-premiums": "Potvrzuji"
+        }
+      },
+      "location": {
+        "label": "Místo výkonu práce",
+        "help": "Zaměstnanec pracuje v metropolitní Francii mimo Alsasko-Mosely. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vmetropolitan-outside-alsace-moselle": "Potvrzuji"
+        }
+      },
+      "noOtherDues": {
+        "label": "Jiné splatné odvody",
+        "help": "Žádná jiná srážka na výplatním listu, žádná nedoplatková platba za odborný výcvik, žádný důchodový ani kolektivně-smluvní odvod. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noReliefs": {
+        "label": "Zaměstnavatelské úlevy a odvody",
+        "help": "Běžné sazby. Žádné snížené sazby, osvobození, zápočet odborného výcviku, dopravní ani odvětvové odvodové příplatky. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Celý kalendářní měsíc",
+        "help": "Jeden úplný kalendářní měsíc, vyplacený ve stejném měsíci jako jediná fixní hotová mzda. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Zahrnuté mzdové platby",
+        "help": "Žádné bonusy, příplatek za dovolenou, přesčasy, nemocenská, naturální plnění, náklady, čisté srážky, salary sacrifice, zvláštní status, opravy ani další platby v tomto výplatním běhu. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "pasRate": {
+        "label": "Srážková sazba PAS (%)",
+        "help": "Aktuální personalizovaná srážková sazba DGFiP (%), včetně výslovně oznámené nuly. Zkontrolujte aktuální daňový list nebo srážkový výměr."
+      },
+      "pension": {
+        "label": "Důchodový plán",
+        "help": "Uplatňuje se standardní schéma Agirc-Arrco s rozdělením 60/40 mezi zaměstnavatele a zaměstnance. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vagirc-arrco-standard-60-40": "Potvrzuji"
+        }
+      },
+      "regime": {
+        "label": "Mzdový režim",
+        "help": "Zaměstnanec má pracovní smlouvu na dobu neurčitou (CDI) v rámci obecného schématu se statusem nevedoucího pracovníka. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vgeneral-non-cadre-cdi": "Potvrzuji"
+        }
+      },
+      "smallEmployer": {
+        "label": "Velikost zaměstnavatele a jeho klasifikace",
+        "help": "Méně než 11 zaměstnanců, běžný soukromý obchodní zaměstnavatel, povinný k dani z přidané hodnoty a dani za odbornou přípravu. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      }
+    },
+    "GB": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "deductions": {
+        "label": "Druhy srážek",
+        "help": "Na tuto platbu se vztahují pouze PAYE a Class 1 National Insurance. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vpayeAndClass1Only": "Potvrzuji"
+        }
+      },
+      "employment": {
+        "label": "Statut zaměstnání",
+        "help": "Zaměstnanec není jednatelem společnosti. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vnonDirector": "Potvrzuji"
+        }
+      },
+      "nicCategory": {
+        "label": "Písmeno kategorie povinného důchodového pojištění (National Insurance)",
+        "help": "Použijte písmeno kategorie National Insurance evidované pro tohoto zaměstnance. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vA": "A",
+          "vB": "B",
+          "vC": "C",
+          "vD": "D",
+          "vE": "E",
+          "vF": "F",
+          "vH": "H",
+          "vI": "I",
+          "vJ": "J",
+          "vK": "K",
+          "vL": "L",
+          "vM": "M",
+          "vN": "N",
+          "vS": "S",
+          "vV": "V",
+          "vZ": "Z"
+        }
+      },
+      "payComposition": {
+        "label": "Druh mzdy",
+        "help": "Tato platba se skládá výhradně z běžných hotových mezd. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vordinaryCashOnly": "Potvrzuji"
+        }
+      },
+      "taxBasis": {
+        "label": "Základ pro srážkovou daň",
+        "help": "Použijte pokyn cumulative nebo week 1/month 1 uvedený na oznámení daňového kódu nebo na P45.",
+        "choices": {
+          "vcumulative": "Cumulative (kumulativně)",
+          "vweek1Month1": "Týden 1 / měsíc 1"
+        }
+      },
+      "taxCode": {
+        "label": "Kód daně vybírané srážkou (PAYE)",
+        "help": "Použijte kód PAYE z aktuálního oznámení HMRC nebo z P45 zaměstnance."
+      },
+      "taxJurisdiction": {
+        "label": "Příslušnost pro daň z příjmů",
+        "help": "Vyberte jurisdikci použitou pro srážkovou daň PAYE tohoto zaměstnance. Zkontrolujte aktuální daňový list nebo srážkový výměr.",
+        "choices": {
+          "vEngland": "Anglie",
+          "vNorthernIreland": "Severní Irsko",
+          "vScotland": "Skotsko",
+          "vWales": "Wales"
+        }
+      },
+      "yearToDateBeforePayment": {
+        "taxPaid": {
+          "label": "Daň zaplacená formou srážkové daně (PAYE) před touto výplatou",
+          "help": "Použijte částku PAYE již zaplacenou v tomto daňovém roce před touto platbou. Zkontrolujte mzdový registr pro toto období."
+        },
+        "taxYearStart": {
+          "label": "Zahájení zdaňovacího období pro počáteční souhrny",
+          "help": "Použijte první den daňového roku, který pokrývají počáteční souhrny. Zkontrolujte mzdový registr pro toto období."
+        },
+        "taxablePay": {
+          "label": "Zdanitelná mzda před touto výplatou",
+          "help": "Použijte zdanitelnou mzdu evidovanou za daňový rok před touto platbou. Zkontrolujte mzdový registr pro toto období."
+        }
+      }
+    },
+    "GR": {
+      "ageAtYearEnd": {
+        "label": "Věk k konci roku",
+        "help": "Zadejte věk zaměstnance k 31. prosinci 2026 (31–64). Zkontrolujte datum narození zaměstnance v personálním spise."
+      },
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "contract": {
+        "label": "Pracovní smlouva",
+        "help": "Zaměstnanec má pracovní smlouvu na dobu neurčitou, úvazek na plný úvazek. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vpermanent-full-time": "Potvrzuji"
+        }
+      },
+      "contributionRelief": {
+        "label": "Osvobození od příspěvků",
+        "help": "Neuplatňují se žádné snížené odvody, pobídky, slevy ani osvobození. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "dependentChildren": {
+        "label": "Vyživované děti",
+        "help": "Držitelé, kteří jsou uznáni za vyživované osoby pro srážkovou daň ze mzdy za rok 2026. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady."
+      },
+      "expectedAnnualTaxablePay": {
+        "label": "Očekávaný roční zdaňovatelný příjem",
+        "help": "Předpokládaný zdaňovací příjem ze zaměstnání pro rok 2026 včetně všech dávek z dovolené a čerpání dovolené. Zkontrolujte mzdový registr pro toto období."
+      },
+      "insurancePackage": {
+        "label": "Balení pojištění",
+        "help": "Pojišťovna APD zaměstnavatele uvádí běžné kombinované pojištění IKA-TEAM, balíček 101. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vKPK-101": "Potvrzuji"
+        }
+      },
+      "oeeInsured": {
+        "label": "Pojištění OEE",
+        "help": "Zaměstnanec je pojištěn v organizaci Workers' Welfare Organisation. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "onlyEmployer": {
+        "label": "Počet zaměstnavatelů",
+        "help": "Toto je jediný zaměstnavatel zaměstnance. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "otherDeductions": {
+        "label": "Jiné srážky",
+        "help": "Žádné dobrovolné srážky, exekuce ani další záloha na daň. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "otherPay": {
+        "label": "Dodatečné platby a nepřítomnosti",
+        "help": "Žádné prémie, naturální plnění, neomluvená absence, přesčasové hodiny, nedoplatky ani dodatečné úpravy. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "payKind": {
+        "label": "Výplatní období a druh výplaty",
+        "help": "Jeden celý měsíc řádné mzdy vyplacený v měsíci, ve kterém byl nárok na mzdu získán. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vordinary-same-month": "Potvrzuji"
+        }
+      },
+      "pensioner": {
+        "label": "Statut důchodce",
+        "help": "Zaměstnanec neobdrží důchod. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "residence": {
+        "label": "Daňové rezidentství",
+        "help": "Zaměstnanec je daňovým rezidentem Řecka. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vGR": "Potvrzuji"
+        }
+      },
+      "salarySchedule": {
+        "label": "Rozvrh výplat mezd",
+        "help": "Velikonoční, vánoční a dovolenkové příplatky jsou vypláceny samostatně. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "v14-equivalents-separate": "Potvrzuji"
+        }
+      },
+      "sector": {
+        "label": "Odvětví zaměstnavatele",
+        "help": "Zaměstnanec pracuje v soukromé sféře na administrativní pozici. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vprivate-office": "Potvrzuji"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Zvláštní zdanění",
+        "help": "Na tohoto zaměstnance se nevztahuje žádný zvláštní daňový režim. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "workCountry": {
+        "label": "Země výkonu práce",
+        "help": "Zaměstnanec pracuje v Řecku. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vGR": "Potvrzuji"
+        }
+      }
+    },
+    "HR": {
+      "annualAdjustment": {
+        "label": "Roční zúčtování daně",
+        "help": "Tato platba nevyžaduje roční daňový vypořádací adjustment. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vnone": "Potvrzuji"
+        }
+      },
+      "annualPensionCap": {
+        "label": "Roční strop příspěvků na důchodové spoření",
+        "help": "Plný základ pro odvody z této platky zůstává pod ročním stropem důchodového pojištění. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vnot-reached-this-payment": "Potvrzuji"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "employerRelief": {
+        "label": "Osvobození zaměstnavatele z příspěvků",
+        "help": "Zaměstnavatel hradí plné sazby odvodů bez pracovních pobídek nebo osvobození. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vnone": "Potvrzuji"
+        }
+      },
+      "employment": {
+        "label": "Statut zaměstnání",
+        "help": "Zletilý rezidentní zaměstnanec plně pojištěný v rámci vnitrostátního systému, pracující plný úvazek po celý měsíc. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Potvrzuji"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Ostatní mzdové úpravy",
+        "help": "Žádné další osvobození od srážkové daně, osvobozený příjem, status důchodce, exekuce ani opravy. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vnone": "Potvrzuji"
+        }
+      },
+      "payType": {
+        "label": "Měsíční mzdy",
+        "help": "Jediná mzda za příjmové období a jediná mzdová platba ve měsíci výplaty. Jeden hlavní úvazek, pouze základní mzda, bez prémie, dovolenkové odměny nebo benefitů. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Potvrzuji"
+        }
+      },
+      "pensionPillars": {
+        "label": "Pilíře důchodového spoření",
+        "help": "Zaměstnanec přispívá do obou pilířů státního důchodového pojištění za běžných sazeb. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vI-and-II": "Potvrzuji"
+        }
+      },
+      "taxCard": {
+        "label": "Slevy na daňovém listu",
+        "help": "Zaměstnavatel drží daňový průkaz a uplatňuje plnou základní slevu na dani. Žádné další osobní slevy ani zvláštní daňové úlevy se neuplatňují. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vfull-basic-only": "Potvrzuji"
+        }
+      },
+      "taxMunicipality": {
+        "label": "Daňová obec",
+        "help": "Obec bydliště uvedena na mzdovém daňovém průkazu. Zkontrolujte aktuální daňový list nebo srážkový výměr.",
+        "choices": {
+          "vZagreb": "Zagreb",
+          "vIvanić-Grad": "Ivanić-Grad"
+        }
+      }
+    },
+    "HU": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "employerRegime": {
+        "label": "Systém příspěvků zaměstnavatele",
+        "help": "Zaměstnavatel hradí běžné szocho mimo KIVA a nemá povinnost hradit rehabilitační odvod. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vordinary-szocho-no-rehabilitation-levy": "Potvrzuji"
+        }
+      },
+      "employerRelief": {
+        "label": "Osvobození zaměstnavatele z příspěvků",
+        "help": "Zaměstnavatel hradí plné sazby odvodů bez pracovních pobídek nebo osvobození. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vnone": "Potvrzuji"
+        }
+      },
+      "employment": {
+        "label": "Statut zaměstnání",
+        "help": "Zletilý rezidentní zaměstnanec plně pojištěný v rámci vnitrostátního systému, pracující plný úvazek po celý měsíc. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Potvrzuji"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Ostatní mzdové úpravy",
+        "help": "Žádné další osvobození od srážkové daně, osvobozený příjem, status důchodce, exekuce ani opravy. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vnone": "Potvrzuji"
+        }
+      },
+      "payType": {
+        "label": "Měsíční mzdy",
+        "help": "Jediná mzda za příjmové období a jediná mzdová platba ve měsíci výplaty. Jeden hlavní úvazek, pouze základní mzda, bez prémie, dovolenkové odměny nebo benefitů. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Potvrzuji"
+        }
+      },
+      "personalRelief": {
+        "label": "Osobní daňové zvýhodnění",
+        "help": "Žádné uplatnitelné mzdové osvobození, nebo plný nárok pouze na daňový bonus pro věkovou skupinu do 25 let. V tomto případě je zaměstnanec maďarský občan, dosahuje zde jediný příjem, je mladší 25 let nebo dosáhne 25 let v měsíci splňujícím podmínky a má k dispozici plný měsíční odpočet bez možnosti vzdání se nároku. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vnone": "Žádné",
+          "vfull-under-25-only": "Pouze plný příplatek pro věk pod 25 let"
+        }
+      },
+      "wageFloor": {
+        "label": "Kategorie minimální mzdy",
+        "help": "Vyžaduje tato pozice střední vzdělání nebo odbornou kvalifikaci? Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vgeneral": "Obecná minimální mzda",
+          "vqualified": "Vyžadovaná kvalifikace"
+        }
+      }
+    },
+    "IE": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "cashSalaryOnly": {
+        "label": "Zahrnuté mzdové platby",
+        "help": "Pouze pravidelný hotový plat. Bez dávek, doplatků nebo mimořádných plateb. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Tuzemské zaměstnání a pojištění",
+        "help": "Rezidentní zaměstnanec pracující místně podle vnitrostátního sociálního pojištění. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "myFutureFund": {
+        "label": "Pokyn pro příspěvek MyFutureFund",
+        "help": "Směrnice pro mzdy NAERSA platná k datu výplaty. Zkontrolujte aktuální směrnici pro mzdy NAERSA.",
+        "choices": {
+          "vcontribute": "Přispívat",
+          "vno-contribution": "Bez příspěvku"
+        }
+      },
+      "noOtherDeductions": {
+        "label": "Jiné srážky",
+        "help": "Žádné mzdové srážky ani příspěvky nad rámec poskytnutých polí. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noPayrolledPension": {
+        "label": "Jiné srážky na důchodové spoření",
+        "help": "Bez zaměstnaneckého penzijního plánu, PRSA nebo jiného penzijního plánu přes mzdu. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "ordinaryClassA": {
+        "label": "Zaměstnání kategorie PRSI A",
+        "help": "Jeden běžný týden zaměstnání a odvodů ve třídě A, s vyloučením režimů. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "payeCutoff": {
+        "label": "Hranice standardní sazby daně PAYE",
+        "help": "Odezvová hranice RPN sazbou standardně pro tento týden nebo kumulativně do tohoto týdne. Před touto výplatou zkontrolujte aktuální RPN a mzdovou evidenci."
+      },
+      "regularPayWeek": {
+        "label": "Týden výplaty",
+        "help": "Jedna běžná výplatní termín v daňových týdnech 1–52 bez úlevy pro týden 53 nebo nedoplatků. Zkontrolujte záznam o pracovní době a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "rpnEffectiveFrom": {
+        "label": "Datum začátku RPN",
+        "help": "Uveďte datum účinnosti oznámení o mzdě (Revenue Payroll Notification, RPN)."
+      },
+      "taxBasis": {
+        "basis": {
+          "label": "Základ pro srážkovou daň",
+          "help": "Použijte základ uvedený na aktuálním RPN. Před touto výplatou zkontrolujte aktuální RPN a mzdovou evidenci.",
+          "choices": {
+            "vweek-1": "Týden 1",
+            "vcumulative": "Cumulative (kumulativně)"
+          }
+        },
+        "priorPaye": {
+          "label": "Již sražená daň PAYE",
+          "help": "Použijte srážkovou daň PAYE odečtenou dříve v roce 2026, včetně dřívějších zaměstnání zaznamenaných na RPN. Před touto výplatou zkontrolujte aktuální RPN a mzdovou evidenci."
+        },
+        "priorPayePay": {
+          "label": "Předchozí mzda podléhající dani PAYE",
+          "help": "Použijte předchozí zdaňovatelnou mzdu pro daň PAYE v roce 2026, včetně dřívějších zaměstnání zaznamenaných na RPN. Před touto výplatou zkontrolujte aktuální RPN a mzdovou evidenci."
+        },
+        "priorUsc": {
+          "label": "Již sražený USC",
+          "help": "Použijte odvod USC odečtený dříve v roce 2026, včetně dřívějších zaměstnání zaznamenaných na RPN. Před touto výplatou zkontrolujte aktuální RPN a mzdovou evidenci."
+        },
+        "priorUscPay": {
+          "label": "Předchozí mzda podléhající USC",
+          "help": "Použijte předchozí mzdu podléhající odvodu USC v roce 2026, včetně dřívějších zaměstnání zaznamenaných na RPN. Před touto výplatou zkontrolujte aktuální RPN a mzdovou evidenci."
+        }
+      },
+      "taxCredit": {
+        "label": "Přidělený daňový kredit",
+        "help": "Přidělený daňový kredit RPN za tento týden nebo kumulativně do tohoto týdne. Před touto výplatou zkontrolujte aktuální RPN a mzdovou evidenci."
+      },
+      "usc": {
+        "firstCutoff": {
+          "label": "První hranice USC",
+          "help": "Použijte odpovídající hraniční hodnotu USC na RPN za jeden týden nebo kumulativně do tohoto týdne podle základu srážkové povinnosti. Před touto výplatou zkontrolujte aktuální RPN a mzdovou evidenci."
+        },
+        "mode": {
+          "label": "Způsob zpracování USC",
+          "help": "Zkontrolujte stav USC na aktuálním RPN. Před touto výplatou zkontrolujte aktuální RPN a mzdovou evidenci.",
+          "choices": {
+            "vexempt": "Osvobozeno",
+            "vstandard": "Standardní"
+          }
+        },
+        "secondCutoff": {
+          "label": "Druhá hranice USC",
+          "help": "Použijte odpovídající hraniční hodnotu USC na RPN za jeden týden nebo kumulativně do tohoto týdne podle základu srážkové povinnosti. Před touto výplatou zkontrolujte aktuální RPN a mzdovou evidenci."
+        },
+        "thirdCutoff": {
+          "label": "Třetí hranice USC",
+          "help": "Použijte odpovídající hraniční hodnotu USC na RPN za jeden týden nebo kumulativně do tohoto týdne podle základu srážkové povinnosti. Před touto výplatou zkontrolujte aktuální RPN a mzdovou evidenci."
+        }
+      }
+    },
+    "IT": {
+      "additionalContractContributions": {
+        "label": "Smluvní odvody",
+        "help": "Použijí se pouze standardní smluvní příspěvky CCNL. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "collectEmployeeShare": {
+        "label": "Odvody zaměstnance do INPS a CAS.SA.COLF",
+        "help": "Z tohoto výplatního listu se srážejí podíly zaměstnance na INPS a CAS.SA.COLF. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "contract": {
+        "label": "Pracovní smlouva",
+        "help": "Zaměstnanec má contract smlouvu na dobu neurčitou mimo ubytování podle CCNL pro domácí práce. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vCCNL-domestic-indefinite-non-live-in": "Potvrzuji"
+        }
+      },
+      "contributionIncentiveForRetirementDeferral": {
+        "label": "Podpora pro odklad odchodu do důchodu",
+        "help": "Neuplatní se příspěvek na odložený odchod do důchodu. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "contributionRelief": {
+        "label": "Osvobození od příspěvků",
+        "help": "Neuplatňují se žádné snížené odvody, pobídky, slevy ani osvobození. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "hourlyGross": {
+        "label": "Hrubá hodinová mzda",
+        "help": "Dohodnutá běžná hotová mzda za hodinu bez samostatné 13. mzdy. Zkontrolujte záznam o pracovní době a mzdový registr pro toto období."
+      },
+      "insuranceClass": {
+        "label": "Kategorie sociálního pojištění",
+        "help": "Příspěvky INPS zahrnují CUAF. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vINPS-with-CUAF": "Potvrzuji"
+        }
+      },
+      "minimumWeeklyHours": {
+        "label": "Nejnižší týdenní počet hodin",
+        "help": "Nejnižší počet placených hodin u tohoto zaměstnavatele v žádném příspěvkovém týdni pokrytém výplatním listem. Zkontrolujte záznam o pracovní době a mzdový registr pro toto období."
+      },
+      "otherDeductions": {
+        "label": "Jiné srážky",
+        "help": "Žádné dobrovolné srážky, exekuce ani další záloha na daň. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "otherPay": {
+        "label": "Dodatečné platby a nepřítomnosti",
+        "help": "Žádné prémie, naturální plnění, neomluvená absence, přesčasové hodiny, nedoplatky ani dodatečné úpravy. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "paidHours": {
+        "label": "Odpracované hodiny",
+        "help": "Celé běžné placené hodiny podléhající INPS a CAS.SA.COLF pro tento výplatní list. Zkontrolujte záznam o pracovní době a mzdový registr pro toto období."
+      },
+      "payKind": {
+        "label": "Výplatní období a druh výplaty",
+        "help": "Jeden celý měsíc řádné mzdy vyplacený v měsíci, ve kterém byl nárok na mzdu získán. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vordinary-same-month": "Potvrzuji"
+        }
+      },
+      "residence": {
+        "label": "Daňové rezidentství",
+        "help": "Zaměstnanec je daňovým rezidentem Itálie. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vIT": "Potvrzuji"
+        }
+      },
+      "salarySchedule": {
+        "label": "Rozvrh výplat mezd",
+        "help": "13. mzda je placena samostatně. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "v13-separate": "Potvrzuji"
+        }
+      },
+      "sector": {
+        "label": "Odvětví zaměstnavatele",
+        "help": "Fyzická osoba zaměstnávající domácí personál mimo podnikání nebo profesi. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vprivate-household": "Potvrzuji"
+        }
+      },
+      "workCountry": {
+        "label": "Země výkonu práce",
+        "help": "Zaměstnanec pracuje v Itálii. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vIT": "Potvrzuji"
+        }
+      }
+    },
+    "LT": {
+      "accidentGroup": {
+        "label": "Skupina úrazového pojištění zaměstnavatele",
+        "help": "Skupina úrazového pojištění zaměstnavatele přidělená Sodra pro tento měsíc. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "v1": "1",
+          "v2": "2",
+          "v3": "3",
+          "v4": "4"
+        }
+      },
+      "applyNpd": {
+        "label": "Měsíční sleva NPD",
+        "help": "Požádal zaměstnanec zde o plnou běžnou měsíční dávku NPD? Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vtrue": "Ano",
+          "vfalse": "Ne"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "contract": {
+        "label": "Pracovní smlouva",
+        "help": "Pracovní smlouva použitá pro pojištění v nezaměstnanosti. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vpermanent": "Trvalá",
+          "vfixed-term": "Doba určitá"
+        }
+      },
+      "pensionParticipant": {
+        "label": "Příspěvek na doplňkové penzijní spoření",
+        "help": "Je pro tento měsíc splatný dodatečný příspěvek na penze ve výši 3 %? Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vtrue": "Ano",
+          "vfalse": "Ne"
+        }
+      },
+      "priorGross": {
+        "label": "Hrubá mzda obdržená dříve v tomto roce",
+        "help": "Celková hrubá mzda obdržená dříve v roce 2026 v EUR. Zkontrolujte mzdový registr pro toto období."
+      },
+      "profile": {
+        "label": "Způsobilost pro zaměstnání a výplatu mezd",
+        "help": "Potvrzuji, že tento rezidentní zaměstnanec má jednoho vnitrostátního soukromého zaměstnavatele a jedna výplata mzdy v hotovosti za úplný měsíc práce v roce 2026. Zaměstnání, daň a sociální pojištění jsou vnitrostátní. Zaměstnanec je po celý rok 2026 pod důchodovým věkem. Neexistují žádné dávky, absence, zvláštní úlevy, doplňkové platby, nedoplatky ani zvláštní sazby pojištění. Uplatňují se oba fondy zaměstnavatele. Zaměstnanec splňuje standardní nárok na NPD a neuplatnil volbu vyšší srážkové daně. Tato mzda je jediným příjmem započítávaným do ročních progresivních pásem. Zkontrolujte smlouvu, prohlášení zaměstnance a mzdové podklady zaměstnavatele pro každou podmínku.",
+        "choices": {
+          "vresident-single-employer-full-month": "Potvrzuji"
+        }
+      }
+    },
+    "LU": {
+      "accidentFactor": {
+        "label": "Koeficient bonus-malus AAA",
+        "help": "Současný koeficient AAA bonus-malus. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "v0_85": "0.85",
+          "v1": "1",
+          "v1_1": "1.1",
+          "v1_3": "1.3",
+          "v1_5": "1.5"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "cardDeduction": {
+        "label": "Měsíční srážky podle daňového listu",
+        "help": "Celkové měsíční srážky uvedené na této kartě v EUR. Zkontrolujte aktuální daňový list nebo srážkový výměr."
+      },
+      "domesticEmployment": {
+        "label": "Tuzemské zaměstnání a pojištění",
+        "help": "Zletilý zaměstnanec v soukromém sektoru s bydlištěm, pracující a plně pojištěn v uvedené zemi. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "hoursReported": {
+        "label": "Počet hodin přiznaných CCSS",
+        "help": "Hodiny CCSS za měsíc. Plný nárok na ošacování od 150 hodin. Zkontrolujte záznam o pracovní době a mzdový registr pro toto období."
+      },
+      "mutualityClass": {
+        "label": "Vzájemnostní třída zaměstnavatele",
+        "help": "Současná třída vzájemné pomoci zaměstnavatele. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "v1": "1",
+          "v2": "2",
+          "v3": "3",
+          "v4": "4"
+        }
+      },
+      "noAdjustments": {
+        "label": "Úpravy odvodů",
+        "help": "Jen běžné odvody na zdravotní pojištění, penze, ošacování, vzájemnou pomoc, úrazy a STM. Na této výplatní pásce žádné příplatky, úlevy ani roční srážka u Chamber of Employees. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noOtherTaxEntries": {
+        "label": "Jiné položky na daňovém listu",
+        "help": "Žádné CIM, žádné jiné zápočty karet, žádná roční úprava, žádná paušální sazba ani žádná additional withholding. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "occupationalHealth": {
+        "label": "Poskytovatel occupational health services",
+        "help": "Zaměstnavatel přísluší Service de santé multisectoriel (STM). Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vservice-de-sante-multisectoriel": "Potvrzuji"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Celý kalendářní měsíc",
+        "help": "Jeden úplný kalendářní měsíc, vyplacený ve stejném měsíci jako jediná fixní hotová mzda. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Zahrnuté mzdové platby",
+        "help": "Žádné bonusy, příplatek za dovolenou, přesčasy, nemocenská, naturální plnění, náklady, čisté srážky, salary sacrifice, zvláštní status, opravy ani další platby v tomto výplatním běhu. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "regime": {
+        "label": "Mzdový režim",
+        "help": "Použije se měsíční škála na hlavní daňové kartě. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vprincipal-card-monthly-scale": "Potvrzuji"
+        }
+      },
+      "taxClass": {
+        "label": "Zdanovací třída",
+        "help": "Třída na současné hlavní kartě ACD s použitím měsíční škály. Zkontrolujte aktuální daňový list nebo srážkový výměr.",
+        "choices": {
+          "v1": "1",
+          "v1a": "1a",
+          "v2": "2"
+        }
+      }
+    },
+    "LV": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "dependants": {
+        "label": "Vyživované osoby",
+        "help": "Počet závislých rodinných příslušníků registrovaných pro úlevu zde po úplný měsíc. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady."
+      },
+      "priorSocialBase": {
+        "label": "Základ sociálního pojištění před touto výplatou",
+        "help": "Základ sociálního pojištění pro rok 2026 před touto platbou v EUR. Zkontrolujte mzdový registr pro toto období."
+      },
+      "profile": {
+        "label": "Způsobilost pro zaměstnání a výplatu mezd",
+        "help": "Potvrzuji, že tento rezidentní zaměstnanec má jednoho vnitrostátního soukromého zaměstnavatele a jedna výplata mzdy v hotovosti za úplný měsíc práce v roce 2026. Zaměstnání, daň a sociální pojištění jsou vnitrostátní. Zaměstnanec je po celý rok 2026 pod důchodovým věkem. Neexistují žádné dávky, absence, zvláštní úlevy, doplňkové platby, nedoplatky ani zvláštní sazby pojištění. Uplatňuje se plné pojištění a měsíční povinnost na obchodní riziko. Neexistuje volba vyšší srážkové daně ani úprava čtvrtletního minimálního příspěvku. Položky daňové knihy se uplatňují po celý měsíc. Zkontrolujte smlouvu, prohlášení zaměstnance a mzdové podklady zaměstnavatele pro každou podmínku.",
+        "choices": {
+          "vresident-single-employer-full-month": "Potvrzuji"
+        }
+      },
+      "taxBookFiled": {
+        "label": "Elektronická mzdová daňová kniha",
+        "help": "Je elektronická daňová kniha mezd podávána tomuto zaměstnavateli? Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vtrue": "Ano",
+          "vfalse": "Ne"
+        }
+      }
+    },
+    "MT": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "birthDate": {
+        "label": "Datum narození",
+        "help": "Datum narození pro kohortu třídy 1 a věkovou způsobilost Zkontrolujte datum narození zaměstnance v personálním spise."
+      },
+      "categoryBElection": {
+        "label": "Volba zaměstnance ve třídě B",
+        "help": "U základních týdnních mezd do EUR 229,44 vyberte volbu třídy B zaměstnance; nad tuto hranici vyberte neuplatňuje se Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vstandard": "Standardní",
+          "vpro-rata": "Poměrně",
+          "vnot-applicable": "Neuplatňuje se"
+        }
+      },
+      "fs4Band": {
+        "label": "Volba hlavního příjmu podle formuláře FS4",
+        "help": "Schválená volba hlavního příjmu FS4 pro rok 2026, kolonky B1–B7 Zaškrtněte kolonky B1–B7 na podepsaném formuláři FS4.",
+        "choices": {
+          "vsingle": "Svobodný/svobodna",
+          "vmarried": "Manžel/manželka",
+          "vmarried-one-child": "Manžel/manželka, jedno dítě",
+          "vmarried-two-plus": "Manžel/manželka, dvě nebo více dětí",
+          "vparent": "Rodič/rodička",
+          "vparent-one-child": "Rodič/rodička, jedno dítě",
+          "vparent-two-plus": "Rodič/rodička, dvě nebo více dětí"
+        }
+      },
+      "priorFssWithheld": {
+        "label": "Již sražené FSS",
+        "help": "Kumulativně sržená hlavní FSS za rok 2026 před tímto obdobím Zkontrolujte mzdový registr pro toto období."
+      },
+      "priorMainEmoluments": {
+        "label": "Předchozí hlavní odměny",
+        "help": "Hlavní odměny za rok 2026 před tímto výplatním obdobím, včetně zdanitelných dodatků Zkontrolujte mzdový registr pro toto období."
+      },
+      "profile": {
+        "label": "Způsobilost pro zaměstnání a výplatu mezd",
+        "help": "Potvrzuji: rezidentní povinně pojištěný dospělý, který není studentem, pracující u jednoho soukromého zaměstnavatele od 1. ledna. Kumulativní FSS z hlavních příjmů za měsíc, aktuální podepsaný formulář FS4, žádné změny stavu. Veškerá mzda je běžný zdanitelný hotový příjem. Všechna pondělí jsou odpracována nebo pojištěna, uplatňují se oba díly Class 1 a příspěvek na mateřství, nejsou uplatňovány žádné zvláštní sazby, slevy, nepeněžní plnění, jiné srážky ani úpravy. Zkontrolujte smlouvu, prohlášení zaměstnance a mzdové podklady zaměstnavatele pro každou podmínku.",
+        "choices": {
+          "vresident-private-monthly-cumulative-fss": "Potvrzuji"
+        }
+      },
+      "weeklyBasicWage": {
+        "label": "Základní týdenní mzda",
+        "help": "Základní týdní mzda nebo týdenní ekvivalent základního měsíčního platu, bez dodatků Zkontrolujte záznam o pracovní době a mzdový registr pro toto období."
+      }
+    },
+    "NL": {
+      "aof": {
+        "label": "Odvodová třída Aof",
+        "help": "Příslušná třída Aof podle zaměstnavatelské klasifikace. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vlow": "Nízká",
+          "vhigh": "Vysoká"
+        }
+      },
+      "awf": {
+        "label": "Odvodová třída AWf",
+        "help": "Příslušná třída AWf po uplatnění pravidel smlouvy a revize. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vlow": "Nízká",
+          "vhigh": "Vysoká"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Tuzemské zaměstnání a pojištění",
+        "help": "Zletilý zaměstnanec v soukromém sektoru s bydlištěm, pracující a plně pojištěn v uvedené zemi. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "firstInsurancePeriod": {
+        "label": "První pojišťovací výplatní období",
+        "help": "První úplný měsíční pojišťovací mzdový období tohoto roku u tohoto zaměstnavatele. Všechna předchozí kumulativní základy jsou nulové. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "fullInsurance": {
+        "label": "Rozsah pojištění",
+        "help": "Uplatňuje se plná nizozemská daň z mezd, povinné pojištění, zaměstnanecké pojištění a zaměstnavatelské Zvw. Zaměstnavatel je veřejně pojištěn pro WGA a ZW. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noAdditionalDues": {
+        "label": "Jiné pojistné a srážky",
+        "help": "Žádný penzijní fond, PAWW, kolektivní smlouva ani jiný příspěvek, benefit, osvobození nebo srážka. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noWhkRecovery": {
+        "label": "Obnovení pojistného Whk zaměstnancem",
+        "help": "Zaměstnavatel nese plný příspěvek Whk. Není uplatňován výběr WGA od zaměstnance. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Celý kalendářní měsíc",
+        "help": "Jeden úplný kalendářní měsíc, vyplacený ve stejném měsíci jako jediná fixní hotová mzda. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Zahrnuté mzdové platby",
+        "help": "Žádné bonusy, příplatek za dovolenou, přesčasy, nemocenská, naturální plnění, náklady, čisté srážky, salary sacrifice, zvláštní status, opravy ani další platby v tomto výplatním běhu. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "regime": {
+        "label": "Mzdový režim",
+        "help": "Na rezidentního zaměstnance pod věkem AOW se uplatňuje bílý měsíční tabulkový výpočet. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vwhite-monthly-resident-under-aow": "Potvrzuji"
+        }
+      },
+      "wageTaxCredit": {
+        "label": "Mzdový daňový bonus",
+        "help": "Uplatňuje zaměstnanec u tohoto zaměstnavatele nárok na loonheffingskorting? Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vtrue": "Ano",
+          "vfalse": "Ne"
+        }
+      },
+      "whkRate": {
+        "label": "Sazba Whk zaměstnavatele (%)",
+        "help": "Kombinované zaměstnavatelské procento Whk podle aktuálního rozhodnutí nebo oznámení. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele."
+      }
+    },
+    "PL": {
+      "accidentPercent": {
+        "label": "Sazba úrazového pojištění zaměstnavatele (%)",
+        "help": "Přiřazená míra pojistného zaměstnavatele na úrazy v den výplaty v procentech. Podporovaný neupravený rozsah je 0,67 až 3,33. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele."
+      },
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "expenseAllowance": {
+        "label": "Měsíční odečet nákladů na zaměstnání",
+        "help": "Použitelný měsíční odečet nákladů na zaměstnání v PLN (osvobozeno, běžný nebo prokázáním dojíždění). Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "v0": "0",
+          "v250": "250",
+          "v300": "300"
+        }
+      },
+      "pit2Reduction": {
+        "label": "Měsíční snížení uplatňované podle PIT-2",
+        "help": "Měsíční daňová úleva PIT-2 přidělená zde v PLN. zadejte 0, pokud není přidělena žádná. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "v0": "0",
+          "v100": "100",
+          "v150": "150",
+          "v300": "300"
+        }
+      },
+      "ppkParticipation": {
+        "label": "Účast v PPK",
+        "help": "Za tento měsíc se neodvádějí příspěvky do PPK a příspěvek zaměstnavatele do PPK není v tomto měsíci zdanitelným příjmem zaměstnance. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vnone": "Potvrzuji"
+        }
+      },
+      "priorPensionBase": {
+        "label": "Dřívější základ pro odvod penzijního a invalidního pojištění",
+        "help": "Základ pro příspěvky na penzijní a invalidní pojištění za rok 2026 již použit před touto výplatou (0 až 282600 PLN). Zkontrolujte mzdový registr pro toto období."
+      },
+      "priorTaxableIncome": {
+        "label": "Dřívější zdaňovací příjem ze zaměstnání",
+        "help": "Zdanitelný příjem ze zaměstnání u tohoto plátce před touto výplatním listinou v roce 2026 (PLN). Zkontrolujte mzdový registr pro toto období."
+      },
+      "profile": {
+        "label": "Způsobilost pro zaměstnání a výplatu mezd",
+        "help": "Potvrzuji, že tento zaměstnanec – rezident má jednoho vnitrostátního soukromého zaměstnavatele a jednu výplatu mzdy v hotovosti za úplný měsíc práce v roce 2026. Zaměstnání, daň a sociální pojištění jsou vnitrostátní. Zaměstnanec je po celý rok 2026 pod důchodovým věkem. Neexistují žádné dávky, absence, zvláštní úlevy, doplňkové platby, nedoplatky ani zvláštní sazby pojištění. Zaměstnanec pracuje na plný úvazek na základě smlouvy o zaměstnání a platí běžnou daň PIT. Neexistují žádné osvobození od daně PIT, zvýhodněné společné zdanění, zvýšená srážková daň, osvobození od penzijního fondu nebo fondu zaměstnavatele. FP, FS a FGŚP se platí běžnými sazbami. Zkontrolujte smlouvu, prohlášení zaměstnance a mzdové podklady zaměstnavatele pro každou podmínku.",
+        "choices": {
+          "vresident-single-employer-full-month": "Potvrzuji"
+        }
+      }
+    },
+    "PT": {
+      "accidentInsurancePremium": {
+        "label": "Pojistné zaměstnavatele na úrazové pojištění",
+        "help": "Pojistné zaměstnavatele potvrzené pojistitelem včetně poplatků přiřazených k této výplatě. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele."
+      },
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "contributionRelief": {
+        "label": "Osvobození od příspěvků",
+        "help": "Neuplatňují se žádné snížené odvody, pobídky, slevy ani osvobození. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "dependants": {
+        "label": "Vyživované osoby",
+        "help": "Zadejte počet prokázaných vyživovaných osob uplatněných pro srážkovou daň (0–2). Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady."
+      },
+      "disabilityMultiplier": {
+        "label": "Násobitel invalidního příplatku",
+        "help": "Běžný invalidní odčitatelný položka na vyživovanou osobu, bez uplatnění vyššího násobku. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "v1": "Potvrzuji"
+        }
+      },
+      "disabledDependants": {
+        "label": "Vyživované osoby se uznávaným postižením",
+        "help": "Prokázané vyživované osoby s certifikovanou invaliditou alespoň 60 %. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady."
+      },
+      "employeeDisability": {
+        "label": "Stav pracovní neschopnosti zaměstnance",
+        "help": "Zaměstnanec nemá postavení osoby se zdravotním postižením pro účely srážkové daně ze mzdy. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "fgctPaymentDue": {
+        "label": "Platba FGCT",
+        "help": "Potvrďte, že zaměstnavatel za toto výplatní období nemá povinnost odvést příspěvek do FGCT. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "fullTime": {
+        "label": "Práce na plný úvazek",
+        "help": "Zaměstnanec pracuje na plný úvazek. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "household": {
+        "label": "Rodinný stav",
+        "help": "Použijte stav domácnosti deklarovaný pro srážkovou daň. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vunmarried": "Svobodný/á",
+          "vmarried-two-earners": "Manžel/ka, dva výdělkové"
+        }
+      },
+      "insuranceClass": {
+        "label": "Kategorie sociálního pojištění",
+        "help": "Potvrďte, že zaměstnanec spadá do obecného režimu Segurança Social. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vgeneral-11-23_75": "Potvrzuji"
+        }
+      },
+      "otherDeductions": {
+        "label": "Jiné srážky",
+        "help": "Žádné dobrovolné srážky, exekuce ani další záloha na daň. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "otherPay": {
+        "label": "Dodatečné platby a nepřítomnosti",
+        "help": "Žádné prémie, naturální plnění, neomluvená absence, přesčasové hodiny, nedoplatky ani dodatečné úpravy. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "payKind": {
+        "label": "Výplatní období a druh výplaty",
+        "help": "Jeden celý měsíc řádné mzdy vyplacený v měsíci, ve kterém byl nárok na mzdu získán. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vordinary-same-month": "Potvrzuji"
+        }
+      },
+      "residence": {
+        "label": "Daňové rezidentství",
+        "help": "Zaměstnanec má daňovou rezidenci v pevninském Portugalsku. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vPT-mainland": "Potvrzuji"
+        }
+      },
+      "salarySchedule": {
+        "label": "Rozvrh výplat mezd",
+        "help": "Příspěvek na dovolenou a vánoční příspěvek se vyplácejí odděleně, vždy v plné výši. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "v14-separate": "Potvrzuji"
+        }
+      },
+      "sector": {
+        "label": "Odvětví zaměstnavatele",
+        "help": "Zaměstnavatel je soukromá softwarová firma založená za účelem zisku. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vprivate-for-profit-software": "Potvrzuji"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Zvláštní zdanění",
+        "help": "Neuplatňuje se IRS Jovem, režim pro navracející se rezidenty, režim pro neobvyklé rezidenty ani jiný zvláštní daňový režim. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vfalse": "Potvrzuji"
+        }
+      },
+      "workRegion": {
+        "label": "Místo výkonu práce",
+        "help": "Zaměstnanec pracuje v pevninském Portugalsku. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vPT-mainland": "Potvrzuji"
+        }
+      }
+    },
+    "RO": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "camBasis": {
+        "label": "Základ CAM zaměstnavatele",
+        "help": "Tato mzda představuje celý základ pro odvod CAM zaměstnavatele za tento měsíc. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vonly-insured-payroll-base": "Potvrzuji"
+        }
+      },
+      "employerRelief": {
+        "label": "Osvobození zaměstnavatele z příspěvků",
+        "help": "Zaměstnavatel hradí plné sazby odvodů bez pracovních pobídek nebo osvobození. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vnone": "Potvrzuji"
+        }
+      },
+      "employment": {
+        "label": "Statut zaměstnání",
+        "help": "Zletilý rezidentní zaměstnanec plně pojištěný v rámci vnitrostátního systému, pracující plný úvazek po celý měsíc. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Potvrzuji"
+        }
+      },
+      "minimumWageExemption": {
+        "label": "Osvobození od minimální mzdy",
+        "help": "Nárok na osvobození od zákonného minimálního mzdy za celý měsíc, včetně skutečnosti, že nesplňuje podmínku žádná diskvalifikující redukce základního platu, nebo se neuplatní, protože základní plat přesahuje minimum. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "veligible-full-month": "Ano",
+          "vinapplicable": "Neuplatňuje se"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Ostatní mzdové úpravy",
+        "help": "Žádné další osvobození od srážkové daně, osvobozený příjem, status důchodce, exekuce ani opravy. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vnone": "Potvrzuji"
+        }
+      },
+      "payType": {
+        "label": "Měsíční mzdy",
+        "help": "Jediná mzda za příjmové období a jediná mzdová platba ve měsíci výplaty. Jeden hlavní úvazek, pouze základní mzda, bez prémie, dovolenkové odměny nebo benefitů. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Potvrzuji"
+        }
+      },
+      "personalRelief": {
+        "label": "Osobní daňové zvýhodnění",
+        "help": "Zaměstnanec je věku 27 let nebo starší, bez vyživovaných osob, bez příspěvku na školní docházku, bez odborových příspěvků, bez soukromého penzijního připojištění nebo jiných srážek u hlavního zaměstnání. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vage-27-plus-no-dependants-or-other-deductions": "Potvrzuji"
+        }
+      },
+      "workConditions": {
+        "label": "Pracovní podmínky a pojištění",
+        "help": "Běžné zaměstnání v soukromém sektoru za standardních pracovních podmínek, s obecnou minimální mzdou, standardní daní a pojistným, mimo odvětvové režimy. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vnormal": "Potvrzuji"
+        }
+      }
+    },
+    "SE": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "birthYear": {
+        "label": "Rok narození",
+        "help": "Zaměstnanec plné sazby mimo dočasná snížení pro mládež. Zkontrolujte datum narození zaměstnance v personálním spise."
+      },
+      "cashSalaryOnly": {
+        "label": "Zahrnuté mzdové platby",
+        "help": "Pouze pravidelný hotový plat. Bez dávek, doplatků nebo mimořádných plateb. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Tuzemské zaměstnání a pojištění",
+        "help": "Rezidentní zaměstnanec pracující místně podle vnitrostátního sociálního pojištění. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "employerMonthBaseBefore": {
+        "label": "Předchozí příspěvkový základ v tomto měsíci",
+        "help": "Celý SEK již v tomto měsíci spadá do skupiny příspěvků plné sazby. Zkontrolujte mzdový registr pro toto období."
+      },
+      "fullEmployerRate": {
+        "label": "Sazba příspěvku zaměstnavatele",
+        "help": "Plná povinnost ve výši 31,42 %, bez regionální, výzkumné nebo jiné úlevy. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noOccupationalPremiums": {
+        "label": "Příspěvky na penzijní připojištění a další pojistné",
+        "help": "Žádné smluvní penze, dohody ani dodatečné příplatky nenáleží. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noOtherDeductions": {
+        "label": "Jiné srážky",
+        "help": "Žádné mzdové srážky ani příspěvky nad rámec poskytnutých polí. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noPriorUnassessedPay": {
+        "label": "Dříve nezdaněná mzda",
+        "help": "Žádná dřívější osvobozená nebo nezahrnovaná mzda, která by nyní vyžadovala dodatečné zdanění. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "primaryIncomeColumnOne": {
+        "label": "Sloupec srážkové daně pro hlavní příjem",
+        "help": "Hlavní mzda, sloupec 1, bez zvláštního rozhodnutí o srážkové dani. Zkontrolujte aktuální daňový list nebo srážkový výměr.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "taxTable": {
+        "label": "Měsíční tabulka srážkové daně",
+        "help": "Obecná měsíční tabulka pro rok 2026 přidělená Skatteverket. Zkontrolujte aktuální daňový list nebo srážkový výměr."
+      },
+      "wholeMonthlyWage": {
+        "label": "Platby v měsíci",
+        "help": "Tento zaměstnanec má v tomto měsíci jednu mzdovou platbu. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      }
+    },
+    "SI": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "contract": {
+        "label": "Pracovní smlouva",
+        "help": "Pracovní smlouva na dobu neurčitou s tímto zaměstnavatelem na více než dva roky. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vindefinite-after-first-two-years": "Potvrzuji"
+        }
+      },
+      "employerRegime": {
+        "label": "Systém příspěvků zaměstnavatele",
+        "help": "Soukromý zaměstnavatel platící standardní sazby. Neuplatňuje se zaměstnanecký penzijní plán, odvod za kvótu pro osoby se zdravotním postižením ani zvláštní pojištění. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vstandard-private": "Potvrzuji"
+        }
+      },
+      "employerRelief": {
+        "label": "Osvobození zaměstnavatele z příspěvků",
+        "help": "Zaměstnavatel hradí plné sazby odvodů bez pracovních pobídek nebo osvobození. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vnone": "Potvrzuji"
+        }
+      },
+      "employment": {
+        "label": "Statut zaměstnání",
+        "help": "Zletilý rezidentní zaměstnanec plně pojištěný v rámci vnitrostátního systému, pracující plný úvazek po celý měsíc. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Potvrzuji"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Ostatní mzdové úpravy",
+        "help": "Žádné další osvobození od srážkové daně, osvobozený příjem, status důchodce, exekuce ani opravy. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vnone": "Potvrzuji"
+        }
+      },
+      "ozpPayer": {
+        "label": "Povinnost srazit OZP",
+        "help": "Tento hlavní zaměstnavatel musí srazit plnou pevnou měsíční příspěvek na zdravotní pojištění OZP. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vmain-employer": "Potvrzuji"
+        }
+      },
+      "payType": {
+        "label": "Měsíční mzdy",
+        "help": "Jediná mzda za příjmové období a jediná mzdová platba ve měsíci výplaty. Jeden hlavní úvazek, pouze základní mzda, bez prémie, dovolenkové odměny nebo benefitů. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Potvrzuji"
+        }
+      },
+      "personalRelief": {
+        "label": "Osobní daňové zvýhodnění",
+        "help": "Tento hlavní zaměstnavatel uplatňuje pouze plnou obecnou slevu. Žádné slevy na vyživované osoby, zdravotní postižení, seniorů, záchranného sboru ani jiné mzdové slevy. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vgeneral-only": "Potvrzuji"
+        }
+      }
+    },
+    "SK": {
+      "basePayConfirmed": {
+        "label": "Hrubý příjem pro tuto platbu",
+        "help": "Základní mzda v dojednané frekvenci je celkovou hotovostní hrubou mzdou pro tuto platbu. Zkontrolujte pracovní smlouvu a mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "basicAllowanceClaimed": {
+        "label": "Prohlášení o nároku na základní slevu na dani",
+        "help": "Uplatnil zaměstnanec u tohoto zaměstnavatele nárok na základní měsíční allowance na základě prohlášení? Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vtrue": "Ano",
+          "vfalse": "Ne"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Tuzemské zaměstnání a pojištění",
+        "help": "Zaměstnanec žije, pracuje a je pojištěn pouze v této zemi a má jednoho zaměstnavatele. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "employerFunds": {
+        "label": "Záruka zaměstnavatele a krytí zkrácené práce",
+        "help": "Zaměstnavatel odpovídá za pojištění záruky a financování podpory v zkráceném pracovním úvazku sazbou rozděleného supportu v nezaměstnanosti. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noOtherTaxCredits": {
+        "label": "Jiné daňové bonusy",
+        "help": "Žádný daňový bonus na děti ani jiné mzdové daňové úlevy. Zkontrolujte prohlášení zaměstnance a podpůrné mzdové podklady.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Ostatní mzdové úpravy",
+        "help": "Žádné nedoplatky, absence, opravy, roční zúčtování, srážky nebo jiné odečty z mezd. Zkontrolujte mzdový registr pro toto období.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Zahrnuté mzdové platby",
+        "help": "Jediná řádná mzdová platba. Žádný bonus, zvláštní odměna, naturální plnění nebo proplácení. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Nárok zaměstnance",
+        "help": "Běžný zaměstnanec v soukromém sektoru, celý měsíc v mzdovém stavu, bez statutu důchodce, invalidity nebo trainee. Zkontrolujte pracovní smlouvu zaměstnance a mzdový záznam.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      },
+      "standardInsurance": {
+        "label": "Dávky sociálního pojištění",
+        "help": "Běžný měsíční příjem, řádné sociální a zdravotní pojištění, bez úlev, bez režimu pro městskou policii. Zkontrolujte aktuální pojistné nebo odvodový platební výměr zaměstnavatele.",
+        "choices": {
+          "vtrue": "Potvrzuji"
+        }
+      }
+    }
+  },
+  "refusals": {
+    "invalid_input": "Zkontrolujte podrobnosti o mzdách pro tuto platbu.",
+    "unsupported_country": "Pro tuto zemi není k dispozici žádný výpočet mezd.",
+    "unsupported_currency": "Tento výpočet nezahrnuje měnu výplaty.",
+    "unsupported_frequency": "Tento výpočet nezahrnuje frekvenci výplat.",
+    "unsupported_employment": "Tento výpočet nezahrnuje stav zaměstnání.",
+    "unsupported_pay_composition": "Tento výpočet nezahrnuje tento kombinovaný typ výplat.",
+    "unsupported_deductions": "Tento výpočet nezahrnuje tyto srážky.",
+    "unsupported_nic_category": "Tento výpočet nezahrnuje kategorii National Insurance.",
+    "unsupported_jurisdiction": "Tento výpočet nezahrnuje daňovou jurisdikci.",
+    "unsupported_tax_code": "Tento výpočet nezahrnuje kód PAYE.",
+    "unsupported_tax_basis": "Tento výpočet nezahrnuje základ srážkové daně.",
+    "unsupported_pay_date": "Pro toto datum výplaty nejsou k dispozici pravidla pro výpočet mzdy.",
+    "unsupported_week_53": "Tento výpočet nezahrnuje 53. týden.",
+    "history_tax_year_mismatch": "Počáteční součty patří k jinému daňovému roku.",
+    "invalid_history": "Zkontrolujte zdaňovanou mzdu a daň již zaplacenou v počátečních součtech.",
+    "amount_out_of_range": "Částka přesahuje podporovaný rozsah.",
+    "missing_facts": "Před provedením výpočtu zadejte chybějící podrobnosti o mzdách.",
+    "unsupported_profile": "Podrobnosti o mzdách nesplňují podmínky pokryté tímto výpočtem. Zkontrolujte formulář příslušné země.",
+    "invalid_policy_result": "Výpočet nemohl sladit celkové částky na výplatní pásce. Před použitím zkontrolujte uvedené částky.",
+    "unsupported_policy": "Pro tuto zemi neexistuje žádný výpočet mezd k vybranému datu výplaty.",
+    "unsupported_period": "Tento výpočet se nevztahuje na vybrané výplatní období.",
+    "missing_details": "Před provedením výpočtu zadejte chybějící podrobnosti o mzdách.",
+    "unconfirmed_earnings": "Potvrďte, že základní mzda pokrývá všechny hrubé hotovostní příjmy pro tuto výplatu.",
+    "extra_fields": "Další mzdové pole vyžadují samostatnou zásadu.",
+    "january_opening": "Počáteční zůstatky za rok 2026 musejí být před první lednovou měsíční výplatou nulové.",
+    "lv_minimum": "Pod měsíčním minimem. Čtvrtletní minimální odvody je nutné prověřit.",
+    "lv_ceiling": "Překročen roční strop sociálního odvodného.",
+    "lv_tax_book": "Pro uplatnění slevy na vyživované osoby musí mít zaměstnanec u tohoto zaměstnavatele registrovanou daňovou knížku.",
+    "lt_minimum": "Pod měsíčním minimem. Dolní hranici sociálního odvodného je nutné prověřit.",
+    "lt_annual_band": "Meziroční hrubá mzda přesahuje ověřené pásmo 36 VDU.",
+    "pl_minimum": "Pod měsíčním minimem pro plný úvazek. Snížené pravidla pro zdravotní pojištění a fond je nutné prověřit.",
+    "pl_fractional_pit": "Dílčí předchozí příjem v měsíci překročení prahu PIT je nutné prověřit.",
+    "invalid_object": "Dodajte mzdový objekt.",
+    "central_country": "Zemí musí být AT, CZ, DE nebo SK.",
+    "at_november": "Mzdové zpracování poplatku za službu e-card v listopadu spadá mimo tuto zásadu.",
+    "cz_january": "Leden vyžaduje nulový předchozí sociální základ.",
+    "hu_wage_floor": "Hrubá mzda je nižší než minimum pro plný úvazek u této pozice.",
+    "si_wage_floor": "Hrubá mzda je nižší než minimální mzda pro plný úvazek v roce 2026.",
+    "si_minimum_base": "Tato výplata vyžaduje odvody z rozdílu do minimálního pojistného základu.",
+    "hr_wage_range": "Tato zásada pokrývá mzdy od minima pro plný úvazek po měsíční strop důchodového pojištění.",
+    "ro_wage_floor": "Základní mzda je nižší než obecné minimum pro plný úvazek pro příjmový měsíc.",
+    "ro_exemption": "Toto prohlášení o minimální mzdě a základním platu nestanoví případ přiznané výjimky.",
+    "ro_fractional_deduction": "Tato postupně snižovaná osobná sleva vyžaduje pravidlo zaokrouhlování srážky na dílčí lev.",
+    "danube_country": "Nepodporovaná mzdová země.",
+    "danube_pay_date": "Očekává se datum výplaty v roce 2026.",
+    "invalid_date": "Neplatné datum výplaty.",
+    "earnings_month": "Očekává se měsíc výdělku v roce 2026.",
+    "payment_month": "Podporována je pouze výplata v měsíci výdělku nebo v následujícím měsíci.",
+    "dk_card_date": "Dánská daňová karta není k datu výplaty účinná.",
+    "dk_secondary_allowance": "Druhotná karta nemá nárok na slevu na daňovém bonusu.",
+    "dk_pension_above_gross": "Příspěvky ATP a penze přesahují hrubou mzdu.",
+    "fi_tyel_wage": "Měsíční výdělek je pod pojištěným rozsahem výplat TyEL.",
+    "fi_card_date": "Finská mzdová karta není k datu výplaty účinná.",
+    "fi_prior_wages": "Mzda podle karty přesahuje předchozí roční mzdy placené zaměstnavatelem.",
+    "fi_annual_wages": "Roční mzdy placené zaměstnavatelem dosud nepřesáhly 1 500 EUR.",
+    "fi_premiums": "Jsou vyžadovány kladné pojistné TyEL a pojistné z úrazu hrazené zaměstnavatelem.",
+    "fi_tax_card_rates": "Běžná karta vyžaduje sazbou nejméně ve výši základní sazby.",
+    "ie_rpn_date": "Oznámení daňového úřadu o mzdě (Revenue Payroll Notification) není účinné.",
+    "ie_week_53": "Týden 53 vyžaduje samostatnou mzdovou politiku.",
+    "ie_class_a_threshold": "Hrubá mzda je pod běžným týdenním limitem třídy A.",
+    "ie_usc_cutoffs": "Hranice USC v RPN musí být neklesající.",
+    "ie_refund": "Tato výplata vyžaduje kumulativní vrácení.",
+    "negative_net": "Srážky přesahují dostupný čistý mzdní příjem.",
+    "se_whole_amounts": "Tato politika vyžaduje základy mzdy a příspěvků v celých eurech (SEK).",
+    "se_table_range": "Rozsah pevné daňové tabulky je měsíčně SEK 1 000–80 000.",
+    "se_table_row": "Pro tento příjem neexistuje v roce 2026 žádná položka tabulky.",
+    "gr_wage_range": "Uznaný měsíční hrubý příjem začíná u EUR 1 300 a končí u pojistného stropu pro rok 2026.",
+    "gr_apd_rounding": "Výpočet příspěvku APD vyžaduje zaokrouhlování na subcenty.",
+    "gr_zero_rate_band": "Roční annualizace 14 výplat i projekce zdanitelného příjmu za celý rok musí odpovídat pásmům nulové sazby ve výši EUR 20 000.",
+    "it_weekly_hours": "Hodiny nepokrývají čtyři týdny při deklarovaném týdenním minimu.",
+    "it_hourly_gross": "Tato politika vyžaduje alespoň EUR 15 za hodinu a hrubou mzdu rovnou běžné hodinové mzdě vynásobené placenými hodinami.",
+    "pt_dependants": "Počet držitelů průkazu TP invalidity nesmí překročit počet vyživovaných osob.",
+    "pt_wage_floor": "Mzda za celý měsíc je nižší než celostátní minimum pro rok 2026 ve výši EUR 920.",
+    "pt_premium": "Vyplňte kladný pojistný příspěvek zaměstnavatele přiřazený k tomuto příjmu.",
+    "pt_rounding": "Sociální zabezpečení vyžaduje u tohoto základu vypořádací zaokrouhlování na subcenty.",
+    "es_wage_range": "Ověřený rozsah měsíční hrubé mzdy je EUR 3 000 až 5 101,20.",
+    "es_contribution_rounding": "Pojistná složka vyžaduje vypořádací zaokrouhlování na subcenty.",
+    "negative_net_review": "Srážky překračují hrubou mzdu; vyžadován je samostatný mzdový závěr.",
+    "bg_wage_floor": "Pod celostátní měsíční minimální mzdou pro plný úvazek v roce 2026 ve výši EUR 620,20.",
+    "bg_rounding": "Bulharské fondy sociálního pojištění se liší o jeden cent při skupinovém a položkovém zaokrouhlování.",
+    "cy_whole_amounts": "Tento profil pevné mzdy vyžaduje příjmy SIS v celých eurech.",
+    "same_earnings_month": "Výplata a celé období příjmu musí spadat do stejného kalendářního měsíce roku 2026.",
+    "positive_gross": "Je vyžadován kladný hrubý hotový příjem.",
+    "mt_birth_date": "Podpora je poskytována pouze zaměstnancům narozeným od roku 1962, kteří jsou ve všech částech tohoto mzdového měsíce ve věku alespoň 18 let.",
+    "mt_basic_wage": "Týdenní základní mzda musí činit alespoň EUR 0,10 a musí být v souladu s měsíčními hrubými příjmy.",
+    "mt_opening": "Předchozí hlavní příjem a srážka v celých eurech musí odpovídat měsíčnímu kumulativnímu profilu FSS.",
+    "mt_class_b": "Mzdy třídy B vyžadují volbu standardní nebo poměrné. U ostatních mezd je vyžadováno „neuplatňuje se“.",
+    "mt_rounding": "Zaokrouhlení FSS na celé eura by překročilo limit hotovostní mzdy 50 %.",
+    "be_quarter": "Kódy příspěvků zaměstnavatele BE jsou ověřeny pouze pro 1. čtvrtletí 2026.",
+    "be_wage_range": "BE podporuje pravidelné měsíční mzdy ve výši 6 500–8 000 EUR.",
+    "fr_wage_range": "FR podporuje plné měsíční mzdy ve výši 6 500–10 000 EUR nad limitem RGDU.",
+    "fr_risk_rate": "Je vyžadována sazba příspěvku na úrazové riziko v zaměstnání.",
+    "lu_wage_range": "LU podporuje 6 667–10 000 EUR měsíčně mimo rozsah salary-credit.",
+    "lu_semi_net": "Měsíční semi-net mzda LU spadá mimo ověřené řádky srážek.",
+    "lu_table_row": "Bez ověřeného řádku lucemburské mzdové tabulky.",
+    "nl_wage_range": "NL podporuje měsíční zdanitelné a pojištěné mzdy ve výši 2 400–6 500 EUR.",
+    "nl_table_row": "Bez ověřeného řádku nizozemské tabulky měsíčních bílých mezd.",
+    "withholding_above_wage": "Srážka překračuje hotovostní mzdu.",
+    "positive_euro": "Zadejte kladný plat v eurech s přesností na centy.",
+    "positive_units": "Zadejte kladný plat v celých jednotkách."
+  }
+}

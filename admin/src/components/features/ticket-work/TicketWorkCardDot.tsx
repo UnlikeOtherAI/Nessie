@@ -1,7 +1,11 @@
-import type { TicketWorkCardRecord } from '@nessie/schemas'
+import type { TicketWorkCardRecord, DelegatedTicketCard } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { UserAvatar } from '../../shared/UserAvatar'
+import {
+  DelegatedTicketIdentity, delegatedTicketName, delegatedTicketAccessibleName,
+} from '../../shared/DelegatedTicketIdentity'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import {
   TICKET_WORK_STATUS_DOT,
@@ -14,11 +18,26 @@ import {
  * (docs/standards/ticket-work.md → "What the project sees"). The words are its
  * accessible name and tooltip; the ticket dialog's chip says the rest.
  */
-export const TicketWorkCardDot = ({ work }: { work: TicketWorkCardRecord }) => {
+export const TicketWorkCardDot = ({ work }: { work: TicketWorkCardRecord | DelegatedTicketCard }) => {
   const { token } = useAuthSession()
   const { t } = useTranslation('triggers')
-  const reason = work.stateReason ? ` — ${ticketWorkStateReasonLabel(work.stateReason)}` : ''
-  const label = t('ticket.workUi.cardLabel', { agent: work.agentName, status: ticketWorkStatusLabel(work.status), reason })
+  const delegated = 'owner' in work
+  const reason = !delegated && work.stateReason ? ` — ${ticketWorkStateReasonLabel(work.stateReason)}` : ''
+  const label = t('ticket.workUi.cardLabel', {
+    agent: delegated ? delegatedTicketAccessibleName(work.owner) : work.agentName,
+    status: ticketWorkStatusLabel(work.status), reason,
+  })
+  const avatar = delegated ? <UserAvatar displayName={delegatedTicketName(work.owner)} userId={work.owner.userId}
+    size={18} token={token} /> : <AgentAvatar agentId={work.agentId} size={18} token={token} />
+  const content = <>
+    {avatar}
+    <span aria-hidden
+      className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[color:var(--panel)]"
+      style={{ background: TICKET_WORK_STATUS_DOT[work.status] }} />
+  </>
+  if (delegated) return <span data-testid="ticket-work-card-dot" data-work-status={work.status}>
+    <DelegatedTicketIdentity owner={work.owner} label={label}>{content}</DelegatedTicketIdentity>
+  </span>
   return (
     <span
       aria-label={label}
@@ -28,12 +47,7 @@ export const TicketWorkCardDot = ({ work }: { work: TicketWorkCardRecord }) => {
       role="img"
       title={label}
     >
-      <AgentAvatar agentId={work.agentId} size={18} token={token} />
-      <span
-        aria-hidden
-        className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[color:var(--panel)]"
-        style={{ background: TICKET_WORK_STATUS_DOT[work.status] }}
-      />
+      {content}
     </span>
   )
 }

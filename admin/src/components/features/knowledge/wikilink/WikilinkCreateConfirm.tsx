@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePopoverPlacement } from '../../../../lib/popover-placement-hook'
+import { usePopoverPlacement } from '../../../../hooks/usePopoverPlacement'
 
 const POPOVER_WIDTH = 260
 

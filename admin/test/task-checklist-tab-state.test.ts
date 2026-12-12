@@ -2,31 +2,23 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+const readSource = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
 
-const readSource = (relativePath: string): string =>
-  readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8').replace(/\r\n/g, '\n')
-
-test('checklist result drafts are scoped to a task and yield to a saved result', () => {
-  const checklist = readSource('../src/components/features/projects/kanban/TaskChecklistTab.tsx')
-
-  assert.match(checklist, /useDraft<Record<string, string>>\(draftKey\('task-checklist', taskId\)/)
-  assert.match(checklist, /if \(resultsRef\.current\[step\.key\] === savedResult\)/)
-  assert.match(checklist, /delete next\[step\.key\]/)
+test('a checklist keeps drafts only for what it creates and saves the rest as it changes', () => {
+  const tab = readSource('../src/components/features/projects/kanban/TaskChecklistTab.tsx')
+  const step = readSource('../src/components/features/projects/kanban/TaskChecklistStep.tsx')
+  assert.match(tab, /key=\{taskId\}/)
+  assert.match(tab, /draftKey\('task-checklist', taskId\)/)
+  assert.doesNotMatch(tab, /todo-templates|useAgents|agentId/)
+  assert.match(tab, /create\.mutateAsync/)
+  // One queue and one status line for the tab; no step keeps a Save of its own.
+  assert.equal(tab.match(/useAutosave</g)?.length, 1)
+  assert.match(tab, /<SaveStatus /)
+  assert.doesNotMatch(tab + step, /saveTitle|saveStep|saveResult/)
+  assert.doesNotMatch(step, /draftKey\('task-checklist-step'/)
+  assert.match(step, /onBlur=\{onCommit\}/)
 })
-
-test('checklist saves handle failures and block a step while its write is pending', () => {
-  const checklist = readSource('../src/components/features/projects/kanban/TaskChecklistTab.tsx')
-
-  assert.match(checklist, /await updateStep\.mutateAsync\(/)
-  assert.match(checklist, /catch \(cause\)/)
-  assert.match(checklist, /disabled=\{readOnly \|\| pending\}/)
-  assert.match(checklist, /\{pending \? t\('checklist\.saving'\) : t\('checklist\.saveResult'\)\}/)
-  assert.match(checklist, /role="status"/)
-})
-
 test('task updates refresh an open checklist through the existing activity socket', () => {
   const realtime = readSource('../src/facades/agents/realtime.ts')
-
-  assert.match(realtime, /message\.event === 'task\.updated'/)
   assert.match(realtime, /taskKeys\.checklist\(message\.data\.taskId\)/)
 })

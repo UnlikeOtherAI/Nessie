@@ -65,6 +65,7 @@ export const graphqlPayload = async <T>(
     url: `https://${GITHUB_API_HOST}/graphql`,
     method: 'POST',
     allowedHosts: GITHUB_ALLOWED_HOSTS,
+    assertCurrent: ctx.assertCurrent, signal: ctx.signal,
     headers: { ...restHeaders(ctx), 'content-type': 'application/json' },
     body: JSON.stringify({ query, variables }),
   })

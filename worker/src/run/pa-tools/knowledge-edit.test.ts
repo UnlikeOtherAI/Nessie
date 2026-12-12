@@ -101,10 +101,14 @@ const makeHarness = (
     },
     agentId: 'agent-1',
     agentKind: 'shared',
-    channel: { id: 'channel-1', organizationId: 'org-1' as never },
+    channel: { id: 'channel-1', organizationId: 'org-1' as never, owningTeamId: 'team-1' },
     consumedSources,
     prisma: {
+      // The run's team: its one project and the test agent's home.
+      project: { findMany: async () => [{ id: 'project-1' }] },
       agent: {
+        findUnique: async () => ({ visibility: 'shared' }),
+        findMany: async () => [{ id: 'agent-1' }],
         findFirst: async () => ({
           bindings: [],
           knowledgeSpaceMemberships: [],
@@ -113,7 +117,14 @@ const makeHarness = (
       },
       // Every retained version of the page is checked against the viewer's
       // disclosure before an edit; these fixtures carry no restricted version.
-      knowledgePageVersion: { findMany: async () => [] },
+      knowledgePage: { findFirst: async () => ({ id: targetPage.id }) },
+      knowledgePageVersion: { findMany: async () => [{
+        id: 'version-1', pageId: targetPage.id, versionNumber: 1, body: 'old text',
+        bodyRef: null, attachmentId: 'attachment-1', sourceContentHash: null,
+        trust: 'trusted', origin: 'user', authorType: 'agent', authorId: 'agent-1',
+        changeComment: null, createdAt: new Date('2026-08-31T00:00:00.000Z'),
+        basisScopes: [], disclosureSources: [],
+      }] },
     },
     run: { id: 'run-1', messageId: 'message-1', threadId: 'thread-1' },
     toolCallId: null,
@@ -148,6 +159,8 @@ test('editing a published agent document republishes only audience-covered conte
     { scopeId: 'agent-1', scopeType: 'agent' },
   ])
   assert.match(result.outputPreview, /new version is published/)
+  assert.ok(result.outputPreview.includes('[notes.md](/knowledge-base/spaces/space-1?pageId=page-1)'))
+  assert.doesNotMatch(result.outputPreview, /link=/)
 })
 
 test('editing after a wider-audience read retains that basis on the new version', async () => {
@@ -169,6 +182,8 @@ test('editing after a wider-audience read retains that basis on the new version'
   ])
   assert.equal(harness.publishCalls.length, 1)
   assert.match(result.outputPreview, /new version is published/)
+  assert.ok(result.outputPreview.includes('[notes.md](/knowledge-base/spaces/space-1?pageId=page-1)'))
+  assert.doesNotMatch(result.outputPreview, /link=/)
 })
 
 test('editing a published agent document republishes after an organization-visibility read', async () => {
@@ -180,6 +195,8 @@ test('editing a published agent document republishes after an organization-visib
   assert.equal(harness.versionCalls.length, 1)
   assert.equal(harness.publishCalls.length, 1)
   assert.match(result.outputPreview, /new version is published/)
+  assert.ok(result.outputPreview.includes('[notes.md](/knowledge-base/spaces/space-1?pageId=page-1)'))
+  assert.doesNotMatch(result.outputPreview, /link=/)
 })
 
 test('editing an existing draft never flips it to published', async () => {

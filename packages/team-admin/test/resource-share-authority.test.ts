@@ -23,7 +23,8 @@ const IDS = {
   user: '88888888-8888-4888-8888-888888888888',
 } as const
 
-const actor = (organizationId = IDS.recipientOrg): ResourceAccessActor => ({
+const actor = (organizationId: string = IDS.recipientOrg): ResourceAccessActor => ({
+  teamId: IDS.recipientTeam,
   isOrganizationAdmin: true,
   organizationId,
   uoaIdentity: {
@@ -154,6 +155,7 @@ const sharedDeps = (
     kind: 'uoa',
     organizationId: IDS.recipientOrg,
     organizationRole: 'owner',
+    teamRoles: {},
     teamIds: [IDS.recipientTeam],
     userId: IDS.user,
   }),
@@ -250,6 +252,7 @@ test('recipient team proof, grant mode, expiry and policy each fail closed', asy
         kind: 'uoa',
         organizationId: IDS.recipientOrg,
         organizationRole: 'owner',
+        teamRoles: {},
         teamIds: [],
         userId: IDS.user,
       }),
@@ -265,6 +268,7 @@ test('recipient team proof, grant mode, expiry and policy each fail closed', asy
         kind: 'uoa',
         organizationId: IDS.recipientOrg,
         organizationRole: 'owner',
+        teamRoles: {},
         teamIds: [IDS.recipientTeam],
         userId: '99999999-9999-4999-8999-999999999999',
       }),
@@ -362,6 +366,7 @@ test('the final database qualification rejects a project deleted during UOA proo
           kind: 'uoa',
           organizationId: IDS.recipientOrg,
           organizationRole: 'owner',
+          teamRoles: {},
           teamIds: [IDS.recipientTeam],
           userId: IDS.user,
         }
@@ -384,4 +389,24 @@ test('the final database qualification rejects a grant expiring during policy ev
     }),
   )
   assert.deepEqual(result, { kind: 'denied', reason: 'grant_denied' })
+})
+
+test('a share cannot be used from a sibling team even when the person belongs to both', async () => {
+  const input = boardInput()
+  input.actor.teamId = IDS.sourceTeam
+  const result = await resolveResourceAccess(fakePrisma(), input, sharedDeps())
+  assert.deepEqual(result, { kind: 'denied', reason: 'grant_denied' })
+})
+
+test('sharing between teams in one organisation requires the grant and cannot grant management', async () => {
+  const input = boardInput({ actor: actor(IDS.sourceOrg) })
+  const db = fakePrisma({ share: { ...activeBoardShare(), recipientOrganizationId: IDS.sourceOrg } })
+  const deps = sharedDeps({ resolveLiveRecipientEntitlements: async () => ({
+    kind: 'uoa', organizationId: IDS.sourceOrg, organizationRole: 'member', userId: IDS.user,
+    teamIds: [IDS.recipientTeam], teamRoles: {},
+  }) })
+  assert.equal((await resolveResourceAccess(db, input, deps)).kind, 'shared')
+  for (const action of ['write', 'manage'] as const) {
+    assert.equal((await resolveResourceAccess(db, { ...input, action }, deps)).kind, 'denied')
+  }
 })

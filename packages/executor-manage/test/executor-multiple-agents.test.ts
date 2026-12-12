@@ -14,11 +14,13 @@ dbTest('two agents share a private executor and revoking one preserves the other
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
+  const teamId = randomUUID()
+  const projectId = randomUUID()
   const executorId = randomUUID()
   const agents = [randomUUID(), randomUUID()] as const
   const operationKeys = ['file.read', 'file.write'] as const
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   const apply = async (change: ExecutorAccessChange) => {
@@ -38,6 +40,8 @@ dbTest('two agents share a private executor and revoking one preserves the other
   })
   try {
     await prisma.organization.create({ data: { id: organizationId, name: 'Shared executor test' } })
+    await prisma.project.create({ data: { id: projectId, organizationId, name: 'Machine team' } })
+    await prisma.team.create({ data: { id: teamId, projectId, name: 'Machine team' } })
     await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'Executor admin' } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
     const tools = await ensureExecutorLogicalTools(prisma, organizationId)
@@ -45,7 +49,8 @@ dbTest('two agents share a private executor and revoking one preserves the other
     await prisma.agent.createMany({ data: agents.map((id) => ({ id, name: id, organizationId, toolPolicy })) })
     // Match private pairing's initial roster: one human administrator, no agents.
     await prisma.executor.create({ data: {
-      id: executorId, organizationId, pairingOwnerUserId: userId, label: 'One shared workstation',
+      id: executorId, organizationId,
+      pairingTeamId: teamId, pairingOwnerUserId: userId, label: 'One shared workstation',
       scopeKind: 'private', status: 'online', lastSeenAt: new Date(), profiles: ['workspace_sandbox'],
       privateAssignments: { create: { principalKind: 'user', userId, role: 'admin' } },
     } })
@@ -105,6 +110,8 @@ dbTest('two agents share a private executor and revoking one preserves the other
       await prisma.agent.deleteMany({ where: { id: { in: [...agents] }, organizationId } })
       await prisma.organizationMember.deleteMany({ where: { organizationId, userId } })
       await prisma.user.deleteMany({ where: { id: userId } })
+      await prisma.team.deleteMany({ where: { id: teamId } })
+      await prisma.project.deleteMany({ where: { id: projectId } })
       await prisma.organization.deleteMany({ where: { id: organizationId } })
     } finally { await prisma.$disconnect() }
   }

@@ -61,7 +61,7 @@ test('rejects an authored colour — tone is the only colour affordance', () => 
 test('there is no actions/href slot at all, so a javascript: URL cannot be expressed', () => {
   const parsed = WidgetDefinitionSchema.safeParse({
     ...timeseries,
-    actions: [{ label: 'go', href: "javascript:fetch('/api/admin')" }],
+    actions: [{ label: 'go', href: "javascript:fetch('/api/v1/billing-platform/admin')" }],
   })
   assert.equal(parsed.success, false)
 })
@@ -303,4 +303,56 @@ test('dashboard delta supports bounded filters, insights, and source-note displa
     }],
   })
   assert.equal(parsed.success, true)
+})
+
+test('table destinations bind only declared string columns', () => {
+  const table = (linkTo: string) => WidgetDefinitionSchema.parse({
+    schemaVersion: DASHBOARD_WIDGET_SCHEMA_VERSION, kind: 'table', sourceId: SOURCE_ID,
+    presentation: { title: 'Issues' }, binding: { columns: [{ key: 'region', label: 'Issue', linkTo }] },
+  })
+  assert.deepEqual(validateWidgetBinding(table('region'), columns), [])
+  for (const linkTo of ['missing', 'failed']) {
+    assert.equal(validateWidgetBinding(table(linkTo), columns)[0]?.path, 'binding.columns[0].linkTo')
+  }
+  assert.throws(() => table('javascript:alert(1)'))
+})
+
+test('a trend can draw one column per period', () => {
+  const parsed = WidgetDefinitionSchema.parse({ ...timeseries, options: { shape: 'column' } })
+  assert.equal(parsed.kind === 'timeseries' && parsed.options.shape, 'column')
+  assert.equal(WidgetDefinitionSchema.safeParse({ ...timeseries, options: { shape: 'candlestick' } }).success, false)
+})
+
+test('a table cell is drawn as text, a toned chip or a bar, and nothing an author styles', () => {
+  const table = (column: Record<string, unknown>) => WidgetDefinitionSchema.safeParse({
+    schemaVersion: DASHBOARD_WIDGET_SCHEMA_VERSION, kind: 'table', sourceId: SOURCE_ID,
+    presentation: { title: 'Regions' }, binding: { columns: [{ key: 'region', label: 'Region', ...column }] },
+  })
+  const badge = table({ display: 'badge', tones: { 'eu-west': 'success', 'us-east': 'warning' } })
+  assert.ok(badge.success)
+  assert.deepEqual(validateWidgetBinding(badge.data, columns), [])
+  // An existing definition parses to itself: no cell shape is invented for it.
+  const plain = table({})
+  assert.ok(plain.success && plain.data.kind === 'table')
+  assert.equal('display' in plain.data.binding.columns[0]!, false)
+
+  assert.equal(table({ display: 'sparkline' }).success, false)
+  assert.equal(table({ display: 'badge', tones: { 'eu-west': '#00ff00' } }).success, false)
+  assert.equal(table({ display: 'badge', color: 'red' }).success, false)
+})
+
+test('a bar cell needs a number and tones need a badge', () => {
+  const table = (column: Record<string, unknown>) => WidgetDefinitionSchema.parse({
+    schemaVersion: DASHBOARD_WIDGET_SCHEMA_VERSION, kind: 'table', sourceId: SOURCE_ID,
+    presentation: { title: 'Regions' }, binding: { columns: [column] },
+  })
+  assert.deepEqual(validateWidgetBinding(table({ key: 'failed', label: 'Failed', display: 'bar' }), columns), [])
+  assert.equal(
+    validateWidgetBinding(table({ key: 'region', label: 'Region', display: 'bar' }), columns)[0]?.path,
+    'binding.columns[0].display',
+  )
+  assert.equal(
+    validateWidgetBinding(table({ key: 'region', label: 'Region', tones: { 'eu-west': 'success' } }), columns)[0]?.path,
+    'binding.columns[0].tones',
+  )
 })

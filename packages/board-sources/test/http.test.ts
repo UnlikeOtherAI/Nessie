@@ -22,3 +22,10 @@ test('the allowlist is exact, not a suffix match', async () => {
     /is not an allowed host/,
   )
 })
+
+test('an already expired effect window refuses before provider resolution or dialing', async () => {
+  const controller = new AbortController()
+  controller.abort()
+  await assert.rejects(sourceFetch({ url: 'https://api.linear.app/graphql',
+    allowedHosts: ['api.linear.app'], signal: controller.signal }), { name: 'AbortError' })
+})

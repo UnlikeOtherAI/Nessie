@@ -1,17 +1,28 @@
+import type { FastifyCorsOptions } from '@fastify/cors'
 import type { AgentAccessCredential, VoiceDeviceCredential } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import type { RateLimitBucketName } from '../routes/auth-rate-limit.js'
+import type { RequestTiming } from '@nessie/runtime'
 
 declare module 'fastify' {
   interface FastifyContextConfig {
-    public?: boolean
     /**
-     * Declarative rate-limit bucket for this route. When set, the global
-     * `onRequest` rate-limit hook applies this bucket directly instead of
-     * matching a central URL string table, so renaming a route or splitting a
-     * section into its own server cannot drift from its rate limit.
+     * This route's own CORS, read by the API's one `@fastify/cors`
+     * registration over its allow-list. Only the public newsletter signup
+     * routes set it, to answer the sites a form's snippet is pasted into.
      */
-    rateLimitBucket?: RateLimitBucketName
+    cors?: FastifyCorsOptions
+    public?: boolean
+    /** Read-only shell bootstrap needed to reach billing recovery; authentication still applies. */
+    billingRecovery?: boolean
+    /** Identity/organisation operations cannot carry selected product scope or read receipts. */
+    sessionAuthority?: 'organization' | 'selected-team' | 'billing'
+    /**
+     * The route only records the caller's own presence (a heartbeat): it is
+     * admitted on a held UOA decision like a read (`request-admission.ts`) and
+     * is not work the billing gate pauses (`billing-access-hook.ts`). Never set
+     * it on a route that changes anything another person can see.
+     */
+    presenceOnly?: boolean
     /**
      * This route also accepts the voice-scoped device credential.
      *
@@ -31,6 +42,13 @@ declare module 'fastify' {
      * so lending an agent a foothold never quietly lends it the whole API.
      */
     agentCredential?: boolean
+    /**
+     * `false` leaves the route to answer CORS itself: `@fastify/cors` skips a
+     * route whose config says so (its per-route override). The website chat's
+     * public family (`/api/widget/v1/*`) admits a page by the widget's own
+     * Allowed websites, which the API-wide admin-origin policy cannot know.
+     */
+    cors?: false
   }
 
   interface FastifyRequest {
@@ -56,5 +74,8 @@ declare module 'fastify' {
      * (`taskEventOriginFor`, docs/standards/ticket-work.md).
      */
     authenticatedWith?: 'session'
+    mcpAccessInheritanceEnabled?: boolean
+    /** This request's Server-Timing store (`lib/request-timing.ts`); null only before `onRequest`. */
+    timing: RequestTiming | null
   }
 }

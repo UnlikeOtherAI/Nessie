@@ -1,3 +1,5 @@
+import { readChannelWebhookMessageMetadata } from '@nessie/schemas'
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import type { ThreadMessageRecord, AgentRecord } from '../../../lib/api-client'
 import i18n from '../../../i18n/i18n'
 
@@ -90,6 +92,12 @@ export const getDisplayName = (
   assistantFallbackName = i18n.t('child.genericAgent', { ns: 'channels' }),
   personalAssistantDisplayName?: string,
 ): string => {
+  const metadata = entry.metadata as Record<string, unknown> | null
+  if (!entry.userId && !entry.agentId && metadata?.personalSmsPassive === true
+    && typeof metadata.personalSmsSenderAddress === 'string') return metadata.personalSmsSenderAddress
+  // A webhook's message is a tool's, named by the webhook as it was then.
+  const webhook = !entry.userId && !entry.agentId ? readChannelWebhookMessageMetadata(metadata) : null
+  if (webhook) return webhook.name
   if (entry.role === 'assistant') {
     return personalAssistantDisplayName ?? messageAgent?.name ?? assistantFallbackName
   }
@@ -98,8 +106,7 @@ export const getDisplayName = (
     return i18n.t('child.systemName', { ns: 'channels' })
   }
 
-  // Prefer the message's embedded author so every sender shows their own name
-  // (not the viewer's). Fall back to the viewer's name for optimistic messages
-  // and any legacy row that predates author hydration.
-  return entry.author?.displayName ?? meDisplayName
+  // An unavailable canonical author stays unnamed. Optimistic rows without
+  // an author envelope still use the sender's current local display label.
+  return entry.author ? userDisplayLabel(entry.author.displayName) : meDisplayName
 }

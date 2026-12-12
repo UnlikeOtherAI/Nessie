@@ -2,9 +2,11 @@ import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import type { KnowledgeRoot, KnowledgeRootSpace } from '@nessie/schemas'
 import type { FinderRootRow } from './FinderRootColumn'
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { getStoredJson, setStoredJson } from '../../../../lib/storage'
-import { BrowserColumnResizeHandle } from '../../../shared/column-browser/ColumnBrowserColumn'
+import { ColumnEdgeResizer } from '../../../shared/ColumnEdgeResizer'
 import { FinderTreeDetail } from './FinderTreeDetail'
+import type { FinderRowMenus } from './finder-menu-types'
 import { FinderTreeSidebar } from './FinderTreeSidebar'
 import { FinderTreeVirtualDetail } from './FinderTreeVirtualDetail'
 import { ProjectDocumentsMenuPublisher } from './ProjectDocumentsMenuPublisher'
@@ -15,6 +17,8 @@ type FinderTreePaneProps = {
   browseTo: (path: string[]) => void
   createFolderColumnKey: string | null
   createFolderPending: boolean
+  /** The Finder's one menu, for the tree's document and folder rows. */
+  menus?: FinderRowMenus
   onCancelFolder: () => void
   onCreateSpace?: () => void
   onSubmitFolder: (name: string) => void
@@ -26,7 +30,9 @@ type FinderTreePaneProps = {
   rootQuery: { isError: boolean; isLoading: boolean; refetch: () => unknown }
   rowsIn: (parentPageId: string | null) => KnowledgePageRecord[]
   selectedSpaceId?: string
+  scopedSpaceId?: string
   documentPane?: ReactNode
+  folderContent?: ReactNode
   /** The Finder's screen header, over the reading pane rather than the tree. */
   header?: ReactNode
   /** The status strip, under the reading pane rather than the tree. */
@@ -67,6 +73,7 @@ export const FinderTreePane = ({
   browseTo,
   createFolderColumnKey,
   createFolderPending,
+  menus,
   onCancelFolder,
   onCreateSpace,
   onSubmitFolder,
@@ -78,13 +85,16 @@ export const FinderTreePane = ({
   rootQuery,
   rowsIn,
   selectedSpaceId,
+  scopedSpaceId,
   documentPane,
+  folderContent,
   footer,
   header,
   onOpenAgent,
   projectId,
   virtualListing,
 }: FinderTreePaneProps) => {
+  const { t } = useTranslation('common')
   const [width, setWidth] = useState(initialTreeWidth)
 
   return (
@@ -95,6 +105,7 @@ export const FinderTreePane = ({
           browseTo={browseTo}
           createFolderColumnKey={createFolderColumnKey}
           createFolderPending={createFolderPending}
+          menus={menus}
           onCancelFolder={onCancelFolder}
           onOpenDocument={onOpenDocument}
           onSubmitFolder={onSubmitFolder}
@@ -112,6 +123,7 @@ export const FinderTreePane = ({
             browseTo={browseTo}
             createFolderColumnKey={createFolderColumnKey}
             createFolderPending={createFolderPending}
+            menus={menus}
             onCancelFolder={onCancelFolder}
             onCreateSpace={onCreateSpace}
             onSubmitFolder={onSubmitFolder}
@@ -124,8 +136,11 @@ export const FinderTreePane = ({
             rootQuery={rootQuery}
             rowsIn={rowsIn}
             selectedSpaceId={selectedSpaceId}
+            scopedSpaceId={scopedSpaceId}
           />
-          <BrowserColumnResizeHandle
+          <ColumnEdgeResizer
+            edge="end"
+            label={t('resizeColumn')}
             max={MAX_TREE_WIDTH}
             min={MIN_TREE_WIDTH}
             onResize={(next, commit) => {
@@ -144,6 +159,9 @@ export const FinderTreePane = ({
         <div className="min-h-0 flex-1">
           <FinderTreeDetail
             documentPane={documentPane}
+            folderContent={!pagesQuery.isLoading && !pagesQuery.isError ? folderContent : undefined}
+            empty={Boolean(selectedSpaceId) && !pagesQuery.isLoading && !pagesQuery.isError
+              && rowsIn(null).length === 0}
             virtualContent={virtualListing ? <FinderTreeVirtualDetail {...virtualListing} /> : undefined}
           />
         </div>

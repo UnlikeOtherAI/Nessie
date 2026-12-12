@@ -17,6 +17,7 @@ import {
   OBSERVATION_TOOL_NAMES,
   REPEATED_CALL_NUDGE,
   REPEATED_OBSERVATION_NUDGE,
+  releaseToolCall,
   restoreLoopCounts,
   strongerNudge,
   WATCH_TOOL_NAMES,
@@ -56,6 +57,48 @@ test('the third identical call of an ordinary tool is refused, whatever came bet
   assert.equal(countToolCall(counts, 'kb_search', { q: 'x' }), null)
   assert.equal(countToolCall(counts, 'web_fetch', { url: 'b' }), null)
   assert.equal(countToolCall(counts, 'kb_search', { q: 'x' })?.nudge, REPEATED_CALL_NUDGE)
+})
+
+test('a call released before it was sent gives back only its own count', () => {
+  const counts = new Map<string, number>()
+  assert.equal(countToolCall(counts, 'executor_command', { host: 'b' }), null)
+  assert.equal(countToolCall(counts, 'executor_command', { host: 'b' }), null)
+  // The person wrote while the second one was queued, so it never ran.
+  releaseToolCall(counts, 'executor_command', { host: 'b' })
+  assert.equal(countToolCall(counts, 'executor_command', { host: 'b' }), null, 're-issued, it is the second attempt')
+  assert.equal(countToolCall(counts, 'executor_command', { host: 'b' })?.nudge, REPEATED_CALL_NUDGE)
+
+  const watch = new Map<string, number>()
+  countToolCall(watch, LIST, listKelpie)
+  countToolCall(watch, LIST, listKelpie)
+  releaseToolCall(watch, LIST, listKelpie)
+  releaseToolCall(watch, LIST, listKelpie)
+  assert.deepEqual([...watch.keys()], [], 'an observation streak given back to nothing leaves no key')
+  releaseToolCall(watch, LIST, listKelpie)
+  assert.deepEqual([...watch.keys()], [], 'and releasing what was never counted does nothing')
+})
+
+test('browser observations remain usable after navigation, including checkpoint resume', () => {
+  let counts = new Map<string, number>()
+  for (let page = 0; page < 5; page += 1) {
+    assert.equal(countToolCall(counts, 'browser_act', { action: 'navigate', url: `https://example.com/${page}` }), null)
+    assert.equal(countToolCall(counts, 'browser_observe', {}), null)
+    counts = restoreLoopCounts(Object.fromEntries(counts))
+  }
+  for (let call = 1; call < OBSERVATION_LOOP_THRESHOLD - 1; call += 1) {
+    assert.equal(countToolCall(counts, 'browser_observe', {}), null)
+  }
+  assert.equal(countToolCall(counts, 'browser_observe', {})?.nudge, REPEATED_OBSERVATION_NUDGE)
+})
+
+test('observing a browser does not reset the cumulative guard on repeated actions', () => {
+  const counts = new Map<string, number>()
+  const action = { action: 'click', nodeId: 1 }
+  for (let call = 0; call < 2; call += 1) {
+    assert.equal(countToolCall(counts, 'browser_act', action), null)
+    assert.equal(countToolCall(counts, 'browser_observe', {}), null)
+  }
+  assert.equal(countToolCall(counts, 'browser_act', action)?.nudge, REPEATED_CALL_NUDGE)
 })
 
 test('an observation tool is refused only on the fourth identical call in a row', () => {
@@ -315,4 +358,27 @@ test('a batch turns a stalled wait’s report into the loop nudge, and a wait th
   const refused = await run(watching(true))
   assert.equal(refused.loopNudge, CODING_WAIT_NEEDS_YOU_NUDGE)
   assert.equal(refused.results[0]?.success, false)
+})
+
+
+test('common snapshots reset after gestures while repeated common mutations retain cumulative limits', () => {
+  for (const toolName of ['browser_control', 'executor_browser_control']) {
+    const counts = new Map<string, number>()
+    const snapshot = { request: { version: 1, method: 'tab.snapshot', tabId: 'a', params: {} } }
+    for (let step = 0; step < 6; step += 1) {
+      assert.equal(countToolCall(counts, toolName, snapshot), null)
+      countToolCall(counts, toolName, { request: { version: 1, method: 'page.scroll', tabId: 'a',
+        params: { deltaY: step + 1 } } })
+    }
+    assert.equal(countToolCall(counts, toolName, snapshot), null)
+    assert.equal(countToolCall(counts, toolName, snapshot), null)
+    assert.equal(countToolCall(counts, toolName, snapshot), null)
+    assert.equal(countToolCall(counts, toolName, snapshot)?.nudge, REPEATED_OBSERVATION_NUDGE)
+    const click = { request: { version: 1, method: 'tab.click', tabId: 'a', params: { ref: 'same' } } }
+    assert.equal(countToolCall(counts, toolName, click), null)
+    countToolCall(counts, toolName, snapshot)
+    assert.equal(countToolCall(counts, toolName, click), null)
+    countToolCall(counts, toolName, snapshot)
+    assert.equal(countToolCall(counts, toolName, click)?.nudge, REPEATED_CALL_NUDGE)
+  }
 })

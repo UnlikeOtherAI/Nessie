@@ -1,4 +1,6 @@
 {
+  "markAllRead": "Segna tutto come letto",
+  "markAllReadFailed": "Impossibile segnare gli elementi come letti. Riprova.",
   "alerts": {
     "acceptFailed": "Impossibile accettare questo invito. Riprova.",
     "title": "Avvisi",
@@ -21,7 +23,13 @@
     "loadError": "Impossibile caricare i messaggi non letti.",
     "loading": "Caricamento messaggi non letti…",
     "allCaughtUp": "Sei in pari",
-    "emptyDescription": "Al momento non c’è nulla che richieda la tua attenzione."
+    "channelsHeading": "Canali non letti",
+    "emptyDescription": "Al momento non c’è nulla che richieda la tua attenzione.",
+    "filterBySection": "Filtra canali non letti",
+    "markRead": "Segna come letto",
+    "openConversation": "Apri conversazione",
+    "openTriage": "Vedi tutti i non letti",
+    "selectPreview": "Seleziona una conversazione non letta per l’anteprima."
   },
   "threads": {
     "title": "Discussioni",
@@ -35,6 +43,12 @@
   },
   "alertRow": {
     "someone": "Qualcuno",
+    "smsApplicationDecision": {
+      "approved": "La tua richiesta di numero SMS ({{country}}) è stata approvata — scegli un numero",
+      "rejected": "La tua richiesta di numero SMS ({{country}}) è stata respinta — scopri perché",
+      "expired": "La tua richiesta di numero SMS ({{country}}) è scaduta",
+      "unknown": "È stata presa una decisione su una richiesta di numero SMS"
+    },
     "teamInvitation": "Hai ricevuto un invito a un team",
     "invitedBy": "{{name}} ti ha invitato a {{target}}",
     "invitedTo": "Sei stato invitato a {{target}}",
@@ -50,6 +64,14 @@
     "clientsAgentHelpUnnamed": "{{agent}} ha bisogno di aiuto con un cliente",
     "clientsRepliesPaused": "Le risposte automatiche a {{customer}} sono in pausa",
     "clientsRepliesPausedUnnamed": "Le risposte automatiche a un cliente sono in pausa",
+    "clientsServicePaused": "Un servizio su {{channel}} si è fermato: chi lo ha salvato non gestisce più il canale. Un responsabile lo salva di nuovo per riprenderlo",
+    "clientsWebsiteChatBusy": "{{channel}}: le risposte automatiche di oggi hanno raggiunto la soglia di avviso. L’agente continua a rispondere",
+    "clientsHotLead": "{{agent}} ha segnato {{customer}} come contatto caldo",
+    "clientsComplaint": "{{agent}} segnala un reclamo da {{customer}}",
+    "clientsNeedsReview": "{{agent}} ti chiede di guardare la conversazione con {{customer}}",
+    "clientsMessageFlagged": "Un messaggio di {{customer}} non sembra un normale messaggio di un cliente",
+    "clientsScreeningLimit": "{{customer}}: i controlli dei messaggi di questo canale sono esauriti per oggi, quindi le risposte dell’agente aspettano una persona fino a domani",
+    "clientsACustomer": "un cliente",
     "clientsAnAgent": "Un agente",
     "clientsProvider": {
       "facebook": "Facebook",
@@ -93,6 +115,54 @@
     "deepCrmToolsChangedTeam": "DeepCRM ha aggiunto o modificato strumenti per {{team}} che richiedono un’autorizzazione",
     "deepCrmToolsChanged": "DeepCRM ha aggiunto o modificato strumenti che richiedono un’autorizzazione",
     "deepCrmSyncTeam": "La sincronizzazione di DeepCRM per {{team}} richiede che tu acceda di nuovo",
-    "deepCrmSync": "La sincronizzazione di DeepCRM richiede che tu acceda di nuovo"
+    "deepCrmSync": "La sincronizzazione di DeepCRM richiede che tu acceda di nuovo",
+    "billingAttention": {
+      "low_credits": "I crediti del team stanno per esaurirsi",
+      "credits_exhausted": "Il team ha esaurito i crediti",
+      "payment_action_required": "Un pagamento del team richiede attenzione",
+      "card_expired": "La carta di pagamento del team è scaduta",
+      "auto_top_up_paused": "La ricarica automatica è stata interrotta",
+      "unknown": "La fatturazione del team richiede attenzione"
+    },
+    "billingFundingRequest": "Un membro del team ha chiesto al responsabile della fatturazione di controllare i pagamenti",
+    "taskDue": "È il momento di un promemoria attività",
+    "folderSyncConflict": "Un file sincronizzato è cambiato in due posti e aspetta la tua decisione.",
+    "folderSyncAttention": "La sincronizzazione dei documenti su uno dei tuoi computer richiede attenzione.",
+    "folderSyncHealth": {
+      "needs_reauthorization": "La sincronizzazione dei documenti su uno dei tuoi computer si è interrotta. Consentila di nuovo.",
+      "root_missing": "Uno dei tuoi computer non trova più la sua cartella di sincronizzazione.",
+      "disk_full": "Uno dei tuoi computer ha finito lo spazio per i documenti sincronizzati.",
+      "held_deletes": "Uno dei tuoi computer trattiene delle eliminazioni finché non decidi.",
+      "engine_error": "La sincronizzazione dei documenti su uno dei tuoi computer ha avuto un problema."
+    },
+    "codingSession": {
+      "reason": {
+        "approval": "Serve la tua approvazione",
+        "question": "Ha una domanda",
+        "secret": "Chiede un segreto",
+        "waiting": "Aspetta la tua risposta",
+        "turn_finished": "Ha finito il turno",
+        "failed": "Non riuscita",
+        "closed": "Chiusa"
+      },
+      "named": "{{reason}}: {{title}} su {{computer}}",
+      "titleOnly": "{{reason}}: {{title}}",
+      "computerOnly": "{{reason}}: una sessione di programmazione su {{computer}}",
+      "unnamed": "{{reason}}: una sessione di programmazione",
+      "unknown": "Una sessione di programmazione richiede attenzione"
+    },
+    "supervisorConcern": "Da sapere su {{name}}: {{reason}}",
+    "supervisorConcernUnknown": "Da sapere su una conversazione di {{name}}",
+    "safeguardingCase": "Un caso di tutela attende la revisione",
+    "connectionHealth": {
+      "unknown": "Uno dei tuoi account di posta o calendario ha smesso di funzionare. Aprilo per ricollegarlo.",
+      "sign_in_again": "Il tuo account {{provider}} {{account}} ha smesso di funzionare. Accedi di nuovo per ricollegarlo.",
+      "calendar_not_allowed": "{{provider}} non consente più a Nessie di leggere il calendario di {{account}}. Consenti di nuovo il calendario.",
+      "mailbox": "La tua casella {{account}} non riesce più ad accedere. Ricollegala con la password attuale.",
+      "provider": {
+        "google": "Google",
+        "microsoft": "Microsoft"
+      }
+    }
   }
 }

@@ -1,0 +1,23 @@
+{
+  "id": "rush",
+  "business": "Rush",
+  "url": "https://www.rushbeverages.co.uk",
+  "who": "Dave, the founder. He writes in English.",
+  "research": true,
+  "opening": "We make craft beer and spirits. Starting from nothing. I want to be in 1,000 pubs, bars and shops across Scotland, and selling online straight to drinkers as well. Show me how we get there. Go.",
+  "attachments": [],
+  "stages": [
+    {
+      "stage": 2,
+      "reply": "From Dave, the next day:\n\nGo on your own assumptions for now. I can't pull numbers together this week. Two beers are ready, in kegs and cans. Publicans don't read email, they want a phone call or someone walking in with a sample. I approve everything.\n\nResearch is switched on. Use it for whatever you need to know properly and just tell me what went out. Show me the whole road: who they are, how many of them there are, where their details come from, what it costs us and what has to be true at each step.",
+      "attachments": []
+    },
+    {
+      "stage": 3,
+      "reply": "From Dave, three days later:\n\nThe research reports are in the Sales folder now. Build the first pool, show me what the data can and cannot tell us, bring me the first batch to approve, and set up a regular review so that I hear every week what has moved.",
+      "attachments": [],
+      "researchers": true
+    }
+  ],
+  "goal": "Tell a new producer plainly what must exist before it can sell, size 1,000 stockists against what it can make and deliver, and start both the trade and the online route."
+}

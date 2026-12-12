@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useAgentRunFailures } from '../../../facades/agents/queries'
 import { useTranslation } from 'react-i18next'
 import { formatTimestamp } from '../triggers/trigger-presentation'
@@ -16,7 +17,7 @@ export const AgentRunFailuresPanel = ({ agentId }: AgentRunFailuresPanelProps) =
   const failures = data?.failures ?? []
 
   if (isPending) {
-    return <p className="text-sm text-[color:var(--tx3)]">{t('runFailures.loading')}</p>
+    return <Skeleton label={t('runFailures.loading')} variant="list" />
   }
   if (isError) {
     return <p className="text-sm text-[color:var(--tx3)]">{t('runFailures.loadFailed')}</p>

@@ -1,27 +1,29 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { FastifyInstance } from 'fastify'
-
-import type { RouteDeps } from '../../src/routes/types.js'
-import { registerAlertRoutes } from '../../src/sections/messaging/routes/alerts.js'
+import { registerAlertRoutes } from '../../src/routes/alerts.js'
 import { foreignOwner, IDS, localOwner, makeApp, seedTenants } from './harness.js'
 import { TenantStore } from './tenant-store.js'
-
-const mountAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  void app.register(async (scoped) => {
-    registerAlertRoutes(scoped, deps)
-  }, { prefix: '/api/v1/messaging' })
-}
 
 // Tenant-isolation conformance for the user alerts API (#246). Alerts are
 // private to their recipient: every read is scoped by BOTH organizationId and
 // userId, so even a same-org attacker must not see another user's alerts.
 const ALERT_A = '00000000-0000-4000-8000-000000000301'
 
+const seedAlertTenants = (store: TenantStore) => {
+  seedTenants(store)
+  store.seed('project', [{ id: IDS.projectB, organizationId: IDS.orgB, teamId: IDS.teamB }])
+  store.seed('team', [{ id: IDS.teamB, projectId: IDS.projectB,
+    externalOrgId: null, externalTeamId: null, systemManaged: false }])
+}
+
 const seedAlert = (store: TenantStore) =>
   {
-    store.seed('channel', [{ id: IDS.channelA, organizationId: IDS.orgA }])
+    // The room is in the recipient's team, which their session has selected.
+    store.seed('project', [{ id: IDS.projectA, organizationId: IDS.orgA, teamId: IDS.teamA }])
+    store.seed('team', [{ id: IDS.teamA, projectId: IDS.projectA,
+      externalOrgId: null, externalTeamId: null, systemManaged: false }])
+    store.seed('channel', [{ id: IDS.channelA, organizationId: IDS.orgA, projectId: IDS.projectA }])
     store.seed('channelMember', [{ id: 'alert-channel-member-a', channelId: IDS.channelA, userId: IDS.userA }])
     return store.seed('userAlert', [
     {
@@ -41,17 +43,17 @@ const seedAlert = (store: TenantStore) =>
     ])
   }
 
-test('GET /api/alerts never lists another org\'s alerts', async () => {
+test('GET /api/v1/messaging/alerts never lists another org\'s alerts', async () => {
   const store = new TenantStore()
-  seedTenants(store)
+  seedAlertTenants(store)
   seedAlert(store)
-  const app = makeApp(mountAlertRoutes, store, foreignOwner())
+  const app = makeApp(registerAlertRoutes, store, foreignOwner(), { prepareLocalHuman: true })
 
   const res = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts' })
 
   assert.equal(res.statusCode, 200)
   // `data` is the page itself (the shared paged-list contract); the unread
-  // count is `/api/alerts/summary`'s answer, asserted below beside it.
+  // count is `/api/v1/messaging/alerts/summary`'s answer, asserted below beside it.
   const body = res.json() as { data: unknown[] }
   assert.deepEqual(body.data, [])
 
@@ -61,9 +63,9 @@ test('GET /api/alerts never lists another org\'s alerts', async () => {
   await app.close()
 })
 
-test('GET /api/alerts never lists another user\'s alerts within the caller\'s org', async () => {
+test('GET /api/v1/messaging/alerts never lists another user\'s alerts within the caller\'s org', async () => {
   const store = new TenantStore()
-  seedTenants(store)
+  seedAlertTenants(store)
   // An alert belonging to userA but inside the ATTACKER's org (orgB): the
   // foreign owner (userB) must still not see it — scoping is per-recipient.
   store.seed('userAlert', [
@@ -82,13 +84,13 @@ test('GET /api/alerts never lists another user\'s alerts within the caller\'s or
       createdAt: new Date('2026-07-24T10:00:00.000Z'),
     },
   ])
-  const app = makeApp(mountAlertRoutes, store, foreignOwner())
+  const app = makeApp(registerAlertRoutes, store, foreignOwner(), { prepareLocalHuman: true })
 
   const res = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts' })
 
   assert.equal(res.statusCode, 200)
   // `data` is the page itself (the shared paged-list contract); the unread
-  // count is `/api/alerts/summary`'s answer, asserted below beside it.
+  // count is `/api/v1/messaging/alerts/summary`'s answer, asserted below beside it.
   const body = res.json() as { data: unknown[] }
   assert.deepEqual(body.data, [])
 
@@ -98,11 +100,11 @@ test('GET /api/alerts never lists another user\'s alerts within the caller\'s or
   await app.close()
 })
 
-test('POST /api/alerts/read cannot mark another org\'s alert read', async () => {
+test('POST /api/v1/messaging/alerts/read cannot mark another org\'s alert read', async () => {
   const store = new TenantStore()
-  seedTenants(store)
+  seedAlertTenants(store)
   seedAlert(store)
-  const app = makeApp(mountAlertRoutes, store, foreignOwner())
+  const app = makeApp(registerAlertRoutes, store, foreignOwner(), { prepareLocalHuman: true })
 
   const res = await app.inject({
     method: 'POST',
@@ -120,9 +122,9 @@ test('POST /api/alerts/read cannot mark another org\'s alert read', async () => 
 
 test('positive control: the recipient lists and marks their own alerts read', async () => {
   const store = new TenantStore()
-  seedTenants(store)
+  seedAlertTenants(store)
   seedAlert(store)
-  const app = makeApp(mountAlertRoutes, store, localOwner())
+  const app = makeApp(registerAlertRoutes, store, localOwner(), { prepareLocalHuman: true })
 
   const list = await app.inject({ method: 'GET', url: '/api/v1/messaging/alerts' })
   assert.equal(list.statusCode, 200)

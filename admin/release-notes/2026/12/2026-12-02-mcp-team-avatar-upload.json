@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Let a connected program replace your team avatar",
+  "changes": [
+    "When connecting a program to one team, you can give it separate permission to replace that team’s avatar. Existing connections need fresh approval."
+  ]
+}

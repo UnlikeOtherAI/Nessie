@@ -19,7 +19,7 @@ same table and the same statement; that is §5, not a second limiter.)
 There used to be two. A hard-coded in-process `Map` in `api/src/lib/rate-limit.ts`
 covered four routes with its own thresholds, its own per-replica store and its
 own IP canonicalisation, while this limiter covered the auth family — and both
-governed `POST /api/v1/identity/auth/session`. The in-process one is gone; its four routes
+governed `POST /api/auth/session`. The in-process one is gone; its four routes
 are buckets in the table below (`threadMessageIp`, `agentWriteIp`,
 `mailboxDiscoverIp`, and login, which already had one).
 
@@ -76,7 +76,7 @@ are buckets in the table below (`threadMessageIp`, `agentWriteIp`,
   the synthetic zero-UUID system org with the true identity only as a hash in
   metadata.
 - **Ops visibility**: cumulative `checks` / `limited` / `storeErrors` /
-  `limitedByBucket` counters are exposed on `GET /api/v1/billing-platform/ops/health`
+  `limitedByBucket` counters are exposed on `GET /api/ops/health`
   (`rateLimit`). They are per-process since boot.
 - **Fail-open**: any store error (DB outage, missing migration) logs a loud
   `[rate-limit] FAIL-OPEN` line, increments `storeErrors`, and allows the
@@ -102,7 +102,7 @@ must not be its most expensive one. Actor resolution stays at `preHandler`.
 
 Which bucket governs a request is decided by `resolveGlobalRateLimitBucket`:
 
-1. `GET /api/v1/identity/auth/me` → `authMeIp`; `GET /api/v1/identity/auth/landing-teams` → `landingTeamsIp`.
+1. `GET /api/auth/me` → `authMeIp`; `GET /api/auth/landing-teams` → `landingTeamsIp`.
 2. A `POST` whose route pattern is named in the table → that bucket.
 3. A `POST` to one of the executor-daemon session routes →
    `executorDaemonSessionIp`. The daemon's image upload is not one of them: it
@@ -117,7 +117,7 @@ itself (login, refresh, bootstrap, SSO authorize, MCP OAuth, subscription
 device codes) keeps its own tighter bucket **in addition to** that floor — the
 floor is never a replacement for it.
 
-Exempt: `/api/v1/health`, `/api/v1/health/ready`, and the realtime SSE/WebSocket
+Exempt: `/api/health`, `/api/health/ready`, and the realtime SSE/WebSocket
 streaming endpoints carry no limits.
 
 ## 3) Buckets
@@ -132,44 +132,71 @@ Applied by the handler:
 
 | Bucket | Surface | Env prefix | Default |
 |---|---|---|---|
-| `loginIp` | `POST /api/v1/identity/auth/session` | `NESSIE_RATE_LIMIT_LOGIN_IP_` | 10 / 10 min |
+| `loginIp` | `POST /api/auth/session` | `NESSIE_RATE_LIMIT_LOGIN_IP_` | 10 / 10 min |
 | `loginAccount` | same, per email | `NESSIE_RATE_LIMIT_LOGIN_ACCOUNT_` | 5 / 10 min |
-| `refreshIp` | `POST /api/v1/identity/auth/refresh`, UOA team exchange | `NESSIE_RATE_LIMIT_REFRESH_IP_` | 30 / 10 min |
+| `refreshIp` | `POST /api/auth/refresh`, UOA team exchange | `NESSIE_RATE_LIMIT_REFRESH_IP_` | 30 / 10 min |
 | `refreshAccount` | same, per presented token's user | `NESSIE_RATE_LIMIT_REFRESH_ACCOUNT_` | 20 / 10 min |
-| `bootstrapIp` | `POST /api/v1/identity/auth/bootstrap` | `NESSIE_RATE_LIMIT_BOOTSTRAP_IP_` | 10 / 10 min |
-| `ssoAuthorizeIp` | `GET /api/v1/identity/auth/providers/:id/authorize` | `NESSIE_RATE_LIMIT_SSO_AUTHORIZE_IP_` | 20 / 10 min |
+| `bootstrapIp` | `POST /api/auth/bootstrap` | `NESSIE_RATE_LIMIT_BOOTSTRAP_IP_` | 10 / 10 min |
+| `ssoAuthorizeIp` | `GET /api/auth/providers/:id/authorize` | `NESSIE_RATE_LIMIT_SSO_AUTHORIZE_IP_` | 20 / 10 min |
 | `mcpOauthIp` | MCP OAuth start + callback, App connect | `NESSIE_RATE_LIMIT_MCP_OAUTH_IP_` | 20 / 10 min |
 | `mcpSecretWriteIp` | `PUT`/`DELETE /api/mcp/instances/:id/credentials…` | `NESSIE_RATE_LIMIT_MCP_SECRET_WRITE_IP_` | 20 / 10 min |
 | `mcpSecretWriteAccount` | same, per actor | `NESSIE_RATE_LIMIT_MCP_SECRET_WRITE_ACCOUNT_` | 10 / 10 min |
-| `stepUpIp` | current-password re-proof (`POST /api/v1/identity/auth/password`, executor access changes and workspace promotions) | `NESSIE_RATE_LIMIT_STEP_UP_IP_` | 10 / 10 min |
+| `stepUpIp` | current-password or sign-in-code re-proof (`POST /api/auth/password`, executor access changes, workspace promotions, and `POST /api/secrets/reveal-verification[/challenge]`) | `NESSIE_RATE_LIMIT_STEP_UP_IP_` | 10 / 10 min |
 | `stepUpAccount` | same, per actor | `NESSIE_RATE_LIMIT_STEP_UP_ACCOUNT_` | 5 / 10 min |
+| `secretRevealAccount` | showing a secret's value (`POST /api/secrets/:reference/reveal`), per person; answered `429 SECRET_REVEAL_RATE_LIMITED` | `NESSIE_RATE_LIMIT_SECRET_REVEAL_ACCOUNT_` | 30 / 10 min |
 | `subscriptionDeviceIp` | personal model-subscription device-code start/poll/confirm/cancel | `NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_IP_` | 240 / 10 min |
 | `subscriptionDeviceAccount` | same, per actor | `NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_ACCOUNT_` | 120 / 10 min |
+| `newsletterSubscribeIp` | a signup form submit with a solved challenge, per place | `NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_IP_` | 20 / min |
+| `newsletterSubscribePlainIp` | a signup form submit without one (a plain form post) | `NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_PLAIN_IP_` | 5 / min |
+| `newsletterSubscribeForm` | same, per form | `NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_FORM_` | 600 / hour |
+| `newsletterSignupAddress` | a signup's confirmation email, per address | `NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_` | 1 / 5 min |
+| `newsletterSignupAddressDay` | same, per address per day | `NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_DAY_` | 5 / day |
+| `newsletterChallengeIp` | `GET /api/newsletter/forms/:id/challenge`, per place | `NESSIE_RATE_LIMIT_NEWSLETTER_CHALLENGE_IP_` | 60 / min |
+| `contactSubmitIp` | a contact form submit with a solved challenge, per place | `NESSIE_RATE_LIMIT_CONTACT_SUBMIT_IP_` | 20 / min |
+| `contactSubmitPlainIp` | a contact form submit without one (a plain form post) | `NESSIE_RATE_LIMIT_CONTACT_SUBMIT_PLAIN_IP_` | 5 / min |
+| `contactSubmitForm` | same, per form | `NESSIE_RATE_LIMIT_CONTACT_SUBMIT_FORM_` | 600 / hour |
+| `contactMarketingAddress` | a contact form's marketing confirmation email, per address | `NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_` | 1 / 5 min |
+| `contactMarketingAddressDay` | same, per address per day | `NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_DAY_` | 5 / day |
+| `contactChallengeIp` | `GET /api/contact/forms/:id/challenge`, per place | `NESSIE_RATE_LIMIT_CONTACT_CHALLENGE_IP_` | 60 / min |
+| `channelWebhookHook` | `POST /api/channel-webhooks/:token`, per webhook | `NESSIE_RATE_LIMIT_CHANNEL_WEBHOOK_HOOK_` | 60 / min |
 
 Applied by the global hook:
 
 | Bucket | Surface | Env prefix | Default |
 |---|---|---|---|
-| `authMeIp` | `GET /api/v1/identity/auth/me` | `NESSIE_RATE_LIMIT_AUTH_ME_IP_` | 600 / min |
-| `landingTeamsIp` | `GET /api/v1/identity/auth/landing-teams` | `NESSIE_RATE_LIMIT_LANDING_TEAMS_IP_` | 120 / min |
-| `hostsTeamIp` | `GET /api/v1/identity/hosts/team` | `NESSIE_RATE_LIMIT_HOSTS_TEAM_IP_` | 60 / min |
-| `threadMessageIp` | `POST /api/v1/messaging/threads/:threadId/messages` | `NESSIE_RATE_LIMIT_THREAD_MESSAGE_IP_` | 60 / min |
-| `mailboxDiscoverIp` | `POST /api/v1/comms/mailbox-connections/discover` | `NESSIE_RATE_LIMIT_MAILBOX_DISCOVER_IP_` | 30 / min |
-| `agentWriteIp` | any `POST`/`PUT`/`PATCH`/`DELETE` under `/api/v1/agents` | `NESSIE_RATE_LIMIT_AGENT_WRITE_IP_` | 60 / min |
-| `triggerWebhookIp` | `POST /api/v1/workflows/triggers/webhook`, `POST /api/v1/workflows/triggers/:triggerId/webhook` | `NESSIE_RATE_LIMIT_TRIGGER_WEBHOOK_IP_` | 120 / min |
-| `commsWebhookIp` | `POST /api/v1/comms/webhooks/slack`, `…/google`, `…/meta` | `NESSIE_RATE_LIMIT_COMMS_WEBHOOK_IP_` | 600 / min |
-| `boardSourceWebhookIp` | `POST /api/v1/tasks/board-sources/webhooks/:provider[/:token]` | `NESSIE_RATE_LIMIT_BOARD_SOURCE_WEBHOOK_IP_` | 600 / min |
-| `agentEmailInboundIp` | `POST /api/v1/comms/agent-email/inbound` | `NESSIE_RATE_LIMIT_AGENT_EMAIL_INBOUND_IP_` | 600 / min |
-| `executorDaemonIp` | `POST /api/v1/executors/daemon/challenge` (pairing) | `NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_IP_` | 60 / 10 min |
+| `authMeIp` | `GET /api/auth/me` | `NESSIE_RATE_LIMIT_AUTH_ME_IP_` | 600 / min |
+| `landingTeamsIp` | `GET /api/auth/landing-teams` | `NESSIE_RATE_LIMIT_LANDING_TEAMS_IP_` | 120 / min |
+| `hostsTeamIp` | `GET /api/hosts/team` | `NESSIE_RATE_LIMIT_HOSTS_TEAM_IP_` | 60 / min |
+| `threadMessageIp` | `POST /api/threads/:threadId/messages` | `NESSIE_RATE_LIMIT_THREAD_MESSAGE_IP_` | 60 / min |
+| `mailboxDiscoverIp` | `POST /api/mailbox-connections/discover` | `NESSIE_RATE_LIMIT_MAILBOX_DISCOVER_IP_` | 30 / min |
+| `agentWriteIp` | any `POST`/`PUT`/`PATCH`/`DELETE` under `/api/agents` | `NESSIE_RATE_LIMIT_AGENT_WRITE_IP_` | 60 / min |
+| `triggerWebhookIp` | `POST /api/triggers/webhook`, `POST /api/triggers/:triggerId/webhook` | `NESSIE_RATE_LIMIT_TRIGGER_WEBHOOK_IP_` | 120 / min |
+| `commsWebhookIp` | `POST /api/comms/webhooks/slack`, `…/google` | `NESSIE_RATE_LIMIT_COMMS_WEBHOOK_IP_` | 600 / min |
+| `boardSourceWebhookIp` | `POST /api/board-sources/webhooks/:provider[/:token]` | `NESSIE_RATE_LIMIT_BOARD_SOURCE_WEBHOOK_IP_` | 600 / min |
+| `channelWebhookIp` | `POST /api/channel-webhooks/:token` | `NESSIE_RATE_LIMIT_CHANNEL_WEBHOOK_IP_` | 600 / min |
+| `agentEmailInboundIp` | `POST /api/integrations/email/inbound` | `NESSIE_RATE_LIMIT_AGENT_EMAIL_INBOUND_IP_` | 600 / min |
+| `agentClientRegistrationIp` | `POST /mcp/oauth/register` (OAuth client registration for the MCP endpoint; ChatGPT registers from shared egress addresses, once per person connecting) | `NESSIE_RATE_LIMIT_AGENT_CLIENT_REGISTRATION_IP_` | 60 / 10 min |
+| `executorDaemonIp` | `POST /api/executor-daemon/challenge` (pairing) | `NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_IP_` | 60 / 10 min |
+| `localInferenceChallengeIp` | `POST /api/local-inference/daemon/challenge` (one per model-host connection: a computer's own models, each ChatGPT plan, Claude Code and Codex, per team, for every computer behind one address; it shared the pairing rule until 11 November 2026, where one failing host left a whole network's models reconnecting) | `NESSIE_RATE_LIMIT_LOCAL_INFERENCE_CHALLENGE_IP_` | 600 / 10 min |
 | `executorDaemonSessionIp` | daemon claim / heartbeat / descriptor / command poll + receipt, enrollment submit | `NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_SESSION_IP_` | 6 000 / min |
-| `executorAttachmentIp` | `POST /api/v1/executors/daemon/commands/attachment` (a daemon's image upload, body up to ~5.6 MB) | `NESSIE_RATE_LIMIT_EXECUTOR_ATTACHMENT_IP_` | 120 / min |
-| `publicRouteIp` | every other route declaring `config.public` | `NESSIE_RATE_LIMIT_PUBLIC_ROUTE_IP_` | 1 200 / min |
+| `executorAttachmentIp` | `POST /api/executor-daemon/commands/attachment` (a daemon's image upload, body up to ~5.6 MB) | `NESSIE_RATE_LIMIT_EXECUTOR_ATTACHMENT_IP_` | 120 / min |
+| `executorSyncIp` | every `POST /api/executor-daemon/sync/*` (folder sync's signed JSON routes) | `NESSIE_RATE_LIMIT_EXECUTOR_SYNC_IP_` | 300 / min |
+| `executorSyncDownloadIp` | `GET …/sync/pages/:pageId/versions/:versionId/bytes` (a version's bytes; no body, one request per file in an initial sync) | `NESSIE_RATE_LIMIT_EXECUTOR_SYNC_DOWNLOAD_IP_` | 1 200 / min |
+| `executorSyncBytesIp` | `PUT …/sync/uploads/:uploadId/parts/:partNumber` (an 8 MiB upload part) | `NESSIE_RATE_LIMIT_EXECUTOR_SYNC_BYTES_IP_` | 120 / min |
+| `publicRouteIp` | every other route declaring `config.public`, including the MCP OAuth authorize, token and revoke endpoints | `NESSIE_RATE_LIMIT_PUBLIC_ROUTE_IP_` | 1 200 / min |
 
 Every executor-daemon route pairs through this table for its per-IP limit. The
 image upload alone adds a limit of its own, in its handler: 60 signed attempts
 a minute per executor, counted after the signature is checked so an unsigned
 request cannot spend another executor's allowance
 ([command-attachments.md](executor-protocol/command-attachments.md)).
+Folder sync does the same after its signature: 600 signed calls, 600
+downloads and 60 upload parts a minute per executor (`FOLDER_SYNC_RATE`,
+[folder-sync.md](standards/folder-sync.md)). Downloads have their own window
+because an initial sync is one download per file: 600 a minute brings a team
+of 5,000 files down in about nine minutes, where the old shared 120-a-minute
+byte bucket stalled a 224-file sync on 429s. The per-IP download floor is
+twice that, so two computers behind one NAT sync at full rate.
 
 ## 4) Per-account lockout DoS tradeoff
 
@@ -243,3 +270,11 @@ nothing else may claim it.
 `worker/test/db/automatic-membership-rate-limit.test.ts` drives two clients
 against one database to hold all of that, including one client whose wall clock
 is deliberately wrong.
+
+
+Refresh and UOA team exchange count the source IP before looking up the cookie,
+then count the resolved user in a separate account-only guard. The account
+bucket must use `account:<userId>`, never another `ip:` key. Accounts sharing an
+IP retain independent account budgets; changing IP does not reset an account
+budget. API CORS exposes `Retry-After` so tenant and canonical browsers can
+observe the actual cooldown.

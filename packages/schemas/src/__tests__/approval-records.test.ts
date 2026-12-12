@@ -5,8 +5,11 @@ import {
   APPROVAL_ACTION_VALUES,
   APPROVAL_ACTIONS,
   APPROVAL_EFFECT_ACTIONS,
+  ApprovalActionSchema,
   ApprovalGateMetadataSchema,
+  approvalDisplayAction,
   EFFECT_FREE_APPROVAL_ACTIONS,
+  FINANCE_PROPOSAL_APPROVAL_ACTIONS,
 } from '../approval-records.js'
 
 // The approval `action` was once free text spelled out per construction site,
@@ -14,17 +17,17 @@ import {
 // misspelled. The vocabulary is now closed, and these pin the rules the
 // dispatch relies on.
 
-test('every action belongs to exactly one of the effect and effect-free sets', () => {
-  const partition = [...APPROVAL_EFFECT_ACTIONS, ...EFFECT_FREE_APPROVAL_ACTIONS]
+test('every action has exactly one approval completion contract', () => {
+  const partition = [...APPROVAL_EFFECT_ACTIONS, ...EFFECT_FREE_APPROVAL_ACTIONS, ...FINANCE_PROPOSAL_APPROVAL_ACTIONS]
   assert.deepEqual(
     new Set(partition),
     new Set(APPROVAL_ACTION_VALUES),
-    'an action missing from both sets would fall into the loud unrecognised branch',
+    'an action outside these sets would have no registered completion path',
   )
   assert.equal(
     partition.length,
     new Set(partition).size,
-    'an action in both sets would be dispatched AND excused from dispatch',
+    'an action must have one completion path',
   )
 })
 
@@ -44,6 +47,13 @@ test('an approval card accepts a known action and refuses an invented one', () =
     action: 'knowledge.page.publsh',
   })
   assert.equal(typo.success, false)
+})
+
+test('reviewed document effects have a distinct stored action and keep the published card vocabulary', () => {
+  const effect = ApprovalActionSchema.parse('knowledge.page.publish.v2')
+  assert.notEqual(effect, APPROVAL_ACTIONS.knowledgePagePublish)
+  assert.equal(approvalDisplayAction(effect), APPROVAL_ACTIONS.knowledgePagePublish)
+  assert.equal(approvalDisplayAction(APPROVAL_ACTIONS.knowledgePagePublish), APPROVAL_ACTIONS.knowledgePagePublish)
 })
 
 test('no two names map to the same action string', () => {

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import type { NavigateFunction } from 'react-router-dom'
+import type { NavigateOptions, To } from 'react-router-dom'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 
 export type KnowledgeEditorState =
@@ -8,7 +8,7 @@ export type KnowledgeEditorState =
   | null
 
 type UseKnowledgeNavigationInput = {
-  navigate: NavigateFunction
+  navigate: (to: To, options?: NavigateOptions) => void | Promise<void>
   // The scoped mount's fixed space (an agent's documents, on its Instructions
   // tab). While set the drill path may never leave it, and a deep link to
   // another space navigates to the Knowledge section instead of silently

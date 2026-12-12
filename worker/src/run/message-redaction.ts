@@ -1,5 +1,8 @@
 import type { ProviderMessage } from '@nessie/runtime'
-import { redactDetectedSecrets } from '@nessie/schemas'
+import { decodeClientsReplyToken } from '@nessie/team-admin'
+import { isSecretKey } from '@nessie/mcp-manage'
+import { isDeepStrictEqual } from 'node:util'
+import { decodeProviderToolArguments, redactDetectedSecrets, ResponsesReplayItemsSchema } from '@nessie/schemas'
 import { retainProviderInputComponent } from './execute/provenanced-provider-input.js'
 
 /**
@@ -20,7 +23,16 @@ const redactArgumentStrings = (value: unknown): unknown => {
   if (value && typeof value === 'object') {
     return Object.fromEntries(
       Object.entries(value as Record<string, unknown>)
-        .map(([key, nested]) => [key, redactArgumentStrings(nested)]),
+        .map(([key, nested]) => {
+          // Reply receipts and reference fields are tool inputs in their own
+          // right. Their contents still go through the normal value scanner.
+          const reference = /(?:refs?|references?)$/i.test(key)
+            || (key === 'replyToken' && decodeClientsReplyToken(nested) !== null)
+          const credential = isSecretKey(key) || /^(?:pwd|passwd|bearer)$/i.test(key)
+          const control = typeof nested === 'boolean' || (typeof nested === 'number' && /tokens$/i.test(key))
+          return [key, !reference && !control && credential && nested != null
+            ? '[REDACTED]' : redactArgumentStrings(nested)]
+        }),
     )
   }
   return value
@@ -46,6 +58,25 @@ const redactReasoning = (message: ProviderMessage): ProviderMessage => {
 
 export const redactMessageContent = (message: ProviderMessage): ProviderMessage => {
   const withSafeCalls = redactReasoning(redactToolCalls(message))
+  if (message.role === 'assistant' && message.responsesContinuation) {
+    const items = ResponsesReplayItemsSchema.parse(JSON.parse(message.responsesContinuation.outputItemsJson))
+    const summaries = items.flatMap((item) => item.type === 'reasoning' ? item.summary ?? [] : [])
+    const rawContent = items.flatMap((item) => item.type === 'message' ? item.content : [])
+      .map((part) => part.type === 'output_text' ? part.text : part.refusal).join('')
+    const rawCalls = items.filter((item) => item.type === 'function_call')
+    const calls = message.toolCalls ?? []
+    if (!isDeepStrictEqual(message.toolCalls, 'toolCalls' in withSafeCalls ? withSafeCalls.toolCalls : undefined)
+      || typeof message.content === 'string' && redactDetectedSecrets(message.content) !== message.content
+      || rawContent !== (message.content ?? '') || redactDetectedSecrets(rawContent) !== rawContent
+      || rawCalls.length !== calls.length || rawCalls.some((item, index) =>
+        item.call_id !== calls[index]!.toolCallId || !isDeepStrictEqual(decodeProviderToolArguments(item.arguments),
+          calls[index]!.arguments))
+      || summaries.some((part) => redactDetectedSecrets(part.text) !== part.text)) {
+      // Immutable provider state cannot bypass redaction or be rewritten into a
+      // different reasoning/tool turn. Refuse before persisting that transcript.
+      throw new Error('RESPONSES_CONTINUATION_REDACTION_REQUIRED')
+    }
+  }
   if (typeof withSafeCalls.content !== 'string') return retainProviderInputComponent(message, withSafeCalls)
   // Object spread drops the non-enumerable source marker. Redaction changes
   // bytes, not who supplied them; an uncovered input must remain uncovered.

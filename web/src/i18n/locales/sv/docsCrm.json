@@ -1,0 +1,153 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": [
+      "CRM är ditt teams register över personerna och företagen ni arbetar med. Det innehåller deras uppgifter, livscykelsteg, konversationer och uppföljningar. Personer som skriver till anslutna kanaler blir kontakter. Du kan länka en kontakt till en befintlig person eller skapa en person från kontakten."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Personer</strong> listar alla. Öppna raden för att visa varje livscykelsteg för sig.",
+      "Under <strong>Kontakter</strong> hittar du också <strong>Ännu inte i ditt CRM</strong>, <strong>Kontaktformulär</strong>, dina <strong>Listor</strong> och, när det finns några, <strong>Förslag på sammanslagning</strong>.",
+      "<strong>Clients</strong> › <strong>Företag</strong> har <strong>Alla</strong> för företag och <strong>Platser</strong> för deras butiker, kontor och anläggningar.",
+      "I en konversation har kundens uppgifter bredvid den <strong>Öppna person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "Ditt teams CRM är DeepCRM, kopplat till ditt team automatiskt. Om en sida säger att kundposter inte är konfigurerade trycker en ägare eller administratör i teamet på <strong>Kontrollera CRM-anslutning</strong>, som öppnar DeepCRM-appens sida."
+    ]
+  },
+  "add": {
+    "title": "Lägg till kontakter",
+    "text": [
+      "Personer som skriver till en ansluten kanal visas som kontakter. Om du vill lägga till personer själv trycker du på <strong>+</strong> bredvid <strong>Kontakter</strong> och väljer <strong>Lägg till kontakter</strong>."
+    ],
+    "steps": [
+      "Under <strong>Hur</strong> väljer du <strong>För hand</strong>, <strong>Importera</strong> eller <strong>Klistra in text</strong>.",
+      "För en import väljer du varifrån: <strong>Fil</strong> tar en CSV- eller Excel-fil med en rad per person och en rubrikrad; <strong>LinkedIn</strong> tar filen Connections från LinkedIns dataexport, och dialogen visar hur du får den. Där din Nessie erbjuder det kan du också läsa en Mailchimp-målgrupp, eller klistra in valfri text med personer i och trycka på <strong>Hitta kontakter</strong>.",
+      "Valfritt: lägg alla i en lista under <strong>Lägg till i lista</strong>.",
+      "Kontrollera vem som hittades och avmarkera dem du inte vill ha. Ingen får ett meddelande, och någon som redan är en kontakt läggs inte till två gånger.",
+      "Tryck på <strong>Lägg till … kontakter</strong>, och sedan på <strong>Klar</strong>."
+    ],
+    "figure": {
+      "alt": "Dialogen Lägg till kontakter med För hand, Importera och Klistra in text, och importkällorna Fil och LinkedIn.",
+      "caption": "Lägg till kontakter för hand, från en fil eller LinkedIn-export, eller från inklistrad text."
+    }
+  },
+  "lists": {
+    "title": "Gruppera personer i listor",
+    "text": [
+      "En lista är en namngiven grupp kontakter för ett ändamål, till exempel workshopgäster eller en ringlista. En kontakt kan finnas i flera listor, och alla i teamet ser dem. Tryck på <strong>+</strong> bredvid <strong>Kontakter</strong> › <strong>Ny lista</strong>, ge den ett <strong>Namn</strong> och tryck på <strong>Skapa lista</strong>. Lägg till personer med <strong>Lägg till i lista</strong> på deras rader.",
+      "En lista sida är där du startar ett <newsletters>nyhetsbrev</newsletters> eller ett <outreach>utskicksbatch</outreach> till den. Att ta bort en lista behåller alla i den som kontakter."
+    ]
+  },
+  "record": {
+    "title": "Arbeta med en persons post",
+    "text": [
+      "Öppna någon från <strong>Personer</strong>. <strong>Översikt</strong> visar vem de är, deras uppföljningar, den senaste anteckningen och deras relationer. <strong>Tidslinje</strong> är historiken: tryck på <strong>Lägg till anteckning</strong>, eller <strong>Logga kontakt</strong> för ett samtal, möte eller e-post. <strong>Konversationer</strong> listar varje konversation med dem över kanalerna, och <strong>Detaljer</strong> innehåller deras fält. Tryck på <strong>Edit</strong> på iPhone, ändra fälten och tryck på <strong>Save</strong>.",
+      "Tryck på <strong>Lägg till uppföljning</strong> för något som ska göras senare. Det visas i <strong>Klienter</strong> › <strong>Uppgifter</strong>."
+    ],
+    "figure": {
+      "alt": "En persons post i CRM, med deras uppgifter, livscykelsteg, uppföljningar och senaste anteckning.",
+      "caption": "En persons post: vem de är, vad som hänt, och vad som kommer härnäst."
+    }
+  },
+  "businesses": {
+    "title": "Företag och platser",
+    "text": [
+      "Gå till <strong>Företag</strong> › <strong>Alla</strong> och tryck på <strong>Lägg till företag</strong>. En företagspost har <strong>Detaljer</strong>, <strong>Nästa steg</strong> och <strong>Relationer</strong>. När ditt CRM har motsvarande posttyper konfigurerade visar <strong>Personer</strong> och <strong>Platser</strong> dess personal och anläggningar. Under <strong>Platser</strong> registrerar <strong>Lägg till plats</strong> en butik, ett kontor eller en anläggning.",
+      "Om <strong>Platser</strong> visar att ditt teams CRM inte är konfigurerat för dem ännu ber du en ägare eller administratör i teamet att öppna <strong>Clients</strong>. Sedan slutförs konfigurationen automatiskt.",
+      "Använd knapparna under listan för att bläddra bland fler företag och platser i ditt team.",
+      "Öppna <strong>Relationer</strong> för att visa eller koppla befintliga poster. Varje <strong>Relation</strong> läses som en mening som visar vem som har en relation till vem: <strong>Kontakter → arbetar på → Harbour Bakery</strong>. Tryck på <strong>Välj från Kontakter</strong>, välj personen, kontrollera sedan <strong>Detta kopplar</strong> innan du trycker på <strong>Koppla post</strong>. <strong>Ändra</strong> öppnar sökningen igen; <strong>Avbryt</strong> stänger den utan att lägga till någon koppling. Vissa relationer låter dig välja en posttyp först. <strong>Koppla bort</strong> tar bara bort kopplingen och behåller posten. Relationsnamn och posttyper kommer från ditt CRM. Definitioner med identiska namn håller kopplingarna åtskilda; kontrollera posterna som är kopplade nedan, och fråga en CRM-administratör om du är osäker på vilken definition du ska använda. För att bläddra bland alla poster av den aktuella typen, öppna <strong>Detaljer</strong> → <strong>Öppna postkatalogen</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Håll posterna ordnade",
+    "items": [
+      "<strong>Ännu inte i ditt CRM</strong> listar personer som skrev till dig men som saknar en post. Tryck på <strong>Koppla</strong> för att fästa dem vid rätt person, eller <strong>Skapa person</strong>.",
+      "Öppna <strong>Förslag på sammanslagning</strong> under <strong>Kontakter</strong> eller använd kortet på <strong>Instrumentpanel</strong>. Kontrollera varför posterna matchades, till exempel ett gemensamt telefonnummer, en e-postadress eller ett namn. <strong>Slå samman</strong> öppnar en granskning där du väljer vilken kontakt som ska behållas. <strong>Dela upp</strong> ångrar en sammanslagning. <strong>Länka</strong> öppnar kontakten så att du kan välja dess CRM-post. Avvisa ett förslag för att ta bort det från den öppna listan.",
+      "När en kund nämner en ny uppgift i ett meddelande — en ny kollega, ett telefonnummer — erbjuder ett block <strong>Hittat i detta meddelande</strong> att lägga till den. Tryck på <strong>Lägg till</strong>, eller avfärda den.",
+      "<strong>Fält</strong>, överst under Personer och Företag, låter en ägare eller administratör i teamet lägga till egna fält, till exempel ett medlemsnummer eller ett kontraktsdatum.",
+      "Öppna en person eller ett företag och välj <strong>Ta bort</strong> bland sidåtgärderna (under <strong>Mer</strong> på smala skärmar). Bekräfta för att ta bort den från aktiva vyer utan att radera den. Relationsregler kan blockera borttagning eller också ta bort relaterade poster och kopplingar. Anteckningar är egna poster: använd <strong>Öppna post</strong> på en tidslinjepost för att ta bort den separat.",
+      "För att återställa en person, öppna <strong>Personer</strong> → <strong>Borttagna</strong>. Kataloger för företag och andra posttyper har <strong>Visa poster</strong> → <strong>Borttagna</strong>. Öppna posten och välj <strong>Återställ</strong>. Att ladda om behåller den valda vyn. DeepCRM kontrollerar din aktuella behörighet och kan vägra en återställning som står i konflikt med aktuella poster eller kopplingar.",
+      "Om CRM:et begär en bekräftelse, granska den innan du trycker på <strong>Bekräfta</strong>. Att stänga behåller den väntande åtgärden tillgänglig i den här webbläsarfliken efter en omladdning. Om ett svar går förlorat, använd <strong>Kontrollera post</strong>; Nessie läser den ursprungliga posten utan att upprepa ändringen. Ett okänt resultat förblir okänt tills det kan kontrolleras.",
+      "En CRM-begäran som kräver en annan administratörs godkännande förblir blockerad här, även efter en omladdning. Denna sida kan inte återuppta det godkännandet, eftersom dess fortsättning inte sparades. Be en behörig CRM-administratör att granska posten separat. <strong>Kontrollera post</strong> läser bara det aktuella läget för posten; den godkänner inte begäran."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Kontakt",
+        "meaning": "Vem som helst som skrev till en ansluten kanal, eller som du lade till."
+      },
+      {
+        "term": "Personer",
+        "meaning": "Alla i ditt CRM, med de e-postadresser och nummer de skriver från."
+      },
+      {
+        "term": "Ännu inte i ditt CRM",
+        "meaning": "Någon som skrev till en kanal men som ännu inte har en person i ditt CRM."
+      },
+      {
+        "term": "Företag",
+        "meaning": "Ett företag du säljer till: en potentiell kund eller en kund."
+      },
+      {
+        "term": "Plats",
+        "meaning": "En plats ett företag har: en butik, ett kontor, en anläggning."
+      },
+      {
+        "term": "Livscykelsteg",
+        "meaning": "Var en person befinner sig, från potentiell kund till kund, i ditt CRM:s egna steg."
+      },
+      {
+        "term": "Förslag på sammanslagning",
+        "meaning": "Två kontakter som kan vara samma person."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Listor och kontakter hör till det valda teamet. Ett annat team i din organisation ser dem inte.",
+      "Att slå samman kontakter kräver en chef för varje kanal som kontakterna kom in på.",
+      "En import skickar aldrig något meddelande till någon. Marknadsföring når personer först när deras samtycke bekräftats på deras post."
+    ]
+  },
+  "watch": {
+    "title": "Bevaka ändringar i en CRM-post",
+    "steps": [
+      "Öppna posten, välj ögonknappen och välj sedan <strong>Bevaka ändringar</strong>.",
+      "Beskriv de ändringar som är viktiga under <strong>Vad letar du efter?</strong>.",
+      "Under <strong>Vem ska få veta?</strong> väljer du <strong>Meddela mig</strong> för ett meddelande i din konversation med den personliga assistenten, eller <strong>Meddela en agent</strong> och väljer agenten.",
+      "Välj <strong>Börja bevaka</strong>. Bevakningen kontrollerar nya ändringar från och med då och använder teamets poäng när ändringar kommer."
+    ],
+    "after": [
+      "Använd <strong>Pausa bevakning</strong> för att pausa kontroller och <strong>Återuppta bevakning</strong> för att starta igen. Ändringar som görs under pausen hoppas över.",
+      "Om du ser <strong>Bevakning försöker igen</strong> kontrollerar Nessie automatiskt igen. Om din åtkomst behöver förnyas loggar du in igen, öppnar posten och väljer <strong>Spara och återuppta</strong>. Om den valda agenten inte är tillgänglig väljer du en annan agent eller byter till <strong>Meddela mig</strong>.",
+      "Om någon sparade nyare inställningar medan du redigerade väljer du <strong>Läs in senaste inställningarna</strong>. Det ersätter dina osparade ändringar."
+    ]
+  },
+  "affiliations": {
+    "title": "Registrera någons roll på ett företag",
+    "text": [
+      "Använd en anknytning för att registrera en roll, jobbtitel eller datum. En person kan ha flera positioner, även på samma företag. Den här guiden gäller när CRM har en posttyp för anknytningar konfigurerad."
+    ],
+    "steps": [
+      "Öppna ett företag från <strong>Klienter</strong> › <strong>Företag</strong> › <strong>Alla</strong>, öppna sedan <strong>Personer</strong> och välj <strong>Lägg till anknytning</strong>.",
+      "Under <strong>Person</strong> väljer du <strong>Välj en post</strong> och väljer personen. <strong>Namn</strong> börjar med personens namn. Redigera det om du vill ha en annan etikett för positionen.",
+      "Fyll i positionsuppgifterna, till exempel <strong>Roll</strong>, <strong>Jobbtitel</strong> och <strong>Startdatum</strong>, och välj sedan <strong>Lägg till anknytning</strong>.",
+      "Om du vill granska någons positioner öppnar du personens post och går till <strong>Anknytningar</strong>. När positionen upphör öppnar du den, anger <strong>Slutdatum</strong> och väljer <strong>Avsluta anknytning</strong>. Slutdatumet måste vara samma som eller senare än startdatumet."
+    ]
+  },
+  "createRecovery": {
+    "title": "Återställ en avbruten postskapning",
+    "text": [
+      "Om en dialog för att skapa en post säger att begäran väntar på ett resultat använder du <strong>Försök igen</strong> i dialogen. Nessie kontrollerar samma begäran och håller uppgifterna låsta tills resultatet är känt. Vänta på det ursprungliga resultatet innan du startar en ny post."
+    ]
+  }
+}

@@ -35,11 +35,11 @@
     "readiness": {
       "teamOffTitle": "DeepWater está desactivado",
       "teamOffOwner": "DeepWater está desactivado para este equipo. Actívalo para iniciar investigaciones desde cualquier conversación.",
-      "teamOffMember": "DeepWater está desactivado para este equipo. Pide a una persona propietaria del equipo que lo active.",
+      "teamOffMember": "DeepWater está desactivado para este equipo. Pide a una persona propietaria o administradora del equipo que lo active.",
       "teamOffReason": "está desactivado para este equipo",
       "updateTitle": "DeepWater debe actualizarse",
       "updateOwner": "DeepWater debe actualizarse para este equipo antes de iniciar una investigación. Solo llevará un momento.",
-      "updateMember": "DeepWater debe actualizarse para este equipo. Pide a una persona propietaria del equipo que lo actualice.",
+      "updateMember": "DeepWater debe actualizarse para este equipo. Pide a una persona propietaria o administradora del equipo que lo actualice.",
       "updateReason": "debe actualizarse para este equipo",
       "accountNotLinkedTitle": "Inicia sesión para usar DeepWater",
       "accountNotLinkedMessage": "Tu inicio de sesión no está vinculado a la cuenta de la organización de este equipo. Vuelve a iniciar sesión con esa cuenta para iniciar la investigación.",
@@ -56,6 +56,13 @@
     "notLinkedPrefix": "DeepWater está activado para este equipo. {{message}}",
     "readyReason": "está listo",
     "researchButtonReason": "Investigar con DeepWater — {{reason}}"
+  },
+  "plans": {
+    "compare": "Comparar planes de investigación",
+    "working": "Plan de trabajo",
+    "section": "Estudio de un capítulo",
+    "dates": "Otro intervalo de fechas",
+    "suggest": "Sugiere otro enfoque"
   },
   "brief": {
     "continue": "Continuar el encargo",
@@ -123,7 +130,7 @@
     "notAnswer": "Nessie no respondió. Comprueba la conexión y vuelve a intentarlo.",
     "openResearch": "Aún hay una investigación en curso para este equipo. Debe terminar o cancelarse desde su conversación antes de poder cambiar DeepWater.",
     "notConfigured": "DeepWater aún no está configurado en este servidor de Nessie, así que no se puede activar. La persona que administra el servidor puede terminar la configuración.",
-    "ownerOnly": "Solo una persona propietaria del equipo puede cambiar DeepWater para este equipo.",
+    "ownerOnly": "Solo una persona propietaria o administradora del equipo puede cambiar DeepWater para este equipo.",
     "changeFailed": "No se pudo cambiar DeepWater ahora mismo. Vuelve a intentarlo.",
     "turnOffTitle": "¿Desactivar DeepWater para este equipo?",
     "turningOff": "Desactivando…",
@@ -175,13 +182,13 @@
     "requester": {
       "destination": "La página en Documents se eliminó o modificó antes de guardar el resultado. Repite la importación para restaurarla.",
       "unavailable": "DeepWater no pudo entregar el informe ahora. Vuelve a intentar la importación.",
-      "identityChanged": "Tu inicio de sesión ha cambiado desde que se solicitó esta investigación. Vuelve a iniciar sesión y selecciona Reintentar."
+      "identityChanged": "Crea una nueva solicitud de investigación para continuar. La autorización de esta ya no es válida."
     },
     "reportExpired": "El informe ya no está disponible para importarlo.",
     "reportUnreadable": "No se pudo leer el informe.",
     "others": {
       "destination": "Aún no se pudo guardar el resultado en Documents. La persona que lo solicitó puede volver a intentarlo.",
-      "identityChanged": "Esta investigación espera a que la persona que la solicitó vuelva a iniciar sesión."
+      "identityChanged": "La autorización de esta investigación ya no es válida. Quien la solicitó debe crear una nueva solicitud."
     },
     "retry": "Reintentar",
     "retryImport": "Reintentar importación"
@@ -197,14 +204,14 @@
     "percentDone": "{{percent}} % de este paso completado"
   },
   "settings": {
-    "chapterDepth": "Detalle de los capítulos",
+    "chapterDepth": "Detalle del informe",
     "depth": "Profundidad",
     "languages": "Idiomas de las fuentes",
     "outputLanguage": "Idioma del informe",
     "recency": "Antigüedad de las fuentes",
     "searchQuality": "Búsqueda de fuentes",
     "writingStyle": "Estilo de redacción",
-    "anyLanguage": "Cualquier idioma",
+    "anyLanguage": "Solo inglés",
     "complexity": {
       "high": "Alta",
       "low": "Baja",
@@ -213,7 +220,7 @@
     },
     "title": "Ajustes",
     "yourChoice": "Tu elección",
-    "deepWaterChooses": "Elección de DeepWater",
+    "deepWaterChooses": "Sugerido por DeepWater",
     "notSent": "Aún no se ha enviado",
     "letDeepWaterChoose": "Dejar que DeepWater elija",
     "removeLanguage": "Eliminar {{language}}",
@@ -226,7 +233,7 @@
       },
       "standard": {
         "label": "Estándar",
-        "description": "Un informe completo para la mayoría de las decisiones."
+        "description": "Cobertura equilibrada para la mayoría de las preguntas."
       },
       "deep": {
         "label": "Profundo",
@@ -241,7 +248,8 @@
       "brief": "Breve",
       "standard": "Estándar",
       "detailed": "Detallado",
-      "exhaustive": "Exhaustivo"
+      "exhaustive": "Exhaustivo",
+      "dissertation": "Disertación"
     },
     "searchQualityOptions": {
       "standard": "Estándar",
@@ -263,7 +271,14 @@
       "narrative": "Narrativo",
       "explanatory": "Explicativo",
       "executive": "Ejecutivo"
-    }
+    },
+    "advanced": "Ajustes avanzados",
+    "chapterDepthHelp": "Controla el detalle de cada capítulo, no el alcance de la investigación.",
+    "sourceLanguagesHelp": "Las fuentes en inglés se buscan siempre. Añade otros idiomas en los que buscar también. Esto no cambia el idioma del informe.",
+    "releaseChoice": "Dejar que DeepWater elija: {{setting}}",
+    "choiceHelp": "El planificador puede cambiar tus opciones y explicará por qué.",
+    "reportLength": "Redacción del informe",
+    "dissertationHelp": "La disertación incluye una redacción más extensa y una revisión de las pruebas. Puede tardar más; la extensión depende de la pregunta y las pruebas."
   },
   "startBar": {
     "publish": "Publicar en research.deepwater.live",
@@ -279,7 +294,13 @@
     "discard": "Descartar",
     "stop": "Detener investigación",
     "keep": "Conservar",
-    "start": "Iniciar investigación"
+    "output": "Formato del informe",
+    "fullReport": "Informe completo",
+    "summaryOnly": "Solo resumen",
+    "startFull": "Iniciar informe completo",
+    "startSummary": "Iniciar resumen",
+    "publicNotice": "Se publicará en research.deepwater.live.",
+    "summaryHelp": "Solo resumen omite la redacción del informe final, incluso con Disertación."
   },
   "conversation": {
     "plannerFailed": "El planificador de investigación de DeepWater no pudo responder.",
@@ -289,7 +310,8 @@
     "replyTo": "Responder a {{planner}}",
     "placeholder": "Responde a las preguntas o indica qué quieres cambiar.",
     "sendWhenReplied": "Podrás enviarlo cuando {{planner}} haya respondido.",
-    "replying": "{{planner}} está respondiendo…"
+    "replying": "{{planner}} está respondiendo…",
+    "title": "Planificar con DeepWater"
   },
   "analysis": {
     "complexity": "Complejidad",
@@ -332,8 +354,10 @@
   "newBrief": {
     "topicHelp": "Escribe la pregunta que quieres resolver. El planificador de DeepWater responderá con preguntas y un plan.",
     "topicLabel": "¿Qué quieres investigar?",
+    "topicInvalid": "Escribe una pregunta de investigación de entre 3 y 20.000 caracteres.",
     "backgroundHelp": "Opcional: para quién es, qué sabes ya o qué se debe omitir.",
     "backgroundLabel": "Contexto",
+    "contextTooLong": "Usa 50.000 caracteres como máximo.",
     "plan": "Planificar con DeepWater"
   },
   "outcome": {
@@ -347,6 +371,41 @@
     "openDocument": "Abrir {{report}} en Documents",
     "startAgain": "Iniciar de nuevo",
     "resultElsewhere": "DeepWater está investigando. El resultado volverá a la conversación donde se solicitó.",
-    "resultHere": "DeepWater está investigando. El resultado volverá a esta conversación."
+    "resultHere": "DeepWater está investigando. El resultado volverá a esta conversación.",
+    "openSummary": "Abrir resumen"
+  },
+  "stages": {
+    "labels": {
+      "setup": "Preparación",
+      "search": "Búsqueda",
+      "research": "Investigación",
+      "summary": "Preparar resumen",
+      "final_report": "Preparar informe final"
+    },
+    "states": {
+      "pending": "Pendiente",
+      "active": "En curso",
+      "completed": "Completado",
+      "failed": "Fallido",
+      "stopped": "Detenido",
+      "skipped": "Omitido"
+    },
+    "active": {
+      "setup": "Preparando",
+      "search": "Buscando",
+      "research": "Investigando",
+      "summary": "Preparando resumen",
+      "final_report": "Preparando informe final"
+    }
+  },
+  "reader": {
+    "sources": "Fuentes",
+    "hint": "Pasa el cursor sobre un párrafo para ver sus fuentes. Haz clic para fijarlas.",
+    "tapHint": "Toca un párrafo o una referencia para ver sus fuentes.",
+    "unpin": "Desfijar fuentes",
+    "sourceNumber": "Fuente {{number}}",
+    "unavailable": "Este informe no incluye los detalles de la fuente.",
+    "table": "Tabla del informe",
+    "close": "Cerrar"
   }
 }

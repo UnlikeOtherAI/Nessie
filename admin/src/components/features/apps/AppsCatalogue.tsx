@@ -7,13 +7,9 @@ import { Skeleton } from '../../primitives/Skeleton'
 import { AppsToolbar } from './AppsToolbar'
 import { useTabParam } from '../../../navigation/useTabParam'
 import {
-  APP_GRID_CLASS,
-  APP_GRID_FIVE_COLUMN_QUERY,
-  APP_GRID_TWO_COLUMN_QUERY,
   APP_FILTER_ORDER,
   CATALOGUE_FOOTER_NUDGE,
   appFilterOptions,
-  appGridColumns,
   buildCategorySections,
   catalogueEmptyMessage,
   catalogueMatchTotal,
@@ -21,7 +17,6 @@ import {
   installedShelf,
   readStoredAppFilter,
   searchTruncationNote,
-  sectionPageSize,
   visibleShelves,
   writeStoredAppFilter,
   type AppFilter,
@@ -36,7 +31,8 @@ import { EmptyState } from '../../shared/EmptyState'
 import { useApps } from '../../../facades/apps/hooks'
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import { appText } from '../../../i18n/apps'
-import { registerViewportMediaQuery, useViewport } from '../../../hooks/useViewport'
+import { CATALOGUE_GRID_CLASS, useCatalogueShelfPageSize } from '../../shared/catalogue/catalogue-grid'
+import { useAdminContentFrame } from '../../shared/AdminContentFrame'
 
 /**
  * Apps › All apps — every app in the catalogue, behind search, badged by who
@@ -58,17 +54,13 @@ import { registerViewportMediaQuery, useViewport } from '../../../hooks/useViewp
  * person goes to connect what the shelf does not carry.
  */
 
-// The two widths the named breakpoint scale cannot express, registered once so
-// the grid's column count in TS matches the columns CSS actually paints.
-registerViewportMediaQuery('apps-grid-2col', APP_GRID_TWO_COLUMN_QUERY)
-registerViewportMediaQuery('apps-grid-5col', APP_GRID_FIVE_COLUMN_QUERY)
-
 type AppsCatalogueProps = {
   /** Opens "Add a custom app"; the page owns the dialog. */
   onAddCustomApp: () => void
 }
 
 export const AppsCatalogue = ({ onAddCustomApp }: AppsCatalogueProps) => {
+  const { SectionLinks } = useAdminContentFrame()
   const [query, setQuery] = useState('')
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({})
   const [activeCategory, setActiveCategory] = useState<AppCategory | null>(null)
@@ -105,15 +97,7 @@ export const AppsCatalogue = ({ onAddCustomApp }: AppsCatalogueProps) => {
     installed: filter === 'installed',
     query: isAppSearchActive(debouncedQuery) ? debouncedQuery : undefined,
   })
-  const viewport = useViewport()
-
-  const columns = appGridColumns({
-    twoColumns: viewport.media?.['apps-grid-2col'] ?? false,
-    threeColumns: viewport.atLeast.md,
-    fourColumns: viewport.atLeast.xl,
-    fiveColumns: viewport.media?.['apps-grid-5col'] ?? false,
-  })
-  const pageSize = sectionPageSize(columns)
+  const pageSize = useCatalogueShelfPageSize()
 
   // Everything below describes the response on screen, not the input in hand.
   const response = data?.response
@@ -209,8 +193,8 @@ export const AppsCatalogue = ({ onAddCustomApp }: AppsCatalogueProps) => {
         line explaining that apps connect you to tools names no decision
         (AGENTS.md rule zero #3).
       */}
-      <div className="min-h-0 flex-1 overflow-y-auto bg-[color:var(--main)]">
-        <div className="w-full px-[var(--page-gutter)] py-6">
+      <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto bg-[color:var(--main)] px-0 py-6">
+        <div className="w-full">
           <AppsToolbar
             activeCategory={activeCategory}
             filter={filter}
@@ -275,7 +259,7 @@ export const AppsCatalogue = ({ onAddCustomApp }: AppsCatalogueProps) => {
                   </p>
                 ) : null}
               </div>
-              <div className={APP_GRID_CLASS}>
+              <div className={CATALOGUE_GRID_CLASS}>
                 {results.map((result) => (
                   <AppCard
                     app={result.app}
@@ -338,6 +322,7 @@ export const AppsCatalogue = ({ onAddCustomApp }: AppsCatalogueProps) => {
               </EmptyState>
             </div>
           )}
+          <SectionLinks pathname="/admin/apps" />
         </div>
       </div>
     </>
