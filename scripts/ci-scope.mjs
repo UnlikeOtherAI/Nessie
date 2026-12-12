@@ -20,25 +20,29 @@
 // that tip is unverified (docs/standards/forgejo.md).
 //
 // Outputs (also printed to stderr for local debugging):
-//   full          '1' when the Turbo graph cannot be narrowed; '' otherwise
-//   code          '1' when package compilation inputs changed
-//   admin_e2e     '1' when Admin E2E inputs changed or UI/E2E was explicitly requested
-//   desktop       '1' when the Tauri desktop bundle's inputs changed
-//   windows_native '1' when Windows-native verification inputs changed
-//   image_*       '1' when that production container image's inputs changed
-//   test_*        '1' when that test group's inputs changed
+//   full               '1' when the Turbo graph cannot be narrowed; '' otherwise
+//   is_pr_ci           '1' for PR / merge-queue runs (fast PR CI); '' for main/schedule/dispatch
+//   code               '1' when package compilation inputs changed
+//   admin_e2e          '1' when Admin E2E inputs changed or UI/E2E was explicitly requested
+//   desktop            '1' when the Tauri desktop bundle's inputs changed
+//   windows_native     '1' when Windows-native verification inputs changed
+//   image_*            '1' when that production container image's inputs changed
+//   test_*             '1' when that test group's inputs changed
+//   test_team_admin_unit / test_team_admin_db  '1' when @nessie/team-admin unit/db tests are in scope
 //   affected_api_components JSON array of affected API component IDs
 //   affected_worker_components JSON array of affected worker component IDs
 //   affected_admin_components JSON array of affected admin unit component IDs
-//   smoke         '1' when the API/worker smoke path changed
-//   upgrade       '1' when the API upgrade path changed
-//   turbo_scope   affected/explicit package selectors; '' for a full graph
+//   smoke              '1' when the API/worker smoke path changed
+//   upgrade            '1' when the API upgrade path changed
+//   turbo_scope        affected/explicit package selectors; '' for a full graph
+//   pr_build_scope     narrowed build filters for PR CI (skips untouched non-core targets)
+//   pr_typecheck_scope narrowed typecheck filters for PR CI (only targets not typechecked by build)
 //
 // Local use: `node scripts/ci-scope.mjs` prints the decision and the reason.
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, isOtherPlatformInput,
@@ -94,29 +98,89 @@ const WINDOWS_SIGNING_FILES = ['scripts/prepare-windows-signing.ps1', 'scripts/s
 const PACKAGE_PREFIXES = ['api/', 'worker/', 'admin/', 'web/', 'cli/', 'gateway/',
   'packages/', 'executor/', 'desktop/', 'mobile/', 'macos/', 'native/dictation/', 'native/dictation-app/', 'native/dictation-mobile/'];
 
+// Resolve workspace dependency closures once from package manifests so changing
+// an isolated package (e.g. packages/screen-bar) only triggers targets that
+// actually depend on it rather than every image, smoke suite and executor leg.
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+function loadWorkspaceClosures(repoRoot = REPO_ROOT) {
+  const dirs = [
+    'api', 'admin', 'web', 'worker', 'cli', 'gateway', 'mobile',
+    'native/dictation-mobile', 'desktop', 'executor', 'executor/tray-windows',
+  ];
+  for (const parent of ['packages', 'executor/packages']) {
+    const abs = resolve(repoRoot, parent);
+    if (!fs.existsSync(abs)) continue;
+    for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
+      if (entry.isDirectory()) dirs.push(`${parent}/${entry.name}`);
+    }
+  }
+  const byName = new Map();
+  for (const dir of dirs) {
+    const manifest = resolve(repoRoot, dir, 'package.json');
+    if (!fs.existsSync(manifest)) continue;
+    try {
+      const parsed = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+      if (typeof parsed.name !== 'string') continue;
+      const deps = new Set([
+        ...Object.keys(parsed.dependencies ?? {}),
+        ...Object.keys(parsed.devDependencies ?? {}),
+        ...Object.keys(parsed.optionalDependencies ?? {}),
+      ]);
+      byName.set(parsed.name, { dir, deps });
+    } catch {
+      // Ignore unreadable manifest; fall back safely below.
+    }
+  }
+  const dirPrefixesFor = (roots) => {
+    const seen = new Set();
+    const stack = [...roots];
+    while (stack.length > 0) {
+      const current = stack.pop();
+      if (seen.has(current) || !byName.has(current)) continue;
+      seen.add(current);
+      for (const dep of byName.get(current).deps) {
+        if (byName.has(dep)) stack.push(dep);
+      }
+    }
+    return [...seen].map((name) => `${byName.get(name).dir}/`).sort();
+  };
+  return {
+    app: dirPrefixesFor(['@nessie/api', '@nessie/worker', '@nessie/cli', '@nessie/gateway']),
+    admin: dirPrefixesFor(['@nessie/admin']),
+    web: dirPrefixesFor(['@nessie/web']),
+    executors: dirPrefixesFor(['@nessie/executor', '@nessie/executor-manage', '@nessie/mcp-manage', '@nessie/t3-session-source']),
+    teamAdmin: dirPrefixesFor(['@nessie/team-admin']),
+    smoke: dirPrefixesFor(['@nessie/api', '@nessie/worker']),
+  };
+}
+
+const CLOSURES = loadWorkspaceClosures();
+
 // Inputs to the three production container images Deploy builds and ships:
-//   admin ← admin/ + packages/ + api/prisma (its Prisma client)
-//   web   ← web/ + packages/
-//   app   ← api/, worker/, cli/, gateway/ + packages/
-// Deliberately narrower than "all code": desktop/, mobile/, macos/, executor/
-// and the test harnesses never enter a production image. Wider is not needed —
-// Dockerfiles and scripts used by image builds are inputs to their owning
-// images. CI orchestration scripts have their own regression checks.
+//   admin ← admin/ + its workspace dependency closure + api/prisma
+//   web   ← web/ + its workspace dependency closure
+//   app   ← api/, worker/, cli/, gateway/ + their workspace dependency closure
+// Deliberately narrower than blanket `packages/`: changing packages/screen-bar
+// never rebuilds the app or web images, and changing packages/xero-connect
+// never rebuilds admin or web.
 const T3_CONTRACT_INPUTS = ['executor/pnpm-lock.yaml', 'executor/packages/t3-session-source/',
   'executor/packaging/session-engine/', 'executor/patches/t3-session/', 'executor/src/t3-session/requests/'];
 const IMAGE_INPUTS = {
-  app: [...T3_CONTRACT_INPUTS, 'api/', 'worker/', 'cli/', 'gateway/', 'packages/', 'executor/packages/'],
-  admin: [...T3_CONTRACT_INPUTS, 'native/dictation/contract.ts', 'native/dictation/transcription.ts', 'admin/', 'packages/', 'api/prisma/', 'executor/packages/protocol/'],
-  web: [...T3_CONTRACT_INPUTS, 'web/', 'packages/', 'executor/packages/protocol/'],
+  app: [...new Set([...T3_CONTRACT_INPUTS, 'api/', 'worker/', 'cli/', 'gateway/', ...CLOSURES.app])],
+  admin: [...new Set([...T3_CONTRACT_INPUTS, 'native/dictation/contract.ts', 'native/dictation/transcription.ts', 'admin/', 'api/prisma/', 'executor/packages/protocol/', ...CLOSURES.admin])],
+  web: [...new Set([...T3_CONTRACT_INPUTS, 'web/', 'executor/packages/protocol/', ...CLOSURES.web])],
 };
 const IMAGE_BUILD_FILES = ['.dockerignore', 'executor/LICENSE', 'scripts/with-private-package-tokens.sh',
   'scripts/turbo-scoped.mjs', 'scripts/with-turbo-cache.mjs', 'scripts/verify-billing-protocol-vendor.mjs'];
 const IMAGE_BUILD_PREFIXES = ['scripts/lint-', 'scripts/report-raw-ui-strings'];
 
-const SHARED_TEST_PREFIXES = [...T3_CONTRACT_INPUTS, 'packages/', 'executor/packages/protocol/', 'executor/packages/support/'];
 const API_TEST_PREFIXES = ['api/', 'worker/']; // API imports the worker package.
 const WORKER_TEST_PREFIXES = ['worker/', 'executor/', 'api/prisma/'];
-const EXECUTOR_TEST_PREFIXES = ['executor/', 'packages/executor-manage/', 'packages/mcp-manage/'];
+const EXECUTOR_TEST_PREFIXES = [...new Set([...T3_CONTRACT_INPUTS, 'executor/', 'packages/executor-manage/', 'packages/mcp-manage/', ...CLOSURES.executors])];
+const SMOKE_TEST_PREFIXES = [...new Set([...T3_CONTRACT_INPUTS, ...API_TEST_PREFIXES, ...WORKER_TEST_PREFIXES, ...CLOSURES.smoke])];
+const TEAM_ADMIN_UNIT_PREFIXES = [...new Set([...T3_CONTRACT_INPUTS, 'packages/team-admin/', 'api/prisma/', ...CLOSURES.teamAdmin])];
+const TEAM_ADMIN_DB_PREFIXES = ['packages/team-admin/', 'api/prisma/'];
 
 const UPGRADE_PREFIXES = [
   'api/prisma/',
@@ -251,6 +315,59 @@ export function isImageInput(name, file) {
     || file.endsWith('/package.json') || matchesPrefix(file, prefixes));
 }
 
+export function isPrCiRun(env = process.env) {
+  const event = env.GITHUB_EVENT_NAME ?? '';
+  if (event === 'schedule' || event === 'workflow_dispatch') return false;
+  const ref = env.GITHUB_REF ?? '';
+  if (ref === 'refs/heads/main') return false;
+  return ref.startsWith('refs/heads/queue/') || event === 'pull_request' || Boolean(ref);
+}
+
+export function prBuildScopeForFiles(files, fullWorkspace, baseTurboScope) {
+  const filtered = files.filter((file) => !isTurboConfiguration(file) && !isDocs(file));
+  const touched = (prefixes) => filtered.some((file) => matchesPrefix(file, prefixes));
+  const excludes = [];
+  // PR CI skips building heavy peripheral targets whose own source trees did not change;
+  // nightly and main builds cover the full workspace.
+  if (!touched(['web/', 'packages/website-chat/', 'packages/sign-in-surface/'])) excludes.push('--filter=!@nessie/web');
+  if (!touched(['cli/'])) excludes.push('--filter=!@nessie/cli');
+  if (!touched(['gateway/', 'packages/push/'])) excludes.push('--filter=!@nessie/gateway');
+  if (!touched(['executor/'])) excludes.push('--filter=!@nessie/executor');
+  if (!touched(['mobile/', 'native/dictation/', 'packages/screen-bar/'])) excludes.push('--filter=!@nessie/mobile');
+  if (!touched(['native/dictation/', 'native/dictation-mobile/', 'mobile/'])) excludes.push('--filter=!@nessie/dictation-mobile');
+  // Admin's Vite + Brotli precompression bundle only needs to run in PR CI when admin's own
+  // source/config or dictation wire contract changed; `@nessie/admin#typecheck` still checks
+  // shared-package compatibility.
+  if (!touched(['admin/', 'native/dictation/contract.ts', 'native/dictation/transcription.ts'])) {
+    excludes.push('--filter=!@nessie/admin');
+  }
+  const baseParts = String(baseTurboScope ?? '').split(/\s+/).filter(Boolean);
+  if (fullWorkspace || baseParts.length === 0) {
+    return excludes.join(' ');
+  }
+  return [...baseParts, ...excludes].join(' ');
+}
+
+export function prTypecheckScopeForFiles(files, fullWorkspace, scopes) {
+  const filtered = files.filter((file) => !isTurboConfiguration(file) && !isDocs(file));
+  const touched = (prefixes) => filtered.some((file) => matchesPrefix(file, prefixes));
+  // Every packages/* and @nessie/worker runs strict `tsc -p tsconfig.build.json` inside `build`.
+  // PR CI typecheck therefore checks only affected targets whose `build` does not run `tsc`
+  // (@nessie/api via esbuild, @nessie/admin via Vite, plus web/mobile when directly edited).
+  const targets = [];
+  if (fullWorkspace || scopes.test_api || scopes.image_app) targets.push('@nessie/api');
+  if (fullWorkspace || scopes.test_admin_unit || scopes.image_admin) targets.push('@nessie/admin');
+  if (touched(['web/', 'packages/website-chat/', 'packages/sign-in-surface/'])) targets.push('@nessie/web');
+  if (touched(['mobile/', 'native/dictation/', 'packages/screen-bar/']) || filtered.some(isClientsRendererInput)) {
+    targets.push('@nessie/mobile');
+  }
+  if (touched(['native/dictation/', 'native/dictation-mobile/', 'mobile/modules/nessie-dictation/', 'mobile/modules/nessie-phone-keyboard/'])) {
+    targets.push('@nessie/dictation-mobile');
+  }
+  if (targets.length === 0) return '--filter=!*';
+  return targets.map((name) => `--filter=${name}`).join(' ');
+}
+
 export function scopesForFiles(
   files,
   full = false,
@@ -268,20 +385,30 @@ export function scopesForFiles(
   const code = workspaceFull
     || hasDocsFixtures
     || files.some((file) => !isDocs(file) && matchesPrefix(file, PACKAGE_PREFIXES));
-  const sharedTests = changed(SHARED_TEST_PREFIXES);
   const apiTests = affectedApiComponents.length > 0;
   const testWorkerUnit = affectedWorkerComponents.some((id) => WORKER_UNIT_COMPONENT_IDS.includes(id));
   // Worker DB integration suites run locally; CI executes DB-free worker unit tests only.
   const workerTests = testWorkerUnit;
   const adminUnitTests = affectedAdminComponents.length > 0;
   const adminE2eScope = Boolean(adminE2e) || files.some(isAdminE2eInput);
+  const testTeamAdminDb = changed(TEAM_ADMIN_DB_PREFIXES);
+  const testTeamAdminUnit = testTeamAdminDb || changed(TEAM_ADMIN_UNIT_PREFIXES);
   const isPureAdminUnitInput = (file) =>
     (file.startsWith('admin/src/') || file.startsWith('admin/test/'))
     && !isClientsRendererInput(file);
+  const isPureTeamAdminInput = (file) => file.startsWith('packages/team-admin/');
+  const isPureExecutorInput = (file) =>
+    file.startsWith('executor/')
+    || file.startsWith('packages/executor-manage/')
+    || file.startsWith('packages/mcp-manage/');
   const otherTests = workspaceFull || adminE2eScope || files.some((file) => !isDocs(file)
     && (file.startsWith('api/prisma/')
-      || (!file.startsWith('api/') && !file.startsWith('worker/') && !isPureAdminUnitInput(file))));
-  const smoke = hasDocsFixtures || sharedTests || changed(API_TEST_PREFIXES) || changed(WORKER_TEST_PREFIXES);
+      || (!file.startsWith('api/')
+        && !file.startsWith('worker/')
+        && !isPureAdminUnitInput(file)
+        && !isPureTeamAdminInput(file)
+        && !isPureExecutorInput(file))));
+  const smoke = hasDocsFixtures || changed(SMOKE_TEST_PREFIXES);
   return {
     code,
     admin_e2e: adminE2eScope,
@@ -298,7 +425,9 @@ export function scopesForFiles(
     test_worker: workerTests,
     test_worker_unit: testWorkerUnit,
     test_admin_unit: adminUnitTests,
-    test_executors: sharedTests || changed(EXECUTOR_TEST_PREFIXES),
+    test_team_admin_unit: testTeamAdminUnit,
+    test_team_admin_db: testTeamAdminDb,
+    test_executors: changed(EXECUTOR_TEST_PREFIXES),
     test_other: otherTests,
     smoke,
     upgrade: workspaceFull || files.some(isUpgradeInput),
@@ -416,8 +545,36 @@ function run() {
     (file) => !isTurboConfiguration(file) && hasDocsPath(file) && resolveAffectedWorkerComponents([file]).length > 0,
   );
 
+  const turboScope = decision.full || decision.workspaceFull ? ''
+    : decision.executorSourceChanged || files.some(isTurboConfiguration) || files.some(isClientsRendererInput) || hasDocsFixtures
+    ? (() => {
+      const scopedInputs = files.filter((file) => !isTurboConfiguration(file) && !isDocs(file));
+      if (hasApiDocsFixtures && (readAfter('api/package.json') ?? readBefore('api/package.json')) !== null) {
+        scopedInputs.push('api/package.json');
+      }
+      if (hasWorkerDocsFixtures && (readAfter('worker/package.json') ?? readBefore('worker/package.json')) !== null) {
+        scopedInputs.push('worker/package.json');
+      }
+      if (
+        files.includes('docs/plans/2026-11-17-supported-apps/services.json')
+        && (readAfter('packages/nessie-apps/package.json') ?? readBefore('packages/nessie-apps/package.json')) !== null
+      ) {
+        scopedInputs.push('packages/nessie-apps/package.json');
+      }
+      return packageScopeForFiles(scopedInputs, (file) => readAfter(file) ?? readBefore(file));
+    })()
+    : '--affected';
+  const prCi = isPrCiRun(process.env);
+  const prBuildScope = prCi
+    ? prBuildScopeForFiles(files, fullWorkspace, turboScope)
+    : turboScope;
+  const prTypecheckScope = prCi
+    ? prTypecheckScopeForFiles(files, fullWorkspace, scopes)
+    : turboScope;
+
   const outputs = {
     full: decision.full || decision.workspaceFull ? '1' : '',
+    is_pr_ci: prCi ? '1' : '',
     ...Object.fromEntries(Object.entries(scopes).map(([key, value]) => [key, value ? '1' : ''])),
     affected_api_components: JSON.stringify(affectedApiComponents),
     affected_worker_components: JSON.stringify(affectedWorkerComponents),
@@ -426,28 +583,14 @@ function run() {
       api: scopes.test_api,
       'worker-unit': scopes.test_worker_unit,
       'admin-unit': scopes.test_admin_unit,
+      'team-admin-unit': scopes.test_team_admin_unit,
+      'team-admin-db': scopes.test_team_admin_db,
       executors: scopes.test_executors,
       other: scopes.test_other,
     })[process.env.CI_TEST_GROUP] ? '1' : '',
-    turbo_scope: decision.full || decision.workspaceFull ? ''
-      : decision.executorSourceChanged || files.some(isTurboConfiguration) || files.some(isClientsRendererInput) || hasDocsFixtures
-      ? (() => {
-        const scopedInputs = files.filter((file) => !isTurboConfiguration(file) && !isDocs(file));
-        if (hasApiDocsFixtures && (readAfter('api/package.json') ?? readBefore('api/package.json')) !== null) {
-          scopedInputs.push('api/package.json');
-        }
-        if (hasWorkerDocsFixtures && (readAfter('worker/package.json') ?? readBefore('worker/package.json')) !== null) {
-          scopedInputs.push('worker/package.json');
-        }
-        if (
-          files.includes('docs/plans/2026-11-17-supported-apps/services.json')
-          && (readAfter('packages/nessie-apps/package.json') ?? readBefore('packages/nessie-apps/package.json')) !== null
-        ) {
-          scopedInputs.push('packages/nessie-apps/package.json');
-        }
-        return packageScopeForFiles(scopedInputs, (file) => readAfter(file) ?? readBefore(file));
-      })()
-      : '--affected',
+    turbo_scope: turboScope,
+    pr_build_scope: prBuildScope,
+    pr_typecheck_scope: prTypecheckScope,
     base: decision.base || '',
     base_run_id: decision.runId ? String(decision.runId) : '',
   };

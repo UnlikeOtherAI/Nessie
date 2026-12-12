@@ -58,13 +58,14 @@ ENV TURBO_CONCURRENCY=$TURBO_CONCURRENCY
 # build, Deploy's legacy path, CI's nightly run — everything is built here.
 ARG TURBO_API=""
 ARG TURBO_TEAM=""
+ARG SKIP_DOCKER_LINT=false
 RUN --mount=type=secret,id=turbo_token \
   if [ -n "$TURBO_API" ] && [ -s /run/secrets/turbo_token ]; then \
     export TURBO_TOKEN="$(cat /run/secrets/turbo_token)"; \
   else \
     unset TURBO_API TURBO_TEAM; \
   fi \
-  && pnpm exec turbo run lint --filter=@nessie/api --filter=@nessie/worker \
+  && ([ "$SKIP_DOCKER_LINT" = "true" ] || pnpm exec turbo run lint --filter=@nessie/api --filter=@nessie/worker) \
   && pnpm exec turbo run build --filter=@nessie/api --filter=@nessie/worker
 
 # What the two containers start. A build restored from the cache must have

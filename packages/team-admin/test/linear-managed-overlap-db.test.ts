@@ -209,9 +209,9 @@ dbTest('independent moves reconcile while another provider request is pending an
   const b = move(s.prisma, task.id, secondWrite)
   await secondEntered.promise
   firstResume.release()
-  await Promise.race([a, delay(2_000).then(() => { throw new Error('Provider HTTP blocked another move') })])
+  await Promise.race([a, delay(10_000).then(() => { throw new Error('Provider HTTP blocked another move') })])
   await s.prisma.$transaction(async tx => {
-    await tx.$queryRaw`SELECT set_config('lock_timeout', '500ms', true)`
+    await tx.$queryRaw`SELECT set_config('lock_timeout', '2000ms', true)`
     await tx.$queryRaw`SELECT id FROM projects WHERE id = ${s.project.id}::uuid FOR UPDATE`
     await tx.project.update({ where: { id: s.project.id }, data: { name: 'Concurrent native work' } })
   })

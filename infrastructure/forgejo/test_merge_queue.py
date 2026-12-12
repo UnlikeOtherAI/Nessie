@@ -502,6 +502,59 @@ class Journey(unittest.TestCase):
         self.tick()
         self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1], "queue/main"))
 
+    def test_two_prs_verify_side_by_side_and_speculative_lane_promotes_on_merge(self):
+        self.forgejo = FakeForgejo([pull(1)])
+        self.repository = FakeRepository()
+        self.state["verified"] = "main0"
+        self.tick()
+        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1], "queue/main"))
+        # PR #2 arrives while PR #1 is running -> starts immediately on queue/lane-2!
+        self.forgejo.pulls.append(pull(2))
+        self.tick()
+        self.assertEqual([pr["number"] for pr in self.state["secondary"]["prs"]], [2])
+        self.assertEqual(self.state["secondary"]["branch"], "queue/lane-2")
+        self.assertEqual(self.state["secondary"]["base"], "merge1")
+        # Both PR #1 (lane 1) and PR #2 (lane 2) finish green side by side!
+        self.finish(1)
+        self.runs += 1
+        self.db.execute("INSERT INTO action_run VALUES (?, 1, ?, 'ci.yml', 'push', ?, ?, 1)",
+                        (self.runs, self.runs, "refs/heads/queue/lane-2", self.state["secondary"]["sha"]))
+        # Lane 1 merges PR #1 and immediately promotes PR #2's already-green lane-2 run!
+        self.tick()
+        self.assertEqual(self.repository.rev("refs/heads/main"), "merge1")
+        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([2], "queue/lane-2"))
+        self.assertIsNone(self.state.get("secondary"))
+        # Next tick immediately merges PR #2 with zero re-run!
+        self.tick()
+        self.assertEqual(self.repository.rev("refs/heads/main"), "merge2")
+
+    def test_multi_host_fleet_runs_four_lanes_concurrently_and_preserves_chain_on_promote(self):
+        # 4 active lanes (e.g. build1 + build2):
+        # PR #1 on queue/main, PR #2 check-only on queue/lane-2, PR #3 check-only on queue/lane-3,
+        # and PR #4 speculative mergeable on queue/lane-4!
+        self.forgejo = FakeForgejo([pull(1), pull(2, labels=["check-only"]), pull(3, labels=["check-only"])])
+        self.repository = FakeRepository()
+        self.state["verified"] = "main0"
+        q = queue["Queue"](self.state, self.forgejo, self.repository, self.db, rolled_out=lambda sha: True, max_lanes=4, max_speculative=2)
+        self.clock += 15
+        q.tick(self.clock)
+        self.assertEqual([pr["number"] for pr in self.state["candidate"]["prs"]], [1])
+        self.assertEqual([pr["number"] for pr in self.state["lanes"]["queue/lane-2"]["prs"]], [2])
+        self.assertEqual([pr["number"] for pr in self.state["lanes"]["queue/lane-3"]["prs"]], [3])
+        # PR #4 arrives (mergeable) -> starts speculatively on queue/lane-4 on top of merge1!
+        self.forgejo.pulls.append(pull(4))
+        self.clock += 15
+        q.tick(self.clock)
+        self.assertEqual([pr["number"] for pr in self.state["lanes"]["queue/lane-4"]["prs"]], [4])
+        self.assertEqual(self.state["lanes"]["queue/lane-4"]["base"], "merge1")
+        # PR #1 passes and merges -> PR #4 promotes from queue/lane-4 to primary!
+        self.finish(1)
+        self.clock += 15
+        q.tick(self.clock)
+        self.assertEqual(self.repository.rev("refs/heads/main"), "merge1")
+        self.assertEqual([pr["number"] for pr in self.state["candidate"]["prs"]], [4])
+        self.assertEqual(self.state["candidate"]["branch"], "queue/lane-4")
+
 
 if __name__ == "__main__":
     unittest.main()

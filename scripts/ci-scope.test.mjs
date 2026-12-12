@@ -18,8 +18,11 @@ import {
   isDocs,
   isDocsFixture,
   isImageInput,
+  isPrCiRun,
   isUpgradeInput,
   isWindowsNative,
+  prBuildScopeForFiles,
+  prTypecheckScopeForFiles,
   scopesForFiles,
   verifiedBase,
 } from './ci-scope.mjs';
@@ -173,12 +176,49 @@ test('admin source runs its own tests and image without server suites', () => {
   assert.equal(adminScriptScope.test_other, true);
 });
 
-test('shared package changes run every dependent test group and image', () => {
-  const scope = scopesForFiles(['packages/runtime/src/index.ts']);
+test('shared package changes run only their real dependent test groups and images', () => {
+  const runtimeScope = scopesForFiles(['packages/runtime/src/index.ts']);
   for (const key of ['test_api', 'test_worker', 'test_worker_unit',
-    'test_admin_unit', 'test_other', 'smoke', 'image_app', 'image_admin', 'image_web']) {
-    assert.equal(scope[key], true, key);
+    'test_admin_unit', 'test_team_admin_unit', 'test_other', 'smoke', 'image_app', 'image_admin']) {
+    assert.equal(runtimeScope[key], true, `runtime: ${key}`);
   }
+  assert.equal(runtimeScope.image_web, false, 'web does not depend on @nessie/runtime');
+  assert.equal(runtimeScope.test_team_admin_db, false, 'team-admin DB suite runs on team-admin/prisma changes only');
+
+  const schemasScope = scopesForFiles(['packages/schemas/src/index.ts']);
+  for (const key of ['image_app', 'image_admin', 'image_web', 'test_api', 'test_admin_unit']) {
+    assert.equal(schemasScope[key], true, `schemas: ${key}`);
+  }
+
+  // Isolated leaf package: packages/screen-bar belongs to admin & mobile only, never server/executors/web.
+  const screenBarScope = scopesForFiles(['packages/screen-bar/src/index.ts']);
+  assert.equal(screenBarScope.image_admin, true);
+  assert.equal(screenBarScope.test_admin_unit, true);
+  for (const key of ['image_app', 'image_web', 'test_executors', 'smoke', 'test_team_admin_db']) {
+    assert.equal(screenBarScope[key], false, `screen-bar: ${key}`);
+  }
+});
+
+test('PR CI build and typecheck scopes skip untouched peripheral targets and duplicate tsc passes', () => {
+  assert.equal(isPrCiRun({ GITHUB_REF: 'refs/heads/queue/main', GITHUB_EVENT_NAME: 'push' }), true);
+  assert.equal(isPrCiRun({ GITHUB_REF: 'refs/heads/queue/lane-2', GITHUB_EVENT_NAME: 'push' }), true);
+  assert.equal(isPrCiRun({ GITHUB_REF: 'refs/heads/main', GITHUB_EVENT_NAME: 'push' }), false);
+  assert.equal(isPrCiRun({ GITHUB_REF: 'refs/heads/main', GITHUB_EVENT_NAME: 'schedule' }), false);
+
+  const apiFiles = ['api/src/routes/projects.ts'];
+  const apiScope = scopesForFiles(apiFiles);
+  const buildFilter = prBuildScopeForFiles(apiFiles, false, '--affected');
+  assert.match(buildFilter, /--filter=!@nessie\/web/);
+  assert.match(buildFilter, /--filter=!@nessie\/admin/);
+  assert.match(buildFilter, /--filter=!@nessie\/executor/);
+  assert.equal(prTypecheckScopeForFiles(apiFiles, false, apiScope), '--filter=@nessie/api');
+
+  const adminFiles = ['admin/src/pages/Home.tsx'];
+  const adminScope = scopesForFiles(adminFiles);
+  const adminBuildFilter = prBuildScopeForFiles(adminFiles, false, '--affected');
+  assert.doesNotMatch(adminBuildFilter, /--filter=!@nessie\/admin/);
+  assert.match(adminBuildFilter, /--filter=!@nessie\/web/);
+  assert.equal(prTypecheckScopeForFiles(adminFiles, false, adminScope), '--filter=@nessie/admin');
 });
 
 test('API and worker changes keep their dependent test paths', () => {
