@@ -29,6 +29,7 @@ const knowledgeTeamRows = {
   project: { findMany: async () => [{ id: PROJECT_ID, archivedAt: null }] },
   agent: { findMany: async () => [] },
   channelMember: { findMany: async () => [] },
+  knowledgeSpace: { findFirst: async () => null, findMany: async () => [] },
 }
 
 const localEntitlements = async () => ({ kind: 'local', userId: USER_ID, organizationId: ORG_ID } as const)
@@ -49,7 +50,6 @@ test('loadMailSendFiles resolves Knowledge markdown documents and refuses cross-
       team: { findUnique: async () => ({ id: TEAM_ID, projectId: PROJECT_ID, organizationId: ORG_ID }) },
       teamMember: { findFirst: async () => ({ role: 'member' }), findMany: async () => [{ teamId: TEAM_ID }] },
       projectMember: { findMany: async () => [] },
-      knowledgeSpace: { findFirst: async () => null, findMany: async () => [] },
     } as unknown as PrismaClient,
     fileService: { openStream: async () => null },
     knowledgeProvider: {

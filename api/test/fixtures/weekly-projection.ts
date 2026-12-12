@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { computeNextCronRunAt, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { searchMessages } from '../../src/services/message-search.js'
 import { queueTriggerRun } from '@nessie/worker'
 
@@ -11,6 +12,14 @@ export async function exerciseWeeklyProjection(app: FastifyInstance, prisma: Pri
   agentId: string; humanAuthority: HumanAuthorityAdmission
 }) {
   const { userId, organizationId, teamId, projectId, channelId, agentId } = input
+  const searchAs = (readerId: string, query: string) => searchMessages(prisma, {
+    userId: readerId, organizationId, teamId, query, channelId,
+    sourceActor: AuthorizedActionContextSchema.parse({
+      actor: { actorType: 'user', actorId: readerId, roles: ['member'] },
+      tenant: { organizationId, teamId, projectId },
+      actionContext: { requestId: randomUUID() },
+    }),
+  })
   await prisma.channel.update({ where: { id: channelId }, data: { visibility: 'protected' } })
   const calendar = await prisma.nessieCalendar.create({ data: { name: '', ownerKind: 'person',
     ownerUserId: userId, createdByUserId: userId, organizationId, teamId } })
@@ -84,15 +93,12 @@ export async function exerciseWeeklyProjection(app: FastifyInstance, prisma: Pri
     assert.equal((push.payload as { contentSnippet: string }).contentSnippet, item.content)
     assert.deepEqual(new Set((push.payload as { recipientUserIds: string[] }).recipientUserIds),
       new Set([userId, input.recipientId]))
-    const hits = await searchMessages(prisma, { userId: input.recipientId, organizationId, teamId,
-      query: item.content, channelId })
+    const hits = await searchAs(input.recipientId, item.content)
     assert.ok(hits.some(hit => hit.id === item.id && hit.snippet === item.content))
   }
   await prisma.channelMember.delete({ where: { channelId_userId: { channelId, userId: input.recipientId } } })
-  assert.deepEqual(await searchMessages(prisma, { userId: input.recipientId, organizationId, teamId,
-    query: '2', channelId }), [])
-  assert.ok((await searchMessages(prisma, { userId, organizationId, teamId, query: '2', channelId }))
-    .some(hit => hit.id === items[0]?.id))
+  assert.deepEqual(await searchAs(input.recipientId, '2'), [])
+  assert.ok((await searchAs(userId, '2')).some(hit => hit.id === items[0]?.id))
   assert.equal(await prisma.run.count({ where: { triggerId: id } }), 0)
   await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: items.flatMap(({ id: messageId }) =>
     [`scheduled-message:${messageId}`, `push:${messageId}`]) } } })
