@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type {
   WorkflowInstallationRecord,
   WorkflowRunRecord,
@@ -17,13 +16,14 @@ import { triggerUrl } from '../../../facades/alerts/trigger-url'
 import { triggerStateSentence } from '../../../lib/status-sentences'
 import { EmptyState } from '../../shared/EmptyState'
 import { KeyValueList } from '../../shared/KeyValueList'
+import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { TriggerEditorDialog } from '../triggers/TriggerEditorDialog'
 import {
-  TRIGGER_TYPE_ICONS,
+  TRIGGER_TYPE_ICON_NAMES,
   getScheduleSummary,
   getTriggerStatusColor,
 } from '../triggers/trigger-presentation'
@@ -156,9 +156,10 @@ export const WorkflowInstallationDetail = ({
                 href={triggerUrl(trigger.id)}
                 key={trigger.id}
                 leading={
-                  <FontAwesomeIcon
-                    className="h-3 w-3 text-[color:var(--tx3)]"
-                    icon={TRIGGER_TYPE_ICONS[trigger.type]}
+                  <Icon
+                    className="text-[color:var(--tx3)]"
+                    name={TRIGGER_TYPE_ICON_NAMES[trigger.type]}
+                    size="xs"
                   />
                 }
                 subtitle={getScheduleSummary(trigger)}

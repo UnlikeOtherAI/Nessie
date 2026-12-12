@@ -49,8 +49,8 @@ test('document title uses self-hosted Source Serif 4 and the rich-text toolbar u
   assert.match(styles, /\.kb-document-title\s*\{[^}]*font-weight: 400/)
   assert.match(preview, /<h1 className="kb-document-title mt-3">/)
   assert.match(toolbar, /admin-compose-action flex h-7 w-7/)
-  for (const icon of ['faBold', 'faItalic', 'faHeading', 'faListUl', 'faListOl', 'faQuoteLeft', 'faCode', 'faFileCode', 'faLink']) {
-    assert.match(toolbar, new RegExp(`\\b${icon}\\b`))
+  for (const icon of ['bold', 'italic', 'heading', 'list', 'listOrdered', 'quote', 'code', 'fileCode', 'link']) {
+    assert.match(toolbar, new RegExp(`name="${icon}"`))
   }
   assert.doesNotMatch(toolbar, /label="🔗"|label="❝"|label="\{ \}"/)
 })
