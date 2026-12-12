@@ -189,8 +189,60 @@ export const listChannelsForUser = async (
     ]),
   )
   const allThreadIds = channels.flatMap((channel) => channel.threads.map((thread) => thread.id))
-  const unreadCountsByThread = await loadUnreadCountsByThread(prisma, allThreadIds, userId)
-  const lastMessageAtByThread = await loadLastMessageAtByThread(prisma, allThreadIds)
+  const teamIds = [...new Set(channels.map((channel) => channel.teamId))]
+  const principalUserIds = [...new Set(
+    channels.flatMap((channel) =>
+      (channel.agentBindings ?? []).flatMap((binding) =>
+        binding.principalUserId ? [binding.principalUserId] : [])),
+  )]
+  if (principalUserIds.length && !viewer.personDisplays) {
+    throw new UoaRosterIdentityError('The application identity display reader is unavailable.')
+  }
+
+  // Every post-list enrichment read depends only on `channels` and the caller's
+  // verified claims, so they share a single round trip instead of five in series.
+  const [
+    unreadCountsByThread,
+    lastMessageAtByThread,
+    organization,
+    viewerOrgMember,
+    viewerTeamMembers,
+    principalPeople,
+    hierarchy,
+  ] = await Promise.all([
+    loadUnreadCountsByThread(prisma, allThreadIds, userId),
+    loadLastMessageAtByThread(prisma, allThreadIds),
+    prisma.organization.findUnique({
+      where: { id: organizationId }, select: { externalOrgId: true },
+    }),
+    viewer.isOrganizationAdmin !== undefined
+      ? Promise.resolve(null)
+      : prisma.organizationMember.findFirst({
+        where: { organizationId, userId },
+        select: { role: true },
+      }),
+    teamIds.length === 0
+      ? Promise.resolve([])
+      : prisma.teamMember.findMany({
+        where: { userId, teamId: { in: teamIds } },
+        select: { role: true, teamId: true },
+      }),
+    principalUserIds.length > 0 && viewer.personDisplays
+      ? viewer.personDisplays.resolve(prisma, {
+        organizationId,
+        teamId: scope.selectedTeamId,
+        userIds: principalUserIds,
+        identity: viewer.actorContext?.actionContext.uoaIdentity,
+      })
+      : Promise.resolve([]),
+    viewer.actorContext?.actionContext.uoaIdentity
+      ? readCurrentUoaTeamDirectory(
+        viewer.actorContext.actionContext.uoaIdentity,
+        { assuranceResolver: viewer.uoaAssuranceResolver },
+      )
+      : Promise.resolve(null),
+  ])
+
   // A room's recency is its newest message in any thread, as its unread badge
   // is every thread's: an agent DM whose talk is all in conversations would
   // otherwise read as never used and drop out of Direct messages the moment
@@ -208,24 +260,6 @@ export const listChannelsForUser = async (
   // — for the direct messages on this page, which keep their own rule — the
   // team roles across their distinct teams are fetched, once each, instead of
   // once per channel.
-  const teamIds = [...new Set(channels.map((channel) => channel.teamId))]
-  const [organization, viewerOrgMember, viewerTeamMembers] = await Promise.all([
-    prisma.organization.findUnique({
-      where: { id: organizationId }, select: { externalOrgId: true },
-    }),
-    viewer.isOrganizationAdmin !== undefined
-      ? Promise.resolve(null)
-      : prisma.organizationMember.findFirst({
-        where: { organizationId, userId },
-        select: { role: true },
-      }),
-    teamIds.length === 0
-      ? Promise.resolve([])
-      : prisma.teamMember.findMany({
-        where: { userId, teamId: { in: teamIds } },
-        select: { role: true, teamId: true },
-      }),
-  ])
   const viewerIsOrgAdmin = viewer.isOrganizationAdmin ?? (
     !organization?.externalOrgId && isAdminRole(viewerOrgMember?.role)
   )
@@ -261,22 +295,13 @@ export const listChannelsForUser = async (
       localTeamRole: viewerTeamRoleByTeamId.get(channel.teamId),
     })
 
-  const principalUserIds = [...new Set(
-    channels.flatMap((channel) =>
-      (channel.agentBindings ?? []).flatMap((binding) =>
-        binding.principalUserId ? [binding.principalUserId] : [])),
-  )]
-  const principalNames = new Map<string,string|null>()
-  if (principalUserIds.length) {
-    if (!viewer.personDisplays) throw new UoaRosterIdentityError('The application identity display reader is unavailable.')
-    const people = await viewer.personDisplays.resolve(prisma,{organizationId,teamId:scope.selectedTeamId,
-      userIds:principalUserIds,identity:viewer.actorContext?.actionContext.uoaIdentity})
-    for (const person of people) principalNames.set(person.userId,person.displayName)
-  }
-  const hierarchy = organization?.externalOrgId ? await readCurrentUoaTeamDirectory(
-    viewer.actorContext?.actionContext.uoaIdentity,{assuranceResolver:viewer.uoaAssuranceResolver}) : null
-  const teamNames = new Map(hierarchy?.entries.filter(entry=>entry.organizationId===organization?.externalOrgId)
-    .map(entry=>[entry.teamId,entry.label]) ?? [])
+  const principalNames = new Map<string, string | null>()
+  for (const person of principalPeople) principalNames.set(person.userId, person.displayName)
+  const teamNames = new Map(
+    (organization?.externalOrgId ? hierarchy?.entries : undefined)
+      ?.filter((entry) => entry.organizationId === organization?.externalOrgId)
+      .map((entry) => [entry.teamId, entry.label]) ?? [],
+  )
 
   return channels.map((channel) => {
     const personalAssistantPresences: PersonalAssistantPresenceParticipant[] =

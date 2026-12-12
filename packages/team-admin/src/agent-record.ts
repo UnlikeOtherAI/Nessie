@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   buildAgentVisibilityWhere,
   mailboxReadableWhere,
@@ -50,6 +50,13 @@ export type ChannelReachScope = Pick<AgentVisibilityScope, 'includeAllOrgChannel
   teamId: string
   isOrganizationAdmin?: boolean
   uoaMembershipVerified?: boolean
+  /**
+   * Pre-resolved active agent-mailbox ids readable by this viewer in `teamId`.
+   * Replaces deep nested `mailboxReadableWhere` subqueries (which each embed
+   * `buildVisibleAgentWhere` twice) with a flat primary-key IN list, or omits
+   * the mailbox branch completely when empty.
+   */
+  readableMailboxIds?: readonly string[]
 }
 
 /**
@@ -60,47 +67,105 @@ export const buildReadableMailboxWhere = (visibility: ChannelReachScope): Prisma
   mailboxReadableWhere({ ...visibility,
     isOrganizationAdmin: visibility.isOrganizationAdmin ?? visibility.includeAllOrgChannels })
 
+/**
+ * Pre-resolve the active agent-mailbox ids readable by this viewer in `teamId`.
+ * Returns `[]` in one indexed probe when the team has no active mailboxes, and
+ * `undefined` when called with a partial Prisma mock lacking `agentMailbox`.
+ */
+export const resolveReadableMailboxIds = async (
+  prisma: Pick<PrismaClient, 'agentMailbox'>,
+  visibility: ChannelReachScope,
+): Promise<string[] | undefined> => {
+  if (typeof prisma.agentMailbox?.findFirst !== 'function' || typeof prisma.agentMailbox?.findMany !== 'function') {
+    return undefined
+  }
+  const hasAny = await prisma.agentMailbox.findFirst({
+    where: {
+      organizationId: visibility.organizationId,
+      teamId: visibility.teamId,
+      retiredAt: null,
+      deletedAt: null,
+    },
+    select: { id: true },
+  })
+  if (!hasAny) return []
+  const rows = await prisma.agentMailbox.findMany({
+    where: buildReadableMailboxWhere(visibility),
+    select: { id: true },
+  })
+  return rows.map((row) => row.id)
+}
+
 export const buildAccessibleChannelWhere = (
   visibility: ChannelReachScope,
-): Prisma.ChannelWhereInput => ({
-  organizationId: visibility.organizationId,
-  // Soft-deleted channels are hidden from every thread and agent read built on
-  // this fragment (`findThreadForUser`, the agent conversation list).
-  deletedAt: null,
-  // Integrated chats are opened through their owning resource's live access
-  // resolver; stale participation must never widen their audience.
-  dashboardId: null,
-  // A dedicated operations room is readable only with its mailbox, including
-  // for channel administrators. A reused personal home keeps its normal gate.
-  AND: [channelInTeamWhere(visibility.teamId), { OR: [
-    { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
-  ] }, { OR: [
-    { systemChannelType: null },
-    { systemChannelType: { not: 'agent_email' } },
-    { agentMailbox: { is: buildReadableMailboxWhere(visibility) } },
-  ] }],
-  ...(visibility.includeAllOrgChannels
-    ? {}
-    : {
-        OR: [
-          // DMs and system rooms remain participant-only even if their stored
-          // visibility is public. Only ordinary channels are browsable.
-          { type: 'standard', systemChannelType: null, visibility: 'public' },
-          { members: { some: { userId: visibility.userId } } },
-          { systemChannelType: 'agent_email', agentMailbox: { is: buildReadableMailboxWhere(visibility) } },
+): Prisma.ChannelWhereInput => {
+  const preResolvedMailboxes = visibility.readableMailboxIds
+  const hasNoReadableMailboxes = preResolvedMailboxes !== undefined && preResolvedMailboxes.length === 0
+  const agentMailboxFilter: Prisma.AgentMailboxWhereInput | undefined = hasNoReadableMailboxes
+    ? undefined
+    : preResolvedMailboxes !== undefined
+      ? { id: { in: [...preResolvedMailboxes] } }
+      : buildReadableMailboxWhere(visibility)
+
+  return {
+    organizationId: visibility.organizationId,
+    // Soft-deleted channels are hidden from every thread and agent read built on
+    // this fragment (`findThreadForUser`, the agent conversation list).
+    deletedAt: null,
+    // Integrated chats are opened through their owning resource's live access
+    // resolver; stale participation must never widen their audience.
+    dashboardId: null,
+    // A dedicated operations room is readable only with its mailbox, including
+    // for channel administrators. A reused personal home keeps its normal gate.
+    AND: hasNoReadableMailboxes
+      ? [
+          channelInTeamWhere(visibility.teamId),
+          { OR: [{ systemChannelType: null }, { systemChannelType: { notIn: ['client_channel', 'agent_email'] } }] },
+        ]
+      : [
+          channelInTeamWhere(visibility.teamId),
+          { OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }] },
+          { OR: [
+            { systemChannelType: null },
+            { systemChannelType: { not: 'agent_email' } },
+            { agentMailbox: { is: agentMailboxFilter! } },
+          ] },
         ],
-      }),
-})
+    ...(visibility.includeAllOrgChannels
+      ? {}
+      : {
+          OR: [
+            // DMs and system rooms remain participant-only even if their stored
+            // visibility is public. Only ordinary channels are browsable.
+            { type: 'standard', systemChannelType: null, visibility: 'public' },
+            { members: { some: { userId: visibility.userId } } },
+            ...(hasNoReadableMailboxes ? [] : [{ systemChannelType: 'agent_email' as const }]),
+          ],
+        }),
+  }
+}
 
 export const buildAccessibleThreadWhere = (
   visibility: ChannelReachScope,
-): Prisma.ThreadWhereInput => ({
-  channel: buildAccessibleChannelWhere(visibility),
-  AND: [{ OR: [
-    { emailConversation: { is: null } },
-    { emailConversation: { is: { mailbox: { is: buildReadableMailboxWhere(visibility) } } } },
-  ] }],
-})
+): Prisma.ThreadWhereInput => {
+  const preResolvedMailboxes = visibility.readableMailboxIds
+  return {
+    channel: buildAccessibleChannelWhere(visibility),
+    AND: [
+      preResolvedMailboxes !== undefined
+        ? preResolvedMailboxes.length === 0
+          ? { emailConversation: { is: null } }
+          : { OR: [
+              { emailConversation: { is: null } },
+              { emailConversation: { is: { mailboxId: { in: [...preResolvedMailboxes] } } } },
+            ] }
+        : { OR: [
+            { emailConversation: { is: null } },
+            { emailConversation: { is: { mailbox: { is: buildReadableMailboxWhere(visibility) } } } },
+          ] },
+    ],
+  }
+}
 
 /**
  * Agent projections carry data learned in a conversation. A private or
@@ -111,7 +176,7 @@ export const buildAccessibleThreadWhere = (
  * disclosure-bearing agent reads turn off the owner-wide channel shortcut.
  */
 export const buildDisclosureReadableThreadWhere = (
-  visibility?: AgentVisibilityScope & { teamId: string },
+  visibility?: AgentVisibilityScope & { teamId: string; readableMailboxIds?: readonly string[] },
 ): Prisma.ThreadWhereInput =>
   visibility
     ? buildAccessibleThreadWhere({ ...visibility, includeAllOrgChannels: false,

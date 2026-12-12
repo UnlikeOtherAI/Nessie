@@ -1664,6 +1664,8 @@ model RefreshToken {
   @@index([userId])
   @@index([userId, sessionId])
   @@index([familyId])
+  @@index([familyId, revokedAt, expiresAt], map: "refresh_tokens_family_revoked_expires_idx")
+  @@index([userId, sessionId, revokedAt, expiresAt], map: "refresh_tokens_user_session_revoked_expires_idx")
   @@map("refresh_tokens")
 }
 
@@ -2269,6 +2271,8 @@ model OrganizationMember {
   user                        User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, userId])
+  @@index([userId, deactivatedAt], map: "organization_members_user_deactivated_idx")
+  @@index([organizationId, deactivatedAt, createdAt, id], map: "organization_members_org_deactivated_created_idx")
   @@map("organization_members")
 }
 model Project {
@@ -2336,6 +2340,7 @@ model Project {
   @@unique([id, organizationId, teamId])
   @@index([avatarAttachmentId])
   @@index([teamId])
+  @@index([organizationId, teamId, deletedAt], map: "projects_org_team_deleted_idx")
   @@map("projects")
 }
 
@@ -2679,6 +2684,7 @@ model TaskBoardPlacement {
   @@id([taskId, boardId])
   @@index([columnId, position])
   @@index([sourceId, boardId])
+  @@index([boardId, columnId, position], map: "task_board_placements_board_col_pos_idx")
   @@map("task_board_placements")
 }
 
@@ -3155,6 +3161,7 @@ model ProjectMember {
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, userId])
+  @@index([userId, projectId])
   @@map("project_members")
 }
 
@@ -3294,6 +3301,8 @@ model Team {
   enteredSessions            AuthSession[]             @relation("AuthSessionOrganizationWideTeam")
 
   @@unique([id, externalOrgId, externalTeamId])
+  @@index([projectId])
+  @@index([externalOrgId, externalTeamId])
   ticketCommentPublications TicketCommentPublication[]
   programMailboxGrants      AgentAccessCredentialMailbox[]
 
@@ -3331,6 +3340,8 @@ model TeamMember {
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([teamId, userId])
+  @@index([userId, teamId])
+  @@index([teamId, createdAt, id])
   @@map("team_members")
 }
 
@@ -3395,6 +3406,8 @@ model Channel {
 
   @@index([organizationId, type])
   @@index([projectId])
+  @@index([organizationId, teamId, deletedAt], map: "channels_org_team_deleted_idx")
+  @@index([teamId])
   @@map("channels")
 }
 
@@ -3444,6 +3457,7 @@ model ChannelMember {
 
   @@unique([channelId, userId])
   @@index([userId])
+  @@index([userId, channelId], map: "channel_members_user_channel_idx")
   @@map("channel_members")
 }
 
@@ -3765,6 +3779,7 @@ model UserAlert {
   @@unique([userId, eventKey])
   @@index([userId, readAt, createdAt])
   @@index([organizationId, userId, createdAt])
+  @@index([organizationId, userId, readAt, createdAt(sort: Desc), id(sort: Desc)], map: "user_alerts_org_user_read_created_id_idx")
   @@index([userId, kind, projectId, readAt, createdAt])
   @@index([callId])
   @@index([automaticMembershipRuleId])
@@ -4136,6 +4151,7 @@ model UserStatus {
 
   @@index([organizationId, userId])
   @@index([userId, isActive])
+  @@index([organizationId, isActive], map: "user_statuses_org_active_idx")
   @@map("user_statuses")
 }
 
@@ -4261,6 +4277,7 @@ model Message {
   @@unique([threadId, clientMessageId], map: "messages_thread_id_client_message_id_key")
   @@index([threadId, createdAt(sort: Desc), id(sort: Desc)], map: "messages_thread_id_created_at_id_keyset_idx")
   @@index([agentId, createdAt(sort: Desc), id(sort: Desc)], map: "messages_agent_id_created_at_id_keyset_idx")
+  @@index([userId, createdAt(sort: Desc)], map: "messages_user_created_at_idx")
   @@index([rootMessageId, createdAt])
   @@map("messages")
 }
@@ -5391,6 +5408,7 @@ model AgentBinding {
 
   @@index([agentId, channelId])
   @@index([channelId])
+  @@index([principalUserId], map: "agent_bindings_principal_user_id_idx")
   @@map("agent_bindings")
 }
 
@@ -5616,6 +5634,7 @@ model Run {
 
   @@unique([id, agentId, threadId])
   @@index([agentId, status])
+  @@index([agentId, status, createdAt(sort: Desc)], map: "runs_agent_status_created_at_idx")
   @@index([agentId, createdAt(sort: Desc)], map: "runs_agent_id_created_at_idx")
   @@index([outcomeJobId, status])
   @@index([agentId, threadId], map: "runs_agent_id_thread_id_history_idx")
@@ -8024,6 +8043,8 @@ model Task {
   @@index([agentId, status])
   @@index([organizationId, status])
   @@index([organizationId, projectId, status])
+  @@index([organizationId, teamId, status], map: "tasks_org_team_status_idx")
+  @@index([projectId, updatedAt(sort: Desc)], map: "tasks_project_updated_at_idx")
   @@index([boardId])
   @@index([iterationId])
   @@index([typeId])
@@ -8228,6 +8249,7 @@ model ToolCall {
   // standalone [agentId, startedAt] index was unused and dropped in
   // 20260530170400_trigger_index_prune.
   @@index([runId, startedAt])
+  @@index([runId, parentToolCallId], map: "tool_calls_run_parent_idx")
   @@index([executorBindingId])
   @@map("tool_calls")
 }
@@ -12410,6 +12432,7 @@ model RateLimitBucket {
 
   @@unique([bucket, keyHash, windowStart])
   @@index([windowStart])
+  @@index([bucket, windowStart], map: "rate_limit_buckets_bucket_window_start_idx")
   @@map("rate_limit_buckets")
 }
 

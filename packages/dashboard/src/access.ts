@@ -217,12 +217,16 @@ export const resolveDashboardAccess = async (
 
   if (isOwnerOrAdmin) return { allowed: true, via: 'org_role' }
 
-  const grantLevel = await activeGrantLevel(prisma, membership, actor, resource, dashboard.id)
   const inHome = await homeGrantsView(membership, actor, dashboard)
+  if (capability === 'view' && inHome) return { allowed: true, via: 'home' }
+  if ((capability === 'share' || capability === 'archive') && isCreator && inHome) {
+    return { allowed: true, via: 'creator' }
+  }
+
+  const grantLevel = await activeGrantLevel(prisma, membership, actor, resource, dashboard.id)
 
   switch (capability) {
     case 'view': {
-      if (inHome) return { allowed: true, via: 'home' }
       if (grantLevel) return { allowed: true, via: 'grant' }
       // Not found rather than denied: a viewer with no path to a dashboard
       // should not learn that the id exists.
@@ -237,7 +241,6 @@ export const resolveDashboardAccess = async (
     case 'archive': {
       // A sharer can never grant what it does not hold, so sharing stays with
       // the creator and the org's managers rather than any editor.
-      if (isCreator && inHome) return { allowed: true, via: 'creator' }
       return inHome || grantLevel ? DENIED : NOT_FOUND
     }
     case 'source_manage': {

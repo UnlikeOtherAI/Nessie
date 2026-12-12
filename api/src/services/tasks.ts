@@ -34,7 +34,7 @@ import {
   type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
 
-import { canUserReadRunDerivedRecord, runIsSearchSafe } from './run-derived-read.js'
+import { canUserReadRunDerivedRecord, filterReadableRunDerivedIds, runIsSearchSafe } from './run-derived-read.js'
 import { organizationPersonNames } from './organization-person-names.js'
 
 // These route-facing names keep their established API while the work itself is
@@ -70,13 +70,47 @@ export const taskViewerOf = (
  * progress, and a child's link to it, never reveal a ticket this viewer could
  * not open (docs/standards/ticket-types-and-epics.md → "Reads").
  */
-export const taskReadableBy = (prisma: PrismaClient, viewer: TaskViewer): TicketReadable =>
-  (ticket) => canUserReadRunDerivedRecord(prisma, {
-    organizationId: viewer.organizationId, sourceActor: viewer.sourceActor,
-    runId: ticket.runId,
+export const taskReadableBy = (
+  prisma: PrismaClient,
+  viewer: TaskViewer,
+  preloadedRunIds?: ReadonlySet<string>,
+  preloadedCheckedRunIds?: ReadonlySet<string>,
+): TicketReadable => {
+  const cache = new Map<string, Promise<boolean>>()
+  return (ticket) => {
+    if (!ticket.runId) return Promise.resolve(true)
+    if (preloadedCheckedRunIds?.has(ticket.runId)) {
+      return Promise.resolve(preloadedRunIds?.has(ticket.runId) ?? false)
+    }
+    const existing = cache.get(ticket.runId)
+    if (existing) return existing
+    const check = canUserReadRunDerivedRecord(prisma, {
+      organizationId: viewer.organizationId, sourceActor: viewer.sourceActor,
+      runId: ticket.runId,
+      uoaIdentity: viewer.uoaIdentity,
+      userId: viewer.userId,
+    })
+    cache.set(ticket.runId, check)
+    return check
+  }
+}
+
+const preloadTaskReadability = async (
+  prisma: PrismaClient,
+  viewer: TaskViewer,
+  tickets: readonly { runId: string | null }[],
+): Promise<TicketReadable> => {
+  const runIds = [...new Set(tickets.flatMap((ticket) => ticket.runId ? [ticket.runId] : []))]
+  if (runIds.length === 0) return taskReadableBy(prisma, viewer)
+  const allowed = await filterReadableRunDerivedIds(prisma, {
+    organizationId: viewer.organizationId,
+    sourceActor: viewer.sourceActor,
+    runIds,
     uoaIdentity: viewer.uoaIdentity,
     userId: viewer.userId,
   })
+  return taskReadableBy(prisma, viewer, allowed, new Set(runIds))
+}
 
 /** Opening a public project adds a read path without adding a ticket write grant. */
 const applyPublicReadAccess = (task: ProjectTaskRecord, visibility?: TaskVisibility): void => {
@@ -116,10 +150,11 @@ export const listTasks = async (
   personDisplays?: LivePersonDisplayResolver,
 ) => {
   const tasks = await listProjectTasks(prisma, organizationId, filters, visibility)
-  const isReadable = taskReadableBy(prisma, {
+  const viewer = {
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
     sourceActor: visibility?.sourceActor,
-  })
+  }
+  const isReadable = await preloadTaskReadability(prisma, viewer, tasks)
   for (const task of tasks) applyPublicReadAccess(task, visibility)
   const readable = await Promise.all(tasks.map(isReadable))
   const visible = await projectReadableParents(prisma, tasks.filter((_, index) => readable[index]), { isReadable })
@@ -150,14 +185,16 @@ export const listBoardTasksForUser = async (
   const canonical = board.managedSourceId ? await linearReadableProjectIds(prisma, board.id, projectViewer) : undefined
   const editable = canonical ? await Promise.all(canonical.map(async projectId => ({ projectId,
     edit: await canModifyProject(prisma, projectViewer, projectId) }))) : undefined
-  const { tasks, truncated } = await listBoardTasks(prisma, board, { ...options,
-    ...(canonical ? { accessibleProjectIds: canonical } : {}) })
-  const home = await prisma.project.findUnique({ where: { id: board.projectId }, select: { archivedAt: true } })
+  const [{ tasks, truncated }, home] = await Promise.all([
+    listBoardTasks(prisma, board, { ...options,
+      ...(canonical ? { accessibleProjectIds: canonical } : {}) }),
+    prisma.project.findUnique({ where: { id: board.projectId }, select: { archivedAt: true } }),
+  ])
   for (const task of tasks) {
     if (editable) task.viewerCanEdit = editable.some(row => row.projectId === task.projectId && row.edit)
     if (home?.archivedAt) task.viewerCanEdit = false
   }
-  const isReadable = taskReadableBy(prisma, viewer)
+  const isReadable = await preloadTaskReadability(prisma, viewer, tasks)
   const readable = await Promise.all(tasks.map(isReadable))
   const visible = tasks.filter((_, index) => readable[index])
   const homes = new Map<string, typeof visible>()
@@ -234,15 +271,19 @@ export const getTaskDetail = async (
 ) => {
   const task = await getTask(prisma, taskId, organizationId, visibility, userId, uoaIdentity, personDisplays)
   if (!task) return null
-  const project = task.projectId
-    ? await prisma.project.findUnique({ where: { id: task.projectId }, select: { archivedAt: true } }) : null
+  const [project, placement] = await Promise.all([
+    task.projectId
+      ? prisma.project.findUnique({ where: { id: task.projectId }, select: { archivedAt: true } })
+      : Promise.resolve(null),
+    describeTaskPlacement(prisma, task, {
+      organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
+      sourceActor: visibility?.sourceActor,
+    }),
+  ])
   return {
     ...task,
     viewerCanEdit: task.viewerCanEdit && !project?.archivedAt,
-    ...(await describeTaskPlacement(prisma, task, {
-      organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
-    sourceActor: visibility?.sourceActor,
-    })),
+    ...placement,
   }
 }
 

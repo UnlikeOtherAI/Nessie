@@ -276,14 +276,18 @@ export const listBoardTasks = async (
   })
   const truncated = tasks.length > options.limit
   const page = truncated ? tasks.slice(0, options.limit) : tasks
+  if (page.length === 0) return { tasks: [], truncated }
 
-  const pins = await prisma.taskBoardPlacement.findMany({
-    where: { boardId: board.id, taskId: { in: page.map((task) => task.id) } },
-    select: { taskId: true, columnId: true, position: true },
-  })
+  const pageIds = page.map((task) => task.id)
+  // Cards show placement + paperclip counts; fetch both in one round trip.
+  const [pins, attachmentCounts] = await Promise.all([
+    prisma.taskBoardPlacement.findMany({
+      where: { boardId: board.id, taskId: { in: pageIds } },
+      select: { taskId: true, columnId: true, position: true },
+    }),
+    countTaskAttachments(prisma, pageIds),
+  ])
   const pinByTask = new Map(pins.map((pin) => [pin.taskId, pin]))
-  // Cards show a paperclip count, so the page's counts come in one grouped read.
-  const attachmentCounts = await countTaskAttachments(prisma, page.map((task) => task.id))
   const mapProjectTask = (task: (typeof page)[number]) =>
     mapProjectTaskWithContext(task, { attachmentCount: attachmentCounts.get(task.id) ?? 0 })
 
@@ -333,6 +337,7 @@ export const listBoardSourceIds = async (
     where: {
       ...(managed ? {} : { projectId: board.projectId }),
       ...(options.iterationId !== undefined ? { iterationId: options.iterationId } : {}),
+      externalLink: { isNot: null },
       AND: [managed?.where ?? boardTaskPoolWhere(board), boardFilterWhere(board.filter)],
     },
     select: { externalLink: { select: { sourceId: true } } },

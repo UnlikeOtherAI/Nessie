@@ -209,7 +209,9 @@ export const registerGlobalAuthHook = (
     // A person's own session token, verified: the one credential whose ticket
     // changes may start or steer an agent's work. Voice and agent credentials
     // returned above and never reach this line.
-    if (await authenticateRequest(request, reply)) {
+    const authenticated = await authenticateRequest(request, reply)
+    if (authenticated) {
+      request.authenticatedState = authenticated
       request.authenticatedWith = 'session'
     }
   }

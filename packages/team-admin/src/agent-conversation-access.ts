@@ -22,7 +22,8 @@ export const buildViewerThreadWhere = (
   organizationId: string,
   /** The selected team: a thread follows its room into that room's team. */
   teamId: string,
-): Prisma.ThreadWhereInput => buildAccessibleThreadWhere({ organizationId, teamId, userId })
+  readableMailboxIds?: readonly string[],
+): Prisma.ThreadWhereInput => buildAccessibleThreadWhere({ organizationId, teamId, userId, readableMailboxIds })
 
 /**
  * The threads that belong in agent X's list for viewer V.

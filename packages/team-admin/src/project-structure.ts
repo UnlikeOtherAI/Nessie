@@ -40,9 +40,13 @@ import {
 // it lives here because project creation is now shared with the worker and a
 // project created from chat must get the same board a clicked one gets.
 export const projectCountsInclude = {
-  members: { select: { userId: true, role: true } },
-  channels: { select: { id: true } },
-  teams: { select: { id: true } },
+  _count: {
+    select: {
+      members: true,
+      channels: true,
+      teams: true,
+    },
+  },
   team: { select: { id: true } },
 } as const
 
@@ -56,9 +60,10 @@ export type ProjectWithCounts = {
   visibility: string
   organizationId: string
   createdAt: Date
-  members: { userId: string; role: string }[]
-  channels: { id: string }[]
-  teams: { id: string }[]
+  _count?: { members: number; channels: number; teams: number }
+  members?: { userId: string; role: string }[]
+  channels?: { id: string }[]
+  teams?: { id: string }[]
   team: { id: string } | null
 }
 
@@ -72,9 +77,9 @@ export const mapProjectRecord = (project: ProjectWithCounts): ProjectRecord => (
   organizationId: parseOrganizationId(project.organizationId),
   teamId: project.team ? parseTeamId(project.team.id) : undefined,
   visibility: project.visibility as ProjectRecord['visibility'],
-  memberCount: project.members.length,
-  teamCount: project.team ? 1 : project.teams.length,
-  channelCount: project.channels.length,
+  memberCount: project._count?.members ?? project.members?.length ?? 0,
+  teamCount: project.team ? 1 : (project._count?.teams ?? project.teams?.length ?? 0),
+  channelCount: project._count?.channels ?? project.channels?.length ?? 0,
   createdAt: project.createdAt.toISOString(),
 })
 
@@ -152,16 +157,11 @@ export const isProjectAccessibleToUser = async (
       organizationId: viewer.organizationId,
       deletedAt: null,
       ...(options.activeOnly ? { archivedAt: null } : {}),
+      ...(viewer.isOrganizationAdmin ? {} : { members: { some: { userId: viewer.userId } } }),
       AND: [projectInTeamWhere(viewer.teamId)],
     },
   })
-  if (project === 0) return false
-  if (viewer.isOrganizationAdmin) return true
-  return (
-    (await prisma.projectMember.count({
-      where: { projectId, userId: viewer.userId },
-    })) > 0
-  )
+  return project > 0
 }
 
 /**

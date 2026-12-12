@@ -22,39 +22,57 @@ export const loadPersonalAssistantStateRecord = async (
   const userId = actorContext.actionContext.effectiveUserId ?? actorContext.actor.actorId
   const { organizationId } = actorContext.tenant
   const dmKey = personalAssistantHomeKey({ organizationId, teamId: selectedTeamIdOf(actorContext.tenant), userId })
-  const channel = await prisma.channel.findUnique({
-    where: { dmKey },
-    select: {
-      createdAt: true,
-      id: true,
-      label: true,
-      organizationId: true,
-      slug: true,
-      systemChannelType: true,
-      teamId: true,
-      type: true,
-      updatedAt: true,
-      visibility: true,
-      team: {
-        select: {
-          name: true,
-          project: {
-            select: { channelRoot: true, id: true, name: true },
+  const [channel, portrait] = await Promise.all([
+    prisma.channel.findUnique({
+      where: { dmKey },
+      select: {
+        createdAt: true,
+        id: true,
+        label: true,
+        organizationId: true,
+        slug: true,
+        systemChannelType: true,
+        teamId: true,
+        type: true,
+        updatedAt: true,
+        visibility: true,
+        team: {
+          select: {
+            name: true,
+            project: {
+              select: { channelRoot: true, id: true, name: true },
+            },
           },
         },
+        members: {
+          where: { userId },
+          select: { id: true },
+          take: 1,
+        },
+        agentBindings: {
+          orderBy: { createdAt: 'asc' },
+          select: { agentId: true },
+          take: 1,
+        },
+        threads: {
+          where: { agentId: null },
+          orderBy: { createdAt: 'asc' },
+          select: {
+            channelId: true,
+            createdAt: true,
+            id: true,
+            title: true,
+            updatedAt: true,
+          },
+          take: 1,
+        },
       },
-      members: {
-        where: { userId },
-        select: { id: true },
-        take: 1,
-      },
-      agentBindings: {
-        orderBy: { createdAt: 'asc' },
-        select: { agentId: true },
-        take: 1,
-      },
-    },
-  })
+    }),
+    prisma.personalAssistantPortrait.findUnique({
+      where: { organizationId_userId: { organizationId, userId } },
+      select: { attachmentId: true, backgroundColor: true },
+    }),
+  ])
 
   if (
     !channel
@@ -65,82 +83,87 @@ export const loadPersonalAssistantStateRecord = async (
     return null
   }
 
-  const defaultThreadId = await ensureDefaultThread(prisma, channel.id)
-  const thread = await prisma.thread.findUnique({
-    where: { id: defaultThreadId },
-    select: {
-      channelId: true,
-      createdAt: true,
-      id: true,
-      title: true,
-      updatedAt: true,
-    },
-  })
+  let thread = channel.threads[0] ?? null
+  if (!thread) {
+    const defaultThreadId = await ensureDefaultThread(prisma, channel.id)
+    thread = await prisma.thread.findUnique({
+      where: { id: defaultThreadId },
+      select: {
+        channelId: true,
+        createdAt: true,
+        id: true,
+        title: true,
+        updatedAt: true,
+      },
+    })
+  }
   if (!thread) {
     return null
   }
 
-  const agent = channel.agentBindings[0]?.agentId
-    ? await prisma.agent.findUnique({
-        where: { id: channel.agentBindings[0].agentId },
-        select: {
-          agentKind: true,
-          bindings: {
-            where: { channelId: channel.id },
-            orderBy: { createdAt: 'asc' },
-            select: { channelId: true },
-          },
-          createdAt: true,
-          delegationMode: true,
-          id: true,
-          messages: {
-            where: { threadId: thread.id },
-            orderBy: { createdAt: 'desc' },
-            select: { createdAt: true },
-            take: 1,
-          },
-          model: true,
-          name: true,
-          provider: true,
-          role: true,
-          runs: {
-            where: { threadId: thread.id },
-            include: {
-              toolCalls: {
-                orderBy: { startedAt: 'desc' },
-                where: { parentToolCallId: null },
-                select: {
-                  endedAt: true,
-                  startedAt: true,
-                  toolName: true,
-                },
-                take: 1,
-              },
+  const [agent, lastMessageMap] = await Promise.all([
+    channel.agentBindings[0]?.agentId
+      ? prisma.agent.findUnique({
+          where: { id: channel.agentBindings[0].agentId },
+          select: {
+            agentKind: true,
+            bindings: {
+              where: { channelId: channel.id },
+              orderBy: { createdAt: 'asc' },
+              select: { channelId: true },
             },
-            orderBy: { createdAt: 'desc' },
-            take: 1,
+            createdAt: true,
+            delegationMode: true,
+            id: true,
+            messages: {
+              where: { threadId: thread.id },
+              orderBy: { createdAt: 'desc' },
+              select: { createdAt: true },
+              take: 1,
+            },
+            model: true,
+            name: true,
+            provider: true,
+            role: true,
+            runs: {
+              where: { threadId: thread.id },
+              select: {
+                id: true,
+                status: true,
+                createdAt: true,
+                toolCalls: {
+                  orderBy: { startedAt: 'desc' },
+                  where: { parentToolCallId: null },
+                  select: {
+                    endedAt: true,
+                    startedAt: true,
+                    toolName: true,
+                  },
+                  take: 1,
+                },
+              },
+              orderBy: { createdAt: 'desc' },
+              take: 1,
+            },
+            status: true,
+            surfacePolicy: true,
+            todosEnabled: true,
+            voiceName: true,
+            speakingStyle: true,
+            systemManaged: true,
+            systemPrompt: true,
+            toolPolicy: true,
+            updatedAt: true,
+            visibility: true,
           },
-          status: true,
-          surfacePolicy: true,
-          todosEnabled: true,
-          voiceName: true,
-          speakingStyle: true,
-          systemManaged: true,
-          systemPrompt: true,
-          toolPolicy: true,
-          updatedAt: true,
-          visibility: true,
-        },
-      })
-    : null
-  // The PA channel record is built here rather than through mapChannelRecord,
-  // so its recency has to be loaded here too — every emission of a channel
-  // record carries lastMessageAt.
-  const lastMessageAt = (await loadLastMessageAtByThread(prisma, [thread.id])).get(thread.id)
-  const portrait = agent ? await prisma.personalAssistantPortrait.findUnique({
-    where: { organizationId_userId: { organizationId, userId } },
-    select: { attachmentId: true, backgroundColor: true },
-  }) : null
+        })
+      : Promise.resolve(null),
+    // The PA channel record is built here rather than through mapChannelRecord,
+    // so its recency has to be loaded here too — every emission of a channel
+    // record carries lastMessageAt.
+    loadLastMessageAtByThread(prisma, [thread.id]),
+  ])
+  const lastMessageAt = lastMessageMap.get(thread.id)
   const latestRun = agent?.runs[0]
   const latestToolCall = latestRun?.toolCalls[0]
   const latestMessage = agent?.messages[0]

@@ -121,9 +121,28 @@ const userScopes = async (
   signedThreadRead = false,
 ): Promise<DisclosureViewer> => {
   if (entitlements.kind === 'denied') return { kind: 'denied' }
+  // When the caller explicitly states the material being read carries zero
+  // basis scopes, no scope predicate can withhold or share anything, so we
+  // skip all membership/space/agent/mailbox scope queries while preserving
+  // the entitlement check above.
+  if (requiredScopes !== undefined && requiredScopes.length === 0) {
+    return {
+      kind: 'user',
+      teamId,
+      scopes: [
+        { scopeId: userId, scopeType: 'user' },
+        { scopeId: organizationId, scopeType: 'organization' },
+      ],
+      userId,
+    }
+  }
   const uoa = entitlements.kind === 'uoa'
   const citedSpaceIds = requiredScopes?.filter(scope => scope.scopeType === 'space').map(scope => scope.scopeId)
   const citedScopes = requiredScopes ?? []
+  const needsProjects = requiredScopes === undefined
+    || citedScopes.some(scope => scope.scopeType === 'project' || scope.scopeType === 'custom')
+  const needsAgents = requiredScopes === undefined
+    || citedScopes.some(scope => scope.scopeType === 'agent')
   // Every arm below stays inside the selected team: a person in two teams
   // holds the channels (direct messages and homes included), projects and
   // agents of the one they stand in. Without one, nothing.
@@ -143,19 +162,23 @@ const userScopes = async (
           where: { userId, teamId, team: { project: { organizationId } } },
           select: { teamId: true },
         }),
-      prisma.projectMember.findMany({
-        where: {
+      !needsProjects
+        ? Promise.resolve([])
+        : prisma.projectMember.findMany({
+          where: {
+            userId,
+            project: { organizationId, deletedAt: null, ...projectInTeamWhere(teamId) },
+          },
+          select: { projectId: true },
+        }),
+      !needsAgents
+        ? Promise.resolve([])
+        : listVisibleAgentIdsForUser(prisma, {
+          organizationId,
+          teamId,
           userId,
-          project: { organizationId, deletedAt: null, ...projectInTeamWhere(teamId) },
-        },
-        select: { projectId: true },
-      }),
-      listVisibleAgentIdsForUser(prisma, {
-        organizationId,
-        teamId,
-        userId,
-        ...(uoa ? { uoaMembershipVerified: true } : {}),
-      }),
+          ...(uoa ? { uoaMembershipVerified: true } : {}),
+        }),
       citedSpaceIds?.length === 0 ? [] : prisma.knowledgeSpace.findMany({
         where: {
           ...visibleKnowledgeSpaceWhere({ organizationId, teamId, userId }),

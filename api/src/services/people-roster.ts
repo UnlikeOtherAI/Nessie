@@ -155,13 +155,15 @@ export const listLocalOrganizationPeople = async (
     organizationId,
     user: { uoaSub: null },
   }
-  const total = await prisma.organizationMember.count({ where })
-  const rows = await prisma.organizationMember.findMany({
-    include: { user: { select: PERSON_SELECT } },
-    orderBy: keysetOrder(query),
-    take: limit + 1,
-    where: keysetWhere(where, query) as Prisma.OrganizationMemberWhereInput,
-  })
+  const [total, rows] = await Promise.all([
+    prisma.organizationMember.count({ where }),
+    prisma.organizationMember.findMany({
+      include: { user: { select: PERSON_SELECT } },
+      orderBy: keysetOrder(query),
+      take: limit + 1,
+      where: keysetWhere(where, query) as Prisma.OrganizationMemberWhereInput,
+    }),
+  ])
   const page = buildPage({
     direction: query.direction,
     hasCursor: Boolean(decodeKeysetCursor(query.cursor)),
@@ -196,23 +198,25 @@ export const listLocalTeamPeople = async (
       },
     },
   }
-  const total = await prisma.teamMember.count({ where })
-  const rows = await prisma.teamMember.findMany({
-    include: {
-      user: {
-        select: {
-          ...PERSON_SELECT,
-          organizationMembers: {
-            select: { deactivatedAt: true, role: true },
-            where: { organizationId },
+  const [total, rows] = await Promise.all([
+    prisma.teamMember.count({ where }),
+    prisma.teamMember.findMany({
+      include: {
+        user: {
+          select: {
+            ...PERSON_SELECT,
+            organizationMembers: {
+              select: { deactivatedAt: true, role: true },
+              where: { organizationId },
+            },
           },
         },
       },
-    },
-    orderBy: keysetOrder(query),
-    take: limit + 1,
-    where: keysetWhere(where, query) as Prisma.TeamMemberWhereInput,
-  })
+      orderBy: keysetOrder(query),
+      take: limit + 1,
+      where: keysetWhere(where, query) as Prisma.TeamMemberWhereInput,
+    }),
+  ])
   const page = buildPage({
     direction: query.direction,
     hasCursor: Boolean(decodeKeysetCursor(query.cursor)),
