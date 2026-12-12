@@ -353,12 +353,17 @@ dbTest('a delegated checkpoint resumes inside its original cancellable job witho
     const root = await prisma.run.create({ data: {
       agentId: coordinator.id, threadId: context.ordinaryThreadId, status: 'completed', triggerMessageId: trigger.id,
     } })
+    const invocationId = randomUUID()
+    const brief = await prisma.message.create({ data: {
+      role: 'system', content: 'Research this design', threadId: context.ordinaryThreadId,
+      clientMessageId: `delegation-brief:${invocationId}`,
+    } })
     const parked = await prisma.run.create({ data: {
       agentId: specialist.id, threadId: context.ordinaryThreadId, status: 'waiting_input',
-      triggerMessageId: trigger.id, delegationRootRunId: root.id, delegationDepth: 1,
+      triggerMessageId: brief.id, delegationRootRunId: root.id, delegationDepth: 1,
     } })
     const invocation = await prisma.agentDelegation.create({ data: {
-      organizationId: context.organizationId, rootRunId: root.id, parentRunId: root.id,
+      id: invocationId, organizationId: context.organizationId, rootRunId: root.id, parentRunId: root.id,
       coordinatorAgentId: coordinator.id, targetAgentId: specialist.id, targetRunId: parked.id,
       requestingUserId: context.userId, kind: 'specialist', status: 'awaiting_input',
       correlationKey: randomUUID(), depth: 1, brief: 'Research', actorContext: actorContextFor(context),
@@ -376,7 +381,7 @@ dbTest('a delegated checkpoint resumes inside its original cancellable job witho
     const input = {
       interactive: true, organizationId: context.organizationId, queueKeyPrefix: 'run:card',
       resumeActorContext: actorContextFor(context), resumedByUserId: context.userId,
-      runId: parked.id, suspendedStatus: 'waiting_input' as const, triggerMessageId: trigger.id,
+      runId: parked.id, suspendedStatus: 'waiting_input' as const, triggerMessageId: brief.id,
     }
     await prisma.run.update({ where: { id: root.id }, data: { cancelRequestedAt: new Date() } })
     await assert.rejects(prisma.$transaction((tx) => resumeSuspendedRun(tx, input)), { reason: 'invalid_resume_state' })

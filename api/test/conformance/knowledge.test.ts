@@ -61,6 +61,7 @@ test('GET /api/knowledge-base/spaces forwards the caller\'s org to the provider'
     team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
     teamMember: { findMany: async () => [] },
+    knowledgeSpace: { findMany: async () => [] },
     knowledgeSpaceMember: { findMany: async () => [] },
   }
   const admittedActor = await createLocalHumanAuthorityFixture(prisma as unknown as PrismaClient).prepare(actor)
@@ -79,7 +80,7 @@ test('GET /api/knowledge-base/spaces forwards the caller\'s org to the provider'
     url: `/api/knowledge-base/spaces?organizationId=${IDS.orgA}`,
   })
 
-  assert.equal(res.statusCode, 200)
+  assert.equal(res.statusCode, 200, res.body)
   // The caller's org (orgB) is used; the smuggled orgA is never forwarded.
   assert.deepEqual(seenOrgIds, [IDS.orgB])
   await app.close()
