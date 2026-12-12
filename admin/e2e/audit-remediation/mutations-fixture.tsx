@@ -10,6 +10,7 @@ import { MessageMarkdown } from '../../src/components/shared/MessageMarkdown'
 import { StreamingMessageRow } from '../../src/components/features/channels/ChannelTransientMessageRows'
 import { NewsContent } from '../../src/components/features/announcements/NewsContent'
 import { SavedSelect, SavedTextField } from '../../src/components/features/comms/newsletter/SavedFields'
+import { useNews } from '../../src/facades/announcements/hooks'
 import { useUpdateNewsletterCampaign } from '../../src/facades/comms-newsletter/hooks'
 import { useProjectBoards } from '../../src/facades/boards/hooks'
 import { useProjects } from '../../src/facades/projects/hooks'
@@ -133,6 +134,11 @@ const Markdown = () => <>
     isDedicatedAgentConversation renderContent={plain} token="audit-fixture" />
 </>
 
+const Announcement = () => {
+  const news = useNews()
+  return <NewsContent news={news} />
+}
+
 const Rollback = () => {
   const [values, setValues] = useState({ mail: false, sms: false, calls: false })
   const queue = usePatchQueue<Partial<typeof values>>(
@@ -155,7 +161,7 @@ createRoot(document.getElementById('root')!).render(<QueryClientProvider client=
       <main className={mode === 'markdown' ? 'min-h-screen p-6' : 'h-screen overflow-auto p-6'}>
       {mode === 'project' ? <Project /> : mode === 'board' ? <Board />
         : mode === 'newsletter' ? <Newsletter /> : mode === 'rollback' ? <Rollback />
-        : mode === 'announcement' ? <NewsContent /> : <Markdown />}
+        : mode === 'announcement' ? <Announcement /> : <Markdown />}
     </main></ToastProvider></LocalBackProvider></MemoryRouter>
   </ApiClientProvider></AuthSessionContext.Provider>
 </QueryClientProvider>)
