@@ -53,12 +53,12 @@ const useReleaseArchive = async (page) => {
   await page.route('**/.nessie-native-admin/**', (route) => {
     const path = new URL(route.request().url()).pathname.split('/.nessie-native-admin/')[1]
     if (path === 'release-history.json' && failHistory) {
-      failHistory = false
       return route.fulfill({ status: 503 })
     }
     const body = files.get(path)
     return route.fulfill(body ? { body, contentType: 'application/json' } : { status: 404 })
   })
+  return () => { failHistory = false }
 }
 
 let api = null
@@ -170,7 +170,7 @@ try {
 
     const reader = await visit(readerContext, `/channels/${seed.channels[0].id}`)
     const readerPage = reader.page
-    await useReleaseArchive(readerPage)
+    const restoreReleaseArchive = await useReleaseArchive(readerPage)
     await readerPage.getByRole('region', { name: 'Announcement' }).waitFor()
     await readerPage.getByRole('button', { name: 'Account menu' }).click()
     await readerPage.getByRole('button', { name: 'News' }).getByLabel('1 unread news articles').waitFor()
@@ -191,7 +191,10 @@ try {
       .getByLabel('1 unread news articles').count(), 0)
     await readerPage.getByRole('button', { name: 'News' }).click()
     await dialog.getByRole('tab', { name: 'Release notes', selected: true }).waitFor()
-    await dialog.getByRole('button', { name: 'Try again' }).click()
+    const retryArchive = dialog.getByRole('button', { name: 'Try again' })
+    await retryArchive.waitFor()
+    restoreReleaseArchive()
+    await retryArchive.click()
     await dialog.getByText('2.3.11', { exact: true }).click()
     await dialog.getByRole('heading', { name: 'A change in the newest release' }).waitFor()
     assert.equal(await dialog.getByText('2.3.0', { exact: true }).count(), 0)
