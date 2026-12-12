@@ -11,7 +11,7 @@ import {
 } from '@nessie/schemas'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import i18n from '../../i18n/i18n'
-import { readStoredString, writeStoredString } from '../../lib/storage'
+import { readStoredString, writeStoredString } from '../../lib/draft-storage'
 import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
