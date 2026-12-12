@@ -475,8 +475,8 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   read and returns usage against a target, never a verdict, so no run, automation
   or API tool can be blocked, reserved against or moved to another model by one.
   A scope is Inherit (`off`), Warn or Unlimited. Rows saved as the former
-  `enforce` or `degrade` read as Warn. Actual usage remains ledger-backed, and
-  the unused `budget_reservations` table is neither read nor written.
+  `enforce` or `degrade` read as Warn. Actual usage remains ledger-backed.
+  Observing a budget never writes a reservation or a usage event.
   Storage admission is separate: `withStorageAdmission` checks physical byte
   quotas atomically with storage usage writes, including upload and preview
   backfill. UOA remains the authority for purchased credits; no credit budget stops paid work.

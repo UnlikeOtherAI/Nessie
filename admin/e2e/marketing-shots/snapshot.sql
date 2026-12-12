@@ -857,18 +857,6 @@ COPY public.budget_alerts (id, organization_id, scope_type, scope_id, period, pe
 ALTER TABLE public.budget_alerts ENABLE TRIGGER ALL;
 
 --
--- Data for Name: budget_reservations; Type: TABLE DATA; Schema: public; Owner: -
---
-
-ALTER TABLE public.budget_reservations DISABLE TRIGGER ALL;
-
-COPY public.budget_reservations (id, organization_id, scope_type, scope_id, run_id, reserved_cost_usd, reserved_tokens, created_at) FROM stdin;
-\.
-
-
-ALTER TABLE public.budget_reservations ENABLE TRIGGER ALL;
-
---
 -- Data for Name: budgets; Type: TABLE DATA; Schema: public; Owner: -
 --
 
@@ -2074,19 +2062,6 @@ COPY public.push_deliveries (id, organization_id, user_id, message_id, provider,
 ALTER TABLE public.push_deliveries ENABLE TRIGGER ALL;
 
 --
--- Data for Name: push_registration_generations; Type: TABLE DATA; Schema: public; Owner: -
---
-
-ALTER TABLE public.push_registration_generations DISABLE TRIGGER ALL;
-
-COPY public.push_registration_generations (id, value) FROM stdin;
-1	21
-\.
-
-
-ALTER TABLE public.push_registration_generations ENABLE TRIGGER ALL;
-
---
 -- Data for Name: push_send_claims; Type: TABLE DATA; Schema: public; Owner: -
 --
 
@@ -3108,6 +3083,13 @@ COPY public.workflow_state_entries (id, organization_id, workflow_installation_i
 
 
 ALTER TABLE public.workflow_state_entries ENABLE TRIGGER ALL;
+
+--
+-- Name: push_registration_generation; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.push_registration_generation', 21, true);
+
 
 --
 -- Name: realtime_events_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -

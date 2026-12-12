@@ -710,6 +710,8 @@ inputs = [
   "executor/pnpm-lock.yaml",
   "executor/LICENSE",
   "executor/tray-windows/package.json",
+  "executor/scripts/compile.mjs",
+  "executor/tsconfig.base.json",
   "executor/packages",
   "executor/scripts/compile.mjs",
   "executor/tsconfig.base.json",
@@ -1368,6 +1370,8 @@ inputs = [
   "executor/pnpm-lock.yaml",
   "executor/LICENSE",
   "executor/tray-windows/package.json",
+  "executor/scripts/compile.mjs",
+  "executor/tsconfig.base.json",
   "executor/packages",
   "executor/scripts/compile.mjs",
   "executor/tsconfig.base.json",
@@ -1423,6 +1427,8 @@ inputs = [
   "executor/pnpm-lock.yaml",
   "executor/LICENSE",
   "executor/tray-windows/package.json",
+  "executor/scripts/compile.mjs",
+  "executor/tsconfig.base.json",
   "executor/packages",
   "executor/scripts/compile.mjs",
   "executor/tsconfig.base.json",
@@ -2161,3 +2167,28 @@ name = "test"
 kind = "test"
 needs = ["deps"]
 run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs billing-ops"
+
+[recipes.db-reduction]
+description = "Check the populated database cutover and compare both schemas on one PostgreSQL server"
+hosts = ["any"]
+cpu = 2
+memory = "3GiB"
+inputs = [
+  "builderella.toml",
+  "api/prisma",
+  "scripts/lint-migrations.mjs",
+  "scripts/lint-migrations.test.mjs",
+  "scripts/agent-permissions/suite-database.mjs",
+  "scripts/benchmarks/db-schema-reduction.mjs",
+]
+
+[[recipes.db-reduction.steps]]
+name = "migration-checks"
+kind = "test"
+run = "node --test scripts/lint-migrations.test.mjs"
+
+[[recipes.db-reduction.steps]]
+name = "benchmark"
+kind = "test"
+needs = ["migration-checks"]
+run = "node scripts/benchmarks/db-schema-reduction.mjs"

@@ -893,14 +893,6 @@ enum InferenceRoutingMode {
   shadow
 }
 
-enum InferenceStageRole {
-  advisor
-  executor
-  synthesizer
-  judge
-  shadow
-}
-
 enum InferenceStreamPolicy {
   primary_only   @map("primary-only")
   buffered_judge @map("buffered-judge")
@@ -1505,7 +1497,6 @@ model User {
   commsConversationTranslationPreferences CommsConversationTranslationPreference[]
   userAlerts                            UserAlert[]
   newsletterSubscriberAlertPreferences NewsletterSubscriberAlertPreference[]
-  billingAttentionReconciliations       BillingAttentionReconciliation[]
   billingOrganizationAttentionReconciliations BillingOrganizationAttentionReconciliation[]
   disclosureGrants                      DisclosureGrant[]
   scopeDisclosureGrants                 ScopeDisclosureGrant[]
@@ -1625,16 +1616,6 @@ model PlatformNewsReadState {
   user                       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("platform_news_read_states")
-}
-
-// A single server-side generation orders device-token ownership handoffs across
-// every account and team. It is deliberately not tied to an individual
-// user: an old session for a former user must never reclaim a shared device.
-model PushRegistrationGeneration {
-  id    Int    @id
-  value BigInt
-
-  @@map("push_registration_generations")
 }
 
 // Rotating refresh tokens for the short-lived access JWT. Only the SHA-256 hash
@@ -1943,7 +1924,6 @@ model Organization {
   resourceLocks                         ResourceLock[]
   userStatuses                          UserStatus[]
   userAlerts                            UserAlert[]
-  billingAttentionReconciliations       BillingAttentionReconciliation[]
   billingOrganizationAttentionReconciliations BillingOrganizationAttentionReconciliation[]
   feedback                              Feedback[]
   favorites                             Favorite[]
@@ -2011,7 +1991,6 @@ model Organization {
   auditLogs                        AuditLog[]
   tokenLedgerEvents                TokenLedgerEvent[]
   budgetAlerts                     BudgetAlert[]
-  budgetReservations               BudgetReservation[]
   modelPricingProfiles             ModelPricingProfile[]
   connectorUsageEvents             ConnectorUsageEvent[]
   storageUsageEvents               StorageUsageEvent[]
@@ -3275,7 +3254,6 @@ model Team {
   approvalRequests         ApprovalRequest[]
   productEnablements       ProductTeamEnablement[]
   billingAlerts            UserAlert[]               @relation("BillingTeamAlert")
-  billingAttentionReconciliations BillingAttentionReconciliation[]
   agentBrowsers            AgentBrowser[]
   browserCookieImports     BrowserCookieImport[]
   productIntegrationRuns   ProductIntegrationRun[]
@@ -3928,24 +3906,6 @@ model SupervisionCheckFailure {
   @@index([threadId, resolvedAt])
   @@index([createdAt])
   @@map("supervision_check_failures")
-}
-
-/// Orders overlapping verified credits reads before they reconcile one
-/// recipient's current-team billing attention. This stores no billing facts
-/// and grants no visibility; alert reads still re-check live team membership.
-model BillingAttentionReconciliation {
-  organizationId String   @map("organization_id") @db.Uuid
-  teamId         String   @map("team_id") @db.Uuid
-  userId         String   @map("user_id") @db.Uuid
-  generation     BigInt   @default(0)
-  updatedAt      DateTime @updatedAt @map("updated_at")
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([organizationId, teamId, userId])
-  @@map("billing_attention_reconciliations")
 }
 
 /// Orders organisation billing notifications across selected teams and API
@@ -4717,7 +4677,6 @@ model Agent {
   docsSpaces                     KnowledgeSpace[]                @relation("AgentDocsSpaces")
   coreDocuments                  AgentCoreDocument[]
   coreDocumentMigration          AgentCoreDocumentMigration?
-  personalCoreOverlays           PersonalAgentCoreOverlay[]
   userAlertActivity              UserAlert[]
   callsCreatedVia                Call[]                          @relation("CallCreatedViaAgent")
   runThreadPendingMessages       RunThreadPendingMessage[]
@@ -5627,8 +5586,6 @@ model Run {
   resumedFromAgentCard AgentCard?  @relation("AgentCardResumedByRun")
 
   cloudBrowserSessions        CloudBrowserSession[]
-
-  budgetReservation BudgetReservation?
 
   originProductIntegrationRuns ProductIntegrationRun[] @relation("ProductIntegrationRunOriginRun")
 
@@ -6776,7 +6733,6 @@ model PlanStep {
   workflowRuns    WorkflowRun[]
 
   @@unique([planId, sequence])
-  @@index([planId, sequence])
   @@index([assignedAgentId, status])
   @@map("plan_steps")
 }
@@ -10242,25 +10198,6 @@ model BudgetAlert {
   @@map("budget_alerts")
 }
 
-/// Unused. Budgets hold and refuse no work, so nothing reads or writes these
-/// rows. The table stays until a migration drops it.
-model BudgetReservation {
-  id              String          @id @default(uuid()) @db.Uuid
-  organizationId  String          @map("organization_id") @db.Uuid
-  scopeType       BudgetScopeType @map("scope_type")
-  scopeId         String          @map("scope_id") @db.Uuid
-  runId           String          @unique @map("run_id") @db.Uuid
-  reservedCostUsd Decimal         @default(0) @map("reserved_cost_usd") @db.Decimal(14, 4)
-  reservedTokens  Int             @default(0) @map("reserved_tokens")
-  createdAt       DateTime        @default(now()) @map("created_at")
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  run          Run          @relation(fields: [runId], references: [id], onDelete: Cascade)
-
-  @@index([scopeType, scopeId, createdAt])
-  @@map("budget_reservations")
-}
-
 model ModelPricingProfile {
   id                     String        @id @default(uuid()) @db.Uuid
   organizationId         String        @map("organization_id") @db.Uuid
@@ -10602,7 +10539,6 @@ model KnowledgePage {
   productIntegrationRuns ProductIntegrationRun[]
   pushAttentionAlerts    UserAlert[]               @relation("PushAttentionAlertKnowledgePage")
   coreDocumentFor        AgentCoreDocument?        @relation("AgentCoreDocumentPage")
-  personalCoreOverlayFor PersonalAgentCoreOverlay? @relation("PersonalAgentCoreOverlayPage")
   project                Project                   @relation(fields: [projectId], references: [id], onDelete: Cascade)
   shares                 KnowledgePageShare[]
   publicLinks            DocumentPublicLink[]
@@ -10618,7 +10554,6 @@ model KnowledgePage {
   @@index([organizationId, visibility, updatedAt], map: "knowledge_pages_org_visibility_updated_idx")
   @@index([organizationId, sensitivityTier], map: "knowledge_pages_org_sensitivity_idx")
   @@index([spaceId, parentPageId, position], map: "knowledge_pages_space_parent_position_idx")
-  @@index([publishedVersionId], map: "knowledge_pages_published_version_id_idx")
   @@index([privateToAgentId], map: "knowledge_pages_private_to_agent_id_idx")
   @@index([spaceId, documentRole], map: "knowledge_pages_space_role_idx")
   @@index([archiveOperationId])
@@ -10891,26 +10826,6 @@ model AgentCoreDocument {
   @@unique([agentId, role])
   @@index([agentId])
   @@map("agent_core_documents")
-}
-
-// System blueprints are immutable. A person's preferences for one are mapped
-// to that person's My Docs, never to an organisation-shared notebook.
-model PersonalAgentCoreOverlay {
-  id             String                @id @default(uuid()) @db.Uuid
-  agentId        String                @map("agent_id") @db.Uuid
-  organizationId String                @map("organization_id") @db.Uuid
-  userId         String                @map("user_id") @db.Uuid
-  pageId         String                @unique @map("page_id") @db.Uuid
-  role           AgentCoreDocumentRole
-  createdAt      DateTime              @default(now()) @map("created_at")
-  updatedAt      DateTime              @updatedAt @map("updated_at")
-
-  agent Agent         @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  page  KnowledgePage @relation("PersonalAgentCoreOverlayPage", fields: [pageId], references: [id], onDelete: Cascade)
-
-  @@unique([agentId, userId, role])
-  @@index([organizationId, userId])
-  @@map("personal_agent_core_overlays")
 }
 
 // Admission pins exact published revisions. A continuation may use this same
@@ -12904,6 +12819,7 @@ model AgentMailbox {
   channel       Channel             @relation(fields: [channelId], references: [id], onDelete: Restrict)
   conversations EmailConversation[]
   messages      EmailMessage[]
+  senderRules   EmailSenderRule[]
 
   @@index([organizationId, status])
   @@index([agentId, teamId, principalUserId])
@@ -14505,7 +14421,6 @@ model VoiceTranscriptBatch {
   session VoiceSession @relation(fields: [voiceSessionId], references: [id], onDelete: Cascade)
 
   @@unique([voiceSessionId, batchNumber])
-  @@index([voiceSessionId, batchNumber])
   @@map("voice_transcript_batches")
 }
 
@@ -17639,23 +17554,16 @@ model EmailMessageProcessing {
   @@map("email_message_processing")
 }
 
-/// Product-owned correspondence trust; no human identity/profile authority.
-model EmailTrustedSender {
-  mailboxId String @map("mailbox_id") @db.Uuid
-  /// An exact lowercased address, or `@domain` for every address at a domain.
-  address String
-  createdAt DateTime @default(now()) @map("created_at")
-  @@id([mailboxId, address])
-  @@map("email_trusted_senders")
-}
+/// An exact address or @domain has one decision per mailbox.
+model EmailSenderRule {
+  mailboxId String       @map("mailbox_id") @db.Uuid
+  address   String
+  blocked   Boolean
+  createdAt DateTime     @default(now()) @map("created_at")
+  mailbox   AgentMailbox @relation(fields: [mailboxId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-/// Senders a mailbox never accepts: an exact lowercased address or `@domain`.
-model EmailBlockedSender {
-  mailboxId String @map("mailbox_id") @db.Uuid
-  address String
-  createdAt DateTime @default(now()) @map("created_at")
   @@id([mailboxId, address])
-  @@map("email_blocked_senders")
+  @@map("email_sender_rules")
 }
 
 /// Bounded tokenizer chunks, owned by the canonical message processing generation.

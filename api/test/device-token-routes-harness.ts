@@ -126,12 +126,7 @@ export const makeApp = (
         return created
       },
     },
-    pushRegistrationGeneration: {
-      upsert: async () => {
-        registrationGeneration += 1n
-        return { value: registrationGeneration }
-      },
-    },
+    $queryRaw: async () => [{ value: ++registrationGeneration }],
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })

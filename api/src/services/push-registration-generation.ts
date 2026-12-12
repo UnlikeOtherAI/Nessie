@@ -7,13 +7,12 @@ import type { PrismaClient } from '@prisma/client'
  * the next account's registration for the same installation.
  */
 export const nextPushRegistrationGeneration = async (
-  prisma: Pick<PrismaClient, 'pushRegistrationGeneration'>,
+  prisma: Pick<PrismaClient, '$queryRaw'>,
 ): Promise<bigint> => {
-  const generation = await prisma.pushRegistrationGeneration.upsert({
-    where: { id: 1 },
-    create: { id: 1, value: 1n },
-    update: { value: { increment: 1n } },
-    select: { value: true },
-  })
+  // Gaps after a rollback are harmless. Only the relative order matters.
+  const [generation] = await prisma.$queryRaw<Array<{ value: bigint }>>`
+    SELECT nextval('push_registration_generation') AS value
+  `
+  if (!generation) throw new Error('Missing push registration generation')
   return generation.value
 }
