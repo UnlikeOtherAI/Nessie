@@ -7,8 +7,6 @@ import {
   listWorkflowClassifierOutcomes,
   type WorkflowClassifierKind,
 } from '@nessie/schemas'
-import { faPlus, faTrashCan } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -21,6 +19,7 @@ import {
   withoutStopped,
   type ClassifierDraft,
 } from '../../../lib/workflow-designer/classifier'
+import { Icon } from '../../primitives/icons'
 import { Notice } from '../../primitives/Notice'
 import { TabBar } from '../../primitives/TabBar'
 
@@ -131,7 +130,7 @@ const ChoiceFields = ({ draft, onConfigPatch }: { draft: ClassifierDraft; onConf
                 })}
                 type="button"
               >
-                <FontAwesomeIcon className="text-[12px]" icon={faTrashCan} />
+                <Icon name="trash" size="sm" />
               </button>
             </div>
             <textarea
@@ -164,7 +163,7 @@ const ChoiceFields = ({ draft, onConfigPatch }: { draft: ClassifierDraft; onConf
           })}
           type="button"
         >
-          <FontAwesomeIcon className="text-[10px]" icon={faPlus} />
+          <Icon name="plus" size="xs" />
           {t('classify.addOutcome')}
         </button>
       </div>
@@ -282,7 +281,7 @@ const ScoreFields = ({ draft, onConfigPatch }: { draft: ClassifierDraft; onConfi
           onClick={() => onConfigPatch({ levels: [...draft.levels, ''] })}
           type="button"
         >
-          <FontAwesomeIcon className="text-[10px]" icon={faPlus} />
+          <Icon name="plus" size="xs" />
           {t('classify.addLevel')}
         </button>
       </div>
@@ -314,7 +313,7 @@ const ScoreFields = ({ draft, onConfigPatch }: { draft: ClassifierDraft; onConfi
                 })}
                 type="button"
               >
-                <FontAwesomeIcon className="text-[12px]" icon={faTrashCan} />
+                <Icon name="trash" size="sm" />
               </button>
             </div>
             <div className="flex items-center gap-2">
@@ -360,7 +359,7 @@ const ScoreFields = ({ draft, onConfigPatch }: { draft: ClassifierDraft; onConfi
           }}
           type="button"
         >
-          <FontAwesomeIcon className="text-[10px]" icon={faPlus} />
+          <Icon name="plus" size="xs" />
           {t('classify.addBand')}
         </button>
       </div>

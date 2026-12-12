@@ -35,13 +35,11 @@ const DRAWS_ITS_OWN: Record<string, string> = {
   'components/shared/ExpandableTable.tsx': 'existing shared marks at first enforcement',
   'components/shared/SidePanel.tsx': 'existing shared marks at first enforcement',
   'components/shared/file-icons.ts': 'existing shared marks at first enforcement',
-  'components/shared/markdown-editor/RichTextToolbar.tsx': 'existing shared marks at first enforcement',
   // Moved here unchanged from components/features, so the Clients menu draws
   // them without loading feature code (docs/standards/admin/first-load.md).
   // Brand and provider marks are identity and stay outside the library.
   'components/shared/CommsProviderMark.tsx': 'not a navigation mark: the networks a channel is on, and their email envelope',
   'components/shared/GoogleProductIcon.tsx': "not a navigation mark: Google's own product marks",
-  'components/shared/LifecycleStageMark.tsx': 'the marks and faces a team gives its lifecycle stages',
   'components/shared/MailProviderMark.tsx': "not a navigation mark: the mail services' own marks",
 }
 
