@@ -14,7 +14,7 @@ import {
   listActiveRuns,
   requestRunCancellation,
   restartRun,
-} from '../src/services/runs.js'
+} from '../src/sections/agents/services/runs.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 

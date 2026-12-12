@@ -6,8 +6,8 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { ModelClient } from '@nessie/runtime'
 import type { FastifyReply } from 'fastify'
 
-import { streamDesignerChat } from '../src/services/designer.js'
-import type { DesignerChatInput } from '../src/services/designer-prompt.js'
+import { streamDesignerChat } from '../src/sections/agents/services/designer.js'
+import type { DesignerChatInput } from '../src/sections/agents/services/designer-prompt.js'
 
 // This suite guards the wiring between the route/service input and
 // `buildDesignerSystemPrompt`: `streamDesignerChat` must forward every field

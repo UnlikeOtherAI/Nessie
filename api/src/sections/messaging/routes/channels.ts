@@ -33,7 +33,7 @@ import {
 } from '../services/channels.js'
 import { emitAuditEvent } from '../../../platform/audit.js'
 import { ChannelDecisionPolicyError, ChannelTeamAccessError } from '@nessie/team-admin'
-import { resolveHomeAgentConversation } from '../../../services/private-agent-conversations.js'
+import { resolveHomeAgentConversation } from '../../agents/public.js'
 import type { MessagingSectionDeps } from '../deps.js'
 import { registerChannelDirectoryRoutes } from './channel-directory.js'
 import { registerChannelMemberRoutes } from './channel-members.js'

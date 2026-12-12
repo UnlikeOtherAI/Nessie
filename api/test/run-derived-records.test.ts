@@ -4,8 +4,8 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { loadAgentActivity, loadAgentStatus } from '../src/services/agent-read-model.js'
-import { listPlans, getPlan } from '../src/services/plans.js'
+import { loadAgentActivity, loadAgentStatus } from '../src/sections/agents/services/agent-read-model.js'
+import { listPlans, getPlan } from '../src/sections/agents/services/plans.js'
 import { getTask, listTasks, searchTasksForUser } from '../src/sections/tasks/public.js'
 import { seed } from './disclosure-read-fixtures.js'
 

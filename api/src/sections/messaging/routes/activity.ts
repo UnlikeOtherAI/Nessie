@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 
 import { WsClientMessageSchema, type WsScope } from '@nessie/schemas'
-import { buildSnapshotForScopes } from '../../../services/agents.js'
+import { buildSnapshotForScopes } from '../../agents/public.js'
 import type { MessagingSectionDeps } from '../deps.js'
 
 export const registerActivityRoutes = (

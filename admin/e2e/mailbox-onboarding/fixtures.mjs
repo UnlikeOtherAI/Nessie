@@ -63,7 +63,7 @@ export const createOnboardingFixtures = () => {
   }
 
   const empty = (pathname, method) => {
-    if (pathname === '/api/agents' || pathname === '/api/agents/all') return []
+    if (pathname === '/api/v1/agents' || pathname === '/api/v1/agents/all') return []
     if (pathname === '/api/v1/messaging/channels' || pathname === '/api/v1/tasks/projects') return []
     if (pathname === '/api/v1/identity/teams' || pathname === '/api/v1/identity/users' || pathname === '/api/v1/messaging/favorites') return []
     if (pathname === '/api/v1/messaging/alerts') return []
@@ -74,7 +74,7 @@ export const createOnboardingFixtures = () => {
     if (pathname === '/api/v1/messaging/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
     if (pathname === '/api/v1/messaging/direct-messages/unread') return { items: [] }
     if (pathname === '/api/v1/workflows/approvals/pending/count') return { count: 0 }
-    if (pathname === '/api/personal-assistant') return null
+    if (pathname === '/api/v1/agents/personal-assistant') return null
     // The shell reads the announcement banner and the News feed on every page;
     // News is an object, and an empty list in its place stops the whole shell.
     if (pathname === '/api/v1/billing-platform/announcements/banner') return null

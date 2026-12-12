@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { ProviderHttpError } from '@nessie/runtime'
-import { userMessageForDesignerError } from '../src/services/designer.js'
+import { userMessageForDesignerError } from '../src/sections/agents/services/designer.js'
 
 test('designer SSE replaces a Ledger credit refusal with the shared billing guidance', () => {
   const refusal = new ProviderHttpError(

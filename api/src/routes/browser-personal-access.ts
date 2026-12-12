@@ -9,7 +9,7 @@ import { z } from 'zod'
 
 import { ActivatePersonalBrowserAccessGrantBodySchema } from '../contracts/browser-cloud.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { requestRunCancellation } from '../services/runs.js'
+import { requestRunCancellation } from '../sections/agents/public.js'
 import { withLiveBrowserSession } from './browser-cloud-live-session.js'
 import type { RouteDeps } from './types.js'
 

@@ -22,7 +22,7 @@ export const usePersonalAssistant = (enabled = true) => {
   return useQuery<PersonalAssistantStateResponse | null>({
     enabled,
     queryKey: personalAssistantKeys.all,
-    queryFn: () => apiClient.get('/api/personal-assistant'),
+    queryFn: () => apiClient.get('/api/v1/agents/personal-assistant'),
     retry: false,
     staleTime: 30_000,
   })
@@ -34,7 +34,7 @@ export const usePersonalAssistantBootstrap = () => {
 
   return useMutation({
     mutationFn: () =>
-      apiClient.post<PersonalAssistantBootstrapResponse>('/api/personal-assistant/bootstrap'),
+      apiClient.post<PersonalAssistantBootstrapResponse>('/api/v1/agents/personal-assistant/bootstrap'),
     onSuccess: (response) => {
       queryClient.setQueryData<ChannelRecord[] | undefined>(
         channelKeys.all,
@@ -62,7 +62,7 @@ export const useAddPersonalAssistantPresence = () => {
 
   return useMutation({
     mutationFn: (channelId: string) =>
-      apiClient.post(`/api/channels/${channelId}/personal-assistant`),
+      apiClient.post(`/api/v1/agents/personal-assistant/channels/${channelId}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
     },
@@ -75,7 +75,7 @@ export const useRemovePersonalAssistantPresence = () => {
 
   return useMutation({
     mutationFn: (channelId: string) =>
-      apiClient.delete(`/api/channels/${channelId}/personal-assistant`),
+      apiClient.delete(`/api/v1/agents/personal-assistant/channels/${channelId}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
     },

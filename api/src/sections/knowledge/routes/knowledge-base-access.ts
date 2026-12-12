@@ -167,7 +167,7 @@ export const toKnowledgePaginationMeta = (
 
 // Bundles the provider plus the per-space access helpers, closing over the
 // route deps once. Both route modules destructure exactly what they need.
-export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
+export const createKnowledgeAccess = (deps: KnowledgeAccessDeps) => {
   const { prisma } = deps
   const resolveLive = deps.resolveLiveEntitlements ?? resolveLiveEntitlements
   const resolveViewer = deps.resolveDisclosureViewer ?? resolveDisclosureViewer

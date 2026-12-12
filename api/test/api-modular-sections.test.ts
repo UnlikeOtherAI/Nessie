@@ -8,12 +8,14 @@ import { z } from 'zod'
 import { ServerConfigurationError, type ServerContext } from '../src/lib/server-context.js'
 import { ApiDomainError, registerApiErrorHandler } from '../src/platform/errors.js'
 import { parseRequest, sendAck, UuidSchema } from '../src/platform/http.js'
+import { resolveGlobalRateLimitBucket } from '../src/platform/rate-limit.js'
 import {
   API_SECTION_NAMES,
   parseEnabledApiSections,
   registerApiSection,
 } from '../src/platform/section.js'
 import { buildSectionApp } from '../src/platform/server-shell.js'
+import { agentsSection, type AgentsSectionDeps } from '../src/sections/agents/index.js'
 import { commsSection, type CommsSectionDeps } from '../src/sections/comms/index.js'
 import { inferenceSection, type InferenceSectionDeps } from '../src/sections/inference/index.js'
 import { knowledgeSection, type KnowledgeSectionDeps } from '../src/sections/knowledge/index.js'
@@ -568,4 +570,88 @@ test('messagingSection boots standalone via buildSectionApp with canonical /api/
     const res = await app.inject({ method: 'GET', url: legacy })
     assert.equal(res.statusCode, 404, `Expected 404 for legacy path ${legacy}`)
   }
+})
+
+test('agentsSection boots standalone via buildSectionApp with canonical /api/v1/agents paths and no legacy aliases', async (t) => {
+  const prisma = {
+    $queryRaw: async () => [{ '?column?': 1 }],
+    agent: { findMany: async () => [] },
+    plan: { findMany: async () => [] },
+    run: { findMany: async () => [] },
+  }
+  const serverContext = makeFakeServerContext(prisma)
+  const deps: AgentsSectionDeps = {
+    allowedCorsOrigins: serverContext.allowedCorsOrigins,
+    authSecret: 'test-agents-secret',
+    buildChannelRealtimeScopes: () => [],
+    config: serverContext.config,
+    createAgentVisibilityScope: () => ({
+      includeAllOrgChannels: true,
+      organizationId: actorContext.tenant.organizationId,
+      userId: actorContext.actor.actorId,
+    }) as never,
+    dashboardCredentials: {
+      delete: async () => undefined,
+      put: async () => 'secret_dashboard_test',
+      resolve: async () => null,
+    },
+    encryptionKeyRing: serverContext.encryptionKeyRing,
+    fileService: {} as never,
+    getChannelIfMember: async () => null,
+    isAgentAccessibleToActor: serverContext.isAgentAccessibleToActor,
+    ledgerIdentity: null,
+    loadPersonalAssistantState: async () => null,
+    mcpSecretStore: {} as never,
+    messageMemoryCaptureConfig: null,
+    prisma: prisma as never,
+    realtimeHub: { publishWs: async () => undefined } as never,
+    requireActorContext: serverContext.requireActorContext,
+    requireOrgAdmin: serverContext.requireOrgAdmin,
+    requireOwner: serverContext.requireOwner,
+    requireUserActor: serverContext.requireUserActor,
+    sharedModelClient: null,
+    teamHostBaseDomain: serverContext.teamHostBaseDomain,
+    thoughtService: null,
+  }
+
+  const { app } = await buildSectionApp(agentsSection, { deps, serverContext })
+  t.after(() => app.close())
+
+  const health = await app.inject({ method: 'GET', url: '/api/v1/health' })
+  assert.equal(health.statusCode, 200)
+  assert.deepEqual(health.json(), { data: { service: 'api-agents', status: 'ok' } })
+
+  const agents = await app.inject({ method: 'GET', url: '/api/v1/agents' })
+  assert.equal(agents.statusCode, 200)
+  assert.deepEqual(agents.json(), { data: [] })
+
+  const pa = await app.inject({ method: 'GET', url: '/api/v1/agents/personal-assistant' })
+  assert.equal(pa.statusCode, 200)
+  assert.deepEqual(pa.json(), { data: null })
+
+  const activeRuns = await app.inject({ method: 'GET', url: '/api/v1/agents/runs/active' })
+  assert.equal(activeRuns.statusCode, 200)
+  assert.deepEqual(activeRuns.json(), { data: { restartable: [], runs: [] } })
+
+  // Greenfield: legacy unversioned paths are gone (no compat aliases).
+  for (const legacyUrl of [
+    '/api/agents',
+    '/api/personal-assistant',
+    '/api/runs/active',
+    '/api/plans',
+    '/api/outcome-jobs',
+  ]) {
+    const res = await app.inject({ method: 'GET', url: legacyUrl })
+    assert.equal(res.statusCode, 404, `expected 404 for ${legacyUrl}`)
+    assert.equal(res.json().error.code, 'NOT_FOUND')
+  }
+
+  assert.equal(
+    resolveGlobalRateLimitBucket({
+      isPublic: false,
+      method: 'POST',
+      routePath: '/api/v1/agents',
+    }),
+    'agentWriteIp',
+  )
 })

@@ -31,8 +31,8 @@ import { buildAgentVisibilityWhere } from '@nessie/db'
 import { ensureBuiltinToolsRegistered } from '../../services/tools.js'
 import {
   listAgentToolPolicyTargets,
-} from '../../services/agent-tool-policy.js'
-import { setAgentToolPolicyForRegistryEntry } from '../../services/agent-tool-policy-registry.js'
+} from '../../sections/agents/public.js'
+import { setAgentToolPolicyForRegistryEntry } from '../../sections/agents/public.js'
 import { emitAuditEvent } from '../../services/audit.js'
 
 import { JsonRecordSchema, sendMcpError, type McpSubRegistrarContext } from './shared.js'

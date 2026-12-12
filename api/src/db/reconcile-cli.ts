@@ -10,11 +10,11 @@ import {
   type ContactServiceDeps,
 } from '../sections/comms/public.js'
 
-import { backfillProtectedMcpToolGrants } from '../services/agent-tool-policy-registry.js'
+import { backfillProtectedMcpToolGrants } from '../sections/agents/public.js'
 import { runRefreshCredentialSweep } from '../services/api-maintenance.js'
 import {
   reconcilePersonalAssistantDefaultToolGrantsAtStartup,
-} from '../services/personal-assistant-default-tool-grants.js'
+} from '../sections/agents/public.js'
 import { seedDefaultPolicies } from '../sections/workflows/public.js'
 
 /**

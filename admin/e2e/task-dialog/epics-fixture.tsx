@@ -134,7 +134,7 @@ const get = async (path: string) => {
   if (route === '/api/v1/identity/users' || route === '/api/v1/tasks/assignees') {
     return [{ displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON }]
   }
-  if (route === '/api/personal-assistant') return null
+  if (route === '/api/v1/agents/personal-assistant') return null
   if (route === '/api/v1/tasks/projects') return [{ id: PROJECT, memberCount: 1, name: 'Checkout', organizationId: ORG }]
   if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) {
     return [{

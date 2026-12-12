@@ -18,7 +18,7 @@ import { enqueueRunExecution } from '@nessie/db'
 import { publishMessageNew } from '../sections/messaging/public.js'
 import { mapMessageRecord } from '../sections/messaging/public.js'
 import { createSystemAuthoredMessage } from '@nessie/team-admin'
-import { ensurePersonalAssistantBootstrap } from './personal-assistant.js'
+import { ensurePersonalAssistantBootstrap } from '../sections/agents/public.js'
 
 type UserActorContext = AuthorizedActionContext & {
   actor: AuthorizedActionContext['actor'] & { actorType: 'user' }

@@ -234,7 +234,7 @@ export const useGlobalSearch = (
   const thoughtsQuery = useQuery<ThoughtSearchHit[]>({
     queryKey: searchKeys.thoughts(trimmed, mode),
     queryFn: () =>
-      apiClient.post<ThoughtSearchHit[]>('/api/thoughts/search', {
+      apiClient.post<ThoughtSearchHit[]>('/api/v1/agents/thoughts/search', {
         limit: 20,
         mode: fulltextMode ? 'lexical' : 'hybrid',
         query: trimmed,

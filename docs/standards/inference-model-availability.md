@@ -76,7 +76,7 @@ upgrading a deployment that used the control-plane API directly.
 
 1. **The picker.** `listAgentModelOptionsForUser`
    (`packages/team-admin/src/agent-model-options.ts`) filters its Ledger arm by
-   `loadDisabledModelPairs`, so `GET /api/agents/models` stops offering a
+   `loadDisabledModelPairs`, so `GET /api/v1/agents/models` stops offering a
    disabled pair. The availability set is awaited *outside* the two independent
    `allSettled` arms on purpose: a read that failed would have to fall open, and
    falling open means offering a pair the owner switched off.
@@ -114,7 +114,7 @@ It is not silent, in three places:
   says nothing, so the column reads as the list of rows that need care.
 - **And after it, on the same row:** the count is a button, and on a pair
   that is turned off it reads "Still used by N agents". It opens those agents
-  (`GET /api/agents/pinned?provider=&model=[&teamId=]`), each linking to its
+  (`GET /api/v1/agents/pinned?provider=&model=[&teamId=]`), each linking to its
   page, so an owner who turned a model off can find and move who still runs on
   it. The list is the viewer's own agent entitlement cut to the pair and read
   through the same `countedAgentWhere`, so it can be shorter than the count
@@ -180,7 +180,7 @@ to one Ledger pair and optionally renamed. Plan, contract and surfaces:
   availability — the picker intersects the levels with its own already
   filtered options, which is how a switched-off level stops being offered, and
   every other surface only needs the name. It answers for the team
-  `GET /api/agents/models` answers for (`resolveAgentModelTeam`): the agent's
+  `GET /api/v1/agents/models` answers for (`resolveAgentModelTeam`): the agent's
   own when editing one, else the session's. A named agent must be one the
   caller may see, else `404 AGENT_NOT_FOUND`; a system-managed agent (the
   Personal Assistant) is seen on the agent list's terms, by any member of the

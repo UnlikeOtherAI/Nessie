@@ -7,7 +7,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   attemptPersonalAssistantAvatar,
   ensurePersonalAssistantAvatar,
-} from '../src/services/personal-assistant-avatar.js'
+} from '../src/sections/agents/services/personal-assistant-avatar.js'
 
 const actorContext: AuthorizedActionContext = {
   actionContext: { requestId: 'request-pa-avatar' },

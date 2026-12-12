@@ -18,13 +18,13 @@ import {
 } from '@nessie/schemas'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { respondToAgentCard } from '../src/services/agent-card-response.js'
-import { loadReadableCard } from '../src/services/agent-cards.js'
+import { respondToAgentCard } from '../src/sections/agents/services/agent-card-response.js'
+import { loadReadableCard } from '../src/sections/agents/services/agent-cards.js'
 import { resumeRunFromApproval } from '../src/sections/workflows/services/approval-resume.js'
 import { launchExecutorRun } from '../src/services/executor-run-launch.js'
 import { createThreadMessage } from '../src/sections/messaging/services/message-create.js'
-import { continueRun } from '../src/services/run-continuation.js'
-import { restartRun } from '../src/services/runs.js'
+import { continueRun } from '../src/sections/agents/services/run-continuation.js'
+import { restartRun } from '../src/sections/agents/services/runs.js'
 
 /**
  * Every way a person brings a stopped run back — Continue, Restart, an

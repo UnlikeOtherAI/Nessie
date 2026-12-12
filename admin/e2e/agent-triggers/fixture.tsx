@@ -101,8 +101,8 @@ const room = (id: string, label: string, visibility: 'public' | 'protected') => 
   projectName: 'Nessie', scope: 'project', teamId: ORG, teamName: 'Engineering', type: 'standard', visibility,
 })
 // The Personal Assistant (`pa`): one row for the organisation, left out of
-// `/api/agents` exactly as the server leaves it out, and read instead from the
-// viewer's own `/api/personal-assistant`, bound only to their own PA conversation.
+// `/api/v1/agents` exactly as the server leaves it out, and read instead from the
+// viewer's own `/api/v1/agents/personal-assistant`, bound only to their own PA conversation.
 const PA_ID = '60000000-0000-4000-8000-000000000050'
 const PA_DM = '60000000-0000-4000-8000-000000000051'
 const personalAssistant = {
@@ -266,8 +266,8 @@ const get = async (path: string) => {
   if (internalEvent !== undefined) return internalEvent
   const comments = socialCommentGet(url)
   if (comments !== undefined) return comments
-  if (route === '/api/agents') return agents
-  if (route === '/api/personal-assistant' && scenario === 'pa') {
+  if (route === '/api/v1/agents') return agents
+  if (route === '/api/v1/agents/personal-assistant' && scenario === 'pa') {
     return { agent: personalAssistant, channel: paConversation, thread: null }
   }
   if (route === '/api/v1/messaging/channels') return channels

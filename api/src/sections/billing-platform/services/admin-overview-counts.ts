@@ -4,7 +4,7 @@ import { loadDisabledModelPairs, modelPairKey, organizationTeamsWhere } from '@n
 
 import { listCompanyAccounts } from '../../identity/public.js'
 import type { AccountViewer } from '../../identity/public.js'
-import { countedAgentWhere } from '../../../services/agent-model-pins.js'
+import { countedAgentWhere } from '../../agents/public.js'
 
 /**
  * The counts behind Admin › Overview, one small read each. Every one names the

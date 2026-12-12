@@ -13,7 +13,7 @@ import {
   createSystemAuthoredReply,
   updateApprovalCardsStatus,
 } from '@nessie/team-admin'
-import { ResumeRollback, resumeSuspendedRun, type RunResumeFailure } from '../../../services/run-resume-core.js'
+import { ResumeRollback, resumeSuspendedRun, type RunResumeFailure } from '../../agents/public.js'
 
 /**
  * The approval kinds that park a run on a checkpoint: a tool gate, and

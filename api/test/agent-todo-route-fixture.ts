@@ -5,7 +5,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { isAgentAccessibleToActor } from '@nessie/team-admin'
 import Fastify, { type FastifyInstance } from 'fastify'
 
-import { registerAgentTodoRoutes } from '../src/routes/agent-todos.js'
+import { registerAgentTodoRoutes } from '../src/sections/agents/routes/agent-todos.js'
 
 export type AgentTodoRouteSeed = {
   agentId: string
@@ -190,25 +190,27 @@ export const createAgentTodoRouteApp = (
 ): FastifyInstance => {
   const actorContext = actorContextFor(seed, actor)
   const app = Fastify({ logger: false })
-  registerAgentTodoRoutes(app, {
-    createAgentVisibilityScope: (context) => ({
-      includeAllOrgChannels: context.actor.roles?.includes('owner') ?? false,
-      organizationId: context.tenant.organizationId,
-      userId: context.actor.actorId,
-    }),
-    isAgentAccessibleToActor: (context, agentId) =>
-      isAgentAccessibleToActor(prisma, context, agentId),
-    prisma,
-    realtimeHub: { publishWs: async () => undefined },
-    requireActorContext: () => actorContext,
-    requireOwner: (context, reply) => {
-      if (context.actor.roles?.includes('owner')) return true
-      void reply.code(403).send({
-        error: { code: 'FORBIDDEN', message: 'Owner access required' },
-      })
-      return false
-    },
-  } as unknown as Parameters<typeof registerAgentTodoRoutes>[1])
+  void app.register(async (scoped) => {
+    registerAgentTodoRoutes(scoped, {
+      createAgentVisibilityScope: (context) => ({
+        includeAllOrgChannels: context.actor.roles?.includes('owner') ?? false,
+        organizationId: context.tenant.organizationId,
+        userId: context.actor.actorId,
+      }),
+      isAgentAccessibleToActor: (context, agentId) =>
+        isAgentAccessibleToActor(prisma, context, agentId),
+      prisma,
+      realtimeHub: { publishWs: async () => undefined },
+      requireActorContext: () => actorContext,
+      requireOwner: (context, reply) => {
+        if (context.actor.roles?.includes('owner')) return true
+        void reply.code(403).send({
+          error: { code: 'FORBIDDEN', message: 'Owner access required' },
+        })
+        return false
+      },
+    } as unknown as Parameters<typeof registerAgentTodoRoutes>[1])
+  }, { prefix: '/api/v1/agents' })
   return app
 }
 

@@ -12,7 +12,7 @@ export const useAgentCard = (cardId: string | undefined) => {
   return useQuery<AgentCardPresenter>({
     enabled: Boolean(cardId),
     placeholderData: keepPreviousData,
-    queryFn: () => apiClient.get(`/api/agent-cards/${cardId}`),
+    queryFn: () => apiClient.get(`/api/v1/agents/cards/${cardId}`),
     queryKey: agentCardKeys.card(cardId),
   })
 }
@@ -51,7 +51,7 @@ export const useRespondToAgentCard = () => {
   return useMutation({
     mutationFn: (input: RespondToAgentCardInput) =>
       apiClient.post<AgentCardRespondResult>(
-        `/api/agent-cards/${input.cardId}/respond`,
+        `/api/v1/agents/cards/${input.cardId}/respond`,
         {
           actionKey: input.actionKey,
           ...(input.values ? { values: input.values } : {}),

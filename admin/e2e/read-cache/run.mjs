@@ -45,7 +45,7 @@ const sidebarReload = async (browser) => {
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.getByText(`Saved conversation ${RECENT_CONVERSATIONS}`, { exact: true }).waitFor()
     const painted = await sidebarText(page)
-    for (const held of ['/api/agents', '/api/v1/messaging/favorites', '/api/v1/identity/users', `/api/agents/${sidebar.agentId}/conversations`]) {
+    for (const held of ['/api/v1/agents', '/api/v1/messaging/favorites', '/api/v1/identity/users', `/api/v1/agents/${sidebar.agentId}/conversations`]) {
       assert.ok(fixture.pending.includes(held), `${held} is still held on the network`)
     }
     await page.screenshot({ path: resolve(output, 'desktop-cached-sidebar.png') })

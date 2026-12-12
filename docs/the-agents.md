@@ -71,7 +71,7 @@ agents
 
 ### Creating an Agent
 
-**Endpoint:** `POST /api/agents`
+**Endpoint:** `POST /api/v1/agents`
 
 **Required:** `name`, `role`
 
@@ -487,7 +487,7 @@ At most **one in-flight run per (agent, thread)**. Without this, N rapid message
    **Hidden kickoffs with their own payload drain alone.** A row whose actor-context purpose is in `DRAINS_ALONE_PURPOSES` — every agent mailbox delivery (`mailbox.delivery`, `agent.peer_delegation`, `task_set.delivery`), every global-agent brief (`global_agent.brief`) and every ticket-work wake (`ticket.work`) — is never folded into a batch, because its hidden body *is* its prompt and a batch runs only under its latest row. Ordinary rows before it drain as their usual batch; the row itself becomes its own follow-up, under its own actor context and reply placement, and the next terminal drain continues in arrival order. A mailbox delivery's row also keeps `mailboxMessageId`, and its follow-up is linked to the plan or workflow step the mail was sent for exactly as a direct mailbox claim is (`packages/db/src/mailbox-delivery-run.ts`): the payload carries `parentPlanStepId`/`parentWorkflowStepRunId`, so the run's completion finishes the step and continues the workflow, and the step records `childRunId`. A step whose plan or workflow was cancelled while the delivery waited is left closed.
 4. **No lost messages across restart.** The pending row is the durable marker. A worker sweep (`pendingBatchSweepInterval`, 10s) re-polls for (agent, thread) pairs with pending rows but no in-flight run and drains them — covering a crash between the terminal update and the drain, and an API-side cancel of a queued (never-executed) run.
 
-DeepWater/product-handoff runs keep their own stricter invariants and never touch this module; subtask and external-agent runs are likewise outside the claim, and so is a workflow's own step execution — but a workflow `agent_task` step reaches its agent as mailbox mail, which takes the claim like any other delivery. Restart (`POST /api/runs/:id/restart`) probes the same slot and **rejects with 409 `RUN_THREAD_BUSY`** when another run is in flight — an explicit human restart into a busy thread gets a clear error, not a silent queue. Workflow-installation triggers fire a `WorkflowRun`, not an agent run, and are unaffected.
+DeepWater/product-handoff runs keep their own stricter invariants and never touch this module; subtask and external-agent runs are likewise outside the claim, and so is a workflow's own step execution — but a workflow `agent_task` step reaches its agent as mailbox mail, which takes the claim like any other delivery. Restart (`POST /api/v1/agents/runs/:id/restart`) probes the same slot and **rejects with 409 `RUN_THREAD_BUSY`** when another run is in flight — an explicit human restart into a busy thread gets a clear error, not a silent queue. Workflow-installation triggers fire a `WorkflowRun`, not an agent run, and are unaffected.
 
 ### Task Orchestrator
 
@@ -1800,7 +1800,7 @@ Event occurs (e.g., task.review_passed)
 ### Trigger API Endpoints
 
 ```
-POST   /api/agents/{id}/runs              — manually trigger any agent (creates a run)
+POST   /api/v1/agents/{id}/runs              — manually trigger any agent (creates a run)
 GET    /api/v1/workflows/agents/{id}/triggers          — list trigger records for the agent
 GET    /api/v1/workflows/agents/{id}/triggers/activity — what each of those triggers is doing now
 POST   /api/v1/workflows/agents/{id}/triggers          — create trigger record
@@ -1836,7 +1836,7 @@ list beside it) therefore returns a **list** per trigger:
   lastOutcome: 'completed' | 'failed' | 'cancelled' | null, lastFinishedAt }
 ```
 
-- Liveness is `ACTIVE_RUN_STATUSES` — the same set `GET /api/runs/active` and
+- Liveness is `ACTIVE_RUN_STATUSES` — the same set `GET /api/v1/agents/runs/active` and
   the continuation guard use, so "still working" cannot come to mean two
   different things in two places. `waiting_approval` and `waiting_input` are in
   it deliberately: such a run still holds its (agent, thread) slot and its work

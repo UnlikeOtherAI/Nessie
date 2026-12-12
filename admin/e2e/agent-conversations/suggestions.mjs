@@ -28,7 +28,7 @@ const plan = { echoLatencyMs: 0, suggestionQuestions: questions, suggestionCalls
 const model = await startMockModelServer(plan)
 process.env.NESSIE_MODEL_BASE_URL = `${model.url}/v1`
 const { issueSessionToken } = await import('../../../api/src/auth/session.ts')
-const { ensurePersonalAssistantBootstrap } = await import('../../../api/src/services/personal-assistant.ts')
+const { ensurePersonalAssistantBootstrap } = await import('../../../api/src/sections/agents/public.ts')
 const { cleanupScope, seedScope, startMockPipeline } = await import('../../../worker/test-harness/pipeline.ts')
 const pipeline = await startMockPipeline({ workers: 1 })
 const fixture = await seedFixture(pipeline, seedScope, ensurePersonalAssistantBootstrap)
@@ -84,7 +84,7 @@ try {
   await page.getByTestId('agent-session-home').getByRole('button', { name: questions[0], exact: true }).waitFor()
   assert.equal(plan.suggestionCalls, 1, 'new conversation and completion respect cooldown')
   const outsider = tokenFor(issueSessionToken, fixture.outsider, fixture.scope)
-  const denied = await fetch(`${API_URL}/api/agents/${fixture.agent.id}/conversation-suggestions?channelId=${fixture.dmRoom.id}`, {
+  const denied = await fetch(`${API_URL}/api/v1/agents/${fixture.agent.id}/conversation-suggestions?channelId=${fixture.dmRoom.id}`, {
     headers: { authorization: `Bearer ${outsider}` },
   })
   assert.equal(denied.status, 404)

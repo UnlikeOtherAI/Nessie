@@ -64,7 +64,7 @@ refuses `parentAgentId`; only internal worker creation writes ancestry.
 
 The REST surface is:
 
-| Route under `/api/agents/:agentId/specialists` | Meaning |
+| Route under `/api/v1/agents/:agentId/specialists` | Meaning |
 | --- | --- |
 | `GET /` | Current graph; optional `revision` or `rootRunId` projection |
 | `GET /candidates` | Existing agents the caller can enlist |

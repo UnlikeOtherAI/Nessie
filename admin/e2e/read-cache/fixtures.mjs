@@ -112,9 +112,9 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       callProvider: 'jitsi', createdAt: timestamp,
     }])
     if (path === '/api/v1/messaging/channels') return json([...channels, ...dmChannels])
-    if (path === '/api/agents') return json([agent])
+    if (path === '/api/v1/agents') return json([agent])
     if (path === '/api/v1/messaging/favorites') return json([{ targetId: sidebar.personId, targetType: 'user', createdAt: timestamp }])
-    if (path === `/api/agents/${sidebar.agentId}/conversations`) {
+    if (path === `/api/v1/agents/${sidebar.agentId}/conversations`) {
       conversationQueries.push(url.search)
       const limit = Number(url.searchParams.get('limit') ?? 25)
       // The cursor is where the next page starts.
@@ -151,7 +151,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     })
     if (path === '/api/v1/messaging/threads/activity') return json({ hasMore: false, items: [], unreadTotal: 0 })
     if (path === '/api/v1/messaging/direct-messages/unread') return json({ items: [] })
-    if (path === '/api/personal-assistant' || path === '/api/v1/identity/organizations/current') return json(null)
+    if (path === '/api/v1/agents/personal-assistant' || path === '/api/v1/identity/organizations/current') return json(null)
     if (path === '/api/v1/messaging/voice/capability') return json({ available: false })
     if (path === '/api/v1/identity/users') return json([
       { ...me().user, role: 'owner', createdAt: timestamp, updatedAt: timestamp, channelIds: channels.map((c) => c.id) },

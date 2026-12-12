@@ -17,7 +17,7 @@ import {
   AGENT_TOOL_POLICY_ERROR_CODES,
   AgentToolPolicyError,
   setAgentToolPolicyKeys,
-} from '../src/services/agent-tool-policy.js'
+} from '../src/sections/agents/services/agent-tool-policy.js'
 import {
   createGrant,
   deleteGrant,

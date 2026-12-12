@@ -31,7 +31,7 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../../../platform/http.js'
 import { emitAuditEvent } from '../../../platform/audit.js'
 import { requireApiKnowledgeInferenceOrigin } from '../services/knowledge-inference-origin.js'
-import { provisionVisibleAgentCoreDocuments } from '../../../services/agent-core-documents.js'
+import { provisionVisibleAgentCoreDocuments } from '../../agents/public.js'
 import {
   attachSpaceEnvelope,
   canManageKnowledgeSpaceAccess,

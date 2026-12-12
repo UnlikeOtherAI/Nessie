@@ -53,7 +53,7 @@ file is the rule**.
   favourite that could not exist. Deactivating its
   owner pauses only its triggers and records one aggregate audit transition;
   the owner-only Members surface receives the count through
-  `GET /api/agents/paused-private-count` and never private rows or names;
+  `GET /api/v1/agents/paused-private-count` and never private rows or names;
   team agents keep running, no private detail is widened, and reactivation
   never resumes automation implicitly.
   Run lifecycle actions are a derived-access rule on the same predicate rather
@@ -78,7 +78,7 @@ file is the rule**.
   member could edit any agent — not even the private one they own. It never
   surfaced because the people editing were org owners. `canEditAgent` /
   `assertAgentFieldAuthority` (`@nessie/team-admin`
-  `agent-edit-authority.ts`) replace `requireOwner` at `PUT /api/agents/:id` and
+  `agent-edit-authority.ts`) replace `requireOwner` at `PUT /api/v1/agents/:id` and
   both avatar routes, and are the one rule chat tools consume too, so routes and
   the Agent Designer cannot disagree. A **private** agent is its live owner's
   alone (an org owner *or admin* cannot see it, so cannot edit it); a
@@ -122,7 +122,7 @@ file is the rule**.
   `docs/plans/2026-09-02-agent-designer-global-agent.md` → "Edit authority".
 
 - **Deleting an agent is a soft delete, and the revocation is the point.**
-  `DELETE /api/agents/:agentId` takes exactly the authority editing takes
+  `DELETE /api/v1/agents/:agentId` takes exactly the authority editing takes
   (`resolveAgentEditAuthority`, so owner-or-admin for a person- or team-owned
   agent, the live owner alone for a private one, and `SYSTEM_AGENT_IMMUTABLE`
   for a `systemManaged` one). It stamps `Agent.deletedAt` and keeps the row,

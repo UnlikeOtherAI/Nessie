@@ -12,11 +12,11 @@ import {
   AgentCardSecretPlacementError,
   resolveAgentCardSecretPlacements,
   storeAgentCardSecrets,
-} from '../src/services/agent-card-secret-placement.js'
+} from '../src/sections/agents/services/agent-card-secret-placement.js'
 import {
   AgentCardResponseError,
   respondToAgentCard,
-} from '../src/services/agent-card-response.js'
+} from '../src/sections/agents/services/agent-card-response.js'
 
 const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
 const RESPONDER_ID = '22222222-2222-4222-8222-222222222222'

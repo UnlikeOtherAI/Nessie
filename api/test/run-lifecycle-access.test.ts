@@ -9,8 +9,8 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { continueRun } from '../src/services/run-continuation.js'
-import { requestRunCancellation, restartRun } from '../src/services/runs.js'
+import { continueRun } from '../src/sections/agents/services/run-continuation.js'
+import { requestRunCancellation, restartRun } from '../src/sections/agents/services/runs.js'
 
 /**
  * Cancel, restart and continue take the same entitlement the run *list* takes.

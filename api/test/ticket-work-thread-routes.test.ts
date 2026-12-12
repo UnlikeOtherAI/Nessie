@@ -9,7 +9,7 @@ import Fastify from 'fastify'
 
 import { registerCreateThreadMessageRoute } from '../src/sections/messaging/routes/thread-message-create.js'
 import { registerThreadRoutes } from '../src/sections/messaging/routes/threads.js'
-import { AgentCardResponseError, respondToAgentCard } from '../src/services/agent-card-response.js'
+import { AgentCardResponseError, respondToAgentCard } from '../src/sections/agents/services/agent-card-response.js'
 import { listThreadMessages } from '../src/sections/messaging/services/message-read-model.js'
 
 // A ticket's work thread through the real message route and read model

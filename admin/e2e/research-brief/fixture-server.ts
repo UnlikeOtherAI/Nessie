@@ -145,8 +145,8 @@ export const createFixtureServer = (queryClient: QueryClient) => {
     if (route === '/api/v1/identity/users') {
       return [{ displayName: 'Ondřej Rafaj', id: ME }, { displayName: 'Jana Nováková', id: JANA }]
     }
-    if (route === '/api/agents') return [{ id: PA_AGENT, name: 'Personal Assistant', status: 'idle' }]
-    if (route === '/api/personal-assistant') return null
+    if (route === '/api/v1/agents') return [{ id: PA_AGENT, name: 'Personal Assistant', status: 'idle' }]
+    if (route === '/api/v1/agents/personal-assistant') return null
     const match = new RegExp(`^${RUNS}/([^/]+)(/brief|/artifacts/report)?$`).exec(route)
     if (match) {
       const [, id = '', tail] = match

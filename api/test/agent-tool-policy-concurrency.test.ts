@@ -3,8 +3,8 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { updateAgentRecord } from '../src/services/agents.js'
-import { setAgentToolPolicyForRegistryEntry } from '../src/services/agent-tool-policy-registry.js'
+import { updateAgentRecord } from '../src/sections/agents/services/agents.js'
+import { setAgentToolPolicyForRegistryEntry } from '../src/sections/agents/services/agent-tool-policy-registry.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const agentId = '00000000-0000-4000-8000-000000000002'
