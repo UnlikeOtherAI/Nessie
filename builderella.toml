@@ -1601,6 +1601,7 @@ inputs = [
   "tsconfig.base.json",
   "admin/package.json",
   "admin/src/components/features/channels/agent-card-events.ts",
+  "admin/src/components/features/channels/agent-card-surface.ts",
   "admin/src/components/features/channels/integration-result-surface.ts",
   "admin/src/facades/voice/gemini-live-protocol.ts",
   "admin/test/fixtures/agent-card-presenter.ts",

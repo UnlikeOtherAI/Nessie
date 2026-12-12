@@ -1052,6 +1052,11 @@ test('builderella.toml defines portable component recipes with valid literal exi
       `api-test-${id} must invoke run-api-component.mjs ${id}`)
   }
 
+  // The API catalog conformance test imports the same presenter as the admin.
+  assert.ok(recipes.get('api-test-conversations').inputs.includes(
+    'admin/src/components/features/channels/agent-card-surface.ts',
+  ), 'api-test-conversations must capture the admin agent card presenter')
+
   for (const id of WORKER_COMPONENT_IDS) {
     const recipe = recipes.get(`worker-test-${id}`)
     assert.equal(recipe.cpu, '4', `worker-test-${id} must declare cpu = 4`)
