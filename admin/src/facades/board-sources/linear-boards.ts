@@ -1,32 +1,22 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { LinearBoardConfig, LinearBoardSetupRecord, PutLinearBoardConfigBody } from '@nessie/schemas'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useMutation } from '../../providers/useContentMutation'
 import { projectKeys } from '../projects/keys'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { taskKeys } from '../tasks/keys'
 
 /** Owner-only discovery uses the source's original anchor, including from a routed board. */
-export const useLinearBoardSetup = (projectId: string, sourceId: string) => {
-  const apiClient = useApiClient()
-  return useQuery<LinearBoardSetupRecord>({
+export const useLinearBoardSetup = (projectId: string, sourceId: string) =>
+  useApiQuery<LinearBoardSetupRecord>({
+    path: `/api/projects/${projectId}/sources/${sourceId}/linear-boards`,
     queryKey: projectKeys.linearBoardSetup(projectId, sourceId),
-    queryFn: () => apiClient.get(`/api/projects/${projectId}/sources/${sourceId}/linear-boards`),
     // Discovery and authority must be current when the setup is opened.
     refetchOnMount: 'always',
     refetchOnWindowFocus: 'always',
   })
-}
 
-export const usePutLinearBoardSetup = (projectId: string, sourceId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (body: PutLinearBoardConfigBody) =>
-      apiClient.put<LinearBoardConfig>(`/api/projects/${projectId}/sources/${sourceId}/linear-boards`, body),
+export const usePutLinearBoardSetup = (projectId: string, sourceId: string) =>
+  useApiMutation({
     // A save can create boards and re-home tickets in several destination projects.
-    onSuccess: () => Promise.all([
-      queryClient.invalidateQueries({ queryKey: projectKeys.all }),
-      queryClient.invalidateQueries({ queryKey: taskKeys.all }),
-    ]),
+    invalidate: [projectKeys.all, taskKeys.all],
+    mutationFn: (apiClient, body: PutLinearBoardConfigBody) =>
+      apiClient.put<LinearBoardConfig>(`/api/projects/${projectId}/sources/${sourceId}/linear-boards`, body),
   })
-}

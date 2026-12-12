@@ -1,10 +1,8 @@
 import type { z } from 'zod'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
 import { ExecutorHostSessionListSchema, ExecutorSessionSharesSchema } from '@nessie/schemas'
 
-import { useApiClient } from '../../providers/ApiClientProvider'
 import { usePagedList } from '../pagination/usePagedList'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { executorKeys } from './keys'
 
 export const useExecutorHostSessions = (executorId?: string) => {
@@ -16,19 +14,17 @@ export const useExecutorHostSessions = (executorId?: string) => {
 }
 
 export const useExecutorSessionSharing = (executorId: string, sessionId: string, enabled: boolean) => {
-  const api = useApiClient()
-  const cache = useQueryClient()
   const path = `/api/executors/${executorId}/coding-sessions/${sessionId}/shares`
   const queryKey = executorKeys.sessionShares(executorId, sessionId)
-  const query = useQuery({
-    queryKey, enabled, gcTime: 0, queryFn: () => api.get(path, ExecutorSessionSharesSchema),
+  const query = useApiQuery({
+    queryKey, enabled, gcTime: 0, queryFn: (api) => api.get(path, ExecutorSessionSharesSchema),
     // A preceding session's recipients cannot describe this session's access.
     placeholderData: undefined,
   })
-  const change = useMutation({
-    mutationFn: (input: { email: string } | { userId: string }) => 'email' in input
+  const change = useApiMutation({
+    invalidate: [queryKey],
+    mutationFn: (api, input: { email: string } | { userId: string }) => 'email' in input
       ? api.post(path, input) : api.delete(path + '/' + input.userId),
-    onSuccess: () => cache.invalidateQueries({ queryKey }),
   })
   return { query, change }
 }

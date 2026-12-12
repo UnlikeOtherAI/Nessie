@@ -1,6 +1,5 @@
 import { ApiClientError } from '@nessie/client-core'
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
+import type { QueryClient } from '@tanstack/react-query'
 import type {
   CreateMemberInvitationRequest,
   CreateTeamInvitationBody,
@@ -14,10 +13,12 @@ import type {
   TeamMemberCandidate,
 } from '@nessie/schemas'
 
+import type { ApiClient } from '../../lib/api-client'
+import { withQueryParams } from '../../lib/url'
 import { organizationKeys } from '../organization/keys'
 import { teamKeys } from '../team/keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
 import { usePagedList } from '../pagination/usePagedList'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { peopleKeys, userKeys } from './keys'
 
 /**
@@ -111,26 +112,24 @@ type CandidateEnvelope = PagedRoster<TeamMemberCandidate, {
 }>
 
 export const useTeamMemberCandidates = (query: string, enabled: boolean, teamId?: string) => {
-  const api = useApiClient()
   const search = query.trim()
-  return useQuery({
+  return useApiQuery({
     enabled: enabled && search.length > 0,
     // The matches for the last few letters stay while the next ones load; a
     // roster is one team per mounted dialog, so this never crosses teams.
-    placeholderData: keepPreviousData,
-    queryFn: () => api.getPage<CandidateEnvelope>(withTeamTarget(
-      `/api/team/members/candidates?q=${encodeURIComponent(search)}&limit=20`,
+    keepPrevious: true,
+    queryFn: (api) => api.getPage<CandidateEnvelope>(withTeamTarget(
+      withQueryParams('/api/team/members/candidates', { q: search, limit: 20 }),
       teamId,
     )),
     queryKey: teamKeys.memberCandidates(teamId ? `${teamId}:${search}` : search),
   })
 }
 
-export const useMemberTeamAccess = (uoaSub: string | null, enabled: boolean) => {
-  const api = useApiClient()
-  return useQuery({
+export const useMemberTeamAccess = (uoaSub: string | null, enabled: boolean) =>
+  useApiQuery({
     enabled: enabled && uoaSub !== null,
-    queryFn: () => {
+    queryFn: (api) => {
       // `enabled` keeps react-query from calling this while `uoaSub` is null.
       if (uoaSub === null) {
         throw new Error('useMemberTeamAccess: queryFn ran without a uoaSub')
@@ -141,10 +140,9 @@ export const useMemberTeamAccess = (uoaSub: string | null, enabled: boolean) => 
     },
     queryKey: organizationKeys.memberTeams(uoaSub ?? undefined),
   })
-}
 
 /** Every roster a write can change: the people model, both relays' lists, and the local directory. */
-export const invalidateRosters = (queryClient: ReturnType<typeof useQueryClient>) => {
+export const invalidateRosters = (queryClient: QueryClient) => {
   void queryClient.invalidateQueries({ queryKey: peopleKeys.all })
   void queryClient.invalidateQueries({ queryKey: organizationKeys.members })
   void queryClient.invalidateQueries({ queryKey: teamKeys.members })
@@ -160,20 +158,17 @@ export type MemberInvitationResult = {
 }
 
 const useRosterMutation = <TInput, TResult = unknown>(
-  run: (api: ReturnType<typeof useApiClient>, input: TInput) => Promise<TResult>,
+  run: (api: ApiClient, input: TInput) => Promise<TResult>,
   // A refusal that means the lists on screen are out of date, so they are read again.
   staleOnError?: (error: unknown) => boolean,
-) => {
-  const api = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: TInput) => run(api, input),
-    onError: (error) => {
+) =>
+  useApiMutation<TResult, TInput>({
+    mutationFn: run,
+    onError: (error, _input, { queryClient }) => {
       if (staleOnError?.(error)) invalidateRosters(queryClient)
     },
-    onSuccess: () => invalidateRosters(queryClient),
+    onSuccess: (_data, _input, { queryClient }) => invalidateRosters(queryClient),
   })
-}
 
 /**
  * A team invitation may say the person joins supervised, with an optional age
