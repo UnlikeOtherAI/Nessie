@@ -9,27 +9,16 @@ import {
   type UiLanguage,
 } from '@nessie/schemas'
 
+import { sortPublicForms, toPublicFormView } from '../public-forms/public-form-model'
+
 /** Clients › Contacts › Contact forms, and one form under it. */
 export const CONTACT_FORMS_PATH = '/comms/contact-forms'
 export const contactFormPath = (id: string): string => `${CONTACT_FORMS_PATH}/${encodeURIComponent(id)}`
 
-/** The form as the world sees it, drawn from the team's own view of it and its challenge provider, if any. */
 export const publicContactView = (
   form: ContactForm,
   provider: NewsletterChallengeSettings | null,
-): ContactFormPublic => ({
-  accepting: form.blocked === null,
-  buttonLabel: form.buttonLabel,
-  challenge: form.challenge && provider ? { provider: provider.provider, siteKey: provider.siteKey } : null,
-  description: form.description,
-  fields: form.fields.map(({ propertyKey: _property, ...field }) => field),
-  id: form.id,
-  language: form.language,
-  style: form.style,
-  successMessage: form.successMessage,
-  brandName:form.title,
-  title: form.title,
-})
+): ContactFormPublic => toPublicFormView(form, provider)
 
 export const contactDefaultWords = (language: UiLanguage) => CONTACT_FORM_WORDS[language]
 
@@ -61,7 +50,7 @@ export const contactTagFor = (kind: ContactFormFieldKind, taken: ReadonlySet<str
 export const optionsFromLines = (text: string): Array<{ label: string; value: string }> => {
   const seen = new Set<string>()
   return text.split('\n').map((line) => line.trim()).filter(Boolean).slice(0, 50).map((label) => {
-    const base = label.toLocaleLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    const base = label.toLocaleLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'option'
     let value = base
     for (let n = 2; seen.has(value); n += 1) value = `${base}-${n}`
@@ -70,6 +59,4 @@ export const optionsFromLines = (text: string): Array<{ label: string; value: st
   })
 }
 
-/** Newest first. */
-export const sortContactForms = (forms: readonly ContactForm[]): ContactForm[] =>
-  [...forms].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id))
+export const sortContactForms = (forms: readonly ContactForm[]): ContactForm[] => sortPublicForms(forms)

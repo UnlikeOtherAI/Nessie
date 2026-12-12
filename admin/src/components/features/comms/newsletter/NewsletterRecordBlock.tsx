@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { NewsletterRecordStanding } from '@nessie/schemas'
@@ -8,16 +8,17 @@ import {
   useRemoveNewsletterSuppression,
 } from '../../../../facades/comms-newsletter/hooks'
 import { useOutreachBatches } from '../../../../facades/comms/outreach'
+import { outreachBatchPath } from '../../../../facades/comms/outreach-paths'
+import { Button } from '../../../primitives/Button'
 import { Pill } from '../../../primitives/Pill'
-import { ConfirmDialog } from '../../../shared/ConfirmDialog'
-import { FormError } from '../../../shared/FormActions'
 import { Section } from '../../../shared/PageBody'
-import { formatDay } from './newsletter-format'
+import { BatchStatusPill } from '../outreach/BatchesTable'
+import { PublicFormConfirmDialog } from '../public-forms/PublicFormDialogs'
 import { useNewsletterRefusal } from './newsletter-errors'
+import { formatDay } from './newsletter-format'
 import { newsletterCampaignPath } from './newsletter-model'
 import { OUTCOME_TONE } from './RecipientsTable'
 import { ConsentBlock } from './signup/ConsentBlock'
-import { OutreachRecordBatches } from '../outreach/OutreachRecordBatches'
 
 type Skip = NewsletterRecordStanding['skipped'][number]
 
@@ -37,6 +38,7 @@ const skipKind = (skip: Skip): 'all' | 'bounced' | 'list' =>
  */
 export const NewsletterRecordBlock = ({ recordId }: { recordId: string }) => {
   const { i18n, t } = useTranslation('commsNewsletter')
+  const { t: tOutreach } = useTranslation('commsOutreach')
   const locale = i18n.language
   const refusal = useNewsletterRefusal()
   const standing = useNewsletterRecordStanding(recordId)
@@ -44,9 +46,6 @@ export const NewsletterRecordBlock = ({ recordId }: { recordId: string }) => {
   const outreach = useOutreachBatches({ recordId })
   const batches = outreach.data?.pages[0]?.rows ?? []
   const [undoing, setUndoing] = useState<Skip | null>(null)
-  const [error, setError] = useState('')
-  const undoingId = undoing?.id ?? null
-  useEffect(() => { if (undoingId) setError('') }, [undoingId])
 
   if (standing.isError) {
     return (
@@ -76,10 +75,9 @@ export const NewsletterRecordBlock = ({ recordId }: { recordId: string }) => {
                 })}
                 {reasonOf(skip)}
               </span>
-              <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setUndoing(skip)}
-                type="button">
+              <Button compact onClick={() => setUndoing(skip)}>
                 {t(skip.kind === 'bounced' ? 'record.undo.bounced' : 'record.undo.unsubscribed')}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -102,27 +100,37 @@ export const NewsletterRecordBlock = ({ recordId }: { recordId: string }) => {
           </ul>
         </div>
       ) : null}
-      <OutreachRecordBatches batches={batches} />
-      <ConfirmDialog
-        body={(
-          <div className="grid gap-3">
-            <p>{t(undoing?.kind === 'bounced' ? 'record.confirm.bouncedBody' : 'record.confirm.unsubscribedBody')}</p>
-            <FormError>{error}</FormError>
-          </div>
-        )}
+      {batches.length > 0 ? (
+        <div className="grid gap-2">
+          <p className="text-sm text-[color:var(--tx2)]">{tOutreach('doorways.recentBatches')}</p>
+          <ul className="grid gap-2">
+            {batches.slice(0, 5).map((batch) => (
+              <li className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" key={batch.id}>
+                <Link className="min-w-0 truncate text-[color:var(--lnk)] hover:underline" to={outreachBatchPath(batch.id)}>
+                  {batch.name}
+                </Link>
+                <span className="text-xs text-[color:var(--tx3)]">{tOutreach(`channels.${batch.channel}`)}</span>
+                <BatchStatusPill status={batch.status} />
+                {batch.sentAt ? <span className="text-xs text-[color:var(--tx3)]">{formatDay(batch.sentAt, locale)}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <PublicFormConfirmDialog
+        body={t(undoing?.kind === 'bounced' ? 'record.confirm.bouncedBody' : 'record.confirm.unsubscribedBody')}
         cancelLabel={t('actions.cancel')}
         confirmLabel={t(undoing?.kind === 'bounced' ? 'record.undo.bounced' : 'record.undo.unsubscribed')}
-        onCancel={() => setUndoing(null)}
-        onConfirm={() => {
-          if (!undoing) return
-          setError('')
-          remove.mutateAsync(undoing.id).then(() => setUndoing(null))
-            .catch((failure: unknown) => setError(refusal(failure, t('record.undoFailed'))))
-        }}
+        destructive={false}
+        errorFallback={t('record.undoFailed')}
+        formatError={refusal}
+        mutation={remove}
+        onClose={() => setUndoing(null)}
+        onSuccess={() => setUndoing(null)}
         open={undoing !== null}
-        pending={remove.isPending}
         title={t(undoing?.kind === 'bounced' ? 'record.confirm.bouncedTitle' : 'record.confirm.unsubscribedTitle',
           { email: undoing?.email ?? '' })}
+        variables={undoing?.id ?? null}
       />
     </Section>
   )

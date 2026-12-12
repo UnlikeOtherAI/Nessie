@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 
+import { Button } from '../../../primitives/Button'
+import { Notice } from '../../../primitives/Notice'
 import { CopyField } from '../../../shared/CopyField'
 import { Disclosure } from '../../../shared/Disclosure'
 import { Section } from '../../../shared/PageBody'
@@ -26,10 +29,9 @@ const CopyButton = ({ copiedLabel, label, primary = false, text }: {
     void navigator.clipboard?.writeText(text).then(() => setCopied(true), () => setCopied(false))
   }, [text])
   return (
-    <button className={`admin-button ${primary ? 'admin-button-primary' : 'admin-button-secondary'} admin-button-compact`}
-      onClick={copy} type="button">
+    <Button compact onClick={copy} variant={primary ? 'primary' : 'secondary'}>
       {copied ? copiedLabel : label}
-    </button>
+    </Button>
   )
 }
 
@@ -43,20 +45,25 @@ const CodeBlock = ({ label, text }: { label: string; text: string }) => (
 /**
  * The three ways a public form reaches people, each one copy: the snippet for
  * a website, the link for everywhere else, and the brief for a coding
- * assistant. Signup forms and contact forms share it; each passes its own
- * generated texts and words, a notice when the form is not taking anything,
- * and what happens after a submit.
+ * assistant. Signup forms and contact forms share it.
  */
-export const PublicFormEmbed = ({ after, brief, code, notice, pageUrl, words }: {
-  after: ReactNode
+export const PublicFormEmbed = ({ after, blocked, brief, code, flow, notice, pageUrl, words }: {
+  after?: ReactNode
+  blocked?: { linkLabel: string; message: string; to: string } | null
   brief: string
   code: string
-  notice: ReactNode
+  flow?: { help: string; steps: readonly string[]; title: string }
+  notice?: ReactNode
   pageUrl: string
   words: PublicFormEmbedWords
 }) => (
   <div className="grid gap-8">
-    {notice}
+    {notice ?? (blocked ? (
+      <Notice role="alert" tone="warning">
+        {blocked.message}{' '}
+        <Link className="underline" to={blocked.to}>{blocked.linkLabel}</Link>
+      </Notice>
+    ) : null)}
     <Section
       actions={<CopyButton copiedLabel={words.copied} label={words.code.copy} primary text={code} />}
       description={words.code.help}
@@ -82,6 +89,12 @@ export const PublicFormEmbed = ({ after, brief, code, notice, pageUrl, words }: 
         <CodeBlock label={words.assistant.title} text={brief} />
       </Disclosure>
     </Section>
-    {after}
+    {flow ? (
+      <Section description={flow.help} title={flow.title}>
+        <ol className="grid list-decimal gap-1 pl-5 text-sm text-[color:var(--tx2)]">
+          {flow.steps.map((step, index) => <li key={index}>{step}</li>)}
+        </ol>
+      </Section>
+    ) : after}
   </div>
 )

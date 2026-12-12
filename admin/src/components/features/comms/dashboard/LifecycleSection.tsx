@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import type { CommsTeam } from '../../../../facades/comms/teams'
+import { Button } from '../../../primitives/Button'
 import { QueryState } from '../../../shared/QueryState'
 import { formatShare } from './dashboard-format'
 
@@ -93,13 +94,7 @@ export const LifecycleSection = ({
             return (
               <Notice>
                 <span>{t('dashboard.lifecycle.unavailable', { provider: PROVIDER_NAMES[data.provider] })}</span>
-                <button
-                  className="admin-button admin-button-secondary admin-button-compact"
-                  onClick={() => void lifecycle.refetch()}
-                  type="button"
-                >
-                  {t('dashboard.lifecycle.retry')}
-                </button>
+                <Button compact onClick={() => void lifecycle.refetch()}>{t('dashboard.lifecycle.retry')}</Button>
               </Notice>
             )
           }

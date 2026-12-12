@@ -1,12 +1,21 @@
-import { Skeleton } from '../../components/primitives/Skeleton'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpoint } from '@nessie/schemas'
+import { accountPagePath } from '../../components/features/accounts/account-presentation'
 import { CHANNEL_STATE_TONE, channelState } from '../../components/features/comms/channel-state'
+import {
+  OUTREACH_TEMPLATES_PATH, whatsAppTemplateStanding,
+} from '../../components/features/comms/outreach-templates/template-model'
 import { isMetaProvider } from '../../facades/comms/provider-names'
+import { Button } from '../../components/primitives/Button'
 import { Notice } from '../../components/primitives/Notice'
 import { Pill } from '../../components/primitives/Pill'
+import { Skeleton } from '../../components/primitives/Skeleton'
+import { useAccounts } from '../../facades/accounts/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
+import { useOutreachTemplates } from '../../facades/comms-outreach-templates/hooks'
 import { useCommsEndpoints } from '../../facades/comms/hooks'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { ChannelActivationForm } from './ChannelActivationForm'
 import { ChannelAgentsSection } from './ChannelAgentsSection'
 import { ChannelDisconnectSection } from './ChannelDisconnectSection'
@@ -16,12 +25,52 @@ import { ChannelPeopleSection } from './ChannelPeopleSection'
 import { ChannelRepliesSection } from './ChannelRepliesSection'
 import { ChannelServicesSection } from '../../components/features/comms/services/ChannelServicesSection'
 import { useMetaConnectFlow } from '../../components/features/comms/useMetaConnectFlow'
-import { WhatsAppTemplatesLine } from '../../components/features/comms/outreach-templates/WhatsAppTemplatesLine'
-import { SharedMailReconnectNotice } from './SharedMailReconnectNotice'
 import { MailAiAppsDoorway } from '../../components/features/paired-agents/MailAiAppsDoorway'
 import { EditMailbox } from '../../components/features/mailbox-connections/EditMailbox'
 import { RenameChannel } from './RenameChannel'
 import { WhatsAppChannel } from './WhatsAppChannel'
+
+const WhatsAppTemplatesLine = () => {
+  const { t: tTemplates } = useTranslation('outreachTemplates')
+  const templates = useOutreachTemplates({ channel: 'whatsapp' })
+  if (!templates.data) return null
+  const { approved, waiting } = whatsAppTemplateStanding(templates.data)
+  return (
+    <p className="mt-3 text-sm text-[color:var(--tx2)]" data-testid="whatsapp-templates-line">
+      {approved === 0 && waiting === 0 ? tTemplates('channelLine.none')
+        : waiting === 0 ? tTemplates('channelLine.approved', { count: approved })
+          : tTemplates('channelLine.approvedAndWaiting', {
+            approved: tTemplates('channelLine.approved', { count: approved }), count: waiting,
+          })}
+      {' · '}
+      <Link className="text-[color:var(--lnk)] underline" to={OUTREACH_TEMPLATES_PATH}>{tTemplates('channelLine.open')}</Link>
+    </p>
+  )
+}
+
+const SharedMailReconnectNotice = ({ endpoint }: { endpoint: CommsEndpoint }) => {
+  const { t } = useTranslation('comms')
+  const navigate = useOpenRoute()
+  const lost = endpoint.status !== 'disconnected' && endpoint.connection?.status === 'needs_reauthorization'
+  const own = useAccounts('me', lost)
+  if (!lost) return null
+  const address = endpoint.address.toLowerCase()
+  const account = own.data?.accounts.find((row) => row.kind === 'comms' && row.service === 'google'
+    && row.label.toLowerCase() === address)
+  return (
+    <Notice className="my-3" role="status" tone="warning">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="min-w-0 flex-1">
+          {t('accounts.sharedMail.needsReconnecting')}
+          {account ? '' : ` ${t('accounts.sharedMail.askOwner')}`}
+        </span>
+        {account ? (
+          <Button compact onClick={() => void navigate(accountPagePath(account))}>{t('accounts.meta.reconnect')}</Button>
+        ) : null}
+      </div>
+    </Notice>
+  )
+}
 
 const EmailChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
   const { t } = useTranslation('comms')
@@ -83,14 +132,9 @@ const MetaChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
               {isAdmin ? '' : ` ${t('accounts.meta.askAdministrator')}`}
             </span>
             {isAdmin ? (
-              <button
-                className="admin-button admin-button-secondary admin-button-compact"
-                disabled={connect.busy}
-                onClick={() => void connect.begin()}
-                type="button"
-              >
+              <Button compact disabled={connect.busy} onClick={() => void connect.begin()}>
                 {connect.busy ? t('accounts.add.metaOpening') : t('accounts.meta.reconnect')}
-              </button>
+              </Button>
             ) : null}
           </div>
         </Notice>

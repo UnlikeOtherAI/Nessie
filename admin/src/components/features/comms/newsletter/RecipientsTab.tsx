@@ -1,7 +1,4 @@
-import { LoadMoreButton } from '../../../shared/LoadMoreButton'
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
 import {
   NEWSLETTER_RECIPIENT_FILTERS,
   type NewsletterCampaignCounts,
@@ -10,15 +7,15 @@ import {
 } from '@nessie/schemas'
 
 import { useNewsletterRecipients } from '../../../../facades/comms-newsletter/hooks'
+import { useDebouncedSearchParam } from '../../../../hooks/useUrlParams'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { TabBar } from '../../../primitives/TabBar'
 import { EmptyState } from '../../../shared/EmptyState'
 import { ListToolbar } from '../../../shared/ListToolbar'
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { QueryState } from '../../../shared/QueryState'
 import { recipientFilterCounts } from './newsletter-model'
 import { NewsletterRecipientsTable } from './RecipientsTable'
-
-const SEARCH_DELAY_MS = 300
 
 /**
  * A campaign's recipients, person by person. The server holds them: the
@@ -34,25 +31,7 @@ export const RecipientsTab = ({ campaignId, counts, onOpenRecord }: {
 }) => {
   const { t } = useTranslation('commsNewsletter')
   const [show, setShow] = useTabParam<NewsletterRecipientFilter>('show', NEWSLETTER_RECIPIENT_FILTERS, 'all')
-  const [params, setParams] = useSearchParams()
-  const query = params.get('q') ?? ''
-  const [draft, setDraft] = useState(query)
-  const [synced, setSynced] = useState(query)
-  if (synced !== query) {
-    setSynced(query)
-    setDraft(query)
-  }
-  useEffect(() => {
-    if (draft.trim() === query) return undefined
-    // Every search is a read of the server, so it waits for the typing to settle.
-    const timer = window.setTimeout(() => setParams((previous) => {
-      const next = new URLSearchParams(previous)
-      if (draft.trim()) next.set('q', draft.trim())
-      else next.delete('q')
-      return next
-    }, { replace: true }), SEARCH_DELAY_MS)
-    return () => window.clearTimeout(timer)
-  }, [draft, query, setParams])
+  const { committed: query, draft, setDraft } = useDebouncedSearchParam('q')
 
   const recipients = useNewsletterRecipients(campaignId, show, query)
   const rows = recipients.data?.pages.flatMap((page) => page.rows) ?? []

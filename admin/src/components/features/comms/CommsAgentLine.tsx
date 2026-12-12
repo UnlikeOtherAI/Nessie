@@ -1,13 +1,39 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { faRobot } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { CLIENTS_AGENT_REPLY_CAPS, type CommsAutomationState, type CommsConversationDetail } from '@nessie/schemas'
-import { useCommsMutation } from '../../../facades/comms/hooks'
-import { CommsMailDraftReview } from './CommsMailDraftReview'
+import { useResolveApproval } from '../../../facades/approvals/hooks'
+import { useCommsDraftApproval, useCommsMutation } from '../../../facades/comms/hooks'
+import { customerCommsKeys } from '../../../facades/comms/keys'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { Dialog } from '../../shared/Dialog'
+import { MailApprovalForm } from '../channels/MailApprovalForm'
 import { presentedCommsAgentMode } from './agent-mode-policy'
+
+const CommsMailDraftReview = ({ conversationId, onClose }: { conversationId: string; onClose: () => void }) => {
+  const { t: tChannels } = useTranslation('channels')
+  const client = useQueryClient()
+  const draft = useCommsDraftApproval(conversationId)
+  const resolve = useResolveApproval()
+  const decide = (resolution: 'approved' | 'rejected') => {
+    if (!draft.data) { if (resolution === 'rejected') onClose(); return }
+    resolve.mutate({ id: draft.data.approvalId, resolution }, { onSuccess: () => {
+      void client.invalidateQueries({ queryKey: customerCommsKeys.all })
+      onClose()
+    } })
+  }
+  return (
+    <Dialog open onClose={onClose} title={tChannels('child.emailToSend')} size="lg">
+      <MailApprovalForm draft={draft.data} loading={draft.isLoading} failed={draft.isError} showHeading={false}
+        pending={resolve.isPending} error={resolve.isError ? formErrorMessage(resolve.error, tChannels('child.approvalGate.resolveError')) : null}
+        onSend={() => decide('approved')} onCancel={() => decide('rejected')} />
+    </Dialog>
+  )
+}
 
 type Conversation = CommsConversationDetail['conversation']
 

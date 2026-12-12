@@ -2,23 +2,64 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpointListResponse } from '@nessie/schemas'
+import { Button } from '../../primitives/Button'
 import { CommsProviderMark } from '../../shared/CommsProviderMark'
 import { Dialog } from '../../shared/Dialog'
 import { useCommsMetaStatus } from '../../../facades/comms/meta'
 import { useEnrollCommsEndpoint } from '../../../facades/comms/management'
+import { useClientsSmsConnection, useClientsSmsNumbers } from '../../../facades/comms/clients-sms'
+import { claimError } from '../../../lib/claimed-errors'
 import { useMetaConnectFlow } from './useMetaConnectFlow'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useWhatsAppStatus } from '../../../facades/comms/whatsapp'
 import { WhatsAppConnectForm } from './WhatsAppConnectForm'
 import { useSmsStatus } from '../../../facades/sms/hooks'
 import { useAppleBusinessChannel } from '../../../facades/comms/apple-business'
-import { SmsConnectForm } from './SmsConnectForm'
 import { ChannelAudiencePicker, type ClientsChannelAudience } from './ChannelAudiencePicker'
 import { MailboxConnectionForm } from '../mailbox-connections/MailboxConnectionForm'
 import { connectedMailSettingsPath } from '../../../facades/mail/settings-path'
 import { useSessionTeam } from '../../../facades/projects/hooks'
 import { appDocumentPath } from '../../../lib/team-path'
 import { WebsiteChatCreateForm } from './website-chat/WebsiteChatCreateForm'
+
+const SmsConnectForm = ({ team, onBack, onConnected }: {
+  team: string; onBack: () => void; onConnected: (id: string) => void
+}) => {
+  const { t } = useTranslation('comms')
+  const { t: sms } = useTranslation('sms')
+  const [audience, setAudience] = useState<ClientsChannelAudience>('personal')
+  const [id, setId] = useState('')
+  const numbers = useClientsSmsNumbers(audience)
+  const connect = useClientsSmsConnection()
+  const options = numbers.data ?? []
+  const selected = options.find((row) => row.id === id) ?? (options.length === 1 ? options[0] : undefined)
+  return (
+    <ChannelAudiencePicker
+      disabled={!selected || numbers.isError || connect.isPending}
+      locked={connect.isPending}
+      onAudienceChange={(value) => { setAudience(value); setId(''); connect.reset() }}
+      onBack={onBack}
+      onContinue={(value) => {
+        if (selected && value === audience) {
+          connect.mutate({ audience, id: selected.id, revision: selected.revision },
+            { onError: claimError, onSuccess: (result) => onConnected(result.endpointId) })
+        }
+      }}
+      team={team}
+    >
+      {numbers.isSuccess && options.length === 0 ? <p>{sms('channel.adminOnly')}</p> : null}
+      {options.length > 0 ? (
+        <label className="grid gap-2">{sms('number')}
+          <select className="admin-input" onChange={(event) => setId(event.target.value)} value={selected?.id ?? ''}>
+            <option value="">{t('smsChannel.choose')}</option>
+            {options.map((row) => <option key={row.id} value={row.id}>{row.address}</option>)}
+          </select>
+        </label>
+      ) : null}
+      {(numbers.isError || connect.isError) ? <p role="alert">{t('smsChannel.unavailable')}</p> : null}
+    </ChannelAudiencePicker>
+  )
+}
 
 /**
  * One network in the catalogue: its mark, its name, what it brings into the
@@ -140,15 +181,10 @@ export const AddChannelDialog = ({
       <div className="grid gap-3 py-1 sm:grid-cols-2">
         <ChannelCard
           action={(
-            <button
-              aria-expanded={webOpen}
-              className="admin-button admin-button-primary admin-button-compact"
-              data-testid="add-channel-web"
-              onClick={() => setWebOpen((current) => !current)}
-              type="button"
-            >
+            <Button aria-expanded={webOpen} compact data-testid="add-channel-web"
+              onClick={() => setWebOpen((current) => !current)} variant="primary">
               {t('accounts.add.webAction')}
-            </button>
+            </Button>
           )}
           badge={teamOnly}
           body={t('accounts.add.webDescription')}
@@ -156,30 +192,27 @@ export const AddChannelDialog = ({
           testId="add-channel-web-card"
           title={t('accounts.add.web')}
         />
-         {apple.label && <ChannelCard marks={<CommsProviderMark provider="apple_business" size={20} />}
+        {apple.label && <ChannelCard marks={<CommsProviderMark provider="apple_business" size={20} />}
           badge={teamOnly} body={apple.label} testId="add-channel-apple-business" title={t('providers.apple_business')}
-          action={<button className="admin-button admin-button-secondary" type="button" disabled={apple.connect.isPending}
-            onClick={() => apple.connect.mutate()}>{t('accounts.add.connect')}</button>}
+          action={<Button disabled={apple.connect.isPending} onClick={() => apple.connect.mutate()}>
+            {t('accounts.add.connect')}
+          </Button>}
           note={apple.connect.isError ? t('accounts.enrollError') : undefined} />}
         <ChannelCard
           marks={<CommsProviderMark provider="whatsapp" size={20} />}
-          action={team && whatsAppStatus.data?.configured && <button className="admin-button admin-button-secondary admin-button-compact"
-            type="button" onClick={() => setWhatsAppOpen(true)}>{t('accounts.add.connect')}</button>}
+          action={team && whatsAppStatus.data?.configured && <Button compact onClick={() => setWhatsAppOpen(true)}>
+            {t('accounts.add.connect')}
+          </Button>}
           note={whatsAppStatus.data?.configured ? t('whatsappSetup.description') : t('accounts.add.whatsappUnavailable')}
           testId="add-channel-whatsapp"
           title={t('accounts.add.whatsapp')}
         />
         <ChannelCard
           action={metaUnavailable || !canManageNumbers ? undefined : (
-            <button
-              className="admin-button admin-button-primary admin-button-compact"
-              data-testid="add-channel-meta"
-              disabled={connect.busy}
-              onClick={() => void connect.begin()}
-              type="button"
-            >
+            <Button compact data-testid="add-channel-meta" disabled={connect.busy}
+              onClick={() => void connect.begin()} variant="primary">
               {connect.busy ? t('accounts.add.metaOpening') : t('accounts.add.connect')}
-            </button>
+            </Button>
           )}
           badge={teamOnly}
           body={t('accounts.add.metaDescription')}
@@ -191,8 +224,8 @@ export const AddChannelDialog = ({
           title={t('accounts.add.meta')}
         />
         <ChannelCard
-          action={<button className="admin-button admin-button-secondary admin-button-compact" data-testid="add-channel-mailbox"
-            disabled={!team} onClick={() => setEmailStep('audience')} type="button">{t('accounts.add.mailboxConnect')}</button>}
+          action={<Button compact data-testid="add-channel-mailbox" disabled={!team}
+            onClick={() => setEmailStep('audience')}>{t('accounts.add.mailboxConnect')}</Button>}
           body={t('accounts.add.mailboxDescription')}
           marks={<CommsProviderMark provider="email" size={20} />}
           testId="add-channel-email"
@@ -200,8 +233,9 @@ export const AddChannelDialog = ({
         />
         <ChannelCard
           action={team && smsStatus.data?.configured ? (
-            <button className="admin-button admin-button-secondary admin-button-compact" data-testid="add-channel-sms"
-              type="button" onClick={() => setSmsOpen(true)}>{t('accounts.add.connect')}</button>
+            <Button compact data-testid="add-channel-sms" onClick={() => setSmsOpen(true)}>
+              {t('accounts.add.connect')}
+            </Button>
           ) : undefined}
           body={t('accounts.add.smsDescription')}
           marks={<CommsProviderMark provider="sms" size={20} />}
@@ -233,11 +267,8 @@ export const AddChannelDialog = ({
             ? connectionsT('emailAddresses.wizard.restrictedClientsLead', { address: selected.address })
             : t('accounts.enrollConsequence')}</p>
           <div className="flex flex-wrap justify-end gap-2 pt-1">
-            <button className="admin-button admin-button-secondary" onClick={() => setEmailStep('team')}
-              type="button">{t('accounts.add.mailboxConnect')}</button>
-            <button className="admin-button admin-button-primary" disabled={!selected || enroll.isPending} type="submit">
-              {t('accounts.enroll')}
-            </button>
+            <Button onClick={() => setEmailStep('team')}>{t('accounts.add.mailboxConnect')}</Button>
+            <Button disabled={!selected || enroll.isPending} type="submit" variant="primary">{t('accounts.enroll')}</Button>
           </div>
           {enroll.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">{t('accounts.enrollError')}</p> : null}
         </form>

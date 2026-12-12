@@ -8,11 +8,18 @@ import {
   type OutreachChannel,
 } from '@nessie/schemas'
 
+import { useCommsEndpoints } from '../../../../facades/comms/hooks'
 import { Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { EmailComposer } from '../../../shared/email-composer/EmailComposer'
-import { CommsEndpointSignature } from '../CommsEndpointSignature'
+import { ComposerSignature } from '../../email-signatures/ComposerSignature'
 import { FIELD_EXAMPLE } from './outreach-model'
+
+const CommsEndpointSignature = ({ address, endpointId }: { address: string; endpointId: string }) => {
+  const endpoints = useCommsEndpoints()
+  const mailbox = endpoints.data?.endpoints.find((endpoint) => endpoint.id === endpointId)?.mailboxConnectionId
+  return <ComposerSignature accountId={mailbox ? `mailbox:${mailbox}` : null} address={address} />
+}
 
 /** What a batch says: one of the team's templates, or its own words (with a subject when it is an email). */
 export type MessageValue = { body: string; subject: string; templateId: string | null }

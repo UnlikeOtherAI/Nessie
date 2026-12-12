@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dialog } from '../../shared/Dialog'
+import { FormDialog } from '../../shared/FormDialog'
 import { KnowledgeDocumentPicker } from '../knowledge/KnowledgeDocumentPicker'
 
 export type AttachedNessieDocument = {
@@ -25,35 +25,25 @@ export const AttachFromDocumentsDialog = ({
   const [selectedDoc, setSelectedDoc] = useState<AttachedNessieDocument | null>(null)
 
   useEffect(() => {
-    if (!open) return
-    setSelectedDoc(null)
+    if (open) setSelectedDoc(null)
   }, [open])
 
   const duplicate = selectedDoc ? existingDocumentIds.has(selectedDoc.id) : false
 
   return (
-    <Dialog
-      footer={(
-        <>
-          <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-            {t('compose.cancel')}
-          </button>
-          <button
-            className="admin-button admin-button-primary"
-            disabled={!selectedDoc || duplicate}
-            onClick={() => {
-              if (!selectedDoc || duplicate) return
-              onAttach(selectedDoc)
-              onClose()
-            }}
-            type="button"
-          >
-            {t('compose.attachDocumentButton')}
-          </button>
-        </>
-      )}
+    <FormDialog
+      cancelLabel={t('compose.cancel')}
+      largeClose={false}
       onClose={onClose}
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (!selectedDoc || duplicate) return
+        onAttach(selectedDoc)
+        onClose()
+      }}
       open={open}
+      submitDisabled={!selectedDoc || duplicate}
+      submitLabel={t('compose.attachDocumentButton')}
       title={t('compose.attachFromDocuments')}
     >
       <div className="grid gap-3">
@@ -62,15 +52,11 @@ export const AttachFromDocumentsDialog = ({
           mode="file"
           onSelect={(selection) => {
             setSpaceId(selection.spaceId)
-            if (selection.page) {
-              setSelectedDoc({
-                id: selection.page.id,
-                spaceId: selection.spaceId,
-                title: selection.page.title || t('compose.untitledDocument'),
-              })
-            } else {
-              setSelectedDoc(null)
-            }
+            setSelectedDoc(selection.page ? {
+              id: selection.page.id,
+              spaceId: selection.spaceId,
+              title: selection.page.title || t('compose.untitledDocument'),
+            } : null)
           }}
           selectedId={selectedDoc?.id}
           selectedSpaceId={spaceId || undefined}
@@ -80,6 +66,6 @@ export const AttachFromDocumentsDialog = ({
           <p className="text-xs text-[color:var(--tx3)]">{t('compose.documentAlreadyAttached')}</p>
         ) : null}
       </div>
-    </Dialog>
+    </FormDialog>
   )
 }

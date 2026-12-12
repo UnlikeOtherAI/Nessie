@@ -1,19 +1,38 @@
 import type { ReactNode } from 'react'
+import { Lock, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { OUTBOX_LIMITS } from '@nessie/schemas'
 
+import { Button } from '../../../primitives/Button'
 import { Switch } from '../../../primitives/Switch'
 import { Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { EmailComposer, type EmailComposerMedia } from '../../../shared/email-composer/EmailComposer'
 import type { EmailMediaReview } from '../../../shared/email-composer/use-email-media-check'
 import { SectionLabel } from '../../../primitives/SectionLabel'
+import { useSessionTeam } from '../../../../facades/projects/hooks'
 import {
   messageEdited, outboxAddressFields, outboxRecipientPerson, outboxSelectedSender, SMS_SEGMENT,
   type OutboxEmailSender, type OutboxItem, type OutboxMessage,
 } from '../../../../facades/comms/outbox-model'
-import { OutboxFromAudiencePill, useOutboxFromAudience } from './OutboxFromAudience'
+
+const useOutboxFromAudience = (item: OutboxItem, senderId: string): string | undefined => {
+  const { t: tComms } = useTranslation('comms')
+  const team = useSessionTeam()
+  if (!item.fromAudience || senderId !== item.endpointId) return undefined
+  return item.fromAudience === 'personal' ? tComms('audience.onlyYou') : tComms('audience.sharedWithTeam', { team: team?.name ?? '' })
+}
+
+const OutboxFromAudiencePill = ({ audience, label }: { audience: OutboxItem['fromAudience']; label: string }) => {
+  const Icon = audience === 'personal' ? Lock : Users
+  return (
+    <span className="comms-audience-pill shrink-0" data-testid="outbox-from-audience">
+      <Icon aria-hidden className="h-3 w-3" strokeWidth={2} />
+      {label}
+    </span>
+  )
+}
 
 /**
  * The message itself, as it will leave. An email is the shared email composer
@@ -48,14 +67,9 @@ export const OutboxMessageEditor = ({
         {edited ? (
           <>
             <span className="text-xs text-[color:var(--tx3)]">{t('message.edited')}</span>
-            <button
-              className="admin-button admin-button-secondary admin-button-compact"
-              disabled={disabled}
-              onClick={() => onChange({ ...item.message, ...item.agentMessage })}
-              type="button"
-            >
+            <Button compact disabled={disabled} onClick={() => onChange({ ...item.message, ...item.agentMessage })}>
               {t('message.restore')}
-            </button>
+            </Button>
           </>
         ) : null}
         {email && item.status === 'to_review' ? (
