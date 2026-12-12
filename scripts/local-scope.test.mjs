@@ -363,6 +363,7 @@ test('worker unit-* edits run DB-free without DATABASE_URL, while db-* edits req
   );
   assert.deepEqual(mixedWorkerApiPlan.affectedWorkerUnitComponents, ['unit-tools']);
   assert.deepEqual(mixedWorkerApiPlan.affectedWorkerDbComponents, [
+    'db-orchestration',
     'db-comms',
     'db-knowledge',
     'db-boards',
@@ -370,10 +371,17 @@ test('worker unit-* edits run DB-free without DATABASE_URL, while db-* edits req
   ]);
   assert.deepEqual(mixedWorkerApiPlan.affectedApiComponents, API_COMPONENT_IDS);
   assert.deepEqual(
-    mixedWorkerApiPlan.phase2.steps.slice(0, 5).map((s) => s.id),
-    ['worker:unit-tools', 'worker:db-comms', 'worker:db-knowledge', 'worker:db-boards', 'worker:db-workflows'],
+    mixedWorkerApiPlan.phase2.steps.slice(0, 6).map((s) => s.id),
+    [
+      'worker:unit-tools',
+      'worker:db-orchestration',
+      'worker:db-comms',
+      'worker:db-knowledge',
+      'worker:db-boards',
+      'worker:db-workflows',
+    ],
   );
-  assert.equal(mixedWorkerApiPlan.phase2.steps[5].kind, 'api-component');
+  assert.equal(mixedWorkerApiPlan.phase2.steps[6].kind, 'api-component');
 });
 
 test('fixture-bearing docs/** paths trigger worker and API components, and script aliases resolve runners', () => {

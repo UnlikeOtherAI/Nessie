@@ -105,7 +105,8 @@ test('evaluate refuses an incomplete plan before creating output or connecting t
       '--fixture=NF-01', '--arm=B0,B5', '--repeats=2', `--plan=${planPath}`, `--output=${output}`], {
       // A cold source checkout can spend more than 15 seconds loading the schemas on Windows.
       cwd: worker, encoding: 'utf8', timeout: 60_000,
-      env: { ...process.env, DATABASE_URL: 'postgresql://localhost:1/learning-plan-control' },
+      env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot,
+        TEMP: process.env.TEMP, TMP: process.env.TMP, TMPDIR: process.env.TMPDIR },
     })
     assert.ifError(result.error)
     assert.notEqual(result.status, 0)

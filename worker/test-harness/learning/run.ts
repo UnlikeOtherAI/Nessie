@@ -53,7 +53,6 @@ const inside = relative(repoRoot, output)
 if (!inside.startsWith('..') && !isAbsolute(inside)) fail(`--output must be outside the checkout (${repoRoot})`)
 if (existsSync(join(output, 'results.jsonl'))) fail('This output already contains results; choose a new directory.')
 if (values.phase === 'all' && existsSync(join(output, 'plan.json'))) fail('This output already contains a plan; choose a new directory.')
-if (!process.env['DATABASE_URL']) fail('DATABASE_URL must name a dedicated, migrated database')
 const mode = values.mode === 'live' ? 'live' : values.mode === 'mock' ? 'mock' : fail(`unknown --mode ${values.mode}`)
 const phase = values.phase
 if (phase !== 'all' && phase !== 'prepare' && phase !== 'evaluate') fail(`unknown --phase ${phase}`)
@@ -97,7 +96,6 @@ const runLive = (): void => {
 }
 
 const main = async (): Promise<void> => {
-  if (mode === 'live' && phase === 'all') return runLive()
   const { parseArms } = await import('./arms.js')
   const { fixtureById } = await import('./fixtures/index.js')
   const { confirmationFixture } = await import('./confirmation.js')
@@ -127,6 +125,8 @@ const main = async (): Promise<void> => {
     fail('--observe-expert-procedure requires a live evaluation with a B5 assignment.')
   }
   const plan = phase === 'evaluate' ? readPreparedPlan(JSON.parse(readFileSync(planPath!, 'utf8')), assignments) : null
+  if (!process.env['DATABASE_URL']) fail('DATABASE_URL must name a dedicated, migrated database')
+  if (mode === 'live' && phase === 'all') return runLive()
   const reader = resolveLearningReader({ mode, variant, model: values.model, effort: values.effort }, plan?.plan)
   const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim()
   if (plan?.plan?.feedbackWriterRevision) {
