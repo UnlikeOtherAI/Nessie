@@ -21,7 +21,11 @@ import { canReadSpace, readCanonicalAgentCore, writeCanonicalAgentCore } from '@
 import { attributionFromActorContext } from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { canAccessAttachment, isRelinkableAttachment } from '../services/attachments.js'
+import {
+  canAccessAttachment,
+  createKnowledgeAccess,
+  isRelinkableAttachment,
+} from '../sections/knowledge/public.js'
 import {
   cloneAgentRecord,
   createAgentRecord,
@@ -70,7 +74,6 @@ import { AgentModelTeamQuerySchema, resolveAgentModelTeam } from './agent-model-
 import { registerAgentDeleteRoutes } from './agent-delete.js'
 import { registerAgentDocumentRoutes } from './agent-documents.js'
 import { registerAgentSpecialistRoutes } from './agent-specialists.js'
-import { createKnowledgeAccess } from './knowledge-base-access.js'
 import { migrateLegacyAgentCoreDocuments } from '../services/agent-core-documents.js'
 import {
   listLocalInferenceModelOptions,

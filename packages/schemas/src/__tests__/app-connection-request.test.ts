@@ -47,7 +47,7 @@ test('app setup presenter never carries account, instance or authorization field
       capabilityCount: 67,
       catalogEntryId: id,
       displayName: 'Linear',
-      iconUrl: '/api/attachments/linear-icon',
+      iconUrl: '/api/v1/knowledge/attachments/linear-icon',
       shortDescription: 'Project planning and issue tracking.',
       trustLevel: 'verified',
     }],

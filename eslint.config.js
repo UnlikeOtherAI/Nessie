@@ -678,8 +678,6 @@ export default [
       'admin/src/components/features/mailbox-connections/MailboxConnectionForm.tsx', // 541
       'api/src/routes/agents.ts', // 878
       'api/src/routes/dashboards.ts', // 592
-      'api/src/routes/knowledge-base-files.ts', // 571
-      'api/src/routes/knowledge-base.ts', // 674
       'api/src/services/execution-environments.ts', // 526
       'cli/src/local.ts', // 770
       'executor/src/index.ts', // 515

@@ -255,9 +255,9 @@ runDatabaseTest('a sync walks both lanes, stores the image and tells the ticket 
     const asset = await prisma.taskExternalAsset.findFirstOrThrow({ where: { sourceId: seeded.sourceId } })
     assert.equal(asset.status, 'stored')
     assert.equal(seen.stores, 1)
-    assert.equal(task.detail, `Broken: ![shot](/api/attachments/${asset.attachmentId})`)
+    assert.equal(task.detail, `Broken: ![shot](/api/v1/knowledge/attachments/${asset.attachmentId})`)
     const stored = await prisma.taskComment.findFirstOrThrow({ where: { sourceId: seeded.sourceId } })
-    assert.equal(stored.body, `Repro ![](/api/attachments/${asset.attachmentId})`)
+    assert.equal(stored.body, `Repro ![](/api/v1/knowledge/attachments/${asset.attachmentId})`)
 
     const labels = await prisma.taskLabel.findMany({
       where: { projectId: seeded.projectId },

@@ -133,7 +133,7 @@ export const useKnowledgeSpaces = (
   return usePagedList<KnowledgeSpaceRecord>({
     enabled,
     queryKey: knowledgeKeys.scopedSpaces(projectId),
-    path: '/api/knowledge-base/spaces',
+    path: '/api/v1/knowledge/spaces',
     params: { includePersonal: includePersonal ? 'true' : undefined, projectId },
   })
 }
@@ -143,14 +143,14 @@ export const fetchKnowledgeSpace = (
   apiClient: ApiClient,
   spaceId: string,
 ): Promise<KnowledgeSpaceRecord> =>
-  apiClient.get(`/api/knowledge-base/spaces/${spaceId}`)
+  apiClient.get(`/api/v1/knowledge/spaces/${spaceId}`)
 
 /** Shared with `navigation/prewarm.ts`; see `fetchThreadMessages` for why. */
 export const fetchKnowledgeSpacePages = (
   apiClient: ApiClient,
   spaceId: string,
 ): Promise<KnowledgePageRecord[]> =>
-  apiClient.get(`/api/knowledge-base/spaces/${spaceId}/pages`)
+  apiClient.get(`/api/v1/knowledge/spaces/${spaceId}/pages`)
 
 export const useKnowledgeSpace = (spaceId?: string) => {
   const apiClient = useApiClient()
@@ -180,7 +180,7 @@ export const useKnowledgePage = (pageId?: string) => {
   return useQuery<KnowledgePageRecord>({
     placeholderData: keepPreviousData,
     queryKey: knowledgeKeys.page(pageId),
-    queryFn: () => apiClient.get(`/api/knowledge-base/pages/${pageId}`),
+    queryFn: () => apiClient.get(`/api/v1/knowledge/pages/${pageId}`),
     enabled: Boolean(pageId),
   })
 }
@@ -199,7 +199,7 @@ export const useKnowledgePageLookup = () => {
     mutationFn: (pageId: string) =>
       queryClient.fetchQuery({
         queryKey: knowledgeKeys.page(pageId),
-        queryFn: () => apiClient.get<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}`),
+        queryFn: () => apiClient.get<KnowledgePageRecord>(`/api/v1/knowledge/pages/${pageId}`),
       }),
   })
 }
@@ -210,7 +210,7 @@ export const useKnowledgeVersions = (pageId?: string) => {
   return useQuery<KnowledgeVersionRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: knowledgeKeys.versions(pageId),
-    queryFn: () => apiClient.get(`/api/knowledge-base/pages/${pageId}/versions`),
+    queryFn: () => apiClient.get(`/api/v1/knowledge/pages/${pageId}/versions`),
     enabled: Boolean(pageId),
   })
 }
@@ -225,7 +225,7 @@ export const useEnsureMyDocsSpace = (enabled = true) => {
 
   return useQuery<EnsureMyDocsResponse>({
     queryKey: knowledgeKeys.myDocs,
-    queryFn: () => apiClient.post('/api/knowledge-base/my-docs', {}),
+    queryFn: () => apiClient.post('/api/v1/knowledge/my-docs', {}),
     staleTime: Infinity,
     enabled,
   })
@@ -237,7 +237,7 @@ export const useCreateKnowledgeSpace = () => {
 
   return useMutation({
     mutationFn: (input: CreateSpaceInput) =>
-      apiClient.post<KnowledgeSpaceRecord>('/api/knowledge-base/spaces', input),
+      apiClient.post<KnowledgeSpaceRecord>('/api/v1/knowledge/spaces', input),
     onSuccess: () => invalidateKnowledge(queryClient),
   })
 }
@@ -249,7 +249,7 @@ export const useUpdateKnowledgeSpace = () => {
   return useMutation({
     mutationFn: (input: UpdateSpaceInput) => {
       const { spaceId, ...body } = input
-      return apiClient.patch<KnowledgeSpaceRecord>(`/api/knowledge-base/spaces/${spaceId}`, body)
+      return apiClient.patch<KnowledgeSpaceRecord>(`/api/v1/knowledge/spaces/${spaceId}`, body)
     },
     onSuccess: (space) => invalidateKnowledge(queryClient, { spaceId: space.id }),
   })
@@ -261,7 +261,7 @@ export const useCreateKnowledgePage = (spaceId?: string) => {
 
   return useMutation({
     mutationFn: (input: SavePageInput) =>
-      apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/spaces/${spaceId}/pages`, input),
+      apiClient.post<KnowledgePageRecord>(`/api/v1/knowledge/spaces/${spaceId}/pages`, input),
     onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId }),
   })
 }
@@ -273,7 +273,7 @@ export const useUpdateKnowledgePage = () => {
   return useMutation({
     mutationFn: (input: SavePageInput & { pageId: string }) => {
       const { pageId, ...body } = input
-      return apiClient.patch<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}`, body)
+      return apiClient.patch<KnowledgePageRecord>(`/api/v1/knowledge/pages/${pageId}`, body)
     },
     onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId: page.spaceId }),
   })
@@ -285,7 +285,7 @@ export const usePublishKnowledgePage = () => {
 
   return useMutation({
     mutationFn: (input: { pageId: string }) =>
-      apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/pages/${input.pageId}/publish`, {}),
+      apiClient.post<KnowledgePageRecord>(`/api/v1/knowledge/pages/${input.pageId}/publish`, {}),
     onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId: page.spaceId }),
   })
 }
@@ -296,7 +296,7 @@ export const useArchiveKnowledgePage = () => {
 
   return useMutation({
     mutationFn: (input: { pageId: string }) =>
-      apiClient.delete<KnowledgePageRecord>(`/api/knowledge-base/pages/${input.pageId}`),
+      apiClient.delete<KnowledgePageRecord>(`/api/v1/knowledge/pages/${input.pageId}`),
     onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId: page.spaceId }),
   })
 }
@@ -308,7 +308,7 @@ export const useRestoreKnowledgeVersion = () => {
   return useMutation({
     mutationFn: (input: { pageId: string; versionId: string; changeComment?: string }) =>
       apiClient.post<KnowledgePageRecord>(
-        `/api/knowledge-base/pages/${input.pageId}/versions/${input.versionId}/restore`,
+        `/api/v1/knowledge/pages/${input.pageId}/versions/${input.versionId}/restore`,
         { changeComment: input.changeComment },
       ),
     onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId: page.spaceId }),

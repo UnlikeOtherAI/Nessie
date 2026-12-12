@@ -391,7 +391,7 @@ export const runSheetExportTool = async (
       filename: file.filename,
       mime: file.mime,
       bytes: file.bytes.byteLength,
-      downloadUrl: `/api/attachments/${stored.attachment.id}`,
+      downloadUrl: `/api/v1/knowledge/attachments/${stored.attachment.id}`,
     }),
     toolName: 'sheet_export',
   }

@@ -5,7 +5,7 @@ import type { KnowledgePageKind } from './hooks'
 
 /**
  * A row of "what was last written down in this project" — the flattened
- * projection `GET /api/knowledge-base/recent-pages` returns across every space
+ * projection `GET /api/v1/knowledge/recent-pages` returns across every space
  * of the project the caller can read. Deliberately not a `KnowledgePageRecord`:
  * no body, no version envelopes, no summary.
  */
@@ -27,7 +27,7 @@ export const useProjectRecentPages = (projectId?: string, limit = 5) => {
     queryKey: knowledgeKeys.recentPages(projectId, limit),
     queryFn: () =>
       apiClient.get(
-        `/api/knowledge-base/recent-pages?projectId=${encodeURIComponent(projectId ?? '')}`
+        `/api/v1/knowledge/recent-pages?projectId=${encodeURIComponent(projectId ?? '')}`
         + `&limit=${limit}`,
       ),
     enabled: Boolean(projectId),

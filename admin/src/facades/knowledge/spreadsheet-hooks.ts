@@ -18,7 +18,7 @@ import { uploadFileWithProgress, type UploadProgress } from '../../lib/upload-xh
 // harness can answer them from a fixture and the real routes drop in without
 // touching a component.
 
-const base = '/api/knowledge-base'
+const base = '/api/v1/knowledge'
 
 export type SpreadsheetImportWarning = { detail: string; kind: string }
 

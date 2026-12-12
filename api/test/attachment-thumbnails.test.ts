@@ -38,7 +38,7 @@ runDatabaseTest('attachment bytes are immutably cacheable and revalidate to 304'
     async ({ app, fileService, seed }) => {
       const { attachment } = await storeFile(fileService, seed, seed.senderId)
 
-      const first = await app.inject({ method: 'GET', url: `/api/attachments/${attachment.id}` })
+      const first = await app.inject({ method: 'GET', url: `/api/v1/knowledge/attachments/${attachment.id}` })
       assert.equal(first.statusCode, 200)
       assert.equal(first.headers['cache-control'], 'private, max-age=31536000, immutable')
       const etag = first.headers.etag as string
@@ -48,7 +48,7 @@ runDatabaseTest('attachment bytes are immutably cacheable and revalidate to 304'
       // The browser's revalidation: no bytes come back.
       const revalidated = await app.inject({
         method: 'GET',
-        url: `/api/attachments/${attachment.id}`,
+        url: `/api/v1/knowledge/attachments/${attachment.id}`,
         headers: { 'if-none-match': etag },
       })
       assert.equal(revalidated.statusCode, 304)
@@ -56,14 +56,14 @@ runDatabaseTest('attachment bytes are immutably cacheable and revalidate to 304'
       // A wildcard matches any current representation (RFC 9110).
       const wildcard = await app.inject({
         method: 'GET',
-        url: `/api/attachments/${attachment.id}`,
+        url: `/api/v1/knowledge/attachments/${attachment.id}`,
         headers: { 'if-none-match': '*' },
       })
       assert.equal(wildcard.statusCode, 304)
       // A stale validator must still transfer.
       const stale = await app.inject({
         method: 'GET',
-        url: `/api/attachments/${attachment.id}`,
+        url: `/api/v1/knowledge/attachments/${attachment.id}`,
         headers: { 'if-none-match': '"something-else"' },
       })
       assert.equal(stale.statusCode, 200)
@@ -80,7 +80,7 @@ runDatabaseTest('the thumbnail endpoint serves the preview and 404s when absent'
 
       const response = await app.inject({
         method: 'GET',
-        url: `/api/attachments/${image.attachment.id}/thumbnail`,
+        url: `/api/v1/knowledge/attachments/${image.attachment.id}/thumbnail`,
       })
       assert.equal(response.statusCode, 200)
       assert.equal(response.headers['content-type'], 'image/webp')
@@ -94,7 +94,7 @@ runDatabaseTest('the thumbnail endpoint serves the preview and 404s when absent'
       // revalidate into each other.
       const original = await app.inject({
         method: 'GET',
-        url: `/api/attachments/${image.attachment.id}`,
+        url: `/api/v1/knowledge/attachments/${image.attachment.id}`,
       })
       assert.notEqual(response.headers.etag, original.headers.etag)
 
@@ -112,7 +112,7 @@ runDatabaseTest('the thumbnail endpoint serves the preview and 404s when absent'
       const text = await storeFile(fileService, seed, seed.senderId)
       const missing = await app.inject({
         method: 'GET',
-        url: `/api/attachments/${text.attachment.id}/thumbnail`,
+        url: `/api/v1/knowledge/attachments/${text.attachment.id}/thumbnail`,
       })
       assert.equal(missing.statusCode, 404)
     },
@@ -128,7 +128,7 @@ runDatabaseTest('deleting an attachment frees the thumbnail and both usage event
 
       const response = await app.inject({
         method: 'DELETE',
-        url: `/api/attachments/${attachment.id}`,
+        url: `/api/v1/knowledge/attachments/${attachment.id}`,
       })
       assert.equal(response.statusCode, 204)
 
@@ -207,11 +207,11 @@ runDatabaseTest('the thumbnail endpoint refuses a knowledge-base blob', async ()
 
       const thumbnail = await app.inject({
         method: 'GET',
-        url: `/api/attachments/${attachment.id}/thumbnail`,
+        url: `/api/v1/knowledge/attachments/${attachment.id}/thumbnail`,
       })
       const original = await app.inject({
         method: 'GET',
-        url: `/api/attachments/${attachment.id}`,
+        url: `/api/v1/knowledge/attachments/${attachment.id}`,
       })
       assert.equal(thumbnail.statusCode, 404)
       assert.equal(original.statusCode, 404)

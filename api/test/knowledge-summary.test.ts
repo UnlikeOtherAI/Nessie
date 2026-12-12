@@ -12,8 +12,8 @@ import {
   MAX_SUMMARY_CHUNKS,
   synthesizeSummary,
   validateModelOutput,
-} from '../src/services/knowledge-summary.js'
-import { registerKnowledgeSummaryRoutes } from '../src/routes/knowledge-summary.js'
+} from '../src/sections/knowledge/services/knowledge-summary.js'
+import { registerKnowledgeSummaryRoutes } from '../src/sections/knowledge/routes/knowledge-summary.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -174,7 +174,7 @@ test('synthesizeSummary returns null when both attempts fail', async () => {
   assert.equal(result, null)
 })
 
-// ─── route: POST /api/knowledge-base/search-summary ─────────────────────────
+// ─── route: POST /api/v1/knowledge/search-summary ─────────────────────────
 
 const makeProvider = (overrides: Partial<KnowledgeProvider> = {}): KnowledgeProvider =>
   ({
@@ -232,12 +232,14 @@ const makeApp = (
     knowledgeSpaceMember: { findMany: async () => [] },
   } as unknown as PrismaClient
   const app = Fastify({ logger: false })
-  registerKnowledgeSummaryRoutes(app, {
-    prisma,
-    knowledgeProvider: makeProvider(providerOverrides),
-    requireActorContext: () => actorContext,
-    sharedModelClient,
-  } as unknown as Parameters<typeof registerKnowledgeSummaryRoutes>[1])
+  void app.register(async (scoped) => {
+    registerKnowledgeSummaryRoutes(scoped, {
+      prisma,
+      knowledgeProvider: makeProvider(providerOverrides),
+      requireActorContext: () => actorContext,
+      sharedModelClient,
+    } as unknown as Parameters<typeof registerKnowledgeSummaryRoutes>[1])
+  }, { prefix: '/api/v1/knowledge' })
   return { app }
 }
 
@@ -254,7 +256,7 @@ test('search-summary short-circuits on no hits without calling the model', async
 
   const response = await app.inject({
     method: 'POST',
-    url: '/api/knowledge-base/search-summary',
+    url: '/api/v1/knowledge/search-summary',
     payload: { query: 'anything' },
   })
 
@@ -276,7 +278,7 @@ test('search-summary returns 503 MODEL_UNAVAILABLE when there is no shared model
 
   const response = await app.inject({
     method: 'POST',
-    url: '/api/knowledge-base/search-summary',
+    url: '/api/v1/knowledge/search-summary',
     payload: { query: 'anything' },
   })
 

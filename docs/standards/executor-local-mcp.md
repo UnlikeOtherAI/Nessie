@@ -262,7 +262,7 @@ executor-command arm's own run-level question (`canReadRunExecutorImages`),
 asked once per run. A reader who may see the call but not its image (the
 run's trigger carries a basis they cannot read) sees the call with no
 thumbnail rather than one that answers 404. The bytes come from the ordinary
-routes — `/api/attachments/:id/thumbnail` where the ref has a thumbnail, else
+routes — `/api/v1/knowledge/attachments/:id/thumbnail` where the ref has a thumbnail, else
 the original — and a press opens the original in the shared attachment
 viewer; over the dialog that viewer is the sanctioned `blocking` nesting, so
 Back and Escape close it before the dialog

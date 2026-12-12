@@ -3,7 +3,7 @@ import { isExtractableUpload, KnowledgeInferenceOriginError } from '@nessie/know
 import { KNOWLEDGE_EXTRACT_TOPIC } from '@nessie/schemas'
 
 import { enqueueQueueJob } from '@nessie/db'
-import { emitAuditEvent } from '../services/audit.js'
+import { emitAuditEvent } from '../../../platform/audit.js'
 import {
   getKnowledgeInferenceActorContext,
   requireApiKnowledgeInferenceOrigin,

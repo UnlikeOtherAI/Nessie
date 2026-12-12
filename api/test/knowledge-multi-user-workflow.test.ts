@@ -6,7 +6,7 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
+import { registerKnowledgeBaseRoutes } from '../src/sections/knowledge/routes/knowledge-base.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -118,14 +118,16 @@ dbTest('documents persist multi-user project permissions, moves, updates, and ex
     ['carol', contextFor(seeded, seeded.carolId, 'member', seeded.betaProjectId)],
   ])
   const app = Fastify({ logger: false })
-  registerKnowledgeBaseRoutes(app, {
-    prisma: seeded.prisma,
-    knowledgeProvider: createNativeKnowledgeProvider(seeded.prisma),
-    requireActorContext: (request) => {
-      const actor = request.headers['x-knowledge-workflow-actor']
-      return typeof actor === 'string' ? actors.get(actor) : undefined
-    },
-  } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
+  await app.register(async (scoped) => {
+    registerKnowledgeBaseRoutes(scoped, {
+      prisma: seeded.prisma,
+      knowledgeProvider: createNativeKnowledgeProvider(seeded.prisma),
+      requireActorContext: (request) => {
+        const actor = request.headers['x-knowledge-workflow-actor']
+        return typeof actor === 'string' ? actors.get(actor) : undefined
+      },
+    } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
+  }, { prefix: '/api/v1/knowledge' })
 
   const requestAs = (
     actor: 'owner' | 'bob' | 'carol',
@@ -138,7 +140,7 @@ dbTest('documents persist multi-user project permissions, moves, updates, and ex
   try {
     const createSpace = await requestAs('owner', {
       method: 'POST',
-      url: '/api/knowledge-base/spaces',
+      url: '/api/v1/knowledge/spaces',
       payload: { name: 'Alpha documents', projectId: seeded.alphaProjectId, visibility: 'project' },
     })
     assert.equal(createSpace.statusCode, 201)
@@ -146,7 +148,7 @@ dbTest('documents persist multi-user project permissions, moves, updates, and ex
 
     const createParent = await requestAs('owner', {
       method: 'POST',
-      url: `/api/knowledge-base/spaces/${spaceId}/pages`,
+      url: `/api/v1/knowledge/spaces/${spaceId}/pages`,
       payload: { body: '', kind: 'folder', title: 'Runbook' },
     })
     assert.equal(createParent.statusCode, 201)
@@ -154,13 +156,13 @@ dbTest('documents persist multi-user project permissions, moves, updates, and ex
 
     const projectMemberReads = await requestAs('bob', {
       method: 'GET',
-      url: `/api/knowledge-base/pages/${parentPageId}`,
+      url: `/api/v1/knowledge/pages/${parentPageId}`,
     })
     assert.equal(projectMemberReads.statusCode, 200)
 
     const createChild = await requestAs('bob', {
       method: 'POST',
-      url: `/api/knowledge-base/spaces/${spaceId}/pages`,
+      url: `/api/v1/knowledge/spaces/${spaceId}/pages`,
       payload: { body: '<p>Original change detail</p>', title: 'Change detail' },
     })
     assert.equal(createChild.statusCode, 201)
@@ -168,7 +170,7 @@ dbTest('documents persist multi-user project permissions, moves, updates, and ex
 
     const editChild = await requestAs('bob', {
       method: 'PATCH',
-      url: `/api/knowledge-base/pages/${childPageId}`,
+      url: `/api/v1/knowledge/pages/${childPageId}`,
       payload: { body: '<p>Edited by the Alpha project member</p>' },
     })
     assert.equal(editChild.statusCode, 200)
@@ -180,7 +182,7 @@ dbTest('documents persist multi-user project permissions, moves, updates, and ex
 
     const moveChild = await requestAs('bob', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${childPageId}/move`,
+      url: `/api/v1/knowledge/pages/${childPageId}/move`,
       headers: { 'if-match': '"1"' },
       payload: { parentPageId, position: 0 },
     })
@@ -189,69 +191,69 @@ dbTest('documents persist multi-user project permissions, moves, updates, and ex
 
     const plainMemberCannotWiden = await requestAs('bob', {
       method: 'PATCH',
-      url: `/api/knowledge-base/spaces/${spaceId}`,
+      url: `/api/v1/knowledge/spaces/${spaceId}`,
       payload: { visibility: 'organization' },
     })
     assert.equal(plainMemberCannotWiden.statusCode, 403)
 
     const ownerRestrictsWrites = await requestAs('owner', {
       method: 'PATCH',
-      url: `/api/knowledge-base/spaces/${spaceId}`,
+      url: `/api/v1/knowledge/spaces/${spaceId}`,
       payload: { memberUserIds: [seeded.bobId], writeRestricted: true },
     })
     assert.equal(ownerRestrictsWrites.statusCode, 200)
     const explicitlyGrantedMemberEdits = await requestAs('bob', {
       method: 'PATCH',
-      url: `/api/knowledge-base/pages/${childPageId}`,
+      url: `/api/v1/knowledge/pages/${childPageId}`,
       payload: { body: '<p>Still editable through the explicit grant</p>' },
     })
     assert.equal(explicitlyGrantedMemberEdits.statusCode, 200)
 
     const ownerSharesPrivatelyWithOtherProject = await requestAs('owner', {
       method: 'PATCH',
-      url: `/api/knowledge-base/spaces/${spaceId}`,
+      url: `/api/v1/knowledge/spaces/${spaceId}`,
       payload: { memberUserIds: [seeded.carolId], visibility: 'private' },
     })
     assert.equal(ownerSharesPrivatelyWithOtherProject.statusCode, 200)
     const formerProjectMemberDenied = await requestAs('bob', {
       method: 'GET',
-      url: `/api/knowledge-base/pages/${childPageId}`,
+      url: `/api/v1/knowledge/pages/${childPageId}`,
     })
     assert.equal(formerProjectMemberDenied.statusCode, 403)
     const explicitlySharedOtherProjectReads = await requestAs('carol', {
       method: 'GET',
-      url: `/api/knowledge-base/pages/${childPageId}`,
+      url: `/api/v1/knowledge/pages/${childPageId}`,
     })
     assert.equal(explicitlySharedOtherProjectReads.statusCode, 200)
     const explicitlySharedOtherProjectEdits = await requestAs('carol', {
       method: 'PATCH',
-      url: `/api/knowledge-base/pages/${childPageId}`,
+      url: `/api/v1/knowledge/pages/${childPageId}`,
       payload: { body: '<p>Edited through a direct cross-project grant</p>' },
     })
     assert.equal(explicitlySharedOtherProjectEdits.statusCode, 200)
 
     const ownerRevokesCrossProjectGrant = await requestAs('owner', {
       method: 'PATCH',
-      url: `/api/knowledge-base/spaces/${spaceId}`,
+      url: `/api/v1/knowledge/spaces/${spaceId}`,
       payload: { memberUserIds: [] },
     })
     assert.equal(ownerRevokesCrossProjectGrant.statusCode, 200)
     const revokedUserDenied = await requestAs('carol', {
       method: 'GET',
-      url: `/api/knowledge-base/pages/${childPageId}`,
+      url: `/api/v1/knowledge/pages/${childPageId}`,
     })
     assert.equal(revokedUserDenied.statusCode, 403)
 
     const foreignProjectCreationDenied = await requestAs('owner', {
       method: 'POST',
-      url: '/api/knowledge-base/spaces',
+      url: '/api/v1/knowledge/spaces',
       payload: { name: 'Foreign documents', projectId: seeded.foreignProjectId },
     })
     assert.equal(foreignProjectCreationDenied.statusCode, 403)
 
     const foreignUserGrantDenied = await requestAs('owner', {
       method: 'POST',
-      url: '/api/knowledge-base/spaces',
+      url: '/api/v1/knowledge/spaces',
       payload: {
         memberUserIds: [seeded.outsiderId],
         name: 'Invalid grant',

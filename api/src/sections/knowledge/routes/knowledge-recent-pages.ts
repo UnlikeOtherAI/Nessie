@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { KnowledgeRecentPagesQuerySchema } from '../contracts/knowledge-base.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseInput, sendApiError } from '../../../platform/http.js'
 import {
   createKnowledgeAccess,
   requireKnowledgePolicy,
@@ -24,7 +24,7 @@ export const registerKnowledgeRecentPagesRoutes = (
   const { requireActorContext, isProjectAccessibleToActor } = deps
   const { provider, buildViewer, buildDisclosureViewer, filterReadablePages } = createKnowledgeAccess(deps)
 
-  app.get('/api/knowledge-base/recent-pages', async (request, reply) => {
+  app.get('/recent-pages', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(KnowledgeRecentPagesQuerySchema, request.query, reply, 'query')

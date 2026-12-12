@@ -229,10 +229,10 @@ interface KnowledgeBaseToolInput {
 
 Preferred interface is per-action endpoints. A shared action body schema is acceptable when client transport is constrained.
 
-- `POST /api/knowledge-base/link`
-- `POST /api/knowledge-base/reindex`
-- `POST /api/knowledge-base/summarize`
-- `POST /api/knowledge-base/search`
+- `POST /api/v1/knowledge/link`
+- `POST /api/v1/knowledge/reindex`
+- `POST /api/v1/knowledge/summarize`
+- `POST /api/v1/knowledge/search`
   - accepts `query`, `labels`, `projectId`, `spaceId`, `limit`, `cursor`, and
     `mode: 'keyword' | 'hybrid'` (defaults to `hybrid` when query text is
     present, `keyword` otherwise).
@@ -250,7 +250,7 @@ Preferred interface is per-action endpoints. A shared action body schema is acce
     to the token ledger.
   - Both modes enforce viewer access with an in-SQL readable-spaces pre-filter
     (`readableSpaceIdsSql`, mirrors `canReadSpace`) — no post-filtering.
-- `GET /api/knowledge-base/recent-pages` (implemented,
+- `GET /api/v1/knowledge/recent-pages` (implemented,
   `api/src/routes/knowledge-recent-pages.ts`)
   - query: `projectId` (**required**, UUID), `limit` (optional; defaults to 5,
     clamped server-side to 20 — an over-large ask is capped, not rejected).
@@ -275,14 +275,14 @@ Preferred interface is per-action endpoints. A shared action body schema is acce
     `GET /spaces/:id/pages` per space (1 + N, N unbounded), each returning full
     page lists only to keep five rows, re-deriving access filtering the server
     already owns.
-- `POST /api/knowledge-base/read`
+- `POST /api/v1/knowledge/read`
   - accepts `docId`, `projectId`, `accessContext`
-- `POST /api/knowledge-base/search-summary` (or `search.summary`)
+- `POST /api/v1/knowledge/search-summary` (or `search.summary`)
   - returns compact cited summary
-- `POST /api/knowledge-base/projects/{projectId}/share`
+- `POST /api/v1/knowledge/projects/{projectId}/share`
   - source-level grant: `{ accessContext, targetProjectId, sourceId, actions: ['search','read'], expiresAt }`
   - shares an entire knowledge source to the target project; document-level sharing is not supported in Phase 3
-- `POST /api/knowledge-base/projects/{projectId}/preflight`
+- `POST /api/v1/knowledge/projects/{projectId}/preflight`
   - evaluates cross-project visibility and returns actionable deny reasons.
 
 ## 4) Deterministic behavior contract
@@ -330,7 +330,7 @@ Preferred interface is per-action endpoints. A shared action body schema is acce
   members of its own project. Space access changes (visibility, sensitivity,
   write restriction, and members) are owner/creator actions; agents cannot
   initiate a widening or a membership change. The
-  space list (`GET /api/knowledge-base/spaces`), search, and summarize are
+  space list (`GET /api/v1/knowledge/spaces`), search, and summarize are
   organization-wide and narrow only when the caller passes an explicit
   `projectId`; they never fall back to the session's `proj` claim, which is just
   the caller's oldest `ProjectMember` row (`session-issuers.ts`) and has nothing
@@ -627,14 +627,14 @@ cap), are gated by `Budget.storageLimitBytes` (per org/project/team), and every
 store/delete keeps per-scope usage accurate. REST surface
 (`api/src/routes/knowledge-base-files.ts`):
 
-- `POST /api/knowledge-base/spaces/:spaceId/files` — create a file node
-- `POST /api/knowledge-base/pages/:pageId/file-version` — upload a new version
-- `GET /api/knowledge-base/pages/:pageId/versions/:versionId/download`
-- `GET|POST /api/knowledge-base/pages/:pageId/attachments`
-- `GET /api/knowledge-base/attachments/:id/download`, `DELETE …/attachments/:id`
-- `POST /api/knowledge-base/pages/:pageId/convert-to-document` — turn a markdown
+- `POST /api/v1/knowledge/spaces/:spaceId/files` — create a file node
+- `POST /api/v1/knowledge/pages/:pageId/file-version` — upload a new version
+- `GET /api/v1/knowledge/pages/:pageId/versions/:versionId/download`
+- `GET|POST /api/v1/knowledge/pages/:pageId/attachments`
+- `GET /api/v1/knowledge/attachments/:id/download`, `DELETE …/attachments/:id`
+- `POST /api/v1/knowledge/pages/:pageId/convert-to-document` — turn a markdown
   file node into a document (see below)
-- `GET /api/knowledge-base/pages/:pageId/versions/:versionId/zip` — list a zip's
+- `GET /api/v1/knowledge/pages/:pageId/versions/:versionId/zip` — list a zip's
   entries from its central directory (no extraction to disk), and
   `…/zip/entry?path=` to peek a single text entry (see below)
 
@@ -671,7 +671,7 @@ peeked inline; everything else (Office documents, other binaries) shows a typed
 whole archive into memory (`adm-zip`, capped at `ZIP_LIST_MAX_BYTES` = 64 MiB —
 larger archives stay download-only); peeking decompresses only the requested
 entry (capped at `ZIP_ENTRY_PEEK_MAX_BYTES` = 256 KiB).
-- `GET /api/knowledge-base/storage-usage?scopeType=&scopeId=`
+- `GET /api/v1/knowledge/storage-usage?scopeType=&scopeId=`
 
 Agent/MCP built-in tools for the new file surface are a follow-up (agent parity).
 
@@ -734,7 +734,7 @@ other kind here:
   and the agents' `sheet_find` read the live model instead, so a person never
   sees the stale projection.
 
-The live lane is `GET /api/knowledge-base/pages/:pageId/live`, a hijacked SSE
+The live lane is `GET /api/v1/knowledge/pages/:pageId/live`, a hijacked SSE
 route on the new `document` realtime kind. Nothing durable rides it: ops are
 recoverable by `seq` from the catch-up route, and presence is not recoverable
 and need not be.
@@ -783,7 +783,7 @@ comment tools) — there is no bypass for agents, matching
 §3.3/§6.1.
 
 `ensureLibrarianAgent` (`api/src/services/librarian.ts`,
-`POST /api/knowledge-base/librarian`) idempotently seeds one shared,
+`POST /api/v1/knowledge/librarian`) idempotently seeds one shared,
 system-managed **Librarian** agent per organization (mirrors
 `ensurePersonalAssistantAgent`'s advisory-lock upsert-by-kind pattern) and
 grants it `kb_search`/`kb_page_read`/`kb_list`/`send_message`. Like every

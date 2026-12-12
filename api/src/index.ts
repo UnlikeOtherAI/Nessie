@@ -31,8 +31,11 @@ import { registerMcpRoutes } from './routes/mcp.js'
 import { registerToolBundleRoutes } from './routes/tools-bundles.js'
 import type { RouteDeps } from './routes/types.js'
 import { registerApiSections } from './sections/registry.js'
+import {
+  createSpreadsheetRouteContext,
+  runKnowledgeInferenceRequestContext,
+} from './sections/knowledge/public.js'
 import { startApiMaintenance } from './services/api-maintenance.js'
-import { runKnowledgeInferenceRequestContext } from './services/knowledge-inference-origin.js'
 import { recordModelUsage } from './services/model-usage-recorder.js'
 import { createThoughtService } from './services/thoughts.js'
 
@@ -223,6 +226,9 @@ export const buildApp = async (
     }),
     subscriptionSecrets: createSubscriptionSecretStoreFromEnv(),
   }
+  // One spreadsheet service per process: the model cache and presence budget
+  // are closure state shared by the knowledge section routes and MCP endpoint.
+  deps.spreadsheetContext = createSpreadsheetRouteContext(deps)
 
   // Register migrated modular API sections (filtered by NESSIE_API_SECTIONS
   // when running as a split single-section server).

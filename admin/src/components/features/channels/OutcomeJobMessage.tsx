@@ -17,7 +17,7 @@ export const readOutcomeJobId = (metadata: unknown): string | null => {
 
 const JobLink = ({ href, children }: { href: string | undefined; children: ReactNode }) => {
   if (!href) return <span>{children}</span>
-  if (href.startsWith('/api/attachments/')) {
+  if (href.startsWith('/api/v1/knowledge/attachments/')) {
     return <a className="text-[color:var(--lnk)] hover:underline" href={href}>{children}</a>
   }
   if (href.startsWith('/') && !href.startsWith('//')) {

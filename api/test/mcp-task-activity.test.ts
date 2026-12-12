@@ -66,7 +66,7 @@ test('the Markdown and inline-image convention is in the descriptions agents rea
   for (const name of ['nessie_task_get', 'nessie_task_update', 'nessie_task_comment_add']) {
     const { description } = tool(name)
     assert.match(description, /Markdown/, `${name} must say descriptions and comments are Markdown`)
-    assert.match(description, /!\[alt\]\(\/api\/attachments\/<attachmentId>\)/, `${name} must show the image syntax`)
+    assert.match(description, /!\[alt\]\(\/api\/v1\/knowledge\/attachments\/<attachmentId>\)/, `${name} must show the image syntax`)
     assert.match(description, /nessie_task_attachment_add/, `${name} must name the upload tool`)
   }
 })
@@ -162,7 +162,7 @@ runDatabaseTest('an agent attaches a file, linked the moment it is stored, and 1
     const row = await prisma.attachment.findUniqueOrThrow({ where: { id: added.attachment.id } })
     assert.equal(row.taskId, taskId)
     assert.equal(row.uploaderId, s.userId, 'the granting person uploaded it')
-    assert.equal(added.markdown, `![notes.txt](/api/attachments/${added.attachment.id})`)
+    assert.equal(added.markdown, `![notes.txt](/api/v1/knowledge/attachments/${added.attachment.id})`)
     const events = await prisma.taskEvent.findMany({ where: { taskId, eventType: 'attachment_added' } })
     assert.equal(events.length, 1, 'the link is audited as a person\'s would be')
     assert.ok(

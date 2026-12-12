@@ -279,7 +279,7 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   after a success or a channel switch.
 - **`If-Match` on the conditional writes.** `PUT /api/dashboards/:id/layout`
   (`Dashboard.revision`), `PUT /api/workflows/:workflowTemplateId`
-  (`WorkflowTemplate.version`) and `PATCH /api/knowledge-base/pages/:pageId`
+  (`WorkflowTemplate.version`) and `PATCH /api/v1/knowledge/pages/:pageId`
   (`KnowledgePage.revision`, added in migration
   `20260902130000_knowledge_page_revision`) accept the revision the caller
   edited — bare, quoted, or weak — and answer **409** with

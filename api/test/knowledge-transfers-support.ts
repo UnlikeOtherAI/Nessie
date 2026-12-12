@@ -7,7 +7,7 @@ import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { collectStream, createFileService, type FileService, type Storage } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerKnowledgeTransferRoutes } from '../src/routes/knowledge-transfers.js'
+import { registerKnowledgeTransferRoutes } from '../src/sections/knowledge/routes/knowledge-transfers.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
@@ -188,16 +188,18 @@ export const buildTransferApp = (seeded: TransferSeed): FastifyInstance => {
     ['owner', contextFor(seeded, seeded.ownerId, 'owner')],
     ['outsider', contextFor(seeded, seeded.outsiderId, 'member')],
   ])
-  registerKnowledgeTransferRoutes(app, {
-    prisma: seeded.prisma,
-    fileService: seeded.fileService,
-    sharedModelClient: null,
-    knowledgeProvider: createNativeKnowledgeProvider(seeded.prisma),
-    requireActorContext: (request: { headers: Record<string, unknown> }) => {
-      const actor = request.headers['x-transfer-actor']
-      return typeof actor === 'string' ? actors.get(actor) : undefined
-    },
-  } as unknown as Parameters<typeof registerKnowledgeTransferRoutes>[1])
+  void app.register(async (scoped) => {
+    registerKnowledgeTransferRoutes(scoped, {
+      prisma: seeded.prisma,
+      fileService: seeded.fileService,
+      sharedModelClient: null,
+      knowledgeProvider: createNativeKnowledgeProvider(seeded.prisma),
+      requireActorContext: (request: { headers: Record<string, unknown> }) => {
+        const actor = request.headers['x-transfer-actor']
+        return typeof actor === 'string' ? actors.get(actor) : undefined
+      },
+    } as unknown as Parameters<typeof registerKnowledgeTransferRoutes>[1])
+  }, { prefix: '/api/v1/knowledge' })
   return app
 }
 
@@ -207,7 +209,7 @@ export const transferAs = (
   payload: unknown,
 ) => app.inject({
   method: 'POST',
-  url: '/api/knowledge-base/transfers',
+  url: '/api/v1/knowledge/transfers',
   headers: { 'x-transfer-actor': actor },
   payload: payload as Record<string, unknown>,
 })

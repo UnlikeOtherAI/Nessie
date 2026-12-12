@@ -40,7 +40,7 @@ export const reviewablePageIds = (
     .sort()
 
 const readPath = (spaceId: string, pageIds: string): string =>
-  `/api/knowledge-base/spaces/${encodeURIComponent(spaceId)}/document-triggers`
+  `/api/v1/knowledge/spaces/${encodeURIComponent(spaceId)}/document-triggers`
   + (pageIds ? `?pageIds=${pageIds}` : '')
 
 const useSpaceDocumentTriggers = (spaceId: string | undefined, pageIds: string) => {

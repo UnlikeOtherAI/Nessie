@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { FastifyReply, FastifyRequest, FastifyInstance } from 'fastify'
+import { z } from 'zod'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
@@ -16,8 +17,9 @@ import {
   CreateTaskDocumentBodySchema,
   MyDocsSpaceResponseSchema,
 } from '../contracts/knowledge-base.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { emitAuditEvent } from '../services/audit.js'
+import { NonEmptyStringSchema } from '../../../platform/contracts.js'
+import { createApiResponse, parseInput, parseRequest, sendApiError, sendCreated } from '../../../platform/http.js'
+import { emitAuditEvent } from '../../../platform/audit.js'
 import { sendFileServiceError } from './uploads.js'
 import {
   actorAuthorType,
@@ -30,6 +32,8 @@ import {
   type KnowledgeRouteDeps,
 } from './knowledge-base-access.js'
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
+
+const TaskParamsSchema = z.object({ taskId: NonEmptyStringSchema })
 
 // Ticket-bound documents + personal-space provisioning. Every /tasks/:taskId/*
 // route resolves the same "ticket team" — the org-wide "Project
@@ -62,7 +66,7 @@ export const registerKnowledgeTaskRoutes = (
   const { provider, buildViewer, buildDisclosureViewer, accessSpace } = createKnowledgeAccess(deps)
 
   // ─── Provision the caller's personal "My Docs" space ──────────────────────
-  app.post('/api/knowledge-base/my-docs', async (request, reply) => {
+  app.post('/my-docs', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (actorContext.actor.actorType !== 'user') {
@@ -158,12 +162,14 @@ export const registerKnowledgeTaskRoutes = (
   }
 
   // ─── List a ticket's documents ─────────────────────────────────────────────
-  app.get('/api/knowledge-base/tasks/:taskId/pages', async (request, reply) => {
+  app.get('/tasks/:taskId/pages', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'view')
     if (!decision) return reply
-    const { taskId } = request.params as { taskId: string }
+    const params = parseInput(TaskParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { taskId } = params
 
     const team = await resolveTicketTeam(request, reply, actorContext, taskId, 'read')
     if (!team) return reply
@@ -187,14 +193,18 @@ export const registerKnowledgeTaskRoutes = (
   })
 
   // ─── Create a ticket document ───────────────────────────────────────────────
-  app.post('/api/knowledge-base/tasks/:taskId/pages', async (request, reply) => {
+  app.post('/tasks/:taskId/pages', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const body = parseInput(CreateTaskDocumentBodySchema, request.body, reply)
-    if (!body) return reply
+    const parsed = parseRequest(
+      { body: CreateTaskDocumentBodySchema, params: TaskParamsSchema },
+      request,
+      reply,
+    )
+    if (!parsed) return reply
+    const { body, params: { taskId } } = parsed
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { taskId } = request.params as { taskId: string }
 
     const team = await resolveTicketTeam(request, reply, actorContext, taskId, 'write')
     if (!team) return reply
@@ -229,7 +239,7 @@ export const registerKnowledgeTaskRoutes = (
       metadata: { spaceId: team.docsSpaceId, taskId, title: page.title },
       ...requestIds(request),
     })
-    return reply.code(201).send(createApiResponse(attachPageEnvelope(page, decision)))
+    return sendCreated(reply, attachPageEnvelope(page, decision))
   })
 
   // ─── Upload a ticket file document ──────────────────────────────────────────
@@ -239,12 +249,14 @@ export const registerKnowledgeTaskRoutes = (
   // shared helper — extraction would require editing that file, which this
   // task does not own. Keep the two in sync if the upload/rollback shape ever
   // changes.
-  app.post('/api/knowledge-base/tasks/:taskId/files', async (request, reply) => {
+  app.post('/tasks/:taskId/files', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { taskId } = request.params as { taskId: string }
+    const params = parseInput(TaskParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { taskId } = params
 
     const team = await resolveTicketTeam(request, reply, actorContext, taskId, 'write')
     if (!team) return reply
@@ -306,7 +318,7 @@ export const registerKnowledgeTaskRoutes = (
         metadata: { spaceId: team.docsSpaceId, taskId, title: page.title, kind: 'file' },
         ...requestIds(request),
       })
-      return reply.code(201).send(createApiResponse(attachPageEnvelope(page, decision)))
+      return sendCreated(reply, attachPageEnvelope(page, decision))
     } catch (error) {
       await fileService
         .delete(attachmentId, actorContext.tenant.organizationId, attributionFromActorContext(actorContext))

@@ -31,11 +31,11 @@ test('46 selected fictional snippets reconcile by source ID without publication 
   const writes: string[] = []
   const api = {
     getPage: async (path: string) => {
-      assert.match(path, /^\/api\/knowledge-base\/spaces\/team-space\/pages\?includeArchived=true/)
+      assert.match(path, /^\/api\/v1\/knowledge\/spaces\/team-space\/pages\?includeArchived=true/)
       return { data: [...pages.values()], meta: { nextCursor: null } }
     },
     post: async (path: string, body: unknown) => {
-      assert.equal(path, '/api/knowledge-base/spaces/team-space/pages')
+      assert.equal(path, '/api/v1/knowledge/spaces/team-space/pages')
       assert.equal((body as { publish?: boolean }).publish, undefined)
       const input = body as Record<string, unknown>
       const source = (input.metadata as { commsSavedReplyImport: { sourceId: string } })
@@ -45,7 +45,7 @@ test('46 selected fictional snippets reconcile by source ID without publication 
       return pages.get(source.sourceId)
     },
     patch: async (path: string, body: unknown) => {
-      assert.match(path, /^\/api\/knowledge-base\/pages\/snippet-/)
+      assert.match(path, /^\/api\/v1\/knowledge\/pages\/snippet-/)
       const id = path.split('/').at(-1) ?? ''
       pages.set(id, asPage(id, body as Record<string, unknown>))
       writes.push('update')

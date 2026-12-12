@@ -4,7 +4,7 @@ import {
   isKnowledgeConflictError,
   KnowledgeInferenceOriginError,
 } from '@nessie/knowledge'
-import { sendApiError } from '../lib/api.js'
+import { sendApiError } from '../../../platform/http.js'
 
 type KnowledgeMutationErrorInput = {
   code: string

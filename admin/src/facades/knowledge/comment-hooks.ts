@@ -49,7 +49,7 @@ export const useKnowledgeAnnotations = (pageId?: string, kind?: AnnotationKind) 
     queryKey: knowledgeKeys.annotationsByKind(pageId, kind),
     queryFn: () =>
       apiClient.get(
-        `/api/knowledge-base/pages/${pageId}/annotations${kind ? `?kind=${kind}` : ''}`,
+        `/api/v1/knowledge/pages/${pageId}/annotations${kind ? `?kind=${kind}` : ''}`,
       ),
     enabled: Boolean(pageId),
   })
@@ -69,7 +69,7 @@ export const useCreateComment = (pageId: string) => {
   return useMutation({
     mutationFn: (input: { body: string }) =>
       apiClient.post<KnowledgeAnnotationRecord>(
-        `/api/knowledge-base/pages/${pageId}/comments`,
+        `/api/v1/knowledge/pages/${pageId}/comments`,
         input,
       ),
     onSuccess: invalidate,
@@ -81,7 +81,7 @@ export const useCreateNote = (pageId: string) => {
   const invalidate = useInvalidateAnnotations(pageId)
   return useMutation({
     mutationFn: (input: { body: string; anchor: TextQuoteAnchor; anchorVersionId: string | null }) =>
-      apiClient.post<KnowledgeAnnotationRecord>(`/api/knowledge-base/pages/${pageId}/notes`, input),
+      apiClient.post<KnowledgeAnnotationRecord>(`/api/v1/knowledge/pages/${pageId}/notes`, input),
     onSuccess: invalidate,
   })
 }
@@ -92,7 +92,7 @@ export const useReplyAnnotation = (pageId: string) => {
   return useMutation({
     mutationFn: (input: { annotationId: string; body: string }) =>
       apiClient.post<KnowledgeAnnotationRecord>(
-        `/api/knowledge-base/annotations/${input.annotationId}/replies`,
+        `/api/v1/knowledge/annotations/${input.annotationId}/replies`,
         { body: input.body },
       ),
     onSuccess: invalidate,
@@ -105,7 +105,7 @@ export const useSetAnnotationState = (pageId: string) => {
   return useMutation({
     mutationFn: (input: { annotationId: string; state: AnnotationState }) =>
       apiClient.post<KnowledgeAnnotationRecord>(
-        `/api/knowledge-base/annotations/${input.annotationId}/${
+        `/api/v1/knowledge/annotations/${input.annotationId}/${
           input.state === 'resolved' ? 'resolve' : 'reopen'
         }`,
         {},
@@ -120,7 +120,7 @@ export const useEditAnnotation = (pageId: string) => {
   return useMutation({
     mutationFn: (input: { annotationId: string; body: string }) =>
       apiClient.patch<KnowledgeAnnotationRecord>(
-        `/api/knowledge-base/annotations/${input.annotationId}`,
+        `/api/v1/knowledge/annotations/${input.annotationId}`,
         { body: input.body },
       ),
     onSuccess: invalidate,
@@ -133,7 +133,7 @@ export const useDeleteAnnotation = (pageId: string) => {
   return useMutation({
     mutationFn: (input: { annotationId: string }) =>
       apiClient.delete<{ id: string; deleted: boolean }>(
-        `/api/knowledge-base/annotations/${input.annotationId}`,
+        `/api/v1/knowledge/annotations/${input.annotationId}`,
       ),
     onSuccess: invalidate,
   })
@@ -145,7 +145,7 @@ export const useToggleAnnotationReaction = (pageId: string) => {
   return useMutation({
     mutationFn: (input: { annotationId: string; emoji: string }) =>
       apiClient.post<KnowledgeAnnotationRecord>(
-        `/api/knowledge-base/annotations/${input.annotationId}/reactions`,
+        `/api/v1/knowledge/annotations/${input.annotationId}/reactions`,
         { emoji: input.emoji },
       ),
     onSuccess: invalidate,

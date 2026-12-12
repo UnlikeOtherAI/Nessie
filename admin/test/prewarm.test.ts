@@ -123,8 +123,8 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
     'GET /api/agents/agent-1/status',
     'GET /api/agents/agent-docs-1/docs',
     'GET /api/dashboards/dash-1',
-    'GET /api/knowledge-base/spaces/space-1',
-    'GET /api/knowledge-base/spaces/space-1/pages',
+    'GET /api/v1/knowledge/spaces/space-1',
+    'GET /api/v1/knowledge/spaces/space-1/pages',
     'GET /api/apps/linear',
   ])
 

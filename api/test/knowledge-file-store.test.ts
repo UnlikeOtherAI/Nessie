@@ -8,7 +8,7 @@ import {
   KnowledgeFileRowError,
   storeFileWithRollback,
   type StoreFileWithRollbackInput,
-} from '../src/services/knowledge-file-store.js'
+} from '../src/sections/knowledge/services/knowledge-file-store.js'
 
 // F1-8: this is the compensating-transaction workflow `knowledge-base-files.ts`
 // used to hand-roll twice (once for `POST .../files`, once for

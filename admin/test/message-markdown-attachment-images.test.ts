@@ -14,7 +14,7 @@ import { MessageMarkdown } from '../src/components/features/channels/MessageMark
  */
 
 const ID = '22222222-2222-4222-8222-222222222222'
-const PATH = `/api/attachments/${ID}`
+const PATH = `/api/v1/knowledge/attachments/${ID}`
 
 const render = (markdown: string, props: { allowRemoteImages?: boolean; resolveAttachmentImages?: boolean } = {}) =>
   renderToStaticMarkup(
@@ -26,13 +26,13 @@ test('an inline attachment image is resolved through the authed component', () =
   assert.match(html, new RegExp(`data-attachment-src="${PATH}"`))
   assert.match(html, /class="admin-attachment-image-loading"/)
   assert.match(html, /aria-label="shot"/)
-  assert.doesNotMatch(html, /<img[^>]*src="\/api\/attachments/, 'the API path never becomes an <img src>')
+  assert.doesNotMatch(html, /<img[^>]*src="\/api\/v1\/knowledge\/attachments/, 'the API path never becomes an <img src>')
 })
 
 test('any other image renders exactly as it does without the prop', () => {
   for (const markdown of [
     '![remote](https://example.com/pic.png)',
-    '![thumb](/api/attachments/22222222-2222-4222-8222-222222222222/thumbnail)',
+    '![thumb](/api/v1/knowledge/attachments/22222222-2222-4222-8222-222222222222/thumbnail)',
     '![other](/api/files/abc)',
   ]) {
     assert.equal(render(markdown, { resolveAttachmentImages: true }), render(markdown), markdown)

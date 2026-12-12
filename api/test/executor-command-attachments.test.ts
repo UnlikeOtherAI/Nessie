@@ -16,7 +16,7 @@ import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
 import { rateLimitFor, resolveGlobalRateLimitBucket } from '../src/routes/auth-rate-limit.js'
 import { registerExecutorDaemonRoutes } from '../src/routes/executor-daemon-routes.js'
 import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
-import { registerUploadRoutes } from '../src/routes/uploads.js'
+import { registerUploadRoutes } from '../src/sections/knowledge/routes/uploads.js'
 import { createFeedback, FeedbackServiceError } from '../src/sections/billing-platform/services/feedback.js'
 import {
   ATTACHMENT_SECRET,
@@ -69,7 +69,9 @@ const withApp = async (
     }),
   }
   registerExecutorDaemonRoutes(app, deps as never)
-  registerUploadRoutes(app, deps as never)
+  await app.register(async (scoped) => {
+    registerUploadRoutes(scoped, deps as never)
+  }, { prefix: '/api/v1/knowledge' })
   registerCreateThreadMessageRoute(app, deps as never)
   await app.ready()
   try {
@@ -99,7 +101,7 @@ const readAs = async (harness: Harness, userId: string, attachmentId: string, th
   harness.as(userId)
   const response = await harness.app.inject({
     method: 'GET',
-    url: `/api/attachments/${attachmentId}${thumbnail ? '/thumbnail' : ''}`,
+    url: `/api/v1/knowledge/attachments/${attachmentId}${thumbnail ? '/thumbnail' : ''}`,
   })
   return response.statusCode
 }
@@ -250,7 +252,7 @@ dbTest('a screenshot is never re-linked to a message nor discarded as a pending 
       payload: { attachmentIds: [attachmentId], content: 'Look at this' },
     })
     assert.equal(posted.statusCode, 201, posted.body)
-    const deleted = await app.inject({ method: 'DELETE', url: `/api/attachments/${attachmentId}` })
+    const deleted = await app.inject({ method: 'DELETE', url: `/api/v1/knowledge/attachments/${attachmentId}` })
     assert.equal(deleted.statusCode, 404)
     const row = await world.prisma.attachment.findUniqueOrThrow({ where: { id: attachmentId } })
     assert.equal(row.messageId, null)

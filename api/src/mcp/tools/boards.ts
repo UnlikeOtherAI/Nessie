@@ -55,7 +55,7 @@ export const PROJECT_NOT_REACHABLE = 'Project not found, or not one this account
  */
 export const MARKDOWN_NOTE =
   'Descriptions and comments are Markdown. To show an image inline, upload it '
-  + 'with nessie_task_attachment_add and write `![alt](/api/attachments/<attachmentId>)`.'
+  + 'with nessie_task_attachment_add and write `![alt](/api/v1/knowledge/attachments/<attachmentId>)`.'
 
 export const projectAccess = async (
   context: McpToolContext,

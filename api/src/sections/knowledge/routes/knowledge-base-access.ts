@@ -11,7 +11,6 @@ import {
   viewerHoldsPageShare,
   type KnowledgePageRecord,
   type KnowledgePageVersionRecord,
-  type KnowledgeProvider,
   type KnowledgeSpaceRecord,
   type SpaceViewer,
   type SpaceViewerPrincipal,
@@ -27,23 +26,17 @@ import type {
   PolicyDecision,
   PolicyResourceType,
 } from '@nessie/schemas'
-import { sendApiError } from '../lib/api.js'
+import { sendApiError } from '../../../platform/http.js'
 import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
-import { checkPolicy } from '../services/policy.js'
+import { checkPolicy } from '../../../services/policy.js'
+import type { KnowledgeSectionDeps } from '../deps.js'
 import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
-import type { RouteDeps } from './types.js'
 
 // Shared knowledge-base access/envelope helpers used by both the page routes
 // (knowledge-base.ts) and the annotation routes (knowledge-comments.ts), so the
 // two-layer access model (coarse policy gate + per-space canRead/canWrite) and
 // the response envelope stay identical across them.
-export type KnowledgeRouteDeps = RouteDeps & {
-  knowledgeProvider?: KnowledgeProvider
-  // Tests may supply these exact runtime seams to verify request-local proof
-  // reuse without performing a live UOA request.
-  resolveDisclosureViewer?: typeof resolveDisclosureViewer
-  resolveLiveEntitlements?: typeof resolveLiveEntitlements
-}
+export type KnowledgeRouteDeps = KnowledgeSectionDeps
 
 export const policyTrace = (decision: PolicyDecision): string[] => [
   `decision:${decision.reasonCode}`,
@@ -120,7 +113,7 @@ export const attachPageEnvelope = (
 })
 
 export const requireKnowledgePolicy = async (
-  deps: RouteDeps,
+  deps: Pick<KnowledgeSectionDeps, 'prisma'>,
   actorContext: AuthorizedActionContext,
   reply: FastifyReply,
   resourceType: PolicyResourceType,
@@ -421,7 +414,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
  * authority with it. Space write access alone can never rewrite a persona.
  */
 export const requireAgentCoreDocumentEditAuthority = async (
-  deps: KnowledgeRouteDeps,
+  deps: Pick<KnowledgeSectionDeps, 'prisma'>,
   actorContext: AuthorizedActionContext,
   pageId: string,
   reply: FastifyReply,

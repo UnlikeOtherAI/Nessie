@@ -25,7 +25,7 @@ const TaskAttachmentParamsSchema = z.object({
 })
 
 /**
- * A ticket's files. Bytes only ever arrive through `POST /api/uploads`; these
+ * A ticket's files. Bytes only ever arrive through `POST /api/v1/knowledge/uploads`; these
  * routes list, link and remove. Anyone who can see the ticket may remove a
  * file; removal is a mark (who, when, why) and the bytes stay downloadable,
  * so the answer is the updated record rather than a bare 204.

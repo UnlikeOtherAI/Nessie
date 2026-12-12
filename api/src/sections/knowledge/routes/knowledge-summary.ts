@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { SearchSummaryBodySchema, type SearchSummaryResponse } from '../contracts/knowledge-base.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { emitAuditEvent } from '../services/audit.js'
-import { getQueryEmbedding } from '../services/search-query-embedding.js'
+import { createApiResponse, parseInput, sendApiError } from '../../../platform/http.js'
+import { emitAuditEvent } from '../../../platform/audit.js'
+import { getQueryEmbedding } from '../../../platform/search-embedding.js'
 import { buildSummaryPassages, synthesizeSummary } from '../services/knowledge-summary.js'
 import {
   createKnowledgeAccess,
@@ -23,7 +23,7 @@ const noMatchesResponse = (policyChainTrace: string[]): SearchSummaryResponse =>
 
 // Opt-in `search.summary`: a bounded, cited answer synthesized from the top
 // hybrid-search chunks. Reuses the exact policy gate, viewer build, and
-// hybrid-search call from POST /api/knowledge-base/search — only the
+// hybrid-search call from POST /api/v1/knowledge/search — only the
 // synthesis step (passage selection, prompting, model call, citation
 // validation) is new, and that logic lives in ../services/knowledge-summary.ts
 // so it can be unit-tested without HTTP.
@@ -34,7 +34,7 @@ export const registerKnowledgeSummaryRoutes = (
   const { prisma, requireActorContext } = deps
   const { provider, buildViewer, buildDisclosureViewer, filterReadablePages } = createKnowledgeAccess(deps)
 
-  app.post('/api/knowledge-base/search-summary', async (request, reply) => {
+  app.post('/search-summary', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(SearchSummaryBodySchema, request.body, reply)
@@ -57,7 +57,7 @@ export const registerKnowledgeSummaryRoutes = (
     const viewer = await buildViewer(actorContext)
     const organizationId = actorContext.tenant.organizationId
     // Explicit-only: the summary searches the same corpus as
-    // POST /api/knowledge-base/search, and narrowing to the session's project
+    // POST /api/v1/knowledge/search, and narrowing to the session's project
     // would answer from a strict subset of what the caller may read.
     const projectId = body.projectId
     const query = body.query.trim()

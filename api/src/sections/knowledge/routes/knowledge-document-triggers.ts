@@ -4,14 +4,15 @@ import { SpaceDocumentTriggersRecordSchema } from '@nessie/schemas'
 import { loadDocumentReviews } from '@nessie/team-admin'
 import { z } from 'zod'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { NonEmptyStringSchema } from '../../../platform/contracts.js'
+import { createApiResponse, parseRequest, sendApiError } from '../../../platform/http.js'
 import { createKnowledgeAccess, requireKnowledgePolicy, type KnowledgeRouteDeps } from './knowledge-base-access.js'
 
 /**
  * What a document browser shows of document triggers
  * (docs/standards/document-triggers.md → "What a person sees"):
  *
- *   GET /api/knowledge-base/spaces/:spaceId/document-triggers?pageIds=a,b,c
+ *   GET /api/v1/knowledge/spaces/:spaceId/document-triggers?pageIds=a,b,c
  *
  * Behind the space's own read rule and each page's own disclosure, never the
  * owner-only Triggers routes: the row badge *"Reviewed by CTO · v5"* for each
@@ -22,6 +23,7 @@ import { createKnowledgeAccess, requireKnowledgePolicy, type KnowledgeRouteDeps 
 
 const MAX_PAGE_IDS = 100
 
+const SpaceParamsSchema = z.object({ spaceId: NonEmptyStringSchema })
 const QuerySchema = z.object({ pageIds: z.string().optional() })
 
 const PageIdsSchema = z.array(z.string().uuid()).max(MAX_PAGE_IDS)
@@ -37,12 +39,13 @@ export const registerKnowledgeDocumentTriggerRoutes = (app: FastifyInstance, dep
   const { prisma, requireActorContext, requireUserActor } = deps
   const { accessSpace, buildViewer, filterReadablePages, provider } = createKnowledgeAccess(deps)
 
-  app.get('/api/knowledge-base/spaces/:spaceId/document-triggers', async (request, reply) => {
+  app.get('/spaces/:spaceId/document-triggers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
-    const query = parseInput(QuerySchema, request.query, reply, 'query')
-    if (!query) return reply
+    const parsed = parseRequest({ params: SpaceParamsSchema, query: QuerySchema }, request, reply)
+    if (!parsed) return reply
+    const { params: { spaceId }, query } = parsed
     const pageIds = pageIdsOf(query.pageIds)
     if (!pageIds) {
       sendApiError(
@@ -56,7 +59,6 @@ export const registerKnowledgeDocumentTriggerRoutes = (app: FastifyInstance, dep
     }
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'view')
     if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
     const viewer = await buildViewer(actorContext)
     const space = await accessSpace(actorContext, spaceId, viewer, 'read', reply)
     if (!space) return reply

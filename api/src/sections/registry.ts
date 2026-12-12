@@ -10,6 +10,7 @@ import {
 import { billingPlatformSection } from './billing-platform/index.js'
 import { identitySection } from './identity/index.js'
 import { inferenceSection } from './inference/index.js'
+import { knowledgeSection } from './knowledge/index.js'
 import { tasksSection } from './tasks/index.js'
 
 type RegisteredApiSection = ApiSectionDefinition<ApiSectionName, unknown, RouteDeps>
@@ -26,6 +27,7 @@ export const API_SECTIONS: readonly RegisteredApiSection[] = [
   identitySection as RegisteredApiSection,
   inferenceSection as RegisteredApiSection,
   billingPlatformSection as RegisteredApiSection,
+  knowledgeSection as RegisteredApiSection,
   tasksSection as RegisteredApiSection,
 ]
 

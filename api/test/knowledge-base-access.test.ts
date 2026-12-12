@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { canManageKnowledgeSpaceAccess } from '../src/routes/knowledge-base-access.js'
+import { canManageKnowledgeSpaceAccess } from '../src/sections/knowledge/routes/knowledge-base-access.js'
 
 const actor = {
   actor: { actorId: 'user-1', actorType: 'user' as const, roles: ['owner'] },
@@ -42,7 +42,7 @@ test('the API knowledge adapter resolves one live proof and reuses it for the ve
   }
   let liveReads = 0
   let viewerReads = 0
-  const { createKnowledgeAccess } = await import('../src/routes/knowledge-base-access.js')
+  const { createKnowledgeAccess } = await import('../src/sections/knowledge/routes/knowledge-base-access.js')
   const access = createKnowledgeAccess({
     knowledgeProvider: {} as never,
     prisma: {

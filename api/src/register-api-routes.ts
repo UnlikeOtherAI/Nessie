@@ -56,21 +56,7 @@ import { registerExecutorRoutes } from './routes/executors.js'
 import { registerExternalAgentRoutes } from './routes/external-agent.js'
 import { registerFavoriteRoutes } from './routes/favorites.js'
 import { registerIntegrationRoutes } from './routes/integrations.js'
-import { registerKnowledgeBaseRoutes } from './routes/knowledge-base.js'
-import { registerKnowledgeBaseFileRoutes } from './routes/knowledge-base-files.js'
-import { registerKnowledgeCommentRoutes } from './routes/knowledge-comments.js'
-import { registerKnowledgeDocumentTriggerRoutes } from './routes/knowledge-document-triggers.js'
-import { registerKnowledgeFinderRoutes } from './routes/knowledge-finder.js'
-import { registerKnowledgeLibrarianRoutes } from './routes/knowledge-librarian.js'
-import { registerKnowledgeLinkRoutes } from './routes/knowledge-links.js'
-import { registerKnowledgeRecentPagesRoutes } from './routes/knowledge-recent-pages.js'
-import { registerKnowledgeSharedWithMeRoutes } from './routes/knowledge-shared-with-me.js'
-import { registerKnowledgeShareRoutes } from './routes/knowledge-shares.js'
-import { registerKnowledgeSpreadsheetRoutes } from './routes/knowledge-spreadsheets.js'
-import { createSpreadsheetRouteContext } from './routes/knowledge-spreadsheets-context.js'
-import { registerKnowledgeSummaryRoutes } from './routes/knowledge-summary.js'
-import { registerKnowledgeTaskRoutes } from './routes/knowledge-tasks.js'
-import { registerKnowledgeTransferRoutes } from './routes/knowledge-transfers.js'
+import { createSpreadsheetRouteContext } from './sections/knowledge/public.js'
 import { registerMailboxRoutes } from './routes/mailbox.js'
 import { registerMeetingLinkRoutes } from './routes/meeting-links.js'
 import { registerPlanRoutes } from './routes/plans.js'
@@ -89,7 +75,6 @@ import { registerTriggerRoutes } from './routes/triggers.js'
 import { registerTriggerMachineAccessRoutes } from './routes/trigger-machine-access.js'
 import { registerStandingPolicyViewRoutes } from './routes/standing-policy-views.js'
 import type { RouteDeps } from './routes/types.js'
-import { registerUploadRoutes } from './routes/uploads.js'
 import { registerWebPushRoutes } from './routes/web-push.js'
 import { registerVoiceRoutes } from './routes/voice.js'
 import { registerWellKnownOAuthClientRoutes } from './routes/well-known-oauth-client.js'
@@ -119,12 +104,9 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerTriggerMachineAccessRoutes(app, deps)
   registerStandingPolicyViewRoutes(app, deps)
   registerMcpAgentAuthRoutes(app, deps)
-  // One spreadsheet service per process: the model cache and the presence
-  // budget are its closure state, and the page routes' restore branch, the
-  // spreadsheet routes, the live lane and the MCP endpoint all read the same
-  // cache. Built here rather than beside the knowledge routes because the MCP
-  // endpoint registers first and needs the same instance.
-  const spreadsheetContext = createSpreadsheetRouteContext(deps)
+  // Reuse the process-wide spreadsheet context constructed in `buildApp` so
+  // the MCP endpoint and the `knowledge` section share one model cache.
+  const spreadsheetContext = deps.spreadsheetContext ?? createSpreadsheetRouteContext(deps)
   registerMcpEndpointRoutes(app, deps, spreadsheetContext)
   registerWellKnownMcpResourceRoutes(app, deps)
   registerPlanRoutes(app, deps)
@@ -139,7 +121,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerResourceLockRoutes(app, deps)
   registerRunRoutes(app, deps)
   registerToolRoutes(app, deps)
-  registerUploadRoutes(app, deps)
   registerDeviceRoutes(app, deps)
   registerWebPushRoutes(app, deps)
   registerCommsConnectionRoutes(app, deps)
@@ -204,19 +185,5 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerAgentCardRoutes(app, { ...deps, dashboardCredentials })
   registerBrowserCloudRoutes(app, { ...deps, dashboardCredentials })
   registerScopedSettingsRoutes(app, deps)
-  registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)
-  registerKnowledgeBaseFileRoutes(app, deps)
-  registerKnowledgeCommentRoutes(app, deps)
-  registerKnowledgeDocumentTriggerRoutes(app, deps)
-  registerKnowledgeFinderRoutes(app, deps)
-  registerKnowledgeLibrarianRoutes(app, deps)
-  registerKnowledgeLinkRoutes(app, deps)
-  registerKnowledgeRecentPagesRoutes(app, deps)
-  registerKnowledgeSharedWithMeRoutes(app, deps)
-  registerKnowledgeShareRoutes(app, deps)
-  registerKnowledgeSpreadsheetRoutes(app, deps, spreadsheetContext)
-  registerKnowledgeSummaryRoutes(app, deps)
-  registerKnowledgeTaskRoutes(app, deps)
-  registerKnowledgeTransferRoutes(app, deps)
   registerVoiceRoutes(app, deps)
 }

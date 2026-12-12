@@ -58,7 +58,7 @@ export type MarkdownEditorProps = {
   /**
    * Enables the Image button and image paste/drop. Receives each image file
    * and a progress callback; resolves with the stored attachment id, which is
-   * written as `![alt](/api/attachments/<id>)`.
+   * written as `![alt](/api/v1/knowledge/attachments/<id>)`.
    */
   onUploadImage?: MarkdownImageUpload
   placeholder?: string

@@ -612,7 +612,7 @@ This must be built first. All Phase 3 features depend on new data models and sha
 - Source ingestion: local file, folder, URL, MCP
 - Document summary computation
 - Scoped search with deterministic pagination
-- `POST /api/knowledge-base/link`, `POST /api/knowledge-base/search`, `POST /api/knowledge-base/read`
+- `POST /api/v1/knowledge/link`, `POST /api/v1/knowledge/search`, `POST /api/v1/knowledge/read`
 - Replace hardcoded document read tool with knowledge-base-backed tool
 - See [knowledge-base-requirements.md](./knowledge-base-requirements.md)
 

@@ -9,7 +9,7 @@ import {
   UpdateOrganizationRequestSchema,
 } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../../../platform/http.js'
-import { canAccessAttachment, isRelinkableAttachment } from '../../../services/attachments.js'
+import { canAccessAttachment, isRelinkableAttachment } from '../../knowledge/public.js'
 import {
   renameUoaOrganization,
   resolveUoaRosterTeam,

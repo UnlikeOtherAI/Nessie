@@ -14,7 +14,7 @@ import {
   resolvePageLimit,
   type KnowledgeSharedRow,
 } from '@nessie/schemas'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseInput, sendApiError } from '../../../platform/http.js'
 import {
   createKnowledgeAccess,
   requireKnowledgePolicy,
@@ -55,7 +55,7 @@ export const registerKnowledgeSharedWithMeRoutes = (
   const { prisma, requireActorContext } = deps
   const { buildViewer, filterReadablePages } = createKnowledgeAccess(deps)
 
-  app.get('/api/knowledge-base/shared-with-me', async (request, reply) => {
+  app.get('/shared-with-me', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(KnowledgeSharedWithMeQuerySchema, request.query, reply, 'query')

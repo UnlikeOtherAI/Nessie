@@ -11,7 +11,7 @@ import { attributionFromActorContext } from '@nessie/runtime'
 import { SPREADSHEET_LIMITS, type AuditAction, type AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyReply } from 'fastify'
 
-import { sendApiError } from '../lib/api.js'
+import { sendApiError } from '../../../platform/http.js'
 import { createKnowledgeAccess, type KnowledgeRouteDeps } from './knowledge-base-access.js'
 
 /**

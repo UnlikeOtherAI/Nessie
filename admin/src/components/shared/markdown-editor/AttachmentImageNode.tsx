@@ -14,7 +14,7 @@ import {
 } from './markdown-editor-upload'
 
 /**
- * The image as the editor shows it. An inline attachment (`/api/attachments/<id>`)
+ * The image as the editor shows it. An inline attachment (`/api/v1/knowledge/attachments/<id>`)
  * is fetched with the bearer token and shown from a `blob:` URL — the API path
  * never becomes an `<img src>`. Any other URL renders as a plain image, as it
  * would in chat.

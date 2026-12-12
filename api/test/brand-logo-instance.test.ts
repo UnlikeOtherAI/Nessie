@@ -10,7 +10,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { registerOrganizationRoutes } from '../src/sections/identity/routes/organizations.js'
-import { isRelinkableAttachment } from '../src/services/attachments.js'
+import { isRelinkableAttachment } from '../src/sections/knowledge/services/attachments.js'
 
 /**
  * `GET /api/v1/identity/brand/logo` paints the unauthenticated sign-in screen, so it is

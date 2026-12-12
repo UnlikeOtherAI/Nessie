@@ -29,9 +29,9 @@ const C = '2d8f3e4c-5f60-4172-8c83-94a5bc6d7e8f'
 test('inlineAttachmentIds finds images and links in the inline form, in order, once each', () => {
   const markdown = [
     '# Repro',
-    `![screenshot](/api/attachments/${A})`,
-    `See [the log](/api/attachments/${B} "server log") and again ![](${inlineAttachmentPath(A)}).`,
-    `An angle-bracket destination: ![x](</api/attachments/${C}>)`,
+    `![screenshot](/api/v1/knowledge/attachments/${A})`,
+    `See [the log](/api/v1/knowledge/attachments/${B} "server log") and again ![](${inlineAttachmentPath(A)}).`,
+    `An angle-bracket destination: ![x](</api/v1/knowledge/attachments/${C}>)`,
   ].join('\n')
   assert.deepEqual(inlineAttachmentIds(markdown), [A, B, C])
 })
@@ -39,11 +39,11 @@ test('inlineAttachmentIds finds images and links in the inline form, in order, o
 test('inlineAttachmentIds ignores other URLs and near misses', () => {
   const markdown = [
     '![remote](https://uploads.linear.app/abc/def.png)',
-    `![relative](api/attachments/${A})`,
-    `![thumb](/api/attachments/${A}/thumbnail)`,
-    `![query](/api/attachments/${A}?download=1)`,
-    `bare text /api/attachments/${B} is not a reference`,
-    '![short](/api/attachments/1234)',
+    `![relative](api/v1/knowledge/attachments/${A})`,
+    `![thumb](/api/v1/knowledge/attachments/${A}/thumbnail)`,
+    `![query](/api/v1/knowledge/attachments/${A}?download=1)`,
+    `bare text /api/v1/knowledge/attachments/${B} is not a reference`,
+    '![short](/api/v1/knowledge/attachments/1234)',
   ].join('\n')
   assert.deepEqual(inlineAttachmentIds(markdown), [])
 })
@@ -51,19 +51,19 @@ test('inlineAttachmentIds ignores other URLs and near misses', () => {
 test('inlineAttachmentIds skips references inside code', () => {
   const markdown = [
     '```md',
-    `![in fence](/api/attachments/${A})`,
+    `![in fence](/api/v1/knowledge/attachments/${A})`,
     '```',
-    `Inline \`![code](/api/attachments/${B})\` stays text.`,
+    `Inline \`![code](/api/v1/knowledge/attachments/${B})\` stays text.`,
     `~~~`,
-    `![tilde fence](/api/attachments/${B})`,
+    `![tilde fence](/api/v1/knowledge/attachments/${B})`,
     `~~~`,
-    `![real](/api/attachments/${C})`,
+    `![real](/api/v1/knowledge/attachments/${C})`,
   ].join('\n')
   assert.deepEqual(inlineAttachmentIds(markdown), [C])
 })
 
 test('inlineAttachmentIds tolerates escaped brackets in alt text and empty input', () => {
-  assert.deepEqual(inlineAttachmentIds(`![a \\] b](/api/attachments/${A})`), [A])
+  assert.deepEqual(inlineAttachmentIds(`![a \\] b](/api/v1/knowledge/attachments/${A})`), [A])
   assert.deepEqual(inlineAttachmentIds(''), [])
 })
 
@@ -115,7 +115,7 @@ const attachmentRow = {
   height: null,
   hasThumbnail: false,
   uploaderUserId: C,
-  downloadPath: `/api/attachments/${A}`,
+  downloadPath: `/api/v1/knowledge/attachments/${A}`,
   thumbnailPath: null,
   inline: false,
   external: null,
