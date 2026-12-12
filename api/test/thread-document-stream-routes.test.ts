@@ -65,7 +65,8 @@ const makeApp = (viewerUserId: string) => {
       },
     },
     knowledgeSpace: {
-      findMany: async (args: { where: { AND: unknown[] } }) => {
+      findMany: async (args: { select: { name?: boolean }; where: { AND: unknown[] } }) => {
+        if (!args.select.name) return []
         targetNameReads += 1
         assert.ok(args.where.AND.length > 1, 'target names require the canonical space predicate')
         return viewerUserId === INSIDER_ID ? [{ id: SPACE_ID, name: 'Private strategy' }] : []
@@ -204,7 +205,7 @@ test('document-stream list and detail serve a viewer who satisfies the run basis
       method: 'GET',
       url: `/api/threads/${THREAD_ID}/document-streams?active=1`,
     })
-    assert.equal(list.statusCode, 200)
+    assert.equal(list.statusCode, 200, list.body)
     const summary = list.json().data.sessions[0]
     assert.equal(summary.sessionId, SESSION_ID)
     assert.equal(summary.title, 'Confidential launch')
